@@ -120,7 +120,7 @@ export function ManagerMembersDirectoryKpiSection({
 
             <div className="flex items-center justify-between gap-2 min-w-0 relative z-10">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className={`text-xs font-semibold uppercase tracking-wider truncate ${isSelected ? 'text-white' : 'text-slate-300'}`}>
+                <span className={`text-xs font-semibold uppercase tracking-wider truncate ${isSelected ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
                   {kpi.label}
                 </span>
                 {isSelected && (
@@ -146,7 +146,7 @@ export function ManagerMembersDirectoryKpiSection({
                   {kpi.badge}
                 </span>
               </div>
-              <p className={`mt-1 text-xs truncate ${isSelected ? 'text-slate-200 font-medium' : 'text-slate-400'}`}>
+              <p className={`mt-1 text-xs truncate ${isSelected ? 'text-slate-700 dark:text-slate-200 font-medium' : 'text-slate-600 dark:text-slate-400'}`}>
                 {kpi.subtext}
               </p>
             </div>

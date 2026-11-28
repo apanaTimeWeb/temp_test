@@ -1,5 +1,7 @@
-:root {
-
+:root,
+html.light .admin-theme,
+:root.light .admin-theme,
+html:not(.dark) .admin-theme {
   --primary:#4f46e5; --primary-hover:#4338ca; --primary-subtle:rgba(79,70,229,.12);
   --bg-page:#F4F4F5; --bg-card:#FFFFFF; --bg-sidebar:#FAFAFA; --bg-header:#FFFFFF;
   --bg-header-translucent:rgba(255,255,255,.85); --bg-input:#FFFFFF; --bg-floating:#FFFFFF;
@@ -14,6 +16,12 @@
   --pay-cash-text:#0F766E; --pay-cash-bg:#CCFBF1; --pay-upi-text:#0E7490; --pay-upi-bg:#CFFAFE; --pay-card-text:#334155; --pay-card-bg:#F1F5F9; --pay-bank-text:#0369A1; --pay-bank-bg:#E0F2FE;
   --chart-primary:#4f46e5; --chart-success:#16A34A; --chart-danger:#DC2626; --chart-warning:#F59E0B; --chart-info:#2563EB; --chart-secondary:#7C3AED; --chart-grid:rgba(0,0,0,.06); --chart-tooltip-bg:#FFFFFF;
   --shadow-card:0 4px 16px rgba(15,23,42,.06),0 1px 3px rgba(79,70,229,.08); --shadow-popover:0 10px 28px rgba(15,23,42,.12),0 2px 8px rgba(79,70,229,.14); --shadow-dialog:0 20px 60px rgba(15,23,42,.18),0 8px 16px rgba(79,70,229,.12); --shadow-toast:0 8px 24px rgba(15,23,42,.14);
+  --color-primary:#4f46e5; --color-primary-hover:#4338ca; --color-primary-subtle:rgba(79,70,229,.12);
+  --color-bg-page:#F4F4F5; --color-bg-card:#FFFFFF; --color-bg-sidebar:#FAFAFA; --color-bg-header:#FFFFFF; --color-bg-input:#FFFFFF; --color-bg-floating:#FFFFFF; --color-bg-overlay:#FAFAFA; --color-bg-popover:#F4F4F5;
+  --color-surface-hover:rgba(79,70,229,.08); --color-surface-highlight:rgba(79,70,229,.05); --color-surface-zebra:#FAFAFA;
+  --color-focus-ring:#4f46e5; --color-border:#E4E4E7; --color-border-focus:#4f46e5;
+  --color-text-primary:#0f172a; --color-text-secondary:#475569; --color-text-disabled:#94a3b8;
+  --color-text-on-primary:#FFFFFF; --color-on-primary:#FFFFFF; --color-page:#F4F4F5; --color-card:#FFFFFF; --color-sidebar:#FAFAFA; --color-header:#FFFFFF; --color-input:#FFFFFF; --color-overlay:#FAFAFA;
   --radius-sm:4px; --radius-md:8px; --radius-lg:12px; --radius-xl:16px; --radius-full:999px;
   --layout-header-height:64px; --layout-sidebar-width:240px; --layout-sidebar-width-collapsed:60px; --layout-content-padding:24px; --control-height:40px; --touch-target-min:44px; --table-row-height:48px; --table-row-height-compact:32px; --modal-width:480px; --drawer-width:480px;
   --font-size-page-title:22px; --font-size-section-title:16px; --font-size-badge:11px; --font-size-kpi:28px; --font-size-table-header:12px; --font-size-body:14px; --font-size-caption:12px;
@@ -21,8 +29,9 @@
   --motion-duration-fast:150ms; --motion-duration-base:200ms; --motion-duration-slow:300ms; --motion-duration-xslow:500ms;
 }
 
-.dark {
-
+.dark,
+html.dark .admin-theme,
+:root.dark .admin-theme {
   --primary:#6366f1; --primary-hover:#4f46e5; --primary-subtle:rgba(99,102,241,.15); --bg-page:#030712; --bg-card:rgba(11,12,32,.85); --bg-sidebar:#050516; --bg-header:rgba(7,7,26,.85);
   --bg-header-translucent:rgba(7,7,26,.8); --bg-input:rgba(10,10,28,.85); --bg-floating:#0e0f2b; --bg-overlay:rgba(3,7,18,.85); --bg-popover:#0e0f2b; --surface-hover:rgba(99,102,241,.1); --surface-highlight:rgba(99,102,241,.06); --surface-zebra:#080918;
   --focus-ring:#6366f1; --border:rgba(99,102,241,.2); --border-focus:#6366f1; --text-primary:#FFFFFF; --text-secondary:#94a3b8; --text-disabled:#475569;
@@ -31,6 +40,12 @@
   --pay-cash-text:#5EEAD4; --pay-cash-bg:#134E4A; --pay-upi-text:#67E8F9; --pay-upi-bg:#164E63; --pay-card-text:#CBD5E1; --pay-card-bg:#1E293B; --pay-bank-text:#7DD3FC; --pay-bank-bg:#0C4A6E;
   --chart-primary:#6366f1; --chart-success:#34d399; --chart-danger:#f87171; --chart-warning:#FBBF24; --chart-info:#22d3ee; --chart-secondary:#c084fc; --chart-grid:rgba(99,102,241,.1); --chart-tooltip-bg:#0e0f2b;
   --shadow-card:0 4px 20px rgba(0,0,0,.4),0 0 1px rgba(99,102,241,.25); --shadow-popover:0 16px 40px rgba(0,0,0,.6),0 0 20px rgba(99,102,241,.15); --shadow-dialog:0 25px 60px rgba(0,0,0,.7),0 0 30px rgba(99,102,241,.2); --shadow-toast:0 8px 24px rgba(0,0,0,.5);
+  --color-primary:#6366f1; --color-primary-hover:#4f46e5; --color-primary-subtle:rgba(99,102,241,.15);
+  --color-bg-page:#030712; --color-bg-card:rgba(11,12,32,.85); --color-bg-sidebar:#050516; --color-bg-header:rgba(7,7,26,.85); --color-bg-input:rgba(10,10,28,.85); --color-bg-floating:#0e0f2b; --color-bg-overlay:rgba(3,7,18,.85); --color-bg-popover:#0e0f2b;
+  --color-surface-hover:rgba(99,102,241,.1); --color-surface-highlight:rgba(99,102,241,.06); --color-surface-zebra:#080918;
+  --color-focus-ring:#6366f1; --color-border:rgba(99,102,241,.2); --color-border-focus:#6366f1;
+  --color-text-primary:#FFFFFF; --color-text-secondary:#94a3b8; --color-text-disabled:#475569;
+  --color-text-on-primary:#FFFFFF; --color-on-primary:#FFFFFF; --color-page:#030712; --color-card:rgba(11,12,32,.85); --color-sidebar:#050516; --color-header:rgba(7,7,26,.85); --color-input:rgba(10,10,28,.85); --color-overlay:rgba(3,7,18,.85);
   --overlay-backdrop:rgba(3,7,18,.75); --radius-sm:6px; --radius-md:8px; --radius-lg:12px; --radius-xl:16px; --radius-full:999px;
   --layout-header-height:64px; --layout-sidebar-width:240px; --layout-sidebar-width-collapsed:60px; --layout-content-padding:24px; --control-height:40px; --touch-target-min:44px; --table-row-height:48px; --table-row-height-compact:32px; --modal-width:480px; --drawer-width:480px;
   --font-size-page-title:22px; --font-size-section-title:16px; --font-size-badge:11px; --font-size-kpi:28px; --font-size-table-header:12px; --font-size-body:14px; --font-size-caption:12px;
