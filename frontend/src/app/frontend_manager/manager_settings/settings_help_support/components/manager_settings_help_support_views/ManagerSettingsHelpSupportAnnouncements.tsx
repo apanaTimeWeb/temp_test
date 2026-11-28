@@ -2,7 +2,7 @@
 
 import { AlertCircle,Calendar,Layers,Megaphone,Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { formatManagerHelpSupportCalendarDate } from '../../utils/ManagerSettingsHelpSupportDateFormatting';
+import { formatManagerHelpSupportCalendarDate } from '@/app/frontend_manager/manager_settings/settings_help_support/utils/ManagerSettingsHelpSupportDateFormatting';
 
 interface AnnouncementItem {
   id: string;
@@ -60,7 +60,7 @@ export function ManagerSettingsHelpSupportAnnouncements({
       {/* Announcements Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-border">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+          <div className="w-8 h-8 rounded-lg bg-primary-subtle border border-border flex items-center justify-center text-primary">
             <Megaphone size={16} />
           </div>
           <div>
@@ -82,7 +82,7 @@ export function ManagerSettingsHelpSupportAnnouncements({
           return (
             <div
               key={ann.id}
-              className={`mgr-card p-5 md:p-6 ${styleInfo.cardBorder} hover:border-border-focus transition-all duration-200 relative overflow-hidden group`}
+              className={`mgr-card p-5 md:p-6 ${styleInfo.cardBorder} hover:border-border-focus motion-safe:transition-all motion-safe:duration-base relative overflow-hidden group`}
             >
               {/* Header row: Tag Badge + Date */}
               <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3">
@@ -94,20 +94,20 @@ export function ManagerSettingsHelpSupportAnnouncements({
                     <span>{tManagerUi(ann.tagKey)}</span>
                   </span>
                   {idx === 0 && (
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/25">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-subtle text-primary border border-border">
                       Latest
                     </span>
                   )}
                 </div>
 
                 <div className="flex items-center gap-1.5 text-xs text-secondary font-mono">
-                  <Calendar size={13} className="text-secondary/70" />
+                  <Calendar size={13} className="text-secondary" />
                   <span>{formatManagerHelpSupportCalendarDate(ann.date, locale)}</span>
                 </div>
               </div>
 
               {/* Title & Description */}
-              <h3 className="text-base md:text-lg font-bold text-primary mb-2 group-hover:text-primary transition-colors">
+              <h3 className="text-base md:text-lg font-bold text-primary mb-2 group-hover:text-primary motion-safe:transition-colors">
                 {tManagerUi(ann.titleKey)}
               </h3>
               <p className="text-sm text-secondary leading-relaxed font-normal">

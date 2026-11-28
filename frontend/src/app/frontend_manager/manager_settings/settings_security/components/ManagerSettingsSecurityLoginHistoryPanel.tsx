@@ -12,7 +12,7 @@ MapPin,
 XCircle,
 } from 'lucide-react';
 import { useMemo,useState } from 'react';
-import type { ManagerLoginHistoryEntry } from '../types/ManagerSettingsSecurityTypes';
+import type { ManagerLoginHistoryEntry } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
 
 interface ManagerSettingsSecurityLoginHistoryPanelProps {
   history: ManagerLoginHistoryEntry[];
@@ -64,7 +64,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
           <button
             type="button"
             onClick={() => { setFilter('all'); setPage(0); }}
-            className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+            className={`rounded-md px-2.5 py-1 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
               filter === 'all'
                 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
                 : 'text-slate-400 hover:text-white'
@@ -75,7 +75,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
           <button
             type="button"
             onClick={() => { setFilter('success'); setPage(0); }}
-            className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+            className={`rounded-md px-2.5 py-1 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
               filter === 'success'
                 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                 : 'text-slate-400 hover:text-white'
@@ -86,7 +86,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
           <button
             type="button"
             onClick={() => { setFilter('failed'); setPage(0); }}
-            className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+            className={`rounded-md px-2.5 py-1 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
               filter === 'failed'
                 ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
                 : 'text-slate-400 hover:text-white'
@@ -107,7 +107,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
       ) : (
         <>
           {/* Desktop Table View */}
-          <div className="hidden md:block overflow-hidden rounded-xl border border-white/10 bg-[#0c0d24]">
+          <div className="mgr-sec-panel-surface hidden md:block overflow-hidden rounded-xl border">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-white/5 bg-white/5 text-[11px] font-semibold text-slate-400">
                 <tr>
@@ -121,7 +121,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
               </thead>
               <tbody className="divide-y divide-white/5">
                 {paginatedHistory.map((item) => (
-                  <tr key={item.id} className="hover:bg-white/5 transition-colors">
+                  <tr key={item.id} className="hover:bg-white/5 motion-safe:transition-colors">
                     <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-200">
                       {item.timestamp}
                     </td>
@@ -183,7 +183,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
             {paginatedHistory.map((item) => (
               <div
                 key={item.id}
-                className="rounded-xl border border-white/10 bg-[#0c0d24] p-3 space-y-2 text-xs"
+                className="mgr-sec-panel-surface rounded-xl border p-3 space-y-2 text-xs"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-white">{item.timestamp}</span>
@@ -221,7 +221,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
           </div>
 
           {/* Pagination Bar */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 rounded-xl border border-white/10 bg-[#0c0d24] text-xs text-slate-400">
+          <div className="mgr-sec-panel-surface flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 rounded-xl border text-xs text-slate-400">
             <div className="flex items-center gap-3">
               <span>
                 {filteredHistory.length === 0
@@ -250,7 +250,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold transition-all cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
                 disabled={effectivePage <= 0}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
               >
@@ -264,7 +264,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
 
               <button
                 type="button"
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold transition-all cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
                 disabled={effectivePage >= totalPages - 1}
                 onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
               >

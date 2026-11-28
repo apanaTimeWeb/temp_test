@@ -1,9 +1,10 @@
 // components/AdminDashboardBranchLeaderboard.tsx
 'use client';
-import { ArrowDown,ArrowUp,ArrowUpDown,Trophy } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { useMemo,useState } from 'react';
-import { AdminDashboardBranchLeaderboardRow } from './AdminDashboardBranchLeaderboardRow';
+import { AdminDashboardBranchLeaderboardRow } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/AdminDashboardBranchLeaderboardRow';
+import { formatAdminDashboardCurrency } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/formatAdminDashboardCurrency';
+import { ArrowDown, ArrowUp, ArrowUpDown, Trophy } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useMemo, useState } from 'react';
 
 export type AdminDashboardTimeRange = 'today' | 'this_week' | 'this_month' | 'custom';
 
@@ -92,10 +93,11 @@ export function AdminDashboardBranchLeaderboard({
   timeRange?: AdminDashboardTimeRange;
 }) {
   const t = useTranslations('ADMIN_DASHBOARD');
+  const locale = useLocale();
   const [sortBy, setSortBy] = useState<SortMetric>('profit');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
-  const formatRupees = (amount: number) => `₹${amount.toLocaleString('en-IN')}`;
+  const formatRupees = (amount: number) => formatAdminDashboardCurrency(amount, locale);
 
   const toggleSort = (metric: SortMetric) => {
     if (sortBy === metric) {
@@ -130,7 +132,7 @@ export function AdminDashboardBranchLeaderboard({
     });
   }, [adjustedBranches, sortBy, sortDirection]);
 
-  const periodLabel = timeRange === 'today' ? 'Today' : timeRange === 'this_week' ? 'This Week' : 'MTD';
+  const periodLabel = timeRange === 'today' ? t('HORIZON_TODAY') : timeRange === 'this_week' ? t('HORIZON_THIS_WEEK') : t('HORIZON_MTD');
 
   const renderSortableHeader = (metric: SortMetric, label: string, align: 'left' | 'right' | 'center' = 'left') => {
     const isActive = sortBy === metric;
@@ -150,7 +152,7 @@ export function AdminDashboardBranchLeaderboard({
               <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
-            <ArrowUpDown size={14} className="text-text-secondary opacity-40 group-hover:opacity-100 transition-opacity shrink-0" aria-hidden="true" />
+            <ArrowUpDown size={14} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-opacity shrink-0" aria-hidden="true" />
           )}
         </button>
       </th>
@@ -158,36 +160,36 @@ export function AdminDashboardBranchLeaderboard({
   };
 
   return (
-    <section aria-labelledby="branch-leaderboard-title" className="rounded-2xl border border-indigo-500/20 bg-card p-5 sm:p-6 shadow-card space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-indigo-500/15 pb-4">
+    <section aria-labelledby="branch-leaderboard-title" className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <Trophy className="text-amber-400" size={20} />
-            <h2 id="branch-leaderboard-title" className="text-base sm:text-lg font-bold text-white">
-              Multi-Branch Performance & Benchmarking
+            <Trophy className="text-warning-text" size={20} aria-hidden="true" />
+            <h2 id="branch-leaderboard-title" className="text-base sm:text-lg font-bold text-text-primary">
+              {t('LEADERBOARD_PERF_TITLE')}
             </h2>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
-            Comparative revenue, occupancy, and bottleneck diagnostics ({periodLabel} Horizon)
+          <p className="text-xs text-text-secondary mt-1">
+            {t('LEADERBOARD_PERF_SUB', { period: periodLabel })}
           </p>
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-indigo-500/15">
+      <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="border-b border-indigo-500/20 bg-slate-900/60">
-              <th scope="col" className="p-3.5 uppercase font-bold text-slate-400">Rank</th>
-              {renderSortableHeader('branch', 'Branch & Manager')}
-              {renderSortableHeader('occupancy', 'Occupancy')}
-              {renderSortableHeader('revenue', `Revenue (${periodLabel})`, 'right')}
-              {renderSortableHeader('expenses', `Expenses (${periodLabel})`, 'right')}
-              {renderSortableHeader('profit', `Net Profit (${periodLabel})`, 'right')}
-              {renderSortableHeader('renewal', 'Renewal %', 'center')}
-              <th scope="col" className="p-3.5 uppercase font-bold text-slate-400">Key Bottleneck / Alert</th>
+            <tr className="border-b border-border bg-surface-highlight">
+              <th scope="col" className="p-3.5 uppercase font-bold text-text-secondary">{t('COL_RANK')}</th>
+              {renderSortableHeader('branch', t('COL_BRANCH'))}
+              {renderSortableHeader('occupancy', t('LEADERBOARD_COL_OCCUPANCY'))}
+              {renderSortableHeader('revenue', t('LEADERBOARD_COL_REVENUE_PERIOD', { period: periodLabel }), 'right')}
+              {renderSortableHeader('expenses', t('LEADERBOARD_COL_EXPENSES_PERIOD', { period: periodLabel }), 'right')}
+              {renderSortableHeader('profit', t('LEADERBOARD_COL_PROFIT_PERIOD', { period: periodLabel }), 'right')}
+              {renderSortableHeader('renewal', t('LEADERBOARD_COL_RENEWAL_PCT'), 'center')}
+              <th scope="col" className="p-3.5 uppercase font-bold text-text-secondary">{t('LEADERBOARD_COL_BOTTLENECK_ALERT')}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-indigo-500/10">
+          <tbody className="divide-y divide-border">
             {sortedBranches.map((item, index) => (
               <AdminDashboardBranchLeaderboardRow
                 key={item.id}

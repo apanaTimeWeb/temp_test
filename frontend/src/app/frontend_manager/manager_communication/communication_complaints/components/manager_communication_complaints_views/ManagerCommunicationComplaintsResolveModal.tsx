@@ -12,7 +12,7 @@ X
 } from 'lucide-react';
 import { useEffect,useState } from 'react';
 import { toast } from 'sonner';
-import type { ManagerCommunicationComplaintsComplaint } from '../../types/ManagerCommunicationComplaintsTypes';
+import type { ManagerCommunicationComplaintsComplaint } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
 
 interface ManagerCommunicationComplaintsResolveModalProps {
   complaint: ManagerCommunicationComplaintsComplaint | null;
@@ -60,28 +60,33 @@ export function ManagerCommunicationComplaintsResolveModal({
 
   const handleResolveAndOpenWhatsApp = () => {
     if (!resolutionNote.trim()) {
-      toast.error('Please enter a brief resolution note.');
+      toast.error('Please enter a brief resolution note.', { id: 'manager-complaints-resolve-note-error' });
       return;
     }
     const encoded = encodeURIComponent(previewMessage);
     window.open(`https://wa.me/${targetPhone}?text=${encoded}`, '_blank', 'noopener,noreferrer');
     onConfirmResolve(complaint.id, resolutionNote.trim(), true, true);
-    toast.success(`Complaint #${complaint.id} resolved and WhatsApp dispatched to ${studentName}!`);
+    toast.success(`Complaint #${complaint.id} resolved and WhatsApp dispatched to ${studentName}!`, {
+      id: 'manager-complaints-resolve-wa-success',
+    });
     onClose();
   };
 
   const handleResolveWithAutoNotify = () => {
     if (!resolutionNote.trim()) {
-      toast.error('Please enter a brief resolution note.');
+      toast.error('Please enter a brief resolution note.', { id: 'manager-complaints-resolve-note-empty' });
       return;
     }
     onConfirmResolve(complaint.id, resolutionNote.trim(), notifyStudent, false);
     if (notifyStudent) {
       toast.success(
-        `Complaint #${complaint.id} marked Resolved. Automated WhatsApp notification sent to ${studentName} (+91 ${cleanPhone})!`
+        `Complaint #${complaint.id} marked Resolved. Automated WhatsApp notification sent to ${studentName} (+91 ${cleanPhone})!`,
+        { id: 'manager-complaints-resolve-auto-wa' }
       );
     } else {
-      toast.success(`Complaint #${complaint.id} marked Resolved without notification.`);
+      toast.success(`Complaint #${complaint.id} marked Resolved without notification.`, {
+        id: 'manager-complaints-resolve-silent',
+      });
     }
     onClose();
   };
@@ -91,7 +96,7 @@ export function ManagerCommunicationComplaintsResolveModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="resolve-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm motion-safe:animate-fade-in"
     >
       <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4">
         {/* Header */}
@@ -112,7 +117,7 @@ export function ManagerCommunicationComplaintsResolveModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg border border-border text-secondary hover:text-primary hover:bg-surface-hover cursor-pointer transition-colors"
+            className="p-1.5 rounded-lg border border-border text-secondary hover:text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
           >
             <X size={16} />
           </button>
@@ -173,12 +178,12 @@ export function ManagerCommunicationComplaintsResolveModal({
             </label>
           </div>
 
-          <div className="rounded-xl border border-emerald-500/30 bg-[#0b141a] p-3 text-[11px] text-slate-100 space-y-1 shadow-inner font-sans">
+          <div className="mc-whatsapp-preview-box rounded-xl border border-emerald-500/30 p-3 text-[11px] text-slate-100 space-y-1 shadow-inner font-sans">
             <div className="flex items-center gap-1 text-[10px] text-emerald-400 font-semibold mb-1">
               <CheckCircle2 size={12} />
               <span>Resolution WhatsApp Message</span>
             </div>
-            <p className="whitespace-pre-wrap leading-relaxed bg-[#005c4b]/80 p-2.5 rounded-lg border border-[#005c4b]">
+            <p className="mc-whatsapp-bubble whitespace-pre-wrap leading-relaxed p-2.5 rounded-lg border">
               {previewMessage}
             </p>
           </div>
@@ -189,7 +194,7 @@ export function ManagerCommunicationComplaintsResolveModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-full sm:w-auto px-3.5 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary transition-colors cursor-pointer"
+            className="w-full sm:w-auto px-3.5 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -198,7 +203,7 @@ export function ManagerCommunicationComplaintsResolveModal({
             <button
               type="button"
               onClick={handleResolveWithAutoNotify}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface-hover hover:bg-surface border border-border text-primary transition-colors cursor-pointer flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface-hover hover:bg-surface border border-border text-primary motion-safe:transition-colors cursor-pointer flex items-center gap-1.5"
             >
               <FileCheck size={13} />
               <span>Resolve Status</span>
@@ -206,7 +211,7 @@ export function ManagerCommunicationComplaintsResolveModal({
             <button
               type="button"
               onClick={handleResolveAndOpenWhatsApp}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition-all cursor-pointer flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md motion-safe:transition-all cursor-pointer flex items-center gap-1.5"
             >
               <Send size={13} />
               <span>Resolve & WhatsApp</span>

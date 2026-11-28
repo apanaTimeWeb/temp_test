@@ -1,9 +1,9 @@
 'use client';
 // RESPONSIBILITY: Modal dialog for auditing seat occupancy history, especially for damage or theft incident investigations (e.g. past 1 month occupants of a specific seat).
 import { Calendar,Check,Clock,Copy,Filter,Search,ShieldAlert,User,X } from 'lucide-react';
-import { useMemo,useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import type { ManagerSeatsHistoryRow } from '../../types/ManagerSeatsHistoryTypes';
+import type { ManagerSeatsHistoryRow } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/types/ManagerSeatsHistoryTypes';
 
 export interface ManagerSeatsHistoryAuditModalProps {
   isOpen: boolean;
@@ -26,6 +26,11 @@ export function ManagerSeatsHistoryAuditModal({
   const [timeHorizon, setTimeHorizon] = useState<'30days' | '7days' | '90days' | 'all'>('30days');
   const [studentSearch, setStudentSearch] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+  }, []);
 
   // Filter occupants by selected seat and time horizon
   const seatOccupants = useMemo(() => {
@@ -66,7 +71,7 @@ export function ManagerSeatsHistoryAuditModal({
 
   const handleCopyReport = () => {
     if (seatOccupants.length === 0) {
-      toast.error('No occupant records to copy.');
+      toast.error('No occupant records to copy.', { id: 'manager-seat-audit-copy-empty' });
       return;
     }
     const lines = [
@@ -83,8 +88,9 @@ export function ManagerSeatsHistoryAuditModal({
     ];
     navigator.clipboard.writeText(lines.join('\n'));
     setCopied(true);
-    toast.success('Audit report copied to clipboard');
-    setTimeout(() => setCopied(false), 2000);
+    toast.success('Audit report copied to clipboard', { id: 'manager-seat-audit-copy-success' });
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => { setCopied(false); copyTimerRef.current = null; }, 2000);
   };
 
   const handleApplyFilter = () => {
@@ -97,7 +103,7 @@ export function ManagerSeatsHistoryAuditModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="manager-seat-audit-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-3 sm:p-4 overflow-y-auto backdrop-blur-xs animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-3 sm:p-4 overflow-y-auto backdrop-blur-xs motion-safe:animate-in fade-in"
       onClick={onClose}
     >
       <div
@@ -122,7 +128,7 @@ export function ManagerSeatsHistoryAuditModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-secondary hover:text-primary hover:bg-surface transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-secondary hover:text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X size={18} />
@@ -160,7 +166,7 @@ export function ManagerSeatsHistoryAuditModal({
               id="audit-horizon-select"
               data-testid="manager-audit-horizon-select"
               value={timeHorizon}
-              onChange={(e) => setTimeHorizon(e.target.value as any)}
+              onChange={(e) => setTimeHorizon(e.target.value as '30days' | '7days' | '90days' | 'all')}
               className="w-full h-9 px-2.5 rounded-lg border border-border bg-card text-primary text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
             >
               <option value="30days">🗓️ Past 1 Month (30 Days)</option>
@@ -202,7 +208,7 @@ export function ManagerSeatsHistoryAuditModal({
             type="button"
             data-testid="manager-audit-copy-report-btn"
             onClick={handleCopyReport}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-secondary hover:text-primary transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
           >
             {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
             <span>{copied ? 'Copied' : 'Copy Audit Report'}</span>
@@ -216,7 +222,7 @@ export function ManagerSeatsHistoryAuditModal({
               <p className="text-secondary text-xs">
                 No students found on Seat {selectedSeat} within the selected audit period.
               </p>
-              <p className="text-[11px] text-secondary/70">
+              <p className="text-[11px] text-secondary">
                 Try switching the time horizon to "Past 3 Months" or "All Recorded Time".
               </p>
             </div>
@@ -224,7 +230,7 @@ export function ManagerSeatsHistoryAuditModal({
             seatOccupants.map((occ, idx) => (
               <div
                 key={`${occ.smartId}-${occ.occupiedFrom}-${idx}`}
-                className="p-3 rounded-xl border border-border bg-surface hover:border-primary/40 transition-colors space-y-1.5"
+                className="p-3 rounded-xl border border-border bg-surface hover:border-primary motion-safe:transition-colors space-y-1.5"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -245,7 +251,7 @@ export function ManagerSeatsHistoryAuditModal({
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between text-[11px] text-secondary pt-1 border-t border-border/50">
+                <div className="flex flex-wrap items-center justify-between text-[11px] text-secondary pt-1 border-t border-border">
                   <span className="flex items-center gap-1 font-mono">
                     <Calendar size={11} className="text-secondary" />
                     {occ.occupiedFrom} → {occ.occupiedTill}
@@ -269,7 +275,7 @@ export function ManagerSeatsHistoryAuditModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer"
             >
               Close
             </button>
@@ -277,7 +283,7 @@ export function ManagerSeatsHistoryAuditModal({
               type="button"
               data-testid="manager-audit-apply-filter-btn"
               onClick={handleApplyFilter}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:opacity-90 transition-all shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:opacity-90 motion-safe:transition-all shadow-sm cursor-pointer"
             >
               <Filter size={13} />
               <span>Filter Main Table to Seat {selectedSeat}</span>

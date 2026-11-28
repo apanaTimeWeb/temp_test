@@ -12,9 +12,9 @@ MapPin,
 Monitor,
 Smartphone,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import type { ManagerActiveSession } from '../types/ManagerSettingsSecurityTypes';
+import type { ManagerActiveSession } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
 
 interface ManagerSettingsSecurityActiveSessionsPanelProps {
   sessions: ManagerActiveSession[];
@@ -29,6 +29,11 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
 }: ManagerSettingsSecurityActiveSessionsPanelProps) {
   const [showLogoutAllModal, setShowLogoutAllModal] = useState(false);
   const [revokingId, setRevokingId] = useState<string | null>(null);
+  const revokeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (revokeTimerRef.current !== null) window.clearTimeout(revokeTimerRef.current);
+  }, []);
 
   const getDeviceIcon = (session: ManagerActiveSession) => {
     if (session.deviceType === 'mobile') {
@@ -42,17 +47,19 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
 
   const handleRevoke = (id: string, deviceName: string) => {
     setRevokingId(id);
-    setTimeout(() => {
+    if (revokeTimerRef.current !== null) window.clearTimeout(revokeTimerRef.current);
+    revokeTimerRef.current = window.setTimeout(() => {
+      revokeTimerRef.current = null;
       onRevokeSession(id);
       setRevokingId(null);
-      toast.success(`Session ended for ${deviceName}`);
+      toast.success(`Session ended for ${deviceName}`, { id: `revoke-session-${id}` });
     }, 250);
   };
 
   const handleConfirmLogoutAll = () => {
     onLogoutAllOtherSessions();
     setShowLogoutAllModal(false);
-    toast.success('All other devices have been logged out.');
+    toast.success('All other devices have been logged out.', { id: 'logout-all-sessions' });
   };
 
   const otherSessionsCount = sessions.filter((s) => !s.isCurrent).length;
@@ -75,7 +82,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
           <button
             type="button"
             onClick={() => setShowLogoutAllModal(true)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 transition-all cursor-pointer self-start sm:self-auto shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 motion-safe:transition-all cursor-pointer self-start sm:self-auto shrink-0"
           >
             <LogOut size={13} />
             <span>Log Out All Other Devices ({otherSessionsCount})</span>
@@ -88,10 +95,10 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
         {sessions.map((session) => (
           <div
             key={session.id}
-            className={`rounded-xl border p-3.5 sm:p-4 transition-all ${
+            className={`rounded-xl border p-3.5 sm:p-4 motion-safe:transition-all ${
               session.isCurrent
                 ? 'border-emerald-500/30 bg-emerald-500/5 shadow-xs'
-                : 'border-white/10 bg-[#0c0d24]/60 hover:bg-[#0c0d24]'
+                : 'mgr-sec-session-card'
             }`}
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -156,7 +163,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
                     type="button"
                     onClick={() => handleRevoke(session.id, session.device)}
                     disabled={revokingId === session.id}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 transition-all cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 motion-safe:transition-all cursor-pointer disabled:opacity-50"
                   >
                     {revokingId === session.id ? <ButtonLoader icon="key-round" /> : <LogOut size={12} />}
                     <span>{revokingId === session.id ? 'Revoking...' : 'Revoke Session'}</span>
@@ -170,8 +177,8 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
 
       {/* Log Out All Modal */}
       {showLogoutAllModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
-          <div className="w-full max-w-sm rounded-xl border border-white/10 bg-[#0e1133] p-5 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4">
+          <div className="mgr-sec-modal-surface w-full max-w-sm rounded-xl border p-5 space-y-4 shadow-xl">
             <div className="flex items-center gap-2.5 text-rose-400">
               <AlertTriangle size={20} />
               <h4 className="text-sm font-bold text-white">Log out all other devices?</h4>

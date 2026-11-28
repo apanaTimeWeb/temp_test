@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Render the members directory kpi section section of the components feature. It does not own backend persistence or cross-feature business logic.
-import type { ManagerMembersDirectoryKpiSectionProps,ManagerMembersDirectoryTab } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
+import '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_styles/ManagerMembersDirectoryStyles.css';
+import type { ManagerMembersDirectoryKpiSectionProps, ManagerMembersDirectoryTab } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { UserCheck,UserMinus,Users,UserX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -28,10 +29,10 @@ export function ManagerMembersDirectoryKpiSection({
       badge: timeHorizonLabel,
       badgeStyle: 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30',
       subtext: 'All registered members',
-      stroke: '#818cf8',
-      unselectedBg: 'border-indigo-500/30 bg-gradient-to-br from-indigo-950/60 via-[#141842]/70 to-indigo-900/40 hover:border-indigo-400/60 shadow-lg shadow-indigo-950/30',
-      activeBorder: 'border-2 border-indigo-400 shadow-xl shadow-indigo-500/40 bg-gradient-to-br from-indigo-950/90 via-[#191d52] to-indigo-900/70',
-      activeTopBar: 'bg-indigo-400 shadow-[0_0_14px_rgba(99,102,241,1)]',
+      strokeClass: 'text-indigo-400',
+      unselectedBg: 'border-indigo-500/30 md-kpi-total-idle hover:border-indigo-400/60 shadow-lg shadow-indigo-950/30',
+      activeBorder: 'border-2 border-indigo-400 shadow-xl shadow-indigo-500/40 md-kpi-total-active',
+      activeTopBar: 'bg-indigo-400 md-kpi-total-bar',
       activeTag: 'bg-indigo-500/30 text-indigo-300 border border-indigo-400/50',
     },
     {
@@ -46,10 +47,10 @@ export function ManagerMembersDirectoryKpiSection({
       badge: `${activeRate} Active`,
       badgeStyle: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
       subtext: 'Valid subscriptions',
-      stroke: '#34d399',
-      unselectedBg: 'border-emerald-500/30 bg-gradient-to-br from-emerald-950/60 via-[#0a241b]/70 to-emerald-900/40 hover:border-emerald-400/60 shadow-lg shadow-emerald-950/30',
-      activeBorder: 'border-2 border-emerald-400 shadow-xl shadow-emerald-500/40 bg-gradient-to-br from-emerald-950/90 via-[#0e3326] to-emerald-900/70',
-      activeTopBar: 'bg-emerald-400 shadow-[0_0_14px_rgba(16,185,129,1)]',
+      strokeClass: 'text-emerald-400',
+      unselectedBg: 'border-emerald-500/30 md-kpi-active-idle hover:border-emerald-400/60 shadow-lg shadow-emerald-950/30',
+      activeBorder: 'border-2 border-emerald-400 shadow-xl shadow-emerald-500/40 md-kpi-active-sel',
+      activeTopBar: 'bg-emerald-400 md-kpi-active-bar',
       activeTag: 'bg-emerald-500/30 text-emerald-300 border border-emerald-400/50',
     },
     {
@@ -64,10 +65,10 @@ export function ManagerMembersDirectoryKpiSection({
       badge: expiredMembers > 0 ? `${expiredMembers} Expired` : '0 Expired',
       badgeStyle: 'bg-rose-500/15 text-rose-300 border border-rose-500/30',
       subtext: 'Needs renewal',
-      stroke: '#f87171',
-      unselectedBg: 'border-rose-500/30 bg-gradient-to-br from-rose-950/60 via-[#260e19]/70 to-rose-900/40 hover:border-rose-400/60 shadow-lg shadow-rose-950/30',
-      activeBorder: 'border-2 border-rose-400 shadow-xl shadow-rose-500/40 bg-gradient-to-br from-rose-950/90 via-[#361324] to-rose-900/70',
-      activeTopBar: 'bg-rose-400 shadow-[0_0_14px_rgba(244,63,94,1)]',
+      strokeClass: 'text-rose-400',
+      unselectedBg: 'border-rose-500/30 md-kpi-expired-idle hover:border-rose-400/60 shadow-lg shadow-rose-950/30',
+      activeBorder: 'border-2 border-rose-400 shadow-xl shadow-rose-500/40 md-kpi-expired-sel',
+      activeTopBar: 'bg-rose-400 md-kpi-expired-bar',
       activeTag: 'bg-rose-500/30 text-rose-300 border border-rose-400/50',
     },
     {
@@ -82,10 +83,10 @@ export function ManagerMembersDirectoryKpiSection({
       badge: suspendedMembers > 0 ? `${suspendedMembers} On Hold` : '0 On Hold',
       badgeStyle: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
       subtext: 'Account on hold',
-      stroke: '#fbbf24',
-      unselectedBg: 'border-amber-500/30 bg-gradient-to-br from-amber-950/60 via-[#261708]/70 to-amber-900/40 hover:border-amber-400/60 shadow-lg shadow-amber-950/30',
-      activeBorder: 'border-2 border-amber-400 shadow-xl shadow-amber-500/40 bg-gradient-to-br from-amber-950/90 via-[#36210b] to-amber-900/70',
-      activeTopBar: 'bg-amber-400 shadow-[0_0_14px_rgba(245,158,11,1)]',
+      strokeClass: 'text-amber-400',
+      unselectedBg: 'border-amber-500/30 md-kpi-suspended-idle hover:border-amber-400/60 shadow-lg shadow-amber-950/30',
+      activeBorder: 'border-2 border-amber-400 shadow-xl shadow-amber-500/40 md-kpi-suspended-sel',
+      activeTopBar: 'bg-amber-400 md-kpi-suspended-bar',
       activeTag: 'bg-amber-500/30 text-amber-300 border border-amber-400/50',
     },
   ];
@@ -100,7 +101,7 @@ export function ManagerMembersDirectoryKpiSection({
             type="button"
             data-testid={`manager-kpi-card-${kpi.id}`}
             onClick={() => onSelectTab?.(kpi.tab)}
-            className={`group relative overflow-hidden rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3 text-left transition-all duration-300 cursor-pointer ${
+            className={`group relative overflow-hidden rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3 text-left motion-safe:transition-all motion-safe:duration-slow cursor-pointer ${
               isSelected
                 ? `${kpi.activeBorder} scale-[1.01] -translate-y-0.5 z-10 opacity-100 shadow-xl`
                 : `${kpi.unselectedBg} opacity-85 hover:opacity-100 hover:scale-[1.01]`
@@ -113,8 +114,8 @@ export function ManagerMembersDirectoryKpiSection({
             )}
 
             {/* Decorative Sparkline */}
-            <svg aria-hidden="true" className="absolute bottom-0 right-0 w-28 h-14 opacity-15 group-hover:opacity-30 motion-safe:transition-opacity pointer-events-none" viewBox="0 0 150 45">
-              <path d="M0,32 Q25,12 50,26 T95,15 T135,24 T150,6" fill="none" stroke={kpi.stroke} strokeWidth="2.5" strokeLinecap="round" />
+            <svg aria-hidden="true" className={`absolute bottom-0 right-0 w-28 h-14 opacity-15 group-hover:opacity-30 motion-safe:transition-opacity pointer-events-none ${kpi.strokeClass}`} viewBox="0 0 150 45">
+              <path d="M0,32 Q25,12 50,26 T95,15 T135,24 T150,6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
             </svg>
 
             <div className="flex items-center justify-between gap-2 min-w-0 relative z-10">
@@ -128,7 +129,7 @@ export function ManagerMembersDirectoryKpiSection({
                   </span>
                 )}
               </div>
-              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shadow-xs shrink-0 transition-transform group-hover:scale-110 ${kpi.iconBg} ${kpi.iconColor}`}>
+              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shadow-xs shrink-0 motion-safe:transition-transform group-hover:scale-110 ${kpi.iconBg} ${kpi.iconColor}`}>
                 <kpi.icon size={18} />
               </div>
             </div>

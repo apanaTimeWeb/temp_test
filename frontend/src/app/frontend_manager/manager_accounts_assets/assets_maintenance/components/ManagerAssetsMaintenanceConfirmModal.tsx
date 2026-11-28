@@ -1,8 +1,9 @@
 'use client';
 
+import '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceStyles.css';
 import { AlertCircle,CheckCircle2,Wrench,X } from 'lucide-react';
 import { useEffect,useRef } from 'react';
-import type { MaintenanceLogItem } from './ManagerAssetsMaintenanceTable';
+import type { MaintenanceLogItem } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceTable';
 
 export interface ManagerAssetsMaintenanceConfirmModalProps {
   isOpen: boolean;
@@ -50,7 +51,7 @@ export function ManagerAssetsMaintenanceConfirmModal({
       aria-modal="true"
       aria-labelledby="maintenance-confirm-title"
       aria-describedby="maintenance-confirm-desc"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
       onClick={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}
@@ -59,7 +60,7 @@ export function ManagerAssetsMaintenanceConfirmModal({
         <button
           type="button"
           onClick={onCancel}
-          className="absolute right-4 top-4 p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-hover transition-colors"
+          className="absolute right-4 top-4 p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors"
           aria-label="Close dialog"
         >
           <X size={18} />
@@ -110,7 +111,7 @@ export function ManagerAssetsMaintenanceConfirmModal({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -118,14 +119,9 @@ export function ManagerAssetsMaintenanceConfirmModal({
             ref={confirmBtnRef}
             type="button"
             onClick={onConfirm}
-            style={{
-              boxShadow: isCompleting
-                ? '0 0 16px rgba(16, 185, 129, 0.45)'
-                : '0 0 16px rgba(14, 165, 233, 0.45)',
-              backgroundColor: isCompleting ? '#10b981' : '#0ea5e9',
-              borderColor: isCompleting ? '#34d399' : '#38bdf8',
-            }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-semibold hover:opacity-95 transition-all cursor-pointer border"
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-semibold hover:opacity-95 motion-safe:transition-all cursor-pointer border ${
+              isCompleting ? 'mm-pill-routine-active' : 'mm-pill-preventive-active'
+            }`}
           >
             {isCompleting ? <CheckCircle2 size={14} /> : <Wrench size={14} />}
             Confirm & Advance

@@ -2,19 +2,24 @@
 
 import { CheckCircle2, Coins, Handshake, Megaphone, Receipt, RotateCcw, Save, Send, UserX, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_styles/ManagerCommunicationWhatsappTemplatesManager_whatsapp_templates.css';
+import { DEMO_PREVIEW_AMOUNT } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/config/manager_communication_whatsapp_templates.demo_data';
+import {
+  TEMPLATE_CONFIGS,
+  VARIABLE_CHIP_CONFIGS,
+} from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesConfig';
+import { ManagerCommunicationWhatsappTemplatesSidebar } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesSidebar';
+import { ManagerCommunicationWhatsappTemplatesTestModal } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesTestModal';
+import { ManagerCommunicationWhatsappTemplatesVariablePreview } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesVariablePreview';
 import { MANAGER_COMMUNICATION_TEMPLATE_VARIABLES } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/constants/ManagerCommunicationWhatsappTemplatesConstants';
 import {
   MANAGER_COMMUNICATION_SAMPLE_WHATSAPP_TEMPLATES,
   type Template,
 } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/hooks/ManagerCommunicationWhatsappTemplatesDemoRepository';
 import type { ManagerCommunicationWhatsappTemplatesRouteQueryProps } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
-import { ManagerCommunicationWhatsappTemplatesVariablePreview } from './ManagerCommunicationWhatsappTemplatesVariablePreview';
-import { ManagerCommunicationWhatsappTemplatesSidebar } from './ManagerCommunicationWhatsappTemplatesSidebar';
-import { VARIABLE_CHIP_CONFIGS, TEMPLATE_CONFIGS } from './ManagerCommunicationWhatsappTemplatesConfig';
-import { ManagerCommunicationWhatsappTemplatesTestModal } from './ManagerCommunicationWhatsappTemplatesTestModal';
 
 const VARS = MANAGER_COMMUNICATION_TEMPLATE_VARIABLES;
 const INIT = MANAGER_COMMUNICATION_SAMPLE_WHATSAPP_TEMPLATES;
@@ -42,6 +47,13 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
   const [showTest, setShowTest] = useState(false);
   const [testPhone, setTestPhone] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const focusTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+  }, []);
 
   const active = templates.find((t) => t.id === activeId) || templates[0];
   const charCount = active.body.length;
@@ -61,7 +73,9 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
     const nextBody = active.body.slice(0, start) + v + active.body.slice(end);
     if (nextBody.length > MAX_CHARS) return;
     updateBody(nextBody);
-    setTimeout(() => {
+    if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
+    focusTimerRef.current = window.setTimeout(() => {
+      focusTimerRef.current = null;
       el.focus();
       el.setSelectionRange(start + v.length, start + v.length);
     }, 0);
@@ -70,25 +84,26 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
   const [toastFeedback, setToastFeedback] = useState<string | null>(null);
 
   const handleSave = () => {
-    toast.success(`Template "${templateLabel(active)}" saved successfully!`);
+    toast.success(`Template "${templateLabel(active)}" saved successfully!`, { id: 'manager-wa-tpl-save' });
     setToastFeedback(`Template "${templateLabel(active)}" saved successfully!`);
-    setTimeout(() => setToastFeedback(null), 4000);
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => { setToastFeedback(null); toastTimerRef.current = null; }, 4000);
   };
 
   const handleTest = () => {
     const clean = testPhone.replace(/\D/g, '');
     if (clean.length !== 10 || !/^[6-9]\d{9}$/.test(clean)) {
-      toast.error('Please enter a valid 10-digit mobile number.');
+      toast.error('Please enter a valid 10-digit mobile number.', { id: 'manager-wa-tpl-test-err' });
       return;
     }
-    toast.success(`Test WhatsApp template message dispatched to +91 ${clean}!`);
+    toast.success(`Test WhatsApp template message dispatched to +91 ${clean}!`, { id: 'manager-wa-tpl-test-ok' });
     setShowTest(false);
     setTestPhone('');
   };
 
   const preview = active.body
     .replace(/{(?:name|student_name|student)}/g, 'Rahul Sharma')
-    .replace(/{(?:amount|fee|fees)}/g, '₹1,000')
+    .replace(/{(?:amount|fee|fees)}/g, DEMO_PREVIEW_AMOUNT)
     .replace(/{(?:duedate|due_date|date)}/g, '15-Apr-2026')
     .replace(/{(?:planname|plan)}/g, 'Monthly Plan')
     .replace(/{(?:libraryname|branch)}/g, 'Library OS')
@@ -122,7 +137,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
           <button
             type="button"
             onClick={() => setShowTest(true)}
-            className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2 px-4 rounded-xl cursor-pointer hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 transition-all flex-1 sm:flex-initial"
+            className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2 px-4 rounded-xl cursor-pointer hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 motion-safe:transition-all flex-1 sm:flex-initial"
           >
             <Send size={14} className="text-emerald-400" />
             <span>{tManagerUi('send_test')}</span>
@@ -130,7 +145,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
           <button
             type="button"
             onClick={handleSave}
-            className="mgr-btn-primary inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2 px-5 rounded-xl shadow-sm cursor-pointer transition-all flex-1 sm:flex-initial"
+            className="mgr-btn-primary inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2 px-5 rounded-xl shadow-sm cursor-pointer motion-safe:transition-all flex-1 sm:flex-initial"
           >
             <Save size={14} />
             <span>Save Template</span>
@@ -213,14 +228,14 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
               <div className="flex flex-wrap gap-2">
                 {VARS.map((v) => {
                   const style = VARIABLE_CHIP_CONFIGS[v] || {
-                    bg: 'bg-primary/10', text: 'text-primary', border: 'border-primary/25', hover: 'hover:bg-primary/20 hover:border-primary/40', title: v,
+                    bg: 'bg-primary-subtle', text: 'text-primary', border: 'border-border', hover: 'hover:bg-surface-hover hover:border-primary', title: v,
                   };
                   return (
                     <button
                       type="button"
                       key={v}
                       onClick={() => insertVar(v)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all duration-150 cursor-pointer shadow-xs border ${style.bg} ${style.text} ${style.border} ${style.hover} active:scale-95`}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold motion-safe:transition-all motion-safe:duration-fast cursor-pointer shadow-xs border ${style.bg} ${style.text} ${style.border} ${style.hover} active:scale-95`}
                       title={`Click to insert ${v} (${style.title})`}
                     >
                       <span className="font-bold opacity-80">+</span>
@@ -236,7 +251,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
               <button
                 type="button"
                 onClick={() => setShowTest(true)}
-                className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl cursor-pointer hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 transition-all w-full sm:w-auto"
+                className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl cursor-pointer hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 motion-safe:transition-all w-full sm:w-auto"
               >
                 <Send size={13} className="text-emerald-400" />
                 <span>{tManagerUi('send_test')}</span>
@@ -244,7 +259,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
               <button
                 type="button"
                 onClick={handleSave}
-                className="mgr-btn-primary inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2.5 px-6 rounded-xl shadow-sm cursor-pointer transition-all w-full sm:w-auto"
+                className="mgr-btn-primary inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2.5 px-6 rounded-xl shadow-sm cursor-pointer motion-safe:transition-all w-full sm:w-auto"
               >
                 <Save size={13} />
                 <span>Save Template</span>

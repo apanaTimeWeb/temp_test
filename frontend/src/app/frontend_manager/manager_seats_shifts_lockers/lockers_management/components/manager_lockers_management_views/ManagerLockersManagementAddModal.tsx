@@ -1,6 +1,7 @@
 'use client';
 
-import { DoorClosed,Key,Plus,X } from 'lucide-react';
+import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
+import { DoorClosed, Key, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
@@ -30,7 +31,7 @@ export function ManagerLockersManagementAddModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 motion-safe:animate-in fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ss-locker-add-title"
@@ -39,13 +40,13 @@ export function ManagerLockersManagementAddModal({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4 animate-in fade-in-50 zoom-in-95"
+        className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4 motion-safe:animate-in fade-in-50 zoom-in-95"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-3.5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center shrink-0">
               <DoorClosed size={20} />
             </div>
             <div>
@@ -60,7 +61,7 @@ export function ManagerLockersManagementAddModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-secondary hover:text-primary p-1.5 rounded-lg hover:bg-surface-hover transition-colors cursor-pointer"
+            className="text-secondary hover:text-primary p-1.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X size={18} />
@@ -97,7 +98,7 @@ export function ManagerLockersManagementAddModal({
               </p>
             )}
             <p className="text-[11px] text-secondary">
-              A standard physical key tag and ₹500 security deposit requirement will be initialized for this locker.
+              A standard physical key tag and {formatManagerLockerInr(500)} security deposit requirement will be initialized for this locker.
             </p>
           </div>
 

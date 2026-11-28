@@ -1,0 +1,1 @@
+export { ADMIN_COMMUNICATION_NOTIFICATION_DEMO_DATA as ADMIN_COMMUNICATION_NOTIFICATION_FIXTURES } from '@/app/frontend_admin/admin_communication/communication_notification_center/config/admin_communication_notification_center.demo_data';

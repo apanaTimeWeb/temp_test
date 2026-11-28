@@ -1,8 +1,9 @@
 'use client';
 // RESPONSIBILITY: Modal dialog for reporting lost locker keys and imposing fine/penalties, directly resolving situations where students leave seat but keep or lose the locker key.
-import { AlertTriangle,KeyRound,X } from 'lucide-react';
-import React,{ useState } from 'react';
-import type { ManagerLockersManagementSampleLocker as Locker } from '../../mocks/manager_lockers_management_fixtures/ManagerLockersManagementSampleFixtures';
+import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/config/manager_lockers_management.demo_data';
+import { formatManagerLockerInr, getManagerLockerCurrencySymbol } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
+import { AlertTriangle, KeyRound, X } from 'lucide-react';
+import React, { useState } from 'react';
 
 export interface ManagerLockersManagementLostKeyModalProps {
   isOpen: boolean;
@@ -37,7 +38,7 @@ export function ManagerLockersManagementLostKeyModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="manager-lost-key-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-3 sm:p-4 overflow-y-auto backdrop-blur-xs animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-3 sm:p-4 overflow-y-auto backdrop-blur-xs motion-safe:animate-in fade-in"
       onClick={onClose}
     >
       <div
@@ -62,7 +63,7 @@ export function ManagerLockersManagementLostKeyModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-secondary hover:text-primary hover:bg-surface transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-secondary hover:text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X size={18} />
@@ -96,7 +97,7 @@ export function ManagerLockersManagementLostKeyModal({
           </div>
           <div>
             <span className="text-[10px] text-secondary uppercase font-semibold block">Escrow Deposit</span>
-            <span className="font-bold text-emerald-400">₹{depositHeld}.00</span>
+            <span className="font-bold text-emerald-400">{formatManagerLockerInr(depositHeld, true)}</span>
           </div>
         </div>
 
@@ -104,10 +105,12 @@ export function ManagerLockersManagementLostKeyModal({
           {/* Fine Penalty Input */}
           <div className="space-y-1.5">
             <label htmlFor="lost-key-fine-input" className="text-xs font-bold text-secondary uppercase tracking-wider block">
-              Lost Key Fine Amount (₹)
+              Lost Key Fine Amount ({getManagerLockerCurrencySymbol()})
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary">₹</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary">
+                {getManagerLockerCurrencySymbol()}
+              </span>
               <input maxLength={30}
                 id="lost-key-fine-input"
                 data-testid="manager-lost-key-fine-input"
@@ -121,7 +124,7 @@ export function ManagerLockersManagementLostKeyModal({
               />
             </div>
             <p className="text-[11px] text-secondary">
-              Standard replacement cylinder and duplicate master key cost is ₹150.
+              Standard replacement cylinder and duplicate master key cost is {formatManagerLockerInr(150)}.
             </p>
           </div>
 
@@ -140,10 +143,10 @@ export function ManagerLockersManagementLostKeyModal({
               />
               <div>
                 <span className="font-bold text-primary block">
-                  Deduct from Held Security Deposit (₹{depositHeld} held)
+                  Deduct from Held Security Deposit ({formatManagerLockerInr(depositHeld)} held)
                 </span>
                 <span className="text-[11px] text-secondary">
-                  ₹{fineAmount} penalty deducted directly. Net refund payable to student: <strong>₹{netRefund}.00</strong>.
+                  {formatManagerLockerInr(fineAmount)} penalty deducted directly. Net refund payable to student: <strong>{formatManagerLockerInr(netRefund, true)}</strong>.
                 </span>
               </div>
             </label>
@@ -158,10 +161,10 @@ export function ManagerLockersManagementLostKeyModal({
               />
               <div>
                 <span className="font-bold text-primary block">
-                  Add Lost Key Fine to Student's Pending Dues
+                  Add Lost Key Fine to Student&apos;s Pending Dues
                 </span>
                 <span className="text-[11px] text-secondary">
-                  Charge ₹{fineAmount} penalty directly to student profile. Full deposit remains unaffected.
+                  Charge {formatManagerLockerInr(fineAmount)} penalty directly to student profile. Full deposit remains unaffected.
                 </span>
               </div>
             </label>
@@ -188,14 +191,14 @@ export function ManagerLockersManagementLostKeyModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               data-testid="manager-confirm-lost-key-fine-btn"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm motion-safe:transition-all cursor-pointer"
             >
               <KeyRound size={14} />
               <span>Apply Fine & Confirm</span>

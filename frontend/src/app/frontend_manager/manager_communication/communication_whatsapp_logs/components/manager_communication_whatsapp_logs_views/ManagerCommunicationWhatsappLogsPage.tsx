@@ -5,16 +5,17 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_styles/ManagerCommunicationWhatsappLogsManager_whatsapp_logs.css';
 import { ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialog } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_dialogs/ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialog';
 import ManagerCommunicationWhatsappLogsNativeTable from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_table_parts/ManagerCommunicationWhatsappLogsNativeTable';
+import { ManagerCommunicationWhatsappLogsFilterBar } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_views/ManagerCommunicationWhatsappLogsFilterBar';
+import { ManagerCommunicationWhatsappLogsKpis } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_views/ManagerCommunicationWhatsappLogsKpis';
+import { buildLogColumns } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_views/ManagerCommunicationWhatsappLogsTableColumns';
 import {
   MANAGER_COMMUNICATION_SAMPLE_WHATSAPP_LOGS,
   type WaLog,
 } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/hooks/ManagerCommunicationWhatsappLogsDemoRepository';
 import type { ManagerCommunicationWhatsappLogsRouteQueryProps } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/types/ManagerCommunicationWhatsappLogsComponentTypes';
-import { ManagerCommunicationWhatsappLogsKpis } from './ManagerCommunicationWhatsappLogsKpis';
-import { ManagerCommunicationWhatsappLogsFilterBar } from './ManagerCommunicationWhatsappLogsFilterBar';
-import { buildLogColumns } from './ManagerCommunicationWhatsappLogsTableColumns';
 
 const LOGS = MANAGER_COMMUNICATION_SAMPLE_WHATSAPP_LOGS;
 
@@ -73,25 +74,31 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
   };
 
   const handleExportCsv = () => {
-    const headers = 'ID,Date Time,Phone,Student,Dispatch Mode,Type,Status,Error,Message\n';
+    const escapeCsvCell = (value: unknown): string => {
+      const text = String(value ?? '');
+      const safeText = /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+      return `"${safeText.replace(/"/g, '""')}"`;
+    };
+    const headers = ['ID', 'Date Time', 'Phone', 'Student', 'Dispatch Mode', 'Type', 'Status', 'Error', 'Message'].map(escapeCsvCell).join(',') + '\n';
     const rows = filtered
-      .map(
-        (l) =>
-          `"${l.id}","${l.dateTime}","${l.phone}","${l.student}","${l.channelType || 'WhatsApp Web (Free)'}","${l.type}","${l.status}","${(l.error || '').replace(/"/g, '""')}","${l.message.replace(/"/g, '""')}"`
+      .map((l) =>
+        [l.id, l.dateTime, l.phone, l.student, l.channelType || 'WhatsApp Web (Free)', l.type, l.status, l.error || '', l.message]
+          .map(escapeCsvCell)
+          .join(',')
       )
       .join('\n');
-    const blob = new Blob([headers + rows], { type: 'text/csv;charset=utf-8' });
+    const blob = new Blob([`\uFEFF${headers}${rows}`], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
     anchor.download = `whatsapp_logs_${new Date().toISOString().slice(0, 10)}.csv`;
     anchor.click();
-    URL.revokeObjectURL(url);
-    toast.success('WhatsApp delivery logs exported to CSV successfully');
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast.success('WhatsApp delivery logs exported to CSV successfully', { id: 'manager-wa-logs-export-csv' });
   };
 
   const handlePrint = () => window.print();
-  const handleRefresh = () => toast.success('WhatsApp delivery logs feed refreshed');
+  const handleRefresh = () => toast.success('WhatsApp delivery logs feed refreshed', { id: 'manager-wa-logs-refresh' });
 
   const totalCount = LOGS.length;
   const deliveredCount = LOGS.filter((l) => l.status === 'Delivered').length;
@@ -126,7 +133,7 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
           <button
             type="button"
             onClick={handleRefresh}
-            className="p-2 rounded-xl border border-border bg-card text-secondary hover:text-primary hover:bg-surface-hover transition-colors cursor-pointer"
+            className="p-2 rounded-xl border border-border bg-card text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             title="Refresh Logs Feed"
           >
             <RotateCw size={15} />
@@ -134,7 +141,7 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-primary border border-border shadow-xs cursor-pointer transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all"
             title="Export CSV"
           >
             <Download size={13} className="text-secondary" />
@@ -143,7 +150,7 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-primary border border-border shadow-xs cursor-pointer transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all"
             title="Print Delivery Audit"
           >
             <Printer size={13} className="text-secondary" />
@@ -192,7 +199,7 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
         log={viewLog}
         typeLabel={viewLog?.type ? viewLog.type.replace('_', ' ').toUpperCase() : 'WHATSAPP'}
         statusLabel={viewLog?.status || 'Sent'}
-        typeClassName="bg-primary/10 text-primary border-primary/25"
+        typeClassName="bg-primary-subtle text-primary border-border"
         statusClassName="bg-emerald-500/10 text-emerald-400 border-emerald-500/25"
         onClose={() => setViewLog(null)}
         labels={{

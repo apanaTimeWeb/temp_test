@@ -2,7 +2,7 @@
 
 import { History,KeyRound,MonitorSmartphone,Shield } from 'lucide-react';
 import React from 'react';
-import type { ManagerSecurityTab } from '../types/ManagerSettingsSecurityTypes';
+import type { ManagerSecurityTab } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
 
 interface ManagerSettingsSecurityTabsProps {
   activeTab: ManagerSecurityTab;
@@ -51,7 +51,7 @@ export function ManagerSettingsSecurityTabs({
   ];
 
   return (
-    <div className="border-b border-white/10 bg-[#0a0c20]/60 px-3 sm:px-5">
+    <div className="mgr-sec-tabs-surface border-b px-3 sm:px-5">
       <nav className="flex space-x-1 sm:space-x-2 overflow-x-auto no-scrollbar" aria-label="Security Tabs">
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -62,7 +62,7 @@ export function ManagerSettingsSecurityTabs({
               key={tab.id}
               type="button"
               onClick={() => onTabChange(tab.id)}
-              className={`group inline-flex items-center gap-2 border-b-2 py-3 px-3 text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer ${
+              className={`group inline-flex items-center gap-2 border-b-2 py-3 px-3 text-xs sm:text-sm font-semibold motion-safe:transition-all whitespace-nowrap cursor-pointer ${
                 isActive
                   ? 'border-indigo-500 text-indigo-400'
                   : 'border-transparent text-slate-400 hover:border-slate-600 hover:text-slate-200'
@@ -71,7 +71,7 @@ export function ManagerSettingsSecurityTabs({
             >
               <Icon
                 size={16}
-                className={`transition-colors ${
+                className={`motion-safe:transition-colors ${
                   isActive ? 'text-indigo-400' : 'text-slate-500 group-hover:text-slate-300'
                 }`}
               />

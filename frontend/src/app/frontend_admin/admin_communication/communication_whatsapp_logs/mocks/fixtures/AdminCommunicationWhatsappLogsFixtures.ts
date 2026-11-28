@@ -1,0 +1,1 @@
+export { ADMIN_COMMUNICATION_WHATSAPP_LOGS_DEMO_DATA as ADMIN_COMMUNICATION_WHATSAPP_LOGS_FIXTURES } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/config/admin_communication_whatsapp_logs.demo_data';

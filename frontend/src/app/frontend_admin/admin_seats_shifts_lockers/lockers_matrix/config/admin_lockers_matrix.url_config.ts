@@ -1,15 +1,21 @@
-/**
- * Canonical UI/API contract for admin_lockers_matrix.
- * UI routes are source-verified; API operations remain explicitly unverified unless stated below.
- */
-export const ADMIN_LOCKERS_MATRIX_ROUTES = {
-  ROOT: '/admin/admin_seats_shifts_lockers/lockers_matrix',
-} as const;
+import { ADMIN_LOCKERS_ROOT } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/applicationInfrastructureAdminRouteConstants';
+export { ADMIN_LOCKERS_ROOT };
 
-export const ADMIN_LOCKERS_MATRIX_API = {
-  /** No verified feature-specific API endpoint/operation was supplied. */
-  CONTRACT_MISSING: null as string | null,
-} as const;
+/** Canonical route and observed API URL contract for locker management. */
+const adminLockersRoute = (view: string): string => {
+  const routes: Record<string, string> = {
+    lockers: '/admin/admin_seats_shifts_lockers/lockers_matrix',
+    matrix: '/admin/admin_seats_shifts_lockers/lockers_matrix',
+  };
+  return routes[view] ?? '/admin/admin_seats_shifts_lockers/seats_matrix';
+};
 
-/** Preserves the existing canonical route export without creating a re-export facade. */
-export const ADMIN_LOCKERS_MATRIX_CANONICAL_ROUTE = ADMIN_LOCKERS_MATRIX_ROUTES.ROOT;
+export const ADMIN_LOCKERS_ROUTE_LOCKERS = adminLockersRoute('lockers');
+export const ADMIN_LOCKERS_ROUTE_MATRIX = adminLockersRoute('matrix');
+export const ADMIN_LOCKERS_API_LOCKERS = '/seats_shifts_lockers/lockers' as const;
+export const ADMIN_LOCKERS_URLS = {
+  ROOT: ADMIN_LOCKERS_ROOT,
+  ROUTE_LOCKERS: ADMIN_LOCKERS_ROUTE_LOCKERS,
+  ROUTE_MATRIX: ADMIN_LOCKERS_ROUTE_MATRIX,
+  LOCKERS: ADMIN_LOCKERS_API_LOCKERS,
+} as const;

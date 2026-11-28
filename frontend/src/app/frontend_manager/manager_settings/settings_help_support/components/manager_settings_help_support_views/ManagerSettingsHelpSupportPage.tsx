@@ -8,13 +8,13 @@ import { toast } from 'sonner';
 
 import { ManagerSettingsHelpSupportTicketForm } from '@/app/frontend_manager/manager_settings/settings_help_support/components/manager_settings_help_support_forms/ManagerSettingsHelpSupportTicketForm';
 import { ManagerSettingsHelpSupportTabs } from '@/app/frontend_manager/manager_settings/settings_help_support/components/manager_settings_help_support_sections/ManagerSettingsHelpSupportTabs';
+import { ManagerSettingsHelpSupportAnnouncements } from '@/app/frontend_manager/manager_settings/settings_help_support/components/manager_settings_help_support_views/ManagerSettingsHelpSupportAnnouncements';
+import {
+  ManagerSettingsHelpSupportTicketsTable,
+  type TicketSortField,
+} from '@/app/frontend_manager/manager_settings/settings_help_support/components/manager_settings_help_support_views/ManagerSettingsHelpSupportTicketsTable';
 import { MANAGER_HELP_SUPPORT_TABS } from '@/app/frontend_manager/manager_settings/settings_help_support/constants/ManagerSettingsHelpSupportConstants';
 import { useManagerHelpSupportPageState } from '@/app/frontend_manager/manager_settings/settings_help_support/hooks/useManagerSettingsHelpSupportPageState';
-import { ManagerSettingsHelpSupportAnnouncements } from './ManagerSettingsHelpSupportAnnouncements';
-import {
-ManagerSettingsHelpSupportTicketsTable,
-type TicketSortField,
-} from './ManagerSettingsHelpSupportTicketsTable';
 
 export default function ManagerSettingsHelpSupportPage() {
   const tManagerUi = useTranslations('manager.manager_help_support.ui');
@@ -85,21 +85,25 @@ export default function ManagerSettingsHelpSupportPage() {
   const endItem = Math.min((effectivePage + 1) * pageSize, totalRows);
 
   const handleExportCsv = () => {
-    const headers = 'Ticket ID,Subject,Category,Priority,Status,Date\n';
+    const escapeCsvCell = (value: unknown): string => {
+      const text = String(value ?? '');
+      const safeText = /^[\u0000-\u0020]*[=+\-@]/.test(text) ? `'${text}` : text;
+      return `"${safeText.replace(/"/g, '""')}"`;
+    };
+    const headers = ['Ticket ID', 'Subject', 'Category', 'Priority', 'Status', 'Date'].map(escapeCsvCell).join(',') + '\n';
     const rows = sortedTickets
-      .map(
-        (t) =>
-          `"${t.id}","${t.subject.replace(/"/g, '""')}","${t.category}","${t.priority}","${t.status}","${t.date}"`
-      )
+      .map((t) => [t.id, t.subject, t.category, t.priority, t.status, t.date].map(escapeCsvCell).join(','))
       .join('\n');
-    const blob = new Blob([headers + rows], { type: 'text/csv;charset=utf-8' });
+    const blob = new Blob([`\uFEFF${headers}${rows}`], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
     anchor.download = `support_tickets_${new Date().toISOString().slice(0, 10)}.csv`;
     anchor.click();
-    URL.revokeObjectURL(url);
-    toast.success('Support tickets exported to CSV successfully');
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast.success('Support tickets exported to CSV successfully', {
+      id: 'manager-support-tickets-export',
+    });
   };
 
   const handleResetFilters = () => {
@@ -249,7 +253,7 @@ export default function ManagerSettingsHelpSupportPage() {
                   <button
                     type="button"
                     onClick={() => setTicketTab('My Tickets')}
-                    className="mgr-btn-outline text-xs sm:text-sm inline-flex items-center gap-1.5 shrink-0 self-start sm:self-auto py-2 px-3.5 rounded-lg hover:bg-surface-hover transition-colors cursor-pointer"
+                    className="mgr-btn-outline text-xs sm:text-sm inline-flex items-center gap-1.5 shrink-0 self-start sm:self-auto py-2 px-3.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
                     title="Back to tickets list"
                   >
                     <ArrowLeft size={14} />

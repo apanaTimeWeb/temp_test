@@ -1,10 +1,11 @@
 'use client';
 
 import { ManagerFinancePaymentPromisesEmptyState } from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/manager_finance_payment_promises_empty_states/ManagerFinancePaymentPromisesEmptyState';
+import { ManagerFinancePaymentPromisesPagination } from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesPagination';
 import { MANAGER_FINANCE_PAYMENT_PROMISE_STATUS_BADGE } from '@/app/frontend_manager/manager_finance/finance_payment_promises/constants/ManagerFinancePaymentPromisesPaymentPromiseConstants';
-import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/mocks/manager_finance_payment_promises_fixtures/ManagerFinancePaymentPromisesPaymentPromiseSampleFixtures';
-import { ManagerFinancePaymentPromisesPagination } from './ManagerFinancePaymentPromisesPagination';
-import { ArrowDown,ArrowUp,ArrowUpDown,CheckCircle,Edit3,Eye,IndianRupee,MessageCircle,PhoneCall } from 'lucide-react';
+import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
+import { formatPromiseInr, getPromiseMajorUnits } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
+import { ArrowDown, ArrowUp, ArrowUpDown, CheckCircle, Edit3, Eye, IndianRupee, MessageCircle, PhoneCall } from 'lucide-react';
 
 export type PromiseSortField = 'studentName' | 'promisedAmount' | 'expectedDate' | 'daysUntilDue' | 'status' | 'timesChanged';
 
@@ -86,7 +87,7 @@ export default function ManagerFinancePaymentPromisesTable({
           <thead>
             <tr className="border-b border-border bg-muted text-xs font-semibold text-secondary">
               <th
-                className="py-3 px-4 cursor-pointer hover:text-primary transition-colors select-none"
+                className="py-3 px-4 cursor-pointer hover:text-primary motion-safe:transition-colors select-none"
                 onClick={() => onToggleSort('studentName')}
                 role="columnheader"
               >
@@ -96,7 +97,7 @@ export default function ManagerFinancePaymentPromisesTable({
                 </div>
               </th>
               <th
-                className="py-3 px-4 cursor-pointer hover:text-primary transition-colors select-none text-right"
+                className="py-3 px-4 cursor-pointer hover:text-primary motion-safe:transition-colors select-none text-right"
                 onClick={() => onToggleSort('promisedAmount')}
                 role="columnheader"
               >
@@ -106,7 +107,7 @@ export default function ManagerFinancePaymentPromisesTable({
                 </div>
               </th>
               <th
-                className="py-3 px-4 cursor-pointer hover:text-primary transition-colors select-none"
+                className="py-3 px-4 cursor-pointer hover:text-primary motion-safe:transition-colors select-none"
                 onClick={() => onToggleSort('expectedDate')}
                 role="columnheader"
               >
@@ -116,7 +117,7 @@ export default function ManagerFinancePaymentPromisesTable({
                 </div>
               </th>
               <th
-                className="py-3 px-4 cursor-pointer hover:text-primary transition-colors select-none"
+                className="py-3 px-4 cursor-pointer hover:text-primary motion-safe:transition-colors select-none"
                 onClick={() => onToggleSort('daysUntilDue')}
                 role="columnheader"
               >
@@ -126,7 +127,7 @@ export default function ManagerFinancePaymentPromisesTable({
                 </div>
               </th>
               <th
-                className="py-3 px-4 cursor-pointer hover:text-primary transition-colors select-none"
+                className="py-3 px-4 cursor-pointer hover:text-primary motion-safe:transition-colors select-none"
                 onClick={() => onToggleSort('timesChanged')}
                 role="columnheader"
               >
@@ -136,7 +137,7 @@ export default function ManagerFinancePaymentPromisesTable({
                 </div>
               </th>
               <th
-                className="py-3 px-4 cursor-pointer hover:text-primary transition-colors select-none"
+                className="py-3 px-4 cursor-pointer hover:text-primary motion-safe:transition-colors select-none"
                 onClick={() => onToggleSort('status')}
                 role="columnheader"
               >
@@ -159,7 +160,7 @@ export default function ManagerFinancePaymentPromisesTable({
               </tr>
             ) : (
               paginated.map((p) => (
-                <tr key={p.id} className="hover:bg-muted/40 transition-colors">
+                <tr key={p.id} className="hover:bg-muted/40 motion-safe:transition-colors">
                   <td className="py-3 px-4">
                     <div className="font-semibold text-primary">{p.studentName}</div>
                     <div className="text-[11px] font-mono text-secondary">{p.smartId}</div>
@@ -209,8 +210,8 @@ export default function ManagerFinancePaymentPromisesTable({
                             type="button"
                             data-testid={`collect-amount-btn-${p.id}`}
                             onClick={() => onCollectAmount(p)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-primary text-on-primary hover:opacity-90 shadow-xs transition-opacity cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
-                            title={`Open Fee Counter pre-filled with ${p.studentName} and ₹${p.promisedAmount / 100}`}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-primary text-on-primary hover:opacity-90 shadow-xs motion-safe:transition-opacity cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
+                            title={`Open Fee Counter pre-filled with ${p.studentName} and ${formatPromiseInr(getPromiseMajorUnits(p.promisedAmount))}`}
                           >
                             <IndianRupee size={11} /> Collect
                           </button>
@@ -218,7 +219,7 @@ export default function ManagerFinancePaymentPromisesTable({
                         <button
                           type="button"
                           onClick={() => onMarkPaid(p)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
                           title="Mark payment promise as cleared"
                         >
                           <CheckCircle size={11} /> Mark Paid
@@ -226,7 +227,7 @@ export default function ManagerFinancePaymentPromisesTable({
                         <button
                           type="button"
                           onClick={() => onOpenEdit(p)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
                           title="Edit promise amount or expected date"
                         >
                           <Edit3 size={11} /> Edit
@@ -234,7 +235,7 @@ export default function ManagerFinancePaymentPromisesTable({
                         <button
                           type="button"
                           onClick={() => onOpenView(p)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
                           title="View commitment details"
                         >
                           <Eye size={11} /> View
@@ -248,7 +249,7 @@ export default function ManagerFinancePaymentPromisesTable({
                         <button
                           type="button"
                           onClick={() => onOpenView(p)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
                           title="View commitment details"
                         >
                           <Eye size={11} /> View

@@ -1,4 +1,4 @@
-/** Canonical UI route registry for the nine-domain Admin role. No legacy path aliases are exported. */
+/** Canonical UI route registry for the active eight-domain Admin role. No legacy path aliases are exported. */
 export const ADMIN_ROUTES = {
   PREFIX: '/admin',
   DASHBOARD: '/admin/admin_dashboard',
@@ -37,6 +37,7 @@ export const ADMIN_ROUTES = {
   SETTINGS_SECURITY: '/admin/admin_settings/settings_security',
   SETTINGS_SUPPORT: '/admin/admin_settings/settings_support',
   SETTINGS_PROFILE: '/admin/admin_settings/settings_profile',
+  SETTINGS_BRANCHES: '/admin/admin_settings/settings_branches',
   COMMUNICATION_NOTICES: '/admin/admin_communication/communication_notices',
   COMMUNICATION_COMPLAINTS: '/admin/admin_communication/communication_complaints',
   COMMUNICATION_NOTIFICATION_CENTER: '/admin/admin_communication/communication_notification_center',

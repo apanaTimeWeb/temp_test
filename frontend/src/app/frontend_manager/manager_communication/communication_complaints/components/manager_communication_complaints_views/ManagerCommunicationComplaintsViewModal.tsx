@@ -5,9 +5,9 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 import { toast } from 'sonner';
 import type {
-ManagerCommunicationComplaintsComplaint,
-ManagerCommunicationComplaintsComplaintStatus,
-} from '../../types/ManagerCommunicationComplaintsTypes';
+  ManagerCommunicationComplaintsComplaint,
+  ManagerCommunicationComplaintsComplaintStatus,
+} from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
 
 interface ManagerCommunicationComplaintsViewModalProps {
   viewItem: ManagerCommunicationComplaintsComplaint;
@@ -45,7 +45,9 @@ export function ManagerCommunicationComplaintsViewModal({
     );
     const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
-    toast.success(`WhatsApp opened for ${studentName} (+91 ${cleanPhone})`);
+    toast.success(`WhatsApp opened for ${studentName} (+91 ${cleanPhone})`, {
+      id: 'manager-complaints-view-wa-opened',
+    });
   };
 
   const handleCopyDetails = () => {
@@ -54,7 +56,9 @@ export function ManagerCommunicationComplaintsViewModal({
         `Complaint #${viewItem.id}\nTitle: ${viewItem.title}\nSeat / Hall: ${locationTag}\nStudent: ${viewItem.student || 'Anonymous'}\nStatus: ${viewItem.status}\nDate: ${viewItem.date}\nDescription: ${viewItem.description}`
       );
     }
-    toast.success('Complaint summary copied to clipboard');
+    toast.success('Complaint summary copied to clipboard', {
+      id: 'manager-complaints-view-copy-success',
+    });
   };
 
   const handlePrint = () => {
@@ -66,7 +70,7 @@ export function ManagerCommunicationComplaintsViewModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="complaint-view-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm motion-safe:animate-fade-in"
     >
       <div
         ref={dialogRef}
@@ -77,7 +81,7 @@ export function ManagerCommunicationComplaintsViewModal({
         <div className="flex items-start justify-between pb-3 border-b border-border">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+              <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-subtle text-primary border border-border">
                 Ticket #{viewItem.id}
               </span>
               {statusBadge(viewItem.status)}
@@ -94,7 +98,7 @@ export function ManagerCommunicationComplaintsViewModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg border border-border text-secondary hover:text-primary hover:bg-surface-hover cursor-pointer transition-colors"
+            className="p-1.5 rounded-lg border border-border text-secondary hover:text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
             aria-label={tManagerUi('close_complaint')}
           >
             <X size={16} />
@@ -164,7 +168,7 @@ export function ManagerCommunicationComplaintsViewModal({
             <button
               type="button"
               onClick={handleCopyDetails}
-              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary transition-colors cursor-pointer"
+              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
             >
               <Copy size={12} />
               <span>Copy</span>
@@ -172,7 +176,7 @@ export function ManagerCommunicationComplaintsViewModal({
             <button
               type="button"
               onClick={handlePrint}
-              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary transition-colors cursor-pointer"
+              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
             >
               <Printer size={12} />
               <span>Print Slip</span>
@@ -187,7 +191,7 @@ export function ManagerCommunicationComplaintsViewModal({
                   onClose();
                   onResolveClick(viewItem);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 motion-safe:transition-colors cursor-pointer"
               >
                 <CheckCircle2 size={13} />
                 <span>Resolve Ticket</span>
@@ -197,7 +201,7 @@ export function ManagerCommunicationComplaintsViewModal({
             <button
               type="button"
               onClick={handleWhatsAppStudent}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs motion-safe:transition-colors cursor-pointer"
               title="Send resolution update via WhatsApp"
             >
               <MessageSquare size={13} />
@@ -206,7 +210,7 @@ export function ManagerCommunicationComplaintsViewModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary transition-colors cursor-pointer"
+              className="px-3 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
             >
               {tManagerUi('close')}
             </button>
