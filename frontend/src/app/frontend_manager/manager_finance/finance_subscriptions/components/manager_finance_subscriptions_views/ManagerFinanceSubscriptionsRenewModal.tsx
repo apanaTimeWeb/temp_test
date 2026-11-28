@@ -3,7 +3,7 @@
 import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import type { MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS } from '@/app/frontend_manager/manager_finance/finance_subscriptions/hooks/ManagerFinanceSubscriptionsDemoRepository';
 import { Calendar,RefreshCw,User,X } from 'lucide-react';
-import React,{ useEffect,useState } from 'react';
+import React,{ useEffect, useRef, useState } from 'react';
 
 export type SubscriptionRecord = (typeof MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS)[0];
 
@@ -43,6 +43,9 @@ export default function ManagerFinanceSubscriptionsRenewModal({
   const [paymentMode, setPaymentMode] = useState<string>('UPI');
   const [referenceNo, setReferenceNo] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => { if (submitTimerRef.current !== null) window.clearTimeout(submitTimerRef.current); }, []);
 
   useEffect(() => {
     if (!subscription) return;
@@ -98,7 +101,9 @@ export default function ManagerFinanceSubscriptionsRenewModal({
       status: 'active',
     };
 
-    setTimeout(() => {
+    if (submitTimerRef.current !== null) window.clearTimeout(submitTimerRef.current);
+    submitTimerRef.current = window.setTimeout(() => {
+      submitTimerRef.current = null;
       onRenewSuccess(
         renewedRecord,
         `Subscription successfully renewed for ${subscription.studentName} for ${selectedDuration.label} until ${formatDate(newEndDate)}!`
@@ -223,33 +228,14 @@ export default function ManagerFinanceSubscriptionsRenewModal({
           {/* Payment Mode & Reference */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-primary block mb-1">
-                Payment Mode <span className="text-rose-500">*</span>
-              </label>
-              <select
-                value={paymentMode}
-                onChange={(e) => setPaymentMode(e.target.value)}
-                className="mgr-input text-xs w-full cursor-pointer"
-                required
-              >
-                {PAYMENT_MODES.map((mode) => (
-                  <option key={mode} value={mode}>
-                    {mode}
-                  </option>
-                ))}
+              <label className="text-xs font-semibold text-primary block mb-1">Payment Mode <span className="text-rose-500">*</span></label>
+              <select value={paymentMode} onChange={(e) => setPaymentMode(e.target.value)} className="mgr-input text-xs w-full cursor-pointer" required>
+                {PAYMENT_MODES.map((mode) => <option key={mode} value={mode}>{mode}</option>)}
               </select>
             </div>
             <div>
-              <label className="text-xs font-semibold text-primary block mb-1">
-                Txn / Receipt Ref
-              </label>
-              <input maxLength={100}
-                type="text"
-                value={referenceNo}
-                onChange={(e) => setReferenceNo(e.target.value)}
-                placeholder="e.g. UPI-992123"
-                className="mgr-input text-xs w-full font-mono"
-              />
+              <label className="text-xs font-semibold text-primary block mb-1">Txn / Receipt Ref</label>
+              <input maxLength={100} type="text" value={referenceNo} onChange={(e) => setReferenceNo(e.target.value)} placeholder="e.g. UPI-992123" className="mgr-input text-xs w-full font-mono" />
             </div>
           </div>
 
