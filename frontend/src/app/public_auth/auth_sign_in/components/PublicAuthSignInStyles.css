@@ -211,13 +211,21 @@
 .auth-loader-box .loader-ring {
   width: 100%;
   height: 100%;
-  animation: spinCW 1.4s linear infinite;
 }
 
 .auth-loader-box .inner-svg {
   position: absolute;
   inset: 0;
-  animation: spinCCW 2.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-loader-box .loader-ring {
+    animation: spinCW 1.4s linear infinite;
+  }
+
+  .auth-loader-box .inner-svg {
+    animation: spinCCW 2.4s linear infinite;
+  }
 }
 
 .auth-loader-box .loader-icon {

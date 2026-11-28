@@ -2,10 +2,11 @@
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { BookOpen, Lock } from 'lucide-react';
+import { writeBrowserStorageItem } from '@/lib/browserStorage';
 import PublicAuthSignInForm from '@/app/public_auth/auth_sign_in/components/PublicAuthSignInForm';
 import PublicAuthSignInHero from '@/app/public_auth/auth_sign_in/components/PublicAuthSignInHero';
 import PublicAuthSignInRoleSelector, {
@@ -60,6 +61,15 @@ export default function PublicAuthSignInPage() {
   const [showPw, setShowPw] = useState(false);
   const [selectedRole, setSelectedRole] = useState<RoleOptionConfig>(ROLES[0]);
   const [loginSuccess, setLoginSuccess] = useState(false);
+  const redirectTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimeoutRef.current !== null) {
+        window.clearTimeout(redirectTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const isProduction = process.env.NODE_ENV === 'production';
   const demoFillEnabled = !isProduction && process.env.NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED === 'true';
@@ -134,8 +144,12 @@ export default function PublicAuthSignInPage() {
       };
 
       if (typeof window !== 'undefined') {
-        localStorage.setItem('access_token', mockToken);
-        localStorage.setItem('user', JSON.stringify(mockUser));
+        try {
+          writeBrowserStorageItem('access_token', mockToken);
+          writeBrowserStorageItem('user', JSON.stringify(mockUser));
+        } catch {
+          // Storage access resilience in restricted browser modes
+        }
         document.cookie = `access_token=${mockToken}; path=/; SameSite=Strict; max-age=900`;
       }
 
@@ -143,7 +157,10 @@ export default function PublicAuthSignInPage() {
       const target = PUBLIC_AUTH_ROLE_REDIRECTS[data.role] ?? '/admin';
       router.replace(target);
 
-      setTimeout(() => {
+      if (redirectTimeoutRef.current !== null) {
+        window.clearTimeout(redirectTimeoutRef.current);
+      }
+      redirectTimeoutRef.current = window.setTimeout(() => {
         if (typeof window !== 'undefined' && window.location.pathname.startsWith('/public_auth')) {
           window.location.href = target;
         }
