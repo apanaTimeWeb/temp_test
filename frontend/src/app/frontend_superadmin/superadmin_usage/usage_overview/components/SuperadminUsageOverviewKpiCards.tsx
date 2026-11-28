@@ -139,8 +139,7 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
             {/* Bottom row: Styled Progress Bar */}
             <div className="w-full bg-slate-900 border border-indigo-500/15 h-1.5 rounded-full overflow-hidden">
               <div
-                className={`h-full rounded-full motion-safe:transition-all motion-safe:duration-500 ${kpi.bar}`}
-                style={{ width: `${Math.min(100, kpi.pct)}%` }}
+                className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(kpi.pct)))} rounded-full motion-safe:transition-all motion-safe:duration-500 ${kpi.bar}`}
               />
             </div>
           </div>

@@ -1,7 +1,7 @@
 'use client';
 /** Responsibility: Security center landing overview orchestrator assembling compliance, metrics, tenant isolation, governance safeguards, and threat logs. */
 /** Data-Flow: Local security fixtures -> summary metrics & interactive isolation/governance cards -> threat telemetry. */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import {
   Activity,
@@ -114,20 +114,38 @@ export default function SuperadminSecurityOverviewPageClient() {
     },
   ];
 
+  const threatScanTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (threatScanTimerRef.current !== null) {
+        window.clearTimeout(threatScanTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleRunThreatScan = () => {
     setIsScanning(true);
     toast.message('Initiating security threat scan across all clusters...', { id: 'threat-scan' });
-    setTimeout(() => {
+    if (threatScanTimerRef.current !== null) {
+      window.clearTimeout(threatScanTimerRef.current);
+    }
+    threatScanTimerRef.current = window.setTimeout(() => {
+      threatScanTimerRef.current = null;
       setIsScanning(false);
       toast.success('Security scan completed: 0 active vulnerabilities detected');
     }, 1200);
   };
 
   const handleExportSecurityAudit = () => {
+    const esc = (v: unknown) => {
+      const s = String(v ?? '');
+      return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
+    };
     const csvContent =
       'EventID,Timestamp,Event,Severity,OriginIP,Target,Status\n' +
       SAMPLE_SECURITY_EVENTS.map(
-        (e) => `"${e.id}","${e.timestamp}","${e.event}","${e.severity}","${e.originIp}","${e.targetUser}","${e.status}"`
+        (e) => [e.id, e.timestamp, e.event, e.severity, e.originIp, e.targetUser, e.status].map(esc).join(',')
       ).join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);

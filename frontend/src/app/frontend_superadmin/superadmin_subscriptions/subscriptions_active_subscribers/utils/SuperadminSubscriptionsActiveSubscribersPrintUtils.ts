@@ -10,12 +10,15 @@ type SubscriberContactFields = SuperadminSubscriptionRecord & {
 /**
  * Prints subscriber roster.
  */
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
 export function printSuperadminSubscriptionsRoster(
   subscribers: SuperadminSubscriptionRecord[],
   title = 'Active Subscribers Directory'
 ): void {
   const printWindow = window.open('', '_blank', 'width=1100,height=800');
   if (!printWindow) return;
+  printWindow.opener = null;
 
   const totalMrr = subscribers.reduce((acc, r) => acc + (typeof r.mrr === 'number' ? r.mrr : 0), 0);
   const paidCount = subscribers.filter((r) => r.status === 'Paid').length;
@@ -24,12 +27,12 @@ export function printSuperadminSubscriptionsRoster(
     .map(
       (sub, idx) => `
     <tr style="background: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'}; page-break-inside: avoid;">
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-weight: 700; font-size: 10px;">${sub.tenant}</td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: #e0e7ff; color: #3730a3;">${sub.plan}</span></td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; color: #64748b; font-size: 9.5px;">${sub.cycle}</td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-weight: 700; font-size: 10px;">${escapeHtml(sub.tenant)}</td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: #e0e7ff; color: #3730a3;">${escapeHtml(sub.plan)}</span></td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; color: #64748b; font-size: 9.5px;">${escapeHtml(sub.cycle)}</td>
       <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: right; font-weight: 700; font-size: 10px; color: #059669;">₹${sub.mrr?.toLocaleString('en-IN') ?? 0}</td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: ${sub.status === 'Paid' ? '#dcfce7; color: #15803d;' : sub.status === 'Due Soon' ? '#fef3c7; color: #b45309;' : '#ffe4e6; color: #e11d48;'}">${sub.status}</span></td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-size: 9.5px; color: #334155;">${(sub as SubscriberContactFields).billingContact || 'Primary Admin'}<br/><span style="color:#0284c7;font-weight:600;">${(sub as SubscriberContactFields).phone || ''}</span></td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: ${sub.status === 'Paid' ? '#dcfce7; color: #15803d;' : sub.status === 'Due Soon' ? '#fef3c7; color: #b45309;' : '#ffe4e6; color: #e11d48;'}">${escapeHtml(sub.status)}</span></td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-size: 9.5px; color: #334155;">${escapeHtml((sub as SubscriberContactFields).billingContact || 'Primary Admin')}<br/><span style="color:#0284c7;font-weight:600;">${escapeHtml((sub as SubscriberContactFields).phone || '')}</span></td>
     </tr>`
     )
     .join('');
@@ -38,7 +41,7 @@ export function printSuperadminSubscriptionsRoster(
   <!DOCTYPE html>
   <html>
     <head>
-      <title>${title} - Smart Library SaaS</title>
+      <title>${escapeHtml(title)} - Smart Library SaaS</title>
       <meta charset="utf-8" />
       <style>
         @page { size: landscape; margin: 8mm 6mm; }
@@ -64,7 +67,7 @@ export function printSuperadminSubscriptionsRoster(
     <body>
       <div class="header">
         <div>
-          <h1 class="title">${title}</h1>
+          <h1 class="title">${escapeHtml(title)}</h1>
           <p class="subtitle">Smart Library SaaS SuperAdmin Console • Generated: ${new Date().toLocaleString('en-IN')}</p>
         </div>
         <div class="no-print" style="display:flex;gap:8px;">

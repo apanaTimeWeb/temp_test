@@ -1,6 +1,7 @@
 // hooks/useSuperadminDataOverview.ts
 // Custom hook isolating queries, mutations and business flow for Superadmin Data Overview
 
+import { useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_data/data_overview/api/superadmin_data_overview.query_keys';
@@ -94,10 +95,14 @@ export function useSuperadminDataOverview() {
     return item.type === activityFilter;
   });
 
+  const drillTimerRef = useRef<number | null>(null);
+  useEffect(() => () => { if (drillTimerRef.current !== null) window.clearTimeout(drillTimerRef.current); }, []);
+
   const handleSimulateSandboxDrill = () => {
     setIsSimulatingDrill(true);
     toast.info('Starting automated restore drill in isolated sandbox...', { id: 'drill-start' });
-    setTimeout(() => {
+    if (drillTimerRef.current !== null) window.clearTimeout(drillTimerRef.current);
+    drillTimerRef.current = window.setTimeout(() => {
       setIsSimulatingDrill(false);
       queryClient.invalidateQueries({ queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.rpoRto() });
       toast.success('Restore Drill Passed! 100% table checksum integrity verified in 11.4 minutes.', {

@@ -1,5 +1,5 @@
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { Server, Search, RefreshCw, Filter } from 'lucide-react';
 import { toast } from 'sonner';
 import SuperadminSystemHealthOverviewInspectModal from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewInspectModal';
@@ -65,11 +65,29 @@ export default function SuperadminSystemHealthOverviewServicesTable() {
     return filteredNodes.slice(start, start + pageSize);
   }, [filteredNodes, page, pageSize]);
 
+  const pingTimerRef = useRef<number | null>(null);
+  const pingAllTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (pingTimerRef.current !== null) {
+        window.clearTimeout(pingTimerRef.current);
+      }
+      if (pingAllTimerRef.current !== null) {
+        window.clearTimeout(pingAllTimerRef.current);
+      }
+    };
+  }, []);
+
   const handlePing = (name: string, id?: string) => {
     const targetId = id || services.find((s) => s.name === name)?.id;
     if (targetId) setPingingId(targetId);
 
-    setTimeout(() => {
+    if (pingTimerRef.current !== null) {
+      window.clearTimeout(pingTimerRef.current);
+    }
+    pingTimerRef.current = window.setTimeout(() => {
+      pingTimerRef.current = null;
       const randomPing = (Math.random() * 20 + 2).toFixed(1) + 'ms';
       setServices((prev) =>
         prev.map((s) => (s.name === name ? { ...s, latency: randomPing } : s))
@@ -87,7 +105,11 @@ export default function SuperadminSystemHealthOverviewServicesTable() {
       id: 'superadmin:system_health:ping-all',
     });
 
-    setTimeout(() => {
+    if (pingAllTimerRef.current !== null) {
+      window.clearTimeout(pingAllTimerRef.current);
+    }
+    pingAllTimerRef.current = window.setTimeout(() => {
+      pingAllTimerRef.current = null;
       setServices((prev) =>
         prev.map((s) => ({
           ...s,

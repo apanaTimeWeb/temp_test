@@ -5,6 +5,8 @@ import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/super
 /**
  * Exports libraries to an Excel-compatible (.xls) HTML document with styling.
  */
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
 export function downloadSuperadminLibrariesExcel(
   libraries: SuperadminLibrariesLibrary[],
   filename = 'superadmin_libraries_directory.xls'
@@ -13,17 +15,17 @@ export function downloadSuperadminLibrariesExcel(
     .map(
       (lib, idx) => `
     <tr style="background-color: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-      <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">${lib.name}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1;">${lib.location}</td>
+      <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">${escapeHtml(lib.name)}</td>
+      <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(lib.location)}</td>
       <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${lib.branches}</td>
       <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: right;">${lib.students?.toLocaleString() ?? 0}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${lib.plan}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center; color: ${lib.status === 'Active' ? '#059669' : '#d97706'}; font-weight: bold;">${lib.status}</td>
+      <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${escapeHtml(lib.plan)}</td>
+      <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center; color: ${lib.status === 'Active' ? '#059669' : '#d97706'}; font-weight: bold;">${escapeHtml(lib.status)}</td>
       <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: right; font-weight: bold;">₹${lib.revenue?.toLocaleString('en-IN') ?? 0}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1;">${lib.owner}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1;">${lib.email}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1;">${lib.phone || 'N/A'}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1;">${lib.nextRenewal}</td>
+      <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(lib.owner)}</td>
+      <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(lib.email)}</td>
+      <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(lib.phone || 'N/A')}</td>
+      <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(lib.nextRenewal)}</td>
     </tr>`
     )
     .join('');

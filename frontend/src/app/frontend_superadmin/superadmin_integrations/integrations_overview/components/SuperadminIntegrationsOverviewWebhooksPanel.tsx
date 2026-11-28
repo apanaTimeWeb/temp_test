@@ -13,7 +13,7 @@ import {
   Trash2,
   Webhook,
 } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type {
   WebhookCreatePayload,
   WebhookEndpointItem,
@@ -48,11 +48,26 @@ export const SuperadminIntegrationsOverviewWebhooksPanel: React.FC<
 }) => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [copiedSecretId, setCopiedSecretId] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleCopySecret = (secret: string, id: string) => {
     navigator.clipboard.writeText(secret);
     setCopiedSecretId(id);
-    setTimeout(() => setCopiedSecretId(null), 2000);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopiedSecretId(null);
+    }, 2000);
   };
 
   const handleDeleteClick = async (wh: WebhookEndpointItem) => {

@@ -243,8 +243,7 @@ export default function SuperadminPlansPromotionsPageClient() {
                       </p>
                       <div className="w-28 h-1.5 bg-slate-800 rounded-full mt-2 overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
-                          style={{ width: `${usagePercent}%` }}
+                          className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(usagePercent)))} bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full`}
                           aria-label={tCopy("COPY.PROMO_CODE_USAGE_ARIA_LABEL", { code: p.code })}
                         />
                       </div>

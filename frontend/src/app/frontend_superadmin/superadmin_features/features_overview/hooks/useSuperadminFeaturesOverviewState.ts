@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Comprehensive state orchestration for SuperAdmin Feature & Module Governance.
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import type {
   PlatformModuleState,
   ModuleDefinition,
@@ -25,10 +25,13 @@ export function useSuperadminFeaturesOverviewState() {
 
   const [isOverrideModalOpen, setIsOverrideModalOpen] = useState(false);
   const [targetModule, setTargetModule] = useState<ModuleDefinition | null>(null);
+  const notifyTimerRef = useRef<number | null>(null);
+  useEffect(() => () => { if (notifyTimerRef.current !== null) window.clearTimeout(notifyTimerRef.current); }, []);
 
   const showNotification = useCallback((message: string, type: 'success' | 'info' = 'success') => {
     setNotification({ message, type });
-    setTimeout(() => setNotification(null), 3500);
+    if (notifyTimerRef.current !== null) window.clearTimeout(notifyTimerRef.current);
+    notifyTimerRef.current = window.setTimeout(() => setNotification(null), 3500);
   }, []);
 
   const selectedTenant: MockTenantOption | undefined = useMemo(

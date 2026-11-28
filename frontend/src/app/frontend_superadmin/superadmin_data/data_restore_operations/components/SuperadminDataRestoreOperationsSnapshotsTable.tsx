@@ -47,6 +47,9 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
   const [copiedHash, setCopiedHash] = React.useState<string | null>(null);
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(10);
+  const copyTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => () => { if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current); }, []);
 
   const paginatedSnapshots = React.useMemo(() => {
     return snapshots.slice(page * pageSize, (page + 1) * pageSize);
@@ -56,7 +59,8 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(hash);
       setCopiedHash(hash);
-      setTimeout(() => setCopiedHash(null), 2000);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopiedHash(null), 2000);
     }
   };
 

@@ -115,12 +115,11 @@ export function SuperadminDataOverviewKpis({ metrics }: SuperadminDataOverviewKp
         <div className="mt-4 space-y-1.5">
           <div className="w-full bg-amber-950/80 border border-amber-500/30 rounded-full h-2 overflow-hidden p-0.5">
             <div
-              className={`h-full rounded-full motion-safe:transition-all motion-safe:duration-500 ${
+              className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(storagePercentage)))} rounded-full motion-safe:transition-all motion-safe:duration-500 ${
                 storagePercentage > 85
                   ? 'bg-gradient-to-r from-rose-500 to-rose-400'
                   : 'bg-gradient-to-r from-amber-500 via-amber-400 to-amber-300'
               }`}
-              style={{ width: `${storagePercentage}%` }}
             />
           </div>
           <div className="flex items-center justify-between text-[11px] text-amber-200/80">

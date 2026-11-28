@@ -80,6 +80,7 @@ export default function SuperadminFeaturesOverviewCategoryTabs({
           return (
             <button
               key={cat.id}
+              type="button"
               onClick={() => onCategoryChange(cat.id)}
               className={`px-3.5 py-1.5 text-xs rounded-xl font-bold whitespace-nowrap motion-safe:transition-all cursor-pointer border ${
                 isActive

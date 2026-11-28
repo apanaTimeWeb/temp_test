@@ -31,6 +31,16 @@ export function SuperadminSettingsGeneralExportModal({
     }
   }, [isOpen, onClose]);
 
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
   if (!isOpen) return null;
 
   const jsonString = JSON.stringify(currentValues, null, 2);
@@ -39,7 +49,13 @@ export function SuperadminSettingsGeneralExportModal({
     try {
       await navigator.clipboard.writeText(jsonString);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        copyTimerRef.current = null;
+        setCopied(false);
+      }, 2000);
     } catch {
       setCopied(false);
     }

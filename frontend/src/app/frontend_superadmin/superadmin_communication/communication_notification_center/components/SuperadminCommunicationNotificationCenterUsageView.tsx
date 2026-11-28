@@ -110,8 +110,7 @@ export function SuperadminCommunicationNotificationCenterUsageView() {
             <div className="space-y-1.5 relative">
               <div className="h-2.5 w-full rounded-full bg-slate-950/80 border border-indigo-500/20 overflow-hidden p-0.5">
                 <div
-                  className={`h-full rounded-full ${quotaColor} shadow-sm motion-safe:transition-all motion-safe:duration-500`}
-                  style={{ width: `${Math.min(data.quotaUsedPercent, 100)}%` }}
+                  className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(data.quotaUsedPercent)))} rounded-full ${quotaColor} shadow-sm motion-safe:transition-all motion-safe:duration-500`}
                 />
               </div>
               <div className="flex items-center justify-between text-2xs text-slate-400">

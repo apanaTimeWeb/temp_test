@@ -3,7 +3,7 @@
 'use client';
 
 import { AlertCircle, Clock, Eye, Key, Lock, Shield, UserCheck, Users } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
@@ -12,6 +12,15 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
   const [isReadOnly, setIsReadOnly] = useState(true);
   const [mandatoryReason, setMandatoryReason] = useState('');
   const [isStartingSession, setIsStartingSession] = useState(false);
+  const sessionTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (sessionTimerRef.current !== null) {
+        window.clearTimeout(sessionTimerRef.current);
+      }
+    };
+  }, []);
 
   const emergencyAccounts = [
     {
@@ -35,7 +44,11 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
       return;
     }
     setIsStartingSession(true);
-    setTimeout(() => {
+    if (sessionTimerRef.current !== null) {
+      window.clearTimeout(sessionTimerRef.current);
+    }
+    sessionTimerRef.current = window.setTimeout(() => {
+      sessionTimerRef.current = null;
       setIsStartingSession(false);
       toast.success(
         `Time-Limited Impersonation Started for ${impersonateTarget} (${impersonateDuration} mins, ${isReadOnly ? 'Read-Only' : 'Read-Write'}). Session ID logged to Audit Trail.`,

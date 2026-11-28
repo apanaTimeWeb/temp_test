@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Rocket, Sliders } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -16,6 +16,15 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
   const [deployments, setDeployments] = useState<DeploymentRecord[]>(INITIAL_DEPLOYMENTS);
   const [featureFlags, setFeatureFlags] = useState<SystemRuntimeControls>(INITIAL_FLAGS);
   const [rollingBackSha, setRollingBackSha] = useState<string | null>(null);
+  const rollbackTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (rollbackTimerRef.current !== null) {
+        window.clearTimeout(rollbackTimerRef.current);
+      }
+    };
+  }, []);
 
   const toggleFlag = (key: keyof SystemRuntimeControls, label: string) => {
     const nextState = !featureFlags[key];
@@ -37,7 +46,11 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
       id: `superadmin:system_health:rollback:${record.commitSha}`,
     });
 
-    setTimeout(() => {
+    if (rollbackTimerRef.current !== null) {
+      window.clearTimeout(rollbackTimerRef.current);
+    }
+    rollbackTimerRef.current = window.setTimeout(() => {
+      rollbackTimerRef.current = null;
       setDeployments((prev) =>
         prev.map((d) =>
           d.commitSha === record.commitSha

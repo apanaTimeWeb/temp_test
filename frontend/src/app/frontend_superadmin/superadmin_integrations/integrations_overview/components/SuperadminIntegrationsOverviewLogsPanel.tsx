@@ -5,7 +5,7 @@ import { SuperadminTablePagination } from '@/components/ui/table/SuperadminTable
 // RESPONSIBILITY: Render searchable live integration logs and inspect HTTP request/response payloads.
 // DATA FLOW: Logs array -> SuperadminIntegrationsOverviewLogsPanel -> Inspector Modal.
 import { Activity, Copy, Eye, Filter, Search, X } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { IntegrationLogItem } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/types/superadmin_integrations_overview.types';
 import {
   formatLatency,
@@ -27,11 +27,15 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
   const [copiedSection, setCopiedSection] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => { if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current); }, []);
 
   const handleCopy = (text: string, section: string) => {
     navigator.clipboard.writeText(text);
     setCopiedSection(section);
-    setTimeout(() => setCopiedSection(null), 2000);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopiedSection(null), 2000);
   };
 
   const providersList = useMemo(() => {

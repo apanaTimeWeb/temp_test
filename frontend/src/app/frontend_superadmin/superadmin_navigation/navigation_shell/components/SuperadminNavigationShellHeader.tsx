@@ -10,6 +10,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { clearAuthState } from '@/lib/auth';
+import { readBrowserStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
 import { SUPERADMIN_NAVIGATION_SHELL_ROUTES as __SUPERADMIN_NAVIGATION_SHELL_ROUTES } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_shell.url_config';
 import Link from 'next/link';
 import { SUPERADMIN_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_routes';
@@ -47,10 +48,9 @@ export default function SuperadminNavigationShellHeader({ onMenuClick, menuExpan
   useEffect(() => {
     setHour(new Date().getHours());
     try {
-      if (typeof window !== 'undefined') {
-        const stored = localStorage.getItem('user');
-        if (stored) {
-          const parsed = JSON.parse(stored);
+      const storedResult = readBrowserStorageItem('user');
+      if (storedResult.available && storedResult.value) {
+        const parsed = JSON.parse(storedResult.value);
           if (
             parsed?.name &&
             typeof parsed.name === 'string' &&
@@ -63,7 +63,6 @@ export default function SuperadminNavigationShellHeader({ onMenuClick, menuExpan
             setUserName('Super Admin');
           }
         }
-      }
     } catch {
       // safe fallback
     }
@@ -108,13 +107,11 @@ export default function SuperadminNavigationShellHeader({ onMenuClick, menuExpan
     try {
       if (typeof window !== 'undefined') {
         clearAuthState();
-        localStorage.removeItem('auth_token');
-        localStorage.removeItem('access_token');
-        localStorage.removeItem('user');
-        localStorage.removeItem('admin_user');
-        sessionStorage.clear();
-        document.cookie = 'auth_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
-        document.cookie = 'session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
+        try {
+          writeBrowserStorageItem('access_token', '');
+        } catch {
+          // ignore if storage unavailable
+        }
       }
     } catch {
       // safe fallback

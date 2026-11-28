@@ -1,6 +1,8 @@
 import type { SuperadminCommunicationNotice as Notice } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/types/SuperadminCommunicationNoticesTypes';
 
 /** Prints notices broadcast roster in 1 landscape page without overflow. */
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
 export function printSuperadminNoticesRoster(notices: readonly Notice[], title = 'SuperAdmin Notices & Broadcast Roster'): void {
   if (typeof window === 'undefined') return;
   const printWindow = window.open('', '_blank', 'width=1000,height=700');
@@ -8,6 +10,7 @@ export function printSuperadminNoticesRoster(notices: readonly Notice[], title =
     window.print();
     return;
   }
+  printWindow.opener = null;
   const dateStr = new Date().toLocaleDateString('en-IN', {
     day: '2-digit',
     month: 'short',
@@ -23,7 +26,7 @@ export function printSuperadminNoticesRoster(notices: readonly Notice[], title =
     <!DOCTYPE html>
     <html>
       <head>
-        <title>${title}</title>
+        <title>${escapeHtml(title)}</title>
         <style>
           @page { size: landscape; margin: 8mm 6mm; }
           * { box-sizing: border-box; }
@@ -49,11 +52,11 @@ export function printSuperadminNoticesRoster(notices: readonly Notice[], title =
       <body>
         <div class="header">
           <div>
-            <div class="title">${title}</div>
+            <div class="title">${escapeHtml(title)}</div>
             <div class="subtitle">Platform Announcements & Operational Broadcasts · SuperAdmin Governance</div>
           </div>
           <div class="meta">
-            <div><strong>Generated:</strong> ${dateStr}</div>
+            <div><strong>Generated:</strong> ${escapeHtml(dateStr)}</div>
             <div><strong>Classification:</strong> Official SuperAdmin Broadcast Export</div>
           </div>
         </div>
@@ -75,11 +78,11 @@ export function printSuperadminNoticesRoster(notices: readonly Notice[], title =
           <tbody>
             ${notices.map((n) => `
               <tr>
-                <td><strong>${n.title}</strong></td>
-                <td>${n.message}</td>
-                <td><span class="badge ${n.status === 'Active' ? 'badge-active' : 'badge-expired'}">${n.status}</span></td>
-                <td>${n.validTill}</td>
-                <td>${n.postedBy || 'SuperAdmin'}</td>
+                <td><strong>${escapeHtml(n.title)}</strong></td>
+                <td>${escapeHtml(n.message)}</td>
+                <td><span class="badge ${n.status === 'Active' ? 'badge-active' : 'badge-expired'}">${escapeHtml(n.status)}</span></td>
+                <td>${escapeHtml(n.validTill)}</td>
+                <td>${escapeHtml(n.postedBy || 'SuperAdmin')}</td>
               </tr>
             `).join('')}
           </tbody>

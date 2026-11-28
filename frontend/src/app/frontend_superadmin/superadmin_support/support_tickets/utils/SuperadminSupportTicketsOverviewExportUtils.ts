@@ -8,6 +8,8 @@ type TicketWithOptionalPhone = SuperadminSupportTicket & { phone?: string };
 /**
  * Downloads support tickets as an Excel (.xls) spreadsheet.
  */
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
 export function downloadSuperadminSupportTicketsExcel(
   tickets: SuperadminSupportTicket[],
   filename = 'superadmin_support_tickets.xls'
@@ -18,16 +20,16 @@ export function downloadSuperadminSupportTicketsExcel(
       const priorityColor = tkt.priority === 'High' ? '#e11d48' : tkt.priority === 'Medium' ? '#d97706' : '#64748b';
       return `
       <tr style="background-color: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-        <td style="padding: 8px; border: 1px solid #cbd5e1; font-family: monospace; font-weight: bold;">${tkt.id}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">${tkt.subject}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1;">${tkt.tenant}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${tkt.category}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center; color: ${priorityColor}; font-weight: bold;">${tkt.priority}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center; color: ${statusColor}; font-weight: bold;">${tkt.status}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1;">${tkt.assignee}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; font-family: monospace; font-weight: bold;">${escapeHtml(tkt.id)}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">${escapeHtml(tkt.subject)}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(tkt.tenant)}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${escapeHtml(tkt.category)}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center; color: ${priorityColor}; font-weight: bold;">${escapeHtml(tkt.priority)}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center; color: ${statusColor}; font-weight: bold;">${escapeHtml(tkt.status)}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(tkt.assignee)}</td>
         <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${tkt.slaBreach ? 'BREACHED' : 'OK'}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${tkt.age}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1;">${(tkt as TicketWithOptionalPhone).phone || 'N/A'}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${escapeHtml(tkt.age)}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml((tkt as TicketWithOptionalPhone).phone || 'N/A')}</td>
       </tr>`;
     })
     .join('');

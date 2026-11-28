@@ -46,13 +46,13 @@ export default function SuperadminLibrariesOnboardingSetupStep2Form({ onNext, in
           </div>
           <div className="space-y-1.5">
             <label className="sa-wizard-field-label--sm" htmlFor={`setup-shift-${i}-start`}>{tCopy("COPY.START")}</label>
-            <input maxLength={30} id={`setup-shift-${i}-start`} type="time" aria-invalid={!!errors.shifts?.[i]?.start} aria-describedby={errors.shifts?.[i]?.start ? `setup-shift-${i}-start-error` : undefined} {...register(`shifts.${i}.start`)}
+            <input id={`setup-shift-${i}-start`} type="time" aria-invalid={!!errors.shifts?.[i]?.start} aria-describedby={errors.shifts?.[i]?.start ? `setup-shift-${i}-start-error` : undefined} {...register(`shifts.${i}.start`)}
               className={`${inputCls(!!errors.shifts?.[i]?.start)} [color-scheme:dark]`}  data-testid={`superadmin-setup-wizard-setup-wizard-step2-form-field-2-${String(field.id)}`}/>
             {errors.shifts?.[i]?.start && <p id={`setup-shift-${i}-start-error`} className="sa-wizard-field-error">{translateValidationMessage(errors.shifts[i]?.start?.message)}</p>}
           </div>
           <div className="space-y-1.5">
             <label className="sa-wizard-field-label--sm" htmlFor={`setup-shift-${i}-end`}>{tCopy("COPY.END")}</label>
-            <input maxLength={30} id={`setup-shift-${i}-end`} type="time" {...register(`shifts.${i}.end`)}
+            <input id={`setup-shift-${i}-end`} type="time" {...register(`shifts.${i}.end`)}
               className={`${inputCls(!!errors.shifts?.[i]?.end)} [color-scheme:dark]`} aria-invalid={!!errors.shifts?.[i]?.end} aria-describedby={errors.shifts?.[i]?.end ? `setup-shift-${i}-end-error` : undefined}  data-testid={`superadmin-setup-wizard-setup-wizard-step2-form-field-3-${String(field.id)}`}/>
             {errors.shifts?.[i]?.end && <p id={`setup-shift-${i}-end-error`} className="sa-wizard-field-error">{translateValidationMessage(errors.shifts[i]?.end?.message)}</p>}
           </div>

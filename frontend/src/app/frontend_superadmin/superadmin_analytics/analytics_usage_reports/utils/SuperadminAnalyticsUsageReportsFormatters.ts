@@ -19,20 +19,19 @@ export function formatStorageSize(megabytes: number): string {
   return `${(gigabytes / 1024).toFixed(2)} TB`;
 }
 
+function escapeCsvCell(v: unknown): string {
+  const s = String(v ?? '');
+  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
 export function generateUsageReportCsv(records: UsageReportTableRecord[]): string {
   const headers = ['Library Code', 'Library Name', 'Plan', 'Branch', 'Active Members', 'Storage Used (MB)', 'Storage Formatted', 'API Calls Today', 'Max Daily Quota'];
   const rows = records.map((r) => [
-    r.libraryCode,
-    `"${r.libraryName.replace(/"/g, '""')}"`,
-    r.plan,
-    `"${(r.branchName || 'Main').replace(/"/g, '""')}"`,
-    r.membersCount,
-    r.storageMb,
-    formatStorageSize(r.storageMb),
-    r.apiCalls,
-    10000,
-  ]);
-  return [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+    r.libraryCode, r.libraryName, r.plan, r.branchName || 'Main', r.membersCount,
+    r.storageMb, formatStorageSize(r.storageMb), r.apiCalls, 10000,
+  ].map(escapeCsvCell));
+  return [headers.map(escapeCsvCell).join(','), ...rows.map((r) => r.join(','))].join('\r\n');
 }
 
 export function triggerBrowserDownload(content: string, filename: string, mimeType: string): void {

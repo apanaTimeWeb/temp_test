@@ -45,9 +45,13 @@ export default function SuperadminBillingOutstandingRevenueReports() {
   };
 
   const handleExportCsv = () => {
+    const esc = (v: unknown) => {
+      const s = String(v ?? '');
+      return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
+    };
     const lines = [
-      ['Tenant', 'Invoice ID', 'Days Overdue', 'Amount (INR)', 'Contact', 'Phone'].join(','),
-      ...records.map((r) => `"${r.tenant}","${r.invoiceId}","${r.daysOverdue}","${r.amount}","${r.contact}","${r.phone}"`),
+      ['Tenant', 'Invoice ID', 'Days Overdue', 'Amount (INR)', 'Contact', 'Phone'].map(esc).join(','),
+      ...records.map((r) => [r.tenant, r.invoiceId, r.daysOverdue, r.amount, r.contact, r.phone].map(esc).join(',')),
     ];
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -55,6 +59,7 @@ export default function SuperadminBillingOutstandingRevenueReports() {
     a.href = url;
     a.download = 'superadmin_overdue_aging_report.csv';
     a.click();
+    URL.revokeObjectURL(url);
     toast.success('Overdue aging report exported to CSV');
   };
 

@@ -19,6 +19,7 @@ export default function SuperadminUsageOverviewError({
         {error.message || 'Failed to aggregate resource metrics across library nodes. Please retry connection.'}
       </p>
       <button
+        type="button"
         onClick={() => reset()}
         className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-rose-500 to-red-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-rose-500/30 hover:from-rose-400 hover:to-red-500 cursor-pointer"
       >

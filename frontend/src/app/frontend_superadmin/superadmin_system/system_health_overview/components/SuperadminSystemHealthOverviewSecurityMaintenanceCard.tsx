@@ -104,7 +104,7 @@ export function SuperadminSystemHealthOverviewSecurityMaintenanceCard() {
                 <span className="font-bold text-slate-200 font-mono">42.8%</span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden mb-1">
-                <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-amber-400" style={{ width: '42.8%' }} />
+                <div className="h-full sa-w-42p8 rounded-full bg-gradient-to-r from-emerald-500 to-amber-400" />
               </div>
               <span className="text-[10px] text-slate-500 font-mono">42.8 GB of 100 GB used</span>
             </div>
@@ -115,7 +115,7 @@ export function SuperadminSystemHealthOverviewSecurityMaintenanceCard() {
                 <span className="font-bold text-slate-200 font-mono">32.0%</span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden mb-1">
-                <div className="h-full rounded-full bg-gradient-to-r from-sky-500 to-indigo-400" style={{ width: '32.0%' }} />
+                <div className="h-full sa-w-32 rounded-full bg-gradient-to-r from-sky-500 to-indigo-400" />
               </div>
               <span className="text-[10px] text-slate-500 font-mono">640 GB of 2 TB allocated</span>
             </div>

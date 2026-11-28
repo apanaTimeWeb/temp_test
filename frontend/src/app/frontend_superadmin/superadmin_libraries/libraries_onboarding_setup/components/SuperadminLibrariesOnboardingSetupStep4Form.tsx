@@ -46,14 +46,14 @@ export default function SuperadminLibrariesOnboardingSetupStep4Form({ onNext, in
           </div>
           <div className="space-y-1.5">
             <label className="sa-wizard-field-label--sm" htmlFor={`setup-plan-${i}-days`}>{tCopy("COPY.DAYS")}</label>
-            <input maxLength={30} id={`setup-plan-${i}-days`} type="number" min={1} step={1} inputMode="numeric"
+            <input id={`setup-plan-${i}-days`} type="number" min={1} step={1} inputMode="numeric"
               aria-invalid={!!errors.plans?.[i]?.days} aria-describedby={errors.plans?.[i]?.days ? `setup-plan-${i}-days-error` : undefined} {...register(`plans.${i}.days`, { valueAsNumber: true })}
               className={inputCls(!!errors.plans?.[i]?.days)}  data-testid={`superadmin-setup-wizard-setup-wizard-step4-form-field-2-${String(field.id)}`}/>
             {errors.plans?.[i]?.days && <p id={`setup-plan-${i}-days-error`} className="sa-wizard-field-error">{translateValidationMessage(errors.plans[i]?.days?.message)}</p>}
           </div>
           <div className="space-y-1.5">
             <label className="sa-wizard-field-label--sm" htmlFor={`setup-plan-${i}-price`}>{tCopy("COPY.PRICE")}</label>
-            <input maxLength={30} id={`setup-plan-${i}-price`} type="number" min={0} step="0.01" inputMode="decimal"
+            <input id={`setup-plan-${i}-price`} type="number" min={0} step="0.01" inputMode="decimal"
               aria-invalid={!!errors.plans?.[i]?.price} aria-describedby={errors.plans?.[i]?.price ? `setup-plan-${i}-price-error` : undefined} {...register(`plans.${i}.price`, { valueAsNumber: true })}
               placeholder="1000"
               className={inputCls(!!errors.plans?.[i]?.price)}  data-testid={`superadmin-setup-wizard-setup-wizard-step4-form-field-1000-3-${String(field.id)}`}/>

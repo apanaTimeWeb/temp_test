@@ -58,8 +58,7 @@ export const SuperadminSecurityOverviewMetricsGrid: React.FC<
             <div className="mt-4">
               <div className="h-1.5 w-full rounded-full bg-slate-800/80 overflow-hidden">
                 <div
-                  className={`h-full rounded-full ${metric.barColor}`}
-                  style={{ width: `${Math.min(100, Math.max(25, metric.count * 15))}%` }}
+                  className={`h-full sa-w-${Math.max(25, Math.min(100, Math.round(metric.count * 15)))} rounded-full ${metric.barColor}`}
                 />
               </div>
             </div>
