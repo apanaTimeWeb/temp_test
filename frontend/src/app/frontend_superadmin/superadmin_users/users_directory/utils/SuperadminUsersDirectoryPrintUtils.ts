@@ -2,6 +2,8 @@ import type { SuperadminUserData } from '@/app/frontend_superadmin/superadmin_us
 import { maskSensitiveData } from '@/app/frontend_superadmin/superadmin_users/users_directory/utils/SuperadminUsersDirectoryMaskSensitiveData';
 
 /** Prints user directory roster. */
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
 export function printSuperadminUsersRoster(users: readonly SuperadminUserData[], title = 'SuperAdmin User Access Control Roster'): void {
   if (typeof window === 'undefined') return;
   const printWindow = window.open('', '_blank', 'width=900,height=700');
@@ -9,6 +11,7 @@ export function printSuperadminUsersRoster(users: readonly SuperadminUserData[],
     window.print();
     return;
   }
+  printWindow.opener = null;
   const dateStr = new Date().toLocaleDateString('en-IN', {
     day: '2-digit',
     month: 'short',
@@ -25,7 +28,7 @@ export function printSuperadminUsersRoster(users: readonly SuperadminUserData[],
     <!DOCTYPE html>
     <html>
       <head>
-        <title>${title}</title>
+        <title>${escapeHtml(title)}</title>
         <style>
           @page { size: landscape; margin: 8mm 6mm; }
           * { box-sizing: border-box; }
@@ -54,11 +57,11 @@ export function printSuperadminUsersRoster(users: readonly SuperadminUserData[],
       <body>
         <div class="header">
           <div>
-            <div class="title">${title}</div>
+            <div class="title">${escapeHtml(title)}</div>
             <div class="subtitle">Platform Governance & Role-Based Access Control · SuperAdmin Registry</div>
           </div>
           <div class="meta">
-            <div><strong>Generated:</strong> ${dateStr}</div>
+            <div><strong>Generated:</strong> ${escapeHtml(dateStr)}</div>
             <div><strong>Classification:</strong> Confidential SuperAdmin Export</div>
           </div>
         </div>
@@ -85,15 +88,15 @@ export function printSuperadminUsersRoster(users: readonly SuperadminUserData[],
           <tbody>
             ${users.map((u) => `
               <tr>
-                <td>${u.id}</td>
-                <td><strong>${u.name}</strong></td>
-                <td>${u.username}</td>
-                <td>${maskSensitiveData(u.email)}</td>
-                <td><span class="badge ${u.role === 'SuperAdmin' ? 'badge-superadmin' : u.role === 'Admin' ? 'badge-admin' : 'badge-manager'}">${u.role}</span></td>
-                <td>${u.branch}</td>
-                <td><span class="badge ${u.status === 'Active' ? 'badge-active' : 'badge-suspended'}">${u.status}</span></td>
+                <td>${escapeHtml(u.id)}</td>
+                <td><strong>${escapeHtml(u.name)}</strong></td>
+                <td>${escapeHtml(u.username)}</td>
+                <td>${escapeHtml(maskSensitiveData(u.email))}</td>
+                <td><span class="badge ${u.role === 'SuperAdmin' ? 'badge-superadmin' : u.role === 'Admin' ? 'badge-admin' : 'badge-manager'}">${escapeHtml(u.role)}</span></td>
+                <td>${escapeHtml(u.branch)}</td>
+                <td><span class="badge ${u.status === 'Active' ? 'badge-active' : 'badge-suspended'}">${escapeHtml(u.status)}</span></td>
                 <td>${u.twoFactor ? 'ON' : 'OFF'}</td>
-                <td>${u.lastLogin || 'Never'}</td>
+                <td>${escapeHtml(u.lastLogin || 'Never')}</td>
               </tr>
             `).join('')}
           </tbody>

@@ -62,7 +62,10 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
   const [newIp, setNewIp] = useState('');
 
   const handleExportLogs = () => {
-    const cell = (value: unknown) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+    const cell = (value: unknown) => {
+      const s = String(value ?? '');
+      return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
+    };
     const csv = [
       [tCopy('COPY.SAMPLE_SECURITY_LOG_CLASSIFICATION'), ...Array(SUPERADMIN_SECURITY_OVERVIEW_PAGE_CLIENT_FIELDS.length - 1).fill('')].map(cell).join(','),
       SUPERADMIN_SECURITY_OVERVIEW_PAGE_CLIENT_FIELDS.map(cell).join(','),

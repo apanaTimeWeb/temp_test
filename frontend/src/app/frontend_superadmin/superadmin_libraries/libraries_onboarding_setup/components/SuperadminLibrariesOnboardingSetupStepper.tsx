@@ -78,8 +78,7 @@ export default function SuperadminLibrariesOnboardingSetupStepper({
         </div>
         <div className="h-2 w-full rounded-full bg-slate-800/80 overflow-hidden p-0.5 border border-slate-700/40">
           <div
-            className="h-full bg-gradient-to-r from-indigo-500 via-indigo-400 to-emerald-400 motion-safe:transition-all motion-safe:duration-300 ease-out rounded-full"
-            style={{ width: `${Math.max(6, progress)}%` }}
+            className={`h-full sa-w-${Math.max(6, Math.min(100, Math.round(progress)))} bg-gradient-to-r from-indigo-500 via-indigo-400 to-emerald-400 motion-safe:transition-all motion-safe:duration-300 ease-out rounded-full`}
           />
         </div>
         <progress className="sr-only" max={100} value={progress} aria-label={tCopy("COPY.SETUP_WIZARD_COMPLETION")} />

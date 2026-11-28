@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ShieldAlert, ShieldCheck, RefreshCw, X, CheckCircle, AlertTriangle,
@@ -23,9 +23,15 @@ export default function SuperadminPaymentFailureRulesModal({
   const [maxRetries, setMaxRetries] = useState(3);
   const [isVerifyingWebhook, setIsVerifyingWebhook] = useState(false);
   const [isSimulatingIdempotency, setIsSimulatingIdempotency] = useState(false);
+  const verifyTimerRef = useRef<number | null>(null);
+  const idempTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     setMounted(true);
+    return () => {
+      if (verifyTimerRef.current !== null) window.clearTimeout(verifyTimerRef.current);
+      if (idempTimerRef.current !== null) window.clearTimeout(idempTimerRef.current);
+    };
   }, []);
 
   useModalScrollLock(Boolean(isOpen && mounted));
@@ -34,7 +40,8 @@ export default function SuperadminPaymentFailureRulesModal({
 
   const handleTestWebhookReverify = () => {
     setIsVerifyingWebhook(true);
-    setTimeout(() => {
+    if (verifyTimerRef.current !== null) window.clearTimeout(verifyTimerRef.current);
+    verifyTimerRef.current = window.setTimeout(() => {
       setIsVerifyingWebhook(false);
       toast.success('Gateway Webhook Status: Polled Razorpay & Stripe API. 2 delayed transactions reconciled successfully without duplicates.', {
         id: 'superadmin:billing_invoices:webhook-reverify',
@@ -44,7 +51,8 @@ export default function SuperadminPaymentFailureRulesModal({
 
   const handleTestIdempotency = () => {
     setIsSimulatingIdempotency(true);
-    setTimeout(() => {
+    if (idempTimerRef.current !== null) window.clearTimeout(idempTimerRef.current);
+    idempTimerRef.current = window.setTimeout(() => {
       setIsSimulatingIdempotency(false);
       toast.info('Idempotency Check Passed: Repeated webhook callback with idempotency_key=pay_evt_8831 dropped safely. Zero double billing.', {
         id: 'superadmin:billing_invoices:idempotency-check',

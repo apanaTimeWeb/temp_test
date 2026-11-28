@@ -55,12 +55,11 @@ export function SuperadminSystemHealthOverviewServicesTableRow({
         </div>
         <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
           <div
-            className={`h-full rounded-full motion-safe:transition-all motion-safe:duration-300 ${
+            className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(item.cpu)))} rounded-full motion-safe:transition-all motion-safe:duration-300 ${
               item.cpu > 80
                 ? 'bg-amber-400'
                 : 'bg-gradient-to-r from-emerald-500 to-teal-400'
             }`}
-            style={{ width: `${item.cpu}%` }}
           />
         </div>
       </td>

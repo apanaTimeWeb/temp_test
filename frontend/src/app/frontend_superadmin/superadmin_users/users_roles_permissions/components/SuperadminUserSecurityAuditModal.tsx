@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   X, ShieldAlert, KeyRound, Lock, CheckCircle2,
   Trash2, Globe, Monitor
@@ -31,10 +31,25 @@ export default function SuperadminUserSecurityAuditModal({
 }: SuperadminUserSecurityAuditModalProps) {
   const [activeTab, setActiveTab] = useState<'security_actions' | 'sessions' | 'login_history'>('security_actions');
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
+  const feedbackTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current !== null) {
+        window.clearTimeout(feedbackTimerRef.current);
+      }
+    };
+  }, []);
 
   const showFeedback = (msg: string) => {
     setFeedbackMsg(msg);
-    setTimeout(() => setFeedbackMsg(null), 3500);
+    if (feedbackTimerRef.current !== null) {
+      window.clearTimeout(feedbackTimerRef.current);
+    }
+    feedbackTimerRef.current = window.setTimeout(() => {
+      feedbackTimerRef.current = null;
+      setFeedbackMsg(null);
+    }, 3500);
   };
 
   return (

@@ -25,9 +25,23 @@ export default function SuperadminAuditLogsOverviewPageClient() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const previousFilterKeyRef = useRef<string | null>(null);
 
+  const refreshTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (refreshTimerRef.current !== null) {
+        window.clearTimeout(refreshTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleRefresh = useCallback(() => {
     setIsRefreshing(true);
-    setTimeout(() => {
+    if (refreshTimerRef.current !== null) {
+      window.clearTimeout(refreshTimerRef.current);
+    }
+    refreshTimerRef.current = window.setTimeout(() => {
+      refreshTimerRef.current = null;
       setIsRefreshing(false);
       toast.success('System audit log stream re-synchronized', {
         id: 'superadmin:audit:refresh',

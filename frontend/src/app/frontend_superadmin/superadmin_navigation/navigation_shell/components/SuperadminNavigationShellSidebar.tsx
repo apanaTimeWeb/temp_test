@@ -149,8 +149,7 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
                 {/* Glowing Active Border Pip */}
                 {isModuleActive && (
                   <div
-                    className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full shadow-sm"
-                    style={{ backgroundColor: item.colorText }}
+                    className={`sa-nav-pip--${item.id} absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full shadow-sm`}
                   />
                 )}
 
@@ -163,12 +162,7 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
                 >
                   {/* Jewel Icon Box */}
                   <div
-                    className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-transform motion-safe:duration-200 group-hover/mod:scale-110 shadow-sm"
-                    style={{
-                      backgroundColor: item.colorBg,
-                      color: item.colorText,
-                      border: `1px solid color-mix(in srgb, ${item.colorText} 30%, transparent)`,
-                    }}
+                    className={`sa-nav-icon--${item.id} w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-transform motion-safe:duration-200 group-hover/mod:scale-110 shadow-sm`}
                   >
                     <Icon size={14} strokeWidth={2.4} aria-hidden="true" />
                   </div>
@@ -176,12 +170,7 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
                   {/* Module Code Badge & Title */}
                   <div className="flex items-center gap-2 min-w-0 flex-1">
                     <span
-                      className="px-1.5 py-0.5 rounded text-[10px] font-mono font-black tracking-tight shrink-0 border"
-                      style={{
-                        backgroundColor: `color-mix(in srgb, ${item.colorText} 12%, transparent)`,
-                        color: item.colorText,
-                        borderColor: `color-mix(in srgb, ${item.colorText} 35%, transparent)`,
-                      }}
+                      className={`sa-nav-badge--${item.id} px-1.5 py-0.5 rounded text-[10px] font-mono font-black tracking-tight shrink-0 border`}
                     >
                       {item.code}
                     </span>

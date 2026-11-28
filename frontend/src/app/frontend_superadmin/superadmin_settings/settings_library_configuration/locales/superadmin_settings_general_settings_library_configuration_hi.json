@@ -495,7 +495,7 @@
       "BRANDING_DEFAULTS_RESTORED_PREVIEW_ONLY": "डिफ़ॉल्ट केवल इस स्थानीय प्रीव्यू में बहाल किए गए। होस्ट एप्लिकेशन में कुछ भी सेव नहीं हुआ।",
       "BRANDING_VALUES_PASSED_LOCAL_VALIDATION_NOT_SAVED": "ब्रांडिंग मानों की स्थानीय जाँच सफल रही। होस्ट सेव API उपलब्ध न होने के कारण कुछ भी सेव नहीं हुआ।",
       "SAMPLE_PROFILE_PASSED_LOCAL_VALIDATION_NOT_SAVED": "नमूना प्रोफ़ाइल की स्थानीय जाँच सफल रही। खाते में कुछ भी सेव नहीं हुआ।",
-      "MODULE_ROUTE_LOADING": "मॉड्यूल लोड हो रहा है…",
+      "MODULE_ROUTE_LOADING": "फ़ीचर लोड हो रहा है…",
       "MODULE_ROUTE_ERROR_TITLE": "यह फ़ीचर प्रदर्शित नहीं हो सका",
       "MODULE_ROUTE_ERROR_MESSAGE": "पृष्ठ में अनपेक्षित रेंडरिंग त्रुटि आई। इस रूट को फिर आज़माएँ या किसी अन्य पृष्ठ पर जाएँ।",
       "RETRY_MODULE_ROUTE": "फिर कोशिश करें",

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
   Building2, Hash, ShieldCheck, Save, Percent, FileText, CheckCircle2, RefreshCw
@@ -43,11 +43,24 @@ const DEFAULT_GST_SETTINGS: SuperadminGstTaxSettingsState = {
 export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
   const [config, setConfig] = useState<SuperadminGstTaxSettingsState>(DEFAULT_GST_SETTINGS);
   const [isSaving, setIsSaving] = useState(false);
+  const saveTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
-    setTimeout(() => {
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+    }
+    saveTimerRef.current = window.setTimeout(() => {
+      saveTimerRef.current = null;
       setIsSaving(false);
       toast.success('GST & Legal Tax Configuration saved and synced across all SaaS invoices.', {
         id: 'superadmin:settings_general:gst-tax-save',

@@ -1,6 +1,6 @@
 'use client';
 // RESPONSIBILITY: Superadmin Library Creation Modal matching Branch Creation Modal mechanics, backdrop-blur, portal mount, and scroll lock.
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ChevronRight, ChevronLeft, Building2, UserCheck, GitBranch, Layers } from 'lucide-react';
 import SuperadminLibrariesCreateStepOrganization from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesCreateStepOrganization';
@@ -66,6 +66,15 @@ export default function SuperadminLibrariesCreateAccountModal({
   const [org, setOrg] = useState<LibraryOrganizationDetails>(INITIAL_ORG_STATE);
   const [admin, setAdmin] = useState<LibraryMainAdminAccount>(INITIAL_ADMIN_STATE);
   const [branches, setBranches] = useState<LibraryBranchCreationItem[]>(INITIAL_BRANCHES_STATE);
+  const provisioningTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (provisioningTimerRef.current !== null) {
+        window.clearTimeout(provisioningTimerRef.current);
+      }
+    };
+  }, []);
 
   if (!isOpen || !mounted) return null;
 
@@ -78,7 +87,11 @@ export default function SuperadminLibrariesCreateAccountModal({
 
   const handleExecuteProvisioning = () => {
     setIsExecuting(true);
-    setTimeout(() => {
+    if (provisioningTimerRef.current !== null) {
+      window.clearTimeout(provisioningTimerRef.current);
+    }
+    provisioningTimerRef.current = window.setTimeout(() => {
+      provisioningTimerRef.current = null;
       const { result, newLib } = generateProvisioningPayload(org, admin, branches);
       setProvisioningResult(result);
       setIsExecuting(false);
