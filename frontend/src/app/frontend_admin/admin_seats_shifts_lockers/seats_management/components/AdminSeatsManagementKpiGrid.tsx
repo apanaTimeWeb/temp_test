@@ -22,6 +22,7 @@ export function AdminSeatsManagementKpiGrid({
       label: 'Total Inventory',
       value: total,
       footer: branchLabel,
+      surfaceCls: 'admin-kpi-surface--info',
       valueCls: 'text-text-primary',
       iconCls: 'border-info bg-info-bg text-info-text',
       stroke: 'var(--chart-info)',
@@ -31,6 +32,7 @@ export function AdminSeatsManagementKpiGrid({
       label: 'Working Desks',
       value: working,
       footer: 'Fully operational',
+      surfaceCls: 'admin-kpi-surface--success',
       valueCls: 'text-success-text',
       iconCls: 'border-success bg-success-bg text-success-text',
       stroke: 'var(--chart-success)',
@@ -40,6 +42,7 @@ export function AdminSeatsManagementKpiGrid({
       label: 'Maintenance',
       value: maintenance,
       footer: 'Scheduled repairs',
+      surfaceCls: 'admin-kpi-surface--warning',
       valueCls: 'text-warning-text',
       iconCls: 'border-warning bg-warning-bg text-warning-text',
       stroke: 'var(--chart-warning)',
@@ -49,6 +52,7 @@ export function AdminSeatsManagementKpiGrid({
       label: 'Out of Order',
       value: broken,
       footer: 'Defective / broken',
+      surfaceCls: 'admin-kpi-surface--danger',
       valueCls: 'text-danger-text',
       iconCls: 'border-danger bg-danger-bg text-danger-text',
       stroke: 'var(--chart-danger)',
@@ -63,7 +67,7 @@ export function AdminSeatsManagementKpiGrid({
         return (
           <div
             key={card.label}
-            className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01]"
+            className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] ${card.surfaceCls}`}
           >
             <svg aria-hidden="true" className="absolute bottom-0 right-0 w-36 h-20 opacity-20 group-hover:opacity-35 pointer-events-none" viewBox="0 0 150 45">
               <path d="M0,32 Q25,18 55,24 T95,14 T130,20 T150,8" fill="none" stroke={card.stroke} strokeWidth="3" strokeLinecap="round" />

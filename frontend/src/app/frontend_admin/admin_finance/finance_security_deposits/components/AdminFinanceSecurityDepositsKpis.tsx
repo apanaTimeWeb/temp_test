@@ -36,6 +36,7 @@ export function AdminFinanceSecurityDepositsKpis({
       title: 'Active Escrow Pool',
       subtitle: 'Secured caution funds held in vault',
       value: `₹${totalEscrow.toLocaleString('en-IN')}`,
+      surfaceCls: 'admin-kpi-surface--primary',
       chip: isScoped ? timeHorizonLabel : 'In Escrow',
       chipCls: 'bg-primary-subtle text-primary border-border-focus',
       icon: ShieldCheck,
@@ -47,6 +48,7 @@ export function AdminFinanceSecurityDepositsKpis({
       title: 'Forfeited Deposits',
       subtitle: `Policy violation retentions (₹${forfeitedAmount.toLocaleString('en-IN')})`,
       value: `${forfeitedCount} Accounts`,
+      surfaceCls: 'admin-kpi-surface--warning',
       chip: 'Forfeited',
       chipCls: 'bg-warning-bg text-warning-text border-warning',
       icon: AlertCircle,
@@ -58,6 +60,7 @@ export function AdminFinanceSecurityDepositsKpis({
       title: 'Damage & Deductions',
       subtitle: 'Key lost, chair/desk damage recovery',
       value: `₹${totalDeductions.toLocaleString('en-IN')}`,
+      surfaceCls: 'admin-kpi-surface--danger',
       chip: 'Penalty Recovery',
       chipCls: 'bg-danger-bg text-danger-text border-danger',
       icon: IndianRupee,
@@ -69,6 +72,7 @@ export function AdminFinanceSecurityDepositsKpis({
       title: 'Disbursed Refunds',
       subtitle: `Returned to checkout students (₹${refundedAmount.toLocaleString('en-IN')})`,
       value: `${refundedCount} Returned`,
+      surfaceCls: 'admin-kpi-surface--success',
       chip: 'Disbursed',
       chipCls: 'bg-success-bg text-success-text border-success',
       icon: ArrowDownLeft,
@@ -85,6 +89,7 @@ export function AdminFinanceSecurityDepositsKpis({
           title,
           subtitle,
           value,
+          surfaceCls,
           chip,
           chipCls,
           icon: Icon,
@@ -94,7 +99,7 @@ export function AdminFinanceSecurityDepositsKpis({
         }) => (
           <div
             key={title}
-            className="group relative overflow-hidden p-5 rounded-2xl border border-border bg-card shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] flex flex-col justify-between"
+            className={`group relative overflow-hidden p-5 rounded-2xl border shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] flex flex-col justify-between ${surfaceCls}`}
           >
             <svg
               aria-hidden="true"

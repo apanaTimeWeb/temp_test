@@ -14,6 +14,7 @@ export function AdminMembersBlacklistKpiGrid({ records, branchCode }: AdminMembe
       label: 'Total Blacklisted',
       value: records.length,
       icon: ShieldAlert,
+      surfaceCls: 'admin-kpi-surface--danger',
       iconBox: 'bg-danger-bg border-danger text-danger-text',
       strokeColor: 'var(--chart-danger)',
       badgeBg: 'border-danger bg-danger-bg text-danger-text',
@@ -23,6 +24,7 @@ export function AdminMembersBlacklistKpiGrid({ records, branchCode }: AdminMembe
       label: 'Active Blocks',
       value: records.filter((r) => r.status === 'Blacklisted' || !r.status).length,
       icon: UserX,
+      surfaceCls: 'admin-kpi-surface--warning',
       iconBox: 'bg-warning-bg border-warning text-warning-text',
       strokeColor: 'var(--chart-warning)',
       badgeBg: 'border-warning bg-warning-bg text-warning-text',
@@ -32,6 +34,7 @@ export function AdminMembersBlacklistKpiGrid({ records, branchCode }: AdminMembe
       label: 'Revoked Seats',
       value: records.filter((r) => r.previousSeat).length,
       icon: Lock,
+      surfaceCls: 'admin-kpi-surface--primary',
       iconBox: 'bg-purple-bg border-border text-purple',
       strokeColor: 'var(--chart-primary)',
       badgeBg: 'border-border bg-purple-bg text-purple',
@@ -41,6 +44,7 @@ export function AdminMembersBlacklistKpiGrid({ records, branchCode }: AdminMembe
       label: 'Scope Coverage',
       value: branchCode ?? 'All Branches',
       icon: Users,
+      surfaceCls: 'admin-kpi-surface--info',
       iconBox: 'bg-info-bg border-info text-info-text',
       strokeColor: 'var(--chart-info)',
       badgeBg: 'border-info bg-info-bg text-info-text',
@@ -53,7 +57,7 @@ export function AdminMembersBlacklistKpiGrid({ records, branchCode }: AdminMembe
       {kpis.map((kpi) => (
         <div
           key={kpi.label}
-          className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01]"
+          className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] ${kpi.surfaceCls}`}
         >
           <svg
             aria-hidden="true"

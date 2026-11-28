@@ -13,6 +13,7 @@ export function AdminFinanceAutoSuspendKpiGrid({ config }: AdminFinanceAutoSuspe
       label: 'Days Before Suspend',
       value: `${config.daysBeforeSuspend} Days`,
       icon: Settings,
+      surfaceCls: 'admin-kpi-surface--info',
       chip: 'Policy Threshold',
       chipCls: 'bg-info-bg text-info-text border-info',
       iconCls: 'bg-info-bg text-info-text border-info',
@@ -23,6 +24,7 @@ export function AdminFinanceAutoSuspendKpiGrid({ config }: AdminFinanceAutoSuspe
       label: 'Currently Suspended',
       value: `${config.currentlySuspended} Students`,
       icon: Ban,
+      surfaceCls: 'admin-kpi-surface--danger',
       chip: 'Active Suspensions',
       chipCls: 'bg-danger-bg text-danger-text border-danger',
       iconCls: 'bg-danger-bg text-danger-text border-danger',
@@ -33,6 +35,7 @@ export function AdminFinanceAutoSuspendKpiGrid({ config }: AdminFinanceAutoSuspe
       label: 'Auto-Restored (Month)',
       value: `${config.autoRestoredThisMonth} Restored`,
       icon: RotateCcw,
+      surfaceCls: 'admin-kpi-surface--success',
       chip: 'Auto-Settled',
       chipCls: 'bg-success-bg text-success-text border-success',
       iconCls: 'bg-success-bg text-success-text border-success',
@@ -43,6 +46,7 @@ export function AdminFinanceAutoSuspendKpiGrid({ config }: AdminFinanceAutoSuspe
       label: 'Manual Overrides',
       value: `${config.manualRestores} Overrides`,
       icon: UserCheck,
+      surfaceCls: 'admin-kpi-surface--primary',
       chip: 'Admin Action',
       chipCls: 'bg-purple-bg text-purple-text border-purple-text',
       iconCls: 'bg-purple-bg text-purple-text border-purple-text',
@@ -53,10 +57,10 @@ export function AdminFinanceAutoSuspendKpiGrid({ config }: AdminFinanceAutoSuspe
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {cards.map(({ label, value, icon: Icon, chip, chipCls, iconCls, stroke, valColor }) => (
+      {cards.map(({ label, value, icon: Icon, surfaceCls, chip, chipCls, iconCls, stroke, valColor }) => (
         <div
           key={label}
-          className="group relative overflow-hidden p-5 rounded-2xl border border-border bg-card shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] flex flex-col justify-between"
+          className={`group relative overflow-hidden p-5 rounded-2xl border shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] flex flex-col justify-between ${surfaceCls}`}
         >
           <svg
             aria-hidden="true"

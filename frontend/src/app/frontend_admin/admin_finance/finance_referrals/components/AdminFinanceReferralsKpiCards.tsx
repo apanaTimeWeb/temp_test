@@ -30,6 +30,7 @@ export function AdminFinanceReferralsKpiCards({
       label: t('TOTAL_REFERRALS'),
       value: totalReferrals,
       footer: `${timeRangeLabel} conversions`,
+      surfaceCls: 'admin-kpi-surface--info',
       footerCls: 'text-text-secondary',
       valueCls: 'text-text-primary',
       iconCls: 'border-info bg-info-bg text-info-text',
@@ -41,6 +42,7 @@ export function AdminFinanceReferralsKpiCards({
       label: t('TOTAL_BONUS'),
       value: formatAdminFinanceCurrency(totalBonus),
       footer: 'Earned by advocates',
+      surfaceCls: 'admin-kpi-surface--success',
       footerCls: 'text-text-secondary',
       valueCls: 'text-success-text',
       iconCls: 'border-success bg-success-bg text-success-text',
@@ -52,6 +54,7 @@ export function AdminFinanceReferralsKpiCards({
       label: t('TOP_REFERRER'),
       value: topReferrer.name,
       footer: t('LISTED_REFERRALS', { count: topReferrer.referredNames.length }),
+      surfaceCls: 'admin-kpi-surface--warning',
       footerCls: 'text-warning-text font-semibold',
       valueCls: 'text-text-primary text-xl sm:text-2xl',
       iconCls: 'border-warning bg-warning-bg text-warning-text',
@@ -63,6 +66,7 @@ export function AdminFinanceReferralsKpiCards({
       label: 'Advocates',
       value: activeCount ?? 6,
       footer: 'Enrolled promoters',
+      surfaceCls: 'admin-kpi-surface--primary',
       footerCls: 'text-text-secondary',
       valueCls: 'text-text-primary',
       iconCls: 'border-border-focus bg-primary-subtle text-primary',
@@ -79,7 +83,7 @@ export function AdminFinanceReferralsKpiCards({
         return (
           <div
             key={card.label}
-            className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01]"
+            className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] ${card.surfaceCls}`}
           >
             <svg
               aria-hidden="true"

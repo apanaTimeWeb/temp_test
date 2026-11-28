@@ -20,6 +20,7 @@ export function AdminShiftsGapKpiGrid({
       label: 'Shifts Analyzed',
       value: totalShifts,
       badge: 'Active Schedules',
+      surfaceCls: 'admin-kpi-surface--info',
       valueCls: 'text-text-primary',
       iconCls: 'border-info bg-info-bg text-info-text',
       badgeCls: 'border-info bg-info-bg text-info-text',
@@ -30,6 +31,7 @@ export function AdminShiftsGapKpiGrid({
       label: 'Average Idle Gap',
       value: `${avgGapPct}%`,
       badge: 'Unoccupied Capacity',
+      surfaceCls: 'admin-kpi-surface--warning',
       valueCls: 'text-warning-text',
       iconCls: 'border-warning bg-warning-bg text-warning-text',
       badgeCls: 'border-warning bg-warning-bg text-warning-text',
@@ -40,6 +42,7 @@ export function AdminShiftsGapKpiGrid({
       label: 'Unassigned Desks',
       value: totalGapSeats,
       badge: 'Available To Fill',
+      surfaceCls: 'admin-kpi-surface--primary',
       valueCls: 'text-primary',
       iconCls: 'border-border-focus bg-primary-subtle text-primary',
       badgeCls: 'border-border-focus bg-primary-subtle text-primary',
@@ -50,6 +53,7 @@ export function AdminShiftsGapKpiGrid({
       label: 'Daily Idle Leak',
       value: `₹${estRevLoss.toLocaleString('en-IN')}`,
       badge: 'Recoverable Opportunity',
+      surfaceCls: 'admin-kpi-surface--danger',
       valueCls: 'text-danger-text',
       iconCls: 'border-danger bg-danger-bg text-danger-text',
       badgeCls: 'border-danger bg-danger-bg text-danger-text',
@@ -65,7 +69,7 @@ export function AdminShiftsGapKpiGrid({
         return (
           <div
             key={card.label}
-            className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01]"
+            className={`group relative overflow-hidden rounded-2xl border p-5 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] ${card.surfaceCls}`}
           >
             <svg
               aria-hidden="true"

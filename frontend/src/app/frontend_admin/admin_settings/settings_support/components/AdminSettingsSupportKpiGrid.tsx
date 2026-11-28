@@ -24,6 +24,7 @@ export function AdminSettingsSupportKpiGrid({
       value: total,
       badge: 'Total Raised',
       Icon: Ticket,
+      surfaceCls: 'admin-kpi-surface--primary',
       iconBox: 'bg-primary-subtle border-border-focus text-primary',
       valueClass: 'text-text-primary',
       badgeClass: 'bg-primary-subtle border-border-focus text-primary',
@@ -33,6 +34,7 @@ export function AdminSettingsSupportKpiGrid({
       value: open,
       badge: 'Awaiting Action',
       Icon: AlertCircle,
+      surfaceCls: 'admin-kpi-surface--warning',
       iconBox: 'bg-warning-bg border-warning text-warning-text',
       valueClass: 'text-warning-text',
       badgeClass: 'bg-warning-bg border-warning text-warning-text',
@@ -42,6 +44,7 @@ export function AdminSettingsSupportKpiGrid({
       value: resolved,
       badge: 'Closed & Verified',
       Icon: CheckCircle2,
+      surfaceCls: 'admin-kpi-surface--success',
       iconBox: 'bg-success-bg border-success text-success-text',
       valueClass: 'text-success-text',
       badgeClass: 'bg-success-bg border-success text-success-text',
@@ -51,6 +54,7 @@ export function AdminSettingsSupportKpiGrid({
       value: '< 15 mins',
       badge: '24/7 Priority Support',
       Icon: Zap,
+      surfaceCls: 'admin-kpi-surface--info',
       iconBox: 'bg-info-bg border-info text-info-text',
       valueClass: 'text-info-text',
       badgeClass: 'bg-info-bg border-info text-info-text',
@@ -62,7 +66,7 @@ export function AdminSettingsSupportKpiGrid({
       {cards.map((card) => (
         <div
           key={card.badge}
-          className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:transition-shadow motion-safe:duration-slow hover:shadow-popover"
+          className={`group relative overflow-hidden rounded-2xl border p-5 shadow-card motion-safe:transition-shadow motion-safe:duration-slow hover:shadow-popover ${card.surfaceCls}`}
         >
           <div className="relative flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">

@@ -14,6 +14,7 @@ export function AdminMembersPlansKpiGrid({ plans }: AdminMembersPlansKpiGridProp
       label: 'Total Plans',
       value: plans.length,
       icon: Layers,
+      surfaceCls: 'admin-kpi-surface--info',
       iconBox: 'bg-info-bg border-info text-info-text',
       strokeColor: 'var(--chart-info)',
       badgeBg: 'border-info bg-info-bg text-info-text',
@@ -23,6 +24,7 @@ export function AdminMembersPlansKpiGrid({ plans }: AdminMembersPlansKpiGridProp
       label: 'Active Plans',
       value: plans.filter((p) => p.status === ADMIN_PLANS_STATUS_VALUES[0]).length,
       icon: CheckCircle,
+      surfaceCls: 'admin-kpi-surface--success',
       iconBox: 'bg-success-bg border-success text-success-text',
       strokeColor: 'var(--chart-success)',
       badgeBg: 'border-success bg-success-bg text-success-text',
@@ -35,6 +37,7 @@ export function AdminMembersPlansKpiGrid({ plans }: AdminMembersPlansKpiGridProp
           ? `${Math.round(plans.reduce((a, b) => a + (b.durationDays || 30), 0) / plans.length)} Days`
           : '30 Days',
       icon: Clock,
+      surfaceCls: 'admin-kpi-surface--warning',
       iconBox: 'bg-warning-bg border-warning text-warning-text',
       strokeColor: 'var(--chart-warning)',
       badgeBg: 'border-warning bg-warning-bg text-warning-text',
@@ -44,6 +47,7 @@ export function AdminMembersPlansKpiGrid({ plans }: AdminMembersPlansKpiGridProp
       label: 'Total Subscribers',
       value: plans.reduce((acc, p) => acc + (p.subscribers || 0), 0),
       icon: Users,
+      surfaceCls: 'admin-kpi-surface--primary',
       iconBox: 'bg-purple-bg border-border text-purple',
       strokeColor: 'var(--chart-primary)',
       badgeBg: 'border-border bg-purple-bg text-purple',
@@ -56,7 +60,7 @@ export function AdminMembersPlansKpiGrid({ plans }: AdminMembersPlansKpiGridProp
       {kpis.map((kpi) => (
         <div
           key={kpi.label}
-          className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01]"
+          className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] ${kpi.surfaceCls}`}
         >
           <svg
             aria-hidden="true"

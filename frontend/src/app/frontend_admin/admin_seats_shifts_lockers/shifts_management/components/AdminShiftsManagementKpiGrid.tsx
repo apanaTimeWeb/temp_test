@@ -24,6 +24,7 @@ export function AdminShiftsManagementKpiGrid({
       label: 'Total Shifts',
       value: total,
       footer: selectedBranchName || 'Configured shifts',
+      surfaceCls: 'admin-kpi-surface--info',
       valueCls: 'text-text-primary',
       iconCls: 'border-info bg-info-bg text-info-text',
       stroke: 'var(--chart-info)',
@@ -33,6 +34,7 @@ export function AdminShiftsManagementKpiGrid({
       label: 'Active Shifts',
       value: active,
       footer: 'Currently accepting bookings',
+      surfaceCls: 'admin-kpi-surface--success',
       valueCls: 'text-success-text',
       iconCls: 'border-success bg-success-bg text-success-text',
       stroke: 'var(--chart-success)',
@@ -42,6 +44,7 @@ export function AdminShiftsManagementKpiGrid({
       label: 'Total Capacity',
       value: totalCapacity,
       footer: 'Max concurrent desk slots',
+      surfaceCls: 'admin-kpi-surface--primary',
       valueCls: 'text-text-primary',
       iconCls: 'border-border-focus bg-primary-subtle text-primary',
       stroke: 'var(--chart-primary)',
@@ -51,6 +54,7 @@ export function AdminShiftsManagementKpiGrid({
       label: 'Enrolled Seats',
       value: totalOccupancy,
       footer: `${avgOccupancy}% network utilization`,
+      surfaceCls: 'admin-kpi-surface--primary',
       valueCls: 'text-purple-text',
       iconCls: 'border-purple-text bg-purple-bg text-purple-text',
       stroke: 'var(--chart-primary)',
@@ -65,7 +69,7 @@ export function AdminShiftsManagementKpiGrid({
         return (
           <div
             key={card.label}
-            className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01]"
+            className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] ${card.surfaceCls}`}
           >
             <svg aria-hidden="true" className="absolute bottom-0 right-0 w-36 h-20 opacity-20 group-hover:opacity-35 pointer-events-none" viewBox="0 0 150 45">
               <path d="M0,32 Q25,18 55,24 T95,14 T130,20 T150,8" fill="none" stroke={card.stroke} strokeWidth="3" strokeLinecap="round" />

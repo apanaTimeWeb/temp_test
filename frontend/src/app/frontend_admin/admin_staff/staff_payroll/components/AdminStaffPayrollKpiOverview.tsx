@@ -15,18 +15,18 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
   const progressPercent = kpis.totalPayrollAmount > 0 ? Math.round((kpis.disbursedAmount / kpis.totalPayrollAmount) * 100) : 0;
 
   const cards = [
-    { label: t('KPI_TOTAL_PAYROLL'), value: `₹${kpis.totalPayrollAmount.toLocaleString('en-IN')}`, sub: 'Total Gross Budget', border: 'border-info', iconBg: 'border-info bg-info-bg text-info-text', valueColor: 'text-text-primary', Icon: Wallet },
-    { label: t('KPI_DISBURSED_AMOUNT'), value: `₹${kpis.disbursedAmount.toLocaleString('en-IN')}`, sub: 'Processed & Paid', border: 'border-success', iconBg: 'border-success bg-success-bg text-success-text', valueColor: 'text-success-text', Icon: CheckCircle2 },
-    { label: t('KPI_PENDING_AMOUNT'), value: `₹${kpis.pendingAmount.toLocaleString('en-IN')}`, sub: 'Awaiting Authorization', border: 'border-warning', iconBg: 'border-warning bg-warning-bg text-warning-text', valueColor: 'text-warning-text', Icon: Clock },
-    { label: t('KPI_TOTAL_STAFF'), value: kpis.totalStaffCount, sub: 'Payroll Employees', border: 'border-primary', iconBg: 'border-primary bg-info-bg text-primary-text', valueColor: 'text-text-primary', Icon: Users },
-    { label: t('KPI_TOTAL_DEDUCTIONS'), value: `₹${kpis.totalDeductions.toLocaleString('en-IN')}`, sub: 'Unpaid & Advance', border: 'border-danger', iconBg: 'border-danger bg-danger-bg text-danger-text', valueColor: 'text-danger-text', Icon: TrendingDown },
+    { label: t('KPI_TOTAL_PAYROLL'), value: `₹${kpis.totalPayrollAmount.toLocaleString('en-IN')}`, sub: 'Total Gross Budget', border: 'admin-kpi-surface--info', iconBg: 'border-info bg-info-bg text-info-text', valueColor: 'text-text-primary', Icon: Wallet },
+    { label: t('KPI_DISBURSED_AMOUNT'), value: `₹${kpis.disbursedAmount.toLocaleString('en-IN')}`, sub: 'Processed & Paid', border: 'admin-kpi-surface--success', iconBg: 'border-success bg-success-bg text-success-text', valueColor: 'text-success-text', Icon: CheckCircle2 },
+    { label: t('KPI_PENDING_AMOUNT'), value: `₹${kpis.pendingAmount.toLocaleString('en-IN')}`, sub: 'Awaiting Authorization', border: 'admin-kpi-surface--warning', iconBg: 'border-warning bg-warning-bg text-warning-text', valueColor: 'text-warning-text', Icon: Clock },
+    { label: t('KPI_TOTAL_STAFF'), value: kpis.totalStaffCount, sub: 'Payroll Employees', border: 'admin-kpi-surface--primary', iconBg: 'border-primary bg-info-bg text-primary-text', valueColor: 'text-text-primary', Icon: Users },
+    { label: t('KPI_TOTAL_DEDUCTIONS'), value: `₹${kpis.totalDeductions.toLocaleString('en-IN')}`, sub: 'Unpaid & Advance', border: 'admin-kpi-surface--danger', iconBg: 'border-danger bg-danger-bg text-danger-text', valueColor: 'text-danger-text', Icon: TrendingDown },
   ] as const;
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         {cards.map(({ label, value, sub, border, iconBg, valueColor, Icon }) => (
-          <div key={label} className={`group relative overflow-hidden rounded-2xl border ${border} bg-card p-4 shadow-md motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01] hover:shadow-xl`}>
+          <div key={label} className={`group relative overflow-hidden rounded-2xl border ${border} p-4 shadow-md motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01] hover:shadow-xl`}>
             <div className="relative z-10 flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">{label}</span>
               <div className={`p-2 rounded-xl border ${iconBg}`}>
@@ -38,7 +38,7 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
           </div>
         ))}
 
-        <div className="group relative overflow-hidden rounded-2xl border border-info bg-card p-4 shadow-md motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01] hover:shadow-xl">
+        <div className="group relative overflow-hidden rounded-2xl border admin-kpi-surface--info p-4 shadow-md motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01] hover:shadow-xl">
           <div className="flex items-center justify-between text-xs text-text-secondary">
             <span className="font-semibold uppercase tracking-wider">{t('KPI_PAYOUT_PROGRESS')}</span>
             <span className="font-bold text-info-text">{progressPercent}%</span>

@@ -22,6 +22,7 @@ export function AdminFinancePaymentsKpiGrid({
       label: 'Total Collected',
       value: totalCollected,
       footer: `${timeRangeLabel} collections`,
+      surfaceCls: 'admin-kpi-surface--success',
       valueCls: 'text-success-text',
       iconCls: 'border-success bg-success-bg text-success-text',
       stroke: 'var(--chart-success)',
@@ -31,6 +32,7 @@ export function AdminFinancePaymentsKpiGrid({
       label: 'Transactions',
       value: validCount,
       footer: 'Valid receipts issued',
+      surfaceCls: 'admin-kpi-surface--info',
       valueCls: 'text-text-primary',
       iconCls: 'border-info bg-info-bg text-info-text',
       stroke: 'var(--chart-info)',
@@ -40,6 +42,7 @@ export function AdminFinancePaymentsKpiGrid({
       label: 'Digital Share',
       value: `${digitalShare}%`,
       footer: 'UPI, card & netbanking',
+      surfaceCls: 'admin-kpi-surface--primary',
       valueCls: 'text-text-primary',
       iconCls: 'border-border-focus bg-primary-subtle text-primary',
       stroke: 'var(--chart-primary)',
@@ -49,6 +52,7 @@ export function AdminFinancePaymentsKpiGrid({
       label: 'Late Fees',
       value: totalLateFee,
       footer: 'Accrued penalty revenue',
+      surfaceCls: 'admin-kpi-surface--warning',
       valueCls: 'text-warning-text',
       iconCls: 'border-warning bg-warning-bg text-warning-text',
       stroke: 'var(--chart-warning)',
@@ -63,7 +67,7 @@ export function AdminFinancePaymentsKpiGrid({
         return (
           <div
             key={card.label}
-            className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01]"
+            className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] ${card.surfaceCls}`}
           >
             <svg aria-hidden="true" className="absolute bottom-0 right-0 w-36 h-20 opacity-20 group-hover:opacity-35 pointer-events-none" viewBox="0 0 150 45">
               <path d="M0,32 Q25,18 55,24 T95,14 T130,20 T150,8" fill="none" stroke={card.stroke} strokeWidth="3" strokeLinecap="round" />

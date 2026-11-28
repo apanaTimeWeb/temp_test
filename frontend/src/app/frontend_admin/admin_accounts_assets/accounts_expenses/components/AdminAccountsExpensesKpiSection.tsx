@@ -26,6 +26,7 @@ export function AdminAccountsExpensesKpiSection({ expenses, visibleExpenses, tim
       label: t('TOTAL_EXPENSES'),
       value: formatAdminAccountingCurrency(totalApproved, locale),
       icon: TrendingDown,
+      surfaceCls: 'admin-kpi-surface--danger',
       iconBox: 'bg-danger-bg border-danger text-danger-text',
       strokeColor: 'var(--chart-danger)',
       badgeBg: 'bg-danger-bg border-danger text-danger-text',
@@ -36,6 +37,7 @@ export function AdminAccountsExpensesKpiSection({ expenses, visibleExpenses, tim
       label: t('KPI_PENDING_APPROVAL'),
       value: formatAdminAccountingCurrency(totalPending, locale),
       icon: Clock,
+      surfaceCls: 'admin-kpi-surface--warning',
       iconBox: 'bg-warning-bg border-warning text-warning-text',
       strokeColor: 'var(--chart-warning)',
       badgeBg: 'bg-warning-bg border-warning text-warning-text',
@@ -46,6 +48,7 @@ export function AdminAccountsExpensesKpiSection({ expenses, visibleExpenses, tim
       label: t('FILTERED_TOTAL'),
       value: formatAdminAccountingCurrency(filteredTotal, locale),
       icon: Filter,
+      surfaceCls: 'admin-kpi-surface--info',
       iconBox: 'bg-info-bg border-info text-info-text',
       strokeColor: 'var(--chart-info)',
       badgeBg: 'bg-info-bg border-info text-info-text',
@@ -56,6 +59,7 @@ export function AdminAccountsExpensesKpiSection({ expenses, visibleExpenses, tim
       label: t('CATEGORIES'),
       value: String(categoriesCount),
       icon: Tag,
+      surfaceCls: 'admin-kpi-surface--primary',
       iconBox: 'bg-purple-bg border-purple-text text-purple-text',
       strokeColor: 'var(--chart-primary)',
       badgeBg: 'bg-purple-bg border-purple-text text-purple-text',
@@ -66,10 +70,10 @@ export function AdminAccountsExpensesKpiSection({ expenses, visibleExpenses, tim
 
   return (
     <section aria-label={t('SUMMARY_ARIA')} className="grid grid-cols-2 gap-4 md:grid-cols-4">
-      {kpis.map(({ label, value, icon: Icon, iconBox, strokeColor, badgeBg, sub, badge }) => (
+      {kpis.map(({ label, value, icon: Icon, surfaceCls, iconBox, strokeColor, badgeBg, sub, badge }) => (
         <div
           key={label}
-          className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01]"
+          className={`group relative overflow-hidden rounded-2xl border p-5 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] ${surfaceCls}`}
         >
           <svg
             aria-hidden="true"

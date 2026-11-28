@@ -27,6 +27,7 @@ export function AdminFinanceRefundsKpiGrid({
       label: t('TOTAL_REFUNDED'),
       value: formatAdminFinanceApiAmount(totalRefunded, 'INR', 'major'),
       footer: `${timeRangeLabel} disbursements`,
+      surfaceCls: 'admin-kpi-surface--success',
       valueCls: 'text-success-text',
       iconCls: 'border-success bg-success-bg text-success-text',
       stroke: 'var(--chart-success)',
@@ -36,6 +37,7 @@ export function AdminFinanceRefundsKpiGrid({
       label: t('PENDING'),
       value: pendingCount,
       footer: 'Awaiting verification',
+      surfaceCls: 'admin-kpi-surface--warning',
       valueCls: 'text-warning-text',
       iconCls: 'border-warning bg-warning-bg text-warning-text',
       stroke: 'var(--chart-warning)',
@@ -45,6 +47,7 @@ export function AdminFinanceRefundsKpiGrid({
       label: t('APPROVED'),
       value: approvedCount,
       footer: 'Ready for settlement',
+      surfaceCls: 'admin-kpi-surface--primary',
       valueCls: 'text-text-primary',
       iconCls: 'border-border-focus bg-primary-subtle text-primary',
       stroke: 'var(--chart-primary)',
@@ -54,6 +57,7 @@ export function AdminFinanceRefundsKpiGrid({
       label: t('REJECTED'),
       value: rejectedCount,
       footer: 'Declined claims',
+      surfaceCls: 'admin-kpi-surface--danger',
       valueCls: 'text-danger-text',
       iconCls: 'border-danger bg-danger-bg text-danger-text',
       stroke: 'var(--chart-danger)',
@@ -68,7 +72,7 @@ export function AdminFinanceRefundsKpiGrid({
         return (
           <div
             key={card.label}
-            className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01]"
+            className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] ${card.surfaceCls}`}
           >
             <svg
               aria-hidden="true"

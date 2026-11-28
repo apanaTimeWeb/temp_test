@@ -10,6 +10,7 @@ export function AdminCommunicationComplaintsKpiGrid({ complaints }: { complaints
       label: 'Total Tickets',
       value: complaints.length,
       footer: 'Total grievances recorded',
+      surfaceCls: 'admin-kpi-surface--info',
       valCls: 'text-text-primary',
       iconCls: 'border-info bg-info-bg text-info-text',
       stroke: 'var(--chart-info)',
@@ -19,6 +20,7 @@ export function AdminCommunicationComplaintsKpiGrid({ complaints }: { complaints
       label: 'Open & Escalated',
       value: complaints.filter((c) => c.status === ADMIN_COMMUNICATION_COMPLAINT_STATUS.OPEN).length,
       footer: 'Unresolved complaints',
+      surfaceCls: 'admin-kpi-surface--danger',
       valCls: 'text-danger-text',
       iconCls: 'border-danger bg-danger-bg text-danger-text',
       stroke: 'var(--chart-danger)',
@@ -28,6 +30,7 @@ export function AdminCommunicationComplaintsKpiGrid({ complaints }: { complaints
       label: 'In Progress',
       value: complaints.filter((c) => c.status === ADMIN_COMMUNICATION_COMPLAINT_STATUS.IN_PROGRESS).length,
       footer: 'Active investigation',
+      surfaceCls: 'admin-kpi-surface--warning',
       valCls: 'text-warning-text',
       iconCls: 'border-warning bg-warning-bg text-warning-text',
       stroke: 'var(--chart-warning)',
@@ -37,6 +40,7 @@ export function AdminCommunicationComplaintsKpiGrid({ complaints }: { complaints
       label: 'Resolved',
       value: complaints.filter((c) => c.status === ADMIN_COMMUNICATION_COMPLAINT_STATUS.RESOLVED).length,
       footer: 'Successfully closed',
+      surfaceCls: 'admin-kpi-surface--success',
       valCls: 'text-success-text',
       iconCls: 'border-success bg-success-bg text-success-text',
       stroke: 'var(--chart-success)',
@@ -46,10 +50,10 @@ export function AdminCommunicationComplaintsKpiGrid({ complaints }: { complaints
 
   return (
     <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
-      {cards.map(({ label, value, footer, valCls, iconCls, stroke, Icon }) => (
+      {cards.map(({ label, value, footer, surfaceCls, valCls, iconCls, stroke, Icon }) => (
         <div
           key={label}
-          className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01]"
+          className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] ${surfaceCls}`}
         >
           <svg
             aria-hidden="true"

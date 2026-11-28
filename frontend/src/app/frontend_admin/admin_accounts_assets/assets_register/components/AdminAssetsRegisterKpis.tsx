@@ -46,6 +46,7 @@ export function AdminAssetsRegisterKpis({ records }: Props) {
       subtitle: t('SUB_ASSETS'),
       badge: `${records.length} Units Active`,
       icon: Building2,
+      surfaceCls: 'admin-kpi-surface--primary',
       iconBox: 'bg-primary-subtle border-border-focus text-primary',
       stroke: 'var(--chart-primary)',
       badgeClass: 'bg-primary-subtle text-primary border-border-focus',
@@ -56,6 +57,7 @@ export function AdminAssetsRegisterKpis({ records }: Props) {
       subtitle: t('SUB_CAPEX'),
       badge: 'Cumulative CapEx',
       icon: IndianRupee,
+      surfaceCls: 'admin-kpi-surface--success',
       iconBox: 'bg-success-bg border-success text-success-text',
       stroke: 'var(--chart-success)',
       badgeClass: 'bg-success-bg text-success-text border-success',
@@ -66,6 +68,7 @@ export function AdminAssetsRegisterKpis({ records }: Props) {
       subtitle: t('SUB_AMC'),
       badge: `${totalCount > 0 ? Math.round((amcCount / totalCount) * 100) : 0}% AMC Coverage`,
       icon: ShieldCheck,
+      surfaceCls: 'admin-kpi-surface--info',
       iconBox: 'bg-info-bg border-info text-info-text',
       stroke: 'var(--chart-info)',
       badgeClass: 'bg-info-bg text-info-text border-info',
@@ -76,6 +79,7 @@ export function AdminAssetsRegisterKpis({ records }: Props) {
       subtitle: t('SUB_WARRANTY'),
       badge: expiringCount > 0 ? 'Expiring in 30 Days' : 'All Warranties Valid',
       icon: AlertTriangle,
+      surfaceCls: expiringCount > 0 ? 'admin-kpi-surface--warning' : 'admin-kpi-surface--info',
       iconBox: expiringCount > 0
         ? 'bg-warning-bg border-warning text-warning-text'
         : 'bg-surface-highlight border-border text-text-secondary',
@@ -93,7 +97,7 @@ export function AdminAssetsRegisterKpis({ records }: Props) {
         return (
           <div
             key={card.title}
-            className="group relative overflow-hidden min-w-0 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01]"
+            className={`group relative overflow-hidden min-w-0 rounded-2xl border p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] ${card.surfaceCls}`}
           >
             <svg
               aria-hidden="true"

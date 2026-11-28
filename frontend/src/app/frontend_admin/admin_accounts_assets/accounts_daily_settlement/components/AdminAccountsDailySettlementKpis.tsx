@@ -55,28 +55,28 @@ export function AdminAccountsDailySettlementKpis({ records }: Props) {
         value={formatPaiseToRupees(expectedCash)}
         subtitle={t('SUB_EXPECTED')}
         icon={<Wallet className="h-5 w-5 text-primary" aria-hidden="true" />}
-        className="border-border-focus bg-card hover:border-primary"
+        className="admin-kpi-surface--primary"
       />
       <AdminPrimitiveKpiCard
         title={t('CLEARED_CASH')}
         value={formatPaiseToRupees(clearedCash)}
         subtitle={t('SUB_CLEARED')}
         icon={<CheckCircle2 className="h-5 w-5 text-success-text" aria-hidden="true" />}
-        className="border-success bg-card hover:border-success"
+        className="admin-kpi-surface--success"
       />
       <AdminPrimitiveKpiCard
         title={t('PENDING_HANDOVER')}
         value={formatPaiseToRupees(pendingCash)}
         subtitle={`${pendingCount} shifts · ${t('SUB_PENDING')}`}
         icon={<Clock className="h-5 w-5 text-warning-text" aria-hidden="true" />}
-        className="border-warning bg-card hover:border-warning"
+        className="admin-kpi-surface--warning"
       />
       <AdminPrimitiveKpiCard
         title={t('DISCREPANCY_SHORTAGE')}
         value={formatPaiseToRupees(discrepancyCash)}
         subtitle={`${flaggedCount} shifts · ${t('SUB_DISCREPANCY')}`}
         icon={<AlertTriangle className="h-5 w-5 text-danger-text" aria-hidden="true" />}
-        className="border-danger bg-card hover:border-danger"
+        className="admin-kpi-surface--danger"
       />
     </div>
   );

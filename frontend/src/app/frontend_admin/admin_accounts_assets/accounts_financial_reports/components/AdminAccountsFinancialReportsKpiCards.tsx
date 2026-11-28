@@ -19,6 +19,7 @@ export function AdminAccountsFinancialReportsKpiCards({ totalIncomeMinor, totalE
     {
       label: t('TOTAL_INCOME'),
       value: formatAdminAccountingCurrency(totalIncomeMinor, locale),
+      surfaceCls: 'admin-kpi-surface--success',
       valueCls: 'text-text-primary',
       iconBox: 'border-success bg-success-bg text-success-text',
       badgeCls: 'bg-success-bg border-success text-success-text',
@@ -29,6 +30,7 @@ export function AdminAccountsFinancialReportsKpiCards({ totalIncomeMinor, totalE
     {
       label: t('TOTAL_EXPENSES'),
       value: formatAdminAccountingCurrency(totalExpenseMinor, locale),
+      surfaceCls: 'admin-kpi-surface--danger',
       valueCls: 'text-text-primary',
       iconBox: 'border-danger bg-danger-bg text-danger-text',
       badgeCls: 'bg-danger-bg border-danger text-danger-text',
@@ -39,6 +41,7 @@ export function AdminAccountsFinancialReportsKpiCards({ totalIncomeMinor, totalE
     {
       label: t('NET_PROFIT'),
       value: formatAdminAccountingCurrency(netProfitMinor, locale),
+      surfaceCls: 'admin-kpi-surface--primary',
       valueCls: netProfitMinor >= 0 ? 'text-primary' : 'text-danger-text',
       iconBox: 'border-border-focus bg-primary-subtle text-primary',
       badgeCls: 'bg-primary-subtle border-border-focus text-primary',
@@ -50,10 +53,10 @@ export function AdminAccountsFinancialReportsKpiCards({ totalIncomeMinor, totalE
 
   return (
     <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3" aria-label={t('REPORT_TOTALS')}>
-      {cards.map(({ label, value, valueCls, iconBox, badgeCls, stroke, path, Icon }) => (
+      {cards.map(({ label, value, surfaceCls, valueCls, iconBox, badgeCls, stroke, path, Icon }) => (
         <div
           key={label}
-          className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01]"
+          className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] ${surfaceCls}`}
         >
           <svg
             aria-hidden="true"
