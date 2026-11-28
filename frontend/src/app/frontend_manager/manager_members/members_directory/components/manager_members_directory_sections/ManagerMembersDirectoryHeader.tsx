@@ -21,20 +21,20 @@ export function ManagerMembersDirectoryHeader({
         {/* Left: Titles & Meta Chips */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap text-xs">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 motion-safe:animate-pulse" />
               Active Directory
             </span>
           </div>
 
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center gap-2.5">
-              <Users className="text-indigo-400" size={26} />
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
+              <Users className="text-indigo-600 dark:text-indigo-400" size={26} />
               {tManagerUi('members_management')}
             </h1>
           </div>
 
-          <p className="text-xs sm:text-sm text-slate-400">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
             {tManagerUi('complete_member_counter_handling_profiles_and_administra_1f1741')}
           </p>
         </div>
@@ -46,9 +46,9 @@ export function ManagerMembersDirectoryHeader({
               type="button"
               onClick={onExportCsv}
               title="Export filtered directory to CSV"
-              className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-xs font-semibold text-indigo-300 hover:text-white hover:bg-indigo-600/30 hover:border-indigo-400 motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:text-white hover:bg-indigo-600 dark:hover:bg-indigo-600/30 hover:border-indigo-400 motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer"
             >
-              <Download size={14} className="text-indigo-400" />
+              <Download size={14} className="text-indigo-600 dark:text-indigo-400" />
               <span>Export CSV</span>
             </button>
           )}

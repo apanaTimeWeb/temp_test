@@ -59,6 +59,11 @@
   background-image: linear-gradient(to bottom right, rgba(6, 78, 59, 0.5), #0d1e1c, #0c0f24);
 }
 
+html.light .mgr-theme .mgr-cash-drawer-surface,
+html:not(.dark) .mgr-theme .mgr-cash-drawer-surface {
+  background-image: linear-gradient(to bottom right, #ecfdf5, #ffffff, #d1fae5);
+}
+
 .mgr-kpi-surface--indigo {
   background-image: linear-gradient(to bottom right, rgba(30, 27, 75, 0.8), #181c4b, rgba(49, 46, 129, 0.6));
 }

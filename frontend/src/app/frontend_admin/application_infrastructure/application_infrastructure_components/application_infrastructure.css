@@ -105,8 +105,8 @@
 }
 .admin-header-branch-pill:hover,
 .admin-header-branch-pill:focus-within {
-  border-color: rgba(99, 102, 241, 0.4);
-  box-shadow: 0 0 12px rgba(99, 102, 241, 0.15);
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 2px var(--primary-subtle);
 }
 .admin-header-branch-icon {
   color: var(--primary);
@@ -126,8 +126,8 @@
   box-shadow: none !important;
 }
 .admin-header-branch-select option {
-  background-color: #0b0c20;
-  color: #ffffff;
+  background-color: var(--bg-floating);
+  color: var(--text-primary);
 }
 .admin-header-branch-badge {
   font-size: 10px;

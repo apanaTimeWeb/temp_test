@@ -148,10 +148,10 @@ export function ManagerMembersDirectoryFilterBar({
             type="button"
             onClick={onOpenBulkWhatsApp}
             disabled={(filteredCount ?? 0) === 0}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:text-white hover:bg-emerald-600/30 hover:border-emerald-400 motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:text-white hover:bg-emerald-600 dark:hover:bg-emerald-600/30 hover:border-emerald-400 motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title="Send Bulk WhatsApp to Filtered Members"
           >
-            <MessageSquare size={14} className="text-emerald-400" />
+            <MessageSquare size={14} className="text-emerald-600 dark:text-emerald-400" />
             <span>Bulk WhatsApp ({filteredCount ?? 0})</span>
           </button>
         )}
@@ -160,10 +160,10 @@ export function ManagerMembersDirectoryFilterBar({
           <button
             type="button"
             onClick={onExportCsv}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3.5 rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-300 hover:text-white hover:bg-indigo-600/30 hover:border-indigo-400 motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3.5 rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:text-white hover:bg-indigo-600 dark:hover:bg-indigo-600/30 hover:border-indigo-400 motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer"
             title="Export Filtered Students List as CSV"
           >
-            <Download size={14} className="text-indigo-400" />
+            <Download size={14} className="text-indigo-600 dark:text-indigo-400" />
             <span>Export CSV</span>
           </button>
         )}

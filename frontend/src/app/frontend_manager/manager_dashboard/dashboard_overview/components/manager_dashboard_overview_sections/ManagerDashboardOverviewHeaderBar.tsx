@@ -79,7 +79,7 @@ export function ManagerDashboardOverviewHeaderBar({
           </button>
           <Link
             href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.REPORTS}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary-hover shadow-xs motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-hover shadow-xs motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
           >
             <TrendingUp size={14} />
             <span>{tManagerUi('view_reports')}</span>
