@@ -141,8 +141,7 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({ isOpen,
           </div>
           <div className="h-2 w-full rounded-full bg-slate-900 overflow-hidden border border-emerald-500/20">
             <div
-              className="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 motion-safe:transition-all motion-safe:duration-300 rounded-full"
-              style={{ width: `${progressPct}%` }}
+              className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(progressPct)))} bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 motion-safe:transition-all motion-safe:duration-300 rounded-full`}
             />
           </div>
         </div>

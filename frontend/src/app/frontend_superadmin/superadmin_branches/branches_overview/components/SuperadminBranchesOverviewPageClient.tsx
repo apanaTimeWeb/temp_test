@@ -1,6 +1,6 @@
 'use client';
 // RESPONSIBILITY: Main orchestrator for Branch Management (Module 04) adhering to WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1 (< 300 lines).
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useSuperadminBranchesOverview } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/hooks/useSuperadminBranchesOverview';
 import SuperadminBranchesOverviewHeader from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewHeader';
@@ -55,6 +55,9 @@ export default function SuperadminBranchesOverviewPageClient() {
   const [activityTarget, setActivityTarget] = useState<SuperadminBranchRecord | null>(null);
   const [reportsTarget, setReportsTarget] = useState<SuperadminBranchRecord | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => { if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current); }, []);
 
   useEffect(() => {
     if (searchParams?.get('action') === 'create') {
@@ -64,7 +67,8 @@ export default function SuperadminBranchesOverviewPageClient() {
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 4000);
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToastMessage(null), 4000);
   }, []);
 
   const existingCodes = useMemo(() => branches.map((b) => b.code), [branches]);

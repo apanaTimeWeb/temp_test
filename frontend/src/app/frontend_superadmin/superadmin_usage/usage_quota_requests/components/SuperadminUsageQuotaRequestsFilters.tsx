@@ -64,6 +64,7 @@ export function SuperadminUsageQuotaRequestsFilters() {
         </select>
 
         <button
+          type="button"
           onClick={resetFilters}
           title="Reset Filters"
           className="rounded-xl border border-indigo-500/25 bg-slate-950/80 p-2 text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer active:scale-95"

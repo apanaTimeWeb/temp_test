@@ -5,12 +5,15 @@ import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/s
 /**
  * Opens a print dialog for invoice roster.
  */
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
 export function printSuperadminInvoicesRoster(
   invoices: SuperadminBillingInvoiceSample[],
   title = 'Invoices Statement'
 ): void {
   const printWindow = window.open('', '_blank', 'width=1100,height=800');
   if (!printWindow) return;
+  printWindow.opener = null;
 
   const totalAmount = invoices.reduce((sum, inv) => sum + (inv.amount || 0), 0);
   const paidAmount = invoices.filter((i) => i.status === 'Paid').reduce((sum, i) => sum + (i.amount || 0), 0);
@@ -20,13 +23,13 @@ export function printSuperadminInvoicesRoster(
     .map(
       (inv, idx) => `
     <tr style="background: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'}; page-break-inside: avoid;">
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-family: monospace; font-weight: 700; font-size: 10px;">${inv.id}</td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-weight: 600; font-size: 10px;">${inv.tenant}</td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; color: #64748b; text-align: center; font-size: 9.5px;">${inv.date}</td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-family: monospace; font-weight: 700; font-size: 10px;">${escapeHtml(inv.id)}</td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-weight: 600; font-size: 10px;">${escapeHtml(inv.tenant)}</td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; color: #64748b; text-align: center; font-size: 9.5px;">${escapeHtml(inv.date)}</td>
       <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: right; font-weight: 700; color: #059669; font-size: 10px;">₹${inv.amount.toLocaleString('en-IN')}</td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: ${inv.status === 'Paid' ? '#dcfce7; color: #15803d;' : '#ffe4e6; color: #e11d48;'}">${inv.status}</span></td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; color: #475569; font-size: 9.5px;">${inv.method}</td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 9.5px; color: #64748b;">${inv.gst}</td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: ${inv.status === 'Paid' ? '#dcfce7; color: #15803d;' : '#ffe4e6; color: #e11d48;'}">${escapeHtml(inv.status)}</span></td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; color: #475569; font-size: 9.5px;">${escapeHtml(inv.method)}</td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 9.5px; color: #64748b;">${escapeHtml(inv.gst)}</td>
     </tr>`
     )
     .join('');
@@ -35,7 +38,7 @@ export function printSuperadminInvoicesRoster(
   <!DOCTYPE html>
   <html>
     <head>
-      <title>${title} - Smart Library SaaS</title>
+      <title>${escapeHtml(title)} - Smart Library SaaS</title>
       <meta charset="utf-8" />
       <style>
         @page { size: landscape; margin: 8mm 6mm; }
@@ -61,7 +64,7 @@ export function printSuperadminInvoicesRoster(
     <body>
       <div class="header">
         <div>
-          <h1 class="title">${title}</h1>
+          <h1 class="title">${escapeHtml(title)}</h1>
           <p class="subtitle">Smart Library SaaS SuperAdmin Console • Generated: ${new Date().toLocaleString('en-IN')}</p>
         </div>
         <div class="no-print" style="display:flex;gap:8px;">

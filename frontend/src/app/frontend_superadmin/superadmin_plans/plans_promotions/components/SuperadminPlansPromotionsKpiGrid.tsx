@@ -34,7 +34,7 @@ export default function SuperadminPlansPromotionsKpiGrid({
           <span className="text-[11px] text-slate-400">Redeemable</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-800">
-          <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-400" style={{ width: '85%' }} />
+          <div className="h-full sa-w-85 bg-gradient-to-r from-emerald-500 to-teal-400" />
         </div>
       </div>
 
@@ -54,7 +54,7 @@ export default function SuperadminPlansPromotionsKpiGrid({
           <span className="text-[11px] text-slate-400">All Campaigns</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-800">
-          <div className="h-full bg-gradient-to-r from-indigo-500 to-indigo-400" style={{ width: '60%' }} />
+          <div className="h-full sa-w-60 bg-gradient-to-r from-indigo-500 to-indigo-400" />
         </div>
       </div>
 
@@ -74,7 +74,7 @@ export default function SuperadminPlansPromotionsKpiGrid({
           <span className="text-[11px] text-slate-400">Overall Quota</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-800">
-          <div className="h-full bg-gradient-to-r from-sky-500 to-cyan-400" style={{ width: '75%' }} />
+          <div className="h-full sa-w-75 bg-gradient-to-r from-sky-500 to-cyan-400" />
         </div>
       </div>
 
@@ -94,7 +94,7 @@ export default function SuperadminPlansPromotionsKpiGrid({
           <span className="text-[11px] text-slate-400">Past Validity</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-800">
-          <div className="h-full bg-gradient-to-r from-rose-500 to-pink-500" style={{ width: '30%' }} />
+          <div className="h-full sa-w-30 bg-gradient-to-r from-rose-500 to-pink-500" />
         </div>
       </div>
     </div>

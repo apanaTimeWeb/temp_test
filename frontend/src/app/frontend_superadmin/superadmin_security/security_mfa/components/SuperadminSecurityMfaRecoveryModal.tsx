@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Lock, AlertTriangle, Check, Copy, Download } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -16,6 +16,15 @@ export default function SuperadminSecurityMfaRecoveryModal({
   recoveryCodes = [],
 }: SuperadminSecurityMfaRecoveryModalProps) {
   const [copiedCodes, setCopiedCodes] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   if (!isOpen) return null;
 
@@ -24,7 +33,13 @@ export default function SuperadminSecurityMfaRecoveryModal({
     navigator.clipboard.writeText(recoveryCodes.join('\n'));
     setCopiedCodes(true);
     toast.success('10 Recovery codes copied to clipboard', { id: 'mfa-copy-codes' });
-    setTimeout(() => setCopiedCodes(false), 2500);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopiedCodes(false);
+    }, 2500);
   };
 
   const handleDownloadCodes = () => {

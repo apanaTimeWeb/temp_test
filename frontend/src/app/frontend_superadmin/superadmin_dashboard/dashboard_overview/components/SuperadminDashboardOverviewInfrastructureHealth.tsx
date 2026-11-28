@@ -99,7 +99,7 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
                 <span>Err Rate: <strong className="text-emerald-300">{health.apiErrorRate}</strong></span>
               </div>
               <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                <div className="h-full bg-emerald-400 rounded-full" style={{ width: '99%' }} />
+                <div className="h-full sa-w-99 bg-emerald-400 rounded-full" />
               </div>
             </div>
 
@@ -117,7 +117,7 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
                 <span>R: <strong className="text-white">{health.dbReadLatency}</strong> / W: <strong className="text-white">{health.dbWriteLatency}</strong></span>
               </div>
               <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                <div className="h-full bg-teal-400 rounded-full" style={{ width: '21%' }} />
+                <div className="h-full sa-w-21 bg-teal-400 rounded-full" />
               </div>
             </div>
 

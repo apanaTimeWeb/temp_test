@@ -2,6 +2,8 @@ import type { SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmi
 import { formatBranchStatusLabel, formatCurrencyInr } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/utils/superadmin_branches_overview_utils';
 
 /** Prints branch operations roster in 1 landscape page without overflow. */
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
 export function printSuperadminBranchesRoster(
   branches: readonly SuperadminBranchRecord[],
   title = 'SuperAdmin Branch Operations & Capacity Roster'
@@ -12,6 +14,7 @@ export function printSuperadminBranchesRoster(
     window.print();
     return;
   }
+  printWindow.opener = null;
   const dateStr = new Date().toLocaleDateString('en-IN', {
     day: '2-digit',
     month: 'short',
@@ -28,7 +31,7 @@ export function printSuperadminBranchesRoster(
     <!DOCTYPE html>
     <html>
       <head>
-        <title>${title}</title>
+        <title>${escapeHtml(title)}</title>
         <style>
           @page { size: landscape; margin: 8mm 6mm; }
           * { box-sizing: border-box; }
@@ -55,11 +58,11 @@ export function printSuperadminBranchesRoster(
       <body>
         <div class="header">
           <div>
-            <div class="title">${title}</div>
+            <div class="title">${escapeHtml(title)}</div>
             <div class="subtitle">Multi-Tenant Infrastructure & Branch Directory · SuperAdmin Governance</div>
           </div>
           <div class="meta">
-            <div><strong>Generated:</strong> ${dateStr}</div>
+            <div><strong>Generated:</strong> ${escapeHtml(dateStr)}</div>
             <div><strong>Classification:</strong> Confidential SuperAdmin Export</div>
           </div>
         </div>
@@ -85,14 +88,14 @@ export function printSuperadminBranchesRoster(
           <tbody>
             ${branches.map((b) => `
               <tr>
-                <td><strong>${b.code}</strong></td>
-                <td>${b.name}</td>
-                <td>${b.libraryName}</td>
-                <td>${b.city}</td>
-                <td><span class="badge ${b.status === 'active' ? 'badge-active' : b.status === 'suspended' ? 'badge-suspended' : 'badge-closed'}">${formatBranchStatusLabel(b.status)}</span></td>
+                <td><strong>${escapeHtml(b.code)}</strong></td>
+                <td>${escapeHtml(b.name)}</td>
+                <td>${escapeHtml(b.libraryName)}</td>
+                <td>${escapeHtml(b.city)}</td>
+                <td><span class="badge ${b.status === 'active' ? 'badge-active' : b.status === 'suspended' ? 'badge-suspended' : 'badge-closed'}">${escapeHtml(formatBranchStatusLabel(b.status))}</span></td>
                 <td>${b.capacity}</td>
                 <td>${b.activeMembers}</td>
-                <td>${formatCurrencyInr(b.memberDues)}</td>
+                <td>${escapeHtml(formatCurrencyInr(b.memberDues))}</td>
               </tr>
             `).join('')}
           </tbody>

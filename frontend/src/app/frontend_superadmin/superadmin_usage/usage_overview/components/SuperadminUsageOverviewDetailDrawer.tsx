@@ -199,8 +199,7 @@ export function SuperadminUsageOverviewDetailDrawer({
 
                     <div className="w-full bg-slate-900 border border-indigo-500/15 h-2 rounded-full overflow-hidden p-0.5">
                       <div
-                        className={`h-full rounded-full motion-safe:transition-all motion-safe:duration-500 shadow-xs ${colors.bar}`}
-                        style={{ width: `${Math.min(100, pct)}%` }}
+                        className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(pct)))} rounded-full motion-safe:transition-all motion-safe:duration-500 shadow-xs ${colors.bar}`}
                       />
                     </div>
 

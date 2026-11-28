@@ -70,6 +70,7 @@ export function SuperadminUsageQuotaRequestsApproveModal({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="rounded-xl p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
           >

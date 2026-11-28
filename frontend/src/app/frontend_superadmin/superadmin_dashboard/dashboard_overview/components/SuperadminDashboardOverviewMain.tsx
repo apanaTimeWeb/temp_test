@@ -1,6 +1,6 @@
 'use client';
 /** Responsibility: Superadmin Dashboard Main; owns the dashboard route composition boundary, global telemetry filters, and modular operational sections. */
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { Activity, LayoutDashboard, ShieldCheck, RefreshCw, AlertCircle, Building2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -45,10 +45,14 @@ export default function SuperadminDashboardOverviewMain() {
   const { available } = useSuperadminDashboardOverviewAvailability();
   const [refreshing, setRefreshing] = useState(false);
   const [filters, setFilters] = useState<SuperadminDashboardFilterState>(INITIAL_FILTERS);
+  const refreshTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => { if (refreshTimerRef.current !== null) window.clearTimeout(refreshTimerRef.current); }, []);
 
   const handleRefresh = () => {
     setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 600);
+    if (refreshTimerRef.current !== null) window.clearTimeout(refreshTimerRef.current);
+    refreshTimerRef.current = window.setTimeout(() => setRefreshing(false), 600);
   };
 
   const handleResetFilters = () => {

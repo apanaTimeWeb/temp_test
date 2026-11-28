@@ -6,6 +6,9 @@ export { printSuperadminInvoicesRoster } from '@/app/frontend_superadmin/superad
 /**
  * Downloads invoices as an Excel (.xls) spreadsheet with HTML formatting.
  */
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escapeCsvCell = (v: unknown) => { const s = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`; };
+
 export function downloadSuperadminInvoicesExcel(
   invoices: SuperadminBillingInvoiceSample[],
   filename = 'superadmin_invoices_statement.xls'
@@ -16,13 +19,13 @@ export function downloadSuperadminInvoicesExcel(
       const statusColor = isPaid ? '#059669' : '#e11d48';
       return `
       <tr style="background-color: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-        <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold; font-family: monospace;">${inv.id}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1;">${inv.tenant}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${inv.date}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold; font-family: monospace;">${escapeHtml(inv.id)}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(inv.tenant)}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${escapeHtml(inv.date)}</td>
         <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: right; font-weight: bold;">₹${inv.amount.toLocaleString('en-IN')}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center; color: ${statusColor}; font-weight: bold;">${inv.status}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${inv.method}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 10pt;">${inv.gst}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center; color: ${statusColor}; font-weight: bold;">${escapeHtml(inv.status)}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${escapeHtml(inv.method)}</td>
+        <td style="padding: 8px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 10pt;">${escapeHtml(inv.gst)}</td>
       </tr>`;
     })
     .join('');
@@ -80,16 +83,8 @@ export function downloadSuperadminInvoicesCsv(
   filename = 'superadmin_invoices_statement.csv'
 ): void {
   const headers = ['Invoice ID', 'Tenant', 'Date', 'Amount', 'Status', 'Method', 'GSTIN'];
-  const rows = invoices.map((inv) => [
-    inv.id,
-    `"${inv.tenant.replace(/"/g, '""')}"`,
-    inv.date,
-    inv.amount,
-    inv.status,
-    inv.method,
-    inv.gst,
-  ]);
-  const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+  const rows = invoices.map((inv) => [inv.id, inv.tenant, inv.date, inv.amount, inv.status, inv.method, inv.gst].map(escapeCsvCell));
+  const csvContent = [headers.map(escapeCsvCell).join(','), ...rows.map((r) => r.join(','))].join('\r\n');
   const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

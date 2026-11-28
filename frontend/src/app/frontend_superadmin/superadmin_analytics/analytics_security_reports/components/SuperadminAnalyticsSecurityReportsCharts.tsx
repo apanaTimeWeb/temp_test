@@ -57,12 +57,10 @@ export function SuperadminAnalyticsSecurityReportsCharts({
                 </div>
                 <div className="h-2.5 w-full bg-slate-900 border border-indigo-500/20 rounded-full overflow-hidden flex gap-1 p-0.5">
                   <div
-                    className="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full motion-safe:transition-all motion-safe:duration-500 shadow-xs shadow-emerald-500/30"
-                    style={{ width: `${successPercent}%` }}
+                    className={`sa-w-${Math.max(0, Math.min(100, Math.round(successPercent)))} h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full motion-safe:transition-all motion-safe:duration-500 shadow-xs shadow-emerald-500/30`}
                   />
                   <div
-                    className="h-full bg-gradient-to-r from-rose-600 to-rose-400 rounded-full motion-safe:transition-all motion-safe:duration-500 shadow-xs shadow-rose-500/30"
-                    style={{ width: `${failPercent}%` }}
+                    className={`sa-w-${Math.max(0, Math.min(100, Math.round(failPercent)))} h-full bg-gradient-to-r from-rose-600 to-rose-400 rounded-full motion-safe:transition-all motion-safe:duration-500 shadow-xs shadow-rose-500/30`}
                   />
                 </div>
               </div>
@@ -96,8 +94,7 @@ export function SuperadminAnalyticsSecurityReportsCharts({
                 </div>
                 <div className="h-2.5 w-full bg-slate-900 border border-indigo-500/20 rounded-full overflow-hidden p-0.5">
                   <div
-                    className={`h-full ${barGradient} rounded-full motion-safe:transition-all motion-safe:duration-500 shadow-xs`}
-                    style={{ width: `${Math.min(100, item.percentage)}%` }}
+                    className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(item.percentage)))} ${barGradient} rounded-full motion-safe:transition-all motion-safe:duration-500 shadow-xs`}
                   />
                 </div>
               </div>

@@ -57,12 +57,10 @@ export function SuperadminAnalyticsUsageReportsCharts({
                 </div>
                 <div className="h-2.5 w-full bg-slate-900 border border-indigo-500/20 rounded-full overflow-hidden flex gap-1 p-0.5">
                   <div
-                    className="h-full bg-gradient-to-r from-sky-500 to-indigo-500 rounded-full motion-safe:transition-all motion-safe:duration-500 shadow-xs shadow-sky-500/30"
-                    style={{ width: `${apiPercent}%` }}
+                    className={`sa-w-${Math.max(0, Math.min(100, Math.round(apiPercent)))} h-full bg-gradient-to-r from-sky-500 to-indigo-500 rounded-full motion-safe:transition-all motion-safe:duration-500 shadow-xs shadow-sky-500/30`}
                   />
                   <div
-                    className="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full motion-safe:transition-all motion-safe:duration-500 shadow-xs shadow-purple-500/30"
-                    style={{ width: `${msgPercent}%` }}
+                    className={`sa-w-${Math.max(0, Math.min(100, Math.round(msgPercent)))} h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full motion-safe:transition-all motion-safe:duration-500 shadow-xs shadow-purple-500/30`}
                   />
                 </div>
               </div>
@@ -99,8 +97,7 @@ export function SuperadminAnalyticsUsageReportsCharts({
                 </div>
                 <div className="h-2.5 w-full bg-slate-900 border border-indigo-500/20 rounded-full overflow-hidden p-0.5">
                   <div
-                    className={`h-full ${barGradient} rounded-full motion-safe:transition-all motion-safe:duration-500 shadow-xs`}
-                    style={{ width: `${Math.min(100, item.percentage)}%` }}
+                    className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(item.percentage)))} ${barGradient} rounded-full motion-safe:transition-all motion-safe:duration-500 shadow-xs`}
                   />
                 </div>
               </div>

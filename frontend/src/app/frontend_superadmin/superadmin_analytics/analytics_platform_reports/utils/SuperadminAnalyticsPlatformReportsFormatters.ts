@@ -12,13 +12,19 @@ export function formatPlatformReportPercent(val: number): string {
   return `${val >= 0 ? '+' : ''}${val.toFixed(1)}%`;
 }
 
+function escapeCsvCell(v: unknown): string {
+  const s = String(v ?? '');
+  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
 export function generatePlatformReportCsv(records: PlatformReportTableRecord[]): string {
   const headers = ['Library ID', 'Library Name', 'Branches', 'City', 'State', 'Admin Name', 'Admin Email', 'Plan', 'Status', 'Payment Status', 'Created Date'];
   const rows = records.map((r) => [
-    r.libraryCode, `"${r.libraryName.replace(/"/g, '""')}"`, r.branchCount, `"${r.city}"`, `"${r.state}"`,
-    `"${r.adminName}"`, r.adminEmail, r.plan, r.status, r.paymentStatus, r.createdDate,
-  ]);
-  return [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+    r.libraryCode, r.libraryName, r.branchCount, r.city, r.state,
+    r.adminName, r.adminEmail, r.plan, r.status, r.paymentStatus, r.createdDate,
+  ].map(escapeCsvCell));
+  return [headers.map(escapeCsvCell).join(','), ...rows.map((r) => r.join(','))].join('\r\n');
 }
 
 export function triggerBrowserFileDownload(content: string, filename: string, mimeType: string): void {

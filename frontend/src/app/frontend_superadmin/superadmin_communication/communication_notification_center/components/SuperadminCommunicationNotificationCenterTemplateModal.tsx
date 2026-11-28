@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Template inspection and editor modal with channel previews (Email/SMS/WhatsApp) in Cyber-Luxury styling.
 // FLOW: SuperadminCommunicationNotificationCenterMain -> TemplateModal -> useUpdateTemplateMutation.
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   X,
   FileText,
@@ -32,13 +32,17 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
   const [smsBody, setSmsBody] = useState(selectedTemplate?.channelTemplates.sms.body ?? '');
   const [whatsappBody, setWhatsappBody] = useState(selectedTemplate?.channelTemplates.whatsapp.body ?? '');
   const [copiedVar, setCopiedVar] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => { if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current); }, []);
 
   if (!isTemplateModalOpen || !selectedTemplate) return null;
 
   const handleCopyVar = (v: string) => {
     navigator.clipboard?.writeText(`{{${v}}}`);
     setCopiedVar(v);
-    setTimeout(() => setCopiedVar(null), 1500);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopiedVar(null), 1500);
   };
 
   const handleSave = async () => {

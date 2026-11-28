@@ -14,22 +14,19 @@ export function formatBillingCurrency(amountMinor: number, currency = 'INR', loc
   }).format(amountMinor / divisor);
 }
 
+function escapeCsvCell(v: unknown): string {
+  const s = String(v ?? '');
+  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
 export function generateBillingReportCsv(records: BillingReportTableRecord[]): string {
   const headers = ['Invoice No', 'Library Name', 'Branch', 'Plan', 'Billing Cycle', 'Amount (INR)', 'Payment Status', 'Gateway/Method', 'Transaction ID', 'Invoice Date', 'Due Date'];
   const rows = records.map((r) => [
-    r.invoiceNumber,
-    `"${r.libraryName.replace(/"/g, '""')}"`,
-    `"${r.branchName.replace(/"/g, '""')}"`,
-    r.planName,
-    r.billingCycle,
-    (r.amountMinor / 100).toFixed(2),
-    r.paymentStatus,
-    r.paymentMethod,
-    r.transactionId,
-    r.invoiceDate,
-    r.dueDate,
-  ]);
-  return [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+    r.invoiceNumber, r.libraryName, r.branchName, r.planName, r.billingCycle,
+    (r.amountMinor / 100).toFixed(2), r.paymentStatus, r.paymentMethod, r.transactionId, r.invoiceDate, r.dueDate,
+  ].map(escapeCsvCell));
+  return [headers.map(escapeCsvCell).join(','), ...rows.map((r) => r.join(','))].join('\r\n');
 }
 
 export function triggerBrowserDownload(content: string, filename: string, mimeType: string): void {

@@ -495,7 +495,7 @@
       "BRANDING_DEFAULTS_RESTORED_PREVIEW_ONLY": "Defaults restored in this local preview only. Nothing was saved to the host application.",
       "BRANDING_VALUES_PASSED_LOCAL_VALIDATION_NOT_SAVED": "Branding values passed local validation. Nothing was saved because the host persistence API is unavailable.",
       "SAMPLE_PROFILE_PASSED_LOCAL_VALIDATION_NOT_SAVED": "The sample profile passed local validation. Nothing was saved to an account.",
-      "MODULE_ROUTE_LOADING": "Loading module…",
+      "MODULE_ROUTE_LOADING": "Loading feature…",
       "MODULE_ROUTE_ERROR_TITLE": "This feature could not be displayed",
       "MODULE_ROUTE_ERROR_MESSAGE": "The page hit an unexpected rendering error. Retry this route or return to another page.",
       "RETRY_MODULE_ROUTE": "Retry",

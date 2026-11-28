@@ -1,6 +1,6 @@
 'use client';
 /** Responsibility: Step D of Library Creation Wizard; executes multi-tenant workspace provisioning, generates secure admin invitation link, and records audit trail. */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {CheckCircle2, Copy, Check, ShieldCheck, Building, KeyRound, ExternalLink, Layers} from 'lucide-react';
 import type {
   LibraryOrganizationDetails,
@@ -29,12 +29,27 @@ export default function SuperadminLibrariesCreateStepProvisioning({
   onDone,
 }: StepProvisioningProps) {
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleCopyLink = () => {
     if (!provisioningResult?.invitationUrl) return;
     navigator.clipboard.writeText(provisioningResult.invitationUrl);
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopied(false);
+    }, 2000);
   };
 
   // If already provisioned, render Success Screen
