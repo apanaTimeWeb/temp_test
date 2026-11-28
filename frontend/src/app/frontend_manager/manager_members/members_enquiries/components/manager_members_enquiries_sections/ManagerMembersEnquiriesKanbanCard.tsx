@@ -42,7 +42,7 @@ export function ManagerMembersEnquiriesKanbanCard({ enq, colClass, onClick }: Ma
 
   return (
     <div
-      className={`crm-kanban-card ${colClass} rounded-xl bg-[#0c0f28]/95 border border-indigo-500/25 p-3.5 shadow-sm hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer`}
+      className={`crm-kanban-card menq-surface-card ${colClass} rounded-xl border p-3.5 shadow-sm hover:border-indigo-400 hover:shadow-md motion-safe:transition-all cursor-pointer`}
       onClick={onClick}
       role="button"
       tabIndex={0}
@@ -61,7 +61,7 @@ export function ManagerMembersEnquiriesKanbanCard({ enq, colClass, onClick }: Ma
         <button
           type="button"
           onClick={handleWhatsApp}
-          className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/35 hover:text-emerald-200 transition-all shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/35 hover:text-emerald-200 motion-safe:transition-all shrink-0 cursor-pointer"
           title={`WhatsApp ${enq.name}`}
           aria-label={`WhatsApp ${enq.name}`}
         >

@@ -13,7 +13,7 @@ Wrench,
 X,
 } from 'lucide-react';
 import { useEffect } from 'react';
-import type { MaintenanceLogItem } from './ManagerAssetsMaintenanceTable';
+import type { MaintenanceLogItem } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceTable';
 
 interface ManagerAssetsMaintenanceDetailsModalProps {
   isOpen: boolean;
@@ -60,7 +60,7 @@ export function ManagerAssetsMaintenanceDetailsModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="ticket-details-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -69,7 +69,7 @@ export function ManagerAssetsMaintenanceDetailsModal({
         {/* Header */}
         <div className="flex items-start justify-between border-b border-border pb-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-primary-subtle border border-border text-primary flex items-center justify-center shrink-0">
               <Wrench size={20} />
             </div>
             <div>
@@ -97,7 +97,7 @@ export function ManagerAssetsMaintenanceDetailsModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-secondary hover:text-primary hover:bg-surface-hover transition-colors"
+            className="p-1 rounded-lg text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -211,7 +211,7 @@ export function ManagerAssetsMaintenanceDetailsModal({
                   onClose();
                   onAdvanceStatus(logItem.id, logItem.status);
                 }}
-                className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold shadow-xs cursor-pointer transition-all border ${
+                className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold shadow-xs cursor-pointer motion-safe:transition-all border ${
                   logItem.status === 'pending'
                     ? 'border-amber-500/40 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25'
                     : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'

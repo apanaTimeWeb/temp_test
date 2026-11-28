@@ -8,7 +8,8 @@ import { ManagerDashboardReportsTablesGrid } from '@/app/frontend_manager/manage
 import { MANAGER_REPORTS_DATE_RANGES } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/constants/ManagerDashboardReportsConstants';
 import { useManagerReports } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/hooks/useManagerDashboardReports';
 import type { ManagerDashboardReportsDateRange } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/types/ManagerDashboardReportsTypes';
-import { CalendarRange,Clock,Download,Printer,RotateCw } from 'lucide-react';
+import { exportManagerDashboardReportsCsv } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/utils/ManagerDashboardReportsCsvExport';
+import { CalendarRange, Clock, Download, Printer, RotateCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -30,77 +31,7 @@ export default function ManagerDashboardReportsPage() {
 
   const handleExportCsv = () => {
     if (!query.data) return;
-    const generatedOn = new Date().toLocaleString('en-IN');
-    const sections: string[] = [];
-
-    // Header & Summary
-    sections.push(`"CENTRAL LIBRARY MANAGEMENT — BRANCH PERFORMANCE REPORT"`);
-    sections.push(`"Report Date Scope","${activeDateScope}"`);
-    sections.push(`"Report Generated At","${generatedOn}"`);
-    sections.push(``);
-
-    // Section 1: Executive KPI Summary
-    sections.push(`"--- 1. EXECUTIVE KPI SUMMARY ---"`);
-    sections.push(`"Metric","Value","Trend / Trajectory"`);
-    query.data.kpiCards.forEach((c) => {
-      sections.push(`"${c.title}","${c.value}","${c.trend || 'N/A'}"`);
-    });
-    sections.push(``);
-
-    // Section 2: Shift-wise Profitability & Revenue Breakdown
-    if (query.data.shiftProfitabilityRows && query.data.shiftProfitabilityRows.length > 0) {
-      sections.push(`"--- 2. SHIFT-WISE REVENUE & PROFITABILITY BREAKDOWN ---"`);
-      sections.push(`"Shift Name","Hours","Enrolled Students","Monthly Fee Rate (INR)","Gross Revenue (INR)","Collection Rate","Profitability Margin"`);
-      let totalRev = 0;
-      let totalStudents = 0;
-      query.data.shiftProfitabilityRows.forEach((r) => {
-        totalRev += r.grossRevenue;
-        totalStudents += r.studentsCount;
-        sections.push(`"${r.shift}","${r.timing}","${r.studentsCount}","${r.monthlyRate}","${r.grossRevenue}","${r.collectionRate}","${r.marginRating}"`);
-      });
-      sections.push(`"TOTAL SUMMARY","All Shifts","${totalStudents}","—","${totalRev}","—","High"`);
-      sections.push(``);
-    }
-
-    // Section 3: Shift Occupancy
-    sections.push(`"--- 3. SHIFT OCCUPANCY UTILIZATION ---"`);
-    sections.push(`"Shift","Occupancy Rate"`);
-    query.data.occupancyData.forEach((s) => {
-      sections.push(`"${s.name}","${s.value}%"`);
-    });
-    sections.push(``);
-
-    // Section 4: Daily Attendance Averages
-    sections.push(`"--- 4. DAILY ATTENDANCE AVERAGE ---"`);
-    sections.push(`"Day","Average Attendance %"`);
-    query.data.attendanceData.forEach((a) => {
-      sections.push(`"${a.day}","${a.avg}%"`);
-    });
-    sections.push(``);
-
-    // Section 5: Absentee Log
-    sections.push(`"--- 5. STUDENT ABSENTEE DETAILS ---"`);
-    sections.push(`"Student Name","Smart ID","Shift","Days Absent","Last Present Date"`);
-    query.data.absenteeRows.forEach((ab) => {
-      sections.push(`"${ab.name}","${ab.smartId}","${ab.shift}","${ab.daysAbsent}","${ab.lastPresent}"`);
-    });
-    sections.push(``);
-
-    // Section 6: Lockers
-    sections.push(`"--- 6. LOCKER UTILIZATION ---"`);
-    sections.push(`"Locker Type","Occupied","Total","Occupancy %"`);
-    query.data.lockerRows.forEach((l) => {
-      sections.push(`"${l.type}","${l.occupied}","${l.total}","${l.pct}"`);
-    });
-
-    const csvContent = sections.join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `library_owner_report_${activeDateScope.toLowerCase().replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    exportManagerDashboardReportsCsv(query.data, activeDateScope);
   };
 
   if (query.isPending) {
@@ -125,7 +56,7 @@ export default function ManagerDashboardReportsPage() {
         {!contractBlocked && (
           <button
             type="button"
-            className="mt-4 px-4 py-2 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:bg-primary-hover shadow-xs transition-all inline-flex items-center gap-1.5"
+            className="mt-4 px-4 py-2 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:bg-primary-hover shadow-xs motion-safe:transition-all inline-flex items-center gap-1.5"
             onClick={() => void query.refetch()}
             disabled={query.isFetching}
           >
@@ -163,12 +94,12 @@ export default function ManagerDashboardReportsPage() {
   return (
     <div className="mgr-page mgr-reports-theme space-y-6">
       {/* Top Header Card */}
-      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card transition-all">
+      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
                 Live Analytics Active
               </span>
             </div>
@@ -185,7 +116,7 @@ export default function ManagerDashboardReportsPage() {
               type="button"
               onClick={() => void query.refetch()}
               disabled={query.isFetching}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-surface-hover hover:border-primary transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-surface-hover hover:border-primary motion-safe:transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
               title="Refresh reports data"
             >
               {query.isFetching ? <ButtonLoader icon="chart-bar" /> : <RotateCw size={13} className="text-muted-foreground" />}
@@ -194,7 +125,7 @@ export default function ManagerDashboardReportsPage() {
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-card border border-border hover:border-primary text-foreground text-xs font-bold hover:bg-surface-hover shadow-xs transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-card border border-border hover:border-primary text-foreground text-xs font-bold hover:bg-surface-hover shadow-xs motion-safe:transition-all cursor-pointer"
               title="Download comprehensive multi-table spreadsheet (.csv)"
             >
               <Download size={14} className="text-primary" />
@@ -203,7 +134,7 @@ export default function ManagerDashboardReportsPage() {
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-600 text-white text-xs font-bold shadow-sm shadow-indigo-950/40 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm shadow-indigo-950/40 motion-safe:transition-all cursor-pointer"
               title="Print formatted executive summary or Save as PDF"
             >
               <Printer size={14} />
@@ -237,7 +168,7 @@ export default function ManagerDashboardReportsPage() {
                       setIsCustomMode(false);
                       setDateRange(range);
                     }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${isSelected
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${isSelected
                       ? 'bg-primary text-primary-foreground shadow-xs font-bold'
                       : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover'
                       }`}
@@ -249,7 +180,7 @@ export default function ManagerDashboardReportsPage() {
               <button
                 type="button"
                 onClick={() => setIsCustomMode(true)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${isCustomMode
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer flex items-center gap-1.5 ${isCustomMode
                   ? 'bg-primary text-primary-foreground shadow-xs font-bold'
                   : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover'
                   }`}
@@ -275,7 +206,7 @@ export default function ManagerDashboardReportsPage() {
           </div>
 
           {isCustomMode ? (
-            <div className="flex items-center gap-2 bg-card border border-primary p-1.5 rounded-xl text-xs shadow-xs animate-in fade-in duration-200">
+            <div className="flex items-center gap-2 bg-card border border-primary p-1.5 rounded-xl text-xs shadow-xs motion-safe:animate-in fade-in motion-safe:duration-base">
               <span className="text-muted-foreground font-medium pl-1">From:</span>
               <input maxLength={100}
                 type="date"

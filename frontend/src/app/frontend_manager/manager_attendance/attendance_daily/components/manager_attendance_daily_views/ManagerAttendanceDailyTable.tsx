@@ -1,13 +1,13 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { ManagerAttendanceDailyEmptyState } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_empty_states/ManagerAttendanceDailyEmptyState';
+import { ManagerAttendanceDailyStudentRow } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_widgets/ManagerAttendanceDailyStudentRow';
 import type {
-AttStatus,
-ManagerAttendanceDailyTimeField,
-Student,
-} from '../../types/ManagerAttendanceDailyComponentTypes';
-import { ManagerAttendanceDailyEmptyState } from '../manager_attendance_daily_empty_states/ManagerAttendanceDailyEmptyState';
-import { ManagerAttendanceDailyStudentRow } from '../manager_attendance_daily_widgets/ManagerAttendanceDailyStudentRow';
+  AttStatus,
+  ManagerAttendanceDailyTimeField,
+  Student,
+} from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyComponentTypes';
+import { useTranslations } from 'next-intl';
 
 interface ManagerAttendanceDailyTableProps {
   filtered: Student[];
@@ -112,7 +112,7 @@ export function ManagerAttendanceDailyTable({
                 type="button"
                 disabled={effectivePage === 0}
                 onClick={() => setPage(effectivePage - 1)}
-                className="px-3 py-1 rounded-lg border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-secondary hover:text-primary disabled:opacity-40 cursor-pointer active:scale-95 transition-all shadow-2xs"
+                className="px-3 py-1 rounded-lg border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-secondary hover:text-primary disabled:opacity-40 cursor-pointer active:scale-95 motion-safe:transition-all shadow-2xs"
               >
                 Previous
               </button>
@@ -123,7 +123,7 @@ export function ManagerAttendanceDailyTable({
                 type="button"
                 disabled={effectivePage >= pageCount - 1}
                 onClick={() => setPage(effectivePage + 1)}
-                className="px-3 py-1 rounded-lg border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-secondary hover:text-primary disabled:opacity-40 cursor-pointer active:scale-95 transition-all shadow-2xs"
+                className="px-3 py-1 rounded-lg border border-border bg-card hover:bg-surface-hover text-xs font-semibold text-secondary hover:text-primary disabled:opacity-40 cursor-pointer active:scale-95 motion-safe:transition-all shadow-2xs"
               >
                 Next
               </button>

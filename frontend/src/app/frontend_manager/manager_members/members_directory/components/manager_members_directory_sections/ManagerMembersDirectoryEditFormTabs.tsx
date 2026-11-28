@@ -66,7 +66,7 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label htmlFor="edit-member-dob" className="block text-xs font-semibold text-secondary mb-1">Date of Birth</label>
-            <input maxLength={30} id="edit-member-dob" type="date" className={INPUT_CLS} value={formData.dob || ''} onChange={(e) => onChange('dob', e.target.value)} />
+            <input id="edit-member-dob" type="date" className={INPUT_CLS} value={formData.dob || ''} onChange={(e) => onChange('dob', e.target.value)} />
           </div>
           <div>
             <label htmlFor="edit-member-address" className="block text-xs font-semibold text-secondary mb-1">Residential Address</label>
@@ -112,7 +112,7 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
                   key={shift.id}
                   onClick={() => toggleShift(shift.id)}
                   aria-pressed={isSelected}
-                  className={`p-2.5 rounded-xl border text-left flex items-center justify-between transition-all focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 outline-none cursor-pointer ${
+                  className={`p-2.5 rounded-xl border text-left flex items-center justify-between motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 outline-none cursor-pointer ${
                     isSelected ? 'border-primary bg-primary-subtle shadow-xs ring-1 ring-primary text-primary' : 'border-border bg-card hover:bg-surface-hover text-secondary'
                   }`}
                 >
@@ -220,7 +220,7 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
         </div>
         <div>
           <label htmlFor="edit-member-expiry" className="block text-xs font-semibold text-secondary mb-1">Plan Expiry Date *</label>
-          <input maxLength={30} id="edit-member-expiry" type="date" required aria-required="true" aria-describedby={errorId} className={INPUT_CLS} value={formData.expiryDate} onChange={(e) => onChange('expiryDate', e.target.value)} />
+          <input id="edit-member-expiry" type="date" required aria-required="true" aria-describedby={errorId} className={INPUT_CLS} value={formData.expiryDate} onChange={(e) => onChange('expiryDate', e.target.value)} />
         </div>
       </div>
     </div>

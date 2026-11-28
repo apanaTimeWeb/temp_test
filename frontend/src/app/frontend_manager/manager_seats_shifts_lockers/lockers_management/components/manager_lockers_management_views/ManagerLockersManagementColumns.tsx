@@ -1,15 +1,13 @@
 'use client';
 
-import { format,isValid,parseISO } from 'date-fns';
-import { enUS,hi } from 'date-fns/locale';
-import { Key,KeyRound,Unlock,UserPlus } from 'lucide-react';
-import { useLocale,useTranslations } from 'next-intl';
-import type { ManagerLockersManagementSampleLocker as Locker } from '../../mocks/manager_lockers_management_fixtures/ManagerLockersManagementSampleFixtures';
-import type { LockerStatus } from '../../types/ManagerLockersManagementComponentTypes';
-import type {
-ManagerLockersManagementNativeColumn as ColDef,
-ManagerLockersManagementNativeCellParams as ICellRendererParams,
-} from '../manager_lockers_management_table_parts/ManagerLockersManagementNativeTable';
+import type { ManagerLockersManagementNativeColumn as ColDef, ManagerLockersManagementNativeCellParams as ICellRendererParams } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_table_parts/ManagerLockersManagementNativeTable';
+import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/config/manager_lockers_management.demo_data';
+import type { LockerStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementComponentTypes';
+import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
+import { format, isValid, parseISO } from 'date-fns';
+import { enUS, hi } from 'date-fns/locale';
+import { Key, KeyRound, Unlock, UserPlus } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
 const STATUS_CLASS: Record<LockerStatus, string> = {
   Free: 'ss-badge ss-badge--success',
@@ -18,7 +16,7 @@ const STATUS_CLASS: Record<LockerStatus, string> = {
   Expired: 'ss-badge bg-amber-500/15 text-amber-400 border border-amber-500/30',
 };
 
-export function LockerIdCell(props: { value?: any }) {
+export function LockerIdCell(props: { value?: unknown }) {
   return (
     <span className="font-mono font-bold text-xs text-primary bg-surface px-2 py-0.5 rounded-md border border-border">
       {String(props.value ?? '')}
@@ -26,7 +24,7 @@ export function LockerIdCell(props: { value?: any }) {
   );
 }
 
-export function LockerStatusCell(props: { value?: any; data?: any }) {
+export function LockerStatusCell(props: { value?: unknown; data?: Locker }) {
   const tManagerUi = useTranslations('manager.manager_lockers.ui');
   const status = props.value as LockerStatus;
   const locker = props.data as Locker;
@@ -53,13 +51,13 @@ export function LockerStatusCell(props: { value?: any; data?: any }) {
           : STATUS_CLASS[status] ?? 'ss-badge ss-badge--inactive'
       }
     >
-      <span className={`w-1.5 h-1.5 rounded-full ${isOverdue ? 'bg-amber-400 animate-pulse' : 'bg-current'}`} />
+      <span className={`w-1.5 h-1.5 rounded-full ${isOverdue ? 'bg-amber-400 motion-safe:animate-pulse' : 'bg-current'}`} />
       {label}
     </span>
   );
 }
 
-export function KeyNumberCell(props: { data?: any }) {
+export function KeyNumberCell(props: { data?: Locker }) {
   const data = props.data as Locker;
   if (!data) return null;
   const keyTag = data.keyNumber || `KEY-${data.lockerId}`;
@@ -71,14 +69,14 @@ export function KeyNumberCell(props: { data?: any }) {
       </span>
       {data.lostKeyReported && (
         <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-rose-500/15 text-rose-500 border border-rose-500/30">
-          Lost (-₹{data.lostKeyFine || 150})
+          Lost (-{formatManagerLockerInr(data.lostKeyFine || 150)})
         </span>
       )}
     </div>
   );
 }
 
-export function ExpiryCell(props: { data?: any }) {
+export function ExpiryCell(props: { data?: Locker }) {
   const data = props.data as Locker;
   if (!data || !data.expiryDate || data.expiryDate === '—') {
     return <span className="text-secondary text-xs">—</span>;
@@ -96,7 +94,7 @@ export function ExpiryCell(props: { data?: any }) {
   );
 }
 
-export function AssignedToCell(props: { data?: any }) {
+export function AssignedToCell(props: { data?: Locker }) {
   const tManagerUi = useTranslations('manager.manager_lockers.ui');
   if (!props.data || props.data.assignedTo === '—') {
     return <span className="ss-table__cell-muted">{tManagerUi('unassigned')}</span>;
@@ -109,7 +107,7 @@ export function AssignedToCell(props: { data?: any }) {
   );
 }
 
-export function AssignedSinceCell(props: { value?: any }) {
+export function AssignedSinceCell(props: { value?: unknown }) {
   const locale = useLocale();
   const raw = String(props.value ?? '');
   if (raw === '—' || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
@@ -121,7 +119,7 @@ export function AssignedSinceCell(props: { value?: any }) {
 }
 
 interface GetLockerColumnsOptions {
-  tManagerUi: (key: string, values?: any) => string;
+  tManagerUi: (key: string, values?: Record<string, string | number | Date>) => string;
   onShowAssign: (locker: Locker) => void;
   onSetFreeTarget: (locker: Locker) => void;
   onSelectLocker?: (locker: Locker) => void;
@@ -165,7 +163,7 @@ export function getLockerColumns({
             {data.status === 'Free' && (
               <button
                 type="button"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-primary text-on-primary hover:bg-primary-hover transition-colors cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-colors cursor-pointer shadow-xs"
                 aria-label={tManagerUi('assign_student')}
                 title="Allot Locker to Student"
                 onClick={() => onShowAssign(data)}
@@ -179,7 +177,7 @@ export function getLockerColumns({
                 {onSelectLocker && (
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border border-border text-primary hover:bg-surface-hover transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border border-border text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
                     title="View Student Details"
                     onClick={() => onSelectLocker(data)}
                   >
@@ -190,7 +188,7 @@ export function getLockerColumns({
                   <button
                     type="button"
                     data-testid="manager-locker-table-lost-key-btn"
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold border border-rose-500/30 text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold border border-rose-500/30 text-rose-400 hover:bg-rose-500/10 motion-safe:transition-colors cursor-pointer"
                     title="Report Lost Key and Impose Fine"
                     onClick={() => onReportLostKey(data)}
                   >
@@ -200,7 +198,7 @@ export function getLockerColumns({
                 )}
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-danger-subtle text-danger hover:bg-danger hover:text-white transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-danger-subtle text-danger hover:bg-danger hover:text-white motion-safe:transition-colors cursor-pointer"
                   aria-label={tManagerUi('free_locker')}
                   title="Vacate and Refund Locker"
                   onClick={() => onSetFreeTarget(data)}

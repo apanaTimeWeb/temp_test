@@ -1,11 +1,12 @@
 'use client';
 
+import '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_styles/ManagerCommunicationComplaintsManager_complaints.css';
 import { AlertCircle,CheckCircle2,Clock,Download,FileSpreadsheet,Layers,Printer,Search,X } from 'lucide-react';
-import { MANAGER_COMMUNICATION_COMPLAINT_TABS } from '../../constants/ManagerCommunicationComplaintsComplaintConstants';
+import { MANAGER_COMMUNICATION_COMPLAINT_TABS } from '@/app/frontend_manager/manager_communication/communication_complaints/constants/ManagerCommunicationComplaintsComplaintConstants';
 import type {
-ManagerCommunicationComplaintsComplaint,
-ManagerCommunicationComplaintsComplaintStatus,
-} from '../../types/ManagerCommunicationComplaintsTypes';
+  ManagerCommunicationComplaintsComplaint,
+  ManagerCommunicationComplaintsComplaintStatus,
+} from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
 
 interface ManagerCommunicationComplaintsToolbarProps {
   tab: ManagerCommunicationComplaintsComplaintStatus | 'All';
@@ -43,53 +44,33 @@ export function ManagerCommunicationComplaintsToolbar({
     {
       icon: typeof Layers;
       iconClass: string;
-      activeBg: string;
-      activeBorder: string;
-      activeText: string;
-      activeGlow: string;
-      badgeBg: string;
-      badgeText: string;
+      activeClass: string;
+      badgeActiveClass: string;
     }
   > = {
     All: {
       icon: Layers,
       iconClass: 'text-indigo-400',
-      activeBg: 'rgba(99, 102, 241, 0.24)',
-      activeBorder: '#6366f1',
-      activeText: '#e0e7ff',
-      activeGlow: '0 0 14px rgba(99, 102, 241, 0.45)',
-      badgeBg: 'rgba(99, 102, 241, 0.45)',
-      badgeText: '#ffffff',
+      activeClass: 'mc-tab--indigo-active',
+      badgeActiveClass: 'mc-tab-badge--indigo-active',
     },
     Open: {
       icon: AlertCircle,
       iconClass: 'text-rose-400',
-      activeBg: 'rgba(244, 63, 94, 0.25)',
-      activeBorder: '#f43f5e',
-      activeText: '#ffe4e6',
-      activeGlow: '0 0 16px rgba(244, 63, 94, 0.5)',
-      badgeBg: 'rgba(244, 63, 94, 0.5)',
-      badgeText: '#ffffff',
+      activeClass: 'mc-tab--rose-active',
+      badgeActiveClass: 'mc-tab-badge--rose-active',
     },
     'In-Progress': {
       icon: Clock,
       iconClass: 'text-amber-400',
-      activeBg: 'rgba(245, 158, 11, 0.25)',
-      activeBorder: '#f59e0b',
-      activeText: '#fef3c7',
-      activeGlow: '0 0 16px rgba(245, 158, 11, 0.5)',
-      badgeBg: 'rgba(245, 158, 11, 0.5)',
-      badgeText: '#ffffff',
+      activeClass: 'mc-tab--amber-active',
+      badgeActiveClass: 'mc-tab-badge--amber-active',
     },
     Resolved: {
       icon: CheckCircle2,
       iconClass: 'text-emerald-400',
-      activeBg: 'rgba(16, 185, 129, 0.25)',
-      activeBorder: '#10b981',
-      activeText: '#d1fae5',
-      activeGlow: '0 0 16px rgba(16, 185, 129, 0.5)',
-      badgeBg: 'rgba(16, 185, 129, 0.5)',
-      badgeText: '#ffffff',
+      activeClass: 'mc-tab--emerald-active',
+      badgeActiveClass: 'mc-tab-badge--emerald-active',
     },
   };
 
@@ -112,19 +93,9 @@ export function ManagerCommunicationComplaintsToolbar({
                   setTab(item);
                   onResetPage();
                 }}
-                style={
-                  isActive
-                    ? {
-                        backgroundColor: config.activeBg,
-                        borderColor: config.activeBorder,
-                        color: config.activeText,
-                        boxShadow: config.activeGlow,
-                      }
-                    : undefined
-                }
                 className={`group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer border ${
                   isActive
-                    ? 'font-bold'
+                    ? `${config.activeClass} font-bold`
                     : 'bg-card/60 border-border text-secondary hover:text-primary hover:bg-surface-hover hover:border-border-focus'
                 }`}
                 aria-pressed={isActive}
@@ -135,18 +106,9 @@ export function ManagerCommunicationComplaintsToolbar({
                 />
                 <span>{item}</span>
                 <span
-                  style={
+                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold border motion-safe:transition-colors ${
                     isActive
-                      ? {
-                          backgroundColor: config.badgeBg,
-                          color: config.badgeText,
-                          borderColor: config.activeBorder,
-                        }
-                      : undefined
-                  }
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold border transition-colors ${
-                    isActive
-                      ? ''
+                      ? config.badgeActiveClass
                       : 'bg-surface border-border text-secondary group-hover:text-primary'
                   }`}
                 >
@@ -163,7 +125,7 @@ export function ManagerCommunicationComplaintsToolbar({
             <button
               type="button"
               onClick={onPrint}
-              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary transition-colors cursor-pointer"
+              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
               title="Print Complaints"
             >
               <Printer size={13} />
@@ -173,7 +135,7 @@ export function ManagerCommunicationComplaintsToolbar({
           <button
             type="button"
             onClick={onExportCsv}
-            className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-border bg-card hover:bg-emerald-500/10 hover:border-emerald-500/30 hover:text-emerald-400 transition-colors cursor-pointer"
+            className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-border bg-card hover:bg-emerald-500/10 hover:border-emerald-500/30 hover:text-emerald-400 motion-safe:transition-colors cursor-pointer"
             title="Export Complaints CSV"
           >
             <Download size={13} />
@@ -183,7 +145,7 @@ export function ManagerCommunicationComplaintsToolbar({
             <button
               type="button"
               onClick={onExportExcel}
-              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 motion-safe:transition-colors cursor-pointer"
               title="Export Complaints Excel"
             >
               <FileSpreadsheet size={13} />
@@ -204,8 +166,7 @@ export function ManagerCommunicationComplaintsToolbar({
           <input maxLength={100}
             type="search"
             placeholder="Search complaint, student name, seat, or issue..."
-            className="mgr-input mgr-input-with-icon h-10 !pl-10 text-xs sm:text-sm w-full rounded-xl bg-surface/60 border border-border focus:border-primary"
-            style={{ paddingLeft: '2.6rem', paddingRight: searchQuery ? '2.25rem' : '1rem' }}
+            className={`mgr-input mgr-input-with-icon h-10 !pl-10 ${searchQuery ? '!pr-9' : '!pr-4'} text-xs sm:text-sm w-full rounded-xl bg-surface/60 border border-border focus:border-primary`}
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -251,7 +212,7 @@ export function ManagerCommunicationComplaintsToolbar({
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-rose-400 hover:border-rose-500/30 hover:bg-rose-500/10 cursor-pointer transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-rose-400 hover:border-rose-500/30 hover:bg-rose-500/10 cursor-pointer motion-safe:transition-colors whitespace-nowrap"
               title="Reset all filters"
             >
               <X size={13} />

@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceStyles.css';
 import { CheckCircle2,Clock,ListFilter,RotateCcw,Search,Wrench,X } from 'lucide-react';
 
 interface ManagerAssetsMaintenanceToolbarProps {
@@ -39,54 +40,10 @@ export function ManagerAssetsMaintenanceToolbar({
     typeFilter !== 'all';
 
   const statusTabs = [
-    {
-      id: 'all',
-      label: 'All Tickets',
-      count: counts.all,
-      icon: ListFilter,
-      activeStyle: {
-        boxShadow: '0 0 16px rgba(99, 102, 241, 0.45)',
-        backgroundColor: '#6366f1',
-        borderColor: '#818cf8',
-        color: '#ffffff',
-      },
-    },
-    {
-      id: 'pending',
-      label: 'Pending',
-      count: counts.pending,
-      icon: Clock,
-      activeStyle: {
-        boxShadow: '0 0 16px rgba(245, 158, 11, 0.45)',
-        backgroundColor: '#f59e0b',
-        borderColor: '#fbbf24',
-        color: '#000000',
-      },
-    },
-    {
-      id: 'in-progress',
-      label: 'In Progress',
-      count: counts.inProgress,
-      icon: Wrench,
-      activeStyle: {
-        boxShadow: '0 0 16px rgba(14, 165, 233, 0.45)',
-        backgroundColor: '#0ea5e9',
-        borderColor: '#38bdf8',
-        color: '#ffffff',
-      },
-    },
-    {
-      id: 'completed',
-      label: 'Completed',
-      count: counts.completed,
-      icon: CheckCircle2,
-      activeStyle: {
-        boxShadow: '0 0 16px rgba(16, 185, 129, 0.45)',
-        backgroundColor: '#10b981',
-        borderColor: '#34d399',
-        color: '#ffffff',
-      },
-    },
+    { id: 'all', label: 'All Tickets', count: counts.all, icon: ListFilter, activeClass: 'mm-pill-indigo-active' },
+    { id: 'pending', label: 'Pending', count: counts.pending, icon: Clock, activeClass: 'mm-pill-urgent-active' },
+    { id: 'in-progress', label: 'In Progress', count: counts.inProgress, icon: Wrench, activeClass: 'mm-pill-preventive-active' },
+    { id: 'completed', label: 'Completed', count: counts.completed, icon: CheckCircle2, activeClass: 'mm-pill-routine-active' },
   ];
 
   return (
@@ -102,17 +59,16 @@ export function ManagerAssetsMaintenanceToolbar({
                 key={tab.id}
                 type="button"
                 onClick={() => onStatusChange(tab.id)}
-                style={isActive ? tab.activeStyle : undefined}
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                   isActive
-                    ? 'border shadow-sm'
+                    ? `${tab.activeClass} border shadow-sm`
                     : 'bg-surface-highlight/70 text-secondary hover:text-primary hover:bg-surface-hover border border-border/80'
                 }`}
               >
                 <Icon size={14} className="shrink-0" />
                 <span>{tab.label}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold transition-colors ${
+                  className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold motion-safe:transition-colors ${
                     isActive
                       ? tab.id === 'pending'
                         ? 'bg-black/20 text-black'
@@ -131,7 +87,7 @@ export function ManagerAssetsMaintenanceToolbar({
           <button
             type="button"
             onClick={onResetFilters}
-            className="self-end sm:self-auto inline-flex items-center gap-1.5 text-xs text-secondary hover:text-danger hover:bg-danger/10 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
+            className="self-end sm:self-auto inline-flex items-center gap-1.5 text-xs text-secondary hover:text-danger hover:bg-danger-bg px-2.5 py-1.5 rounded-lg motion-safe:transition-colors cursor-pointer"
             title="Reset all active filters"
           >
             <RotateCcw size={12} />
@@ -149,8 +105,7 @@ export function ManagerAssetsMaintenanceToolbar({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search by asset name, issue, or vendor..."
-            style={{ paddingLeft: '2.5rem', paddingRight: '2.25rem' }}
-            className="w-full text-xs rounded-xl bg-card border border-border py-2 text-primary placeholder:text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+            className="w-full text-xs rounded-xl bg-card border border-border py-2 !pl-10 !pr-9 text-primary placeholder:text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary motion-safe:transition-all"
           />
           <Search
             size={16}
@@ -160,7 +115,7 @@ export function ManagerAssetsMaintenanceToolbar({
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-secondary hover:text-primary rounded-md hover:bg-surface-hover transition-colors z-10"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-secondary hover:text-primary rounded-md hover:bg-surface-hover motion-safe:transition-colors z-10"
               title="Clear search"
             >
               <X size={14} />

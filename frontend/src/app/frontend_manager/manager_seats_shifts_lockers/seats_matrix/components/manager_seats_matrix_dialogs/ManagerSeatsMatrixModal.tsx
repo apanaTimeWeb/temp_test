@@ -3,15 +3,15 @@
 import { Armchair,CheckCircle,History,Layers,Settings,X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useRef,useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useManagerSeatMatrixDialogFocus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/hooks/ManagerSeatsMatrixDialogFocus';
 import type { ManagerSeatsMatrixModalProps } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixComponentTypes';
 import type { ShiftType } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
-import { REGISTERED_STUDENT_CANDIDATES } from '../../constants/ManagerSeatsMatrixConstants';
-import { ManagerSeatsMatrixModalActionsTab } from './ManagerSeatsMatrixModalActionsTab';
-import { ManagerSeatsMatrixModalConfigTab } from './ManagerSeatsMatrixModalConfigTab';
-import { ManagerSeatsMatrixModalHistoryTab } from './ManagerSeatsMatrixModalHistoryTab';
+import { REGISTERED_STUDENT_CANDIDATES } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/constants/ManagerSeatsMatrixConstants';
+import { ManagerSeatsMatrixModalActionsTab } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixModalActionsTab';
+import { ManagerSeatsMatrixModalConfigTab } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixModalConfigTab';
+import { ManagerSeatsMatrixModalHistoryTab } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixModalHistoryTab';
 
 export function ManagerSeatsMatrixModal({
   selectedSeat,
@@ -28,6 +28,11 @@ export function ManagerSeatsMatrixModal({
   const [studentName, setStudentName] = useState('');
   const [studentShift, setStudentShift] = useState<ShiftType>('Morning');
   const [feedback, setFeedback] = useState<string | null>(null);
+  const feedbackTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (feedbackTimerRef.current !== null) window.clearTimeout(feedbackTimerRef.current);
+  }, []);
 
   useManagerSeatMatrixDialogFocus(dialogRef, onClose, Boolean(selectedSeat));
 
@@ -64,7 +69,9 @@ export function ManagerSeatsMatrixModal({
       });
     }
     setFeedback(`Seat ${selectedSeat.id} successfully allocated to ${studentName.trim()}`);
-    setTimeout(() => {
+    if (feedbackTimerRef.current !== null) window.clearTimeout(feedbackTimerRef.current);
+    feedbackTimerRef.current = window.setTimeout(() => {
+      feedbackTimerRef.current = null;
       setFeedback(null);
       setIsAssigning(false);
       onClose();
@@ -82,7 +89,9 @@ export function ManagerSeatsMatrixModal({
       });
     }
     setFeedback(`Seat ${selectedSeat.id} has been vacated`);
-    setTimeout(() => {
+    if (feedbackTimerRef.current !== null) window.clearTimeout(feedbackTimerRef.current);
+    feedbackTimerRef.current = window.setTimeout(() => {
+      feedbackTimerRef.current = null;
       setFeedback(null);
       onClose();
     }, 1000);
@@ -98,7 +107,9 @@ export function ManagerSeatsMatrixModal({
         ? `Seat ${selectedSeat.id} marked under maintenance`
         : `Seat ${selectedSeat.id} marked available`
     );
-    setTimeout(() => {
+    if (feedbackTimerRef.current !== null) window.clearTimeout(feedbackTimerRef.current);
+    feedbackTimerRef.current = window.setTimeout(() => {
+      feedbackTimerRef.current = null;
       setFeedback(null);
       onClose();
     }, 1000);
@@ -112,7 +123,9 @@ export function ManagerSeatsMatrixModal({
       });
     }
     setFeedback(`Seat ${selectedSeat.id} configuration updated`);
-    setTimeout(() => {
+    if (feedbackTimerRef.current !== null) window.clearTimeout(feedbackTimerRef.current);
+    feedbackTimerRef.current = window.setTimeout(() => {
+      feedbackTimerRef.current = null;
       setFeedback(null);
       setActiveModalTab('actions');
     }, 1000);
@@ -151,7 +164,7 @@ export function ManagerSeatsMatrixModal({
                       ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
                       : selectedSeat.status === 'expiring'
                       ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
-                      : 'bg-secondary/15 text-secondary border border-border'
+                      : 'bg-surface text-secondary border border-border'
                   }`}
                 >
                   {selectedSeat.status}
@@ -167,7 +180,7 @@ export function ManagerSeatsMatrixModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-secondary hover:text-primary hover:bg-floating rounded-xl transition-colors cursor-pointer"
+            className="p-1.5 text-secondary hover:text-primary hover:bg-floating rounded-xl motion-safe:transition-colors cursor-pointer"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -179,7 +192,7 @@ export function ManagerSeatsMatrixModal({
           <button
             type="button"
             onClick={() => setActiveModalTab('actions')}
-            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 motion-safe:transition-colors cursor-pointer ${
               activeModalTab === 'actions'
                 ? 'bg-card text-primary font-bold shadow-sm'
                 : 'text-secondary hover:text-primary'
@@ -190,7 +203,7 @@ export function ManagerSeatsMatrixModal({
           <button
             type="button"
             onClick={() => setActiveModalTab('config')}
-            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 motion-safe:transition-colors cursor-pointer ${
               activeModalTab === 'config'
                 ? 'bg-card text-primary font-bold shadow-sm'
                 : 'text-secondary hover:text-primary'
@@ -201,7 +214,7 @@ export function ManagerSeatsMatrixModal({
           <button
             type="button"
             onClick={() => setActiveModalTab('history')}
-            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 motion-safe:transition-colors cursor-pointer ${
               activeModalTab === 'history'
                 ? 'bg-card text-primary font-bold shadow-sm'
                 : 'text-secondary hover:text-primary'
@@ -215,7 +228,7 @@ export function ManagerSeatsMatrixModal({
         <div className="flex-1 overflow-y-auto pr-1 space-y-4">
           {feedback && (
             <div
-              className="p-3 bg-success-bg border border-success/30 text-success text-xs font-semibold rounded-xl flex items-center gap-2"
+              className="p-3 bg-success-bg border border-success text-success text-xs font-semibold rounded-xl flex items-center gap-2"
               role="status"
             >
               <CheckCircle size={16} className="text-success shrink-0" />

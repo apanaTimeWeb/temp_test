@@ -60,15 +60,17 @@ export function ManagerDashboardOverviewBirthdayWidget() {
     const popup = window.open(`https://wa.me/${targetPhone}?text=${greeting}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
     setWishedIds((prev) => ({ ...prev, [student.id]: true }));
-    toast.success(`Birthday greeting dispatched to ${student.name}!`);
+    toast.success(`Birthday greeting dispatched to ${student.name}!`, {
+      id: `manager-birthday-wish-${student.id}`,
+    });
   };
 
   return (
-    <div className="rounded-2xl border border-border bg-linear-to-r from-card via-card to-primary-subtle p-5 sm:p-6 shadow-card transition-all">
+    <div className="rounded-2xl border border-border bg-linear-to-r from-card via-card to-primary-subtle p-5 sm:p-6 shadow-card motion-safe:transition-all">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-border pb-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-warning-bg border border-border text-warning flex items-center justify-center font-bold">
-            <Cake size={22} className="text-primary animate-bounce" />
+            <Cake size={22} className="text-primary motion-safe:animate-bounce" />
           </div>
           <div>
             <h3 className="font-bold text-foreground text-base sm:text-lg flex items-center gap-2">
@@ -90,7 +92,7 @@ export function ManagerDashboardOverviewBirthdayWidget() {
           return (
             <div
               key={student.id}
-              className="p-4 rounded-xl bg-card border border-border hover:border-primary shadow-xs flex flex-col justify-between gap-3.5 transition-all group hover:-translate-y-0.5"
+              className="p-4 rounded-xl bg-card border border-border hover:border-primary shadow-xs flex flex-col justify-between gap-3.5 motion-safe:transition-all group hover:-translate-y-0.5"
             >
               <div className="flex items-start gap-3">
                 <div className="w-11 h-11 rounded-full bg-linear-to-br from-amber-400 to-amber-600 text-primary-foreground font-black text-sm flex items-center justify-center shrink-0 shadow-xs">
@@ -119,7 +121,7 @@ export function ManagerDashboardOverviewBirthdayWidget() {
                 <button
                   type="button"
                   onClick={() => handleSendWish(student)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-xs active:scale-95 ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 ${
                     isWished
                       ? 'bg-muted text-muted-foreground border border-border'
                       : 'bg-emerald-600 hover:bg-emerald-700 text-white'

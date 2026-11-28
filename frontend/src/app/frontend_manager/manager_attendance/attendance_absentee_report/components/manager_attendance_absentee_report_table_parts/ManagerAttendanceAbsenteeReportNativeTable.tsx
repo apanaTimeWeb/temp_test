@@ -58,7 +58,7 @@ export default function ManagerAttendanceAbsenteeReportNativeTable<T extends obj
                     <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
                   )
                 ) : (
-                  <ArrowUpDown size={14} className="text-secondary opacity-40 group-hover:opacity-100 transition-colors shrink-0" aria-hidden="true" />
+                  <ArrowUpDown size={14} className="text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
                 )}
               </button>
             ) : (column.headerName ?? column.field ?? '—')}
@@ -77,9 +77,8 @@ export default function ManagerAttendanceAbsenteeReportNativeTable<T extends obj
     </div>
     <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-3 py-3 text-sm text-secondary">
       <span>
-        {(labels as any)?.range
-          ? (labels as any).range(rows.length === 0 ? 0 : effectivePage * pageSize + 1, Math.min((effectivePage + 1) * pageSize, rows.length), rows.length)
-          : `Showing ${rows.length === 0 ? 0 : effectivePage * pageSize + 1}–${Math.min((effectivePage + 1) * pageSize, rows.length)} of ${rows.length} results`}
+        {(labels as { previous?: string; next?: string; range?: (s: number, e: number, t: number) => string } | undefined)?.range?.(rows.length === 0 ? 0 : effectivePage * pageSize + 1, Math.min((effectivePage + 1) * pageSize, rows.length), rows.length)
+          ?? `Showing ${rows.length === 0 ? 0 : effectivePage * pageSize + 1}–${Math.min((effectivePage + 1) * pageSize, rows.length)} of ${rows.length} results`}
       </span>
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-1.5">
@@ -103,7 +102,7 @@ export default function ManagerAttendanceAbsenteeReportNativeTable<T extends obj
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="px-2.5 py-1 rounded-lg border border-border text-xs font-medium text-secondary hover:text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="px-2.5 py-1 rounded-lg border border-border text-xs font-medium text-secondary hover:text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer"
             disabled={effectivePage <= 0}
             onClick={() => setPage((current) => Math.max(0, current - 1))}
           >
@@ -115,7 +114,7 @@ export default function ManagerAttendanceAbsenteeReportNativeTable<T extends obj
           </span>
           <button
             type="button"
-            className="px-2.5 py-1 rounded-lg border border-border text-xs font-medium text-secondary hover:text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="px-2.5 py-1 rounded-lg border border-border text-xs font-medium text-secondary hover:text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer"
             disabled={effectivePage >= pageCount - 1}
             onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
           >

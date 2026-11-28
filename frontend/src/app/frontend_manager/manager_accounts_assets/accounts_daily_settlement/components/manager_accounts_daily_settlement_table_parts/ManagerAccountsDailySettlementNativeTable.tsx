@@ -69,7 +69,7 @@ export default function ManagerAccountsDailySettlementNativeTable<T extends obje
                         <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
                       )
                     ) : (
-                      <ArrowUpDown size={14} className="text-secondary opacity-40 group-hover:opacity-100 transition-colors shrink-0" aria-hidden="true" />
+                      <ArrowUpDown size={14} className="text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
                     )}
                   </button>
                 ) : (
@@ -101,9 +101,8 @@ export default function ManagerAccountsDailySettlementNativeTable<T extends obje
     </div>
     <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-3 py-3 text-sm text-secondary">
       <span>
-        {(labels as any)?.range
-          ? (labels as any).range(startItem, endItem, rows.length)
-          : `Showing ${startItem}–${endItem} of ${rows.length} results`}
+        {(labels as { previous?: string; next?: string; range?: (s: number, e: number, t: number) => string } | undefined)?.range?.(startItem, endItem, rows.length)
+          ?? `Showing ${startItem}–${endItem} of ${rows.length} results`}
       </span>
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-1.5">
@@ -127,7 +126,7 @@ export default function ManagerAccountsDailySettlementNativeTable<T extends obje
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="px-2.5 py-1 rounded-lg border border-border text-xs font-medium text-secondary hover:text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="px-2.5 py-1 rounded-lg border border-border text-xs font-medium text-secondary hover:text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer"
             disabled={effectivePage <= 0}
             onClick={() => setPage((current) => Math.max(0, current - 1))}
           >
@@ -139,7 +138,7 @@ export default function ManagerAccountsDailySettlementNativeTable<T extends obje
           </span>
           <button
             type="button"
-            className="px-2.5 py-1 rounded-lg border border-border text-xs font-medium text-secondary hover:text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="px-2.5 py-1 rounded-lg border border-border text-xs font-medium text-secondary hover:text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer"
             disabled={effectivePage >= pageCount - 1}
             onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
           >
