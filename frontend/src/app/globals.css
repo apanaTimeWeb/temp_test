@@ -169,10 +169,8 @@ body {
    Manager Theme Scope — Matches Login Aurora & Indigo Palette
    Applied ONLY when inside .mgr-theme (Manager Portal only)
    ───────────────────────────────────────────────────────────── */
-html .mgr-theme,
-html:not(.dark) .mgr-theme,
 html.dark .mgr-theme,
-:root .mgr-theme,
+:root.dark .mgr-theme,
 .mgr-theme {
   --color-primary: #6366f1;
   --color-primary-hover: #4f46e5;
@@ -228,6 +226,65 @@ html.dark .mgr-theme,
   background-size: 28px 28px;
   background-attachment: fixed;
   color: #ffffff;
+}
+
+html.light .mgr-theme,
+:root.light .mgr-theme,
+html:not(.dark) .mgr-theme {
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-subtle: rgba(79, 70, 229, 0.1);
+  --color-bg-page: #f8fafc;
+  --color-page: #f8fafc;
+  --color-bg-card: #ffffff;
+  --color-card: #ffffff;
+  --color-surface: #ffffff;
+  --color-bg-sidebar: #ffffff;
+  --color-sidebar: #ffffff;
+  --color-bg-header: rgba(255, 255, 255, 0.92);
+  --color-header: rgba(255, 255, 255, 0.92);
+  --color-bg-input: #ffffff;
+  --color-input: #ffffff;
+  --color-bg-floating: #ffffff;
+  --color-bg-overlay: rgba(248, 250, 252, 0.92);
+  --color-overlay: rgba(15, 23, 42, 0.4);
+  --color-overlay-backdrop: rgba(15, 23, 42, 0.4);
+  --color-surface-hover: rgba(79, 70, 229, 0.08);
+  --color-surface-highlight: rgba(79, 70, 229, 0.05);
+  --color-surface-zebra: #f1f5f9;
+  --color-focus-ring: #4f46e5;
+  --color-border: #e2e8f0;
+  --color-border-focus: #4f46e5;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-disabled: #94a3b8;
+  --color-text-on-primary: #ffffff;
+  --color-text-on-danger: #ffffff;
+  --color-text-on-warning: #111111;
+  --color-text-on-success: #ffffff;
+  --color-text-on-info: #ffffff;
+  --color-skeleton-base: #e2e8f0;
+  --color-skeleton-highlight: #f1f5f9;
+
+  /* Status Tokens */
+  --color-success: #059669;
+  --color-success-text: #047857;
+  --color-success-bg: #d1fae5;
+  --color-warning: #d97706;
+  --color-warning-text: #b45309;
+  --color-warning-bg: #fef3c7;
+  --color-danger: #dc2626;
+  --color-danger-text: #b91c1c;
+  --color-danger-bg: #fee2e2;
+  --color-info: #0284c7;
+  --color-info-text: #0369a1;
+  --color-info-bg: #e0f2fe;
+
+  background-color: #f8fafc;
+  background-image: radial-gradient(rgba(79, 70, 229, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-attachment: fixed;
+  color: #0f172a;
 }
 
 /* Globally hide all scrollbars across the application while preserving full scrollability */

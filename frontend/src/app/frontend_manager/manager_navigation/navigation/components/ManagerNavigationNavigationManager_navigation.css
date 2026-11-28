@@ -7,7 +7,7 @@
 ───────────────────────────────────────────── */
 @layer base {
   .mgr-theme {
-    /* ── Login-matching deep aurora/indigo theme tokens (Scoped to Manager ONLY) ── */
+    /* ── Login-matching deep aurora/indigo theme tokens (Dark Mode Default) ── */
     --color-primary: #6366f1;
     --color-primary-hover: #4f46e5;
     --color-primary-subtle: rgba(99, 102, 241, 0.15);
@@ -83,13 +83,87 @@
 
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-size: 14px;
-    color: #ffffff;
-    background-color: #030712;
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-page);
     background-image: radial-gradient(rgba(99, 102, 241, 0.08) 1px, transparent 1px);
     background-size: 28px 28px;
     background-attachment: fixed;
     min-height: 100vh;
     box-sizing: border-box;
+  }
+
+  html.light .mgr-theme,
+  :root.light .mgr-theme,
+  html:not(.dark) .mgr-theme {
+    --color-primary: #4f46e5;
+    --color-primary-hover: #4338ca;
+    --color-primary-subtle: rgba(79, 70, 229, 0.1);
+    --color-bg-page: #f8fafc;
+    --color-page: #f8fafc;
+    --color-bg-card: #ffffff;
+    --color-card: #ffffff;
+    --color-surface: #ffffff;
+    --color-bg-sidebar: #ffffff;
+    --color-sidebar: #ffffff;
+    --color-bg-header: rgba(255, 255, 255, 0.92);
+    --color-header: rgba(255, 255, 255, 0.92);
+    --color-bg-input: #ffffff;
+    --color-input: #ffffff;
+    --color-bg-floating: #ffffff;
+    --color-bg-overlay: rgba(248, 250, 252, 0.92);
+    --color-overlay: rgba(15, 23, 42, 0.4);
+    --color-overlay-backdrop: rgba(15, 23, 42, 0.4);
+    --color-surface-hover: rgba(79, 70, 229, 0.08);
+    --color-surface-highlight: rgba(79, 70, 229, 0.05);
+    --color-surface-zebra: #f1f5f9;
+    --color-focus-ring: #4f46e5;
+    --color-border: #e2e8f0;
+    --color-border-focus: #4f46e5;
+    --color-text-primary: #0f172a;
+    --color-text-secondary: #475569;
+    --color-text-disabled: #94a3b8;
+    --color-text-on-primary: #ffffff;
+    --color-text-on-danger: #ffffff;
+    --color-text-on-warning: #111111;
+    --color-text-on-success: #ffffff;
+    --color-text-on-info: #ffffff;
+    --color-skeleton-base: #e2e8f0;
+    --color-skeleton-highlight: #f1f5f9;
+
+    --color-success: #059669;
+    --color-success-text: #047857;
+    --color-success-bg: #d1fae5;
+    --color-warning: #d97706;
+    --color-warning-text: #b45309;
+    --color-warning-bg: #fef3c7;
+    --color-danger: #dc2626;
+    --color-danger-text: #b91c1c;
+    --color-danger-bg: #fee2e2;
+    --color-info: #0284c7;
+    --color-info-text: #0369a1;
+    --color-info-bg: #e0f2fe;
+
+    --mgr-primary: #4f46e5;
+    --mgr-primary-muted: rgba(79, 70, 229, 0.1);
+    --mgr-info: #0284c7;
+    --mgr-text-primary: #0f172a;
+    --mgr-text-secondary: #475569;
+    --mgr-bg-page: #f8fafc;
+    --mgr-bg-card: #ffffff;
+    --mgr-bg-sidebar: #ffffff;
+    --mgr-bg-header: rgba(255, 255, 255, 0.92);
+    --mgr-bg-input: #ffffff;
+    --mgr-border: #e2e8f0;
+    --mgr-surface: #ffffff;
+    --mgr-surface-hover: rgba(79, 70, 229, 0.08);
+    --mgr-success-bg: #d1fae5;
+    --mgr-warning-bg: #fef3c7;
+    --mgr-danger-bg: #fee2e2;
+    --mgr-info-bg: #e0f2fe;
+
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-page);
+    background-image: radial-gradient(rgba(79, 70, 229, 0.08) 1px, transparent 1px);
   }
 
   .mgr-theme *,
@@ -655,8 +729,8 @@
   .mgr-nav-item:hover { background-color: theme(--color-primary-subtle); color: theme(--color-text-primary); }
   .mgr-nav-item.active {
     background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(139, 92, 246, 0.18));
-    color: #ffffff;
-    border-left: 3px solid #6366f1;
+    color: var(--color-text-primary);
+    border-left: 3px solid var(--color-primary);
     padding-left: 11px;
     box-shadow: 0 4px 16px rgba(99, 102, 241, 0.15);
   }
@@ -1083,17 +1157,17 @@
 .mgr-nav-item:focus-visible,
 .mgr-logout-btn:focus-visible { outline: 2px solid theme(--color-focus-ring); outline-offset: 2px; }
 
-/* ── Manager-Scoped Glassmorphic Cards & UI Overrides (Login Page Match) ── */
+/* ── Manager-Scoped Glassmorphic Cards & UI Overrides (Theme-aware) ── */
 .mgr-theme .bg-card,
 .mgr-theme .mgr-card,
 .mgr-theme .mgr-kpi-card,
 .mgr-theme .mgr-chart-card,
 .mgr-theme .mgr-table-container {
-  background-color: rgba(11, 12, 32, 0.85) !important;
+  background-color: var(--color-bg-card) !important;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(99, 102, 241, 0.2) !important;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4), 0 0 24px rgba(99, 102, 241, 0.04);
+  border: 1px solid var(--color-border) !important;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08), 0 0 24px rgba(99, 102, 241, 0.04);
 }
 
 .mgr-theme .bg-input,
@@ -1101,28 +1175,28 @@
 .mgr-theme .mgr-select,
 .mgr-theme .mgr-textarea,
 .mgr-theme .mgr-search-input {
-  background-color: rgba(10, 10, 28, 0.85) !important;
-  border: 1px solid rgba(99, 102, 241, 0.2) !important;
-  color: #ffffff !important;
+  background-color: var(--color-bg-input) !important;
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-text-primary) !important;
 }
 
 .mgr-theme .border-border,
 .mgr-theme .border {
-  border-color: rgba(99, 102, 241, 0.2);
+  border-color: var(--color-border);
 }
 
 .mgr-theme input:focus,
 .mgr-theme select:focus,
 .mgr-theme textarea:focus {
-  border-color: #6366f1 !important;
+  border-color: var(--color-primary) !important;
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
   outline: none !important;
 }
 
 .mgr-theme ::-webkit-scrollbar { width: 5px; height: 5px; }
-.mgr-theme ::-webkit-scrollbar-track { background: #030712; }
-.mgr-theme ::-webkit-scrollbar-thumb { background: #2d2d5e; border-radius: 10px; }
-.mgr-theme ::-webkit-scrollbar-thumb:hover { background: #6366f1; }
+.mgr-theme ::-webkit-scrollbar-track { background: var(--color-bg-page); }
+.mgr-theme ::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 10px; }
+.mgr-theme ::-webkit-scrollbar-thumb:hover { background: var(--color-primary); }
 
 /* ═══════════════ HEADER PROFILE & HOVER DROPDOWN ═══════════════ */
 
@@ -1458,8 +1532,8 @@
 
 .mgr-logout-user-card {
   width: 100%;
-  background: rgba(10, 10, 28, 0.75);
-  border: 1px solid rgba(99, 102, 241, 0.22);
+  background: var(--color-bg-input);
+  border: 1px solid var(--color-border);
   border-radius: 14px;
   padding: 14px 16px;
   display: flex;
