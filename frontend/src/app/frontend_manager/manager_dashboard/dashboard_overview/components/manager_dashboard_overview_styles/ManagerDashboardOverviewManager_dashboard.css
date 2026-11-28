@@ -79,3 +79,28 @@
   background-image: linear-gradient(to bottom right, rgba(59, 7, 100, 0.8), #24133f, rgba(88, 28, 135, 0.6));
 }
 
+html.light .mgr-theme .mgr-kpi-surface--indigo,
+html:not(.dark) .mgr-theme .mgr-kpi-surface--indigo {
+  background-image: linear-gradient(to bottom right, #eef2ff, #ffffff, #e0e7ff);
+}
+
+html.light .mgr-theme .mgr-kpi-surface--amber,
+html:not(.dark) .mgr-theme .mgr-kpi-surface--amber {
+  background-image: linear-gradient(to bottom right, #fffbeb, #ffffff, #fef3c7);
+}
+
+html.light .mgr-theme .mgr-kpi-surface--emerald,
+html:not(.dark) .mgr-theme .mgr-kpi-surface--emerald {
+  background-image: linear-gradient(to bottom right, #ecfdf5, #ffffff, #d1fae5);
+}
+
+html.light .mgr-theme .mgr-kpi-surface--sky,
+html:not(.dark) .mgr-theme .mgr-kpi-surface--sky {
+  background-image: linear-gradient(to bottom right, #f0f9ff, #ffffff, #e0f2fe);
+}
+
+html.light .mgr-theme .mgr-kpi-surface--purple,
+html:not(.dark) .mgr-theme .mgr-kpi-surface--purple {
+  background-image: linear-gradient(to bottom right, #faf5ff, #ffffff, #f3e8ff);
+}
+

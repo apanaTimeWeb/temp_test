@@ -102,21 +102,21 @@ export function ManagerDashboardOverviewHeaderBar({
           </Link>
           <Link
             href="/frontend_manager/manager_members/members_enquiries?view=add"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 text-xs font-semibold motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 text-xs font-semibold motion-safe:transition-all cursor-pointer"
           >
             <Plus size={13} />
             <span>+ New Enquiry</span>
           </Link>
           <Link
             href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.FINANCE_COLLECT_FEE}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 text-xs font-semibold motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 text-xs font-semibold motion-safe:transition-all cursor-pointer"
           >
             <IndianRupee size={13} />
             <span>Collect Fee</span>
           </Link>
           <Link
             href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.ENGAGEMENT_QR_SCANNER}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/15 text-purple-300 border border-purple-500/30 hover:bg-purple-500/25 text-xs font-semibold motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 hover:bg-purple-500/25 text-xs font-semibold motion-safe:transition-all cursor-pointer"
           >
             <QrCode size={13} />
             <span>Scan QR / Attendance</span>
