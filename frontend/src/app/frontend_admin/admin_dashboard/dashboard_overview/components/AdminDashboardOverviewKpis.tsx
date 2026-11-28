@@ -36,7 +36,7 @@ const getKpiTheme = (title: string, id: string): KpiThemeConfig => {
   const t = `${title} ${id}`.toLowerCase();
   if (t.includes('member') || t.includes('user') || t.includes('student')) {
     return {
-      cardBorderBg: 'border-border bg-card',
+      cardBorderBg: 'admin-kpi-surface--success',
       iconBox: 'bg-success-bg border-success',
       iconColor: 'text-success-text',
       strokeColor: 'var(--chart-success)',
@@ -46,7 +46,7 @@ const getKpiTheme = (title: string, id: string): KpiThemeConfig => {
   }
   if (t.includes('revenue') || t.includes('collection') || t.includes('wallet') || t.includes('fee')) {
     return {
-      cardBorderBg: 'border-border bg-card',
+      cardBorderBg: 'admin-kpi-surface--warning',
       iconBox: 'bg-warning-bg border-warning',
       iconColor: 'text-warning-text',
       strokeColor: 'var(--chart-warning)',
@@ -56,7 +56,7 @@ const getKpiTheme = (title: string, id: string): KpiThemeConfig => {
   }
   if (t.includes('seat') || t.includes('occupan') || t.includes('locker') || t.includes('armchair')) {
     return {
-      cardBorderBg: 'border-border bg-card',
+      cardBorderBg: 'admin-kpi-surface--info',
       iconBox: 'bg-info-bg border-info',
       iconColor: 'text-info-text',
       strokeColor: 'var(--chart-info)',
@@ -66,7 +66,7 @@ const getKpiTheme = (title: string, id: string): KpiThemeConfig => {
   }
   if (t.includes('expense') || t.includes('loss') || t.includes('due') || t.includes('alert')) {
     return {
-      cardBorderBg: 'border-border bg-card',
+      cardBorderBg: 'admin-kpi-surface--danger',
       iconBox: 'bg-danger-bg border-danger',
       iconColor: 'text-danger-text',
       strokeColor: 'var(--chart-danger)',
@@ -75,7 +75,7 @@ const getKpiTheme = (title: string, id: string): KpiThemeConfig => {
     };
   }
   return {
-    cardBorderBg: 'border-border bg-card',
+    cardBorderBg: 'admin-kpi-surface--primary',
     iconBox: 'bg-primary-subtle border-border-focus',
     iconColor: 'text-primary',
     strokeColor: 'var(--chart-primary)',

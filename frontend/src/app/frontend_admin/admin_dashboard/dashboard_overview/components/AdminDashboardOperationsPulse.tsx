@@ -41,7 +41,7 @@ export const ADMIN_OPERATIONS_PULSE_CARDS: OperationsPulseCard[] = [
     actionHref: ADMIN_ROUTES.COMMUNICATION_COMPLAINTS,
     icon: AlertTriangle,
     iconBoxTheme: 'bg-danger-bg border-danger text-danger-text',
-    borderTheme: 'border-border hover:border-danger bg-card',
+    borderTheme: 'admin-kpi-surface--danger',
   },
   {
     id: 'pulse-settlement',
@@ -55,7 +55,7 @@ export const ADMIN_OPERATIONS_PULSE_CARDS: OperationsPulseCard[] = [
     actionHref: ADMIN_ROUTES.ACCOUNTS_DAILY_SETTLEMENT,
     icon: Receipt,
     iconBoxTheme: 'bg-warning-bg border-warning text-warning-text',
-    borderTheme: 'border-border hover:border-warning bg-card',
+    borderTheme: 'admin-kpi-surface--warning',
   },
   {
     id: 'pulse-renewals',
@@ -69,7 +69,7 @@ export const ADMIN_OPERATIONS_PULSE_CARDS: OperationsPulseCard[] = [
     actionHref: ADMIN_ROUTES.FINANCE_AUTO_SUSPEND,
     icon: Clock,
     iconBoxTheme: 'bg-primary-subtle border-border-focus text-primary',
-    borderTheme: 'border-border hover:border-border-focus bg-card',
+    borderTheme: 'admin-kpi-surface--primary',
   },
   {
     id: 'pulse-facility',
@@ -83,7 +83,7 @@ export const ADMIN_OPERATIONS_PULSE_CARDS: OperationsPulseCard[] = [
     actionHref: ADMIN_ROUTES.STAFF_ATTENDANCE,
     icon: ShieldCheck,
     iconBoxTheme: 'bg-success-bg border-success text-success-text',
-    borderTheme: 'border-border hover:border-success bg-card',
+    borderTheme: 'admin-kpi-surface--success',
   },
 ];
 

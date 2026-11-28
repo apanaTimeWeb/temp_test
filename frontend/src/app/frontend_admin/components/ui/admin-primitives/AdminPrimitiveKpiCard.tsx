@@ -19,18 +19,18 @@ interface KpiThemeConfig {
 function resolveTheme(title: string): KpiThemeConfig {
   const t = (title || '').toLowerCase();
   if (t.includes('revenue') || t.includes('collection') || t.includes('paid') || t.includes('profit') || t.includes('cash') || t.includes('cleared')) {
-    return { cardBorderBg: 'border-success bg-card', iconBox: 'bg-success-bg border-success text-success-text', strokeClass: 'text-success', borderHover: 'hover:border-primary' };
+    return { cardBorderBg: 'admin-kpi-surface--success', iconBox: 'bg-success-bg border-success text-success-text', strokeClass: 'text-success', borderHover: '' };
   }
   if (t.includes('expense') || t.includes('loss') || t.includes('due') || t.includes('late') || t.includes('discrepancy') || t.includes('flagged') || t.includes('alert')) {
-    return { cardBorderBg: 'border-danger bg-card', iconBox: 'bg-danger-bg border-danger text-danger-text', strokeClass: 'text-danger', borderHover: 'hover:border-primary' };
+    return { cardBorderBg: 'admin-kpi-surface--danger', iconBox: 'bg-danger-bg border-danger text-danger-text', strokeClass: 'text-danger', borderHover: '' };
   }
   if (t.includes('member') || t.includes('student') || t.includes('user') || t.includes('visitor') || t.includes('active') || t.includes('seat') || t.includes('occupan') || t.includes('locker') || t.includes('desk') || t.includes('capacity')) {
-    return { cardBorderBg: 'border-info bg-card', iconBox: 'bg-info-bg border-info text-info-text', strokeClass: 'text-info', borderHover: 'hover:border-primary' };
+    return { cardBorderBg: 'admin-kpi-surface--info', iconBox: 'bg-info-bg border-info text-info-text', strokeClass: 'text-info', borderHover: '' };
   }
   if (t.includes('pending') || t.includes('waiting') || t.includes('branch') || t.includes('plan') || t.includes('coupon') || t.includes('gold') || t.includes('asset') || t.includes('value')) {
-    return { cardBorderBg: 'border-warning bg-card', iconBox: 'bg-warning-bg border-warning text-warning-text', strokeClass: 'text-warning', borderHover: 'hover:border-primary' };
+    return { cardBorderBg: 'admin-kpi-surface--warning', iconBox: 'bg-warning-bg border-warning text-warning-text', strokeClass: 'text-warning', borderHover: '' };
   }
-  return { cardBorderBg: 'border-primary bg-card', iconBox: 'bg-info-bg border-primary text-primary-text', strokeClass: 'text-primary', borderHover: 'hover:border-primary' };
+  return { cardBorderBg: 'admin-kpi-surface--primary', iconBox: 'bg-info-bg border-primary text-primary-text', strokeClass: 'text-primary', borderHover: '' };
 }
 
 export function AdminSystemKpiCard({ title, value, subtitle, icon, trend, trendLabel, className }: AdminSystemKpiCardProps) {

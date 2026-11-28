@@ -17,6 +17,7 @@ export function AdminMembersDirectoryKpiGrid({ dummyMembers, demoRenewals }: Adm
       label: t('KPI_TOTAL_MEMBERS'),
       value: String(dummyMembers.length),
       icon: Users,
+      cardSurface: 'admin-kpi-surface--info',
       iconBox: 'bg-info-bg border-info text-info-text',
       strokeColor: 'var(--chart-info)',
       badgeBg: 'bg-info-bg border-info text-info-text',
@@ -26,6 +27,7 @@ export function AdminMembersDirectoryKpiGrid({ dummyMembers, demoRenewals }: Adm
       label: t('KPI_ACTIVE_MEMBERS'),
       value: String(dummyMembers.filter((member) => member.status === 'Active').length),
       icon: CheckCircle,
+      cardSurface: 'admin-kpi-surface--success',
       iconBox: 'bg-success-bg border-success text-success-text',
       strokeColor: 'var(--chart-success)',
       badgeBg: 'bg-success-bg border-success text-success-text',
@@ -35,6 +37,7 @@ export function AdminMembersDirectoryKpiGrid({ dummyMembers, demoRenewals }: Adm
       label: t('KPI_NEW_THIS_MONTH'),
       value: dummyMembers.length === 0 ? '0' : String(Math.max(1, Math.ceil(dummyMembers.length * 0.25))),
       icon: UserPlus,
+      cardSurface: 'admin-kpi-surface--primary',
       iconBox: 'bg-purple-bg border-border text-purple',
       strokeColor: 'var(--chart-primary)',
       badgeBg: 'bg-purple-bg border-border text-purple',
@@ -44,6 +47,7 @@ export function AdminMembersDirectoryKpiGrid({ dummyMembers, demoRenewals }: Adm
       label: t('KPI_PENDING_RENEWALS'),
       value: String(demoRenewals.filter((renewal) => !renewal.reminderRecorded).length),
       icon: AlertTriangle,
+      cardSurface: 'admin-kpi-surface--danger',
       iconBox: 'bg-danger-bg border-danger text-danger-text',
       strokeColor: 'var(--chart-danger)',
       badgeBg: 'bg-danger-bg border-danger text-danger-text',
@@ -56,7 +60,7 @@ export function AdminMembersDirectoryKpiGrid({ dummyMembers, demoRenewals }: Adm
       <p className="sr-only" role="note">{t('DEMO_METRICS_NOTICE')}</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {kpis.map((kpi) => (
-          <div key={kpi.label} className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01]">
+          <div key={kpi.label} className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] ${kpi.cardSurface}`}>
             <svg aria-hidden="true" className="absolute bottom-0 right-0 w-36 h-20 opacity-20 group-hover:opacity-35 pointer-events-none" viewBox="0 0 150 45">
               <path d="M0,32 Q25,18 55,24 T95,14 T130,20 T150,8" fill="none" stroke={kpi.strokeColor} strokeWidth="3" strokeLinecap="round" />
             </svg>

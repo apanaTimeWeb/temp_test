@@ -179,6 +179,41 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:var(--bg-pa
     border-color: var(--border-focus);
     box-shadow: var(--shadow-popover);
   }
+  .admin-kpi-surface--primary {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 18%, var(--bg-card)), var(--bg-card) 58%, color-mix(in srgb, var(--primary) 10%, var(--bg-card)));
+    border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+  }
+  .admin-kpi-surface--primary:hover {
+    border-color: color-mix(in srgb, var(--primary) 65%, transparent);
+  }
+  .admin-kpi-surface--success {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--success) 18%, var(--bg-card)), var(--bg-card) 58%, color-mix(in srgb, var(--success) 10%, var(--bg-card)));
+    border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  }
+  .admin-kpi-surface--success:hover {
+    border-color: color-mix(in srgb, var(--success) 65%, transparent);
+  }
+  .admin-kpi-surface--warning {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--warning) 18%, var(--bg-card)), var(--bg-card) 58%, color-mix(in srgb, var(--warning) 10%, var(--bg-card)));
+    border-color: color-mix(in srgb, var(--warning) 40%, transparent);
+  }
+  .admin-kpi-surface--warning:hover {
+    border-color: color-mix(in srgb, var(--warning) 65%, transparent);
+  }
+  .admin-kpi-surface--info {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--info) 18%, var(--bg-card)), var(--bg-card) 58%, color-mix(in srgb, var(--info) 10%, var(--bg-card)));
+    border-color: color-mix(in srgb, var(--info) 40%, transparent);
+  }
+  .admin-kpi-surface--info:hover {
+    border-color: color-mix(in srgb, var(--info) 65%, transparent);
+  }
+  .admin-kpi-surface--danger {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--danger) 18%, var(--bg-card)), var(--bg-card) 58%, color-mix(in srgb, var(--danger) 10%, var(--bg-card)));
+    border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  }
+  .admin-kpi-surface--danger:hover {
+    border-color: color-mix(in srgb, var(--danger) 65%, transparent);
+  }
   .admin-card-header {
     border-bottom: 1px solid var(--border);
     padding-bottom: 12px;
