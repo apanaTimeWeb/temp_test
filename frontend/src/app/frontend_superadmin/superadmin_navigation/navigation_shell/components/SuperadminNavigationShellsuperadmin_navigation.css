@@ -154,3 +154,279 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Tokenized percentage width & height utilities for dynamic bars/meters */
+.sa-w-0 { width: 0%; }
+.sa-w-1 { width: 1%; }
+.sa-w-2 { width: 2%; }
+.sa-w-3 { width: 3%; }
+.sa-w-4 { width: 4%; }
+.sa-w-5 { width: 5%; }
+.sa-w-6 { width: 6%; }
+.sa-w-7 { width: 7%; }
+.sa-w-8 { width: 8%; }
+.sa-w-9 { width: 9%; }
+.sa-w-10 { width: 10%; }
+.sa-w-11 { width: 11%; }
+.sa-w-12 { width: 12%; }
+.sa-w-13 { width: 13%; }
+.sa-w-14 { width: 14%; }
+.sa-w-15 { width: 15%; }
+.sa-w-16 { width: 16%; }
+.sa-w-17 { width: 17%; }
+.sa-w-18 { width: 18%; }
+.sa-w-19 { width: 19%; }
+.sa-w-20 { width: 20%; }
+.sa-w-21 { width: 21%; }
+.sa-w-22 { width: 22%; }
+.sa-w-23 { width: 23%; }
+.sa-w-24 { width: 24%; }
+.sa-w-25 { width: 25%; }
+.sa-w-26 { width: 26%; }
+.sa-w-27 { width: 27%; }
+.sa-w-28 { width: 28%; }
+.sa-w-29 { width: 29%; }
+.sa-w-30 { width: 30%; }
+.sa-w-31 { width: 31%; }
+.sa-w-32 { width: 32%; }
+.sa-w-33 { width: 33%; }
+.sa-w-34 { width: 34%; }
+.sa-w-35 { width: 35%; }
+.sa-w-36 { width: 36%; }
+.sa-w-37 { width: 37%; }
+.sa-w-38 { width: 38%; }
+.sa-w-39 { width: 39%; }
+.sa-w-40 { width: 40%; }
+.sa-w-41 { width: 41%; }
+.sa-w-42 { width: 42%; }
+.sa-w-43 { width: 43%; }
+.sa-w-44 { width: 44%; }
+.sa-w-45 { width: 45%; }
+.sa-w-46 { width: 46%; }
+.sa-w-47 { width: 47%; }
+.sa-w-48 { width: 48%; }
+.sa-w-49 { width: 49%; }
+.sa-w-50 { width: 50%; }
+.sa-w-51 { width: 51%; }
+.sa-w-52 { width: 52%; }
+.sa-w-53 { width: 53%; }
+.sa-w-54 { width: 54%; }
+.sa-w-55 { width: 55%; }
+.sa-w-56 { width: 56%; }
+.sa-w-57 { width: 57%; }
+.sa-w-58 { width: 58%; }
+.sa-w-59 { width: 59%; }
+.sa-w-60 { width: 60%; }
+.sa-w-61 { width: 61%; }
+.sa-w-62 { width: 62%; }
+.sa-w-63 { width: 63%; }
+.sa-w-64 { width: 64%; }
+.sa-w-65 { width: 65%; }
+.sa-w-66 { width: 66%; }
+.sa-w-67 { width: 67%; }
+.sa-w-68 { width: 68%; }
+.sa-w-69 { width: 69%; }
+.sa-w-70 { width: 70%; }
+.sa-w-71 { width: 71%; }
+.sa-w-72 { width: 72%; }
+.sa-w-73 { width: 73%; }
+.sa-w-74 { width: 74%; }
+.sa-w-75 { width: 75%; }
+.sa-w-76 { width: 76%; }
+.sa-w-77 { width: 77%; }
+.sa-w-78 { width: 78%; }
+.sa-w-79 { width: 79%; }
+.sa-w-80 { width: 80%; }
+.sa-w-81 { width: 81%; }
+.sa-w-82 { width: 82%; }
+.sa-w-83 { width: 83%; }
+.sa-w-84 { width: 84%; }
+.sa-w-85 { width: 85%; }
+.sa-w-86 { width: 86%; }
+.sa-w-87 { width: 87%; }
+.sa-w-88 { width: 88%; }
+.sa-w-89 { width: 89%; }
+.sa-w-90 { width: 90%; }
+.sa-w-91 { width: 91%; }
+.sa-w-92 { width: 92%; }
+.sa-w-93 { width: 93%; }
+.sa-w-94 { width: 94%; }
+.sa-w-95 { width: 95%; }
+.sa-w-96 { width: 96%; }
+.sa-w-97 { width: 97%; }
+.sa-w-98 { width: 98%; }
+.sa-w-99 { width: 99%; }
+.sa-w-100 { width: 100%; }
+.sa-w-42p8 { width: 42.8%; }
+.sa-h-0 { height: 0%; }
+.sa-h-1 { height: 1%; }
+.sa-h-2 { height: 2%; }
+.sa-h-3 { height: 3%; }
+.sa-h-4 { height: 4%; }
+.sa-h-5 { height: 5%; }
+.sa-h-6 { height: 6%; }
+.sa-h-7 { height: 7%; }
+.sa-h-8 { height: 8%; }
+.sa-h-9 { height: 9%; }
+.sa-h-10 { height: 10%; }
+.sa-h-11 { height: 11%; }
+.sa-h-12 { height: 12%; }
+.sa-h-13 { height: 13%; }
+.sa-h-14 { height: 14%; }
+.sa-h-15 { height: 15%; }
+.sa-h-16 { height: 16%; }
+.sa-h-17 { height: 17%; }
+.sa-h-18 { height: 18%; }
+.sa-h-19 { height: 19%; }
+.sa-h-20 { height: 20%; }
+.sa-h-21 { height: 21%; }
+.sa-h-22 { height: 22%; }
+.sa-h-23 { height: 23%; }
+.sa-h-24 { height: 24%; }
+.sa-h-25 { height: 25%; }
+.sa-h-26 { height: 26%; }
+.sa-h-27 { height: 27%; }
+.sa-h-28 { height: 28%; }
+.sa-h-29 { height: 29%; }
+.sa-h-30 { height: 30%; }
+.sa-h-31 { height: 31%; }
+.sa-h-32 { height: 32%; }
+.sa-h-33 { height: 33%; }
+.sa-h-34 { height: 34%; }
+.sa-h-35 { height: 35%; }
+.sa-h-36 { height: 36%; }
+.sa-h-37 { height: 37%; }
+.sa-h-38 { height: 38%; }
+.sa-h-39 { height: 39%; }
+.sa-h-40 { height: 40%; }
+.sa-h-41 { height: 41%; }
+.sa-h-42 { height: 42%; }
+.sa-h-43 { height: 43%; }
+.sa-h-44 { height: 44%; }
+.sa-h-45 { height: 45%; }
+.sa-h-46 { height: 46%; }
+.sa-h-47 { height: 47%; }
+.sa-h-48 { height: 48%; }
+.sa-h-49 { height: 49%; }
+.sa-h-50 { height: 50%; }
+.sa-h-51 { height: 51%; }
+.sa-h-52 { height: 52%; }
+.sa-h-53 { height: 53%; }
+.sa-h-54 { height: 54%; }
+.sa-h-55 { height: 55%; }
+.sa-h-56 { height: 56%; }
+.sa-h-57 { height: 57%; }
+.sa-h-58 { height: 58%; }
+.sa-h-59 { height: 59%; }
+.sa-h-60 { height: 60%; }
+.sa-h-61 { height: 61%; }
+.sa-h-62 { height: 62%; }
+.sa-h-63 { height: 63%; }
+.sa-h-64 { height: 64%; }
+.sa-h-65 { height: 65%; }
+.sa-h-66 { height: 66%; }
+.sa-h-67 { height: 67%; }
+.sa-h-68 { height: 68%; }
+.sa-h-69 { height: 69%; }
+.sa-h-70 { height: 70%; }
+.sa-h-71 { height: 71%; }
+.sa-h-72 { height: 72%; }
+.sa-h-73 { height: 73%; }
+.sa-h-74 { height: 74%; }
+.sa-h-75 { height: 75%; }
+.sa-h-76 { height: 76%; }
+.sa-h-77 { height: 77%; }
+.sa-h-78 { height: 78%; }
+.sa-h-79 { height: 79%; }
+.sa-h-80 { height: 80%; }
+.sa-h-81 { height: 81%; }
+.sa-h-82 { height: 82%; }
+.sa-h-83 { height: 83%; }
+.sa-h-84 { height: 84%; }
+.sa-h-85 { height: 85%; }
+.sa-h-86 { height: 86%; }
+.sa-h-87 { height: 87%; }
+.sa-h-88 { height: 88%; }
+.sa-h-89 { height: 89%; }
+.sa-h-90 { height: 90%; }
+.sa-h-91 { height: 91%; }
+.sa-h-92 { height: 92%; }
+.sa-h-93 { height: 93%; }
+.sa-h-94 { height: 94%; }
+.sa-h-95 { height: 95%; }
+.sa-h-96 { height: 96%; }
+.sa-h-97 { height: 97%; }
+.sa-h-98 { height: 98%; }
+.sa-h-99 { height: 99%; }
+.sa-h-100 { height: 100%; }
+
+.sa-detail-panel-dvh { height: calc(100dvh - 32px); max-height: calc(100dvh - 32px); }
+.sa-swatch-pink { background-color: #ec4899; }
+.sa-swatch-sky { background-color: #38bdf8; }
+.sa-swatch-yellow { background-color: #facc15; }
+.sa-swatch-purple { background-color: #a855f7; }
+.sa-swatch-default { background-color: #6366f1; }
+.sa-toggle-switch--sm { width: 54px; height: 28px; padding: 3px; }
+.sa-toggle-switch--md { width: 64px; height: 32px; padding: 4px; }
+.sa-toggle-switch--lg { width: 76px; height: 38px; padding: 4px; }
+.sa-toggle-switch-label-on--sm { left: 8px; font-size: 10px; }
+.sa-toggle-switch-label-off--sm { right: 7px; font-size: 10px; }
+.sa-toggle-switch-label-on--md { left: 9px; font-size: 11px; }
+.sa-toggle-switch-label-off--md { right: 8px; font-size: 11px; }
+.sa-toggle-switch-label-on--lg { left: 11px; font-size: 12px; }
+.sa-toggle-switch-label-off--lg { right: 10px; font-size: 12px; }
+.sa-toggle-switch-knob { transform: translateX(0px); transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1); }
+.sa-toggle-switch-knob--sm { width: 22px; height: 22px; }
+.sa-toggle-switch--checked .sa-toggle-switch-knob--sm { transform: translateX(26px); }
+.sa-toggle-switch-knob--md { width: 24px; height: 24px; }
+.sa-toggle-switch--checked .sa-toggle-switch-knob--md { transform: translateX(32px); }
+.sa-toggle-switch-knob--lg { width: 30px; height: 30px; }
+.sa-toggle-switch--checked .sa-toggle-switch-knob--lg { transform: translateX(38px); }
+.sa-nav-pip--dashboard { background-color: #facc15; }
+.sa-nav-icon--dashboard { background-color: rgba(250,204,21,0.15); color: #facc15; border: 1px solid color-mix(in srgb, #facc15 30%, transparent); }
+.sa-nav-badge--dashboard { background-color: color-mix(in srgb, #facc15 12%, transparent); color: #facc15; border-color: color-mix(in srgb, #facc15 35%, transparent); }
+.sa-nav-pip--libraries { background-color: #60a5fa; }
+.sa-nav-icon--libraries { background-color: rgba(96,165,250,0.15); color: #60a5fa; border: 1px solid color-mix(in srgb, #60a5fa 30%, transparent); }
+.sa-nav-badge--libraries { background-color: color-mix(in srgb, #60a5fa 12%, transparent); color: #60a5fa; border-color: color-mix(in srgb, #60a5fa 35%, transparent); }
+.sa-nav-pip--branches { background-color: #4ade80; }
+.sa-nav-icon--branches { background-color: rgba(74,222,128,0.15); color: #4ade80; border: 1px solid color-mix(in srgb, #4ade80 30%, transparent); }
+.sa-nav-badge--branches { background-color: color-mix(in srgb, #4ade80 12%, transparent); color: #4ade80; border-color: color-mix(in srgb, #4ade80 35%, transparent); }
+.sa-nav-pip--users { background-color: #f87171; }
+.sa-nav-icon--users { background-color: rgba(248,113,113,0.15); color: #f87171; border: 1px solid color-mix(in srgb, #f87171 30%, transparent); }
+.sa-nav-badge--users { background-color: color-mix(in srgb, #f87171 12%, transparent); color: #f87171; border-color: color-mix(in srgb, #f87171 35%, transparent); }
+.sa-nav-pip--plans { background-color: #c084fc; }
+.sa-nav-icon--plans { background-color: rgba(192,132,252,0.15); color: #c084fc; border: 1px solid color-mix(in srgb, #c084fc 30%, transparent); }
+.sa-nav-badge--plans { background-color: color-mix(in srgb, #c084fc 12%, transparent); color: #c084fc; border-color: color-mix(in srgb, #c084fc 35%, transparent); }
+.sa-nav-pip--billing { background-color: #fbbf24; }
+.sa-nav-icon--billing { background-color: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid color-mix(in srgb, #fbbf24 30%, transparent); }
+.sa-nav-badge--billing { background-color: color-mix(in srgb, #fbbf24 12%, transparent); color: #fbbf24; border-color: color-mix(in srgb, #fbbf24 35%, transparent); }
+.sa-nav-pip--features { background-color: #34d399; }
+.sa-nav-icon--features { background-color: rgba(52,211,153,0.15); color: #34d399; border: 1px solid color-mix(in srgb, #34d399 30%, transparent); }
+.sa-nav-badge--features { background-color: color-mix(in srgb, #34d399 12%, transparent); color: #34d399; border-color: color-mix(in srgb, #34d399 35%, transparent); }
+.sa-nav-pip--usage { background-color: #38bdf8; }
+.sa-nav-icon--usage { background-color: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid color-mix(in srgb, #38bdf8 30%, transparent); }
+.sa-nav-badge--usage { background-color: color-mix(in srgb, #38bdf8 12%, transparent); color: #38bdf8; border-color: color-mix(in srgb, #38bdf8 35%, transparent); }
+.sa-nav-pip--security { background-color: #ef4444; }
+.sa-nav-icon--security { background-color: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid color-mix(in srgb, #ef4444 30%, transparent); }
+.sa-nav-badge--security { background-color: color-mix(in srgb, #ef4444 12%, transparent); color: #ef4444; border-color: color-mix(in srgb, #ef4444 35%, transparent); }
+.sa-nav-pip--analytics { background-color: #a3e635; }
+.sa-nav-icon--analytics { background-color: rgba(163,230,53,0.15); color: #a3e635; border: 1px solid color-mix(in srgb, #a3e635 30%, transparent); }
+.sa-nav-badge--analytics { background-color: color-mix(in srgb, #a3e635 12%, transparent); color: #a3e635; border-color: color-mix(in srgb, #a3e635 35%, transparent); }
+.sa-nav-pip--support { background-color: #fb923c; }
+.sa-nav-icon--support { background-color: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid color-mix(in srgb, #fb923c 30%, transparent); }
+.sa-nav-badge--support { background-color: color-mix(in srgb, #fb923c 12%, transparent); color: #fb923c; border-color: color-mix(in srgb, #fb923c 35%, transparent); }
+.sa-nav-pip--notifications { background-color: #22d3ee; }
+.sa-nav-icon--notifications { background-color: rgba(34,211,238,0.15); color: #22d3ee; border: 1px solid color-mix(in srgb, #22d3ee 30%, transparent); }
+.sa-nav-badge--notifications { background-color: color-mix(in srgb, #22d3ee 12%, transparent); color: #22d3ee; border-color: color-mix(in srgb, #22d3ee 35%, transparent); }
+.sa-nav-pip--integrations { background-color: #a78bfa; }
+.sa-nav-icon--integrations { background-color: rgba(167,139,250,0.15); color: #a78bfa; border: 1px solid color-mix(in srgb, #a78bfa 30%, transparent); }
+.sa-nav-badge--integrations { background-color: color-mix(in srgb, #a78bfa 12%, transparent); color: #a78bfa; border-color: color-mix(in srgb, #a78bfa 35%, transparent); }
+.sa-nav-pip--data { background-color: #f472b6; }
+.sa-nav-icon--data { background-color: rgba(244,114,182,0.15); color: #f472b6; border: 1px solid color-mix(in srgb, #f472b6 30%, transparent); }
+.sa-nav-badge--data { background-color: color-mix(in srgb, #f472b6 12%, transparent); color: #f472b6; border-color: color-mix(in srgb, #f472b6 35%, transparent); }
+.sa-nav-pip--system { background-color: #2dd4bf; }
+.sa-nav-icon--system { background-color: rgba(45,212,191,0.15); color: #2dd4bf; border: 1px solid color-mix(in srgb, #2dd4bf 30%, transparent); }
+.sa-nav-badge--system { background-color: color-mix(in srgb, #2dd4bf 12%, transparent); color: #2dd4bf; border-color: color-mix(in srgb, #2dd4bf 35%, transparent); }
+.sa-nav-pip--settings { background-color: #94a3b8; }
+.sa-nav-icon--settings { background-color: rgba(148,163,184,0.15); color: #94a3b8; border: 1px solid color-mix(in srgb, #94a3b8 30%, transparent); }
+.sa-nav-badge--settings { background-color: color-mix(in srgb, #94a3b8 12%, transparent); color: #94a3b8; border-color: color-mix(in srgb, #94a3b8 35%, transparent); }

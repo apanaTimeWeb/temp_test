@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Activity, RefreshCw, ShieldCheck, Download, Stethoscope, Clock, CheckCircle2, Radio, FileText } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -27,6 +27,16 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
   const [localRefreshing, setLocalRefreshing] = useState(false);
   const [secondsAgo, setSecondsAgo] = useState(0);
 
+  const refreshTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (refreshTimerRef.current !== null) {
+        window.clearTimeout(refreshTimerRef.current);
+      }
+    };
+  }, []);
+
   useEffect(() => {
     const interval = setInterval(() => {
       setSecondsAgo((prev) => prev + 1);
@@ -40,7 +50,11 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
     if (onRefresh) {
       onRefresh();
     }
-    setTimeout(() => {
+    if (refreshTimerRef.current !== null) {
+      window.clearTimeout(refreshTimerRef.current);
+    }
+    refreshTimerRef.current = window.setTimeout(() => {
+      refreshTimerRef.current = null;
       setLocalRefreshing(false);
       toast.success('Telemetry matrix refreshed across 8 cluster nodes (18ms response)', {
         id: 'superadmin:system_health:telemetry-refresh',

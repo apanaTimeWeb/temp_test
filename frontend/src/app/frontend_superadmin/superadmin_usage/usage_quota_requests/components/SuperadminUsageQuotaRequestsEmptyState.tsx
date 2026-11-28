@@ -21,6 +21,7 @@ export function SuperadminUsageQuotaRequestsEmptyState({
       </p>
       {onReset && (
         <button
+          type="button"
           onClick={onReset}
           className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 hover:text-white transition-colors cursor-pointer"
         >

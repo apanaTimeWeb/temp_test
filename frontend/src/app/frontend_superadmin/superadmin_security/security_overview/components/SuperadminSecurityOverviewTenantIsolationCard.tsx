@@ -3,7 +3,7 @@
 'use client';
 
 import { AlertTriangle, CheckCircle2, Play, ShieldAlert, ShieldCheck } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
   const [sourceTenant, setSourceTenant] = useState('TENANT_001');
@@ -17,11 +17,24 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
     timestamp: string;
   } | null>(null);
   const [isProbing, setIsProbing] = useState(false);
+  const probeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (probeTimerRef.current !== null) {
+        window.clearTimeout(probeTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleRunProbe = () => {
     setIsProbing(true);
     setProbeResult(null);
-    setTimeout(() => {
+    if (probeTimerRef.current !== null) {
+      window.clearTimeout(probeTimerRef.current);
+    }
+    probeTimerRef.current = window.setTimeout(() => {
+      probeTimerRef.current = null;
       setIsProbing(false);
       if (sourceTenant !== targetTenant) {
         setProbeResult({

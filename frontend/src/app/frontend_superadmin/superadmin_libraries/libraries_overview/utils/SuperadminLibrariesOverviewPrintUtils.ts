@@ -5,12 +5,15 @@ import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/super
 /**
  * Opens a print-formatted window to print the libraries roster.
  */
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
 export function printSuperadminLibrariesRoster(
   libraries: SuperadminLibrariesLibrary[],
   title = 'Registered Facilities Directory'
 ): void {
   const printWindow = window.open('', '_blank', 'width=1100,height=800');
   if (!printWindow) return;
+  printWindow.opener = null;
 
   const totalRev = libraries.reduce((sum, l) => sum + (l.revenue || 0), 0);
   const totalStudents = libraries.reduce((sum, l) => sum + (l.students || 0), 0);
@@ -20,15 +23,15 @@ export function printSuperadminLibrariesRoster(
     .map(
       (lib, idx) => `
     <tr style="background: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'}; page-break-inside: avoid;">
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-weight: 700; font-size: 10px;">${lib.name}</td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; color: #475569; font-size: 9.5px;">${lib.location}</td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-weight: 700; font-size: 10px;">${escapeHtml(lib.name)}</td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; color: #475569; font-size: 9.5px;">${escapeHtml(lib.location)}</td>
       <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 10px;">${lib.branches}</td>
       <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: right; font-size: 10px; font-weight: 600;">${lib.students?.toLocaleString() ?? 0}</td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: #e0e7ff; color: #3730a3;">${lib.plan}</span></td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: ${lib.status === 'Active' ? '#dcfce7; color: #15803d;' : '#fef3c7; color: #b45309;'}">${lib.status}</span></td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: #e0e7ff; color: #3730a3;">${escapeHtml(lib.plan)}</span></td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: ${lib.status === 'Active' ? '#dcfce7; color: #15803d;' : '#fef3c7; color: #b45309;'}">${escapeHtml(lib.status)}</span></td>
       <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: right; font-weight: 700; font-size: 10px; color: #059669;">₹${lib.revenue?.toLocaleString('en-IN') ?? 0}</td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-size: 9.5px;">${lib.owner}</td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-size: 9px; color: #475569; word-break: break-all;">${lib.email}<br/><span style="color:#0284c7;font-weight:600;">${lib.phone || ''}</span></td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-size: 9.5px;">${escapeHtml(lib.owner)}</td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-size: 9px; color: #475569; word-break: break-all;">${escapeHtml(lib.email)}<br/><span style="color:#0284c7;font-weight:600;">${escapeHtml(lib.phone || '')}</span></td>
     </tr>`
     )
     .join('');
@@ -37,7 +40,7 @@ export function printSuperadminLibrariesRoster(
   <!DOCTYPE html>
   <html>
     <head>
-      <title>${title} - Smart Library SaaS</title>
+      <title>${escapeHtml(title)} - Smart Library SaaS</title>
       <meta charset="utf-8" />
       <style>
         @page { size: landscape; margin: 8mm 6mm; }
@@ -63,7 +66,7 @@ export function printSuperadminLibrariesRoster(
     <body>
       <div class="header">
         <div>
-          <h1 class="title">${title}</h1>
+          <h1 class="title">${escapeHtml(title)}</h1>
           <p class="subtitle">Smart Library SaaS SuperAdmin Console • Generated: ${new Date().toLocaleString('en-IN')}</p>
         </div>
         <div class="no-print" style="display:flex;gap:8px;">

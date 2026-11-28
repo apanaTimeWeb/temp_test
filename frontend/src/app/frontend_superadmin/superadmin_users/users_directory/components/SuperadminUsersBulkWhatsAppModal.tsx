@@ -173,8 +173,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
               <div
-                className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 motion-safe:transition-all motion-safe:duration-300 rounded-full"
-                style={{ width: `${progressPercent}%` }}
+                className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(progressPercent)))} bg-gradient-to-r from-emerald-500 to-teal-400 motion-safe:transition-all motion-safe:duration-300 rounded-full`}
               />
             </div>
           </div>

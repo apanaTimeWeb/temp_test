@@ -50,20 +50,15 @@ export function exportSystemHealthJSON(
   toast.success('JSON telemetry snapshot exported', { id: 'superadmin:system_health:export-json' });
 }
 
+const escapeCsvCell = (v: unknown) => { const s = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`; };
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
 export function exportSystemHealthCSV(serviceNodes: SystemHealthServiceExportNode[]): void {
   const headers = ['ID', 'Service Name', 'Category', 'Cluster Node', 'Latency', 'CPU %', 'Memory Allocation', 'Status', 'Uptime'];
   const rows = serviceNodes.map((item) => [
-    item.id,
-    `"${item.name}"`,
-    item.category,
-    item.node,
-    item.latency,
-    `${item.cpu}%`,
-    `"${item.memory}"`,
-    item.status,
-    item.uptime,
-  ]);
-  const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    item.id, item.name, item.category, item.node, item.latency, `${item.cpu}%`, item.memory, item.status, item.uptime,
+  ].map(escapeCsvCell));
+  const csvContent = [headers.map(escapeCsvCell).join(','), ...rows.map((r) => r.join(','))].join('\n');
   const blob = new Blob(['\uFEFF', csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -83,6 +78,7 @@ export function printSystemHealthReport(telemetryData: SystemHealthTelemetryData
     window.print();
     return;
   }
+  printWindow.opener = null;
   const dateStr = new Date().toLocaleDateString('en-IN', {
     day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
   });
@@ -100,10 +96,10 @@ export function printSystemHealthReport(telemetryData: SystemHealthTelemetryData
       th { background-color: #f1f5f9; padding: 4px 5px; border: 1px solid #cbd5e1; text-align: left; }
       td { padding: 4px 5px; border: 1px solid #e2e8f0; }
     </style></head><body>
-      <div class="header"><div><div class="title">System Health & Telemetry</div><div>Date: ${dateStr}</div></div></div>
-      <div class="kpi-strip"><div class="kpi-chip">Uptime: ${telemetryData.uptime}</div><div class="kpi-chip">Avg Latency: ${telemetryData.latency}</div><div class="kpi-chip">Nodes: ${serviceNodes.length}</div></div>
+      <div class="header"><div><div class="title">System Health & Telemetry</div><div>Date: ${escapeHtml(dateStr)}</div></div></div>
+      <div class="kpi-strip"><div class="kpi-chip">Uptime: ${escapeHtml(telemetryData.uptime)}</div><div class="kpi-chip">Avg Latency: ${escapeHtml(telemetryData.latency)}</div><div class="kpi-chip">Nodes: ${serviceNodes.length}</div></div>
       <table><thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Node</th><th>Latency</th><th>CPU</th><th>Memory</th><th>Status</th><th>Uptime</th></tr></thead>
-      <tbody>${serviceNodes.map((s) => `<tr><td>${s.id}</td><td>${s.name}</td><td>${s.category}</td><td>${s.node}</td><td>${s.latency}</td><td>${s.cpu}%</td><td>${s.memory}</td><td>${s.status}</td><td>${s.uptime}</td></tr>`).join('')}</tbody></table>
+      <tbody>${serviceNodes.map((s) => `<tr><td>${escapeHtml(s.id)}</td><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.category)}</td><td>${escapeHtml(s.node)}</td><td>${escapeHtml(s.latency)}</td><td>${escapeHtml(s.cpu)}%</td><td>${escapeHtml(s.memory)}</td><td>${escapeHtml(s.status)}</td><td>${escapeHtml(s.uptime)}</td></tr>`).join('')}</tbody></table>
     </body></html>`;
 
   printWindow.document.write(html);

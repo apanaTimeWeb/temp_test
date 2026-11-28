@@ -38,7 +38,7 @@ export default function SuperadminSubscriptionsOverviewKpis({
           <span className="text-[11px] text-slate-400">Recurring SaaS</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-800">
-          <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-400" style={{ width: '88%' }} />
+          <div className="h-full sa-w-88 bg-gradient-to-r from-emerald-500 to-teal-400" />
         </div>
       </div>
 
@@ -58,7 +58,7 @@ export default function SuperadminSubscriptionsOverviewKpis({
           <span className="text-[11px] text-slate-400">Operational</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-800">
-          <div className="h-full bg-gradient-to-r from-indigo-500 to-indigo-400" style={{ width: '75%' }} />
+          <div className="h-full sa-w-75 bg-gradient-to-r from-indigo-500 to-indigo-400" />
         </div>
       </div>
 
@@ -78,7 +78,7 @@ export default function SuperadminSubscriptionsOverviewKpis({
           <span className="text-[11px] text-slate-400">No Data Loss</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-800">
-          <div className="h-full bg-gradient-to-r from-amber-500 to-yellow-400" style={{ width: '40%' }} />
+          <div className="h-full sa-w-40 bg-gradient-to-r from-amber-500 to-yellow-400" />
         </div>
       </div>
 
@@ -98,7 +98,7 @@ export default function SuperadminSubscriptionsOverviewKpis({
           <span className="text-[11px] text-slate-400">Export Allowed</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-800">
-          <div className="h-full bg-gradient-to-r from-rose-500 to-pink-500" style={{ width: '25%' }} />
+          <div className="h-full sa-w-25 bg-gradient-to-r from-rose-500 to-pink-500" />
         </div>
       </div>
     </div>

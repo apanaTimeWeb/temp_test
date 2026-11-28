@@ -206,8 +206,7 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
               {sparkline.map((val, idx) => (
                 <div
                   key={idx}
-                  className={`flex-1 bg-gradient-to-t ${theme.sparkline} ${theme.sparklineHover} rounded-xs motion-safe:transition-all motion-safe:duration-500`}
-                  style={{ height: `${Math.max(15, val)}%` }}
+                  className={`flex-1 sa-h-${Math.max(15, Math.min(100, Math.round(val)))} bg-gradient-to-t ${theme.sparkline} ${theme.sparklineHover} rounded-xs motion-safe:transition-all motion-safe:duration-500`}
                 />
               ))}
             </div>
@@ -215,8 +214,7 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
             {/* Progress Accent */}
             <div className="relative mt-2.5 h-1 w-full overflow-hidden rounded-full bg-slate-800/80">
               <div
-                className={`h-full bg-gradient-to-r ${theme.progressBar} motion-safe:transition-all motion-safe:duration-500`}
-                style={{ width: `${kpi.id === 'errors' ? 98 : 75 + (jitter % 10)}%` }}
+                className={`h-full sa-w-${kpi.id === 'errors' ? 98 : Math.max(0, Math.min(100, Math.round(75 + (jitter % 10))))} bg-gradient-to-r ${theme.progressBar} motion-safe:transition-all motion-safe:duration-500`}
               />
             </div>
           </div>

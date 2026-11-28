@@ -1,7 +1,7 @@
 'use client';
 /** Responsibility: render only the Security Threats leaf's reachable Audit & Threats preview panel. */
 /** Data-Flow: local sample failed-login fixture -> escaped React text rendering -> explicit sample-only CSV export. */
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import {
   Download,
   ShieldAlert,
@@ -43,9 +43,23 @@ export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins
     });
   }, [failedLogins, reasonFilter, searchQuery]);
 
+  const refreshTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (refreshTimerRef.current !== null) {
+        window.clearTimeout(refreshTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleRefresh = useCallback(() => {
     setIsRefreshing(true);
-    setTimeout(() => {
+    if (refreshTimerRef.current !== null) {
+      window.clearTimeout(refreshTimerRef.current);
+    }
+    refreshTimerRef.current = window.setTimeout(() => {
+      refreshTimerRef.current = null;
       setIsRefreshing(false);
       toast.success('Threat radar telemetry refreshed from WAF clusters', {
         id: 'superadmin:security:threats:refresh',

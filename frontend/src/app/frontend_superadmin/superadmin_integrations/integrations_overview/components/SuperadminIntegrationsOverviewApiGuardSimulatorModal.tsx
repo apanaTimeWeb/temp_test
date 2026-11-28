@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Developer and SuperAdmin API Guard Simulator demonstrating Zero-Trust API gatekeeping, rate-limiting, and HTTP 403/429 enforcement.
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Terminal, Play, CheckCircle2, Copy } from 'lucide-react';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 
@@ -64,11 +64,17 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
   const [copiedPayload, setCopiedPayload] = useState(false);
   const [copiedCurl, setCopiedCurl] = useState(false);
   const [simulationResult, setSimulationResult] = useState<ApiGuardSimulationResult | null>(null);
+  const copyCurlTimerRef = useRef<number | null>(null);
+  const copyPayloadTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && isOpen) onClose(); };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      if (copyCurlTimerRef.current !== null) window.clearTimeout(copyCurlTimerRef.current);
+      if (copyPayloadTimerRef.current !== null) window.clearTimeout(copyPayloadTimerRef.current);
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -79,8 +85,15 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
 
   const copy = (text: string, isCurl: boolean) => {
     navigator.clipboard.writeText(text);
-    if (isCurl) { setCopiedCurl(true); setTimeout(() => setCopiedCurl(false), 2000); }
-    else { setCopiedPayload(true); setTimeout(() => setCopiedPayload(false), 2000); }
+    if (isCurl) {
+      setCopiedCurl(true);
+      if (copyCurlTimerRef.current !== null) window.clearTimeout(copyCurlTimerRef.current);
+      copyCurlTimerRef.current = window.setTimeout(() => setCopiedCurl(false), 2000);
+    } else {
+      setCopiedPayload(true);
+      if (copyPayloadTimerRef.current !== null) window.clearTimeout(copyPayloadTimerRef.current);
+      copyPayloadTimerRef.current = window.setTimeout(() => setCopiedPayload(false), 2000);
+    }
   };
 
   return (

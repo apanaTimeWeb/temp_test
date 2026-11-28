@@ -45,9 +45,13 @@ export default function SuperadminBillingTransactionsLedger() {
   };
 
   const handleExportCsv = () => {
+    const esc = (v: unknown) => {
+      const s = String(v ?? '');
+      return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
+    };
     const lines = [
-      ['Transaction ID', 'Invoice ID', 'Tenant', 'Date', 'Gross (INR)', 'Fee', 'Net (INR)', 'Method', 'Gateway', 'UTR', 'Status'].join(','),
-      ...filtered.map((t) => `"${t.id}","${t.invoiceId}","${t.tenant}","${t.date}","${t.amount}","${t.fee}","${t.netAmount}","${t.method}","${t.gateway}","${t.utr}","${t.status}"`),
+      ['Transaction ID', 'Invoice ID', 'Tenant', 'Date', 'Gross (INR)', 'Fee', 'Net (INR)', 'Method', 'Gateway', 'UTR', 'Status'].map(esc).join(','),
+      ...filtered.map((t) => [t.id, t.invoiceId, t.tenant, t.date, t.amount, t.fee, t.netAmount, t.method, t.gateway, t.utr, t.status].map(esc).join(',')),
     ];
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -55,6 +59,7 @@ export default function SuperadminBillingTransactionsLedger() {
     a.href = url;
     a.download = 'superadmin_payment_transactions_ledger.csv';
     a.click();
+    URL.revokeObjectURL(url);
     toast.success('Transactions ledger exported to CSV', { id: 'superadmin:billing_invoices:txn-export' });
   };
 

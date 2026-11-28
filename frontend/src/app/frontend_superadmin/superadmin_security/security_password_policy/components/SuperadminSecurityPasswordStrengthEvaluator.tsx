@@ -88,8 +88,7 @@ export default function SuperadminSecurityPasswordStrengthEvaluator() {
             </div>
             <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
               <div
-                className={`h-full motion-safe:transition-all motion-safe:duration-300 ${strengthAnalysis.color}`}
-                style={{ width: `${strengthAnalysis.score}%` }}
+                className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(strengthAnalysis.score)))} motion-safe:transition-all motion-safe:duration-300 ${strengthAnalysis.color}`}
               />
             </div>
 

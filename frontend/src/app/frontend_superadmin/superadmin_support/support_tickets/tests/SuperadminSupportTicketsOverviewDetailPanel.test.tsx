@@ -55,7 +55,7 @@ describe('support ticket detail panel focus and responsive contract', () => {
     expect(afterEditKeydownAdds).toBe(initialKeydownAdds);
     expect(removeSpy.mock.calls.filter(([type]) => type === 'keydown')).toHaveLength(0);
     const dialog = screen.getByRole('dialog');
-    expect(dialog.getAttribute('style')).toContain('max-height');
+    expect(dialog.className).toContain('sa-detail-panel-dvh');
     expect(dialog.querySelector('[class*="grid-cols-1"][class*="sm:grid-cols-2"][class*="lg:grid-cols-3"]')).toBeTruthy();
     addSpy.mockRestore();
     removeSpy.mockRestore();

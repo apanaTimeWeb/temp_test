@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   X, Sliders, CheckCircle, AlertTriangle, ShieldCheck,
   Check
@@ -56,10 +56,24 @@ export default function SuperadminLibrariesManagerModulesModal({
     setSavedSuccess(false);
   };
 
+  const closeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleSave = () => {
     onSaveModules(lib.id, modules);
     setSavedSuccess(true);
-    setTimeout(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+    }
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
       onClose();
     }, 600);
   };

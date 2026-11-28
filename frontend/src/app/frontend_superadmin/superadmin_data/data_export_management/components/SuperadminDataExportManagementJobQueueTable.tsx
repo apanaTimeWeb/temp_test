@@ -47,6 +47,9 @@ export function SuperadminDataExportManagementJobQueueTable({
   const [copiedHash, setCopiedHash] = React.useState<string | null>(null);
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(10);
+  const copyTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => () => { if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current); }, []);
 
   const paginatedJobs = React.useMemo(() => {
     return jobs.slice(page * pageSize, (page + 1) * pageSize);
@@ -56,7 +59,8 @@ export function SuperadminDataExportManagementJobQueueTable({
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(hash);
       setCopiedHash(hash);
-      setTimeout(() => setCopiedHash(null), 2000);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopiedHash(null), 2000);
     }
   };
 
@@ -181,8 +185,7 @@ export function SuperadminDataExportManagementJobQueueTable({
                       </div>
                       <div className="w-24 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-blue-600 rounded-full motion-safe:transition-all motion-safe:duration-300"
-                          style={{ width: `${job.progressPercent}%` }}
+                          className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(job.progressPercent)))} bg-blue-600 rounded-full motion-safe:transition-all motion-safe:duration-300`}
                         />
                       </div>
                     </div>

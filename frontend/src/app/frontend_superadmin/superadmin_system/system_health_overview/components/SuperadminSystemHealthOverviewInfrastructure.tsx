@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Database, Server, Cpu, HardDrive, RefreshCw, Sliders, CheckCircle2 } from 'lucide-react';
 import { SUPERADMIN_SYSTEM_HEALTH_DATABASE_FIXTURE, SUPERADMIN_SYSTEM_HEALTH_INFRA_FIXTURE } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/mocks/fixtures/SuperadminSystemHealthOverviewMockFixtures';
 import { useTranslations } from 'next-intl';
@@ -11,10 +11,27 @@ export default function SuperadminSystemHealthOverviewInfrastructure() {
   const [dbNodes, setDbNodes] = useState(SUPERADMIN_SYSTEM_HEALTH_DATABASE_FIXTURE);
   const [optimizingCompute, setOptimizingCompute] = useState(false);
   const [optimizingDb, setOptimizingDb] = useState(false);
+  const computeTimerRef = useRef<number | null>(null);
+  const dbTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (computeTimerRef.current !== null) {
+        window.clearTimeout(computeTimerRef.current);
+      }
+      if (dbTimerRef.current !== null) {
+        window.clearTimeout(dbTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleOptimizeCompute = () => {
     setOptimizingCompute(true);
-    setTimeout(() => {
+    if (computeTimerRef.current !== null) {
+      window.clearTimeout(computeTimerRef.current);
+    }
+    computeTimerRef.current = window.setTimeout(() => {
+      computeTimerRef.current = null;
       setInfraNodes((prev) =>
         prev.map((n) =>
           n.id === 'background-worker' ? { ...n, usage: 58, ping: '22ms', status: 'Healthy' as const } : n
@@ -29,7 +46,11 @@ export default function SuperadminSystemHealthOverviewInfrastructure() {
 
   const handleOptimizeDb = () => {
     setOptimizingDb(true);
-    setTimeout(() => {
+    if (dbTimerRef.current !== null) {
+      window.clearTimeout(dbTimerRef.current);
+    }
+    dbTimerRef.current = window.setTimeout(() => {
+      dbTimerRef.current = null;
       setDbNodes((prev) =>
         prev.map((n) =>
           n.id === 'postgres-primary' ? { ...n, val: '520 / 1000', pct: 52 } : n
@@ -90,12 +111,11 @@ export default function SuperadminSystemHealthOverviewInfrastructure() {
 
                 <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
                   <div
-                    className={`h-full rounded-full motion-safe:transition-all motion-safe:duration-500 ${
+                    className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(node.usage)))} rounded-full motion-safe:transition-all motion-safe:duration-500 ${
                       node.usage > 85
                         ? 'bg-amber-400'
                         : 'bg-gradient-to-r from-sky-500 to-emerald-400'
                     }`}
-                    style={{ width: `${node.usage}%` }}
                   />
                 </div>
               </div>
@@ -156,8 +176,7 @@ export default function SuperadminSystemHealthOverviewInfrastructure() {
 
                 <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-400 motion-safe:transition-all motion-safe:duration-500"
-                    style={{ width: `${node.pct}%` }}
+                    className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(node.pct)))} rounded-full bg-gradient-to-r from-indigo-500 to-purple-400 motion-safe:transition-all motion-safe:duration-500`}
                   />
                 </div>
               </div>
