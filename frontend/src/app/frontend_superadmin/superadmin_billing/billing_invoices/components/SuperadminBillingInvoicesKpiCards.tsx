@@ -35,7 +35,7 @@ export default function SuperadminBillingInvoicesKpiCards() {
           <span className="text-[11px] text-slate-400 font-medium">99.4% Success Rate</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-800">
-          <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-400" style={{ width: '92%' }} />
+          <div className="h-full sa-w-92 bg-gradient-to-r from-emerald-500 to-teal-400" />
         </div>
       </div>
 
@@ -59,7 +59,7 @@ export default function SuperadminBillingInvoicesKpiCards() {
           <span className="text-[11px] text-amber-300 font-medium">Dunning Active</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-800">
-          <div className="h-full bg-gradient-to-r from-rose-500 to-amber-500" style={{ width: '18%' }} />
+          <div className="h-full sa-w-18 bg-gradient-to-r from-rose-500 to-amber-500" />
         </div>
       </div>
 
@@ -83,7 +83,7 @@ export default function SuperadminBillingInvoicesKpiCards() {
           <span className="text-[11px] text-slate-400 font-medium">Scheduled Batch</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-800">
-          <div className="h-full bg-gradient-to-r from-sky-500 to-indigo-500" style={{ width: '64%' }} />
+          <div className="h-full sa-w-64 bg-gradient-to-r from-sky-500 to-indigo-500" />
         </div>
       </div>
     </div>

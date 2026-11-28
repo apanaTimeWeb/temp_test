@@ -3,6 +3,8 @@
 /**
  * Defines the public SuperadminNavigationDensity contract for the Superadmin navigation shell. Optionality and nullability follow the declared fields; no additional backend guarantees are implied.
  */
+import { readBrowserStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
+
 export type SuperadminNavigationDensity = 'compact' | 'comfortable';
 
 const SUPERADMIN_NAVIGATION_DENSITY_STORAGE_KEY = 'superadmin_navigation:v1:table-density';
@@ -11,12 +13,8 @@ const SUPERADMIN_NAVIGATION_DENSITY_STORAGE_KEY = 'superadmin_navigation:v1:tabl
  * @returns The module-owned state/actions or utility result consumed by the caller.
  */
 export function readSuperadminNavigationDensity(): SuperadminNavigationDensity {
-  if (typeof window === 'undefined') return 'comfortable';
-  try {
-    return window.localStorage.getItem(SUPERADMIN_NAVIGATION_DENSITY_STORAGE_KEY) === 'compact' ? 'compact' : 'comfortable';
-  } catch {
-    return 'comfortable';
-  }
+  const result = readBrowserStorageItem(SUPERADMIN_NAVIGATION_DENSITY_STORAGE_KEY);
+  return result.available && result.value === 'compact' ? 'compact' : 'comfortable';
 }
 
 /** Persists the validated, versioned display preference; storage failure never blocks navigation. 
@@ -24,9 +22,8 @@ export function readSuperadminNavigationDensity(): SuperadminNavigationDensity {
  * @returns No value; this function wires lifecycle behavior for the owning feature.
  */
 export function writeSuperadminNavigationDensity(density: SuperadminNavigationDensity): void {
-  if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(SUPERADMIN_NAVIGATION_DENSITY_STORAGE_KEY, density);
+    writeBrowserStorageItem(SUPERADMIN_NAVIGATION_DENSITY_STORAGE_KEY, density);
   } catch {
     // Private browsing or storage restrictions leave the preference session-local.
   }

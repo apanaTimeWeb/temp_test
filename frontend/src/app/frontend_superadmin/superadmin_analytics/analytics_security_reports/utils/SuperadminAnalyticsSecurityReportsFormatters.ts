@@ -24,23 +24,19 @@ export function formatSecurityEventLabel(type: string): string {
   }
 }
 
+function escapeCsvCell(v: unknown): string {
+  const s = String(v ?? '');
+  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
 export function generateSecurityReportCsv(records: SecurityReportTableRecord[]): string {
   const headers = ['Timestamp', 'Event Type', 'Severity', 'Library Code', 'Library Name', 'Branch', 'Plan', 'Admin / User', 'Email', 'IP Address', 'Location', 'Details'];
   const rows = records.map((r) => [
-    r.timestamp,
-    `"${formatSecurityEventLabel(r.eventType)}"`,
-    r.severity,
-    r.libraryCode,
-    `"${r.libraryName.replace(/"/g, '""')}"`,
-    `"${r.branchName.replace(/"/g, '""')}"`,
-    r.plan,
-    `"${r.adminName}"`,
-    r.adminEmail,
-    r.ipAddress,
-    `"${r.location}"`,
-    `"${(r.details || '').replace(/"/g, '""')}"`,
-  ]);
-  return [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+    r.timestamp, formatSecurityEventLabel(r.eventType), r.severity, r.libraryCode, r.libraryName,
+    r.branchName, r.plan, r.adminName, r.adminEmail, r.ipAddress, r.location, r.details || '',
+  ].map(escapeCsvCell));
+  return [headers.map(escapeCsvCell).join(','), ...rows.map((r) => r.join(','))].join('\r\n');
 }
 
 export function triggerBrowserDownload(content: string, filename: string, mimeType: string): void {

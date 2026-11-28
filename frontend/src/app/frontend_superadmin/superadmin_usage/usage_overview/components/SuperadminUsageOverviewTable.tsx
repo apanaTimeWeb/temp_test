@@ -75,7 +75,7 @@ export function SuperadminUsageOverviewTable({
                       <span className="text-[10px] font-mono text-slate-400">{branchPct}%</span>
                     </div>
                     <div className="w-full bg-slate-900 border border-indigo-500/15 h-1.5 rounded-full mt-1.5 overflow-hidden">
-                      <div className={`h-full rounded-full ${branchColor.bar}`} style={{ width: `${branchPct}%` }} />
+                      <div className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(branchPct)))} rounded-full ${branchColor.bar}`} />
                     </div>
                     {lib.branchUsage.current >= lib.branchUsage.limit && (
                       <div className="flex items-center gap-1 text-[10px] text-red-400 mt-1 font-semibold">
@@ -101,7 +101,7 @@ export function SuperadminUsageOverviewTable({
                       <span className="text-slate-400">/ {lib.memberUsage.limit}</span>
                     </div>
                     <div className="w-full bg-slate-900 border border-indigo-500/15 h-1.5 rounded-full mt-1.5 overflow-hidden">
-                      <div className={`h-full rounded-full ${memberColor.bar}`} style={{ width: `${memberPct}%` }} />
+                      <div className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(memberPct)))} rounded-full ${memberColor.bar}`} />
                     </div>
                   </td>
 
@@ -112,7 +112,7 @@ export function SuperadminUsageOverviewTable({
                       <span className="text-slate-400">/ {lib.storageUsage.limit} GB</span>
                     </div>
                     <div className="w-full bg-slate-900 border border-indigo-500/15 h-1.5 rounded-full mt-1.5 overflow-hidden">
-                      <div className={`h-full rounded-full ${storageColor.bar}`} style={{ width: `${storagePct}%` }} />
+                      <div className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(storagePct)))} rounded-full ${storageColor.bar}`} />
                     </div>
                     <div className="text-[10px] text-slate-400 mt-1 flex items-center gap-1">
                       <HardDrive className="h-2.5 w-2.5" /> {lib.fileUploadUsage.fileCount} uploads
@@ -154,6 +154,7 @@ export function SuperadminUsageOverviewTable({
                   {/* 10. Action */}
                   <td className="py-3.5 px-4 whitespace-nowrap text-right">
                     <button
+                      type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         onSelectLibrary(lib.id);

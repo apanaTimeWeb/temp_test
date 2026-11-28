@@ -134,6 +134,7 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
               return (
                 <button
                   key={tab.id}
+                  type="button"
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => handleTabSelect(tab.id as IntegrationTabId)}

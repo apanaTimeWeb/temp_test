@@ -4,7 +4,7 @@
 'use client';
 
 import { AlertCircle, Copy, Key, Lock, X } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { ApiKeyCreatedResult } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/types/superadmin_integrations_overview.types';
 
 interface SuperadminIntegrationsOverviewApiKeySecretModalProps {
@@ -16,13 +16,17 @@ export const SuperadminIntegrationsOverviewApiKeySecretModal: React.FC<
   SuperadminIntegrationsOverviewApiKeySecretModalProps
 > = ({ newKeyResult, onClose }) => {
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => { if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current); }, []);
 
   if (!newKeyResult) return null;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(newKeyResult.plainTextSecret);
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
   };
 
   return (

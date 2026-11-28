@@ -24,6 +24,7 @@ export function SuperadminUsageOverviewFilters() {
           return (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setCategoryTab(tab.id as typeof categoryTab)}
               className={`rounded-xl px-3.5 py-1.5 text-xs font-bold motion-safe:transition-all motion-safe:duration-200 cursor-pointer ${
                 isActive
@@ -63,6 +64,7 @@ export function SuperadminUsageOverviewFilters() {
           </select>
 
           <button
+            type="button"
             onClick={resetFilters}
             title="Reset Filters"
             className="rounded-xl border border-indigo-500/25 bg-slate-950/80 p-2 text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer active:scale-95"

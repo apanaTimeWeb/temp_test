@@ -159,12 +159,14 @@ export function SuperadminUsageQuotaRequestsTable({
                     {isPending ? (
                       <div className="inline-flex items-center gap-2">
                         <button
+                          type="button"
                           onClick={() => onApprove(req)}
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/40 text-[11px] font-bold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" /> Approve
                         </button>
                         <button
+                          type="button"
                           onClick={() => onReject(req)}
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 border border-rose-500/40 text-[11px] font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
                         >

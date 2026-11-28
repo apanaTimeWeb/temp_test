@@ -154,7 +154,7 @@ export default function SuperadminUsersDirectoryHeroControls({
             </span>
           </div>
           <div className="mt-3 h-1.5 w-full rounded-full bg-indigo-950/60 overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-indigo-500 to-indigo-400 rounded-full" style={{ width: '85%' }} />
+            <div className="h-full sa-w-85 bg-gradient-to-r from-indigo-500 to-indigo-400 rounded-full" />
           </div>
         </div>
 
@@ -173,7 +173,7 @@ export default function SuperadminUsersDirectoryHeroControls({
             </span>
           </div>
           <div className="mt-3 h-1.5 w-full rounded-full bg-emerald-950/60 overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full" style={{ width: `${(activeCount / Math.max(1, users.length)) * 100}%` }} />
+            <div className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round((activeCount / Math.max(1, users.length)) * 100)))} bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full`} />
           </div>
         </div>
 
@@ -191,7 +191,7 @@ export default function SuperadminUsersDirectoryHeroControls({
             </span>
           </div>
           <div className="mt-3 h-1.5 w-full rounded-full bg-sky-950/60 overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-sky-500 to-sky-400 rounded-full" style={{ width: `${(twoFactorCount / Math.max(1, users.length)) * 100}%` }} />
+            <div className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round((twoFactorCount / Math.max(1, users.length)) * 100)))} bg-gradient-to-r from-sky-500 to-sky-400 rounded-full`} />
           </div>
         </div>
       </section>

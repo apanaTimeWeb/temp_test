@@ -38,13 +38,11 @@ export function SuperadminAnalyticsPlatformReportsCharts({
               <div key={point.period} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
                 <div className="w-full flex justify-center items-end gap-1 h-full">
                   <div
-                    style={{ height: `${(point.newLibraries / 100) * 100}%` }}
-                    className="w-3 sm:w-4 rounded-t-sm bg-primary motion-safe:transition-all"
+                    className={`sa-h-${Math.max(0, Math.min(100, Math.round((point.newLibraries / 100) * 100)))} w-3 sm:w-4 rounded-t-sm bg-primary motion-safe:transition-all`}
                     title={`New Libraries: ${point.newLibraries}`}
                   />
                   <div
-                    style={{ height: `${(point.newBranches / 250) * 100}%` }}
-                    className="w-3 sm:w-4 rounded-t-sm bg-info motion-safe:transition-all"
+                    className={`sa-h-${Math.max(0, Math.min(100, Math.round((point.newBranches / 250) * 100)))} w-3 sm:w-4 rounded-t-sm bg-info motion-safe:transition-all`}
                     title={`New Branches: ${point.newBranches}`}
                   />
                 </div>
@@ -75,8 +73,7 @@ export function SuperadminAnalyticsPlatformReportsCharts({
                 </div>
                 <div className="h-2 w-full rounded-full bg-slate-900 border border-indigo-500/20 overflow-hidden">
                   <div
-                    style={{ width: `${item.percentage}%` }}
-                    className={`h-full rounded-full ${item.status === 'ACTIVE' ? 'bg-emerald-400' : item.status === 'SUSPENDED' ? 'bg-amber-400' : item.status === 'CHURNED' ? 'bg-rose-400' : 'bg-slate-400'}`}
+                    className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(item.percentage)))} rounded-full ${item.status === 'ACTIVE' ? 'bg-emerald-400' : item.status === 'SUSPENDED' ? 'bg-amber-400' : item.status === 'CHURNED' ? 'bg-rose-400' : 'bg-slate-400'}`}
                   />
                 </div>
               </div>

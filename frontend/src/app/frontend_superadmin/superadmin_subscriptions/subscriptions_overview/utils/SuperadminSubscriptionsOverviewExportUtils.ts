@@ -5,12 +5,14 @@ import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/sup
 /**
  * Downloads subscriptions as standard CSV with UTF-8 BOM.
  */
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const esc = (v: unknown) => { const s = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`; };
+
 export function downloadSuperadminSubscriptionsCsv(
   subs: SuperadminSubscriptionRecord[],
   filename = 'superadmin_subscriptions_roster.csv'
 ): void {
   const headers = ['ID', 'Tenant', 'Plan', 'Cycle', 'MRR (INR)', 'Status', 'Renewal Date', 'Auto Renewal', 'Branches', 'Email', 'Phone'];
-  const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
   const rows = subs.map((s) => [
     esc(s.id),
@@ -48,14 +50,14 @@ export function downloadSuperadminSubscriptionsExcel(
 ): void {
   const tableRows = subs.map((s, idx) => `
     <tr style="background-color: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-      <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">${s.tenant}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1;">${s.plan}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${s.cycle}</td>
+      <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">${escapeHtml(s.tenant)}</td>
+      <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(s.plan)}</td>
+      <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${escapeHtml(s.cycle)}</td>
       <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: right; font-weight: bold;">₹${s.mrr.toLocaleString('en-IN')}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold;">${s.status}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${s.renewalDate || 'N/A'}</td>
+      <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold;">${escapeHtml(s.status)}</td>
+      <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${escapeHtml(s.renewalDate || 'N/A')}</td>
       <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${s.branchesCount ?? 1}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1;">${s.email || s.phone || 'N/A'}</td>
+      <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(s.email || s.phone || 'N/A')}</td>
     </tr>
   `).join('');
 

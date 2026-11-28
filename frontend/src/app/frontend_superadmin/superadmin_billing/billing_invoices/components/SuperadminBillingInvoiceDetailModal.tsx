@@ -45,6 +45,7 @@ export default function SuperadminBillingInvoiceDetailModal({
       window.print();
       return;
     }
+    printWindow.opener = null;
     const html = generateSuperadminInvoicePrintHtml(invoice);
     printWindow.document.write(html);
     printWindow.document.close();

@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Clock, Globe, RefreshCw, CheckCircle2, Play, Send } from 'lucide-react';
 import { SUPERADMIN_SYSTEM_HEALTH_CRON_JOBS, SUPERADMIN_SYSTEM_HEALTH_INTEGRATIONS } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/mocks/fixtures/SuperadminSystemHealthOverviewMockFixtures';
 import { SUPERADMIN_SYSTEM_HEALTH_INTEGRATION_ICONS } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/constants/SuperadminSystemHealthOverviewConstants';
@@ -12,10 +12,27 @@ export default function SuperadminSystemHealthOverviewIntegrations() {
   const [cronJobs, setCronJobs] = useState(SUPERADMIN_SYSTEM_HEALTH_CRON_JOBS);
   const [testingId, setTestingId] = useState<string | null>(null);
   const [runningJobId, setRunningJobId] = useState<string | null>(null);
+  const integrationTimerRef = useRef<number | null>(null);
+  const cronTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (integrationTimerRef.current !== null) {
+        window.clearTimeout(integrationTimerRef.current);
+      }
+      if (cronTimerRef.current !== null) {
+        window.clearTimeout(cronTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleTestIntegration = (id: string, name: string) => {
     setTestingId(id);
-    setTimeout(() => {
+    if (integrationTimerRef.current !== null) {
+      window.clearTimeout(integrationTimerRef.current);
+    }
+    integrationTimerRef.current = window.setTimeout(() => {
+      integrationTimerRef.current = null;
       const ping = Math.floor(Math.random() * 40 + 20) + 'ms';
       setIntegrations((prev) =>
         prev.map((item) =>
@@ -33,7 +50,11 @@ export default function SuperadminSystemHealthOverviewIntegrations() {
 
   const handleRunCron = (id: string, name: string) => {
     setRunningJobId(id);
-    setTimeout(() => {
+    if (cronTimerRef.current !== null) {
+      window.clearTimeout(cronTimerRef.current);
+    }
+    cronTimerRef.current = window.setTimeout(() => {
+      cronTimerRef.current = null;
       const duration = (Math.random() * 1.5 + 0.2).toFixed(2) + 's';
       setCronJobs((prev) =>
         prev.map((job) =>

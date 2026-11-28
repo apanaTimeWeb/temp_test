@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { X, Download, FileText, FileSpreadsheet, Printer, Check, Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import { SAMPLE_SERVICE_NODES } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewServicesTable';
@@ -29,6 +29,15 @@ export default function SuperadminSystemHealthOverviewExportModal({
   },
 }: ExportModalProps) {
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   if (!isOpen) return null;
 
@@ -49,7 +58,13 @@ export default function SuperadminSystemHealthOverviewExportModal({
     toast.success('Snapshot JSON copied to clipboard', {
       id: 'superadmin:system_health:copy-json',
     });
-    setTimeout(() => setCopied(false), 2000);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopied(false);
+    }, 2000);
   };
 
   const handlePrint = () => {

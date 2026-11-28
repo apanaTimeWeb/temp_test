@@ -5,12 +5,15 @@ import type { SuperadminSupportTicket } from '@/app/frontend_superadmin/superadm
 /**
  * Prints support tickets roster.
  */
+const escapeHtml = (v: unknown) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
 export function printSuperadminSupportTicketsRoster(
   tickets: SuperadminSupportTicket[],
   title = 'Helpdesk Tickets Roster'
 ): void {
   const printWindow = window.open('', '_blank', 'width=1100,height=800');
   if (!printWindow) return;
+  printWindow.opener = null;
 
   const openCount = tickets.filter((t) => t.status === 'Open').length;
   const breaches = tickets.filter((t) => t.slaBreach && t.status !== 'Resolved').length;
@@ -19,14 +22,14 @@ export function printSuperadminSupportTicketsRoster(
     .map(
       (tkt, idx) => `
     <tr style="background: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'}; page-break-inside: avoid;">
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-family: monospace; font-weight: 700; font-size: 10px;">${tkt.id}</td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-weight: 600; font-size: 10px; word-break: break-word;">${tkt.subject}</td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-size: 10px;">${tkt.tenant}</td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 5px; border-radius: 4px; background: #f1f5f9; color: #334155;">${tkt.category}</span></td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: ${tkt.priority === 'High' || tkt.priority === 'Urgent' ? '#ffe4e6; color: #be123c;' : tkt.priority === 'Medium' ? '#fef3c7; color: #b45309;' : '#e2e8f0; color: #475569;'}">${tkt.priority}</span></td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: ${tkt.status === 'Resolved' ? '#dcfce7; color: #15803d;' : tkt.status === 'Open' ? '#ffe4e6; color: #be123c;' : '#fef3c7; color: #b45309;'}">${tkt.status}</span></td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-size: 10px; color: #334155;">${tkt.assignee}</td>
-      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; color: #64748b; font-size: 9px;">${tkt.age}</td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-family: monospace; font-weight: 700; font-size: 10px;">${escapeHtml(tkt.id)}</td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-weight: 600; font-size: 10px; word-break: break-word;">${escapeHtml(tkt.subject)}</td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-size: 10px;">${escapeHtml(tkt.tenant)}</td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 5px; border-radius: 4px; background: #f1f5f9; color: #334155;">${escapeHtml(tkt.category)}</span></td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: ${tkt.priority === 'High' || tkt.priority === 'Urgent' ? '#ffe4e6; color: #be123c;' : tkt.priority === 'Medium' ? '#fef3c7; color: #b45309;' : '#e2e8f0; color: #475569;'}">${escapeHtml(tkt.priority)}</span></td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; font-size: 9px;"><span style="display:inline-block; padding: 1px 6px; border-radius: 9999px; font-weight: 700; background: ${tkt.status === 'Resolved' ? '#dcfce7; color: #15803d;' : tkt.status === 'Open' ? '#ffe4e6; color: #be123c;' : '#fef3c7; color: #b45309;'}">${escapeHtml(tkt.status)}</span></td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-size: 10px; color: #334155;">${escapeHtml(tkt.assignee)}</td>
+      <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: center; color: #64748b; font-size: 9px;">${escapeHtml(tkt.age)}</td>
     </tr>`
     )
     .join('');
@@ -35,7 +38,7 @@ export function printSuperadminSupportTicketsRoster(
   <!DOCTYPE html>
   <html>
     <head>
-      <title>${title} - Smart Library SaaS</title>
+      <title>${escapeHtml(title)} - Smart Library SaaS</title>
       <meta charset="utf-8" />
       <style>
         @page { size: landscape; margin: 8mm 6mm; }
@@ -61,7 +64,7 @@ export function printSuperadminSupportTicketsRoster(
     <body>
       <div class="header">
         <div>
-          <h1 class="title">${title}</h1>
+          <h1 class="title">${escapeHtml(title)}</h1>
           <p class="subtitle">Smart Library SaaS SuperAdmin Console • Generated: ${new Date().toLocaleString('en-IN')}</p>
         </div>
         <div class="no-print" style="display:flex;gap:8px;">

@@ -38,7 +38,7 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
           <span className="text-[11px] text-slate-400">100% Verified</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-800">
-          <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-400" style={{ width: '82%' }} />
+          <div className="h-full sa-w-82 bg-gradient-to-r from-emerald-500 to-teal-400" />
         </div>
       </div>
 
@@ -60,7 +60,7 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
           <span className="text-[11px] text-slate-400">Healthy</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-800">
-          <div className="h-full bg-gradient-to-r from-indigo-500 to-indigo-400" style={{ width: '75%' }} />
+          <div className="h-full sa-w-75 bg-gradient-to-r from-indigo-500 to-indigo-400" />
         </div>
       </div>
 
@@ -82,7 +82,7 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
           <span className="text-[11px] text-slate-400">7 Days</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-800">
-          <div className="h-full bg-gradient-to-r from-amber-500 to-yellow-400" style={{ width: '30%' }} />
+          <div className="h-full sa-w-30 bg-gradient-to-r from-amber-500 to-yellow-400" />
         </div>
       </div>
 
@@ -104,7 +104,7 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
           <span className="text-[11px] text-slate-400">Grace Expired</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-800">
-          <div className="h-full bg-gradient-to-r from-rose-500 to-pink-500" style={{ width: '15%' }} />
+          <div className="h-full sa-w-15 bg-gradient-to-r from-rose-500 to-pink-500" />
         </div>
       </div>
     </div>

@@ -4,7 +4,7 @@
 'use client';
 
 import { Key, Plus } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type {
   ApiKeyCreatePayload,
   ApiKeyCreatedResult,
@@ -47,11 +47,15 @@ export const SuperadminIntegrationsOverviewApiKeysPanel: React.FC<
 }) => {
   const [isGenerateModalOpen, setIsGenerateModalOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => { if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current); }, []);
 
   const handleCopy = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopiedId(null), 2000);
   };
 
   return (

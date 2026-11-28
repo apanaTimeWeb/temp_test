@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
+import { writeBrowserStorageItem } from '@/lib/browserStorage';
 import { SUPERADMIN_NAVIGATION_SHELL_ROUTES as __SUPERADMIN_NAVIGATION_SHELL_ROUTES } from "@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_shell.url_config";
 import { isSuperadminProtectedPath } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/constants/SuperadminNavigationShellRouteConstants';
 import { readSuperadminNavigationDensity, writeSuperadminNavigationDensity, type SuperadminNavigationDensity } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/utils/SuperadminNavigationShellDensityStorage';
@@ -55,7 +56,7 @@ export function useSuperadminNavigationShellState() {
             email: 'superadmin@library.com',
             role: 'superadmin',
           };
-          localStorage.setItem('user', JSON.stringify(mockDevUser));
+          writeBrowserStorageItem('user', JSON.stringify(mockDevUser));
         } catch {
           // ignore
         }
@@ -70,7 +71,7 @@ export function useSuperadminNavigationShellState() {
       if (process.env.NODE_ENV !== 'production') {
         user.role = 'superadmin';
         try {
-          localStorage.setItem('user', JSON.stringify(user));
+          writeBrowserStorageItem('user', JSON.stringify(user));
         } catch {
           // ignore
         }

@@ -19,6 +19,7 @@ export default function SuperadminUsageQuotaRequestsError({
         {error.message || 'Unable to retrieve pending quota requests. Please retry.'}
       </p>
       <button
+        type="button"
         onClick={() => reset()}
         className="mt-5 inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-rose-500/30 hover:bg-rose-500 cursor-pointer"
       >

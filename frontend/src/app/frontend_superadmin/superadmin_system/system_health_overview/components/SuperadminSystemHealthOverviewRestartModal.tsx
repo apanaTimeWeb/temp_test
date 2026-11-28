@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { X, AlertTriangle, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ServiceNode } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewServicesTable';
@@ -16,12 +16,25 @@ export default function SuperadminSystemHealthOverviewRestartModal({
   onRestartComplete,
 }: RestartModalProps) {
   const [restarting, setRestarting] = useState(false);
+  const restartTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (restartTimerRef.current !== null) {
+        window.clearTimeout(restartTimerRef.current);
+      }
+    };
+  }, []);
 
   if (!service) return null;
 
   const handleConfirmRestart = () => {
     setRestarting(true);
-    setTimeout(() => {
+    if (restartTimerRef.current !== null) {
+      window.clearTimeout(restartTimerRef.current);
+    }
+    restartTimerRef.current = window.setTimeout(() => {
+      restartTimerRef.current = null;
       setRestarting(false);
       onRestartComplete(service.id);
       toast.success(`Service ${service.name} restarted successfully (zero downtime rolling deploy)`, {
