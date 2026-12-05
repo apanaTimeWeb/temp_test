@@ -477,6 +477,25 @@
       "remainingWithoutEntitySource": 41,
       "totalMigrationSources": 22,
       "closure": "NOT_VERIFIED"
+    },
+    "candidateSnapshotPersistence": {
+      "status": "CONDITIONAL_READ_ONLY_PERSISTENCE_SOURCE_IMPLEMENTED_HOST_UNBOUND",
+      "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+      "sourceCommit": "22312a5b81eba27771daecb2805cc6239692e01c",
+      "verification": "backend/database-architecture/entity-phase1/phase7/candidate-snapshot-persistence-verification.json",
+      "addedRepositories": 2,
+      "addedUnitTestFiles": 2,
+      "localMockQueryTestsPassed": 13,
+      "localMockQueryTestsFailed": 0,
+      "strictRepositoryAndDomainTypecheck": "PASS",
+      "gitBlobsMatched": 4,
+      "existingDomainBlobsMatched": 4,
+      "registeredEntitySources": 27,
+      "conditionalEntitySources": 7,
+      "totalEntitySources": 34,
+      "remainingWithoutEntitySource": 41,
+      "totalMigrationSources": 22,
+      "closure": "NOT_VERIFIED"
     }
   }
 }
