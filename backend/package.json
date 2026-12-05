@@ -30,7 +30,8 @@
     "test:phase6-ledger-postgres": "node --test src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-tests/integration/superadmin-accounting-financial-ledger-postgres.integration.test.mjs",
     "test:phase6-financial-evidence-domain": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/unit/superadmin-billing-invoices-financial-evidence.test.ts",
     "test:phase6-financial-evidence-static": "node --test src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/unit/superadmin-billing-invoices-conditional-financial-schema.test.mjs",
-    "test:phase6-financial-evidence-postgres": "node --test src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/integration/superadmin-billing-invoices-conditional-financial-evidence.integration.test.mjs"
+    "test:phase6-financial-evidence-postgres": "node --test src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/integration/superadmin-billing-invoices-conditional-financial-evidence.integration.test.mjs",
+    "test:phase7-quota-domain": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-tests/unit/superadmin-usage-quota-requests-candidate.test.ts"
   },
   "dependencies": {
     "typeorm": "1.1.3",
