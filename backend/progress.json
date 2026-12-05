@@ -156,5 +156,35 @@
       "runtime": "NOT_RUN"
     },
     "totalPhase4MigrationSources": 3
+  },
+  "entityFirstPhase5": {
+    "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
+    "stats": {
+      "entities": 3,
+      "migrations": 3,
+      "columns": 58,
+      "physicalForeignKeys": 2,
+      "uniqueConstraints": 1,
+      "partialUniqueIndexes": 1,
+      "checks": 23,
+      "indexes": 9
+    },
+    "implementedLogicalTables": [
+      "saas_plans",
+      "saas_promotions",
+      "saas_subscriptions"
+    ],
+    "candidateBaseline": 76,
+    "cumulativeSourceEntities": 22,
+    "remainingCandidates": 53,
+    "noSeparateTable": 1,
+    "cumulativeMigrationSources": 13,
+    "registry": "backend/database-architecture/entity-phase1/phase5/implemented-phase5-schema.json",
+    "evidence": "backend/database-architecture/entity-phase1/phase5/source-verification.json",
+    "frontendChangeRequired": true,
+    "postgresRuntime": "NOT_RUN",
+    "closure": "NOT_VERIFIED",
+    "rule67": "FRONTEND_CHANGE_REQUIRED",
+    "rule77": "SOURCE_DEPENDENCIES_REVIEWED; RUNTIME_NOT_VERIFIED"
   }
 }

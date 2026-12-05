@@ -1,0 +1,556 @@
+{
+  "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
+  "baseCommit": "42cd3b38fd18ff0c131ef21672dc97bd819d17bc",
+  "stats": {
+    "entities": 3,
+    "migrations": 3,
+    "columns": 58,
+    "physicalForeignKeys": 2,
+    "uniqueConstraints": 1,
+    "partialUniqueIndexes": 1,
+    "checks": 23,
+    "indexes": 9
+  },
+  "tables": [
+    {
+      "logical": "saas_plans",
+      "physicalName": "superadmin_saas_plans",
+      "owner": "plans-pricing-catalog",
+      "db": "MASTER_DB",
+      "className": "SaasPlanEntity",
+      "entityPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "nullable": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "currency",
+          "type": "char(3)",
+          "nullable": false
+        },
+        {
+          "name": "monthly_minor",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "yearly_minor",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "half_yearly_minor",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "branch_limit",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "member_limit",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "admin_limit",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "staff_limit",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "sms_credits",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "whatsapp_credits",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "trial_days",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "storage_limit_bytes",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "api_access",
+          "type": "boolean",
+          "nullable": true
+        },
+        {
+          "name": "export_access",
+          "type": "boolean",
+          "nullable": true
+        },
+        {
+          "name": "advanced_reports",
+          "type": "boolean",
+          "nullable": true
+        },
+        {
+          "name": "free_trial",
+          "type": "boolean",
+          "nullable": true
+        },
+        {
+          "name": "backup_policy",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "support_level",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "tier_type",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "is_popular",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "nullable": false
+        }
+      ],
+      "pk": "PK_superadmin_saas_plans",
+      "checks": [
+        {
+          "name": "CHK_superadmin_saas_plans_name",
+          "expression": "length(btrim(name)) BETWEEN 1 AND 200"
+        },
+        {
+          "name": "CHK_superadmin_saas_plans_currency",
+          "expression": "currency ~ '^[A-Z]{3}$'"
+        },
+        {
+          "name": "CHK_superadmin_saas_plans_money",
+          "expression": "monthly_minor >= 0 AND (yearly_minor IS NULL OR yearly_minor >= 0) AND (half_yearly_minor IS NULL OR half_yearly_minor >= 0)"
+        },
+        {
+          "name": "CHK_superadmin_saas_plans_limits",
+          "expression": "(branch_limit IS NULL OR branch_limit >= 0) AND (member_limit IS NULL OR member_limit >= 0) AND (admin_limit IS NULL OR admin_limit >= 0) AND (staff_limit IS NULL OR staff_limit >= 0) AND (sms_credits IS NULL OR sms_credits >= 0) AND (whatsapp_credits IS NULL OR whatsapp_credits >= 0) AND (storage_limit_bytes IS NULL OR storage_limit_bytes >= 0)"
+        },
+        {
+          "name": "CHK_superadmin_saas_plans_trial",
+          "expression": "(free_trial IS TRUE AND trial_days IS NOT NULL AND trial_days > 0) OR (free_trial IS NOT TRUE AND trial_days IS NULL)"
+        },
+        {
+          "name": "CHK_superadmin_saas_plans_backup",
+          "expression": "backup_policy IS NULL OR backup_policy IN ('DAILY','WEEKLY','REALTIME')"
+        },
+        {
+          "name": "CHK_superadmin_saas_plans_support",
+          "expression": "support_level IS NULL OR support_level IN ('STANDARD','PRIORITY','DEDICATED')"
+        },
+        {
+          "name": "CHK_superadmin_saas_plans_tier",
+          "expression": "tier_type IS NULL OR tier_type IN ('STARTER','PROFESSIONAL','ENTERPRISE','CUSTOM')"
+        },
+        {
+          "name": "CHK_superadmin_saas_plans_revision",
+          "expression": "revision >= 0"
+        },
+        {
+          "name": "CHK_superadmin_saas_plans_retire",
+          "expression": "deleted_at IS NULL OR active = false"
+        }
+      ],
+      "unique": [],
+      "indexes": [
+        {
+          "suffix": "active",
+          "cols": [
+            "active"
+          ],
+          "name": "IDX_superadmin_saas_plans_active"
+        },
+        {
+          "suffix": "created_at",
+          "cols": [
+            "created_at"
+          ],
+          "name": "IDX_superadmin_saas_plans_created_at"
+        }
+      ],
+      "physicalForeignKeys": [],
+      "migrationPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-migrations/1796476200001-SuperadminPlansPricingCatalog-CreatePlans.ts",
+      "migrationClass": "SuperadminPlansPricingCatalogCreatePlans1796476200001",
+      "timestamp": 1796476200001
+    },
+    {
+      "logical": "saas_promotions",
+      "physicalName": "superadmin_saas_promotions",
+      "owner": "plans-promotions",
+      "db": "MASTER_DB",
+      "className": "SaasPromotionEntity",
+      "entityPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-promotion.entity.ts",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "nullable": true
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "discount_kind",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "discount_amount_minor",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "currency",
+          "type": "char(3)",
+          "nullable": true
+        },
+        {
+          "name": "discount_percent",
+          "type": "numeric(7,4)",
+          "nullable": true
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "nullable": true
+        },
+        {
+          "name": "max_uses",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "nullable": false
+        }
+      ],
+      "pk": "PK_superadmin_saas_promotions",
+      "checks": [
+        {
+          "name": "CHK_superadmin_saas_promotions_code",
+          "expression": "code ~ '^[A-Z0-9][A-Z0-9_-]{0,63}$'"
+        },
+        {
+          "name": "CHK_superadmin_saas_promotions_discount",
+          "expression": "(discount_kind = 'FIXED' AND discount_amount_minor IS NOT NULL AND discount_amount_minor > 0 AND currency IS NOT NULL AND currency ~ '^[A-Z]{3}$' AND discount_percent IS NULL) OR (discount_kind = 'PERCENT' AND discount_percent IS NOT NULL AND discount_percent > 0 AND discount_percent <= 100 AND discount_amount_minor IS NULL AND currency IS NULL)"
+        },
+        {
+          "name": "CHK_superadmin_saas_promotions_max_uses",
+          "expression": "max_uses IS NULL OR max_uses >= 0"
+        },
+        {
+          "name": "CHK_superadmin_saas_promotions_revision",
+          "expression": "revision >= 0"
+        },
+        {
+          "name": "CHK_superadmin_saas_promotions_retire",
+          "expression": "deleted_at IS NULL OR active = false"
+        }
+      ],
+      "unique": [
+        {
+          "name": "UQ_superadmin_saas_promotions_code",
+          "cols": [
+            "code"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "suffix": "expires_at",
+          "cols": [
+            "expires_at"
+          ],
+          "name": "IDX_superadmin_saas_promotions_expires_at"
+        },
+        {
+          "suffix": "active",
+          "cols": [
+            "active"
+          ],
+          "name": "IDX_superadmin_saas_promotions_active"
+        }
+      ],
+      "physicalForeignKeys": [],
+      "migrationPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/1796476200002-SuperadminPlansPromotions-CreatePromotions.ts",
+      "migrationClass": "SuperadminPlansPromotionsCreatePromotions1796476200002",
+      "timestamp": 1796476200002
+    },
+    {
+      "logical": "saas_subscriptions",
+      "physicalName": "superadmin_saas_subscriptions",
+      "owner": "subscriptions-overview",
+      "db": "MASTER_DB",
+      "className": "SaasSubscriptionEntity",
+      "entityPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-subscription.entity.ts",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "nullable": true
+        },
+        {
+          "name": "library_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "plan_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "billing_cycle",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "starts_at",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "nullable": true
+        },
+        {
+          "name": "renewal_date",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "recurring_amount_minor",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "currency",
+          "type": "char(3)",
+          "nullable": true
+        },
+        {
+          "name": "grace_period_days",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "auto_renewal",
+          "type": "boolean",
+          "nullable": true
+        },
+        {
+          "name": "discount_percent",
+          "type": "numeric(7,4)",
+          "nullable": true
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "nullable": false
+        }
+      ],
+      "pk": "PK_superadmin_saas_subscriptions",
+      "checks": [
+        {
+          "name": "CHK_superadmin_saas_subscriptions_cycle",
+          "expression": "billing_cycle IN ('MONTHLY','HALF_YEARLY','YEARLY')"
+        },
+        {
+          "name": "CHK_superadmin_saas_subscriptions_status",
+          "expression": "status IN ('DRAFT','TRIAL','ACTIVE','PAST_DUE','GRACE_PERIOD','SUSPENDED','CANCELLED','EXPIRED')"
+        },
+        {
+          "name": "CHK_superadmin_saas_subscriptions_dates",
+          "expression": "expires_at IS NULL OR expires_at > starts_at"
+        },
+        {
+          "name": "CHK_superadmin_saas_subscriptions_money",
+          "expression": "(recurring_amount_minor IS NULL AND currency IS NULL AND status IN ('DRAFT','TRIAL')) OR (recurring_amount_minor IS NOT NULL AND recurring_amount_minor >= 0 AND currency IS NOT NULL AND currency ~ '^[A-Z]{3}$')"
+        },
+        {
+          "name": "CHK_superadmin_saas_subscriptions_grace",
+          "expression": "grace_period_days IS NULL OR grace_period_days >= 0"
+        },
+        {
+          "name": "CHK_superadmin_saas_subscriptions_discount",
+          "expression": "discount_percent IS NULL OR (discount_percent >= 0 AND discount_percent <= 100)"
+        },
+        {
+          "name": "CHK_superadmin_saas_subscriptions_revision",
+          "expression": "revision >= 0"
+        },
+        {
+          "name": "CHK_superadmin_saas_subscriptions_retire",
+          "expression": "deleted_at IS NULL OR status IN ('CANCELLED','EXPIRED')"
+        }
+      ],
+      "unique": [],
+      "indexes": [
+        {
+          "suffix": "library_id",
+          "cols": [
+            "library_id"
+          ],
+          "name": "IDX_superadmin_saas_subscriptions_library_id"
+        },
+        {
+          "suffix": "plan_id",
+          "cols": [
+            "plan_id"
+          ],
+          "name": "IDX_superadmin_saas_subscriptions_plan_id"
+        },
+        {
+          "suffix": "status",
+          "cols": [
+            "status"
+          ],
+          "name": "IDX_superadmin_saas_subscriptions_status"
+        },
+        {
+          "suffix": "expires_at",
+          "cols": [
+            "expires_at"
+          ],
+          "name": "IDX_superadmin_saas_subscriptions_expires_at"
+        },
+        {
+          "suffix": "current_library",
+          "cols": [
+            "library_id"
+          ],
+          "unique": true,
+          "where": "deleted_at IS NULL AND status IN ('TRIAL','ACTIVE','PAST_DUE','GRACE_PERIOD','SUSPENDED')",
+          "name": "UQ_superadmin_saas_subscriptions_current_library"
+        }
+      ],
+      "physicalForeignKeys": [
+        {
+          "col": "library_id",
+          "target": "libraries",
+          "cls": "LibrariesEntity",
+          "prop": "libraryRelation",
+          "name": "FK_superadmin_saas_subscriptions_libraries_library_id"
+        },
+        {
+          "col": "plan_id",
+          "target": "superadmin_saas_plans",
+          "cls": "SaasPlanEntity",
+          "prop": "planRelation",
+          "name": "FK_superadmin_saas_subscriptions_plans_plan_id"
+        }
+      ],
+      "migrationPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/1796476200003-SuperadminSubscriptionsOverview-CreateSubscriptions.ts",
+      "migrationClass": "SuperadminSubscriptionsOverviewCreateSubscriptions1796476200003",
+      "timestamp": 1796476200003
+    }
+  ],
+  "decisions": [
+    "Optional annual and half-yearly prices remain null, not inferred from monthly. Explicit currency and minor-unit decimal strings; actual ISO membership at authorized command boundary.",
+    "Plan limits are nullable unspecified, never automatically unlimited; feature flags and entitlement decisions remain separate owners.",
+    "Promotion code canonical uppercase; fixed and percentage payloads mutually exclusive; redemption and authoritative usage count deferred to verified financial owner.",
+    "Subscription lifecycle separated from invoice payment state; one current contract per library across trial/active/past-due/grace/suspended is internal design proposal under broad approval; draft and terminal history retained. No interval overlap guarantee for terminal history.",
+    "Subscription recurring amount is a negotiated snapshot, not a calculated MRR; no automatic charge, invoice, proration, renewal or promotion redemption.",
+    "Same MASTER_DB restrictive FKs to library and plan; active/eligible parent and revision lock are command-layer obligations."
+  ],
+  "rule67": "FRONTEND_CHANGE_REQUIRED",
+  "runtime": "NOT_RUN",
+  "closure": "NOT_VERIFIED"
+}

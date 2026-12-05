@@ -42,6 +42,12 @@
     "src/core/database/master-superadmin-schema.registry.ts",
     "src/core/database/tenant-schema.registry.ts",
     "src/core/database/typeorm-tenant-data-source.ts",
-    "src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796476031685-SuperadminBranchesOverview-EnforceTenantAndHistory.ts"
+    "src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796476031685-SuperadminBranchesOverview-EnforceTenantAndHistory.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-migrations/1796476200001-SuperadminPlansPricingCatalog-CreatePlans.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-promotion.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/1796476200002-SuperadminPlansPromotions-CreatePromotions.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-subscription.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/1796476200003-SuperadminSubscriptionsOverview-CreateSubscriptions.ts"
   ]
 }

@@ -887,6 +887,11 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityPhase5": {
+            "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
+            "registry": "backend/database-architecture/entity-phase1/phase5/implemented-phase5-schema.json",
+            "frontendChangeRequired": true
           }
         },
         {
@@ -910,6 +915,11 @@
             "proposedNewTables": [
               "promotion_redemptions"
             ]
+          },
+          "entityPhase5": {
+            "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
+            "registry": "backend/database-architecture/entity-phase1/phase5/implemented-phase5-schema.json",
+            "frontendChangeRequired": true
           }
         }
       ]
@@ -1218,6 +1228,11 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityPhase5": {
+            "status": "CONSUMER_PROJECTION_NOT_IMPLEMENTED",
+            "registry": "backend/database-architecture/entity-phase1/phase5/implemented-phase5-schema.json",
+            "frontendChangeRequired": true
           }
         },
         {
@@ -1242,6 +1257,11 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityPhase5": {
+            "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
+            "registry": "backend/database-architecture/entity-phase1/phase5/implemented-phase5-schema.json",
+            "frontendChangeRequired": true
           }
         }
       ]
@@ -1642,5 +1662,35 @@
     "hardening": "backend/database-architecture/entity-phase1/phase4/tenant-integrity-hardening.json",
     "totalPhase4MigrationSources": 3,
     "runtime": "NOT_RUN"
+  },
+  "entityFirstPhase5": {
+    "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
+    "stats": {
+      "entities": 3,
+      "migrations": 3,
+      "columns": 58,
+      "physicalForeignKeys": 2,
+      "uniqueConstraints": 1,
+      "partialUniqueIndexes": 1,
+      "checks": 23,
+      "indexes": 9
+    },
+    "implementedLogicalTables": [
+      "saas_plans",
+      "saas_promotions",
+      "saas_subscriptions"
+    ],
+    "candidateBaseline": 76,
+    "cumulativeSourceEntities": 22,
+    "remainingCandidates": 53,
+    "noSeparateTable": 1,
+    "cumulativeMigrationSources": 13,
+    "registry": "backend/database-architecture/entity-phase1/phase5/implemented-phase5-schema.json",
+    "evidence": "backend/database-architecture/entity-phase1/phase5/source-verification.json",
+    "frontendChangeRequired": true,
+    "postgresRuntime": "NOT_RUN",
+    "closure": "NOT_VERIFIED",
+    "rule67": "FRONTEND_CHANGE_REQUIRED",
+    "rule77": "SOURCE_DEPENDENCIES_REVIEWED; RUNTIME_NOT_VERIFIED"
   }
 }

@@ -1,0 +1,42 @@
+{
+  "baseCommit": "42cd3b38fd18ff0c131ef21672dc97bd819d17bc",
+  "status": "SOURCE_PREFLIGHT_ONLY",
+  "sourceChecks": {
+    "generatedConstraintIndexNames": 38,
+    "unique": true,
+    "max63Bytes": true,
+    "entityLineLimit150": true
+  },
+  "sourceScope": [
+    "3 entities",
+    "3 migrations",
+    "explicit master registry",
+    "persistence build config",
+    "static test source",
+    "existing core postgres harness extended"
+  ],
+  "frontendContractEvidence": {
+    "currentPricing": "CONTRACT_MISSING",
+    "currentPromotions": "CONTRACT_MISSING",
+    "currentOverview": "unavailable",
+    "currentActiveSubscribers": "CONTRACT_MISSING",
+    "networkCallsEnabled": false,
+    "originalArchive": "R3 registry evidence only; not re-opened in this turn"
+  },
+  "execution": {
+    "staticHarness": "NOT_RUN",
+    "typecheck": "NOT_RUN",
+    "postgres": "NOT_RUN",
+    "fullRuleAudit": "NOT_COMPLETED",
+    "dependencies": "NOT_INSTALLED_IN_THIS_TURN",
+    "gitDirect": "DNS_FAILURE",
+    "connector": "tree creation succeeded; branch update/readback separate"
+  },
+  "remaining": [
+    "Full current and original ZIP semantic baseline reconciliation",
+    "Actual TypeORM metadata and PostgreSQL validation",
+    "Business services, DTOs, mappers, authenticated API and authorization",
+    "Currency policy/discount redemption/interval and lifecycle authority",
+    "Formal Rule67 and Rule77 verification and release closure"
+  ]
+}

@@ -151,3 +151,21 @@ UI/UX impact: real error/loading/empty and persisted results instead of syntheti
 Migration/compatibility: no synthetic IDs or fake data imported; verified existing tenant schema required.
 Blocking severity: P0
 Can backend proceed without this change: NO — API parity blocked; independent entity/migration source can proceed.
+
+## Change FCR-011 — Plan catalog money and entitlement contract
+Frontend file: frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts and api/superadmin_plans_pricing_catalog.api.ts
+Current behavior: number price fields, optional annual/half-yearly, storage display string, UI feature options; status-only API with networkCallsEnabled false.
+Required behavior: explicit smallest-unit integer + currency for every price (safe decimal-string boundary if beyond JS safe integer); exact cycle and nullable limit semantics; bytes vs display storage, supported currency and enum mapping; use authoritative plan UUID, revision and server-side authorization/idempotency. Distinguish unknown quota from unlimited and plan defaults from actual entitlements.
+Rules: 39A,58,67,89,102,103,109. Blocking: live contract unavailable. No frontend edit or fabricated endpoint.
+
+## Change FCR-012 — Promotion format vs actual redemption
+Frontend file: frontend/src/app/frontend_superadmin/superadmin_plans/plans_promotions/types/SuperadminPlansPromotionsTypes.ts and api/superadmin_plans_promotions.api.ts
+Current behavior: discount display string, optional numeric minor amount/currency, expiry, uses and maxUses, Active/Expired status; network disabled.
+Required behavior: discriminated FIXED vs PERCENT input, canonical code, explicit currency, exact decimal percent, expiry instant and authoritative redemption count; distinguish disabled/expired/exhausted; enforce usage limits transactionally once financial authority verified; do not parse arbitrary display labels or synthesize counts.
+Rules: 39A,67,89,103,109. Blocking: redemption and host/API authority unresolved. No public endpoint or financial mutation.
+
+## Change FCR-013 — Subscription identity, state and pricing
+Frontend file: frontend/src/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes.ts; api/superadmin_subscriptions_overview.api.ts; subscriptions_active_subscribers/api/superadmin_subscriptions_active_subscribers.api.ts
+Current behavior: tenant/plan display strings, mixed payment and subscription statuses, mrr/customPrice numeric, optional dates, history/contacts and autoRenewal; both adapters disabled.
+Required behavior: stable library/plan UUID and revision, canonical subscription lifecycle separate from invoice/payment state; explicit billing cycle and amount/currency snapshot vs MRR projection, no display-string inference; server-derived audit history and contacts; agreed UTC/renewal calendar/timezone semantics, eligibility/RBAC and transaction/idempotency. One current subscription per library is internal design, must align actual business workflow before enabling mutations. No fabricated successful requests, billing or renewals.
+Rules: 39A,58,67,89,103,109. Blocking: current host contracts missing; old ZIP evidence needs reconciliation. Frontend unchanged.

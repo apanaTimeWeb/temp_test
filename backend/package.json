@@ -14,7 +14,8 @@
     "test:core-postgres": "node --test tests/entity-first/core-postgres.integration.test.mjs",
     "test:phase4-domain": "node --experimental-transform-types --test tests/entity-first/phase4-domain.test.ts",
     "test:phase4-static": "node --test tests/entity-first/phase4-schema-static.test.mjs",
-    "test:phase4-postgres": "node --test tests/entity-first/phase4-postgres.integration.test.mjs"
+    "test:phase4-postgres": "node --test tests/entity-first/phase4-postgres.integration.test.mjs",
+    "test:phase5-static": "node --test tests/entity-first/phase5-schema-static.test.mjs"
   },
   "dependencies": {
     "typeorm": "1.1.3",
