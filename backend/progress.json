@@ -50,7 +50,7 @@
     "revision": "R3",
     "status": "PARTIALLY_COMPLIANT",
     "phase": "GLOBAL_DISCOVERY_AND_SCHEMA_AMENDMENT",
-    "active_module": "libraries-overview (proposed next scope)",
+    "active_module": "libraries-overview",
     "active_module_baseline_frozen": false,
     "baseline_frozen": false,
     "requirements_total_locked": false,
@@ -75,6 +75,15 @@
     "rule67": "NOT_FROZEN",
     "rule77": "PENDING",
     "implementation": "NOT_STARTED_FOR_ENTITY_PHASE",
-    "runtime": "NOT_RUN"
+    "runtime": "NOT_RUN",
+    "libraryDirectoryBatch": {
+      "status": "BLOCKED_BY_CONTRACT_CONFLICT",
+      "capabilityRecords": 25,
+      "typedFieldOccurrences": 101,
+      "openConflicts": 10,
+      "registryCandidatesUnchanged": 76,
+      "gate": "backend/database-architecture/entity-phase1/library-directory/stage1-gate-status.json",
+      "checkpoint": "backend/database-architecture/entity-phase1/library-directory/approval-checkpoint.md"
+    }
   }
 }

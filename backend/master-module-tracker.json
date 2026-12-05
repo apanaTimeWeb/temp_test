@@ -689,9 +689,13 @@
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
           },
           "entityPhase1": {
-            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "status": "BLOCKED_BY_CONTRACT_CONFLICT",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
-            "proposedNewTables": []
+            "proposedNewTables": [],
+            "capabilityRecords": 25,
+            "typedFieldOccurrences": 101,
+            "openConflicts": 10,
+            "checkpoint": "backend/database-architecture/entity-phase1/library-directory/approval-checkpoint.md"
           }
         },
         {
@@ -1541,6 +1545,9 @@
       "routeRows": 42,
       "submodules": 57
     },
-    "activeModuleBaselineFrozen": false
+    "activeModuleBaselineFrozen": false,
+    "activeModule": "libraries-overview",
+    "activeModuleStatus": "BLOCKED_BY_CONTRACT_CONFLICT",
+    "activeModuleEvidence": "backend/database-architecture/entity-phase1/library-directory/stage1-gate-status.json"
   }
 }
