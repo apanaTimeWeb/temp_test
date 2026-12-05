@@ -364,7 +364,7 @@
     "totalMigrationSources": 17
   },
   "entityFirstPhase7": {
-    "status": "PARTIALLY_DELIVERED_CONDITIONAL_AND_DOMAIN_SOURCE",
+    "status": "PARTIALLY_DELIVERED_INTERNAL_ADAPTERS_HOST_UNBOUND",
     "sourceCommit": "af714d3ce9c7340d815206b3b48cc2e29c16469b",
     "verification": "backend/database-architecture/entity-phase1/phase7/quota-candidate-verification.json",
     "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-quota-request.entity.ts",
@@ -439,6 +439,23 @@
       "localTestsPassed": 25,
       "localTestsFailed": 0,
       "domainOnlyStrictTypecheck": "PASS",
+      "closure": "NOT_VERIFIED"
+    },
+    "scopedAdapters": {
+      "status": "INTERNAL_SCOPED_ADAPTER_SOURCE_IMPLEMENTED_HOST_UNBOUND",
+      "sourceCommit": "30d2d320adb2e14b41b2465e423f212aa73bf9a6",
+      "verification": "backend/database-architecture/entity-phase1/phase7/scoped-adapters-verification.json",
+      "addedServices": 4,
+      "addedTests": 4,
+      "localMockPortTestsPassed": 18,
+      "localMockPortTestsFailed": 0,
+      "strictSubsetTypecheck": "PASS",
+      "gitBlobsMatched": 14,
+      "registeredEntitySources": 27,
+      "conditionalEntitySources": 7,
+      "totalEntitySources": 34,
+      "remainingWithoutEntitySource": 41,
+      "totalMigrationSources": 22,
       "closure": "NOT_VERIFIED"
     }
   }
