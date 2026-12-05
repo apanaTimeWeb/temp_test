@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {SuperadminUsageOverviewReadService,type UsageSnapshotPort} from '../../overview-services/superadmin-usage-overview-read.service.ts';
+const now=new Date('2026-12-05T00:00:00Z');
+const scope={libraryId:'l',planId:'p',expected:{BRANCH:{unit:'branches',windowKey:'instant'},SMS:{unit:'messages',windowKey:'month'}}};
+const metric={libraryId:'l',planId:'p',resource:'BRANCH' as const,unit:'branches',windowKey:'instant',current:'8',limit:'10',observedAt:now,sourceRevision:'1'};
+const port:UsageSnapshotPort={authorize:async()=>scope,read:async(_s,r)=>r==='BRANCH'?[metric]:[]};
+const service=(p:Partial<UsageSnapshotPort>={})=>new SuperadminUsageOverviewReadService({...port,...p},()=>now,1000);
+test('authorized metric and missing data are distinct',async()=>{const r=await service().read('l');assert.equal(r.length,12);assert.equal(r.filter(x=>x.state==='AVAILABLE').length,1);assert.equal(r.find(x=>x.resource==='SMS')?.state,'UNAVAILABLE');});
+test('wrong authorization scope prevents reads',async()=>{let calls=0;await assert.rejects(service({authorize:async()=>({...scope,libraryId:'other'}),read:async()=>{calls++;return [];}}).read('l'));assert.equal(calls,0);});
+test('isolated source failure unavailable, remaining read still succeeds',async()=>{const r=await service({read:async(_s,key)=>{if(key==='SMS')throw Error('offline');return [metric];}}).read('l');assert.equal(r[0].state,'AVAILABLE');assert.equal(r.find(x=>x.resource==='SMS')?.state,'UNAVAILABLE');});
+test('cross tenant or wrong resource source rejects',async()=>{for(const m of [{...metric,libraryId:'other'},{...metric,resource:'SMS' as const}])await assert.rejects(service({read:async()=>[m]}).read('l'),/USAGE_SOURCE_SCOPE_MISMATCH/);});
+test('unconfigured resources not queried',async()=>{const keys:string[]=[];await service({read:async(_s,r)=>{keys.push(r);return [];}}).read('l');assert.deepEqual(keys,['BRANCH','SMS']);});
