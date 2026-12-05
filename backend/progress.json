@@ -36,11 +36,14 @@
     "status": "PARTIALLY_COMPLIANT",
     "stage": "EXECUTABLE_FOUNDATION_SUBSET",
     "sourceFiles": 7,
-    "smokeTestsPassed": 15,
+    "smokeTestsPassed": 19,
     "typecheck": "PASS",
-    "dependencyApproval": "PENDING",
+    "dependencyApproval": "PENDING_EXACT_COMPATIBILITY_AND_SECURITY",
     "realDatabaseTests": "NOT_RUN",
     "closure": "NOT_VERIFIED",
-    "evidence": "backend/database-architecture/fdb1/test-evidence.json"
+    "evidence": "backend/database-architecture/fdb1/test-evidence.json",
+    "revision": "R2",
+    "repairedSourceFindings": 4,
+    "approvalCheckpoint": "database-architecture/fdb1/dependency-approval-checkpoint-r2.json"
   }
 }

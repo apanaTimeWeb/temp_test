@@ -1,6 +1,6 @@
 {
   "status": "PARTIAL_FDB1_NOT_RELEASED",
-  "baseCommit": "a9d01f008b84d153a4e7721c89ee11be0682c4df",
+  "baseCommit": "4f122be700bcf0080932cd5a68fac10333eb7327",
   "environment": {
     "node": "22.16.0",
     "typescript": "5.8.3",
@@ -17,7 +17,7 @@
     {
       "command": "node --experimental-transform-types tests/fdb1/foundation-smoke.ts",
       "exitCode": 0,
-      "passed": 15,
+      "passed": 19,
       "failed": 0
     }
   ],
@@ -79,25 +79,41 @@
       "status": "PASS"
     },
     {
+      "name": "registry suspension during pool open prevents callback",
+      "status": "PASS"
+    },
+    {
+      "name": "full cache evicts idle LRU but never leased source",
+      "status": "PASS"
+    },
+    {
+      "name": "malformed truthy authorization and extra claim fields rejected or stripped",
+      "status": "PASS"
+    },
+    {
+      "name": "registry transition refuses same revision with different database identity",
+      "status": "PASS"
+    },
+    {
       "name": "shutdown stops new acquisitions",
       "status": "PASS"
     }
   ],
   "testedBlobShas": {
     "backend/src/core/database/base-entity.ts": "14147d09e56a07844ca780be3515dcc0b09c9275",
-    "backend/src/core/database/data-source-router.ts": "8c8f582e68f068d48eb533f99076752aa35e3756",
+    "backend/src/core/database/data-source-router.ts": "d6b583923c68a92e8a2a8e3900afb7d420a5414a",
     "backend/src/core/database/database-policy.ts": "9294402bbc757d7ff25eaafdbf2024be181e58a3",
     "backend/src/core/database/migration-orchestrator.ts": "7138e856f94ab12a24b86000d5f6a9ffffb407e8",
     "backend/src/core/database/tenant-aware.repository.ts": "3bb735b562973fc450d006762dbc19fdbdd5c242",
-    "backend/src/core/database/tenant-context.ts": "af59ae5eb3d4766df4a8b38d804a6d2967598c21",
-    "backend/src/core/database/tenant-registry.ts": "a43fd7c30e165418970860e7fe7bc96eaca43b32",
-    "backend/tests/fdb1/foundation-smoke.ts": "9af69986088edc3f561481a5f3301fd46906849c"
+    "backend/src/core/database/tenant-context.ts": "e28220d55dc92054f419770565209a2d96760c38",
+    "backend/src/core/database/tenant-registry.ts": "6b6405126db8d25db3f441f38efc6f2cd8acf9e4",
+    "backend/tests/fdb1/foundation-smoke.ts": "1d65a66e54a42c260c9c37e498120fc622737090"
   },
   "limits": [
-    "Native smoke tests use in-memory test doubles, not real JWT signatures or real PostgreSQL.",
-    "Earlier strip-only run failed on TS parameter properties; transform-types run succeeded. No new npm packages installed.",
-    "Core ports are new proposed internal boundaries; not a verified existing host contract.",
-    "No production DB, migrations, ORM metadata binding, NestJS bootstrap or full Jest/E2E run.",
-    "No RBG closure or 14-gate certification."
-  ]
+    "Executed local Node 22.16.0 mock-port smoke suite and tsc 5.8.3 strict typecheck; not real PostgreSQL/NestJS/JWT/Jest.",
+    "All tested source blobs matched precommit tree; verify branch readback.",
+    "No packages installed, manifest or lockfile added. No actual ORM metadata, SQL queries, migrations or live services verified.",
+    "No formal RBG closure."
+  ],
+  "priorEvidenceCommit": "4f122be700bcf0080932cd5a68fac10333eb7327"
 }

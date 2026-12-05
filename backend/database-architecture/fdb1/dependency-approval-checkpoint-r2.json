@@ -1,0 +1,174 @@
+{
+  "status": "APPROVAL_REQUIRED_PARTIAL_VERSION_RESOLUTION",
+  "date": "2026-12-05",
+  "baseCommit": "4f122be700bcf0080932cd5a68fac10333eb7327",
+  "backendPackageManifest": "ABSENT",
+  "backendLockfile": "ABSENT",
+  "rule77": "Explicit human approval before any npm install or dependency addition. Published version is not a security certification or compatibility result.",
+  "proposedDependencyPins": [
+    {
+      "name": "typeorm",
+      "candidateVersion": "1.1.3",
+      "rule": "Rule 0G-A",
+      "source": "https://www.npmjs.com/package/typeorm?activeTab=versions",
+      "notes": "Published version candidate; migration generation advisory fixed in 1.1.0; 0.3.31 still has a reported uuid transitive concern. Major-version compatibility and full advisory review pending.",
+      "status": "CANDIDATE_NOT_APPROVED",
+      "installed": false
+    },
+    {
+      "name": "pg",
+      "candidateVersion": "8.23.1",
+      "rule": "Rule 0G-A",
+      "source": "https://www.npmjs.com/package/pg",
+      "notes": "Published PostgreSQL driver candidate. Verify engine, TLS and driver configuration against installed metadata after approval.",
+      "status": "CANDIDATE_NOT_APPROVED",
+      "installed": false
+    },
+    {
+      "name": "@nestjs/core",
+      "candidateVersion": "12.6.3",
+      "rule": "Rule 0G-A",
+      "source": "https://github.com/nestjs/nest/releases",
+      "notes": "Released 2026-11-26; candidate only; Nov 12 advisory details not retrievable, no clean bill of health.",
+      "status": "CANDIDATE_NOT_APPROVED",
+      "installed": false
+    },
+    {
+      "name": "@nestjs/common",
+      "candidateVersion": "12.6.3",
+      "rule": "Rule 0G-A",
+      "source": "https://www.npmjs.com/package/@nestjs/common?activeTab=versions",
+      "notes": "Match core.",
+      "status": "CANDIDATE_NOT_APPROVED",
+      "installed": false
+    },
+    {
+      "name": "@nestjs/testing",
+      "candidateVersion": "12.6.3",
+      "rule": "Rule 0G-A",
+      "source": "https://www.npmjs.com/package/@nestjs/testing",
+      "notes": "Match core, test only.",
+      "status": "CANDIDATE_NOT_APPROVED",
+      "installed": false
+    },
+    {
+      "name": "@nestjs/jwt",
+      "candidateVersion": "12.0.5",
+      "rule": "Rule 0G-A",
+      "source": "https://www.npmjs.com/package/@nestjs/jwt?activeTab=versions",
+      "notes": "Published; upstream package metadata lists @nestjs/common ^12 support; verify release metadata and jsonwebtoken transitive audit.",
+      "status": "CANDIDATE_NOT_APPROVED",
+      "installed": false
+    },
+    {
+      "name": "@nestjs/platform-express",
+      "candidateVersion": "12.6.3",
+      "rule": "Explicit infrastructure approval required",
+      "source": "https://www.npmjs.com/package/@nestjs/platform-express?activeTab=versions",
+      "notes": "Only if HTTP bootstrap selected; not required for standalone F-DB1; no direct raw Express use.",
+      "status": "CANDIDATE_NOT_APPROVED",
+      "installed": false
+    },
+    {
+      "name": "jest",
+      "candidateVersion": "30.5.2",
+      "rule": "Rule 0G-A",
+      "source": "https://www.npmjs.com/package/jest?activeTab=versions",
+      "notes": "Published test runner candidate; ESM/TS compiled test strategy must be verified.",
+      "status": "CANDIDATE_NOT_APPROVED",
+      "installed": false
+    },
+    {
+      "name": "rxjs",
+      "candidateVersion": "7.8.2",
+      "rule": "Rule 0G-A",
+      "source": "https://github.com/nestjs/jwt/blob/master/package.json",
+      "notes": "Upstream Nest JWT dev metadata uses this version; verify core peer range.",
+      "status": "CANDIDATE_NOT_APPROVED",
+      "installed": false
+    },
+    {
+      "name": "reflect-metadata",
+      "candidateVersion": "0.2.2",
+      "rule": "Explicit infrastructure approval required",
+      "source": "https://github.com/nestjs/jwt/blob/master/package.json",
+      "notes": "Upstream dev metadata uses this version; verify actual peer ranges.",
+      "status": "CANDIDATE_NOT_APPROVED",
+      "installed": false
+    },
+    {
+      "name": "typescript",
+      "candidateVersion": "5.8.3",
+      "rule": "Explicit tooling approval required",
+      "source": "Local tsc --version",
+      "notes": "Locally tested version only; not necessarily compatible with Nest 12/TypeORM 1.1 declarations.",
+      "status": "CANDIDATE_NOT_APPROVED",
+      "installed": false
+    },
+    {
+      "name": "@types/node",
+      "candidateVersion": null,
+      "rule": "Explicit tooling approval required",
+      "source": null,
+      "notes": "Local types 25.1.0 do not match Node 22 runtime; choose verified compatible Node type pin.",
+      "status": "VERSION_NOT_VERIFIED",
+      "installed": false
+    },
+    {
+      "name": "@nestjs/config",
+      "candidateVersion": null,
+      "rule": "Rule 0G-A",
+      "source": "https://github.com/nestjs/config/releases",
+      "notes": "Current published version/peer range not confirmed. Config and Zod env validation required if selected.",
+      "status": "VERSION_NOT_VERIFIED",
+      "installed": false
+    },
+    {
+      "name": "zod",
+      "candidateVersion": null,
+      "rule": "Rule 0G-A config-only exception",
+      "source": null,
+      "notes": "Environment validation only; exact pin pending.",
+      "status": "VERSION_NOT_VERIFIED",
+      "installed": false
+    },
+    {
+      "name": "pg-mem",
+      "candidateVersion": null,
+      "rule": "Rule 0G-A optional test only",
+      "source": null,
+      "notes": "Not required for initial real PostgreSQL integration; exact pin and TypeORM compatibility pending.",
+      "status": "VERSION_NOT_VERIFIED",
+      "installed": false
+    }
+  ],
+  "knownAdvisoryEvidence": [
+    {
+      "package": "typeorm",
+      "advisory": "GHSA-2rp8-mm9q-fp49",
+      "affected": "<0.3.31 or >=1.0.0 <1.1.0",
+      "patched": "0.3.31 or 1.1.0",
+      "source": "https://github.com/typeorm/typeorm/security/advisories/GHSA-2rp8-mm9q-fp49"
+    },
+    {
+      "package": "typeorm",
+      "issue": "Reported uuid transitive advisory in 0.3.31",
+      "source": "https://github.com/typeorm/typeorm/issues/12755"
+    },
+    {
+      "package": "@nestjs/core",
+      "advisory": "GHSA-m25w-q28w-j8fp",
+      "status": "Advisory listing observed; details not verified",
+      "source": "https://github.com/nestjs/nest/security/advisories"
+    }
+  ],
+  "requiredBeforeIntegration": [
+    "Retrieve exact npm release manifests, peer dependencies and engines; resolve remaining null pins.",
+    "Approve each direct package/version and any additional mandatory infrastructure package; no blanket approval inferred.",
+    "Generate lockfile in isolated environment after approval; check full transitive graph and npm audit, review advisories and pin supported Node runtime.",
+    "Verify actual installed driver options, strict build, real PostgreSQL integration, migration tests and JWT/RBAC host contract."
+  ],
+  "compatibility": "NOT_VERIFIED",
+  "security": "NOT_VERIFIED",
+  "npmInstallRun": false
+}

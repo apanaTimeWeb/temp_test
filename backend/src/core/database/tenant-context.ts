@@ -15,9 +15,11 @@ export class TenantContext {
   async run<T>(token:string,work:()=>Promise<T>):Promise<T> {
     invariant(typeof token==='string' && token.length>0,'AUTH.TENANT.TOKEN_REQUIRED');
     invariant(!this.storage.getStore()?.active,'AUTH.TENANT.NESTED_CONTEXT_DENIED');
-    const c=Object.freeze({...await this.auth.verifyJwt(token)});
+    const claims=await this.auth.verifyJwt(token);
+    invariant(claims&&typeof claims==='object','AUTH.TENANT.INVALID_CLAIMS');
+    const c=Object.freeze({subject:claims.subject,gymId:claims.gymId,branchId:claims.branchId,expiresAtMs:claims.expiresAtMs});
     invariant(uuid(c.subject)&&uuid(c.gymId)&&(c.branchId===undefined||uuid(c.branchId))&&Number.isSafeInteger(c.expiresAtMs)&&c.expiresAtMs>Date.now(),'AUTH.TENANT.INVALID_CLAIMS');
-    invariant(await this.auth.authorize(c),'AUTH.TENANT.FORBIDDEN');
+    invariant(await this.auth.authorize(c)===true,'AUTH.TENANT.FORBIDDEN');
     const r=await this.registry.active(c.gymId);
     invariant(c.expiresAtMs>Date.now(),'AUTH.TENANT.EXPIRED');
     const lease={scope:Object.freeze({...c,databaseIdentifier:r.databaseIdentifier,registryRevision:r.revision}),active:true};

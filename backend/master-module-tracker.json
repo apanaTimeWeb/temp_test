@@ -1222,6 +1222,9 @@
     "source": "backend/src/core/database",
     "evidence": "backend/database-architecture/fdb1/work-package-ledger.json",
     "businessEntities": "NOT_STARTED",
-    "release": "NOT_VERIFIED"
+    "release": "NOT_VERIFIED",
+    "revision": "R2",
+    "smokeTestsPassed": 19,
+    "dependencyApproval": "PENDING"
   }
 }

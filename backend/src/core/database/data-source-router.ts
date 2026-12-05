@@ -30,6 +30,11 @@ export class DataSourceRouter<S extends ManagedDataSource> {
       e.quarantined=true;await e.source.close();this.tenants.delete(id);
     }
   }
+  private async evictLeastRecentlyUsed():Promise<void> {
+    const candidate=[...this.tenants.entries()].filter(([,e])=>e.leases===0).sort((a,b)=>a[1].idleSince-b[1].idleSince)[0];
+    if(!candidate)return;
+    const [id,e]=candidate;e.quarantined=true;await e.source.close();this.tenants.delete(id);
+  }
   private async lease<T>(e:Entry<S>,work:(s:S)=>Promise<T>):Promise<T> {
     try {invariant(!e.quarantined,'DATABASE.SOURCE.IDENTITY_MISMATCH');return await work(e.source);}
     finally {await this.serial(async()=>{e.leases--;e.idleSince=this.clock();});}
@@ -49,12 +54,23 @@ export class DataSourceRouter<S extends ManagedDataSource> {
       invariant(c.expiresAtMs>Date.now()&&r.databaseIdentifier===c.databaseIdentifier&&r.revision===c.registryRevision,'TENANT.REGISTRY.CONTEXT_STALE');
       invariant(this.context.current()===c,'AUTH.TENANT.CONTEXT_REQUIRED');
       let entry=this.tenants.get(r.databaseIdentifier);
-      if(!entry){invariant(this.tenants.size<this.policy.maxTenantPools,'DATABASE.POOL.CAPACITY');entry=await this.open(r.databaseIdentifier,'TENANT_DB');entry.owner=c.gymId;this.tenants.set(r.databaseIdentifier,entry);}
+      if(!entry){
+        if(this.tenants.size>=this.policy.maxTenantPools)await this.evictLeastRecentlyUsed();
+        invariant(this.tenants.size<this.policy.maxTenantPools,'DATABASE.POOL.CAPACITY');
+        entry=await this.open(r.databaseIdentifier,'TENANT_DB');entry.owner=c.gymId;this.tenants.set(r.databaseIdentifier,entry);
+      }
       invariant(entry.owner===c.gymId,'TENANT.REGISTRY.DATABASE_COLLISION');
       invariant(!entry.quarantined,'DATABASE.SOURCE.IDENTITY_MISMATCH');
       invariant(this.context.current()===c,'AUTH.TENANT.CONTEXT_REQUIRED');entry.leases++;return entry;
     });
-    return this.lease(e,work);
+    return this.lease(e,async source=>{
+      // Opening a connection can take time. Recheck after all acquisition awaits.
+      invariant(this.context.current()===c,'AUTH.TENANT.CONTEXT_REQUIRED');
+      const fresh=await this.registry.active(c.gymId);
+      invariant(fresh.databaseIdentifier===c.databaseIdentifier&&fresh.revision===c.registryRevision,'TENANT.REGISTRY.CONTEXT_STALE');
+      invariant(this.context.current()===c,'AUTH.TENANT.CONTEXT_REQUIRED');
+      return work(source);
+    });
   }
   async sweepIdle():Promise<void>{await this.serial(()=>this.evict());}
   async shutdown():Promise<void>{await this.serial(async()=>{

@@ -33,5 +33,28 @@ await check('wrong connected database quarantined and denied',async()=>{const ba
 await check('migration failure persists fail state; retry verifies before activation',async()=>{rows.set(A,row(A,'tenant_a','REQUESTED'));let fail=true;const steps:string[]=[];const port:MigrationPort={async withExclusive(_key,work){return work();},async createOrVerifyTenant(){steps.push('create');},async migrateTenant(){steps.push('migrate');if(fail)throw Error('migration failed');},async verifyTenant(){steps.push('verify');return {schemaVersion:'test-v1',verifiedAt:'2026-01-01T00:00:00Z'};},async migrateMaster(){steps.push('master');},async verifyMaster(){return true;}};const m=new MigrationOrchestrator(reg,port,policy);await assert.rejects(m.resumeTenant(A,ATT));assert.equal(rows.get(A)?.status,'MIGRATION_FAILED');await assert.rejects(reg.active(A));fail=false;assert.equal((await m.resumeTenant(A,ATT)).status,'ACTIVE');assert.deepEqual(steps,['create','migrate','migrate','verify']);assert.equal(audits,6);await m.runMaster();assert.equal(steps.at(-1),'master');});
 await check('duplicate database registration denied',async()=>{rows.set(B,row(B,'tenant_a'));await assert.rejects(ctx.run('a',async()=>{}));await assert.rejects(ctx.run('b',async()=>{}));rows.set(B,row(B,'tenant_b'));});
 await check('detached async context revoked after request completion',async()=>{let release!:()=>void;const gate=new Promise<void>(r=>release=r);let late!:Promise<void>;await ctx.run('a',async()=>{late=gate.then(async()=>{await assert.rejects(router.withTenant(async()=>{}));});});release();await late;});
+await check('registry suspension during pool open prevents callback',async()=>{
+  let called=false;
+  const race=new DataSourceRouter(policy,{async open(o){rows.set(A,{...rows.get(A)!,status:'SUSPENDED',revision:1});return {databaseIdentifier:o.databaseIdentifier,async close(){}};}},reg,ctx);
+  await assert.rejects(ctx.run('a',()=>race.withTenant(async()=>{called=true;})));
+  assert.equal(called,false);await race.shutdown();rows.set(A,row(A,'tenant_a'));
+});
+await check('full cache evicts idle LRU but never leased source',async()=>{
+  const small=validatePolicy({...p,maxTenantPools:1});const evicted:string[]=[];
+  const r=new DataSourceRouter(small,{async open(o){return {databaseIdentifier:o.databaseIdentifier,async close(){evicted.push(o.databaseIdentifier);}};}},reg,ctx,()=>0);
+  await ctx.run('a',()=>r.withTenant(async()=>{}));await ctx.run('b',()=>r.withTenant(async()=>{}));assert.deepEqual(evicted,['tenant_a']);
+  let release!:()=>void;let start!:()=>void;const gate=new Promise<void>(r=>release=r),ready=new Promise<void>(r=>start=r);
+  const held=ctx.run('b',()=>r.withTenant(async()=>{start();await gate;}));await ready;
+  await assert.rejects(ctx.run('a',()=>r.withTenant(async()=>{})),/DATABASE.POOL.CAPACITY/);assert.deepEqual(evicted,['tenant_a']);release();await held;await r.shutdown();
+});
+await check('malformed truthy authorization and extra claim fields rejected or stripped',async()=>{
+  const invalid=new TenantContext({...auth,async authorize(){return 'yes' as unknown as boolean;}},reg);await assert.rejects(invalid.run('a',async()=>{}));
+  const extra=new TenantContext({...auth,async verifyJwt(t){return {...await auth.verifyJwt(t),role:'untrusted-extra'};}},reg);
+  await extra.run('a',async()=>{assert.equal('role' in extra.current(),false);});
+});
+await check('registry transition refuses same revision with different database identity',async()=>{
+  rows.set(A,row(A,'tenant_a','REQUESTED'));const old=await reg.get(A);rows.set(A,{...rows.get(A)!,databaseIdentifier:'tenant_c'});
+  await assert.rejects(reg.transition(old,'PROVISIONING'),/TENANT.REGISTRY.CONFLICT/);rows.set(A,row(A,'tenant_a'));
+});
 await check('shutdown stops new acquisitions',async()=>{await router.shutdown();await assert.rejects(router.withMaster(async()=>{}));});
 process.stdout.write('TOTAL '+assertions+' passed\n');

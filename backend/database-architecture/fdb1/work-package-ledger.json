@@ -7,49 +7,69 @@
       "wp": "WP-01",
       "status": "PARTIALLY_COMPLIANT",
       "implemented": "Dependency discovery and approval request; no backend package manifest or lockfile",
-      "pending": "Exact compatible security-reviewed pins; explicit dependency approval"
+      "pending": "Exact compatible security-reviewed pins; explicit dependency approval",
+      "r2": [
+        "Version candidate approval checkpoint updated; exact compatibility and security NOT_VERIFIED"
+      ]
     },
     {
       "wp": "WP-02",
       "status": "PARTIALLY_COMPLIANT",
       "implemented": "BaseEntity and ImmutableBaseEntity field shapes; immutable metadata excludes deletedAt",
-      "pending": "TypeORM decorators/EntitySchema binding, PK defaults and real metadata tests"
+      "pending": "TypeORM decorators/EntitySchema binding, PK defaults and real metadata tests",
+      "r2": []
     },
     {
       "wp": "WP-03",
       "status": "PARTIALLY_COMPLIANT",
       "implemented": "Master DataSource factory port, explicit pool budget and timeout validation, identity check, synchronize:false",
-      "pending": "Real TypeORM/pg factory, config/secret provider, timeout enforcement and integration"
+      "pending": "Real TypeORM/pg factory, config/secret provider, timeout enforcement and integration",
+      "r2": []
     },
     {
       "wp": "WP-04",
       "status": "PARTIALLY_COMPLIANT",
       "implemented": "Canonical library registry lifecycle, schema version checks, unique database owner check, CAS/audit contract",
-      "pending": "Approved persistent MasterRegistryStore, schema and transactional unique constraint/audit implementation"
+      "pending": "Approved persistent MasterRegistryStore, schema and transactional unique constraint/audit implementation",
+      "r2": [
+        "F-DB1-R2-04"
+      ]
     },
     {
       "wp": "WP-05",
       "status": "PARTIALLY_COMPLIANT",
       "implemented": "AsyncLocalStorage authorization boundary, context revocation, scoped routing, bounded pooling, single-flight, idle sweep, lease accounting",
-      "pending": "Actual JWT verifier/RBAC authorization, live PostgreSQL pool, global multi-process budget, cancellation/transaction timeout, shutdown wiring"
+      "pending": "Actual JWT verifier/RBAC authorization, live PostgreSQL pool, global multi-process budget, cancellation/transaction timeout, shutdown wiring",
+      "r2": [
+        "F-DB1-R2-01",
+        "F-DB1-R2-02",
+        "F-DB1-R2-03"
+      ]
     },
     {
       "wp": "WP-06",
       "status": "PARTIALLY_COMPLIANT",
       "implemented": "Fail-closed gym/branch read predicate composition and filter allowlist",
-      "pending": "Actual TypeORM query adapter, tenant-safe mutation methods, SQL AST/real database tests"
+      "pending": "Actual TypeORM query adapter, tenant-safe mutation methods, SQL AST/real database tests",
+      "r2": []
     },
     {
       "wp": "WP-07",
       "status": "PARTIALLY_COMPLIANT",
       "implemented": "Master migration verification and resumable tenant orchestration with failure transitions",
-      "pending": "Persistent migration manifests, distributed exclusivity, idempotent DDL adapters, actual migrations and recovery tests"
+      "pending": "Persistent migration manifests, distributed exclusivity, idempotent DDL adapters, actual migrations and recovery tests",
+      "r2": []
     },
     {
       "wp": "WP-08",
       "status": "PARTIALLY_COMPLIANT",
       "implemented": "Strict TS check and 15 native smoke checks on exact committed blobs with test doubles",
-      "pending": "Jest/pg-mem/PostgreSQL/NestJS integration and full architecture release gate"
+      "pending": "Jest/pg-mem/PostgreSQL/NestJS integration and full architecture release gate",
+      "r2": [
+        "19 native smoke checks and strict TS PASS"
+      ]
     }
-  ]
+  ],
+  "revision": "R2",
+  "audit": "database-architecture/fdb1/source-audit-r2.md"
 }

@@ -12,8 +12,12 @@ PASS wrong connected database quarantined and denied
 PASS migration failure persists fail state; retry verifies before activation
 PASS duplicate database registration denied
 PASS detached async context revoked after request completion
+PASS registry suspension during pool open prevents callback
+PASS full cache evicts idle LRU but never leased source
+PASS malformed truthy authorization and extra claim fields rejected or stripped
+PASS registry transition refuses same revision with different database identity
 PASS shutdown stops new acquisitions
-TOTAL 15 passed
+TOTAL 19 passed
 TEST_EXIT=0
-TYPECHECK_EXIT=0
-Node v22.16.0; TypeScript 5.8.3. Mock-port smoke harness only.
+TSC_EXIT=0
+Node v22.16.0; TypeScript 5.8.3; mock-port only.
