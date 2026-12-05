@@ -1,0 +1,406 @@
+{
+  "scope": "superadmin",
+  "domains": [
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys-rate-limits",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-dashboard",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-resilience",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-overview",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-logs",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-overview",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-directory",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries",
+          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "implementation": "NOT_STARTED",
+          "verification": "NOT_RUN"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+# Superadmin backend structure scaffold
+
+This commit reserves the exact non-conditional filenames from the consolidated Superadmin blueprint. Files are intentionally non-executable structural reservations, not implemented modules, APIs, tests, migrations, or production-ready documentation. No fake passing tests are supplied. Conditional paths are listed in superadmin-structure-status.json and remain uncreated pending ownership and Rule 67 decisions. Shared infrastructure is not duplicated; legacy cached Python artifacts remain untouched. All 25 domain and 46 submodule boundaries remain proposed until contract and ownership freeze.

@@ -1,0 +1,3 @@
+// RESPONSIBILITY: Reserved structural path for api-access-keys-rate-limits.module.ts.
+// FLOW: No executable behavior until the owning work package and contracts are approved.
+// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.

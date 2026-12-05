@@ -1,0 +1,11 @@
+{
+  "role": "superadmin",
+  "domain": "superadmin-security",
+  "submodule": "security-ip-firewall",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "contractStatus": "NOT_VERIFIED",
+  "mockCatalogImplemented": false,
+  "offlineTestable": false,
+  "implementationStatus": "STRUCTURAL_SCAFFOLD_ONLY"
+}
