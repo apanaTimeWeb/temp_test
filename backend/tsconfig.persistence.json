@@ -90,6 +90,7 @@
     "src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-candidate-provider.service.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-review-preparation.service.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-read.service.ts",
-    "src/backend-superadmin/superadmin-core/superadmin-core-feature-flag.service.ts"
+    "src/backend-superadmin/superadmin-core/superadmin-core-feature-flag.service.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-plan-limit-read.repository.ts"
   ]
 }
