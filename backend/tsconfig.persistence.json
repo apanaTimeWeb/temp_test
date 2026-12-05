@@ -93,6 +93,16 @@
     "src/backend-superadmin/superadmin-core/superadmin-core-feature-flag.service.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-plan-limit-read.repository.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-snapshot-read.repository.ts",
-    "src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-pending-read.repository.ts"
+    "src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-pending-read.repository.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-repositories/superadmin-security-ip-firewall-ip-rule.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-migrations/1796477400001-SuperadminSecurityIpFirewall-CreateConditionalSchema.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-repositories/superadmin-security-login-security-login-policy.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-migrations/1796477400002-SuperadminSecurityLoginSecurity-CreateConditionalSchema.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-repositories/superadmin-security-password-policy-password-policy.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-migrations/1796477400003-SuperadminSecurityPasswordPolicy-CreateConditionalSchema.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-repositories/superadmin-security-mfa-mfa-policy.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-migrations/1796477400004-SuperadminSecurityMfa-CreateConditionalSchema.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-repositories/superadmin-security-threats-threat-record.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-migrations/1796477400005-SuperadminSecurityThreats-CreateConditionalSchema.ts"
   ]
 }

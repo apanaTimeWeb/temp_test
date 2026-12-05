@@ -1,4 +1,33 @@
-// RESPONSIBILITY: Reserve the proposed database entity path superadmin-security-ip-firewall-ip-rule.entity.ts.
-// FLOW: No runtime execution or registration. Implement only after applicability, ownership and contracts are verified.
-// STRUCTURAL_RESERVATION_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Rule 67: PENDING. Do not infer an API, table, provider, permission or migration from this filename.
+// RESPONSIBILITY: Conditional MASTER_DB security persistence; not live enforcement.
+// CIDR uses native PostgreSQL network type. Equal active networks unique regardless of rule type; overlap, trusted proxy/client IP and lockout-safe rule precedence require host contract. Client addedBy is not trusted actor identity.
+import { Entity, Column, Check, Unique, Index, ManyToOne, JoinColumn } from 'typeorm';
+import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+
+@Entity('superadmin_security_ip_rules')
+@Check('CHK_superadmin_security_ip_rules_type', "rule_type IN ('ALLOWED','BLOCKED')")
+@Check('CHK_superadmin_security_ip_rules_reason', "length(btrim(reason)) BETWEEN 1 AND 4000")
+@Check('CHK_superadmin_security_ip_rules_revision', "revision >= 0")
+
+@Index('IDX_superadmin_security_ip_rules_actor', ["addedById"])
+@Index('IDX_superadmin_security_ip_rules_created', ["createdAt"])
+@Index('UQ_superadmin_security_ip_rules_active_range', ["ipRange"], {unique:true,where:"deleted_at IS NULL"})
+export class SuperadminSecurityIpFirewallIpRuleEntity extends BaseMasterEntity {
+  @Column({"name":"ip_range","type":"cidr","nullable":false})
+  declare ipRange: string;
+
+  @Column({"name":"rule_type","type":"text","nullable":false})
+  declare ruleType: string;
+
+  @Column({"name":"reason","type":"text","nullable":false})
+  declare reason: string;
+
+  @Column({"name":"added_by_id","type":"uuid","nullable":false})
+  declare addedById: string;
+
+  @Column({"name":"revision","type":"integer","nullable":false})
+  declare revision: number;
+
+  @ManyToOne('CoreUsersEntity', {nullable:false,onDelete:'RESTRICT',cascade:false})
+  @JoinColumn({name:'added_by_id',referencedColumnName:'id',foreignKeyConstraintName:'FK_superadmin_security_ip_rules_actor'})
+  declare actorRelation: unknown;
+}
