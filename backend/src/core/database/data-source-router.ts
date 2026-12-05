@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Separate master and tenant connections; bound process-wide pools and lease lifetimes.
 import {invariant,validatePolicy,type DatabasePolicy} from './database-policy.ts';
-import {TenantContext} from './tenant-context.ts';
-import {TenantRegistry} from './tenant-registry.ts';
+import type {TenantContext} from './tenant-context.ts';
+import type {TenantRegistry} from './tenant-registry.ts';
 export interface ManagedDataSource {readonly databaseIdentifier:string; close():Promise<void>}
 // New adapter port: verify connected database, apply exact installed driver options, disable synchronize.
 export interface DataSourceFactory<S extends ManagedDataSource> {
@@ -48,10 +48,12 @@ export class DataSourceRouter<S extends ManagedDataSource> {
   }
   async withTenant<T>(work:(s:S)=>Promise<T>):Promise<T> {
     const c=this.context.current();
+    invariant(!this.closing,'DATABASE.ROUTER.CLOSING');
+    // Registry I/O may itself lease the master pool. Never await it under the pool mutex.
+    const r=await this.registry.active(c.gymId);
+    invariant(c.expiresAtMs>Date.now()&&r.databaseIdentifier===c.databaseIdentifier&&r.revision===c.registryRevision,'TENANT.REGISTRY.CONTEXT_STALE');
     const e=await this.serial(async()=>{
       invariant(!this.closing,'DATABASE.ROUTER.CLOSING');await this.evict();
-      const r=await this.registry.active(c.gymId);
-      invariant(c.expiresAtMs>Date.now()&&r.databaseIdentifier===c.databaseIdentifier&&r.revision===c.registryRevision,'TENANT.REGISTRY.CONTEXT_STALE');
       invariant(this.context.current()===c,'AUTH.TENANT.CONTEXT_REQUIRED');
       let entry=this.tenants.get(r.databaseIdentifier);
       if(!entry){
@@ -69,6 +71,7 @@ export class DataSourceRouter<S extends ManagedDataSource> {
       const fresh=await this.registry.active(c.gymId);
       invariant(fresh.databaseIdentifier===c.databaseIdentifier&&fresh.revision===c.registryRevision,'TENANT.REGISTRY.CONTEXT_STALE');
       invariant(this.context.current()===c,'AUTH.TENANT.CONTEXT_REQUIRED');
+      invariant(source.databaseIdentifier===c.databaseIdentifier,'DATABASE.SOURCE.IDENTITY_MISMATCH');
       return work(source);
     });
   }
