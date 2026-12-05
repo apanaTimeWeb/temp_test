@@ -12911,7 +12911,7 @@
   "implementedOwnershipOverlay": {
     "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
     "sourceCommit": "66bf494a13c63fa8fd445b98b45770b7633583d0",
-    "scope": "27 implemented source tables, including separate platform SaaS accounting ledger; 76 R3 candidates remain a historical proposal.",
+    "scope": "27 registered source entities; two additional gated entity source candidates in conditionalOwnershipOverlay",
     "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
     "tables": [
       {
@@ -13159,6 +13159,32 @@
       }
     ],
     "unresolvedR3": 48,
-    "architectureDecision": "Platform ledger candidate names resolved to explicit superadmin Accounting MASTER_DB physical names; operational TENANT_DB ledger not claimed."
+    "architectureDecision": "Platform ledger candidate names resolved to explicit superadmin Accounting MASTER_DB physical names; operational TENANT_DB ledger not claimed.",
+    "conditionalSourceCandidates": 2,
+    "remainingWithoutEntitySource": 46
+  },
+  "conditionalOwnershipOverlay": {
+    "status": "CONDITIONAL_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+    "sourceCommit": "d578b388ece0e131ec197c86a0bf6e0c66b4f075",
+    "tables": [
+      {
+        "logical": "payment_transaction_receipts",
+        "physical": "superadmin_billing_payment_receipts",
+        "db": "MASTER_DB",
+        "owner": "superadmin/billing-invoices",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-payment-receipt.entity.ts",
+        "className": "SuperadminBillingInvoicesPaymentReceiptEntity",
+        "activation": "BLOCKED"
+      },
+      {
+        "logical": "credit_notes",
+        "physical": "superadmin_billing_credit_notes",
+        "db": "MASTER_DB",
+        "owner": "superadmin/billing-invoices",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-credit-note.entity.ts",
+        "className": "SuperadminBillingInvoicesCreditNoteEntity",
+        "activation": "BLOCKED"
+      }
+    ]
   }
 }

@@ -209,7 +209,7 @@
     "closure": "NOT_VERIFIED"
   },
   "entityFirstPhase6": {
-    "status": "PARTIALLY_DELIVERED_BLOCKED",
+    "status": "SOURCE_CANDIDATES_WRITTEN_ACTIVATION_BLOCKED",
     "sourceCommit": "8eef0caeadf235647ef5dba16b03d432151c21e3",
     "stats": {
       "entities": 2,
@@ -321,6 +321,46 @@
       "rule67": "SOURCE_CONFLICT / CONTRACT_CONFLICT",
       "rule77": "INTERNAL_ACCOUNTING_DEPENDENCY_SOURCE_IMPLEMENTED; HOST_BINDING_UNVERIFIED",
       "closure": "NOT_VERIFIED"
-    }
+    },
+    "conditionalEvidence": {
+      "status": "CONDITIONAL_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+      "sourceCommit": "d578b388ece0e131ec197c86a0bf6e0c66b4f075",
+      "registry": "backend/database-architecture/entity-phase1/phase6/conditional-financial-evidence-schema.json",
+      "verification": "backend/database-architecture/entity-phase1/phase6/conditional-financial-evidence-verification.json",
+      "stats": {
+        "entities": 2,
+        "migrations": 1,
+        "columns": 27,
+        "physicalForeignKeys": 5,
+        "checks": 13,
+        "uniqueConstraints": 6,
+        "indexes": 4,
+        "triggers": 6,
+        "functions": 2
+      },
+      "phase6Substeps": {
+        "6.5": "PAYMENT_RECEIPT_ENTITY_SOURCE_WRITTEN_ACTIVATION_BLOCKED",
+        "6.6": "FULL_CREDIT_NOTE_ENTITY_SOURCE_WRITTEN_ACTIVATION_BLOCKED",
+        "6.7": "CONDITIONAL_MIGRATION_SOURCE_WRITTEN_NOT_REGISTERED",
+        "6.8": "73_STATIC_SOURCE_CHECKS_PASS_6_LOCAL_DOMAIN_TESTS_PASS_POSTGRES_NOT_RUN"
+      },
+      "candidateBaseline": 76,
+      "registeredEntitySources": 27,
+      "conditionalEntitySources": 2,
+      "totalEntitySources": 29,
+      "remainingWithoutEntitySource": 46,
+      "noSeparateTable": 1,
+      "unresolvedIncludingConditional": 48,
+      "registeredMigrationSources": 16,
+      "conditionalMigrationSources": 1,
+      "totalMigrationSources": 17,
+      "localDomainTestsPassed": 6,
+      "sourceChecksPassed": 73,
+      "closure": "NOT_VERIFIED"
+    },
+    "totalEntitySources": 29,
+    "conditionalEntitySources": 2,
+    "remainingWithoutEntitySource": 46,
+    "totalMigrationSources": 17
   }
 }
