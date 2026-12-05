@@ -46,7 +46,8 @@
     "repairedSourceFindings": 4,
     "approvalCheckpoint": "database-architecture/fdb1/dependency-approval-checkpoint-r2.json",
     "ormSource": "MASTER_CORE_COHORT_1",
-    "masterRegistryAdapter": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
+    "masterRegistryAdapter": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED",
+    "tenantDataSource": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
   },
   "entityFirstPhase1": {
     "revision": "R3",
@@ -111,5 +112,36 @@
     "closure": "NOT_VERIFIED",
     "registryAdapter": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED",
     "postgresHarness": "SOURCE_CREATED_NOT_RUN"
+  },
+  "entityFirstPhase4": {
+    "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
+    "stats": {
+      "entities": 3,
+      "migrations": 2,
+      "master": 1,
+      "tenant": 2,
+      "columns": 45,
+      "physicalForeignKeys": 3,
+      "logicalReferences": 3,
+      "uniqueConstraints": 2,
+      "partialUniqueIndexes": 1,
+      "checks": 17,
+      "indexes": 7
+    },
+    "implementedLogicalTables": [
+      "onboarding_setups",
+      "branches",
+      "branch_manager_assignments"
+    ],
+    "noTable": [
+      "library_profiles"
+    ],
+    "candidateBaseline": 76,
+    "cumulativeSourceEntities": 19,
+    "remainingCandidates": 56,
+    "registry": "backend/database-architecture/entity-phase1/phase4/implemented-phase4-schema.json",
+    "frontendChangeRequired": true,
+    "postgresRuntime": "NOT_RUN",
+    "closure": "NOT_VERIFIED"
   }
 }

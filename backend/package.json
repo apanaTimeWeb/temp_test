@@ -11,7 +11,10 @@
     "build:persistence": "tsc -p tsconfig.persistence.json",
     "test:foundation": "node --experimental-transform-types tests/fdb1/foundation-smoke.ts",
     "test:core-schema": "node --test tests/entity-first/core-schema-static.test.mjs",
-    "test:core-postgres": "node --test tests/entity-first/core-postgres.integration.test.mjs"
+    "test:core-postgres": "node --test tests/entity-first/core-postgres.integration.test.mjs",
+    "test:phase4-domain": "node --experimental-transform-types --test tests/entity-first/phase4-domain.test.ts",
+    "test:phase4-static": "node --test tests/entity-first/phase4-schema-static.test.mjs",
+    "test:phase4-postgres": "node --test tests/entity-first/phase4-postgres.integration.test.mjs"
   },
   "dependencies": {
     "typeorm": "1.1.3",

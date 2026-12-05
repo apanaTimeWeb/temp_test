@@ -17,7 +17,7 @@ test('core schema, named FK, scoped registry CAS, append-only guards and safe do
     await source.initialize();
     assert.equal((await source.query('SELECT current_database() AS n'))[0].n,database);
     assert.equal((await source.query("SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f','S')"))[0].n,0,'test database public schema must be empty');
-    assert.equal((await source.runMigrations({transaction:'all'})).length,7);
+    assert.equal((await source.runMigrations({transaction:'all'})).length,8);
     const { readFileSync }=await import('node:fs');
     const schema=JSON.parse(readFileSync(new URL('../../database-architecture/entity-phase1/core-entities/implemented-core-schema.json',import.meta.url),'utf8'));
     for(const t of schema.tables){
@@ -31,9 +31,9 @@ test('core schema, named FK, scoped registry CAS, append-only guards and safe do
       assert.deepEqual(metadata.columns.map(x=>x.databaseName).sort(),t.columns.map(x=>x.name).sort());
     }
     // Verify reversible empty-schema rollback, then restore schema before test data.
-    for(let i=0;i<7;i++)await source.undoLastMigration({transaction:'all'});
+    for(let i=0;i<8;i++)await source.undoLastMigration({transaction:'all'});
     assert.equal((await source.query("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname='public' AND tablename NOT IN ('migrations')"))[0].n,0);
-    assert.equal((await source.runMigrations({transaction:'all'})).length,7);
+    assert.equal((await source.runMigrations({transaction:'all'})).length,8);
     const library=randomUUID(),actor=randomUUID(),attempt=randomUUID(),db='tenant_integration_a';
     await source.query("INSERT INTO public.users(id,display_name,email,status,revision) VALUES ($1,'Test actor',$2,'ACTIVE',0)",[actor,actor+'@example.invalid']);
     await source.query("INSERT INTO public.libraries(id,code,name,city,status,revision) VALUES ($1,'TST1','Test library','Test city','DRAFT',0)",[library]);
@@ -57,6 +57,8 @@ test('core schema, named FK, scoped registry CAS, append-only guards and safe do
     await assert.rejects(source.query('TRUNCATE public.audit_logs'));
     await assert.rejects(source.query("INSERT INTO public.role_user_assignments(id,role_id,user_id) VALUES ($1,$2,$3)",[randomUUID(),randomUUID(),actor]));
     await source.query("INSERT INTO public.idempotency_keys(id,actor_id,tenant_scope_key,endpoint_key,idempotency_key,request_fingerprint,status) VALUES ($1,$2,'platform','test',$3,$4,'PENDING')",[randomUUID(),actor,randomUUID(),'a'.repeat(64)]);
+    await source.query("INSERT INTO public.superadmin_libraries_onboarding_setups(id,library_id,created_by_id,library_name,address,city,seat_count,seat_prefix,shift_draft,plan_draft,workflow_view,revision) VALUES ($1,$2,$3,'Test library','Test address','Patna',10,'A',$4::jsonb,$5::jsonb,'overview',0)",[randomUUID(),library,actor,JSON.stringify([{name:'Morning',start:'08:00',end:'12:00'}]),JSON.stringify([{name:'Monthly',days:30,priceMinor:'100000',currency:'INR'}])]);
+    await assert.rejects(source.query("INSERT INTO public.superadmin_libraries_onboarding_setups(id,created_by_id,library_name,address,city,seat_count,seat_prefix,shift_draft,plan_draft,workflow_view,revision) VALUES ($1,$2,'Test library','Test address','Patna',0,'A','[]','[]','overview',0)",[randomUUID(),actor]));
     await assert.rejects(source.undoLastMigration({transaction:'all'}),/Refusing to drop nonempty/);
   } finally {if(source.isInitialized)await source.destroy();}
 });

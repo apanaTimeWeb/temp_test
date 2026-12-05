@@ -178,3 +178,9 @@ No independent bootstrap or sibling imports. Host integration and compilation NO
 | Version | Date | Change |
 |---|---|---|
 | 0.0.0 | 2026-12-05 | Structural reconciliation; no release or implementation claim. |
+
+
+### Phase 4 persistence decision
+
+Sole approved greenfield owner of branches and branch_manager_assignments TENANT_DB; composite FK, indexed logical UUIDs to master, Admin/Manager consumers. Rule 67 FRONTEND_CHANGE_REQUIRED.
+See phase4/implemented-phase4-schema.json and integration guide; source only, runtime not verified.

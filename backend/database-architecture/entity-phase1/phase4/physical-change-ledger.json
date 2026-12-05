@@ -1,0 +1,70 @@
+{
+  "baseCommit": "aa0934d96ff9977102dd431d375540e717a3ef9e",
+  "branch": "gpt-superadmin-backend-review",
+  "approvedBranchExpected": "837fe4925ab85c2e8cd8ab0e21f9064cfa289200",
+  "frontendExpectedSha": "ed45c98147b0c465eb0216aae3a8f6bfe25a33d0",
+  "sourceChanges": [
+    "backend/src/core/entities/base-tenant.entity.ts",
+    "backend/src/core/entities/base-branch-scoped.entity.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-repositories/superadmin-libraries-onboarding-setup-onboarding-state.entity.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-manager-assignment.entity.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-migrations/1796475552644-SuperadminLibrariesOnboardingSetup-CreateDrafts.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796475552645-SuperadminBranchesOverview-CreateBranches.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-domain/superadmin-libraries-onboarding-setup-onboarding-state.domain.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-branch.domain.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-manager-assignment.domain.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-mappers/superadmin-libraries-onboarding-setup-onboarding-state.mapper.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-mappers/superadmin-branches-overview-branch.mapper.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-mappers/superadmin-branches-overview-manager-assignment.mapper.ts",
+    "backend/src/core/database/master-superadmin-schema.registry.ts",
+    "backend/src/core/database/tenant-schema.registry.ts",
+    "backend/src/core/database/typeorm-master-data-source.ts",
+    "backend/src/core/database/typeorm-tenant-data-source.ts",
+    "backend/src/core/tenant-registry/repositories/core-master-tenant-registry.repository.ts",
+    "backend/tests/entity-first/phase4-domain.test.ts",
+    "backend/tests/entity-first/phase4-schema-static.test.mjs",
+    "backend/tests/entity-first/phase4-postgres.integration.test.mjs",
+    "backend/tests/entity-first/core-postgres.integration.test.mjs",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/libraries-onboarding-setup-backend-feature.md",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/branches-overview-backend-feature.md",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/libraries-profile-configuration-backend-feature.md"
+  ],
+  "migrations": [
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-migrations/1796475552644-SuperadminLibrariesOnboardingSetup-CreateDrafts.ts",
+      "className": "SuperadminLibrariesOnboardingSetupCreateDrafts1796475552644",
+      "db": "MASTER_DB",
+      "timestamp": 1796475552644,
+      "tables": [
+        "onboarding_setups"
+      ],
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796475552645-SuperadminBranchesOverview-CreateBranches.ts",
+      "className": "SuperadminBranchesOverviewCreateBranches1796475552645",
+      "db": "TENANT_DB",
+      "timestamp": 1796475552645,
+      "tables": [
+        "branches",
+        "branch_manager_assignments"
+      ],
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    }
+  ],
+  "stats": {
+    "entities": 3,
+    "migrations": 2,
+    "master": 1,
+    "tenant": 2,
+    "columns": 45,
+    "physicalForeignKeys": 3,
+    "logicalReferences": 3,
+    "uniqueConstraints": 2,
+    "partialUniqueIndexes": 1,
+    "checks": 17,
+    "indexes": 7
+  },
+  "closure": "NOT_VERIFIED"
+}

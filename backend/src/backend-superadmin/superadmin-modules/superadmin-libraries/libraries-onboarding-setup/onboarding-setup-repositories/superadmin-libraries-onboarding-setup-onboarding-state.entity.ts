@@ -1,4 +1,61 @@
-// RESPONSIBILITY: Reserve the proposed database entity path superadmin-libraries-onboarding-setup-onboarding-state.entity.ts.
-// FLOW: No runtime execution or registration. Implement only after applicability, ownership and contracts are verified.
-// STRUCTURAL_RESERVATION_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Rule 67: PENDING. Do not infer an API, table, provider, permission or migration from this filename.
+// RESPONSIBILITY: MASTER_DB schema, sole owner superadmin/libraries-onboarding-setup.
+import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
+import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+
+@Entity('superadmin_libraries_onboarding_setups')
+@Check('CHK_superadmin_libraries_onboarding_setups_seats', "seat_count BETWEEN 1 AND 9999")
+@Check('CHK_superadmin_libraries_onboarding_setups_prefix', "length(btrim(seat_prefix)) BETWEEN 1 AND 3")
+@Check('CHK_superadmin_libraries_onboarding_setups_revision', "revision >= 0")
+@Check('CHK_superadmin_libraries_onboarding_setups_name', "length(btrim(library_name)) BETWEEN 2 AND 120")
+@Check('CHK_superadmin_libraries_onboarding_setups_address', "length(btrim(address)) BETWEEN 5 AND 300")
+@Check('CHK_superadmin_libraries_onboarding_setups_city', "length(btrim(city)) BETWEEN 2 AND 120")
+@Check('CHK_superadmin_libraries_onboarding_setups_shifts', "CASE WHEN jsonb_typeof(shift_draft) = 'array' THEN jsonb_array_length(shift_draft) BETWEEN 1 AND 100 ELSE false END")
+@Check('CHK_superadmin_libraries_onboarding_setups_plans', "CASE WHEN jsonb_typeof(plan_draft) = 'array' THEN jsonb_array_length(plan_draft) BETWEEN 1 AND 100 ELSE false END")
+@Check('CHK_superadmin_libraries_onboarding_setups_workflow', "workflow_view = 'overview'")
+@Index('IDX_superadmin_libraries_onboarding_setups_library_id', ["libraryId"])
+@Index('IDX_superadmin_libraries_onboarding_setups_created_by_id', ["createdById"])
+export class OnboardingSetupEntity extends BaseMasterEntity {
+  @Column({"name":"library_id","type":"uuid","nullable":true})
+  declare libraryId: string | null;
+
+  @Column({"name":"created_by_id","type":"uuid","nullable":false})
+  declare createdById: string;
+
+  @Column({"name":"library_name","type":"text","nullable":false})
+  declare libraryName: string;
+
+  @Column({"name":"address","type":"text","nullable":false})
+  declare address: string;
+
+  @Column({"name":"city","type":"text","nullable":false})
+  declare city: string;
+
+  @Column({"name":"gst","type":"text","nullable":true})
+  declare gst: string | null;
+
+  @Column({"name":"seat_count","type":"int","nullable":false})
+  declare seatCount: number;
+
+  @Column({"name":"seat_prefix","type":"varchar","nullable":false,"length":3})
+  declare seatPrefix: string;
+
+  @Column({"name":"shift_draft","type":"jsonb","nullable":false})
+  declare shiftDraft: unknown;
+
+  @Column({"name":"plan_draft","type":"jsonb","nullable":false})
+  declare planDraft: unknown;
+
+  @Column({"name":"workflow_view","type":"text","nullable":false})
+  declare workflowView: string;
+
+  @Column({"name":"revision","type":"int","nullable":false})
+  declare revision: number;
+
+  @ManyToOne('LibrariesEntity', { nullable: true, onDelete: 'RESTRICT', cascade: false })
+  @JoinColumn({"name":"library_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_superadmin_libraries_onboarding_setups_libraries_library_id"})
+  declare libraryRelation: unknown;
+
+  @ManyToOne('UsersEntity', { nullable: false, onDelete: 'RESTRICT', cascade: false })
+  @JoinColumn({"name":"created_by_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_superadmin_libraries_onboarding_setups_users_created_by_id"})
+  declare creatorRelation: unknown;
+}

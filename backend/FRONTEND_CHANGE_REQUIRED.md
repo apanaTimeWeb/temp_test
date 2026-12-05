@@ -76,3 +76,63 @@ UI/UX impact: Actual saved/error state.
 Migration/compatibility: No duplicate master branches; existing tenant owner data preserved.
 Blocking severity: P0
 Can backend proceed without this change: NO — mutation parity blocked; owner schema independent.
+
+## Change FCR-006 — Authenticated My Profile
+
+ID: FCR-006
+Frontend file: app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/components/SuperadminLibrariesProfileConfigurationPageClient.tsx
+Exact location: 65–78,93–95,297–315
+Current frontend behavior: First row, personal profile, fake success after failures
+Required backend-compliant behavior: Resolve authenticated identity, not arbitrary library; real error and revision
+Architecture/security rule: 0G,39A,67,83
+Required frontend change: Bind subject, correct profile/phone/timezone contract and success state
+API contract impact: GET /api/v1/superadmin/libraries/profile; PUT /profile/{id}; mutual alignment required
+UI/UX impact: Correct identity and truthful success
+Migration/compatibility: No library_profiles table; core users separate from libraries
+Blocking severity: P0
+Can backend proceed without this change: NO — live feature parity blocked; independent schema source can proceed.
+
+## Change FCR-007 — Onboarding draft
+
+ID: FCR-007
+Frontend file: app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/components/SuperadminLibrariesOnboardingSetupPageClient.tsx
+Exact location: 56–95; API 15–27,34–48
+Current frontend behavior: First row, no library ID, ignores unsuccessful response, save called launch
+Required backend-compliant behavior: Authorize actor and optional target; select draft; distinguish save/launch
+Architecture/security rule: 39A,67,103,109
+Required frontend change: Explicit target/draft selection; check success; align INR minor mapping; no new launch assumed
+API contract impact: GET/POST onboarding-setup; target contract requires alignment
+UI/UX impact: Actual draft success/failure
+Migration/compatibility: No operational seat/shift/fee rows
+Blocking severity: P1
+Can backend proceed without this change: NO — live feature parity blocked; independent schema source can proceed.
+
+## Change FCR-008 — Branch tenant/metadata
+
+ID: FCR-008
+Frontend file: app/frontend_superadmin/superadmin_branches/branches_overview/api/superadmin_branches_overview.api.ts
+Exact location: 6–30,73–137,169–192
+Current frontend behavior: Hardcoded tenant ID/contact/capacity fallback and generic metadata
+Required backend-compliant behavior: Verified server target and typed allowlist, truthful projections
+Architecture/security rule: 0G,39A,39B,67,83
+Required frontend change: Remove fabricated fallbacks and unknown status coercion; authorized resource selection
+API contract impact: GET/POST/PUT branches/directory; target ID not trusted routing context
+UI/UX impact: Unavailable values instead of fake data
+Migration/compatibility: No master branch table or fixture import
+Blocking severity: P0
+Can backend proceed without this change: NO — live feature parity blocked; independent schema source can proceed.
+
+## Change FCR-009 — Transfer/closure safety
+
+ID: FCR-009
+Frontend file: app/frontend_superadmin/superadmin_branches/branches_overview/api/superadmin_branches_overview.api.ts; app/frontend_superadmin/superadmin_branches/branches_overview/schemas/superadmin_branches_overview.schema.ts
+Exact location: API 194–262; schema 24–38
+Current frontend behavior: Generic PUT manager name/email/phone; closure trusts client memberDues
+Required backend-compliant behavior: Verified user ID/RBAC, atomic assignment close/create; authoritative ledger dues and audit
+Architecture/security rule: 0G,39B,41,67,83,119
+Required frontend change: Align explicit command and resource selection; no client money authority
+API contract impact: Generic PUT insufficient; no endpoint invented
+UI/UX impact: True conflicts and permission errors
+Migration/compatibility: Retain assignment history; authoritative closure
+Blocking severity: P0
+Can backend proceed without this change: NO — live feature parity blocked; independent schema source can proceed.

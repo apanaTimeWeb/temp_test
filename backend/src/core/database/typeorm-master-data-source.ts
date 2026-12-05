@@ -3,6 +3,7 @@ import 'reflect-metadata';
 import { DataSource } from 'typeorm';
 import { validatePolicy, invariant, type DatabasePolicy } from './database-policy.js';
 import { MASTER_CORE_ENTITIES, MASTER_CORE_MIGRATIONS } from './master-schema.registry.js';
+import { MASTER_SUPERADMIN_ENTITIES, MASTER_SUPERADMIN_MIGRATIONS } from './master-superadmin-schema.registry.js';
 import { CanonicalConstraintNamingStrategy } from './canonical-constraint-naming.strategy.js';
 
 export interface MasterConnectionSettings {
@@ -21,7 +22,8 @@ export function createMasterDataSource(policyInput: DatabasePolicy, connection: 
     type: 'postgres', database: policy.masterDatabase, schema: 'public',
     host: connection.host, port: connection.port, username: connection.username, password: connection.password,
     ssl: { ca: connection.ca, rejectUnauthorized: true },
-    entities: MASTER_CORE_ENTITIES, migrations: MASTER_CORE_MIGRATIONS,
+    entities: [...MASTER_CORE_ENTITIES,...MASTER_SUPERADMIN_ENTITIES],
+    migrations: [...MASTER_CORE_MIGRATIONS,...MASTER_SUPERADMIN_MIGRATIONS],
     namingStrategy: new CanonicalConstraintNamingStrategy(),
     synchronize: false, migrationsRun: false, dropSchema: false,
     installExtensions: false, migrationsTransactionMode: 'all',

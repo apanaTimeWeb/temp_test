@@ -152,3 +152,9 @@ No independent bootstrap or sibling imports. Host integration and compilation NO
 | Version | Date | Change |
 |---|---|---|
 | 0.0.0 | 2026-12-05 | Structural reconciliation; no release or implementation claim. |
+
+
+### Phase 4 persistence decision
+
+Owns superadmin_libraries_onboarding_setups MASTER_DB; optional FK libraries, creator FK users; draft only. Rule 67 FRONTEND_CHANGE_REQUIRED.
+See phase4/implemented-phase4-schema.json and integration guide; source only, runtime not verified.

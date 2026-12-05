@@ -1,11 +1,7 @@
-// RESPONSIBILITY: Common tenant identity for TENANT_DB rows; never used for MASTER_DB.
+// RESPONSIBILITY: Common TENANT_DB gym scope; root branches have no redundant branch_id.
 import { Column } from 'typeorm';
 import { BaseMasterEntity } from './base-master.entity.js';
-
 export abstract class BaseTenantEntity extends BaseMasterEntity {
   @Column({ name: 'gym_id', type: 'uuid' })
   declare gymId: string;
-
-  @Column({ name: 'branch_id', type: 'uuid', nullable: true })
-  declare branchId: string | null;
 }

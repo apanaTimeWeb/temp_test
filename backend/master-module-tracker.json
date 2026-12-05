@@ -291,6 +291,11 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityPhase4": {
+            "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
+            "registry": "backend/database-architecture/entity-phase1/phase4/implemented-phase4-schema.json",
+            "frontendChangeRequired": true
           }
         }
       ]
@@ -667,6 +672,11 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityPhase4": {
+            "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
+            "registry": "backend/database-architecture/entity-phase1/phase4/implemented-phase4-schema.json",
+            "frontendChangeRequired": true
           }
         },
         {
@@ -719,6 +729,11 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityPhase4": {
+            "status": "NOT_APPLICABLE_AS_SEPARATE_TABLE",
+            "registry": "backend/database-architecture/entity-phase1/phase4/implemented-phase4-schema.json",
+            "frontendChangeRequired": true
           }
         }
       ]
@@ -1589,5 +1604,36 @@
     "release": "NOT_VERIFIED",
     "registryAdapter": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED",
     "postgresHarness": "NOT_RUN"
+  },
+  "entityFirstPhase4": {
+    "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
+    "stats": {
+      "entities": 3,
+      "migrations": 2,
+      "master": 1,
+      "tenant": 2,
+      "columns": 45,
+      "physicalForeignKeys": 3,
+      "logicalReferences": 3,
+      "uniqueConstraints": 2,
+      "partialUniqueIndexes": 1,
+      "checks": 17,
+      "indexes": 7
+    },
+    "implementedLogicalTables": [
+      "onboarding_setups",
+      "branches",
+      "branch_manager_assignments"
+    ],
+    "noTable": [
+      "library_profiles"
+    ],
+    "candidateBaseline": 76,
+    "cumulativeSourceEntities": 19,
+    "remainingCandidates": 56,
+    "registry": "backend/database-architecture/entity-phase1/phase4/implemented-phase4-schema.json",
+    "frontendChangeRequired": true,
+    "postgresRuntime": "NOT_RUN",
+    "closure": "NOT_VERIFIED"
   }
 }

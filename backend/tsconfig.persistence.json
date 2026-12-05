@@ -25,6 +25,22 @@
     "src/core/**/repositories/*.entity.ts",
     "src/core/**/migrations/master/*.ts",
     "src/core/tenant-registry/repositories/core-master-tenant-registry.repository.ts",
-    "src/core/database/tenant-registry.ts"
+    "src/core/database/tenant-registry.ts",
+    "src/core/entities/base-tenant.entity.ts",
+    "src/core/entities/base-branch-scoped.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-repositories/superadmin-libraries-onboarding-setup-onboarding-state.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-manager-assignment.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-migrations/1796475552644-SuperadminLibrariesOnboardingSetup-CreateDrafts.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796475552645-SuperadminBranchesOverview-CreateBranches.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-domain/superadmin-libraries-onboarding-setup-onboarding-state.domain.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-branch.domain.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-manager-assignment.domain.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-mappers/superadmin-libraries-onboarding-setup-onboarding-state.mapper.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-mappers/superadmin-branches-overview-branch.mapper.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-mappers/superadmin-branches-overview-manager-assignment.mapper.ts",
+    "src/core/database/master-superadmin-schema.registry.ts",
+    "src/core/database/tenant-schema.registry.ts",
+    "src/core/database/typeorm-tenant-data-source.ts"
   ]
 }

@@ -52,6 +52,9 @@ export class TypeOrmMasterRegistryStore implements MasterRegistryStore {
   public async registerRequested(libraryId:string,databaseIdentifier:string,attemptId:string,actorId:string):Promise<TenantRecord> {
     invariant(uuid(libraryId)&&uuid(attemptId)&&uuid(actorId)&&databaseName(databaseIdentifier)&&databaseIdentifier!==this.masterDatabase,'TENANT.REGISTRY.INVALID');
     return this.ds.transaction(async manager=>{
+      // FK alone allows soft-deleted identities. Check and lock both rows within the registration transaction.
+      invariant(rows(await manager.query('SELECT id FROM public.libraries WHERE id=$1 AND deleted_at IS NULL FOR SHARE',[libraryId])).length===1,'TENANT.REGISTRY.LIBRARY_NOT_AVAILABLE');
+      invariant(rows(await manager.query('SELECT id FROM public.users WHERE id=$1 AND deleted_at IS NULL FOR SHARE',[actorId])).length===1,'TENANT.REGISTRY.ACTOR_NOT_AVAILABLE');
       const result=rows(await manager.query('WITH inserted AS (INSERT INTO public.tenant_database_registries (id,library_id,database_identifier,status,provisioning_attempt_id,revision) VALUES ($1,$2,$3,$4,$5,0) RETURNING '+SELECT+') SELECT * FROM inserted',[randomUUID(),libraryId,databaseIdentifier,'REQUESTED',attemptId]));
       invariant(result.length===1,'TENANT.REGISTRY.CREATE_FAILED');
       const record=readRecord(result[0]);

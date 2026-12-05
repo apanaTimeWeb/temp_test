@@ -1,4 +1,13 @@
-// RESPONSIBILITY: Reserve the proposed conditional implementation artifact path superadmin-libraries-onboarding-setup-onboarding-state.mapper.ts.
-// FLOW: No runtime execution or registration. Implement only after applicability, ownership and contracts are verified.
-// STRUCTURAL_RESERVATION_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Rule 67: PENDING. Do not infer an API, table, provider, permission or migration from this filename.
+// RESPONSIBILITY: Map persistence to a pure validated draft, with explicit field whitelist.
+import { OnboardingSetupEntity } from '../onboarding-setup-repositories/superadmin-libraries-onboarding-setup-onboarding-state.entity.js';
+import { validateDraft,type OnboardingDraft } from '../onboarding-setup-domain/superadmin-libraries-onboarding-setup-onboarding-state.domain.js';
+export class OnboardingDraftMapper {
+  public static toDomain(e:OnboardingSetupEntity):OnboardingDraft {
+    const d={id:e.id,libraryId:e.libraryId,createdById:e.createdById,libraryName:e.libraryName,address:e.address,city:e.city,gst:e.gst,seatCount:e.seatCount,seatPrefix:e.seatPrefix,shiftDraft:e.shiftDraft,planDraft:e.planDraft,workflowView:e.workflowView,revision:e.revision,createdAt:e.createdAt,updatedAt:e.updatedAt,deletedAt:e.deletedAt} as OnboardingDraft;
+    validateDraft(d);
+    return {...d,shiftDraft:d.shiftDraft.map(s=>({name:s.name,start:s.start,end:s.end})),planDraft:d.planDraft.map(p=>({name:p.name,days:p.days,priceMinor:p.priceMinor,currency:p.currency}))};
+  }
+  public static toEntity(d:OnboardingDraft):OnboardingSetupEntity {
+    validateDraft(d);return Object.assign(new OnboardingSetupEntity(),this.toDomain(Object.assign(new OnboardingSetupEntity(),d)));
+  }
+}
