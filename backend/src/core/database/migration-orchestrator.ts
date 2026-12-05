@@ -12,7 +12,7 @@ export interface MigrationPort {
 }
 export class MigrationOrchestrator {
   constructor(private readonly registry:TenantRegistry,private readonly port:MigrationPort,private readonly policy:Readonly<DatabasePolicy>){}
-  async runMaster():Promise<void>{await this.port.withExclusive('master-migrations',async()=>{await this.port.migrateMaster(this.policy.masterDatabase,this.policy.schemaVersion);invariant(await this.port.verifyMaster(this.policy.masterDatabase,this.policy.schemaVersion),'DATABASE.MIGRATION.MASTER_UNVERIFIED');});}
+  async runMaster():Promise<void>{await this.port.withExclusive('master-migrations',async()=>{await this.port.migrateMaster(this.policy.masterDatabase,this.policy.schemaVersion);invariant(await this.port.verifyMaster(this.policy.masterDatabase,this.policy.schemaVersion)===true,'DATABASE.MIGRATION.MASTER_UNVERIFIED');});}
   async resumeTenant(libraryId:string,attemptId:string):Promise<Readonly<TenantRecord>> {
     invariant(uuid(libraryId)&&uuid(attemptId),'TENANT.PROVISIONING.INVALID_ID');
     return this.port.withExclusive('tenant-provisioning:'+libraryId,async()=>{
