@@ -247,11 +247,11 @@
       }
     ],
     "candidateBaseline": 76,
-    "cumulativeSourceEntities": 24,
-    "remainingCandidates": 51,
+    "cumulativeSourceEntities": 27,
+    "remainingCandidates": 48,
     "noSeparateTable": 1,
-    "cumulativeMigrationSources": 15,
-    "masterMigrationSources": 13,
+    "cumulativeMigrationSources": 16,
+    "masterMigrationSources": 14,
     "registry": "backend/database-architecture/entity-phase1/phase6/implemented-phase6-schema.json",
     "ledger": "backend/database-architecture/entity-phase1/phase6/verification-ledger.json",
     "committedSourceChecksPassed": 62,
@@ -277,6 +277,49 @@
       "migrationCountUnchanged": 15,
       "remainingCandidates": 51,
       "ledgerOwnership": "CONTRACT_CONFLICT",
+      "closure": "NOT_VERIFIED"
+    },
+    "platformLedger": {
+      "status": "PARTIALLY_DELIVERED_BLOCKED",
+      "sourceCommit": "66bf494a13c63fa8fd445b98b45770b7633583d0",
+      "registry": "backend/database-architecture/entity-phase1/phase6/platform-ledger-schema.json",
+      "verification": "backend/database-architecture/entity-phase1/phase6/platform-ledger-verification.json",
+      "implementedLogicalTables": [
+        "ledger_accounts",
+        "ledger_journals",
+        "ledger_entries"
+      ],
+      "stats": {
+        "entities": 3,
+        "migrations": 1,
+        "columns": 27,
+        "physicalForeignKeys": 5,
+        "checks": 12,
+        "uniqueConstraints": 6,
+        "indexes": 4,
+        "triggers": 10,
+        "functions": 5
+      },
+      "phase6Substeps": {
+        "6.3": "PLATFORM_OWNER_RESOLVED_INTERNAL_SOURCE_ONLY; OPERATIONAL_TENANT_LEDGER_SEPARATE",
+        "6.4": "THREE_LEDGER_ENTITIES_SOURCE_IMPLEMENTED",
+        "6.5": "PAYMENT_RECEIPT_BLOCKED_BY_VERIFIED_PROVIDER_AND_ISSUANCE_CONTRACT",
+        "6.6": "CREDIT_NOTE_BLOCKED_BY_ISSUANCE_TAX_AND_REVERSAL_CONTRACT",
+        "6.7": "LEDGER_MIGRATION_SOURCE_IMPLEMENTED",
+        "6.8": "PARTIAL_VERIFICATION_5_LOCAL_DOMAIN_TESTS_PASS_79_SOURCE_CHECKS_PASS"
+      },
+      "candidateBaseline": 76,
+      "cumulativeSourceEntities": 27,
+      "remainingCandidates": 48,
+      "noSeparateTable": 1,
+      "cumulativeMigrationSources": 16,
+      "masterMigrationSources": 14,
+      "sourceChecksPassed": 79,
+      "localDomainTestsPassed": 5,
+      "localDomainTestsFailed": 0,
+      "postgres": "WRITTEN_NOT_RUN",
+      "rule67": "SOURCE_CONFLICT / CONTRACT_CONFLICT",
+      "rule77": "INTERNAL_ACCOUNTING_DEPENDENCY_SOURCE_IMPLEMENTED; HOST_BINDING_UNVERIFIED",
       "closure": "NOT_VERIFIED"
     }
   }

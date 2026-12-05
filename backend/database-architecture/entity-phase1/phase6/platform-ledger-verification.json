@@ -1,0 +1,110 @@
+{
+  "status": "PARTIALLY_DELIVERED_BLOCKED",
+  "sourceCommit": "66bf494a13c63fa8fd445b98b45770b7633583d0",
+  "registry": "backend/database-architecture/entity-phase1/phase6/platform-ledger-schema.json",
+  "verification": "backend/database-architecture/entity-phase1/phase6/platform-ledger-verification.json",
+  "implementedLogicalTables": [
+    "ledger_accounts",
+    "ledger_journals",
+    "ledger_entries"
+  ],
+  "stats": {
+    "entities": 3,
+    "migrations": 1,
+    "columns": 27,
+    "physicalForeignKeys": 5,
+    "checks": 12,
+    "uniqueConstraints": 6,
+    "indexes": 4,
+    "triggers": 10,
+    "functions": 5
+  },
+  "phase6Substeps": {
+    "6.3": "PLATFORM_OWNER_RESOLVED_INTERNAL_SOURCE_ONLY; OPERATIONAL_TENANT_LEDGER_SEPARATE",
+    "6.4": "THREE_LEDGER_ENTITIES_SOURCE_IMPLEMENTED",
+    "6.5": "PAYMENT_RECEIPT_BLOCKED_BY_VERIFIED_PROVIDER_AND_ISSUANCE_CONTRACT",
+    "6.6": "CREDIT_NOTE_BLOCKED_BY_ISSUANCE_TAX_AND_REVERSAL_CONTRACT",
+    "6.7": "LEDGER_MIGRATION_SOURCE_IMPLEMENTED",
+    "6.8": "PARTIAL_VERIFICATION_5_LOCAL_DOMAIN_TESTS_PASS_79_SOURCE_CHECKS_PASS"
+  },
+  "candidateBaseline": 76,
+  "cumulativeSourceEntities": 27,
+  "remainingCandidates": 48,
+  "noSeparateTable": 1,
+  "cumulativeMigrationSources": 16,
+  "masterMigrationSources": 14,
+  "sourceChecksPassed": 79,
+  "localDomainTestsPassed": 5,
+  "localDomainTestsFailed": 0,
+  "postgres": "WRITTEN_NOT_RUN",
+  "rule67": "SOURCE_CONFLICT / CONTRACT_CONFLICT",
+  "rule77": "INTERNAL_ACCOUNTING_DEPENDENCY_SOURCE_IMPLEMENTED; HOST_BINDING_UNVERIFIED",
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "92d1f8f9dca1147719c44f398ec5f674e274e393",
+  "rules": {
+    "file": "BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1(3).md",
+    "exactRanges": [
+      "2245-2257 (canonical taxonomy)",
+      "2355-2374 (39A/39B)",
+      "4183-4190 (119)"
+    ],
+    "scope": "Targeted Phase 6.3–6.8 source work; not full rules audit"
+  },
+  "decision": {
+    "status": "INTERNAL_PLATFORM_DESIGN_APPROVED_BY_CONSOLIDATED_PHASE6_DIRECTION",
+    "masterDb": "superadmin_accounting_ledger_accounts/journals/entries",
+    "tenantDb": "Operational tenant ledger_entries remains separate and unimplemented here",
+    "gymId": "canonical libraries.id",
+    "owner": "superadmin/accounting-financial-ledger",
+    "reason": "Accounting owns financial journal under canonical taxonomy; internal bounded context not frontend route; explicit platform prefix; no duplicate operational table",
+    "newBackendOnlyDomain": true,
+    "hostAuthority": "UNBOUND; no posting permission or chart seeded"
+  },
+  "sourceReadback": {
+    "commit": "66bf494a13c63fa8fd445b98b45770b7633583d0",
+    "passed": 79,
+    "failed": 0,
+    "entities": 3,
+    "migrationBlob": "48bfdde567e87469a6ff1a54f043008a591acc44",
+    "entityBlobs": [
+      "a9cf1ecfee7e60969074da3e997c0d3b9040f952",
+      "df465e245bf89860815667707ae0420e394bdd72",
+      "d51db712ddd3168c29f10ab38175ded56660f3b6"
+    ]
+  },
+  "localExecution": {
+    "node": "22.16.0",
+    "method": "Exact copies of two committed Git blobs; git hash-object match then Node --experimental-transform-types --test, not TypeORM or DB execution",
+    "sourceBlob": "59fb629f7fbc789063f0534ea23b38dbebaa2d42",
+    "testBlob": "d18f177cdc563c803b2bae93084cb81cf9e8d4a0",
+    "tests": 5,
+    "pass": 5,
+    "fail": 0,
+    "logSha256": "97a60d64b95df41471fbe5349f7d50b6e95da1f14ae2d360e8cefabf0aa9b26c"
+  },
+  "runtime": {
+    "typecheck": "NOT_RUN",
+    "postgres": "NOT_RUN",
+    "nestjs": "NOT_REGISTERED",
+    "jest": "NOT_RUN",
+    "fullRuleSweep": "NOT_VERIFIED",
+    "hostChart": "NOT_VERIFIED",
+    "provider": "NOT_VERIFIED"
+  },
+  "receiptCreditBlockers": [
+    {
+      "candidate": "payment_transaction_receipts",
+      "reason": "Original frontend client declarations not proof of provider settlement; verified webhook/source identity, deduplication, gross/fee/net semantics and issued invoice authority required. Current DB CHECK forbids issued/payment fields. Do not create false monetary records."
+    },
+    {
+      "candidate": "credit_notes",
+      "reason": "Legal issuance and numbering, tax adjustment, link to original settled payment or invoice journal, partial adjustment vs full reversal, authorization and provider refunds unresolved. Do not encode invented legal or settlement semantics."
+    }
+  ],
+  "remaining": [
+    "Host chart/authorization and authoritative settled source mapping",
+    "Invoice issuance and provider/credit note contract reconciliation",
+    "PostgreSQL integration and migration runtime verification",
+    "Full TypeORM semantic build, NestJS wiring, Jest and closure gates"
+  ]
+}

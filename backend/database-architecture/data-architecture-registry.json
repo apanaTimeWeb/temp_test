@@ -12910,8 +12910,8 @@
   ],
   "implementedOwnershipOverlay": {
     "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
-    "sourceCommit": "8eef0caeadf235647ef5dba16b03d432151c21e3",
-    "scope": "24 implemented source tables, including two draft-only billing tables; R3 76 candidate proposal remains historical",
+    "sourceCommit": "66bf494a13c63fa8fd445b98b45770b7633583d0",
+    "scope": "27 implemented source tables, including separate platform SaaS accounting ledger; 76 R3 candidates remain a historical proposal.",
     "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
     "tables": [
       {
@@ -13129,8 +13129,36 @@
         "owner": "superadmin/billing-invoices",
         "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-invoice-line-item.entity.ts",
         "className": "SuperadminBillingInvoicesInvoiceLineItemEntity"
+      },
+      {
+        "logical": "ledger_accounts",
+        "physical": "superadmin_accounting_ledger_accounts",
+        "db": "MASTER_DB",
+        "scope": "PLATFORM_SCOPED",
+        "owner": "superadmin/accounting-financial-ledger",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-account.entity.ts",
+        "className": "SuperadminAccountingFinancialLedgerAccountEntity"
+      },
+      {
+        "logical": "ledger_journals",
+        "physical": "superadmin_accounting_ledger_journals",
+        "db": "MASTER_DB",
+        "scope": "PLATFORM_SCOPED",
+        "owner": "superadmin/accounting-financial-ledger",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-journal.entity.ts",
+        "className": "SuperadminAccountingFinancialLedgerJournalEntity"
+      },
+      {
+        "logical": "ledger_entries",
+        "physical": "superadmin_accounting_ledger_entries",
+        "db": "MASTER_DB",
+        "scope": "PLATFORM_SCOPED",
+        "owner": "superadmin/accounting-financial-ledger",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-entry.entity.ts",
+        "className": "SuperadminAccountingFinancialLedgerEntryEntity"
       }
     ],
-    "unresolvedR3": 51
+    "unresolvedR3": 48,
+    "architectureDecision": "Platform ledger candidate names resolved to explicit superadmin Accounting MASTER_DB physical names; operational TENANT_DB ledger not claimed."
   }
 }
