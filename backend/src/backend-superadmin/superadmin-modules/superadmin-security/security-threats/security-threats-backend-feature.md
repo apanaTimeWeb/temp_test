@@ -149,3 +149,7 @@ No independent bootstrap or sibling imports. Host integration and compilation NO
 | Version | Date | Change |
 |---|---|---|
 | 0.0.0 | 2026-12-05 | Structural reconciliation; no release or implementation claim. |
+
+## Phase 8 conditional entity implementation
+- 2483d78de573b53b8ffa84ab1a017411dd2f0881: actual TypeORM entity, owner-local migration and mock-query schema tests implemented; 10 columns, 5 CHECK constraints, one restrictive actor FK. Candidate incident record, distinct from immutable core audit and login evidence; reporting actor not a verified detector. Category/severity/status vocabulary and transitions remain unfrozen, no automatic threat claims or destructive actions.
+- Not registered in active master schema, DML/TRUNCATE denied by migration trigger; host contract and full verification remain open. Three local Node mock/static tests passed for this leaf. Source/test hashes and host verification boundary: backend/database-architecture/entity-phase1/phase8/security-cohort-verification.json.

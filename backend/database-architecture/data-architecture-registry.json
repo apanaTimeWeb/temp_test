@@ -12911,7 +12911,7 @@
   "implementedOwnershipOverlay": {
     "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
     "sourceCommit": "66bf494a13c63fa8fd445b98b45770b7633583d0",
-    "scope": "27 registered source entities; seven additional gated entity source candidates in conditionalOwnershipOverlay",
+    "scope": "27 registered source entities; twelve additional gated entity source candidates in conditionalOwnershipOverlay",
     "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
     "tables": [
       {
@@ -13160,8 +13160,8 @@
     ],
     "unresolvedR3": 48,
     "architectureDecision": "Platform ledger candidate names resolved to explicit superadmin Accounting MASTER_DB physical names; operational TENANT_DB ledger not claimed.",
-    "conditionalSourceCandidates": 7,
-    "remainingWithoutEntitySource": 41
+    "conditionalSourceCandidates": 12,
+    "remainingWithoutEntitySource": 36
   },
   "conditionalOwnershipOverlay": {
     "status": "CONDITIONAL_SOURCE_IMPLEMENTED_NOT_REGISTERED",
@@ -13242,8 +13242,68 @@
         "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796477300001-SuperadminFeaturesOverview-CreateConditionalEntitlements.ts",
         "activation": "BLOCKED",
         "sourceCommit": "0557c1d87b0c76b4b32ed229677ed2207d337809"
+      },
+      {
+        "logical": "security_ip_rules",
+        "physical": "superadmin_security_ip_rules",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "superadmin/security-ip-firewall",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-repositories/superadmin-security-ip-firewall-ip-rule.entity.ts",
+        "className": "SuperadminSecurityIpFirewallIpRuleEntity",
+        "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-migrations/1796477400001-SuperadminSecurityIpFirewall-CreateConditionalSchema.ts",
+        "activation": "BLOCKED",
+        "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881"
+      },
+      {
+        "logical": "security_login_policies",
+        "physical": "superadmin_security_login_policies",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "superadmin/security-login-security",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-repositories/superadmin-security-login-security-login-policy.entity.ts",
+        "className": "SuperadminSecurityLoginSecurityLoginPolicyEntity",
+        "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-migrations/1796477400002-SuperadminSecurityLoginSecurity-CreateConditionalSchema.ts",
+        "activation": "BLOCKED",
+        "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881"
+      },
+      {
+        "logical": "security_password_policies",
+        "physical": "superadmin_security_password_policies",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "superadmin/security-password-policy",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-repositories/superadmin-security-password-policy-password-policy.entity.ts",
+        "className": "SuperadminSecurityPasswordPolicyPasswordPolicyEntity",
+        "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-migrations/1796477400003-SuperadminSecurityPasswordPolicy-CreateConditionalSchema.ts",
+        "activation": "BLOCKED",
+        "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881"
+      },
+      {
+        "logical": "security_mfa_policies",
+        "physical": "superadmin_security_mfa_policies",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "superadmin/security-mfa",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-repositories/superadmin-security-mfa-mfa-policy.entity.ts",
+        "className": "SuperadminSecurityMfaMfaPolicyEntity",
+        "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-migrations/1796477400004-SuperadminSecurityMfa-CreateConditionalSchema.ts",
+        "activation": "BLOCKED",
+        "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881"
+      },
+      {
+        "logical": "security_threat_records",
+        "physical": "superadmin_security_threat_records",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "superadmin/security-threats",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-repositories/superadmin-security-threats-threat-record.entity.ts",
+        "className": "SuperadminSecurityThreatsThreatRecordEntity",
+        "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-migrations/1796477400005-SuperadminSecurityThreats-CreateConditionalSchema.ts",
+        "activation": "BLOCKED",
+        "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881"
       }
     ],
-    "scope": "Cumulative conditional source rows; per-row sourceCommit where present; no active registration"
+    "scope": "Cumulative conditional source rows; per-row sourceCommit where present; no active registration."
   }
 }

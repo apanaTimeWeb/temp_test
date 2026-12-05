@@ -497,5 +497,37 @@
       "totalMigrationSources": 22,
       "closure": "NOT_VERIFIED"
     }
+  },
+  "entityFirstPhase8": {
+    "status": "CONDITIONAL_ENTITY_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+    "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+    "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881",
+    "verification": "backend/database-architecture/entity-phase1/phase8/security-cohort-verification.json",
+    "addedEntitySources": 5,
+    "addedMigrationSources": 5,
+    "addedUnitTestFiles": 5,
+    "addedHostCompositionHarnesses": 1,
+    "columns": 55,
+    "physicalForeignKeys": 5,
+    "checks": 24,
+    "uniqueConstraints": 3,
+    "partialUniqueIndexes": 1,
+    "nonUniqueIndexes": 8,
+    "triggers": 10,
+    "functions": 5,
+    "localMockMigrationTestsPassed": 15,
+    "localMockMigrationTestsFailed": 0,
+    "sourceTestBlobMatches": 15,
+    "typescriptSyntaxTranspilation": "PASS_15_FILES_ZERO_ERROR_DIAGNOSTICS",
+    "postgresHarnessSyntax": "PASS",
+    "registeredEntitySources": 27,
+    "conditionalEntitySources": 12,
+    "totalEntitySources": 39,
+    "remainingWithoutEntitySource": 36,
+    "noSeparateTable": 1,
+    "registeredMigrationSources": 16,
+    "conditionalMigrationSources": 11,
+    "totalMigrationSources": 27,
+    "closure": "NOT_VERIFIED"
   }
 }
