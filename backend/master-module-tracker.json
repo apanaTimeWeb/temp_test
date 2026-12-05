@@ -535,9 +535,9 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview",
-          "status": "STRUCTURAL_RESERVATION_ONLY",
-          "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN",
+          "status": "CONDITIONAL_ENTITY_SOURCE_IMPLEMENTED",
+          "implementation": "PARTIAL_NOT_REGISTERED",
+          "verification": "LOCAL_FEATURE_POLICY_TESTS_PASS; POSTGRES_NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_features/features_overview/page.tsx",
           "databaseArchitecture": {
@@ -551,18 +551,19 @@
             "classification": "PROPOSED_OWNER"
           },
           "entityPhase1": {
-            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "status": "CONDITIONAL_SOURCE_IMPLEMENTED",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": [
               "plan_feature_entitlements"
-            ]
+            ],
+            "verification": "backend/database-architecture/entity-phase1/phase7/feature-governance-verification.json"
           }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides",
-          "status": "STRUCTURAL_RESERVATION_ONLY",
-          "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN",
+          "status": "CONDITIONAL_ENTITY_SOURCE_IMPLEMENTED",
+          "implementation": "PARTIAL_NOT_REGISTERED",
+          "verification": "LOCAL_FEATURE_POLICY_TESTS_PASS; POSTGRES_NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_features/features_overview/page.tsx",
           "databaseArchitecture": {
@@ -579,9 +580,10 @@
             "classification": "PROPOSED_OWNER"
           },
           "entityPhase1": {
-            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "status": "CONDITIONAL_SOURCE_IMPLEMENTED",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
-            "proposedNewTables": []
+            "proposedNewTables": [],
+            "verification": "backend/database-architecture/entity-phase1/phase7/feature-governance-verification.json"
           }
         }
       ]
@@ -1987,7 +1989,7 @@
     }
   ],
   "entityFirstPhase7": {
-    "status": "CONDITIONAL_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+    "status": "PARTIALLY_DELIVERED_CONDITIONAL_SOURCE_ONLY",
     "sourceCommit": "af714d3ce9c7340d815206b3b48cc2e29c16469b",
     "verification": "backend/database-architecture/entity-phase1/phase7/quota-candidate-verification.json",
     "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-quota-request.entity.ts",
@@ -1995,16 +1997,43 @@
     "domain": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-domain/superadmin-usage-quota-requests-candidate.domain.ts",
     "testPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-tests/unit/superadmin-usage-quota-requests-candidate.test.ts",
     "registeredEntitySources": 27,
-    "conditionalEntitySources": 3,
-    "totalEntitySources": 30,
-    "remainingWithoutEntitySource": 45,
+    "conditionalEntitySources": 6,
+    "totalEntitySources": 33,
+    "remainingWithoutEntitySource": 42,
     "noSeparateTable": 1,
     "registeredMigrationSources": 16,
-    "conditionalMigrationSources": 2,
-    "totalMigrationSources": 18,
+    "conditionalMigrationSources": 5,
+    "totalMigrationSources": 21,
     "phase7Scope": "Feature Governance, Usage & Quotas; quota request candidate only",
     "closure": "NOT_VERIFIED",
     "domainTestsPassed": 4,
-    "domainTestsFailed": 0
+    "domainTestsFailed": 0,
+    "featureGovernance": {
+      "status": "CONDITIONAL_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+      "sourceCommit": "5511eed0756b317a102e2204dadc703e122352df",
+      "verification": "backend/database-architecture/entity-phase1/phase7/feature-governance-verification.json",
+      "entities": 3,
+      "migrations": 3,
+      "columns": 34,
+      "physicalForeignKeys": 4,
+      "logicalCrossDatabaseReferences": 1,
+      "checks": 11,
+      "uniqueConstraints": 2,
+      "partialUniqueIndexes": 2,
+      "nonUniqueIndexes": 6,
+      "triggers": 6,
+      "functions": 3,
+      "domainAndProviderTestsPassed": 12,
+      "domainAndProviderTestsFailed": 0,
+      "registeredEntitySources": 27,
+      "conditionalEntitySources": 6,
+      "totalEntitySources": 33,
+      "remainingWithoutEntitySource": 42,
+      "noSeparateTable": 1,
+      "registeredMigrationSources": 16,
+      "conditionalMigrationSources": 5,
+      "totalMigrationSources": 21,
+      "closure": "NOT_VERIFIED"
+    }
   }
 }
