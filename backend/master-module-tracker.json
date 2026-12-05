@@ -11,7 +11,18 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "platform_invoices",
+              "saas_subscriptions",
+              "ledger_entries",
+              "events_log"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports",
@@ -19,7 +30,18 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "libraries",
+              "saas_subscriptions",
+              "branches",
+              "events_log"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports",
@@ -27,7 +49,18 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_analytics/analytics_security_reports/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_analytics/analytics_security_reports/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "audit_logs",
+              "user_login_attempts",
+              "security_threat_records",
+              "events_log"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports",
@@ -35,7 +68,18 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "libraries",
+              "saas_plans",
+              "events_log",
+              "notification_delivery_attempts"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         }
       ]
     },
@@ -48,7 +92,15 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "api_keys"
+            ],
+            "readDependencies": [],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -61,7 +113,15 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "api_rate_limit_policies"
+            ],
+            "readDependencies": [],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -74,7 +134,20 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_data/data_backup_operations/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_data/data_backup_operations/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "backup_schedules",
+              "backup_executions",
+              "backup_snapshots"
+            ],
+            "readDependencies": [
+              "libraries",
+              "users"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -87,7 +160,21 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_billing/billing_invoices/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_billing/billing_invoices/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "platform_invoices",
+              "platform_invoice_items",
+              "payment_transaction_receipts"
+            ],
+            "readDependencies": [
+              "libraries",
+              "saas_subscriptions",
+              "ledger_journals"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports",
@@ -95,7 +182,16 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_billing/billing_invoices/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_billing/billing_invoices/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "platform_invoices",
+              "ledger_entries"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger",
@@ -103,7 +199,18 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_billing/billing_invoices/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_billing/billing_invoices/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "platform_invoices",
+              "ledger_entries",
+              "ledger_journals",
+              "payment_transaction_receipts"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         }
       ]
     },
@@ -116,7 +223,18 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_branches/branches_overview/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_branches/branches_overview/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "libraries",
+              "branches",
+              "branch_manager_assignments",
+              "users"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         }
       ]
     },
@@ -129,7 +247,20 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_communication/communication_notices/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_communication/communication_notices/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "notices",
+              "notice_audiences"
+            ],
+            "readDependencies": [
+              "users",
+              "libraries",
+              "branches"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -142,7 +273,24 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_dashboard/dashboard_overview/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_dashboard/dashboard_overview/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "libraries",
+              "branches",
+              "saas_subscriptions",
+              "platform_invoices",
+              "ledger_entries",
+              "events_log",
+              "audit_logs",
+              "quota_requests",
+              "support_tickets",
+              "backup_snapshots"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         }
       ]
     },
@@ -155,7 +303,20 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_data/data_archive_retention/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_data/data_archive_retention/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "retention_rules",
+              "archive_records",
+              "legal_holds"
+            ],
+            "readDependencies": [
+              "libraries",
+              "users"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -168,7 +329,20 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_data/data_overview/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_data/data_overview/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "backup_schedules",
+              "backup_executions",
+              "backup_snapshots",
+              "restore_drills",
+              "export_jobs",
+              "import_batches"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         }
       ]
     },
@@ -181,7 +355,19 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_data/data_export_management/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_data/data_export_management/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "export_jobs"
+            ],
+            "readDependencies": [
+              "libraries",
+              "branches",
+              "users"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -194,7 +380,17 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_features/features_overview/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_features/features_overview/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "platform_feature_defaults"
+            ],
+            "readDependencies": [
+              "feature_definitions"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides",
@@ -202,7 +398,20 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_features/features_overview/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_features/features_overview/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "tenant_feature_overrides"
+            ],
+            "readDependencies": [
+              "libraries",
+              "branches",
+              "feature_definitions",
+              "users"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -215,7 +424,21 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_data/data_import_migration/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_data/data_import_migration/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "import_preflights",
+              "import_batches",
+              "import_validation_issues"
+            ],
+            "readDependencies": [
+              "libraries",
+              "backup_snapshots",
+              "users"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -228,7 +451,18 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "plan_provider_entitlements"
+            ],
+            "readDependencies": [
+              "saas_plans",
+              "integration_providers"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -241,7 +475,16 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "integration_diagnostic_events",
+              "audit_logs"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview",
@@ -249,7 +492,19 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "integration_providers",
+              "webhook_endpoints",
+              "webhook_deliveries",
+              "api_keys",
+              "api_rate_limit_policies"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers",
@@ -257,7 +512,15 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "integration_providers"
+            ],
+            "readDependencies": [],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -270,7 +533,17 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "onboarding_setups"
+            ],
+            "readDependencies": [
+              "libraries"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview",
@@ -278,7 +551,19 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_libraries/libraries_overview/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_libraries/libraries_overview/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "libraries",
+              "tenant_database_registries",
+              "tenant_provisioning_attempts",
+              "branches",
+              "saas_subscriptions"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration",
@@ -286,7 +571,17 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "library_profiles"
+            ],
+            "readDependencies": [
+              "libraries"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -299,7 +594,16 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_communication/communication_notification_center/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_communication/communication_notification_center/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "notification_delivery_attempts",
+              "ledger_entries"
+            ],
+            "classification": "READ_ONLY_FINANCIAL_AUTHORITY_NOT_VERIFIED"
+          }
         }
       ]
     },
@@ -312,7 +616,17 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_communication/communication_notification_center/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_communication/communication_notification_center/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "notification_delivery_attempts"
+            ],
+            "readDependencies": [
+              "notifications"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch",
@@ -320,7 +634,18 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_communication/communication_notification_center/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_communication/communication_notification_center/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "notifications"
+            ],
+            "readDependencies": [
+              "libraries",
+              "users"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates",
@@ -328,7 +653,18 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_communication/communication_notification_center/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_communication/communication_notification_center/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "notification_templates",
+              "notification_template_channels"
+            ],
+            "readDependencies": [
+              "users"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-usage",
@@ -336,7 +672,16 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_communication/communication_notification_center/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_communication/communication_notification_center/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "notifications",
+              "notification_delivery_attempts"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         }
       ]
     },
@@ -349,7 +694,15 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "saas_plans"
+            ],
+            "readDependencies": [],
+            "classification": "PROPOSED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions",
@@ -357,7 +710,15 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_plans/plans_promotions/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_plans/plans_promotions/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "saas_promotions"
+            ],
+            "readDependencies": [],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -370,7 +731,21 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_data/data_restore_operations/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_data/data_restore_operations/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "restore_executions",
+              "restore_drills"
+            ],
+            "readDependencies": [
+              "backup_snapshots",
+              "libraries",
+              "users",
+              "audit_logs"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -383,7 +758,15 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_security/security_active_sessions/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_security/security_active_sessions/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "user_sessions"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs",
@@ -391,7 +774,15 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_security/security_audit_logs/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_security/security_audit_logs/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "audit_logs"
+            ],
+            "classification": "ALIAS_NO_DUPLICATE_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall",
@@ -399,7 +790,17 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_security/security_ip_firewall/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_security/security_ip_firewall/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "security_ip_rules"
+            ],
+            "readDependencies": [
+              "users"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security",
@@ -407,7 +808,15 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_security/security_login_security/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_security/security_login_security/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "security_login_policies"
+            ],
+            "readDependencies": [],
+            "classification": "PROPOSED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa",
@@ -415,7 +824,15 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_security/security_mfa/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_security/security_mfa/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "security_mfa_policies"
+            ],
+            "readDependencies": [],
+            "classification": "PROPOSED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-overview",
@@ -423,7 +840,20 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_security/security_overview/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_security/security_overview/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "user_sessions",
+              "user_login_attempts",
+              "security_threat_records",
+              "security_ip_rules",
+              "security_mfa_policies",
+              "security_password_policies"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy",
@@ -431,7 +861,15 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_security/security_password_policy/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_security/security_password_policy/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "security_password_policies"
+            ],
+            "readDependencies": [],
+            "classification": "PROPOSED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats",
@@ -439,7 +877,15 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_security/security_threats/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_security/security_threats/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "security_threat_records"
+            ],
+            "readDependencies": [],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -452,7 +898,15 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_settings/settings_branding/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_settings/settings_branding/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "branding_settings"
+            ],
+            "readDependencies": [],
+            "classification": "PROPOSED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general",
@@ -460,7 +914,15 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_settings/settings_general/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_settings/settings_general/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "platform_settings"
+            ],
+            "readDependencies": [],
+            "classification": "PROPOSED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration",
@@ -468,7 +930,15 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_settings/settings_library_configuration/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_settings/settings_library_configuration/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "library_configuration_defaults"
+            ],
+            "readDependencies": [],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -481,7 +951,17 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "saas_subscriptions",
+              "saas_plans",
+              "libraries"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview",
@@ -489,7 +969,18 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "saas_subscriptions"
+            ],
+            "readDependencies": [
+              "libraries",
+              "saas_plans"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -502,7 +993,21 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_support/support_tickets/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_support/support_tickets/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "support_tickets",
+              "support_ticket_messages",
+              "support_ticket_attachments",
+              "support_ticket_escalations"
+            ],
+            "readDependencies": [
+              "libraries",
+              "users"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -515,7 +1020,15 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_system/system_audit_logs/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_system/system_audit_logs/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "audit_logs"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview",
@@ -523,7 +1036,13 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_system/system_health_overview/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_system/system_health_overview/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [],
+            "classification": "OBSERVABILITY_PROJECTION"
+          }
         }
       ]
     },
@@ -536,7 +1055,21 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_usage/usage_overview/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_usage/usage_overview/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "libraries",
+              "saas_plans",
+              "saas_subscriptions",
+              "quota_requests",
+              "notification_delivery_attempts",
+              "export_jobs",
+              "backup_snapshots"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests",
@@ -544,7 +1077,18 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_usage/usage_quota_requests/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_usage/usage_quota_requests/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "quota_requests"
+            ],
+            "readDependencies": [
+              "libraries",
+              "users"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -557,7 +1101,17 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_users/users_directory/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_users/users_directory/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "users",
+              "role_user_assignments",
+              "roles"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions",
@@ -565,7 +1119,18 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "roles",
+              "permissions",
+              "permission_role_assignments",
+              "role_user_assignments"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts",
@@ -573,7 +1138,20 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [],
+            "readDependencies": [
+              "users",
+              "roles",
+              "user_sessions",
+              "user_login_attempts",
+              "user_mfa_enrollments",
+              "role_user_assignments"
+            ],
+            "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          }
         }
       ]
     },
@@ -586,7 +1164,19 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "webhook_deliveries",
+              "webhook_delivery_attempts"
+            ],
+            "readDependencies": [
+              "webhook_endpoints",
+              "events_log"
+            ],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     },
@@ -599,9 +1189,31 @@
           "implementation": "NOT_STARTED",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
-          "frontend": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx"
+          "frontend": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx",
+          "databaseArchitecture": {
+            "status": "NOT_VERIFIED",
+            "candidateTables": [
+              "webhook_endpoints"
+            ],
+            "readDependencies": [],
+            "classification": "PROPOSED_OWNER"
+          }
         }
       ]
     }
-  ]
+  ],
+  "databaseArchitecture": {
+    "status": "PROPOSED_NOT_APPROVED",
+    "registry": "backend/database-architecture/data-architecture-registry.json",
+    "counts": {
+      "candidateTables": 69,
+      "master": 67,
+      "tenant": 2,
+      "conditional": 15,
+      "physicalFkCandidates": 83,
+      "logicalUuidCandidates": 7,
+      "leaves": 57,
+      "entityReservations": 37
+    }
+  }
 }

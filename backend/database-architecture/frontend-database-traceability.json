@@ -1,0 +1,2195 @@
+{
+  "provenance": {
+    "sourceZip": "library-frotnend.zip",
+    "sourceZipSha256": "9ad8462c3761465147a17ca87a25fca6ee449ffc85c43e7b72bf7d1f98d5c01d",
+    "zipCRC": "PASS",
+    "superadminSourceFiles": 2087,
+    "frontendRoutes": 42,
+    "adminRoutesObserved": 34,
+    "managerRoutesObserved": 36,
+    "architecture": "BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1(2).md",
+    "architectureSha256": "78c94e1533990058c6828633a152ab47607c5d9ea3caedef64b6599fa75fbd3c",
+    "architectureLogicalLines": 4372,
+    "branchBase": "24d47b7010fdc2bb08b25911a251ab80d7f789ab",
+    "frontendTreeSha": "f4de3194083ed19d618aa6fc5ff2dac2e9642a2b",
+    "sourceTreeSha": "ddc4f1f3d78a71c677b8b26e1260865a012c82ee",
+    "evidenceLimit": "ZIP CRC all files; direct focused API/type/schema inspection plus verified route inventory. No backend database/schema, live infrastructure, full field/action semantic freeze, or per-placeholder content sweep. Table/column/relationship design is proposed, not an existing schema."
+  },
+  "coverage": {
+    "routes": 42,
+    "submodules": 57
+  },
+  "routeInventory": [
+    {
+      "frontend": "app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/api/superadmin_analytics_billing_reports.api.ts",
+      "clientFunctions": "fetchBillingReportsOverview, requestBillingReportExport",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports",
+          "clientFunctions": [
+            "fetchBillingReportsOverview",
+            "requestBillingReportExport"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/api/superadmin_analytics_platform_reports.api.ts",
+      "clientFunctions": "fetchPlatformReportsOverview, requestPlatformReportExport",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports",
+          "clientFunctions": [
+            "fetchPlatformReportsOverview",
+            "requestPlatformReportExport"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_analytics/analytics_security_reports/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_analytics/analytics_security_reports/api/superadmin_analytics_security_reports.api.ts",
+      "clientFunctions": "fetchSecurityReportsOverview, requestSecurityReportExport",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports",
+          "clientFunctions": [
+            "fetchSecurityReportsOverview",
+            "requestSecurityReportExport"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/api/superadmin_analytics_usage_reports.api.ts",
+      "clientFunctions": "fetchUsageReportsOverview, requestUsageReportExport",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports",
+          "clientFunctions": [
+            "fetchUsageReportsOverview",
+            "requestUsageReportExport"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_billing/billing_invoices/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api.ts",
+      "clientFunctions": "mapBillingInvoiceRowToSample, fetchSuperadminBillingInvoices, createSuperadminBillingInvoice, updateSuperadminBillingInvoice",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices",
+          "clientFunctions": [
+            "fetchSuperadminBillingInvoices",
+            "createSuperadminBillingInvoice",
+            "updateSuperadminBillingInvoice"
+          ],
+          "notes": "Existing invoice API owner; transactions and outstanding reports derive from the same invoice data."
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports",
+          "clientFunctions": [],
+          "notes": "Reports tab receives liveInvoices; separate read projection without a new reporting endpoint."
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger",
+          "clientFunctions": [],
+          "notes": "Transactions tab renders liveInvoices from the existing invoice query; separate read projection, no new transaction endpoint."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_branches/branches_overview/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_branches/branches_overview/api/superadmin_branches_overview.api.ts",
+      "clientFunctions": "fetchSuperadminBranchesDirectory, createSuperadminBranchDirectory, updateSuperadminBranchDirectory, fetchSuperadminLibrariesForBranches, mapBranchDirectoryRowToRecord, fetchSuperadminBranchesApi, createSuperadminBranchApi, updateSuperadminBranchStatusApi, transferSuperadminBranchManagerApi",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview",
+          "clientFunctions": [
+            "fetchSuperadminBranchesDirectory",
+            "createSuperadminBranchDirectory",
+            "updateSuperadminBranchDirectory",
+            "fetchSuperadminLibrariesForBranches",
+            "mapBranchDirectoryRowToRecord",
+            "fetchSuperadminBranchesApi",
+            "createSuperadminBranchApi",
+            "updateSuperadminBranchStatusApi",
+            "transferSuperadminBranchManagerApi"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_communication/communication_notices/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_communication/communication_notices/api/superadmin_communication_notices_read.api.ts",
+      "clientFunctions": "fetchSuperadminCommunicationNotices, createSuperadminCommunicationNotice, updateSuperadminCommunicationNotice, deleteSuperadminCommunicationNotice, broadcastSuperadminCommunicationNotice",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices",
+          "clientFunctions": [
+            "fetchSuperadminCommunicationNotices",
+            "createSuperadminCommunicationNotice",
+            "updateSuperadminCommunicationNotice",
+            "deleteSuperadminCommunicationNotice",
+            "broadcastSuperadminCommunicationNotice"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_communication/communication_notification_center/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_communication/communication_notification_center/api/superadmin_communication_notification_center.api.ts; app/frontend_superadmin/superadmin_communication/communication_notification_center/api/superadmin_communication_notification_center.store.ts; app/frontend_superadmin/superadmin_communication/communication_notification_center/api/superadmin_communication_notification_center_templates.api.ts",
+      "clientFunctions": "fetchSuperadminNotifications, dispatchSuperadminNotification, retrySuperadminNotification, getFallbackUsage, getFallbackAccounts, getFallbackTemplates, filterFallbackNotifications, dispatchFallbackNotification, retryFallbackNotification, updateFallbackTemplate, fetchSuperadminNotificationTemplates, updateSuperadminNotificationTemplate, fetchSuperadminNotificationUsage, fetchSuperadminTargetAccounts",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-messaging-wallets/messaging-wallets-credit-overview",
+          "clientFunctions": [],
+          "notes": "Wallet tab is a display projection; frontend calculates balances/credits and simulates top-up using notification dispatch. No authoritative balance, ledger or top-up operation is established. Do not create financial mutation endpoints, schema or infer currency conversion."
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs",
+          "clientFunctions": [
+            "fetchSuperadminNotifications",
+            "retrySuperadminNotification"
+          ],
+          "notes": "Logs tab and notification list/retry operations. Overview may consume existing read contract; no duplicate route ownership."
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch",
+          "clientFunctions": [
+            "dispatchSuperadminNotification",
+            "fetchSuperadminTargetAccounts"
+          ],
+          "notes": "Overview/dispatch and target-account selector; list/retry owned by delivery logs, templates/usage separate. Wallet has no confirmed financial owner."
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates",
+          "clientFunctions": [
+            "fetchSuperadminNotificationTemplates",
+            "updateSuperadminNotificationTemplate"
+          ],
+          "notes": "Templates tab and independently named list/update adapter operations."
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-usage",
+          "clientFunctions": [
+            "fetchSuperadminNotificationUsage"
+          ],
+          "notes": "Usage tab, independent analytics read adapter."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_dashboard/dashboard_overview/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_dashboard/dashboard_overview/api/superadmin_dashboard_overview.api.ts",
+      "clientFunctions": "fetchSuperadminDashboardOverview, fetchSuperadminDashboardOverviewById",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview",
+          "clientFunctions": [
+            "fetchSuperadminDashboardOverview",
+            "fetchSuperadminDashboardOverviewById"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_data/data_archive_retention/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_data/data_archive_retention/api/superadmin_data_archive_retention.api.ts",
+      "clientFunctions": "fetchArchiveOverview, fetchRetentionRules, updateRetentionRule, fetchArchivedRecords, unarchiveRecord, toggleLegalHold",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy",
+          "clientFunctions": [
+            "fetchArchiveOverview",
+            "fetchRetentionRules",
+            "updateRetentionRule",
+            "fetchArchivedRecords",
+            "unarchiveRecord",
+            "toggleLegalHold"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_data/data_backup_operations/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_data/data_backup_operations/api/superadmin_data_backup_operations.api.ts",
+      "clientFunctions": "fetchSuperadminBackupSchedules, createSuperadminBackupSchedule, updateSuperadminBackupSchedule, toggleSuperadminBackupScheduleStatus, triggerSuperadminFullPlatformBackup",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations",
+          "clientFunctions": [
+            "fetchSuperadminBackupSchedules",
+            "createSuperadminBackupSchedule",
+            "updateSuperadminBackupSchedule",
+            "toggleSuperadminBackupScheduleStatus",
+            "triggerSuperadminFullPlatformBackup"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_data/data_export_management/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_data/data_export_management/api/superadmin_data_export_management.api.ts",
+      "clientFunctions": "fetchExportOverview, fetchExportJobs, fetchExportTenants, fetchExportBranches, triggerDataExport, cancelExportJob, downloadExportArchive",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management",
+          "clientFunctions": [
+            "fetchExportOverview",
+            "fetchExportJobs",
+            "fetchExportTenants",
+            "fetchExportBranches",
+            "triggerDataExport",
+            "cancelExportJob",
+            "downloadExportArchive"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_data/data_import_migration/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_data/data_import_migration/api/superadmin_data_import_migration.api.ts",
+      "clientFunctions": "fetchImportOverview, fetchImportBatches, runPreflightValidation, commitImportBatch, rollbackImportBatch, downloadImportErrorCsv",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration",
+          "clientFunctions": [
+            "fetchImportOverview",
+            "fetchImportBatches",
+            "runPreflightValidation",
+            "commitImportBatch",
+            "rollbackImportBatch",
+            "downloadImportErrorCsv"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_data/data_overview/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_data/data_overview/api/superadmin_data_overview.api.ts",
+      "clientFunctions": "fetchSuperadminDataOverviewMetrics, fetchSuperadminDataOverviewRpoRto, fetchSuperadminDataOverviewActivity, fetchSuperadminDataOverviewStorage, triggerSuperadminQuickBackup",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-overview",
+          "clientFunctions": [
+            "fetchSuperadminDataOverviewMetrics",
+            "fetchSuperadminDataOverviewRpoRto",
+            "fetchSuperadminDataOverviewActivity",
+            "fetchSuperadminDataOverviewStorage",
+            "triggerSuperadminQuickBackup"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_data/data_restore_operations/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_data/data_restore_operations/api/superadmin_data_restore_operations.api.ts",
+      "clientFunctions": "fetchRestoreOverview, fetchBackupSnapshots, fetchDrillHistory, executeRestore, triggerSandboxDrill, verifySnapshotChecksum",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations",
+          "clientFunctions": [
+            "fetchRestoreOverview",
+            "fetchBackupSnapshots",
+            "fetchDrillHistory",
+            "executeRestore",
+            "triggerSandboxDrill",
+            "verifySnapshotChecksum"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_features/features_overview/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api.ts",
+      "clientFunctions": "fetchGovernanceTenants, fetchPlatformModuleStates, fetchTenantOverrides, updatePlatformToggle, saveTenantOverride, deleteTenantOverride, simulateFeaturesApiGuard",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview",
+          "clientFunctions": [
+            "fetchPlatformModuleStates",
+            "updatePlatformToggle",
+            "simulateFeaturesApiGuard"
+          ],
+          "notes": "Platform defaults and guard simulation; tenant overrides moved. Plan entitlements/branch operations are unresolved, not approved."
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides",
+          "clientFunctions": [
+            "fetchGovernanceTenants",
+            "fetchTenantOverrides",
+            "saveTenantOverride",
+            "deleteTenantOverride"
+          ],
+          "notes": "Separate tenant override lifecycle and platform default operations. Branch-specific and entitlement candidates remain unfrozen."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_integrations/integrations_overview/api/superadmin_integrations_overview.api.ts; app/frontend_superadmin/superadmin_integrations/integrations_overview/api/superadmin_integrations_webhooks_keys.api.ts",
+      "clientFunctions": "fetchIntegrationSummary, fetchIntegrationGateways, updateIntegrationGateway, testIntegrationGatewayPing, toggleIntegrationGateway, fetchIntegrationLogs, fetchPlanEntitlements, updatePlanEntitlement, fetchWebhookEndpoints, createWebhookEndpoint, deleteWebhookEndpoint, testWebhookPing, fetchWebhookRetries, triggerWebhookRetry, fetchApiKeys, createApiKey, rotateApiKey, revokeApiKey, fetchRateLimits, updateRateLimits",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys",
+          "clientFunctions": [
+            "fetchApiKeys",
+            "createApiKey",
+            "rotateApiKey",
+            "revokeApiKey"
+          ],
+          "notes": "API key issuance, list, rotation and revocation only; rate policy moved to own proposed domain."
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy",
+          "clientFunctions": [
+            "fetchRateLimits",
+            "updateRateLimits"
+          ],
+          "notes": "Rate-limit policy read/update independent from API-key issuance/rotation/revocation."
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access",
+          "clientFunctions": [
+            "fetchIntegrationSummary",
+            "fetchIntegrationGateways",
+            "updateIntegrationGateway",
+            "testIntegrationGatewayPing",
+            "toggleIntegrationGateway",
+            "fetchIntegrationLogs",
+            "fetchPlanEntitlements",
+            "updatePlanEntitlement",
+            "fetchWebhookEndpoints",
+            "createWebhookEndpoint",
+            "deleteWebhookEndpoint",
+            "testWebhookPing",
+            "fetchWebhookRetries",
+            "triggerWebhookRetry",
+            "fetchApiKeys",
+            "createApiKey",
+            "rotateApiKey",
+            "revokeApiKey",
+            "fetchRateLimits",
+            "updateRateLimits"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-logs",
+          "clientFunctions": [
+            "fetchIntegrationSummary",
+            "fetchIntegrationGateways",
+            "updateIntegrationGateway",
+            "testIntegrationGatewayPing",
+            "toggleIntegrationGateway",
+            "fetchIntegrationLogs",
+            "fetchPlanEntitlements",
+            "updatePlanEntitlement",
+            "fetchWebhookEndpoints",
+            "createWebhookEndpoint",
+            "deleteWebhookEndpoint",
+            "testWebhookPing",
+            "fetchWebhookRetries",
+            "triggerWebhookRetry",
+            "fetchApiKeys",
+            "createApiKey",
+            "rotateApiKey",
+            "revokeApiKey",
+            "fetchRateLimits",
+            "updateRateLimits"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview",
+          "clientFunctions": [
+            "fetchIntegrationSummary",
+            "fetchIntegrationGateways",
+            "updateIntegrationGateway",
+            "testIntegrationGatewayPing",
+            "toggleIntegrationGateway",
+            "fetchIntegrationLogs",
+            "fetchPlanEntitlements",
+            "updatePlanEntitlement",
+            "fetchWebhookEndpoints",
+            "createWebhookEndpoint",
+            "deleteWebhookEndpoint",
+            "testWebhookPing",
+            "fetchWebhookRetries",
+            "triggerWebhookRetry",
+            "fetchApiKeys",
+            "createApiKey",
+            "rotateApiKey",
+            "revokeApiKey",
+            "fetchRateLimits",
+            "updateRateLimits"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers",
+          "clientFunctions": [
+            "fetchIntegrationSummary",
+            "fetchIntegrationGateways",
+            "updateIntegrationGateway",
+            "testIntegrationGatewayPing",
+            "toggleIntegrationGateway",
+            "fetchIntegrationLogs",
+            "fetchPlanEntitlements",
+            "updatePlanEntitlement",
+            "fetchWebhookEndpoints",
+            "createWebhookEndpoint",
+            "deleteWebhookEndpoint",
+            "testWebhookPing",
+            "fetchWebhookRetries",
+            "triggerWebhookRetry",
+            "fetchApiKeys",
+            "createApiKey",
+            "rotateApiKey",
+            "revokeApiKey",
+            "fetchRateLimits",
+            "updateRateLimits"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries",
+          "clientFunctions": [
+            "fetchWebhookRetries",
+            "triggerWebhookRetry"
+          ],
+          "notes": "Delivery/retry lifecycle distinct from endpoint registration/deletion/ping."
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints",
+          "clientFunctions": [
+            "fetchWebhookEndpoints",
+            "createWebhookEndpoint",
+            "deleteWebhookEndpoint",
+            "testWebhookPing"
+          ],
+          "notes": "Endpoint registration, listing, deletion and ping only; delivery retries moved to own proposed domain."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/api/superadmin_libraries_onboarding_setup.api.ts",
+      "clientFunctions": "fetchSuperadminOnboardingSetup, saveSuperadminOnboardingSetup",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup",
+          "clientFunctions": [
+            "fetchSuperadminOnboardingSetup",
+            "saveSuperadminOnboardingSetup"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_libraries/libraries_overview/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api.ts",
+      "clientFunctions": "fetchSuperadminLibrariesDirectory, createSuperadminLibraryDirectory, updateSuperadminLibraryDirectory",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview",
+          "clientFunctions": [
+            "fetchSuperadminLibrariesDirectory",
+            "createSuperadminLibraryDirectory",
+            "updateSuperadminLibraryDirectory"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.api.ts",
+      "clientFunctions": "fetchSuperadminLibraryProfile, updateSuperadminLibraryProfile",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration",
+          "clientFunctions": [
+            "fetchSuperadminLibraryProfile",
+            "updateSuperadminLibraryProfile"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/api/superadmin_plans_pricing_catalog.api.ts",
+      "clientFunctions": "fetchSuperadminPlansCatalog, createSuperadminPlanCatalog, updateSuperadminPlanCatalog",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog",
+          "clientFunctions": [
+            "fetchSuperadminPlansCatalog",
+            "createSuperadminPlanCatalog",
+            "updateSuperadminPlanCatalog"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_plans/plans_promotions/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_plans/plans_promotions/api/superadmin_plans_promotions.api.ts",
+      "clientFunctions": "fetchSuperadminPlansPromotions, createSuperadminPlanPromotion, updateSuperadminPlanPromotion",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions",
+          "clientFunctions": [
+            "fetchSuperadminPlansPromotions",
+            "createSuperadminPlanPromotion",
+            "updateSuperadminPlanPromotion"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_security/security_active_sessions/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_security/security_active_sessions/api/superadmin_security_active_sessions.api.ts",
+      "clientFunctions": "fetchSuperadminSecuritySessions",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions",
+          "clientFunctions": [
+            "fetchSuperadminSecuritySessions"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_security/security_audit_logs/page.tsx",
+      "frontendApiSources": "",
+      "clientFunctions": "",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs",
+          "clientFunctions": [],
+          "notes": "Frontend security route delegates to system audit logs. Alias traceability only; system audit remains sole API owner. No controller or duplicate table."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_security/security_ip_firewall/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_security/security_ip_firewall/api/superadmin_security_ip_firewall.api.ts",
+      "clientFunctions": "fetchSuperadminSecurityIpFirewall, createSuperadminSecurityIpRule",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall",
+          "clientFunctions": [
+            "fetchSuperadminSecurityIpFirewall",
+            "createSuperadminSecurityIpRule"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_security/security_login_security/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_security/security_login_security/api/superadmin_security_login_security.api.ts",
+      "clientFunctions": "fetchSuperadminSecurityLoginPolicy, updateSuperadminSecurityLoginPolicy",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security",
+          "clientFunctions": [
+            "fetchSuperadminSecurityLoginPolicy",
+            "updateSuperadminSecurityLoginPolicy"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_security/security_mfa/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_security/security_mfa/api/superadmin_security_mfa.api.ts",
+      "clientFunctions": "fetchSuperadminSecurityMfa, updateSuperadminSecurityMfa",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa",
+          "clientFunctions": [
+            "fetchSuperadminSecurityMfa",
+            "updateSuperadminSecurityMfa"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_security/security_overview/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_security/security_overview/api/superadmin_security_overview.api.ts",
+      "clientFunctions": "fetchSuperadminSecurityOverview",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-overview",
+          "clientFunctions": [
+            "fetchSuperadminSecurityOverview"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_security/security_password_policy/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_security/security_password_policy/api/superadmin_security_password_policy.api.ts",
+      "clientFunctions": "fetchSuperadminSecurityPasswordPolicy, updateSuperadminSecurityPasswordPolicy",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy",
+          "clientFunctions": [
+            "fetchSuperadminSecurityPasswordPolicy",
+            "updateSuperadminSecurityPasswordPolicy"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_security/security_threats/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_security/security_threats/api/superadmin_security_threats.api.ts",
+      "clientFunctions": "fetchSuperadminSecurityThreats, createSuperadminSecurityThreat",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats",
+          "clientFunctions": [
+            "fetchSuperadminSecurityThreats",
+            "createSuperadminSecurityThreat"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_settings/settings_branding/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_settings/settings_branding/api/superadmin_settings_branding.api.ts",
+      "clientFunctions": "fetchSuperadminSettingsBranding, updateSuperadminSettingsBranding",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding",
+          "clientFunctions": [
+            "fetchSuperadminSettingsBranding",
+            "updateSuperadminSettingsBranding"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_settings/settings_general/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_settings/settings_general/api/superadmin_settings_general.api.ts",
+      "clientFunctions": "fetchSuperadminSettingsGeneral, updateSuperadminSettingsGeneral, resetSuperadminSettingsGeneral",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general",
+          "clientFunctions": [
+            "fetchSuperadminSettingsGeneral",
+            "updateSuperadminSettingsGeneral",
+            "resetSuperadminSettingsGeneral"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_settings/settings_library_configuration/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_settings/settings_library_configuration/api/superadmin_settings_general_settings_library_configuration.api.ts",
+      "clientFunctions": "fetchSuperadminSettingsLibraryConfig, updateSuperadminSettingsLibraryConfig",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration",
+          "clientFunctions": [
+            "fetchSuperadminSettingsLibraryConfig",
+            "updateSuperadminSettingsLibraryConfig"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/api/superadmin_subscriptions_active_subscribers.api.ts",
+      "clientFunctions": "fetchSuperadminActiveSubscribers",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers",
+          "clientFunctions": [
+            "fetchSuperadminActiveSubscribers"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.api.ts",
+      "clientFunctions": "fetchSuperadminSubscriptionsOverview, createSuperadminSubscriptionOverview, updateSuperadminSubscriptionOverview",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview",
+          "clientFunctions": [
+            "fetchSuperadminSubscriptionsOverview",
+            "createSuperadminSubscriptionOverview",
+            "updateSuperadminSubscriptionOverview"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_support/support_tickets/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_support/support_tickets/api/superadmin_support_tickets_overview.api.ts",
+      "clientFunctions": "fetchSuperadminSupportTickets, createSuperadminSupportTicket",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets",
+          "clientFunctions": [
+            "fetchSuperadminSupportTickets",
+            "createSuperadminSupportTicket"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_system/system_audit_logs/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_system/system_audit_logs/api/superadmin_audit_logs_overview.api.ts",
+      "clientFunctions": "fetchSuperadminSystemAuditLogs",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs",
+          "clientFunctions": [
+            "fetchSuperadminSystemAuditLogs"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_system/system_health_overview/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api.ts",
+      "clientFunctions": "fetchSuperadminSystemHealth",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview",
+          "clientFunctions": [
+            "fetchSuperadminSystemHealth"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_usage/usage_overview/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_usage/usage_overview/api/superadmin_usage_overview.api.ts",
+      "clientFunctions": "fetchUsageOverviewList, fetchSystemUsageSummary, fetchLibraryUsageDetailById",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview",
+          "clientFunctions": [
+            "fetchUsageOverviewList",
+            "fetchSystemUsageSummary",
+            "fetchLibraryUsageDetailById"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_usage/usage_quota_requests/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_usage/usage_quota_requests/api/superadmin_usage_quota_requests.api.ts",
+      "clientFunctions": "fetchQuotaRequestsList, fetchQuotaRequestsKpis, approveQuotaRequestApi, rejectQuotaRequestApi",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests",
+          "clientFunctions": [
+            "fetchQuotaRequestsList",
+            "fetchQuotaRequestsKpis",
+            "approveQuotaRequestApi",
+            "rejectQuotaRequestApi"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_users/users_directory/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_users/users_directory/api/superadmin_users_directory.api.ts",
+      "clientFunctions": "fetchSuperadminUsersDirectory, createSuperadminUserDirectory, updateSuperadminUserDirectory",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-directory",
+          "clientFunctions": [
+            "fetchSuperadminUsersDirectory",
+            "createSuperadminUserDirectory",
+            "updateSuperadminUserDirectory"
+          ],
+          "notes": "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "frontend": "app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx",
+      "frontendApiSources": "app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api.ts",
+      "clientFunctions": "fetchSuperadminUsersRoles, createSuperadminUserRole, updateSuperadminUserRole",
+      "backend": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions",
+          "clientFunctions": [
+            "fetchSuperadminUsersRoles",
+            "createSuperadminUserRole",
+            "updateSuperadminUserRole"
+          ],
+          "notes": "Roles matrix owns existing role API adapter; account-security tab now represented independently."
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts",
+          "clientFunctions": [],
+          "notes": "Distinct user_security tab and security-account table. Lock, reset, MFA, revoke and temporary permissions are UI requirements only; server authority not verified."
+        }
+      ],
+      "status": "NOT_VERIFIED"
+    }
+  ],
+  "submoduleDataPlan": [
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports",
+      "route": "app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/page.tsx",
+      "routeKey": "analytics_billing_reports",
+      "functions": [
+        "fetchBillingReportsOverview",
+        "requestBillingReportExport"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "platform_invoices",
+        "saas_subscriptions",
+        "ledger_entries",
+        "events_log"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports",
+      "route": "app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/page.tsx",
+      "routeKey": "analytics_platform_reports",
+      "functions": [
+        "fetchPlatformReportsOverview",
+        "requestPlatformReportExport"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "libraries",
+        "saas_subscriptions",
+        "branches",
+        "events_log"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports",
+      "route": "app/frontend_superadmin/superadmin_analytics/analytics_security_reports/page.tsx",
+      "routeKey": "analytics_security_reports",
+      "functions": [
+        "fetchSecurityReportsOverview",
+        "requestSecurityReportExport"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "audit_logs",
+        "user_login_attempts",
+        "security_threat_records",
+        "events_log"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports",
+      "route": "app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/page.tsx",
+      "routeKey": "analytics_usage_reports",
+      "functions": [
+        "fetchUsageReportsOverview",
+        "requestUsageReportExport"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.",
+        "Tenant member/staff/storage counts require verified Admin/Manager owner and meter source; no fake aggregate table."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "libraries",
+        "saas_plans",
+        "events_log",
+        "notification_delivery_attempts"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices",
+      "route": "app/frontend_superadmin/superadmin_billing/billing_invoices/page.tsx",
+      "routeKey": "billing_invoices",
+      "functions": [
+        "fetchSuperadminBillingInvoices",
+        "createSuperadminBillingInvoice",
+        "updateSuperadminBillingInvoice"
+      ],
+      "notes": [
+        "Existing invoice API owner; transactions and outstanding reports derive from the same invoice data."
+      ],
+      "candidateTables": [
+        "platform_invoices",
+        "platform_invoice_items",
+        "payment_transaction_receipts"
+      ],
+      "readDependencies": [
+        "libraries",
+        "saas_subscriptions",
+        "ledger_journals"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports",
+      "route": "app/frontend_superadmin/superadmin_billing/billing_invoices/page.tsx",
+      "routeKey": "billing_invoices",
+      "functions": [],
+      "notes": [
+        "Reports tab receives liveInvoices; separate read projection without a new reporting endpoint."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "platform_invoices",
+        "ledger_entries"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger",
+      "route": "app/frontend_superadmin/superadmin_billing/billing_invoices/page.tsx",
+      "routeKey": "billing_invoices",
+      "functions": [],
+      "notes": [
+        "Transactions tab renders liveInvoices from the existing invoice query; separate read projection, no new transaction endpoint."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "platform_invoices",
+        "ledger_entries",
+        "ledger_journals",
+        "payment_transaction_receipts"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview",
+      "route": "app/frontend_superadmin/superadmin_branches/branches_overview/page.tsx",
+      "routeKey": "branches_overview",
+      "functions": [
+        "fetchSuperadminBranchesDirectory",
+        "createSuperadminBranchDirectory",
+        "updateSuperadminBranchDirectory",
+        "fetchSuperadminLibrariesForBranches",
+        "mapBranchDirectoryRowToRecord",
+        "fetchSuperadminBranchesApi",
+        "createSuperadminBranchApi",
+        "updateSuperadminBranchStatusApi",
+        "transferSuperadminBranchManagerApi"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "libraries",
+        "branches",
+        "branch_manager_assignments",
+        "users"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices",
+      "route": "app/frontend_superadmin/superadmin_communication/communication_notices/page.tsx",
+      "routeKey": "communication_notices",
+      "functions": [
+        "fetchSuperadminCommunicationNotices",
+        "createSuperadminCommunicationNotice",
+        "updateSuperadminCommunicationNotice",
+        "deleteSuperadminCommunicationNotice",
+        "broadcastSuperadminCommunicationNotice"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "notices",
+        "notice_audiences"
+      ],
+      "readDependencies": [
+        "users",
+        "libraries",
+        "branches"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-messaging-wallets/messaging-wallets-credit-overview",
+      "route": "app/frontend_superadmin/superadmin_communication/communication_notification_center/page.tsx",
+      "routeKey": "communication_notification_center",
+      "functions": [],
+      "notes": [
+        "Wallet tab is a display projection; frontend calculates balances/credits and simulates top-up using notification dispatch. No authoritative balance, ledger or top-up operation is established. Do not create financial mutation endpoints, schema or infer currency conversion.",
+        "UI derives credits and simulates top-up with notification dispatch; do not create wallet, balance, journal or top-up API on this basis."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "notification_delivery_attempts",
+        "ledger_entries"
+      ],
+      "classification": "READ_ONLY_FINANCIAL_AUTHORITY_NOT_VERIFIED",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs",
+      "route": "app/frontend_superadmin/superadmin_communication/communication_notification_center/page.tsx",
+      "routeKey": "communication_notification_center",
+      "functions": [
+        "fetchSuperadminNotifications",
+        "retrySuperadminNotification"
+      ],
+      "notes": [
+        "Logs tab and notification list/retry operations. Overview may consume existing read contract; no duplicate route ownership."
+      ],
+      "candidateTables": [
+        "notification_delivery_attempts"
+      ],
+      "readDependencies": [
+        "notifications"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch",
+      "route": "app/frontend_superadmin/superadmin_communication/communication_notification_center/page.tsx",
+      "routeKey": "communication_notification_center",
+      "functions": [
+        "dispatchSuperadminNotification",
+        "fetchSuperadminTargetAccounts"
+      ],
+      "notes": [
+        "Overview/dispatch and target-account selector; list/retry owned by delivery logs, templates/usage separate. Wallet has no confirmed financial owner."
+      ],
+      "candidateTables": [
+        "notifications"
+      ],
+      "readDependencies": [
+        "libraries",
+        "users"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates",
+      "route": "app/frontend_superadmin/superadmin_communication/communication_notification_center/page.tsx",
+      "routeKey": "communication_notification_center",
+      "functions": [
+        "fetchSuperadminNotificationTemplates",
+        "updateSuperadminNotificationTemplate"
+      ],
+      "notes": [
+        "Templates tab and independently named list/update adapter operations."
+      ],
+      "candidateTables": [
+        "notification_templates",
+        "notification_template_channels"
+      ],
+      "readDependencies": [
+        "users"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-usage",
+      "route": "app/frontend_superadmin/superadmin_communication/communication_notification_center/page.tsx",
+      "routeKey": "communication_notification_center",
+      "functions": [
+        "fetchSuperadminNotificationUsage"
+      ],
+      "notes": [
+        "Usage tab, independent analytics read adapter."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "notifications",
+        "notification_delivery_attempts"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview",
+      "route": "app/frontend_superadmin/superadmin_dashboard/dashboard_overview/page.tsx",
+      "routeKey": "dashboard_overview",
+      "functions": [
+        "fetchSuperadminDashboardOverview",
+        "fetchSuperadminDashboardOverviewById"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "libraries",
+        "branches",
+        "saas_subscriptions",
+        "platform_invoices",
+        "ledger_entries",
+        "events_log",
+        "audit_logs",
+        "quota_requests",
+        "support_tickets",
+        "backup_snapshots"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy",
+      "route": "app/frontend_superadmin/superadmin_data/data_archive_retention/page.tsx",
+      "routeKey": "data_archive_retention",
+      "functions": [
+        "fetchArchiveOverview",
+        "fetchRetentionRules",
+        "updateRetentionRule",
+        "fetchArchivedRecords",
+        "unarchiveRecord",
+        "toggleLegalHold"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "retention_rules",
+        "archive_records",
+        "legal_holds"
+      ],
+      "readDependencies": [
+        "libraries",
+        "users"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations",
+      "route": "app/frontend_superadmin/superadmin_data/data_backup_operations/page.tsx",
+      "routeKey": "data_backup_operations",
+      "functions": [
+        "fetchSuperadminBackupSchedules",
+        "createSuperadminBackupSchedule",
+        "updateSuperadminBackupSchedule",
+        "toggleSuperadminBackupScheduleStatus",
+        "triggerSuperadminFullPlatformBackup"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "backup_schedules",
+        "backup_executions",
+        "backup_snapshots"
+      ],
+      "readDependencies": [
+        "libraries",
+        "users"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management",
+      "route": "app/frontend_superadmin/superadmin_data/data_export_management/page.tsx",
+      "routeKey": "data_export_management",
+      "functions": [
+        "fetchExportOverview",
+        "fetchExportJobs",
+        "fetchExportTenants",
+        "fetchExportBranches",
+        "triggerDataExport",
+        "cancelExportJob",
+        "downloadExportArchive"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "export_jobs"
+      ],
+      "readDependencies": [
+        "libraries",
+        "branches",
+        "users"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration",
+      "route": "app/frontend_superadmin/superadmin_data/data_import_migration/page.tsx",
+      "routeKey": "data_import_migration",
+      "functions": [
+        "fetchImportOverview",
+        "fetchImportBatches",
+        "runPreflightValidation",
+        "commitImportBatch",
+        "rollbackImportBatch",
+        "downloadImportErrorCsv"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "import_preflights",
+        "import_batches",
+        "import_validation_issues"
+      ],
+      "readDependencies": [
+        "libraries",
+        "backup_snapshots",
+        "users"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-overview",
+      "route": "app/frontend_superadmin/superadmin_data/data_overview/page.tsx",
+      "routeKey": "data_overview",
+      "functions": [
+        "fetchSuperadminDataOverviewMetrics",
+        "fetchSuperadminDataOverviewRpoRto",
+        "fetchSuperadminDataOverviewActivity",
+        "fetchSuperadminDataOverviewStorage",
+        "triggerSuperadminQuickBackup"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "backup_schedules",
+        "backup_executions",
+        "backup_snapshots",
+        "restore_drills",
+        "export_jobs",
+        "import_batches"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations",
+      "route": "app/frontend_superadmin/superadmin_data/data_restore_operations/page.tsx",
+      "routeKey": "data_restore_operations",
+      "functions": [
+        "fetchRestoreOverview",
+        "fetchBackupSnapshots",
+        "fetchDrillHistory",
+        "executeRestore",
+        "triggerSandboxDrill",
+        "verifySnapshotChecksum"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "restore_executions",
+        "restore_drills"
+      ],
+      "readDependencies": [
+        "backup_snapshots",
+        "libraries",
+        "users",
+        "audit_logs"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview",
+      "route": "app/frontend_superadmin/superadmin_features/features_overview/page.tsx",
+      "routeKey": "features_overview",
+      "functions": [
+        "fetchPlatformModuleStates",
+        "updatePlatformToggle",
+        "simulateFeaturesApiGuard"
+      ],
+      "notes": [
+        "Platform defaults and guard simulation; tenant overrides moved. Plan entitlements/branch operations are unresolved, not approved."
+      ],
+      "candidateTables": [
+        "platform_feature_defaults"
+      ],
+      "readDependencies": [
+        "feature_definitions"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides",
+      "route": "app/frontend_superadmin/superadmin_features/features_overview/page.tsx",
+      "routeKey": "features_overview",
+      "functions": [
+        "fetchGovernanceTenants",
+        "fetchTenantOverrides",
+        "saveTenantOverride",
+        "deleteTenantOverride"
+      ],
+      "notes": [
+        "Separate tenant override lifecycle and platform default operations. Branch-specific and entitlement candidates remain unfrozen."
+      ],
+      "candidateTables": [
+        "tenant_feature_overrides"
+      ],
+      "readDependencies": [
+        "libraries",
+        "branches",
+        "feature_definitions",
+        "users"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys",
+      "route": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx",
+      "routeKey": "integrations_overview",
+      "functions": [
+        "fetchApiKeys",
+        "createApiKey",
+        "rotateApiKey",
+        "revokeApiKey"
+      ],
+      "notes": [
+        "API key issuance, list, rotation and revocation only; rate policy moved to own proposed domain."
+      ],
+      "candidateTables": [
+        "api_keys"
+      ],
+      "readDependencies": [],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy",
+      "route": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx",
+      "routeKey": "integrations_overview",
+      "functions": [
+        "fetchRateLimits",
+        "updateRateLimits"
+      ],
+      "notes": [
+        "Rate-limit policy read/update independent from API-key issuance/rotation/revocation."
+      ],
+      "candidateTables": [
+        "api_rate_limit_policies"
+      ],
+      "readDependencies": [],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access",
+      "route": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx",
+      "routeKey": "integrations_overview",
+      "functions": [
+        "fetchIntegrationSummary",
+        "fetchIntegrationGateways",
+        "updateIntegrationGateway",
+        "testIntegrationGatewayPing",
+        "toggleIntegrationGateway",
+        "fetchIntegrationLogs",
+        "fetchPlanEntitlements",
+        "updatePlanEntitlement",
+        "fetchWebhookEndpoints",
+        "createWebhookEndpoint",
+        "deleteWebhookEndpoint",
+        "testWebhookPing",
+        "fetchWebhookRetries",
+        "triggerWebhookRetry",
+        "fetchApiKeys",
+        "createApiKey",
+        "rotateApiKey",
+        "revokeApiKey",
+        "fetchRateLimits",
+        "updateRateLimits"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "plan_provider_entitlements"
+      ],
+      "readDependencies": [
+        "saas_plans",
+        "integration_providers"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-logs",
+      "route": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx",
+      "routeKey": "integrations_overview",
+      "functions": [
+        "fetchIntegrationSummary",
+        "fetchIntegrationGateways",
+        "updateIntegrationGateway",
+        "testIntegrationGatewayPing",
+        "toggleIntegrationGateway",
+        "fetchIntegrationLogs",
+        "fetchPlanEntitlements",
+        "updatePlanEntitlement",
+        "fetchWebhookEndpoints",
+        "createWebhookEndpoint",
+        "deleteWebhookEndpoint",
+        "testWebhookPing",
+        "fetchWebhookRetries",
+        "triggerWebhookRetry",
+        "fetchApiKeys",
+        "createApiKey",
+        "rotateApiKey",
+        "revokeApiKey",
+        "fetchRateLimits",
+        "updateRateLimits"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "integration_diagnostic_events",
+        "audit_logs"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview",
+      "route": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx",
+      "routeKey": "integrations_overview",
+      "functions": [
+        "fetchIntegrationSummary",
+        "fetchIntegrationGateways",
+        "updateIntegrationGateway",
+        "testIntegrationGatewayPing",
+        "toggleIntegrationGateway",
+        "fetchIntegrationLogs",
+        "fetchPlanEntitlements",
+        "updatePlanEntitlement",
+        "fetchWebhookEndpoints",
+        "createWebhookEndpoint",
+        "deleteWebhookEndpoint",
+        "testWebhookPing",
+        "fetchWebhookRetries",
+        "triggerWebhookRetry",
+        "fetchApiKeys",
+        "createApiKey",
+        "rotateApiKey",
+        "revokeApiKey",
+        "fetchRateLimits",
+        "updateRateLimits"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "integration_providers",
+        "webhook_endpoints",
+        "webhook_deliveries",
+        "api_keys",
+        "api_rate_limit_policies"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers",
+      "route": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx",
+      "routeKey": "integrations_overview",
+      "functions": [
+        "fetchIntegrationSummary",
+        "fetchIntegrationGateways",
+        "updateIntegrationGateway",
+        "testIntegrationGatewayPing",
+        "toggleIntegrationGateway",
+        "fetchIntegrationLogs",
+        "fetchPlanEntitlements",
+        "updatePlanEntitlement",
+        "fetchWebhookEndpoints",
+        "createWebhookEndpoint",
+        "deleteWebhookEndpoint",
+        "testWebhookPing",
+        "fetchWebhookRetries",
+        "triggerWebhookRetry",
+        "fetchApiKeys",
+        "createApiKey",
+        "rotateApiKey",
+        "revokeApiKey",
+        "fetchRateLimits",
+        "updateRateLimits"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "integration_providers"
+      ],
+      "readDependencies": [],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries",
+      "route": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx",
+      "routeKey": "integrations_overview",
+      "functions": [
+        "fetchWebhookRetries",
+        "triggerWebhookRetry"
+      ],
+      "notes": [
+        "Delivery/retry lifecycle distinct from endpoint registration/deletion/ping."
+      ],
+      "candidateTables": [
+        "webhook_deliveries",
+        "webhook_delivery_attempts"
+      ],
+      "readDependencies": [
+        "webhook_endpoints",
+        "events_log"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints",
+      "route": "app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx",
+      "routeKey": "integrations_overview",
+      "functions": [
+        "fetchWebhookEndpoints",
+        "createWebhookEndpoint",
+        "deleteWebhookEndpoint",
+        "testWebhookPing"
+      ],
+      "notes": [
+        "Endpoint registration, listing, deletion and ping only; delivery retries moved to own proposed domain."
+      ],
+      "candidateTables": [
+        "webhook_endpoints"
+      ],
+      "readDependencies": [],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup",
+      "route": "app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/page.tsx",
+      "routeKey": "libraries_onboarding_setup",
+      "functions": [
+        "fetchSuperadminOnboardingSetup",
+        "saveSuperadminOnboardingSetup"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "onboarding_setups"
+      ],
+      "readDependencies": [
+        "libraries"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview",
+      "route": "app/frontend_superadmin/superadmin_libraries/libraries_overview/page.tsx",
+      "routeKey": "libraries_overview",
+      "functions": [
+        "fetchSuperadminLibrariesDirectory",
+        "createSuperadminLibraryDirectory",
+        "updateSuperadminLibraryDirectory"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "libraries",
+        "tenant_database_registries",
+        "tenant_provisioning_attempts",
+        "branches",
+        "saas_subscriptions"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration",
+      "route": "app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/page.tsx",
+      "routeKey": "libraries_profile_configuration",
+      "functions": [
+        "fetchSuperadminLibraryProfile",
+        "updateSuperadminLibraryProfile"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "library_profiles"
+      ],
+      "readDependencies": [
+        "libraries"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog",
+      "route": "app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/page.tsx",
+      "routeKey": "plans_pricing_catalog",
+      "functions": [
+        "fetchSuperadminPlansCatalog",
+        "createSuperadminPlanCatalog",
+        "updateSuperadminPlanCatalog"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "saas_plans"
+      ],
+      "readDependencies": [],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions",
+      "route": "app/frontend_superadmin/superadmin_plans/plans_promotions/page.tsx",
+      "routeKey": "plans_promotions",
+      "functions": [
+        "fetchSuperadminPlansPromotions",
+        "createSuperadminPlanPromotion",
+        "updateSuperadminPlanPromotion"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "saas_promotions"
+      ],
+      "readDependencies": [],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions",
+      "route": "app/frontend_superadmin/superadmin_security/security_active_sessions/page.tsx",
+      "routeKey": "security_active_sessions",
+      "functions": [
+        "fetchSuperadminSecuritySessions"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "user_sessions"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs",
+      "route": "app/frontend_superadmin/superadmin_security/security_audit_logs/page.tsx",
+      "routeKey": "security_audit_logs",
+      "functions": [],
+      "notes": [
+        "Frontend security route delegates to system audit logs. Alias traceability only; system audit remains sole API owner. No controller or duplicate table."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "audit_logs"
+      ],
+      "classification": "ALIAS_NO_DUPLICATE_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall",
+      "route": "app/frontend_superadmin/superadmin_security/security_ip_firewall/page.tsx",
+      "routeKey": "security_ip_firewall",
+      "functions": [
+        "fetchSuperadminSecurityIpFirewall",
+        "createSuperadminSecurityIpRule"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "security_ip_rules"
+      ],
+      "readDependencies": [
+        "users"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security",
+      "route": "app/frontend_superadmin/superadmin_security/security_login_security/page.tsx",
+      "routeKey": "security_login_security",
+      "functions": [
+        "fetchSuperadminSecurityLoginPolicy",
+        "updateSuperadminSecurityLoginPolicy"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "security_login_policies"
+      ],
+      "readDependencies": [],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa",
+      "route": "app/frontend_superadmin/superadmin_security/security_mfa/page.tsx",
+      "routeKey": "security_mfa",
+      "functions": [
+        "fetchSuperadminSecurityMfa",
+        "updateSuperadminSecurityMfa"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "security_mfa_policies"
+      ],
+      "readDependencies": [],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-overview",
+      "route": "app/frontend_superadmin/superadmin_security/security_overview/page.tsx",
+      "routeKey": "security_overview",
+      "functions": [
+        "fetchSuperadminSecurityOverview"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "user_sessions",
+        "user_login_attempts",
+        "security_threat_records",
+        "security_ip_rules",
+        "security_mfa_policies",
+        "security_password_policies"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy",
+      "route": "app/frontend_superadmin/superadmin_security/security_password_policy/page.tsx",
+      "routeKey": "security_password_policy",
+      "functions": [
+        "fetchSuperadminSecurityPasswordPolicy",
+        "updateSuperadminSecurityPasswordPolicy"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "security_password_policies"
+      ],
+      "readDependencies": [],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats",
+      "route": "app/frontend_superadmin/superadmin_security/security_threats/page.tsx",
+      "routeKey": "security_threats",
+      "functions": [
+        "fetchSuperadminSecurityThreats",
+        "createSuperadminSecurityThreat"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "security_threat_records"
+      ],
+      "readDependencies": [],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding",
+      "route": "app/frontend_superadmin/superadmin_settings/settings_branding/page.tsx",
+      "routeKey": "settings_branding",
+      "functions": [
+        "fetchSuperadminSettingsBranding",
+        "updateSuperadminSettingsBranding"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "branding_settings"
+      ],
+      "readDependencies": [],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general",
+      "route": "app/frontend_superadmin/superadmin_settings/settings_general/page.tsx",
+      "routeKey": "settings_general",
+      "functions": [
+        "fetchSuperadminSettingsGeneral",
+        "updateSuperadminSettingsGeneral",
+        "resetSuperadminSettingsGeneral"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "platform_settings"
+      ],
+      "readDependencies": [],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration",
+      "route": "app/frontend_superadmin/superadmin_settings/settings_library_configuration/page.tsx",
+      "routeKey": "settings_library_configuration",
+      "functions": [
+        "fetchSuperadminSettingsLibraryConfig",
+        "updateSuperadminSettingsLibraryConfig"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "library_configuration_defaults"
+      ],
+      "readDependencies": [],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers",
+      "route": "app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/page.tsx",
+      "routeKey": "subscriptions_active_subscribers",
+      "functions": [
+        "fetchSuperadminActiveSubscribers"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "saas_subscriptions",
+        "saas_plans",
+        "libraries"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview",
+      "route": "app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/page.tsx",
+      "routeKey": "subscriptions_overview",
+      "functions": [
+        "fetchSuperadminSubscriptionsOverview",
+        "createSuperadminSubscriptionOverview",
+        "updateSuperadminSubscriptionOverview"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "saas_subscriptions"
+      ],
+      "readDependencies": [
+        "libraries",
+        "saas_plans"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets",
+      "route": "app/frontend_superadmin/superadmin_support/support_tickets/page.tsx",
+      "routeKey": "support_tickets",
+      "functions": [
+        "fetchSuperadminSupportTickets",
+        "createSuperadminSupportTicket"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "support_tickets",
+        "support_ticket_messages",
+        "support_ticket_attachments",
+        "support_ticket_escalations"
+      ],
+      "readDependencies": [
+        "libraries",
+        "users"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs",
+      "route": "app/frontend_superadmin/superadmin_system/system_audit_logs/page.tsx",
+      "routeKey": "system_audit_logs",
+      "functions": [
+        "fetchSuperadminSystemAuditLogs"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "audit_logs"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview",
+      "route": "app/frontend_superadmin/superadmin_system/system_health_overview/page.tsx",
+      "routeKey": "system_health_overview",
+      "functions": [
+        "fetchSuperadminSystemHealth"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.",
+        "Read health probes/metrics; no table solely for display."
+      ],
+      "candidateTables": [],
+      "readDependencies": [],
+      "classification": "OBSERVABILITY_PROJECTION",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview",
+      "route": "app/frontend_superadmin/superadmin_usage/usage_overview/page.tsx",
+      "routeKey": "usage_overview",
+      "functions": [
+        "fetchUsageOverviewList",
+        "fetchSystemUsageSummary",
+        "fetchLibraryUsageDetailById"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.",
+        "Tenant member/staff/storage counts require verified Admin/Manager owner and meter source; no fake aggregate table."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "libraries",
+        "saas_plans",
+        "saas_subscriptions",
+        "quota_requests",
+        "notification_delivery_attempts",
+        "export_jobs",
+        "backup_snapshots"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests",
+      "route": "app/frontend_superadmin/superadmin_usage/usage_quota_requests/page.tsx",
+      "routeKey": "usage_quota_requests",
+      "functions": [
+        "fetchQuotaRequestsList",
+        "fetchQuotaRequestsKpis",
+        "approveQuotaRequestApi",
+        "rejectQuotaRequestApi"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [
+        "quota_requests"
+      ],
+      "readDependencies": [
+        "libraries",
+        "users"
+      ],
+      "classification": "PROPOSED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-directory",
+      "route": "app/frontend_superadmin/superadmin_users/users_directory/page.tsx",
+      "routeKey": "users_directory",
+      "functions": [
+        "fetchSuperadminUsersDirectory",
+        "createSuperadminUserDirectory",
+        "updateSuperadminUserDirectory"
+      ],
+      "notes": [
+        "Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "users",
+        "role_user_assignments",
+        "roles"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions",
+      "route": "app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx",
+      "routeKey": "users_roles_permissions",
+      "functions": [
+        "fetchSuperadminUsersRoles",
+        "createSuperadminUserRole",
+        "updateSuperadminUserRole"
+      ],
+      "notes": [
+        "Roles matrix owns existing role API adapter; account-security tab now represented independently."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "roles",
+        "permissions",
+        "permission_role_assignments",
+        "role_user_assignments"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts",
+      "route": "app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx",
+      "routeKey": "users_roles_permissions",
+      "functions": [],
+      "notes": [
+        "Distinct user_security tab and security-account table. Lock, reset, MFA, revoke and temporary permissions are UI requirements only; server authority not verified."
+      ],
+      "candidateTables": [],
+      "readDependencies": [
+        "users",
+        "roles",
+        "user_sessions",
+        "user_login_attempts",
+        "user_mfa_enrollments",
+        "role_user_assignments"
+      ],
+      "classification": "READ_PROJECTION_OR_SHARED_OWNER",
+      "status": "NOT_VERIFIED"
+    }
+  ],
+  "limitations": "Route coverage and design dependency mapping, not full UI field-level/API freeze; no authoritative database table existing evidence."
+}

@@ -13,5 +13,23 @@
   "implementation": "NOT_STARTED",
   "runtime": "NOT_RUN",
   "rule67": "NOT_VERIFIED",
-  "releaseGate": "NOT_VERIFIED"
+  "releaseGate": "NOT_VERIFIED",
+  "databaseArchitecture": {
+    "stage": "PHASE_1_DESIGN_PROPOSAL",
+    "status": "APPROVAL_REQUIRED",
+    "counts": {
+      "candidateTables": 69,
+      "master": 67,
+      "tenant": 2,
+      "conditional": 15,
+      "physicalFkCandidates": 83,
+      "logicalUuidCandidates": 7,
+      "leaves": 57,
+      "entityReservations": 37
+    },
+    "plan": "backend/database-architecture/RBG_PLAN.md",
+    "decisions": 12,
+    "implementation": "NOT_STARTED",
+    "runtime": "NOT_RUN"
+  }
 }
