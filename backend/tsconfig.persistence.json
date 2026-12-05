@@ -59,6 +59,13 @@
     "src/core/idempotency/repositories/core-idempotency-transaction.repository.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-write.repository.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-draft-create.service.ts",
-    "src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-read.repository.ts"
+    "src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-read.repository.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-account.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-journal.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-entry.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-migrations/1796476600001-SuperadminAccountingFinancialLedger-CreatePlatformLedger.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-domain/superadmin-accounting-financial-ledger-journal.domain.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-write.repository.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-services/superadmin-accounting-financial-ledger-post.service.ts"
   ]
 }

@@ -79,6 +79,10 @@
         {
           "name": "CHK_superadmin_accounting_ledger_accounts_status",
           "expression": "status IN ('ACTIVE','INACTIVE')"
+        },
+        {
+          "name": "CHK_superadmin_accounting_ledger_accounts_not_deleted",
+          "expression": "deleted_at IS NULL"
         }
       ],
       "unique": [
@@ -412,10 +416,10 @@
     "migrations": 1,
     "columns": 27,
     "physicalForeignKeys": 5,
-    "checks": 11,
+    "checks": 12,
     "uniqueConstraints": 6,
     "indexes": 4,
-    "triggers": 9,
+    "triggers": 10,
     "functions": 5
   },
   "guards": [
@@ -423,7 +427,9 @@
     "journal posting_txid forced by trigger; late entries rejected",
     "deferred balance check at commit; exact account-wise inverse reversal; only one reversal",
     "account code/type/currency/scope immutable, deactivate only",
-    "no account seed; host chart and posting authority unbound"
+    "no account seed; host chart and posting authority unbound",
+    "deferred checks on both journal and every entry also protect against SET CONSTRAINTS IMMEDIATE followed by further inserts",
+    "inactive historical accounts usable only for exact reversal; no soft deletion"
   ],
   "remaining": [
     "receipt provider evidence, verified settlement and reversal",

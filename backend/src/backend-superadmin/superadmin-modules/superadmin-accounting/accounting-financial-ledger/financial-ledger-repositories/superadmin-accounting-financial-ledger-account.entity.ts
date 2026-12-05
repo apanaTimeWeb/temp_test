@@ -3,6 +3,7 @@ import {Entity, Column, Check, Unique, Index, ManyToOne, JoinColumn} from 'typeo
 import {BaseMasterEntity} from '../../../../../core/entities/base-master.entity.js';
 
 @Entity("superadmin_accounting_ledger_accounts")
+@Check("CHK_superadmin_accounting_ledger_accounts_not_deleted", "deleted_at IS NULL")
 @Check("CHK_superadmin_accounting_ledger_accounts_code", "account_code ~ '^[A-Z0-9_.-]{1,64}$'")
 @Check("CHK_superadmin_accounting_ledger_accounts_type", "account_type IN ('ASSET','LIABILITY','EQUITY','REVENUE','EXPENSE')")
 @Check("CHK_superadmin_accounting_ledger_accounts_currency", "currency ~ '^[A-Z]{3}$'")
