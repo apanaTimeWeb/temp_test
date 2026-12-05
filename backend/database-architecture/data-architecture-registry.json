@@ -13205,7 +13205,10 @@
         "className": "CoreFeatureDefinitionsEntity",
         "migration": "backend/src/core/feature-governance/migrations/master/1796477200001-CoreFeatureGovernance-CreateConditionalDefinitions.ts",
         "activation": "BLOCKED",
-        "sourceCommit": "5511eed0756b317a102e2204dadc703e122352df"
+        "sourceCommit": "5511eed0756b317a102e2204dadc703e122352df",
+        "migrationRepairCommit": "a0067bbc0e46a475e952e1112964a7efeb8b527a",
+        "migrationRepairVerification": "backend/database-architecture/entity-phase1/phase8r/wet-source-repair-verification.json",
+        "migrationCurrentBlob": "59ad05be5e966d568bdc61ad4db5418486f6a18a"
       },
       {
         "logical": "platform_feature_defaults",
@@ -13217,7 +13220,10 @@
         "className": "SuperadminFeaturesOverviewPlatformFeatureDefaultEntity",
         "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796477200002-SuperadminFeaturesOverview-CreateConditionalDefaults.ts",
         "activation": "BLOCKED",
-        "sourceCommit": "5511eed0756b317a102e2204dadc703e122352df"
+        "sourceCommit": "5511eed0756b317a102e2204dadc703e122352df",
+        "migrationRepairCommit": "a0067bbc0e46a475e952e1112964a7efeb8b527a",
+        "migrationRepairVerification": "backend/database-architecture/entity-phase1/phase8r/wet-source-repair-verification.json",
+        "migrationCurrentBlob": "def106c8226d5efd80b7f2900499faaf6fd2778b"
       },
       {
         "logical": "tenant_feature_overrides",
@@ -13229,7 +13235,10 @@
         "className": "SuperadminFeaturesTenantOverridesTenantFeatureOverrideEntity",
         "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-migrations/1796477200003-SuperadminFeaturesTenantOverrides-CreateConditionalOverrides.ts",
         "activation": "BLOCKED",
-        "sourceCommit": "5511eed0756b317a102e2204dadc703e122352df"
+        "sourceCommit": "5511eed0756b317a102e2204dadc703e122352df",
+        "migrationRepairCommit": "a0067bbc0e46a475e952e1112964a7efeb8b527a",
+        "migrationRepairVerification": "backend/database-architecture/entity-phase1/phase8r/wet-source-repair-verification.json",
+        "migrationCurrentBlob": "e9d0b59833dfca4b2703f2640cc866cd59af7d92"
       },
       {
         "logical": "plan_feature_entitlements",
@@ -13241,7 +13250,10 @@
         "className": "SuperadminFeaturesOverviewPlanFeatureEntitlementEntity",
         "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796477300001-SuperadminFeaturesOverview-CreateConditionalEntitlements.ts",
         "activation": "BLOCKED",
-        "sourceCommit": "0557c1d87b0c76b4b32ed229677ed2207d337809"
+        "sourceCommit": "0557c1d87b0c76b4b32ed229677ed2207d337809",
+        "migrationRepairCommit": "a0067bbc0e46a475e952e1112964a7efeb8b527a",
+        "migrationRepairVerification": "backend/database-architecture/entity-phase1/phase8r/wet-source-repair-verification.json",
+        "migrationCurrentBlob": "0baab4cc44fcad9f242717b9ac5f6174adf536f4"
       },
       {
         "logical": "security_ip_rules",
@@ -13253,7 +13265,10 @@
         "className": "SuperadminSecurityIpFirewallIpRuleEntity",
         "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-migrations/1796477400001-SuperadminSecurityIpFirewall-CreateConditionalSchema.ts",
         "activation": "BLOCKED",
-        "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881"
+        "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881",
+        "migrationRepairCommit": "a0067bbc0e46a475e952e1112964a7efeb8b527a",
+        "migrationRepairVerification": "backend/database-architecture/entity-phase1/phase8r/wet-source-repair-verification.json",
+        "migrationCurrentBlob": "7d6984cbbb084c7c5c0c670cd9313e4e7252d07b"
       },
       {
         "logical": "security_login_policies",
@@ -13265,7 +13280,10 @@
         "className": "SuperadminSecurityLoginSecurityLoginPolicyEntity",
         "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-migrations/1796477400002-SuperadminSecurityLoginSecurity-CreateConditionalSchema.ts",
         "activation": "BLOCKED",
-        "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881"
+        "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881",
+        "migrationRepairCommit": "a0067bbc0e46a475e952e1112964a7efeb8b527a",
+        "migrationRepairVerification": "backend/database-architecture/entity-phase1/phase8r/wet-source-repair-verification.json",
+        "migrationCurrentBlob": "aed7383dca119922508a85070ec5dca14b980356"
       },
       {
         "logical": "security_password_policies",
@@ -13277,7 +13295,10 @@
         "className": "SuperadminSecurityPasswordPolicyPasswordPolicyEntity",
         "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-migrations/1796477400003-SuperadminSecurityPasswordPolicy-CreateConditionalSchema.ts",
         "activation": "BLOCKED",
-        "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881"
+        "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881",
+        "migrationRepairCommit": "a0067bbc0e46a475e952e1112964a7efeb8b527a",
+        "migrationRepairVerification": "backend/database-architecture/entity-phase1/phase8r/wet-source-repair-verification.json",
+        "migrationCurrentBlob": "0890871e4ea923ed4b86759555f4f8fc74d7bf41"
       },
       {
         "logical": "security_mfa_policies",
@@ -13289,7 +13310,10 @@
         "className": "SuperadminSecurityMfaMfaPolicyEntity",
         "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-migrations/1796477400004-SuperadminSecurityMfa-CreateConditionalSchema.ts",
         "activation": "BLOCKED",
-        "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881"
+        "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881",
+        "migrationRepairCommit": "a0067bbc0e46a475e952e1112964a7efeb8b527a",
+        "migrationRepairVerification": "backend/database-architecture/entity-phase1/phase8r/wet-source-repair-verification.json",
+        "migrationCurrentBlob": "a1d98ea562ede7bcf3101747998772627793ac80"
       },
       {
         "logical": "security_threat_records",
@@ -13301,9 +13325,20 @@
         "className": "SuperadminSecurityThreatsThreatRecordEntity",
         "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-migrations/1796477400005-SuperadminSecurityThreats-CreateConditionalSchema.ts",
         "activation": "BLOCKED",
-        "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881"
+        "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881",
+        "migrationRepairCommit": "a0067bbc0e46a475e952e1112964a7efeb8b527a",
+        "migrationRepairVerification": "backend/database-architecture/entity-phase1/phase8r/wet-source-repair-verification.json",
+        "migrationCurrentBlob": "36ee21096e5e4a55b9546e55a0731821953c62df"
       }
     ],
     "scope": "Cumulative conditional source rows; per-row sourceCommit where present; no active registration."
+  },
+  "wetSourceRepairPhase8R": {
+    "status": "PARTIALLY_DELIVERED_BLOCKED",
+    "sourceCheckpoint": "884ceace55eff8d8f2363ac27c194bb04befdd84",
+    "verification": "backend/database-architecture/entity-phase1/phase8r/wet-source-repair-verification.json",
+    "sourceOwnerRowsVerified": 39,
+    "conditionalMigrationRepairCommit": "a0067bbc0e46a475e952e1112964a7efeb8b527a",
+    "registeredMigrationSourcesChanged": 0
   }
 }
