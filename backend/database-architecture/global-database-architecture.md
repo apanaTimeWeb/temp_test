@@ -22,7 +22,7 @@
 ## Design rules
 - Rules 39/39A/39B: database per tenant, single authoritative owner per physical table, same-DB FKs only; cross-DB indexed logical UUID with authorized application validation.
 - Rule 0G: JWT-authenticated TenantContext, tenant DataSource resolution and gym_id / branch_id predicates. Master scopes must never use tenant connection; do not silently rename frontend libraryId.
-- Rules 29/58/60/66/71/89/100: entity/domain/mapper separation, UUID base, UTC, snake_case, explicit constraints <=63 bytes; migrations only; no auto-sync. Names shortened by preliminary deterministic hash are proposals only: use exact Rule 100 SHA1 or approved deterministic abbreviations before DDL.
+- Rules 29/58/60/66/71/89/100: entity/domain/mapper separation, UUID base, UTC, snake_case, explicit constraints <=63 bytes; migrations only; no auto-sync. Four overlong proposed names use the Rule 100 canonical 54-character prefix plus underscore plus first eight SHA1 hex characters. All proposed names remain subject to schema and owner approval before DDL.
 - Rules 109/118/119: minor-unit integer money + ISO currency; immutable events and balanced append-only ledger; no direct balances. All external monetary authority remains unverified.
 - Rule 67 progressive API freeze before implementation; Rule 77 dependency approval; no actual code, DDL or DB execution authorized by this design.
 

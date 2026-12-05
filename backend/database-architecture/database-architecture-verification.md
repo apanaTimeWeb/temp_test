@@ -17,3 +17,7 @@
 | Full all-role schema | NOT_VERIFIED — SA scope only |
 
 Design verification is not production readiness. Recheck committed tree after update. Each proposed name, type, key, check, index and cardinality needs approval.
+
+## Committed-design readback
+
+Verified design commit `d1062e1645a68a57506ddcea333a53f6a88d31f4`. All 69 table candidates and 841 proposed columns, 90 relationship candidates, 469 constraint/index names (204 indexes), and 5 topological dependency layers were machine-checked. No missing registry targets, invalid referenced columns, duplicate names, cross-database physical FK, non-self dependency cycle, or immutable candidate soft-delete column was found. Four overlong original names were normalized using the exact Rule 100 SHA1 formula; all names are <=63 ASCII bytes. These checks establish internal design consistency, not physical schema, final column semantics or owner approval. Frontend and backend source Git trees matched the phase base. See `database-architecture-readback.json`. Runtime NOT_RUN.

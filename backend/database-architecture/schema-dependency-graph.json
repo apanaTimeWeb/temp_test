@@ -1642,7 +1642,7 @@
       "cardinality": "MANY_TO_ONE",
       "parentOptional": true,
       "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
-      "constraintName": "FK_integration_diagnostic_events_integration_providers_7f589ca9",
+      "constraintName": "FK_integration_diagnostic_events_integration_providers_965ff94c",
       "status": "NOT_VERIFIED",
       "additionalGuard": null
     },
@@ -1770,7 +1770,7 @@
       "cardinality": "MANY_TO_ONE",
       "parentOptional": false,
       "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
-      "constraintName": "FK_notification_template_channels_notification_templat_9b1de4bf",
+      "constraintName": "FK_notification_template_channels_notification_templat_4f878a99",
       "status": "NOT_VERIFIED",
       "additionalGuard": null
     },
@@ -1898,7 +1898,7 @@
       "cardinality": "MANY_TO_ONE",
       "parentOptional": true,
       "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
-      "constraintName": "FK_support_ticket_attachments_support_ticket_messages__ac0e008c",
+      "constraintName": "FK_support_ticket_attachments_support_ticket_messages__579c1d8e",
       "status": "NOT_VERIFIED",
       "additionalGuard": null
     },
