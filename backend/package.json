@@ -26,7 +26,8 @@
     "test:phase6-draft-persistence": "node --test src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/unit/superadmin-billing-invoices-draft-persistence.test.mjs",
     "test:core-idempotency-transaction": "node --test src/core/idempotency/tests/core-idempotency-transaction.test.mjs",
     "test:phase6-draft-postgres": "node --test src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/integration/superadmin-billing-invoices-draft-persistence.integration.test.mjs",
-    "test:phase6-ledger-domain": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-tests/unit/superadmin-accounting-financial-ledger-journal.test.ts"
+    "test:phase6-ledger-domain": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-tests/unit/superadmin-accounting-financial-ledger-journal.test.ts",
+    "test:phase6-ledger-postgres": "node --test src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-tests/integration/superadmin-accounting-financial-ledger-postgres.integration.test.mjs"
   },
   "dependencies": {
     "typeorm": "1.1.3",

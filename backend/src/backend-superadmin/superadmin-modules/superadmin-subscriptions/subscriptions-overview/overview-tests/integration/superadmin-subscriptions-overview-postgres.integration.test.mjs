@@ -14,7 +14,7 @@ test("subscription current uniqueness, restrictive FK and paired money",async()=
     await source.initialize();
     assert.equal((await source.query('SELECT current_database() AS n'))[0].n,database);
     assert.equal((await source.query("SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f','S')"))[0].n,0,'test database public schema must be empty');
-    assert.equal((await source.runMigrations({transaction:'all'})).length,13);
+    assert.equal((await source.runMigrations({transaction:'all'})).length,14);
     const library=randomUUID();
     await source.query("INSERT INTO public.libraries(id,code,name,city,status,revision) VALUES ($1,'WET1','Test library','Test city','DRAFT',0)",[library]);
     const plan=randomUUID();
@@ -26,6 +26,7 @@ test("subscription current uniqueness, restrictive FK and paired money",async()=
     await assert.rejects(source.query(subSql,[randomUUID(),randomUUID(),plan,'9999','INR']),e=>e.code==='23503');
     await assert.rejects(source.query("UPDATE public.superadmin_saas_subscriptions SET currency=NULL WHERE id=$1",[sub]),e=>e.code==='23514');
     await assert.rejects(source.query("DELETE FROM public.superadmin_saas_plans WHERE id=$1",[plan]),e=>e.code==='23503');
+    await source.undoLastMigration({transaction:'all'}); // empty platform accounting ledger
     await source.undoLastMigration({transaction:'all'}); // empty invoice draft tables
     await source.undoLastMigration({transaction:'all'}); // unused invoice reference key
     await assert.rejects(source.undoLastMigration({transaction:'all'}),/Refusing to drop nonempty/);

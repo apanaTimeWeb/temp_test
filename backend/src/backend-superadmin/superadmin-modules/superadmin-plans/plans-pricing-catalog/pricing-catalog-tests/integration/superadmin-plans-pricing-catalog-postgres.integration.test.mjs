@@ -14,7 +14,7 @@ test("plan nonnegative minor units and trial coherence",async()=>{
     await source.initialize();
     assert.equal((await source.query('SELECT current_database() AS n'))[0].n,database);
     assert.equal((await source.query("SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f','S')"))[0].n,0,'test database public schema must be empty');
-    assert.equal((await source.runMigrations({transaction:'all'})).length,13);
+    assert.equal((await source.runMigrations({transaction:'all'})).length,14);
     const plan=randomUUID();
     const planSql="INSERT INTO public.superadmin_saas_plans(id,name,currency,monthly_minor,is_popular,active,revision) VALUES ($1,'Plan','INR',$2,false,true,0)";
     await source.query(planSql,[plan,'9999']);

@@ -17,7 +17,7 @@ test('concurrent retries, conflict, rollback, and same-library read',async()=>{
   await s.initialize();
   assert.equal((await s.query('SELECT current_database() AS n'))[0].n,database);
   assert.equal((await s.query("SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f','S')"))[0].n,0);
-  assert.equal((await s.runMigrations({transaction:'all'})).length,13);
+  assert.equal((await s.runMigrations({transaction:'all'})).length,14);
   const actor=randomUUID(),library=randomUUID(),other=randomUUID(),key=randomUUID();
   await s.query("INSERT INTO public.users(id,display_name,email,status,revision) VALUES ($1,'Fixture actor',$2,'ACTIVE',0)",[actor,actor+'@example.invalid']);
   for(const [id,code] of [[library,'DRF1'],[other,'DRF2']])await s.query("INSERT INTO public.libraries(id,code,name,city,status,revision) VALUES ($1,$2,'Fixture library','Patna','DRAFT',0)",[id,code]);
