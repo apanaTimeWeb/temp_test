@@ -1,0 +1,410 @@
+{
+  "status": "CONDITIONAL_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+  "baselineCommit": "11dd41fb4adbf1813534aab3f7e5ff831a630f69",
+  "stats": {
+    "entities": 2,
+    "migrations": 1,
+    "columns": 27,
+    "physicalForeignKeys": 5,
+    "checks": 13,
+    "uniqueConstraints": 6,
+    "indexes": 4,
+    "triggers": 6,
+    "functions": 2
+  },
+  "tables": [
+    {
+      "logical": "payment_transaction_receipts",
+      "physicalName": "superadmin_billing_payment_receipts",
+      "owner": "superadmin/billing-invoices",
+      "db": "MASTER_DB",
+      "scope": "PLATFORM_SCOPED",
+      "entityPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-payment-receipt.entity.ts",
+      "className": "SuperadminBillingInvoicesPaymentReceiptEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "invoice_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "library_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "currency",
+          "type": "char(3)",
+          "nullable": false
+        },
+        {
+          "name": "journal_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "amount_minor",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "evidence_digest",
+          "type": "char(64)",
+          "nullable": false
+        },
+        {
+          "name": "provider_key",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "provider_account_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "provider_reference",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "payment_method",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "fee_minor",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "net_amount_minor",
+          "type": "bigint",
+          "nullable": false
+        }
+      ],
+      "pk": "PK_superadmin_billing_payment_receipts",
+      "checks": [
+        {
+          "name": "CHK_superadmin_billing_payment_receipts_currency",
+          "expression": "currency ~ '^[A-Z]{3}$'"
+        },
+        {
+          "name": "CHK_superadmin_billing_payment_receipts_amount",
+          "expression": "amount_minor > 0"
+        },
+        {
+          "name": "CHK_superadmin_billing_payment_receipts_digest",
+          "expression": "evidence_digest ~ '^[0-9a-f]{64}$'"
+        },
+        {
+          "name": "CHK_superadmin_billing_payment_receipts_provider",
+          "expression": "provider_key ~ '^[A-Z][A-Z0-9_]{0,63}$'"
+        },
+        {
+          "name": "CHK_superadmin_billing_payment_receipts_reference",
+          "expression": "length(btrim(provider_reference)) BETWEEN 1 AND 256 AND length(btrim(provider_account_ref)) BETWEEN 1 AND 256"
+        },
+        {
+          "name": "CHK_superadmin_billing_payment_receipts_method",
+          "expression": "length(btrim(payment_method)) BETWEEN 1 AND 64"
+        },
+        {
+          "name": "CHK_superadmin_billing_payment_receipts_fee",
+          "expression": "fee_minor >= 0 AND fee_minor <= amount_minor AND net_amount_minor::numeric = amount_minor::numeric - fee_minor::numeric"
+        }
+      ],
+      "unique": [
+        {
+          "name": "UQ_superadmin_billing_payment_receipts_provider_ref",
+          "cols": [
+            "provider_key",
+            "provider_account_ref",
+            "provider_reference"
+          ]
+        },
+        {
+          "name": "UQ_superadmin_billing_payment_receipts_journal",
+          "cols": [
+            "journal_id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "IDX_superadmin_billing_payment_receipts_invoice_scope",
+          "cols": [
+            "invoice_id",
+            "library_id",
+            "currency"
+          ]
+        },
+        {
+          "name": "IDX_superadmin_billing_payment_receipts_library_time",
+          "cols": [
+            "library_id",
+            "occurred_at"
+          ]
+        }
+      ],
+      "physicalForeignKeys": [
+        {
+          "name": "FK_superadmin_billing_payment_receipts_invoice_scope",
+          "cols": [
+            "invoice_id",
+            "library_id",
+            "currency"
+          ],
+          "target": "superadmin_billing_invoices",
+          "targetCols": [
+            "id",
+            "library_id",
+            "currency"
+          ],
+          "targetClass": "SuperadminBillingInvoicesInvoiceEntity",
+          "prop": "invoiceRelation"
+        },
+        {
+          "name": "FK_superadmin_billing_payment_receipts_journal_scope",
+          "cols": [
+            "journal_id",
+            "library_id",
+            "currency"
+          ],
+          "target": "superadmin_accounting_ledger_journals",
+          "targetCols": [
+            "id",
+            "gym_id",
+            "currency"
+          ],
+          "targetClass": "SuperadminAccountingFinancialLedgerJournalEntity",
+          "prop": "journalRelation"
+        }
+      ],
+      "migrationPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796476800001-SuperadminBillingInvoices-CreateConditionalFinancialEvidence.ts",
+      "migrationClass": "SuperadminBillingInvoicesCreateConditionalFinancialEvidence1796476800001"
+    },
+    {
+      "logical": "credit_notes",
+      "physicalName": "superadmin_billing_credit_notes",
+      "owner": "superadmin/billing-invoices",
+      "db": "MASTER_DB",
+      "scope": "PLATFORM_SCOPED",
+      "entityPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-credit-note.entity.ts",
+      "className": "SuperadminBillingInvoicesCreditNoteEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "invoice_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "library_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "currency",
+          "type": "char(3)",
+          "nullable": false
+        },
+        {
+          "name": "journal_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "amount_minor",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "evidence_digest",
+          "type": "char(64)",
+          "nullable": false
+        },
+        {
+          "name": "credit_note_number",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "original_journal_id",
+          "type": "uuid",
+          "nullable": false
+        }
+      ],
+      "pk": "PK_superadmin_billing_credit_notes",
+      "checks": [
+        {
+          "name": "CHK_superadmin_billing_credit_notes_currency",
+          "expression": "currency ~ '^[A-Z]{3}$'"
+        },
+        {
+          "name": "CHK_superadmin_billing_credit_notes_amount",
+          "expression": "amount_minor > 0"
+        },
+        {
+          "name": "CHK_superadmin_billing_credit_notes_digest",
+          "expression": "evidence_digest ~ '^[0-9a-f]{64}$'"
+        },
+        {
+          "name": "CHK_superadmin_billing_credit_notes_number",
+          "expression": "length(btrim(credit_note_number)) BETWEEN 1 AND 128"
+        },
+        {
+          "name": "CHK_superadmin_billing_credit_notes_reason",
+          "expression": "length(btrim(reason)) BETWEEN 1 AND 500"
+        },
+        {
+          "name": "CHK_superadmin_billing_credit_notes_reversal",
+          "expression": "journal_id <> original_journal_id"
+        }
+      ],
+      "unique": [
+        {
+          "name": "UQ_superadmin_billing_credit_notes_number",
+          "cols": [
+            "credit_note_number"
+          ]
+        },
+        {
+          "name": "UQ_superadmin_billing_credit_notes_invoice",
+          "cols": [
+            "invoice_id"
+          ]
+        },
+        {
+          "name": "UQ_superadmin_billing_credit_notes_journal",
+          "cols": [
+            "journal_id"
+          ]
+        },
+        {
+          "name": "UQ_superadmin_billing_credit_notes_original_journal",
+          "cols": [
+            "original_journal_id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "IDX_superadmin_billing_credit_notes_invoice_scope",
+          "cols": [
+            "invoice_id",
+            "library_id",
+            "currency"
+          ]
+        },
+        {
+          "name": "IDX_superadmin_billing_credit_notes_library_time",
+          "cols": [
+            "library_id",
+            "occurred_at"
+          ]
+        }
+      ],
+      "physicalForeignKeys": [
+        {
+          "name": "FK_superadmin_billing_credit_notes_invoice_scope",
+          "cols": [
+            "invoice_id",
+            "library_id",
+            "currency"
+          ],
+          "target": "superadmin_billing_invoices",
+          "targetCols": [
+            "id",
+            "library_id",
+            "currency"
+          ],
+          "targetClass": "SuperadminBillingInvoicesInvoiceEntity",
+          "prop": "invoiceRelation"
+        },
+        {
+          "name": "FK_superadmin_billing_credit_notes_journal_scope",
+          "cols": [
+            "journal_id",
+            "library_id",
+            "currency"
+          ],
+          "target": "superadmin_accounting_ledger_journals",
+          "targetCols": [
+            "id",
+            "gym_id",
+            "currency"
+          ],
+          "targetClass": "SuperadminAccountingFinancialLedgerJournalEntity",
+          "prop": "journalRelation"
+        },
+        {
+          "name": "FK_superadmin_billing_credit_notes_original_journal",
+          "cols": [
+            "original_journal_id",
+            "library_id",
+            "currency"
+          ],
+          "target": "superadmin_accounting_ledger_journals",
+          "targetCols": [
+            "id",
+            "gym_id",
+            "currency"
+          ],
+          "targetClass": "SuperadminAccountingFinancialLedgerJournalEntity",
+          "prop": "originalJournalRelation"
+        }
+      ],
+      "migrationPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796476800001-SuperadminBillingInvoices-CreateConditionalFinancialEvidence.ts",
+      "migrationClass": "SuperadminBillingInvoicesCreateConditionalFinancialEvidence1796476800001"
+    }
+  ],
+  "design": [
+    "Internal narrow proposed evidence records only; no provider or legal invoice/credit contract inferred. Full-only credit-note candidate, not a refund; partial adjustments deferred. No raw webhook payloads, credentials or mutable status stored.",
+    "Both tables have an unconditional DB INSERT interlock. Explicit approved additive activation migration required; never use trigger bypass. No production registry registration, no public routes, no payment mutations.",
+    "Composite FKs constrain library/currency to issued-invoice and accounting journal references; issued state, trusted provider/credit proof, journal source semantics and transaction/audit/outbox requirements must be enforced in future approved activation."
+  ],
+  "remaining": [
+    "Approve authoritative issuer/numbering, provider verification and account identity",
+    "Approve credit/tax/full vs partial workflow and journal-source semantics",
+    "Reconcile immutable events/audit/outbox and host authorization",
+    "Real PostgreSQL/TypeORM/Jest verification"
+  ],
+  "runtime": "NOT_RUN"
+}

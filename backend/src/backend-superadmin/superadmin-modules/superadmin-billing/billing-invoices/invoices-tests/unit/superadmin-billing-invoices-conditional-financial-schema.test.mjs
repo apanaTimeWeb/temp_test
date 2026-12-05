@@ -1,0 +1,9 @@
+// RESPONSIBILITY: Offline source guard; prove candidate schema cannot silently enter active migration registry.
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
+const ddl=read('../../invoices-migrations/1796476800001-SuperadminBillingInvoices-CreateConditionalFinancialEvidence.ts');
+const master=read('../../../../../../../src/core/database/master-superadmin-schema.registry.ts');
+const receipt=read('../../invoices-repositories/superadmin-billing-invoices-payment-receipt.entity.ts'),credit=read('../../invoices-repositories/superadmin-billing-invoices-credit-note.entity.ts');
+test('conditional evidence entities not active',()=>{for(const n of ['SuperadminBillingInvoicesPaymentReceiptEntity','SuperadminBillingInvoicesCreditNoteEntity','SuperadminBillingInvoicesCreateConditionalFinancialEvidence1796476800001'])assert.ok(!master.includes(n),n);});
+test('unconditional activation interlocks and append-only guards exist',()=>{assert.ok(ddl.includes("BEGIN RAISE EXCEPTION 'Financial evidence activation blocked"));for(const x of ['receipt','credit'])for(const y of ['activation','immutable','truncate'])assert.ok(ddl.includes('TR_sa_billing_'+x+'_'+y));assert.ok(ddl.includes('Refusing to drop nonempty superadmin_billing_payment_receipts'));assert.ok(ddl.includes('Refusing to drop nonempty superadmin_billing_credit_notes'));});
+test('both use immutable base and exact scoped foreign keys',()=>{for(const x of [receipt,credit]){assert.ok(x.includes('extends ImmutableBaseEntity'));assert.ok(x.includes('foreignKeyConstraintName'));assert.ok(x.includes('"referencedColumnName":"gymId"'));assert.ok(x.includes('"referencedColumnName":"libraryId"'));assert.ok(x.includes('"type":"bigint"'));}});
