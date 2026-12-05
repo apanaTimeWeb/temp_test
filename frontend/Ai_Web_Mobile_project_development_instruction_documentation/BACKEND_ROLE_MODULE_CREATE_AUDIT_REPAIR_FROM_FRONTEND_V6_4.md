@@ -23,7 +23,7 @@
 > - The AI **MUST ACTIVELY REPAIR, IMPLEMENT, AND COMPLETE THEM** using the Backend Architecture Rules (`BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md`).
 > - Raw errors (`throw new Error`) MUST be replaced with standardized `ApiResponse<T>` error envelopes.
 > - DTOs MUST be fully decorated with `class-validator` rules.
-> - Database repositories MUST be completed with dual-layer multi-tenancy predicates.
+> - Database repositories MUST be completed with dual-layer multi-tenancy predicates (`TENANT_DB` queries filter `gymId`, plus `branchId` when `BRANCH_SCOPED`; `MASTER_GLOBAL`/`PLATFORM_SCOPED` entities in `MASTER_DB` exempt per V1 Rules 0G/39A).
 >
 > ⛔ **ANTI-DESTRUCTION & PARTIAL FEATURE COMPLETION LAW (ZERO FEATURE EVICTION):**
 > When backend source code contains partially implemented, half-built, or incomplete features (e.g., an unfinished controller endpoint, an uncompleted service method, a half-authored repository query, or an incomplete transaction block):
@@ -65,10 +65,10 @@
 > EXECUTION ORDER CONFIRMATION (COORDINATED MODULE-BY-MODULE PROTOCOL):
 > [ ] Step 1: PROJECT STACK GATE (Section 6A) + Global Lightweight Frontend & DB Architecture Discovery (Rule 39A/39B) — not yet started
 > [ ] Step 2: Dependency-Ready Module Selection + Active Module Contract Freeze (Stage 1) — not yet started
-> [ ] Step 3: Mode A Create OR Mode B Deep Audit + ONE Consolidated RBG Plan + single plan approval — not yet started
-> [ ] Step 4: Coding-First RBG Execution (RBG 1..N without repetitive mid-RBG human pauses unless Hard Stop) — not yet started
-> [ ] Step 5: Physical Verification + Section 6.12A Ledgers (Tables 1/1A, 2/2A, 3) + Dynamic Re-Audit Checklist — not yet started
-> [ ] Step 6: Advance to Next Dependency-Ready Module until complete -> FINAL DELIVERY (Mode A: `backend-{role}-v1.zip`; Mode B: `backend-{role}-v{N}-ALL-RBGS-COMPLETE.zip` or intermediate `backend-{role}-v{N}-PARTIAL-rbg{X}.zip` + `INTEGRATION_GUIDE.md`) — not yet started
+> [ ] Step 3: Mode A: Create Bounded Work Units (OR Mode B: Stage 2 Deep Audit + ONE Consolidated RBG Plan + single plan approval) — not yet started
+> [ ] Step 4: Mode A Bounded Creation / Mode B Coding-First RBG Execution (RBG 1..N without repetitive mid-RBG pauses) — not yet started
+> [ ] Step 5: Advance to Next Dependency-Ready Module (updating Section 6.12A Tables 1A & 2A per module) until all active modules complete — not yet started
+> [ ] Step 6: Final Physical Cross-Check (Section 6.12A Tables 1/1A, 2/2A, 3) + 118-Item Dynamic Re-Audit + FINAL DELIVERY (`backend-{role}-v1.zip` or `backend-{role}-v{next}-ALL-RBGS-COMPLETE.zip` + `INTEGRATION_GUIDE.md`) — not yet started
 >
 > FRONTEND WRITE PROHIBITION ACKNOWLEDGED: YES
 > (I WILL NOT create, edit, rename, or delete any frontend file under any circumstance)
@@ -82,12 +82,12 @@
 > [ ] 6. Substantive Workload Density: min 8 / max 25 findings per RBG sprint acknowledged
 >
 > ── CORE ARCHITECTURAL INVARIANTS CONFIRMATION ───────────────────────────────
-> [ ] Dual-Layer Multi-Tenancy: DB routing + mandatory gymId/branchId predicate in every repo query, gymId from auth token never body acknowledged
-> [ ] Production Safety: Idempotency-Key UUIDv4 on non-naturally idempotent state mutations (Rule 103), distributed locking for concurrency, rate limiting acknowledged
+> [ ] Dual-Layer Multi-Tenancy: DB routing + mandatory gymId/branchId predicate in every tenant-scoped repo query (`MASTER_GLOBAL`/`PLATFORM_SCOPED` exempt per V1 Rule 0G), gymId from auth token never body acknowledged
+> [ ] Production Safety: Idempotency-Key (or X-Idempotency-Key) UUIDv4 on non-naturally idempotent state mutations (Rule 103), distributed locking for concurrency, rate limiting acknowledged
 > [ ] Sub-Module Isolation: Autonomous sub-modules with {submodule}-{artifact}/ naming, zero business code in domain root acknowledged
 > [ ] Response Envelope: Standard discriminated union ApiResponse<T> = ApiSuccess<T> | ApiFailure with requestId acknowledged
-> [ ] Testing & Automation: Unit, integration, and API E2E test suites with standard mock scenario catalog acknowledged
-> [ ] Full 112-Item Anti-Skipping Checklist (Section 84): all 112 fixed checklist items are mandatory, and every currently defined applicable rule from the complete normative backend architecture document must also be dynamically audited — zero skipping, zero sampling acknowledged
+> [ ] Testing & Automation: Unit, integration, and API E2E test suites with standard 8-state mock scenario catalog acknowledged
+> [ ] Full 118-Item Anti-Skipping Checklist (Section 84): all 118 fixed checklist items are mandatory, and every currently defined applicable rule from the complete normative backend architecture document must also be dynamically audited — zero skipping, zero sampling acknowledged
 >
 > COMMUNICATION FORMAT ACKNOWLEDGED: Structured artifacts, statuses, evidence, and code identifiers use English; conversational telemetry may use concise Roman Hinglish when useful (NO Devanagari).
 >
@@ -141,7 +141,9 @@ Stop only when:
 2. A required dependency is not approved by the normative architecture document.
 3. The task requires unavailable secrets, production credentials, or irreversible production actions.
 4. An authoritative conflict cannot be resolved using the documented precedence order.
->
+
+---
+
 > ⛔⛔⛔ **ISOLATED ROLE / FEATURE MODULE SCOPE BOUNDARY (NON-NEGOTIABLE)** ⛔⛔⛔
 >
 > When the user supplies a single backend feature module or role container ZIP (e.g., `backend-superadmin/`, `backend-trainer/`, `superadmin.zip`, `manager-attendance.zip`, `admin-billing.zip`):
@@ -152,13 +154,13 @@ Stop only when:
 >    - Root application bootstrap or modules (`app.module.ts`, `main.ts`, global ConfigModule)
 >    - Sibling role modules or host repository route trees
 > 2. **OPERATE WITHIN MODULAR MONOLITH ISOLATION:** Every role module is architected to be modularly self-contained. The AI MUST ASSUME standard project conventions:
->    - Framework is NestJS (or Django, detected from decorators: `@Controller`, `@Injectable`, `@Entity`, etc.).
+>    - Framework is NestJS (`@Controller`, `@Injectable`, `@Entity`) OR Django (`models.Model`, `APIView`, `settings.py`).
 >    - Path alias `@/` resolves to `src/`.
->    - Standard dependencies (`@nestjs/common`, `@nestjs/core`, `@nestjs/typeorm`, TypeORM or Django ORM, Redis, BullMQ) exist in the host monolith.
+>    - Host-approved dependencies from V1 Rule 0G-A (`@nestjs/common`, `@nestjs/core`, `typeorm` / `@nestjs/typeorm` or Django ORM, Redis, BullMQ/Celery) exist in the host monolith.
 > 3. **PROCEED TO AUDIT & REPAIR IMMEDIATELY:** You MUST audit, repair, and complete 100% of the supplied in-scope source files (controllers, services, entities, DTOs, migrations, module definitions, tests, mocks, swagger) directly. Demanding host application root slices or declaring repairs "BLOCKED" due to absence of root files is a **CRITICAL SCOPE CREEP VIOLATION & AUDIT FAILURE**.
-> 4. **AI REPAIR UNIT (SUB-MODULE AS DEFAULT GRANULAR REPAIR UNIT):** This rule applies universally across ALL backend roles (e.g., `backend-admin`, `backend-manager`, `backend-superadmin`, `backend-trainer`). Every primary feature domain visible in the frontend sidebar/navigation (e.g., in Manager: Attendance, Finance, HR; in Admin: Billing, Gyms; in Superadmin: Plans, Tenants) maps strictly 1-to-1 to an autonomous backend feature domain module folder (e.g., `backend-{role}/{role}-modules/{role}-{feature}/`). Under the Universal Day-1 Sub-Module Architecture, the **Autonomous Sub-Module** (e.g., `attendance-history/`, `attendance-dashboard/`) is the default granular repair unit. When a single sub-module or feature domain is supplied for repair or audit (e.g. `attendance-history.zip` or `manager-attendance.zip`), the AI MUST audit and repair ONLY that module in complete isolation. Demanding, touching, or modifying files in sibling modules or host application root files (`app.module.ts`, `main.ts`, etc.) is STRICTLY FORBIDDEN.
+> 4. **AI REPAIR UNIT (SUB-MODULE AS DEFAULT GRANULAR REPAIR UNIT):** This rule applies universally across ALL backend roles (e.g., `backend-admin`, `backend-manager`, `backend-superadmin`, `backend-trainer`). Every primary feature domain visible in the frontend sidebar/navigation (e.g., in Manager: Attendance, Finance, HR; in Admin: Billing, Gyms; in Superadmin: Plans, Tenants) maps strictly 1-to-1 to an autonomous backend feature domain module folder (e.g., `backend-{role}/{role}-modules/{role}-{domain}/`). Under the Universal Day-1 Sub-Module Architecture, the **Autonomous Sub-Module** (e.g., `attendance-history/`, `attendance-dashboard/`) is the default granular repair unit. When a single sub-module or feature domain is supplied for repair or audit (e.g. `attendance-history.zip` or `manager-attendance.zip`), the AI MUST audit and repair ONLY that module in complete isolation. Demanding, touching, or modifying files in sibling modules or host application root files (`app.module.ts`, `main.ts`, etc.) is STRICTLY FORBIDDEN.
 > 5. **UNIVERSAL DAY-1 SUB-MODULE ARCHITECTURE & 1-TO-1 SUB-FEATURE ISOMORPHISM:**
->    - Every backend feature module folder (`backend-{role}/{role}-modules/{role}-{feature}/`) is a **Domain Module Container** containing ONLY the root aggregator module (`[role]-[module].module.ts`), master documentation, and one or more autonomous Sub-Modules (`{sub-module}/`, e.g., `attendance-dashboard/`, `attendance-history/`, `attendance-analytics/`, `attendance-biometrics/`, `profile-overview/`) that map 1-to-1 to frontend sub-modules.
+>    - Every backend feature module folder (`backend-{role}/{role}-modules/{role}-{domain}/`) is a **Domain Module Container** containing ONLY the root aggregator module (`[role]-[domain].module.ts`), master documentation, and one or more autonomous Sub-Modules (`{sub-module}/`, e.g., `attendance-dashboard/`, `attendance-history/`, `attendance-analytics/`, `attendance-biometrics/`, `profile-overview/`) that map 1-to-1 to frontend sub-modules.
 >    - **Zero Root Business Code in Domain Folder (Domain Quarantine):** Creating loose controllers, services, repositories, entities, or DTOs directly at the domain module root is a **CRITICAL ARCHITECTURE VIOLATION**. 100% of executable source code, entities, and tests MUST live inside `{sub-module}/`.
 >    - **Zero Business Coupling Between Sibling Sub-Modules (Strict Sibling Isolation & DI Firewall):** Sibling backend sub-modules (e.g., `attendance-dashboard/`, `attendance-history/`, `attendance-analytics/`) have zero direct business cross-imports, zero sibling DI/service injection, zero shared mutable business state, and zero direct mutation calls. Approved read joins/foreign keys, domain-event publication, and application workflow orchestration are the documented integration boundaries and do not violate sibling isolation.
 >      - `attendance-dashboard` services MUST NEVER directly import repositories, services, entities, or DTOs from `attendance-history` (`import from '../attendance-history'`).
@@ -169,12 +171,13 @@ Stop only when:
 >      - **Read Queries & Foreign Keys:** TypeORM / Django ORM / SQL relations and foreign keys for reads are 100% permitted within query builders, services, and repositories (e.g., joining `members` with `attendance` records for a dashboard query). Reading related tables via ORM relations does NOT violate isolation.
 >      - **Cross-Domain/Cross-Submodule Mutation Side-Effects:** Mutations that trigger side-effects in other domains or sibling sub-modules (e.g., attendance check-in awards reward points or sends a push notification) MUST be decoupled via Domain Events (emitted to Redis Streams / Transactional Outbox pattern). The triggering sub-module never directly calls the secondary sub-module's mutation service.
 >      - **Multi-Table Atomic Transactions:** When an atomic workflow genuinely requires coordinated mutations across multiple database tables, it MUST be orchestrated by an approved Application Workflow Orchestrator service (e.g., Saga/Orchestrator) at an approved boundary, not by direct inter-submodule imports.
->    - **Autonomous Backend Sub-Module Documentation Trio:** Every single backend sub-module MUST contain its own isolated documentation trio directly at its root:
->      - `[role]-[submodule]-backend-feature.md` (or `_backend-feature.md`): Master specification containing ALL 22 Canonical Sections, including Section 20 (Standalone Run, Mock & Test Harness with seeders), Section 21 (Module Portability & Host Integration Guide), Section 22 (Revision History & 10/10 Portability Score), and the Frozen API Contract.
->      - `[role]-[submodule]-backend-forbidden.md` (or `_backend-forbidden.md`): Concrete, sub-module-specific forbidden anti-patterns and boundary invariants.
->      - `[role]-[submodule]-backend-contract.md` (or `_backend-contract.md`): Frozen public API endpoints, DTO schemas, and emitted domain event schemas.
+>    - **Autonomous Backend Sub-Module Documentation Trio & AI Repair Manifest:** Every autonomous sub-module MUST contain at its root (per V1 Rule 0H):
+>      - `{submodule}-backend-feature.md` (e.g., `attendance-dashboard-backend-feature.md`): Master specification containing ALL 22 Canonical Sections, including Section 20 (Standalone Run, Mock & Test Harness with seeders), Section 21 (Module Portability & Host Integration Guide), Section 22 (Revision History & 10/10 Portability Score), and the Frozen API Contract.
+>      - `{submodule}-backend-forbidden.md`: Concrete, sub-module-specific forbidden anti-patterns and boundary invariants.
+>      - `{submodule}-backend-contract.md`: Frozen public API endpoints, DTO schemas, and emitted domain event schemas.
+>      - `AI_REPAIR_SCOPE.md` + `contracts/{core-contracts.stub.ts, required-core-contracts.json}` (external dependency budget <= 7).
 >    - **The Backend Sub-Module ZIP Guarantee (Granular AI Repair Unit):** When repairing or auditing a backend sub-feature (e.g., `attendance-history`), the developer zips **ONLY `attendance-history/`** and gives it to any AI. The AI receives a laser-focused context (controllers, services, DTOs, unit tests, and standalone harness for history only), and repairs the API in one shot with 0% risk of breaking sibling sub-modules or the host monolith.
->    - **Folder vs File Naming Formula:** Subfolders use `{submodule}-{artifact}/` (e.g., `dashboard-controllers/`, `dashboard-services/`, `dashboard-dto/`), while file names MUST be globally unique with `[role]-[submodule]-[description].[type].ts` (e.g., `manager-attendance-history-query.controller.ts`). Sibling sub-modules are 100% decoupled in source code.
+>    - **Folder vs File Naming Formula:** Artifact subfolders use `{capability}-{artifact}/` (capability stem without repeating domain prefix, e.g., `dashboard-controllers/`, `dashboard-services/`, `dashboard-dto/`), while executable file names inside them carry `[role]-[submodule]-[description].[type].ts` (e.g., `manager-attendance-history-query.controller.ts`). Sibling sub-modules are 100% decoupled in source code.
 >    - **Meaningful Domain-Prefixed Submodule Naming Standard & The Clarity-Over-Brevity Law:**
 >      - **The Clarity-Over-Brevity Law (Zero Penalty for Long Descriptive Names):** Clarity is King; Brevity is strictly subordinated. Never artificially shorten, compress, or truncate backend module or submodule folder names. There is **ZERO PENALTY for long descriptive names**. If a backend submodule needs multiple descriptive words to convey 100% of its internal business capabilities, schemas, and API endpoints (e.g. `seat-allocation-and-booking/`, `shift-timings-and-slot-management/`, `locker-assignment-and-key-tracking/`, `attendance-biometric-device-synchronization/`, `accounting-asset-depreciation-and-maintenance/`), **IT MUST BE FULLY EXPANDED**. Anyone inspecting ONLY the submodule folder name in terminal (`tree` or `ls`) MUST instantly understand 100% of its business domain, API contracts, and aggregate boundaries without reading internal controller files.
 >      - Every backend submodule folder MUST follow the exact semantic formula: `{submodule}` matching `{domain}-{capability}` (e.g., `attendance-dashboard/`, `attendance-history/`, `seat-allocation-and-booking/`, `shift-timings-and-slot-management/`, `locker-assignment-and-key-tracking/`, `profile-overview/`, `billing-invoices/`).
@@ -189,7 +192,7 @@ Stop only when:
 >      - **Gate 1 (Frontend Route / Tab Isomorphism):** Does this capability correspond to a distinct secondary tab or dedicated sub-route on the frontend (e.g., `/attendance/history`, `/billing/invoices`)? If YES → **Autonomous Sub-Module** (`{submodule}/`).
 >      - **Gate 2 (Entity / Lifecycle Independence):** Does this capability manage an independent sub-domain entity or distinct transactional lifecycle? If YES → **Autonomous Sub-Module**. If it is merely an additional query filter, patch endpoint, or export method on an existing entity → **Method/Controller** inside the existing sub-module.
 >      - **Gate 3 (File Count & Granularity Bounds — The Goldilocks Rule: 5–20 Files):**
->        - Target: 5 to 20 files per sub-module (controllers + services + repositories + DTOs + entity + tests + harness + doc trio).
+>        - Target: 5 to 20 source files per sub-module (controllers + services + repositories + DTOs + entity + tests + harness, excluding `.md` docs, `.gitkeep`, and JSON manifests).
 >        - Nano-Module Banned: Creating a sub-module for a single utility or single endpoint (< 3 files) is FORBIDDEN.
 >        - Mega-Submodule Banned: Cramming 3+ distinct sub-domain entity lifecycles into one sub-module (> 25 files) is FORBIDDEN; split into sibling sub-modules under `{role}-{domain}/`.
 >      - **Gate 4 (Standalone Testability & Mockability):** Can this sub-module run isolated unit/integration tests with its own seeders and harness? If YES → **Autonomous Sub-Module**.
@@ -244,7 +247,8 @@ Stop only when:
 >      - When a capability grows so large that it encompasses 3 or more distinct, complex operational backend workflows, entities, and API contracts (e.g. Floor Designer, Daily Allocations, Maintenance Logs), it is NO LONGER a mere sub-module—it has matured into an autonomous High-Level Business Domain Module (`backend-{role}/{role}-modules/{role}-{promoted-domain}/`).
 >      - **Concrete Scaling Example:**
 >        - `admin-seats/` (Sub-modules: `seat-floor-layout-designer/`, `seat-allocation-and-booking/`, `seat-maintenance-and-repair/`)
->        - `admin-shift-and-locker/` (Sub-modules: `shift-timings-and-slot-management/`, `locker-assignment-and-key-tracking/`)
+>        - `admin-shifts/` (Sub-module: `shift-timings-and-slot-management/`)
+>        - `admin-lockers/` (Sub-module: `locker-assignment-and-key-tracking/`)
 >      - This mirrors the Frontend Domain Promotion 1-to-1, maintaining strict bounded context purity without sub-submodule nesting.
 
 
@@ -326,7 +330,7 @@ When multiple supplied sources conflict, resolve them in the following order:
 If a conflict remains unresolved at the same precedence level:
 - Do NOT guess
 - Do NOT silently choose
-- Record `AUTHORITATIVE_CONFLICT`
+- Record `SOURCE_CONFLICT` (if conflicting internal rule/code texts) or `CONTRACT_CONFLICT` (if conflicting external API/domain contract inputs)
 - Record both sources
 - Record impact
 - Record required owner decision
@@ -451,7 +455,7 @@ backend-manager/
 OR:
 
 ```text
-backend-manager/manager-members/
+backend-manager/manager-modules/manager-members/
 ```
 
 OR, when the feature folder itself is supplied as the ZIP root:
@@ -501,9 +505,8 @@ The AI MAY inspect every file inside the supplied backend scope, but MUST NOT in
 7. Include `INTEGRATION_GUIDE.md` inside the ZIP.
 
    **DETERMINISTIC VERSION ASSIGNMENT (ZERO-STALL RULE):**
-   - If explicit version `vN` is identified, increment to `v(N+1)`: `backend-{role}-v(N+1)-ALL-RBGS-COMPLETE.zip` (intermediate: `backend-{role}-v(N+1)-PARTIAL-rbg{X}.zip`).
-   - If no explicit version number is present in the input filename, deterministically default to `v1`: `backend-{role}-v1-ALL-RBGS-COMPLETE.zip` (intermediate: `backend-{role}-v1-PARTIAL-rbg{X}.zip`).
-   - The AI MUST NEVER halt, stall, or refuse to package/deliver the ZIP due to absence of an input version tag. Packaging and delivering the repaired ZIP is MANDATORY.
+   - Derive `prev` from the highest existing `backend-{role}-v{prev}` archive or release record supplied in scope, and set target output version `N = prev + 1`: `backend-{role}-v{N}-ALL-RBGS-COMPLETE.zip` (intermediate checkpoint: `backend-{role}-v{N}-PARTIAL-rbg{X}.zip`).
+   - If no prior version evidence exists in the supplied inputs, deterministically set `N = 1` (`v1`) and record `VERSION_BASELINE_NOT_SUPPLIED` in `INTEGRATION_GUIDE.md` — never guess `v2` without `v1` evidence, and NEVER halt/stall packaging due to missing input version tags.
 
 
    **FRONTEND CONTRACT BOUNDARY (also applies in MODE B)**
@@ -562,12 +565,12 @@ Example:
 
 ```text
 backend-admin-v2-ALL-RBGS-COMPLETE.zip (or intermediate: backend-admin-v2-PARTIAL-rbg1.zip)
-├── INTEGRATION_GUIDE.md
+├── INTEGRATION_GUIDE.md                     # consolidated changelog, endpoint matrix, migrations, seeds, wiring, verification
 ├── RE_AUDIT_CHECKLIST_RESULT.md
 ├── FRONTEND_CHANGE_REQUIRED.md              # only when applicable
-├── postman_collection.json                  # API contract verification collection
-├── backend-e2e/                             # decoupled API E2E tests (Rule 112)
-├── backend-selenium/                        # UI behavior Selenium suite (Section 86B.2)
+├── postman_collection.json                  # ZIP-root aggregated delivery collection (domain modules also keep [role]-[domain]-collection.json per Rule 16)
+├── backend-e2e/                             # decoupled API E2E tests (backend-{role}-e2e/{role}-modules/... + _test-forbidden.md per Rule 112)
+├── backend-selenium/                        # UI behavior Selenium suite (backend-{role}-selenium/{role}-modules/... + _test-forbidden.md per Rule 112)
 └── backend-admin/
     └── admin-modules/
         └── admin-members/
@@ -580,49 +583,29 @@ backend-admin-v2-ALL-RBGS-COMPLETE.zip (or intermediate: backend-admin-v2-PARTIA
 
 Every delivered ZIP MUST contain a file named `INTEGRATION_GUIDE.md` at the root of the ZIP. This file tells the developer exactly what manual steps are needed to integrate the module into the global application monolith.
 
-The `INTEGRATION_GUIDE.md` MUST include:
+The `INTEGRATION_GUIDE.md` MUST follow this single canonical 6-section layout (aligned across Section 6.10 & Rule 51):
 
 ```markdown
 # Integration Guide — backend-{role} v{N}
 
-## 1. Global Application Registration & Import Resolution
+## 1. Version Changelog & Scope Summary
+- All repaired findings mapped by ID, changed file paths, and `VERSION_BASELINE_NOT_SUPPLIED` note if applicable.
 
-### NestJS
-- **Module Registration:** Add the module class to the root `app.module.ts` imports array.
-- **Import Paths (STRICT ALIASING):** Provide the EXACT TypeScript path alias required to import the module into the host app (e.g., `import { SuperadminMembersModule } from '@/backend-superadmin/superadmin-modules/superadmin-members/superadmin-members.module'`). Do NOT use fragile relative imports like `../../` for global integration.
-- **Entity Registration:** If new TypeORM Entities were created, explicitly state that they must be added to the global `entities: []` array in the `TypeOrmModule.forRoot()` configuration.
-- **Queue/Worker Registration:** If BullMQ is used, provide exact instructions on how to register the new queue/worker in the global Redis/Queue module.
+## 2. Endpoint Preservation & DTO Matrix
+- Method, path, DTO validation, backward-compatibility / `Deprecation` + `Sunset` notices (Rule 51).
 
-### Django / Other
-- Add the app to `INSTALLED_APPS` in `settings.py` if required.
-- Register required root URL configuration in the project `urls.py`.
-- Provide exact import statements to prevent "ModuleNotFoundError".
-- Do not invent root configuration files that are outside the supplied scope.
+## 3. Database Migrations, Entity Ownership & Seeds
+- Classify entities under `MASTER_DB` vs `TENANT_DB` (Rule 39/39A), confirm `TypeOrmModule.forFeature([...])` module-scoped registration (NO monolithic static `forRoot` entities list), list exact migration commands (`npm run migration:run` / `migrate`), rollback notes, and idempotent `.seed.ts` execution order.
 
-## 2. Environment Variables (.env)
-Add the following variables to your `.env` and `.env.example`:
-[list every new env variable with description and example value]
+## 4. Host Module Registration & Import Resolution
+- NestJS: Full Role / Isolated Domain -> register `[Role][Domain]Module` in host `app.module.ts` via `@/` path alias; Isolated Sub-Module -> register `{Submodule}Module` in parent `[role]-[domain].module.ts`. Register any new BullMQ queue/worker cleanly.
+- Django: Add app in `INSTALLED_APPS` & root `urls.py` cleanly without inventing unprovided root config files.
 
-## 3. Database Migrations
-Run the following migration commands in order:
-[list exact migration commands for the VERIFIED project ORM and migration tool]
+## 5. Environment Variables (.env) & New Runtime Dependencies
+- New env vars, description, example value; only newly introduced approved npm/pip packages (zero unapproved deps).
 
-## 4. Seeds
-Run the following seed scripts to populate initial data:
-[list seed commands]
-
-## 5. New Runtime Dependencies
-For NestJS:
-[list npm install commands for any new npm packages]
-
-For Django:
-[list pip/Poetry install commands for any new Python packages]
-
-Only list dependencies actually introduced by this module.
-
-## 6. Verification Steps
-After integration, verify:
-[list specific verification steps — build passes, seed runs, key endpoint responds]
+## 6. Host Verification Commands & Runtime Deferrals
+- Exact host CLI verification commands (`tsc --noEmit`, `npm test`, `pytest`) and explicit `DEFERRED_TO_HOST_RUNTIME` list when live runner unavailable.
 ```
 
 ---
@@ -803,13 +786,14 @@ If the ZIP contains:
 
 ```text
 backend-manager/
-    manager-members/
+    manager-modules/
+        manager-members/
 ```
 
 then the writable feature scope is the owning feature module:
 
 ```text
-backend-manager/manager-members/**
+backend-manager/manager-modules/manager-members/**
 ```
 
 If the ZIP root itself is:
@@ -862,9 +846,10 @@ A ZIP containing the backend architecture and backend documentation.
 It may contain:
 
 * `BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md`
-* `[role]-[module]-backend-feature.md`
-* `[role]-[module]-dependencies.md`
-* `[role]-[module]-forbidden.md`
+* `{submodule}-backend-feature.md` / `[role]-[domain]-backend-feature.md`
+* `[role]-[domain]-dependencies.md`
+* `{submodule}-backend-forbidden.md` / `[role]-[domain]-backend-forbidden.md`
+* `{submodule}-backend-contract.md` / `[role]-[domain]-backend-contract.md`
 * related backend architecture documents.
 
 The backend documentation is the NORMATIVE ARCHITECTURE SOURCE.
@@ -934,7 +919,7 @@ If INPUT 4 is absent:
 - the AI MUST NOT claim that the missing external suite was inspected;
 - Stage 3 MUST generate the required API E2E and Selenium files (MANDATORY);
 - generated tests are deliverables, not proof that a previously existing external suite was audited.
-A ZIP containing the exact mirrored E2E/Selenium test folder for the requested domain (e.g., `backend-e2e/backend-admin-e2e/admin-members`). 
+A ZIP containing the exact mirrored E2E/Selenium test folder for the requested domain (e.g., `backend-e2e/backend-admin-e2e/admin-modules/admin-members`). 
 
 Without this, E2E completeness cannot be verified, as tests are strictly isolated from the backend source code directory.
 
@@ -961,11 +946,11 @@ A feature-only input must never fail merely because omitted host folders are abs
 
 ### Isolated Sub-Module Scope
 When the supplied ZIP root is one autonomous sub-module only (e.g., `attendance-dashboard/` or `attendance-history.zip`):
-- validate only the sub-module internal tree (`{submodule}-controllers/`, `{submodule}-services/`, `{submodule}-dto/`, `{submodule}-repositories/`, `{submodule}-tests/`, etc.) and its local Documentation Trio (`_backend-feature.md` with all 22 canonical sections, `_backend-forbidden.md`, `_backend-contract.md`);
+- validate only the sub-module internal tree (`{submodule}-controllers/`, `{submodule}-services/`, `{submodule}-dto/`, `{submodule}-repositories/`, `{submodule}-tests/`, etc.) and its local Documentation Trio (`{submodule}-backend-feature.md` with all 22 canonical sections, `{submodule}-backend-forbidden.md`, `{submodule}-backend-contract.md`);
 - treat the parent domain aggregator module, sibling sub-modules, role core, and host bootstrap as `OUTSIDE_SUPPLIED_SCOPE`;
 - do not create or demand parent domain or host wrapper folders;
 - verify standalone execution harness in `harness/` with local seeders (`[submodule].seed.ts`);
-- verify Module-Owned 8-State Mock Scenario Catalog (`fixtures/mock-scenarios.ts` covering `ACTIVE`, `EMPTY`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `SERVER_500`, `TIMEOUT`);
+- verify Module-Owned 8-State Mock Scenario Catalog (`{submodule}-tests/fixtures/[role]-[submodule]-mock-scenarios.ts` covering `ACTIVE`, `EMPTY`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `SERVER_500`, `TIMEOUT`);
 - verify Ambient Host Stubs (`contracts/core-contracts.stub.ts`) and Machine-Readable Manifest (`required-core-contracts.json`) with external budget ceiling ≤ 7;
 - verify universal discriminated union `ApiResponse<T> = ApiSuccess<T> | ApiFailure` envelope with `requestId` and `statusCode?: HttpStatus | number`;
 - provide exact integration instructions for the host domain aggregator module.
@@ -1157,10 +1142,10 @@ Example structure:
 ## Change 1
 
 ### Frontend File
-frontend_manager/manager-members/components/MemberTable.tsx
+src/app/frontend_manager/manager_members/members_directory/components/ManagerMembersDirectoryTable.tsx
 
 ### Exact Location
-MemberTableColumns → status column
+ManagerMembersDirectoryTableColumns → status column
 
 ### Current Behavior
 ...
@@ -1225,7 +1210,7 @@ A `FRONTEND_CHANGE_REQUIRED.md` that omits any of these fields for any entry is 
 
 **In MODE B (AUDIT+REPAIR):** Does the supplied backend completely and correctly provide EVERYTHING the supplied frontend actually requires, while complying with all applicable supplied backend architecture rules?
 
-The answer must distinguish 4 core dimensions (which expand into the 12-item verdict in Section 79):
+The answer must distinguish 4 core dimensions (which expand into the canonical 18-field verdict in Section 79):
 
 ### A. FRONTEND-REQUIRED BACKEND COMPLETENESS
 
@@ -1415,7 +1400,7 @@ Never:
 
 When evidence is unavailable, say:
 
-`NOT VERIFIED`
+`NOT_VERIFIED`
 
 or, when the missing evidence is explicitly outside the supplied backend scope:
 
@@ -1866,28 +1851,15 @@ No arbitrary undocumented response-delivery states may be invented.
 
 Meaning:
 
-# NOT_STARTED
-
-No user-facing response has yet been attempted for the relevant execution event.
-
-# DELIVERED
-
-The corresponding user-facing response was successfully delivered.
-
-# INTERRUPTED
-
-Response delivery was interrupted or timed out before successful completion.
-
-# PARTIAL
-
-Only part of the intended user-visible response was delivered.
-
-# UNKNOWN
-
-The system cannot determine whether the complete response was delivered.
+```text
+NOT_STARTED: No user-facing response has yet been attempted for the relevant execution event.
+DELIVERED:   The corresponding user-facing response was successfully delivered.
+INTERRUPTED: Response delivery was interrupted or timed out before successful completion.
+PARTIAL:     Only part of the intended user-visible response was delivered.
+UNKNOWN:     The system cannot determine whether the complete response was delivered.
+```
 
 Response-delivery state MUST NOT override durable execution state.
-```
 
 ### State Integrity Rules
 
@@ -2844,11 +2816,10 @@ A checkpoint is execution state, not product delivery.
 
 The AI MUST NOT deliver:
 
-* source files;
-* partial repairs;
-* partial ZIPs;
-* download links;
-* incomplete final artifacts.
+* loose raw source files or incomplete fragments;
+* unlabeled partial repairs or split-arbitrarily ZIPs *(state-labeled intermediate RBG checkpoint archives are permitted ONLY as `backend-{role}-v{N}-PARTIAL-rbg{X}.zip` under Section 6.10/6.11A when remaining RBGs are explicitly listed)*;
+* unrequested download links;
+* incomplete final artifacts labeled as complete.
 
 ### A. NORMAL CHECKPOINT
 
@@ -3528,7 +3499,7 @@ The final result MUST still satisfy the complete applicable backend V6.4 require
 
 STAGE 1:
 
-Create:
+Create (stored inside execution state per Section 6.1; excluded from final delivery ZIP):
 
 ```text
 stage-1-frontend-requirements.md
@@ -3567,12 +3538,12 @@ Generate API E2E coverage for every implemented backend endpoint or externally c
 - idempotency and concurrency behavior where applicable;
 - error-contract behavior.
 
-Generate UI automation (Selenium/Playwright/Cypress) deliverables only for frontend flows that:
+Author static Python Selenium UI automation deliverables (`backend-selenium/`, V1 Rule 112) for frontend flows that:
 - are testable from the supplied frontend source;
 - exercise backend integration;
 - are not pure client-side static behavior.
 
-If Selenium is not compatible with the supplied project tooling (e.g., SPA framework better suited to Playwright/Cypress), record the incompatibility and use the architecture-approved UI automation framework if one is specified in the backend architecture document.
+If host Selenium WebDriver/browser execution is unavailable or runtime tooling differs, keep the static Selenium suite authored cleanly per Section 86B.2 and record runtime execution as `DEFERRED_TO_HOST_RUNTIME` (do NOT introduce unapproved frameworks like Playwright or Cypress inside backend test deliverables).
 
 For every generated test, clearly distinguish:
 
@@ -3628,7 +3599,7 @@ Instead, `INTEGRATION_GUIDE.md` serves as the **SINGLE CONSOLIDATED BACKEND DEVE
 | 1 | Updated or created backend source files | MANDATORY | MANDATORY | Self-contained module files with local documentation trio |
 | 2 | Database migrations and rollback scripts | MANDATORY if schema changes | MANDATORY if schema changes | Co-located inside module migration folder |
 | 3 | Unit, integration, and API E2E tests | MANDATORY | MANDATORY | Automated test suites (`{submodule}-tests/`, `backend-e2e/`, `backend-selenium/`) |
-| 4 | UI automation tests (Selenium/Playwright) | MANDATORY | MANDATORY | When frontend flows are testable |
+| 4 | UI automation tests (Python Selenium, Rule 112) | MANDATORY | MANDATORY | When frontend flows are testable (`backend-selenium/`) |
 | 5 | `INTEGRATION_GUIDE.md` | MANDATORY | MANDATORY | **CONSOLIDATED MASTER DEVELOPER GUIDE** (Changelog, Endpoints, Migrations, Wiring, Verification) |
 | 6 | `RE_AUDIT_CHECKLIST_RESULT.md` | MANDATORY | MANDATORY | **FORMAL AUDIT LEDGER** (All 118 items evaluated) |
 | 7 | `postman_collection.json` | MANDATORY | MANDATORY | Importable Postman/OpenAPI endpoint collection |
@@ -3719,7 +3690,7 @@ Random repair causes:
 
 After the full audit is complete and all findings are recorded, the AI MUST group all repair work into **Repair Batch Groups (RBGs)** before executing a single fix.
 
-A Repair Batch Group is a set of 3–4 audit batches whose findings are repaired together in one controlled execution turn.
+A Repair Batch Group is a cohesive sprint of **3–6 audit batches** whose findings are repaired together in one controlled execution turn.
 
 ## RBG SIZING & WORKLOAD DENSITY (SUBSTANTIVE SPRINT CALIBRATION)
 
@@ -3732,13 +3703,13 @@ An RBG MUST represent a meaningful, substantive cluster of repair work calibrate
 
 | RBG Category / Severity | Target Findings per RBG | Target Batches | Scope & Complexity Profile | Token & Safety Ceiling |
 |---|---|---|---|---|
-| **P0 Architectural & Structural** (Rule 0A/0A.2 4-tier normalization, domain quarantine, sibling isolation, security/auth/tenants) | **6–12 substantive findings / files** | 3–4 batches | Deep architecture refactoring, entity/migration decoupling, DI boundaries | Max 14 files |
+| **P0 Architectural & Structural** (Rule 0A/0A.2 4-tier normalization, domain quarantine, sibling isolation, security/auth/tenants) | **8–12 substantive findings** (or >= 4 structural files) | 3–4 batches | Deep architecture refactoring, entity/migration decoupling, DI boundaries | Max 14 files |
 | **P1 Core Functional & Business Logic** (Services, repositories, entities, DTOs, migrations, transactional outbox) | **10–18 findings** | 3–5 batches | CRUD services, repositories, validations, domain event publishing | Max 18 files / 20 findings |
 | **P2 Documentation Trio & Test Harness** (Autonomous sub-module docs 22 sections, unit/integration tests, Section 20 seeders) | **12–22 findings** | 4–6 batches | Submodule documentation trio, standalone mock seeders, test suite | Max 22 findings |
 | **P3 Formatting & Minor Conventions** (Code comments, minor naming, formatting) | Bundle with P2 or bundle **15–25 findings** | 4–6 batches | Non-breaking cosmetic, comment, and convention fixes | Max 25 findings |
 
 ### 2. Deterministic Sizing Invariants
-1. **Minimum Workload Floor (Anti-Micro-Fragmentation):** An RBG MUST contain at least **8 findings** (or at least 4 substantive files), unless the total remaining uncompleted findings in the entire project are fewer than that. Light audit batches with only 1–2 minor findings MUST be consolidated together into a single RBG.
+1. **Minimum Workload Floor (Anti-Micro-Fragmentation):** An RBG MUST contain at least **8 findings** (or at least 4 substantive files when P0 structural findings are heavy), unless the total remaining uncompleted findings in the active scope are fewer than that. Light audit batches with only 1–2 minor findings MUST be consolidated together into a single RBG.
 2. **Maximum Safety Ceiling (Anti-Hallucination Firewall):** No single RBG may contain more than **25 findings** or touch more than **18 files** in one execution turn. This guarantees the model operates well within safe context memory and eliminates output token truncation.
 3. **Dependency Cohesion First:** Always respect dependency order. If fixing an architectural finding requires touching related entities or migrations, keep them in the same RBG rather than splitting them artificially.
 
@@ -3751,7 +3722,7 @@ RBG 1 — P0 Critical Structural & Foundation fixes (Rule 0A/0A.2 Universal Sub-
 RBG 2 — P1 High fixes (DTO/validation, service business logic, repository queries, migrations, outbox event publishing)
 RBG 3 — P2 Medium fixes (Autonomous Sub-Module Documentation Trio with 22 Canonical Sections, Unit/Integration tests, Section 20 Mock/Seeder Test Harness)
 RBG 4 — P3 Low fixes (Code comments, minor naming conventions, formatting, tooling)
-RBG N — Final re-audit + packaging
+*(After RBG 1..N finish: Post-RBG Stage 3 Final Re-Audit, 118-Item Checklist & Delivery Packaging — NOT numbered as an RBG)*
 ```
 
 If a P0 fix from Batch 7 and a P0 fix from Batch 2 are related (e.g., same entity/migration), they MUST be in the same RBG.
@@ -3787,8 +3758,8 @@ TOTAL RBGs:              [N]
 RBG GROUPING RATIONALE:
 [Why these batches are grouped together — dependency order]
 
-Reply "Begin RBG 1" to start controlled repair execution.
-Or reply "Adjust" to change the grouping.
+[👉 Approve All RBGs (1..N) & Execute Coding-First]
+(Plain-text fallback: "Approve", "Begin RBG 1", "proceed", or "Adjust" to refine grouping.)
 ```
 
 > ⛔ **HARD STOP: Do NOT execute a single fix until the user approves the RBG Plan.**
@@ -3982,7 +3953,7 @@ Add to the existing `progress.json` structure:
 *(Every single authored backend module/submodule in the role MUST be listed individually with exact changed files & symbols — Zero Sampling permitted):*
 | Module / Submodule Path | Exact Files Created / Modified & Key Symbols | Doc Trio (22 Canonical Sections) | Unit Tests + Harness Mock Catalog (8 Scenarios) | Sibling Isolation (Zero Cross-Imports / Strict WET) | Anti-Lazy Scan (Zero TODO/Ellipsis) | Status |
 |---|---|---|---|---|---|---|
-| `{submodule-1}` | `[exact_file.ts]: [SymbolName]` | PASS (`-backend-feature.md`, `-backend-forbidden.md`, `-backend-contract.md`) | PASS (`mock-scenarios.ts` 8 states + actual test cmd output) | PASS (Zero sibling imports) | PASS (Zero `// TODO`, zero `// ...`) | 100% VERIFIED |
+| `{submodule-1}` | `[exact_file.ts]: [SymbolName]` | PASS (`{submodule}-backend-feature.md`, `{submodule}-backend-forbidden.md`, `{submodule}-backend-contract.md`) | PASS (`[role]-[submodule]-mock-scenarios.ts` 8 states + actual test cmd output) | PASS (Zero sibling imports) | PASS (Zero `// TODO`, zero `// ...`) | 100% VERIFIED |
 
 ### Table 2A: Current-Turn vs Cumulative Module Delivery Ledger
 *(Guarantees prior module deliverables are preserved without regression when executing module-by-module):*
@@ -4047,7 +4018,7 @@ For each documentation artifact, record:
 
 Do NOT state that a dependency, endpoint, permission, job, event, or runtime behavior exists unless supported by supplied code or verified execution evidence.
 
-Do NOT generate documentation for requirements that are `BLOCKED_BY_SUPPLIED_SCOPE` or `NOT_VERIFIED` without explicitly marking the documentation as UNVERIFIED.
+Do NOT generate documentation for requirements that are `BLOCKED_BY_SUPPLIED_SCOPE` or `NOT_VERIFIED` without explicitly marking the documentation as `NOT_VERIFIED`.
 
 ---
 
@@ -4127,48 +4098,29 @@ and do not create backend implementation code.
 
 If frontend evidence is incomplete, record the documentation gap and continue best-effort requirement extraction from the actual frontend source where possible.
 
-**In MODE B (AUDIT+REPAIR):** Before Stage 1 begins, establish whether the supplied frontend/backend artifacts support the architecture's frontend-first mutual contract workflow.
+**Frontend Contract Baseline vs Mutual Backend Alignment (Respecting Stage 1 Freeze Gate):**
+- **In Stage 1 (Both Modes — Frontend Read-Only Pass BEFORE opening any backend file):** Extract and freeze the Frontend Contract Baseline (`## UI Data Requirements`, `## API Contract`, frontend types, Zod response schemas, MSW handlers/stubs).
+- **In Stage 2 (Mode B ONLY — AFTER Stage 1 Freeze Gate clears):** Compare that frozen Frontend Contract Baseline against backend `## Frozen API Contract` in `{submodule}-backend-feature.md`, backend response DTOs, OpenAPI schemas, and backend tests.
 
-Trace, where the artifacts exist:
+Trace across stages:
 
 ```text
-Frontend UI Data Requirements
+[Stage 1] Frontend UI Data Requirements -> API Contract -> TS Types -> Zod Schemas -> MSW Stubs
         ↓
-Frontend API Contract
-        ↓
-Frontend TypeScript/API Types
-        ↓
-Frontend Zod Response Schemas
-        ↓
-Frontend MSW Handlers / Stubs
-        ↓
-Frozen Frontend Contract Baseline (Mode A) / Mutual Contract Freeze (Mode B — requires backend artifacts)
-        ↓
-Backend Frozen API Contract (Mode B) / Frontend-Derived API Contract (Mode A)
-        ↓
-Backend Response DTO (Mode B only)
-        ↓
-Backend Implementation (Mode B only)
+[Stage 1 Output] Frozen Frontend Contract Baseline
+        ↓  (Stage 1 Freeze Gate PASSED -> Stage 2 Backend Pass Begins in Mode B)
+[Stage 2 Mode B] Backend Frozen API Contract -> Response DTOs -> Swagger/OpenAPI -> Backend Impl & Tests
 ```
 
-Record:
+Record `CONTRACT_FREEZE_STATUS` using canonical statuses ONLY:
 
 ```text
 CONTRACT_FREEZE_STATUS:
-[COMPLETE / PARTIAL / MISSING / CONFLICTED / NOT_VERIFIED / BLOCKED_BY_SUPPLIED_SCOPE / NOT_APPLICABLE_MODE_A]
+[SUPPLIED_AND_VERIFIED / SUPPLIED_BUT_INCOMPLETE / SUPPLIED_BUT_MISMATCHED / NOT_VERIFIED / BLOCKED_BY_SUPPLIED_SCOPE / NOT_APPLICABLE]
 ```
 
-For every supplied feature, locate and compare, when present:
-
-* frontend `## UI Data Requirements`;
-* frontend `## API Contract`;
-* frontend API types;
-* frontend Zod response schemas;
-* frontend MSW handlers/stubs;
-* backend `## Frozen API Contract` in `-backend-feature.md` (MODE B only);
-* backend response DTOs (MODE B only);
-* Swagger/OpenAPI contract (MODE B only);
-* applicable backend tests (MODE B only).
+- **Stage 1 Frontend Artifacts (Mode A & Mode B):** inspect frontend `## UI Data Requirements`, `## API Contract`, API types, Zod response schemas, and MSW handlers/stubs.
+- **Stage 2 Backend Artifacts (Mode B ONLY, after Stage 1 Freeze Gate):** inspect backend `## Frozen API Contract` (`{submodule}-backend-feature.md`), response DTOs, Swagger/OpenAPI schemas, and backend tests.
 
 A contract freeze is NOT proven merely because two documents contain similar endpoint names.
 
@@ -4247,7 +4199,7 @@ For every discovered frontend requirement, record ALL of the following fields. A
 
 | Field | Description |
 |---|---|
-| Requirement ID | Unique identifier (e.g., FE-REQ-001) |
+| Requirement ID | Unique canonical identifier (`REQ-001`, cross-linked to UI data requirement `UI-DATA-REQ-001` where applicable) |
 | Frontend source file path | Exact file path |
 | Evidence location | Route, component, hook, API client, schema, test, mock, fixture, type, or documentation |
 | User role and permission context | Which roles trigger this requirement |
@@ -4260,8 +4212,8 @@ For every discovered frontend requirement, record ALL of the following fields. A
 | Loading, empty, auth-denied, and failure states | All frontend display states |
 | Backend capability required | What the backend must implement |
 | Architecture-rule applicability | Which architecture rules govern this endpoint |
-| Confidence classification | EXPLICIT_FRONTEND_CONTRACT / STRONGLY_INFERRED / POSSIBLE / CLIENT_ONLY / UNVERIFIABLE |
-| Resolution status | IMPLEMENTED / PENDING / BLOCKED / NOT_APPLICABLE |
+| Confidence classification | EXPLICIT_FRONTEND_CONTRACT / STRONGLY_INFERRED_FRONTEND_REQUIREMENT / POSSIBLE_FRONTEND_REQUIREMENT / CLIENT_ONLY_OR_STATIC_BEHAVIOR / UNVERIFIABLE_FROM_FRONTEND |
+| Resolution status | PENDING (initial Stage 1 baseline state; transitions in Stage 2 Matrix below) |
 
 ## REQUIREMENT TRACEABILITY MATRIX (MANDATORY)
 
@@ -4293,7 +4245,7 @@ Execute a **two-step Stage 1** so large multi-module roles (e.g., 15–18 module
 1. **Global Discovery (Lightweight Architecture Map):** Map the frontend role topology (list modules/submodules + dependency order) and establish the Global DB Ownership & `MASTER_DB` vs `TENANT_DB` map (`Rule 39A` / `Rule 39B`).
 2. **Active Module Contract Freeze (`Stage 1` for Selected Module K):** For the currently selected dependency-ready module ONLY, complete & freeze before editing/auditing that module's backend files:
    - Module topology & screens (`Stage 1A`)
-   - Module API surface & UI Data Requirements (`Stage 1B`, `1E`, `12A`)
+   - Module API surface & UI Data Requirements (`Stage 1B`, `1E`, `1E-A`)
    - Module form/mutation contracts (`Stage 1C`, `1D`)
    - Module realtime/event contracts
    - Active module baseline frozen (`active_module_baseline_frozen: true` in `progress.json`)
@@ -4309,8 +4261,8 @@ Before any backend file may be opened, verify ALL of the following:
 
 [ ] 1. Global Lightweight Frontend & DB Ownership Discovery (Rule 39A/39B) is complete across the supplied frontend scope
 [ ] 2. Active Module K frontend topology & API clients/hooks have been inspected (Stage 1A & 1B complete)
-[ ] 3. Active Module K forms and field-level backend requirements have been extracted (Stage 1C complete)
-[ ] 4. Active Module K realtime (WebSocket/SSE/Polling) requirements have been captured
+[ ] 3. Active Module K forms, API calls, and field-level UI Data Requirements have been extracted (Stages 1C, 1D, 1E, 1E-A complete)
+[ ] 4. Active Module K realtime, auth, jobs, export, and edge contracts (Stages 1F–1M) have been captured
 [ ] 5. requirements_total is set and locked for Active Module K in progress.json
 [ ] 6. active_module_baseline_frozen: true is persisted in progress.json (baseline_frozen: true when all target modules are frozen)
 [ ] 7. No implementation backend files for Active Module K have been modified/audited before this freeze
@@ -4324,9 +4276,9 @@ VIOLATING THIS GATE = INVALID EXECUTION. Restart Stage 1.
 ### STOP-AND-ESCALATE CONDITIONS (MANDATORY P1 SAFEGUARD)
 
 Implementation or repair MUST STOP and escalate to `BLOCKED` if ANY of the following critical context gaps occur:
-1. **Tenant Ambiguity:** The frontend implies multi-tenancy but the tenant ID source (JWT, URL, header) is completely undocumented.
-2. **Auth Ambiguity:** A sensitive route exists but role/permission requirements cannot be derived from any source.
-3. **Destructive Ambiguity:** A `DESTRUCTIVE` or high-value mutation (e.g., charge card, delete user) lacks clear idempotency or confirmation rules.
+1. **Tenant Ambiguity (Only if Backend Rule Default Overridden):** Standard tenant scoping defaults strictly to verified JWT claims (`gymId`/`branchId` per `V1` Rule 0G); escalate ONLY if a custom cross-tenant routing scheme conflicts with Rule 0G/39A.
+2. **Auth Ambiguity:** A sensitive route exists and neither frontend evidence nor `BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md` reveals any role/permission requirement.
+3. **Destructive Business Semantics Ambiguity:** A `DESTRUCTIVE` or high-value financial workflow lacks reversible vs permanent business rules after consulting both `V1` Rule 103 (idempotency default) / Rule 110 (retention) and frontend contract.
 
 Do NOT guess security or tenant boundaries. Mark the requirement as `BLOCKED` and list the exact missing context in the final verdict.
 
@@ -5192,8 +5144,9 @@ message = human-readable error summary
 data = null
 error = error category string (mandatory)
 errorCode = DOMAIN.ENTITY.REASON (mandatory)
-statusCode = actual HTTP status
+statusCode = actual HTTP status (`HttpStatus` enum in TS source; integer on HTTP wire)
 requestId = UUID correlation ID (mandatory)
+validationErrors = field-level array (mandatory ONLY on 400 validation failures; 422 only if contract-approved)
 ```
 
 For validation failures, verify field-level errors use the canonical structure required by the supplied backend architecture, including exact frontend field paths where applicable.
@@ -6053,11 +6006,13 @@ Verify controller-level idempotency on all POST/PATCH/PUT/DELETE endpoints where
 
 Verify scalable adapter requirements, authorization, tenant scoping, event shape, persistence ordering, reconnect behavior, and cross-instance delivery where the architecture requires them.
 
-### Role-Based Serialization / Field Masking
+### Role-Based Serialization / Field Masking (Rule 105)
 
-Verify sensitive or role-specific fields are enforced at the backend serialization boundary, not hidden only in the frontend.
+Verify sensitive or role-specific fields are enforced at the backend serialization boundary (`@Exclude` / `@Expose({ groups: [UserRole.*] })` or DRF context), not hidden only in the frontend.
 
-Verify mutation → successful DB commit → cache invalidation ordering, deterministic cache keys, and tenant safety.
+### Strict Cache Invalidation Strategy (Rule 106)
+
+Verify mutation → successful DB commit → cache invalidation ordering, deterministic tenant-scoped cache keys, and post-commit TTL/invalidation safety.
 
 ### MCP & RAG Readiness (Rule 116 & 117)
 
@@ -6117,13 +6072,11 @@ When supplied, inspect:
 - database bootstrap / DataSource factory;
 - ORM configuration;
 - connection pool configuration
-Verify:
+Verify the aggregate connection budget:
 
-GLOBAL DB CONNECTION BUDGET
-≥
-GLOBAL CONNECTIONS
-+
-ALL ACTIVE TENANT DATASOURCE CONNECTIONS
+```text
+GLOBAL DB CONNECTION BUDGET >= GLOBAL CONNECTIONS + ALL ACTIVE TENANT DATASOURCE CONNECTIONS
+```
 
 Never blindly apply `max: 20` independently to every tenant DataSource.
 
@@ -6134,7 +6087,7 @@ Check:
 - idle timeout;
 - exhaustion handling;
 - tenant pool lifecycle;
-- aggregate PostgreSQL connection budget.;
+- aggregate PostgreSQL connection budget;
 - Redis bootstrap;
 - cache manager;
 - rate-limit configuration;
@@ -6184,9 +6137,9 @@ Trace the actual provider registration and bootstrap wiring where source is supp
 
 ⛔ **ISOLATED ROLE MODULE BOUNDARY:**
 When auditing an isolated backend role module (e.g., `backend-superadmin/`, `backend-trainer/`):
-- Global framework dependencies (NestJS core/common decorators, TypeORM / Django ORM symbols, BullMQ, Redis) and root core infrastructure (`backend-core`, `@/backend-core`) are ASSUMED to exist in the host application.
+- Global framework dependencies (NestJS core/common decorators, TypeORM / Django ORM symbols, BullMQ, Redis) and root core infrastructure (`src/core/`, `@/core/`, `{role}-core/`) are ASSUMED to exist in the host application.
 - The AI MUST NOT classify them as missing or unverified, nor halt to demand root application slices or host `package.json`.
-- Classify host-provided infrastructure symbols as `OUTSIDE_SUPPLIED_SCOPE` (Host Monolith Responsibility) and proceed immediately to complete the module audit and repair.
+- Record status strictly as `OUTSIDE_SUPPLIED_SCOPE` (noting `Host monolith responsibility` in Evidence/Notes) and proceed immediately to complete the module audit and repair.
 
 
 ---
@@ -6247,7 +6200,7 @@ The default AI repair boundary is the **AUTONOMOUS SUB-MODULE** (Default Granula
 
 **THE 1-TO-1 FRONTEND FEATURE ISOMORPHISM & AI REPAIR HAND-OFF LAW (UNIVERSAL):**
 > ⛔ **UNIVERSAL APPLICABILITY: This law applies equally to EVERY backend role container (`backend-admin`, `backend-manager`, `backend-superadmin`, `backend-trainer`, etc.). References to `manager-attendance` or `admin-billing` are illustrative examples only.**
-1. **Strict 1-to-1 Mapping to Frontend Features:** Every primary feature module established on the frontend across ANY role (e.g., in Manager: Attendance, Finance, HR, Members, Plans; in Admin: Gyms, Billing, Staff; in Superadmin: Tenants, Subscriptions, Platform Analytics; in Trainer: Schedule, Clients) MUST have an exact 1-to-1 corresponding autonomous backend feature domain module (e.g., `backend-{role}/{role}-modules/{role}-{feature}/`). Monolithic aggregation of distinct frontend domains into a single backend mega-module is STRICTLY FORBIDDEN.
+1. **Strict 1-to-1 Mapping to Frontend Features:** Every primary feature module established on the frontend across ANY role (e.g., in Manager: Attendance, Finance, HR, Members, Plans; in Admin: Gyms, Billing, Staff; in Superadmin: Tenants, Subscriptions, Platform Analytics; in Trainer: Schedule, Clients) MUST have an exact 1-to-1 corresponding autonomous backend feature domain module (e.g., `backend-{role}/{role}-modules/{role}-{domain}/`). Monolithic aggregation of distinct frontend domains into a single backend mega-module is STRICTLY FORBIDDEN.
 2. **Complete Domain Self-Containment:** 100% of the controllers, services, repositories, entities, DTOs, events, migrations, unit tests, and OpenAPI schemas for that domain MUST reside INSIDE that feature module folder. Zero cross-feature business imports from sibling backend modules.
 3. **Autonomous AI Repair Hand-off:** If a backend defect occurs in ANY feature API or data layer (e.g. Attendance, Billing, or Schedule), the developer provides ONLY that specific sub-module or feature domain module folder to the AI agent. The AI agent MUST audit and repair that module in total self-containment.
 
@@ -6263,9 +6216,9 @@ Verify ALL of the following:
    - **Cross-Domain/Cross-Submodule Mutation Side-Effects:** Mutations that trigger side-effects in other domains or sibling sub-modules MUST be decoupled via Domain Events (emitted to Redis Streams / Transactional Outbox pattern).
    - **Multi-Table Atomic Transactions:** Orchestrated exclusively by an approved Application Workflow Orchestrator service, never direct inter-submodule mutation calls.
 6. **Autonomous Sub-Module Documentation Trio:** Every autonomous sub-module contains:
-   - `[role]-[submodule]-backend-feature.md` (or `_backend-feature.md`) with ALL 22 Canonical Sections (including Section 20 Standalone Harness & Seeders, Section 21 Portability Guide, Section 22 Revision History & 10/10 Portability Score)
-   - `[role]-[submodule]-backend-forbidden.md` (or `_backend-forbidden.md`)
-   - `[role]-[submodule]-backend-contract.md` (or `_backend-contract.md`)
+   - `{submodule}-backend-feature.md` with ALL 22 Canonical Sections (including Section 20 Standalone Harness & Seeders, Section 21 Portability Guide, Section 22 Revision History & 10/10 Portability Score)
+   - `{submodule}-backend-forbidden.md`
+   - `{submodule}-backend-contract.md`
 7. **Backend Sub-Module ZIP Guarantee:** Any single sub-module can be zipped independently, provided to an AI agent, and audited/repaired in complete isolation.
 8. **Strict Maximum Nesting Depth Law (The Depth Limit Invariant — Sub-Submodules Strictly BANNED):** Hierarchy depth below `{role}-{domain}/` is **STRICTLY BOUNDED TO EXACTLY 1 LEVEL** (`{submodule}/`). Tier 4 is the terminal leaf business execution unit. Creating nested sub-modules inside a sub-module (e.g., `attendance-history/export/` or `members-directory/details/`) is a **CRITICAL P0 ARCHITECTURE VIOLATION**. All internal decomposition MUST use `{submodule}-{artifact}/` folders.
 9. **Deterministic 5-Gate Sub-Module Qualification Decision Matrix:** Enforce the 5 deterministic qualification gates (frontend tab/route isomorphism, independent entity lifecycle, Goldilocks 5–20 file rule, standalone test harness, and strict DI boundary).
@@ -6321,15 +6274,27 @@ backend-admin/
         ├── admin-attendance.module.ts                  <-- Pure Aggregator NestJS Module (imports child sub-modules)
         ├── admin-attendance-backend-feature.md         <-- Master Domain Documentation
         ├── admin-attendance-backend-forbidden.md
+        ├── admin-attendance-backend-contract.md
+        ├── admin-attendance-dependencies.md            <-- Cross-domain & event dependency map (Rule 49)
         │
         ├── attendance-dashboard/                       <-- Autonomous Sub-Module (AI Repair Unit)
         │   ├── dashboard-controllers/
         │   ├── dashboard-services/
         │   ├── dashboard-repositories/
+        │   ├── dashboard-mappers/
+        │   ├── dashboard-domain/
         │   ├── dashboard-dto/
+        │   ├── dashboard-types/
+        │   ├── dashboard-constants/
+        │   ├── dashboard-exceptions/
         │   ├── dashboard-tests/
         │   │   ├── unit/
+        │   │   ├── fixtures/                           <-- 8-State Mock Scenario Catalog
         │   │   └── harness/                            <-- Standalone Run & Test Harness
+        │   ├── contracts/
+        │   │   ├── core-contracts.stub.ts
+        │   │   └── required-core-contracts.json
+        │   ├── AI_REPAIR_SCOPE.md
         │   ├── attendance-dashboard.module.ts          <-- Sub-module NestJS definition
         │   ├── attendance-dashboard-backend-feature.md <-- All 22 Canonical Sections
         │   ├── attendance-dashboard-backend-forbidden.md
@@ -6350,7 +6315,7 @@ Verify `{role}-core/` contains ONLY:
 - interceptors
 - pipes
 - middleware
-- the role's root module file
+- the role's root module file & cross-cutting framework plumbing explicitly permitted by architecture (e.g., `{role}-core-feature-flag.service.ts` per Rule 108 — zero domain business logic)
 
 Flag as Architecture Violation if `{role}-core/` contains ANY of:
 
@@ -6369,7 +6334,14 @@ Verify feature modules do NOT independently bootstrap global:
 - global Redis;
 - redundant `.forRoot()` infrastructure.
 
-Verify the feature uses `module-scoped ORM registration where required.
+Verify the feature uses `module-scoped` ORM registration (`TypeOrmModule.forFeature([...])`) where required.
+
+### 0F / 0G / 0G-A..D / 0H / 0I — Naming, Multi-Tenancy, Registry, Seeds, Redis, Placement & Depth Gates
+Verify against `V1` non-numbered gates:
+- **0F (Anti-Double-Prefixing):** Artifact subfolders use capability stem (`{capability}-{artifact}/`, never `{role}-{domain}-{artifact}/`), while implementation files use `[role]-[submodule]-[desc].[type].ts`.
+- **0G (P0 Multi-Tenancy):** JWT payload is sole `gymId`/`branchId` source; every `TENANT_DB` query filters `gymId` (+ `branchId` when `BRANCH_SCOPED`); `MASTER_GLOBAL`/`PLATFORM_SCOPED` in `MASTER_DB` exempt.
+- **0G-A..D (Approved Stack, Seeds, Redis, Placement):** Packages match Rule 0G-A (`typeorm`, `pg`/`pg-mem`, NO SQLite/Prisma/RabbitMQ/Kafka); idempotent transactional seeds live in `{submodule}-seeds/` or `{submodule}-tests/harness/`; Redis usages obey Rule 0G-C (Streams vs Pub/Sub vs BullMQ); zero loose implementation `.ts` files outside `{capability}-{artifact}/`.
+- **0H & 0I (SSOT Naming & Depth = 1):** Hierarchy stops strictly at Tier-4 `{submodule}/` (exempting only `{submodule}-tests/{unit,fixtures,harness}`, `{submodule}-locales/`, `contracts/`).
 
 ---
 
@@ -6398,8 +6370,8 @@ Verify ALL of:
 - no generic `core/`, `modules/`, `common/`, `shared/`, `utils/`, `config/`, etc.;
 - file and class names remain collision-resistant for AI context;
 - every backend role container contains EXACTLY the two mandatory top-level directories: `{role}-core/` and `{role}-modules/` — any feature module placed directly under `backend-{role}/` is a Rule 2 Architecture Violation;
-- under the Universal Day-1 Sub-Module Architecture (Rule 0A.2), all feature artifact sub-folders MUST live inside `{submodule}/` and follow the mandatory `{submodule}-{artifact}/` naming table (`{submodule}-services/`, `{submodule}-controllers/`, `{submodule}-repositories/`, `{submodule}-dto/`, `{submodule}-mappers/`, `{submodule}-domain/`, `{submodule}-types/`, `{submodule}-constants/`, `{submodule}-exceptions/`, `{submodule}-locales/`, `{submodule}-jobs/`, `{submodule}-adapters/`, `{submodule}-tests/`) — unprefixed alternatives (`services/`, `dto/`, `mappers/`, etc.) or placing artifact folders directly under `{role}-{domain}/` (violating Domain Quarantine) are Critical Architecture Violations;
-- `{role}-core/` contains ONLY framework infrastructure (guards, decorators, interceptors, pipes, middleware, root module) — business logic in `{role}-core/` is an Architecture Violation.
+- under the Universal Day-1 Sub-Module Architecture (Rule 0A.2), all feature artifact sub-folders MUST live inside `{submodule}/` and follow the canonical `{capability}-{artifact}/` naming table (`{submodule}-services/`, `{submodule}-controllers/`, `{submodule}-repositories/`, `{submodule}-dto/`, `{submodule}-mappers/`, `{submodule}-domain/`, `{submodule}-types/`, `{submodule}-constants/`, `{submodule}-exceptions/`, `{submodule}-tests/`, `contracts/`, plus conditional `{submodule}-locales/`, `{submodule}-jobs/`, `{submodule}-adapters/`, `{submodule}-migrations/`, `{submodule}-seeds/`) — unprefixed alternatives (`services/`, `dto/`, `mappers/`, etc.) or placing artifact folders directly under `{role}-{domain}/` (violating Domain Quarantine) are Critical Architecture Violations;
+- `{role}-core/` contains ONLY framework infrastructure (guards, decorators, interceptors, pipes, middleware, root module, `{role}-core-feature-flag.service.ts` per Rule 108) — business logic in `{role}-core/` is an Architecture Violation.
 
 IMPORTANT:
 
@@ -6467,10 +6439,10 @@ Verify:
 - repositories own queries/persistence;
 - complex queries are isolated;
 - ORM access is not hidden inside arbitrary utilities;
-- concern-based splitting is encouraged to minimize AI context (e.g., `{role}-{module}-read.repository.ts`, `{role}-{module}-write.repository.ts`);
+- concern-based splitting is encouraged to minimize AI context (e.g., `[role]-[submodule]-read.repository.ts`, `[role]-[submodule]-write.repository.ts`);
 - method-level over-fragmentation is forbidden (e.g., `member-find-by-id.repository.ts`);
 - forbidden naming patterns: `member.repository.ts` (missing role), `member-query.repository.ts` ("query" suffix is reserved for CQRS controllers);
-- all repositories live inside `{module}-repositories/` sub-folder.
+- all repositories live inside `{submodule}-repositories/` sub-folder.
 
 ---
 
@@ -6484,10 +6456,10 @@ Verify:
 - raw ORM transaction objects do not leak into business services;
 - external dependencies use adapters (`@nestjs/axios` / circuit breaker per Rule 47, timeouts per Rule 97);
 - external HTTP/payment/webhook calls MUST NOT execute inside an open DB transaction (`UnitOfWork`); cross-DB (`MASTER_DB` ↔ `TENANT_DB`) side effects use Outbox/Saga patterns;
-- all Orchestrators are named `{role}-{module}-orchestrator.service.ts` (e.g., `admin-members-orchestrator.service.ts`);
+- all Orchestrators are named `[role]-[submodule]-orchestrator.service.ts` (e.g., `admin-members-directory-orchestrator.service.ts`);
 - forbidden orchestrator names: `facade.service.ts`, `workflow.service.ts`, `transaction-handler.service.ts`, `*.facade.ts`;
-- Orchestrators live inside the module's `{module}-services/` sub-folder;
-- exported Orchestrator class name follows PascalCase of the filename (e.g., `AdminMembersOrchestratorService`).
+- Orchestrators live inside the sub-module's `{submodule}-services/` sub-folder;
+- exported Orchestrator class name follows PascalCase of the filename (e.g., `AdminMembersDirectoryOrchestratorService`).
 
 ---
 
@@ -6519,7 +6491,7 @@ Verify:
 
 Verify:
 
-- unit `.spec.ts` adjacent to implementation;
+- unit `.spec.ts` inside `{submodule}-tests/unit/` (inside the owning sub-module, never global root `tests/`);
 - E2E/pytest remains outside source modules;
 - no inappropriate cross-placement.
 
@@ -6588,7 +6560,7 @@ Verify:
 
 ## RULE 16 — MODULE-LEVEL API COLLECTION
 
-For every finalized module verify presence and consistency of its Postman/Insomnia collection (MANDATORY).
+For every finalized domain module verify presence and consistency of `[role]-[domain]-collection.json` inside the domain module folder (V1 Rule 16) — plus aggregated `postman_collection.json` at delivery ZIP root (Section 6.10).
 
 Check:
 
@@ -6633,8 +6605,8 @@ Verify `import`/`export` consistency.
 
 ## RULE 19 — MODULE FEATURE DOCUMENTATION & AUTONOMOUS SUB-MODULE TRIO
 
-Verify EVERY autonomous backend sub-module contains its dedicated **Autonomous Sub-Module Documentation Trio**:
-1. `[role]-[submodule]-backend-feature.md` (or `_backend-feature.md`) containing ALL 22 Canonical Sections:
+Verify EVERY autonomous backend sub-module contains its dedicated **Autonomous Sub-Module Documentation Trio** (per V1 Rule 0H):
+1. `{submodule}-backend-feature.md` containing ALL 22 Canonical Sections:
    - Scope and Non-Scope
    - Sub-Module Directory & Component Inventory
    - Controller & Endpoint Inventory
@@ -6654,14 +6626,14 @@ Verify EVERY autonomous backend sub-module contains its dedicated **Autonomous S
    - File Responsibility Map & Architecture Exceptions
    - ADR (Architectural Decision Records) & Known Contract Gaps
    - Rule Compliance Checklist (35+ Verification Items)
-   - Section 20: Standalone Run, Mock & Test Harness (Seeders, In-Memory DB / SQLite / Testcontainers)
+   - Section 20: Standalone Run, Mock & Test Harness (Seeders, `pg-mem` / `@nestjs/testing` Mock DataSource — NO SQLite)
    - Section 21: Module Portability & Host Integration Guide (4-Step host integration)
    - Section 22: Deliverables & Version History (10/10 Portability Score & Changelog)
-2. `[role]-[submodule]-backend-forbidden.md` (or `_backend-forbidden.md`) — concrete forbidden anti-patterns (no sibling imports, no parent shared folders).
-3. `[role]-[submodule]-backend-contract.md` (or `_backend-contract.md`) — public frozen endpoints, DTO schemas, and event contracts.
+2. `{submodule}-backend-forbidden.md` — concrete forbidden anti-patterns (no sibling imports, no parent shared folders).
+3. `{submodule}-backend-contract.md` — public frozen endpoints, DTO schemas, and event contracts.
 
 Also verify:
-- Master domain-level docs at parent domain root (`[role]-[domain]-backend-feature.md`, `[role]-[domain]-backend-forbidden.md`);
+- Master domain-level docs at parent domain root (`[role]-[domain]-backend-feature.md`, `[role]-[domain]-backend-forbidden.md`, `[role]-[domain]-backend-contract.md`, `[role]-[domain]-dependencies.md`);
 - Freshness rule: documentation updated in the same commit as code changes;
 - Absence of "TBD", "N/A", or boilerplate placeholders (violates Section 47I).
 
@@ -6680,22 +6652,17 @@ Verify:
 
 ---
 
-## RULE 21 — WEBP IMAGE OPTIMIZATION
+## RULE 21 — ASSET OPTIMIZATION (MODERN DELIVERY PIPELINE)
 
-For every image upload pipeline:
+For every image/asset upload pipeline:
 
 ```text
-Upload
-→ Validation
-→ Transformation
-→ Compression
-→ WebP conversion
-→ Storage
+Upload → Validation & Malware Scan → EXIF Strip & Orientation → Transformation/Resize → WebP/AVIF Conversion (SVG permitted for vectors) → Cloud Storage
 ```
 
-Reject storage of raw PNG/JPG/JPEG/BMP when this rule applies.
+Reject unrestricted public delivery of raw PNG/JPG/JPEG/BMP uploads (private original retention permitted ONLY when required for legal/reprocessing purposes per V1 Rule 21).
 
-Verify image-processing adapter/library, resulting content type, storage key, and replacement/cleanup behavior.
+Verify `sharp` / approved image adapter, malware scan + EXIF strip, mobile dimension variants, resulting content type, storage key, and replacement/cleanup behavior.
 
 ---
 
@@ -6872,15 +6839,6 @@ Also verify:
 - encryption for highly sensitive audit payloads;
 - mutation-layer audit coverage.
 
-Audit coverage MUST include:
-
-HTTP
-Jobs
-Events
-Schedulers
-Webhooks
-Internal Commands
-
 Trace audit coverage from:
 
 ```text
@@ -7022,13 +6980,13 @@ Verify:
 - **Strict Anti-Action Nano-Module Ban:** Sub-modules named after single CRUD actions or forms (`*-add`, `*-edit`, `*-create`, `*-delete`) are STRICTLY FORBIDDEN. All actions belong inside the parent entity's autonomous sub-module as controller endpoints, service methods, and DTOs.
   - *Violation Finding:* If any action nano-module exists → emit `FINDING: BACKEND_ACTION_NANO_MODULE_VIOLATION`.
 - **Canonical ERP Domain Taxonomy & Anti-Junk-Drawer Law:** Domain modules must represent standard business bounded contexts (CRM, Accounting, Attendance, Inventory, HR, Members, Billing, Subscriptions, Platform, Gyms, Reports).
-  - *Permanently Banned Generic Junk-Drawer Names:* `*-operations/`, `*-management/`, `*-general/`, `*-misc/`, `*-tools/`, `*-actions/`, `*-hub/`, `*-portal/`, `*-services/`, `*-data/`, or hybrid merged domains like `crm-accounting/`.
+  - *Permanently Banned Generic Junk-Drawer Names:* `*-operations/`, `*-management/`, `*-general/`, `*-facilities/`, `*-resources/`, `*-misc/`, `*-tools/`, `*-actions/`, `*-hub/`, `*-portal/`, `*-services/`, `*-data/`, or hybrid merged domains like `crm-accounting/`.
   - *Violation Finding:* If a domain module uses a banned generic or merged name → emit `FINDING: BANNED_JUNK_DRAWER_DOMAIN_VIOLATION`.
-- **Bounded Context Affinity & Aggregate Root Mutation Test:** Domain ownership is governed by which Aggregate Root mutates the primary transactional database record. Invoices belong to Billing/Accounting; Member profiles belong to Members; Attendance check-ins belong to Attendance. Cross-domain entity smuggling is strictly forbidden.
+- **Bounded Context Affinity & Aggregate Root Mutation Test:** Domain ownership is governed by which Aggregate Root mutates the primary transactional database record. Customer invoices belong to Billing; financial ledgers/taxes belong to Accounting; Member profiles belong to Members; Attendance check-ins belong to Attendance. Cross-domain entity smuggling is strictly forbidden.
   - *Violation Finding:* If an entity/API is placed in the wrong domain context → emit `FINDING: BOUNDED_CONTEXT_AFFINITY_VIOLATION`.
 - **Zero Domain Count Lock (No Rigid Hardcoding):** The number of domain containers per role is determined purely by the business domain bounded contexts of that role. There is **NO hardcoded number or artificial ceiling** (neither 5, nor 6–10, nor any fixed count). The AI MUST NOT force-merge or artificially split domains to satisfy an arbitrary numeric range.
 - **Frontend Semantic Name Preservation:** Frontend feature/module semantic name is preserved; backend feature folder mirrors frontend semantic name in kebab-case.
-- **Route Naming Mirrors Domain Grouping:** Canonical route namespace follows `/api/v1/{role}/{domain}/{submodule}/...` for role-scoped endpoints.
+- **Route Naming Mirrors Domain Grouping:** Canonical route namespace follows `/api/v1/{role}/{module}/...` for role-scoped endpoints and `/api/v1/{module}/...` for public/shared endpoints (V1 Rule 38 — avoid redundant domain+submodule stuttering unless explicitly required by the frozen frontend contract).
 - **No Silent Rename:** No silent semantic renames (e.g., `auth` → `identity`). Casing changes only per framework conventions.
 
 
@@ -7071,7 +7029,7 @@ Verify:
 - each physical PostgreSQL table has exactly one authoritative owning `(role, domain-module)` or `core-foundation`;
 - zero competing entities or duplicate DDL migrations across roles (`superadmin`, `admin`, `manager`);
 - explicit `MASTER_DB` (`MASTER_GLOBAL`/`PLATFORM_SCOPED`) vs `TENANT_DB` (`GYM_SCOPED`/`BRANCH_SCOPED`) placement declared;
-- documented read/write ownership in `[role]-[module]-dependencies.md` / `_backend-feature.md`.
+- documented read/write ownership in `[role]-[domain]-dependencies.md` / `{submodule}-backend-feature.md`.
 
 ---
 
@@ -7236,9 +7194,9 @@ Commands MUST NOT become giant read aggregators.
 
 ## RULE 49 — EXPLICIT MODULE DEPENDENCY GRAPH
 
-Every module MUST contain:
+Every Tier-3 domain module root MUST contain:
 
-`[role]-[module]-dependencies.md`
+`[role]-[domain]-dependencies.md`
 
 It MUST list:
 
@@ -7275,10 +7233,9 @@ Verify:
 - action;
 - casing;
 - spelling;
-- central `event-registry.constants.ts` at `src/core/event-registry.constants.ts` (for shared host monolith event catalog, while autonomous sibling sub-modules still avoid direct cross-imports by publishing/subscribing through domain event contracts / Redis Streams);
-- producer/consumer agreement;
-- EXACTLY ONE `event-registry.constants.ts` file in the entire codebase — any secondary event registry file (`billing-events.constants.ts`, `member-events.ts`, etc.) is an Architecture Violation;
-- new events are added to the existing central registry, never created in a new file.
+- central `src/core/event-registry.constants.ts` (for the host monolith aggregate catalog — EXACTLY ONE global `event-registry.constants.ts` across the host repo, never loose secondary files like `billing-events.constants.ts`);
+- **Sub-Module Local Event Constants Invariant (V1 Rule 0A.2 Item 7 & Rule 50):** Autonomous sub-modules define their own emitted/consumed events locally inside `{submodule}-constants/[role]-[submodule]-events.constants.ts` (and declare them in `contracts/required-core-contracts.json`) so they compile/test offline without importing host files; host integration aggregates them into `src/core/event-registry.constants.ts`;
+- producer/consumer agreement.
 
 Invalid (non-compliant examples):
 
@@ -7298,7 +7255,7 @@ For destructive API changes verify:
 
 - `Deprecation` and `X-API-Deprecated: true` response headers;
 - `Sunset` / `X-API-Sunset: <RFC3339>` sunset headers (aligned with Rule 120);
-- CHANGELOG.md;
+- Changelog & Endpoint Preservation Matrix updated in `INTEGRATION_GUIDE.md` Sections 1 & 2 (never loose root `CHANGELOG.md` per V1 Rule 51 & Section 6.10);
 - deprecation window;
 - migration guidance;
 - frontend compatibility during the deprecation window.
@@ -7313,7 +7270,7 @@ For authentication modules verify:
 
 - JWT authentication;
 - short-lived access tokens;
-- refresh token stored in HttpOnly cookie;
+- web refresh tokens stored in `Secure`, `HttpOnly`, `SameSite` cookie; React Native mobile refresh tokens stored in hardware OS Keychain / Keystore paired with `deviceSessionId` and per-device revocation; database persists hashed refresh tokens only (V1 Rule 52);
 - refresh-token rotation;
 - old refresh-token invalidation;
 - token-family/reuse detection;
@@ -7524,13 +7481,13 @@ Verify:
 
 - explicit table names;
 - plural/snake_case where required;
-- domain prefixing for non-shared tables;
+- domain prefixing for non-shared tables in `MASTER_DB` only (`TENANT_DB` tables remain un-prefixed per V1 Rule 102);
 - no ORM auto-generated names where forbidden;
 - shared-table exception is explicit.
 
 ---
 
-## RULE 67 — MUTUAL CONTRACT FREEZE (Rule 67 — Mutual Contract Freeze)
+## RULE 67 — MUTUAL CONTRACT FREEZE
 
 ### CONTRACT OWNERSHIP HIERARCHY (CRITICAL)
 
@@ -7538,24 +7495,24 @@ The ownership of the API contract is strictly ordered and MUST NEVER be reversed
 
 ```text
 SOURCE OF TRUTH (CANONICAL OWNER):
-  [moduleName]_features.md  ← lives in the frontend module folder
-  (e.g., admin_members_features.md, manager_billing_features.md)
+  [role]_[submodule]_features.md  ← lives in the frontend sub-module folder
+  (e.g., admin_members_directory_features.md, manager_billing_invoices_features.md)
 
 MIRROR (READ-ONLY COPY):
-  Backend feature documentation
-  (e.g., admin-members-backend-feature.md inside backend-admin/admin-modules/admin-members/)
+  Backend sub-module feature documentation
+  (e.g., members-directory-backend-feature.md inside backend-admin/admin-modules/admin-members/members-directory/)
 ```
 
 **Rules:**
-- The frontend `[moduleName]_features.md` is the CANONICAL API contract document. It defines what the backend MUST implement.
+- The frontend `[role]_[submodule]_features.md` is the CANONICAL API contract document. It defines what the backend MUST implement.
 - The backend feature documentation is a MIRROR-ONLY copy. It reflects what was agreed — it does NOT define what the frontend must accept.
-- If the two documents conflict, the FRONTEND `_features.md` wins unless a formal contract-break is approved and both sides updated in the same PR.
+- If frontend docs/requirements conflict with frontend source, verified actual frontend source prevails (Section 5.4); if a frontend contract conflicts with higher-priority backend security, tenant-isolation, DB schema, or `V1` architecture rules (V1 Precedence Order), backend rules win and the AI emits `FRONTEND_CHANGE_REQUIRED.md` cleanly rather than weakening backend security. Within valid API/UI payload requirements, frontend `[role]_[submodule]_features.md` (verified against source) governs.
 - The backend MUST NOT silently update its own feature doc and claim a new contract — this is a contract mutation and a Rule 67 violation.
-- Contract changes MUST flow: Frontend `_features.md` updated first → Backend mirror updated → Both in same commit/PR.
+- Contract changes MUST flow: Frontend `[role]_[submodule]_features.md` updated first → Backend mirror updated → Both in same commit/PR.
 
 ### VERIFY:
 
-- frontend contract (`[moduleName]_features.md`) exists first where mandated;
+- frontend contract (`[role]_[submodule]_features.md`) exists first where mandated;
 - backend frozen contract mirrors it exactly — no silent additions or removals;
 - approval/lock is documented;
 - breaking changes update BOTH sides in the same PR;
@@ -7929,9 +7886,9 @@ Services and event handlers must not consume ORM entities where forbidden.
 No unified model shortcut.
 
 Verify physical locations:
-- Mappers MUST be in `{module}-mappers/`
-- Domain objects MUST be in `{module}-domain/`
-- ORM entities (`*.entity.ts`) MUST follow canonical entity path from architecture rules
+- Mappers MUST be in `{submodule}-mappers/`
+- Domain objects MUST be in `{submodule}-domain/`
+- ORM entities live inside `{submodule}-repositories/[role]-[submodule].entity.ts` following canonical entity path from architecture rules
 - ORM entities MUST remain separate from pure domain models
 
 ---
@@ -8271,7 +8228,7 @@ TTL alone is insufficient where explicit invalidation is required.
 Verify:
 
 - framework-native translation library (`nestjs-i18n` for NestJS, Django translation framework for Django);
-- module-co-located `{module}-locales` (or Django app-level `{module}-locales/`);
+- sub-module-co-located `{submodule}-locales` (or Django app-level `{submodule}-locales/`);
 - `en` plus every language currently declared in the authoritative `ACTIVE_LANGUAGES` configuration;
 - new keys translated in the same change;
 - no central `src/i18n/` folder where forbidden;
@@ -8331,7 +8288,7 @@ Authorized Trigger
 → Time-limited token/URL
 → Email delivery
 → WebSocket completion event
-→ 90-day retention / hard deletion
+→ 48h S3 export ZIP cleanup + Rule 110 retention hierarchy (90-day soft grace -> selectively purge operational entities, anonymize `audit_logs`, retain `events_log` & `ledger_entries`)
 ```
 
 Also verify:
@@ -8376,13 +8333,9 @@ Verify:
 
 Verify EXACTLY:
 
-- 1:1 backend folder mirroring;
-- role/module-prefixed filenames starting with `test-` (kebab-case, NOT `test_` underscore);
-- `test-[role]-[module]-e2e.py`;
-- `test-[role]-[module]-selenium.py`;
-- `test-[role]-[module]-selenium-edge.py`;
-- negative-flow coverage;
-- edge-state coverage;
+- 1:1 backend 4-tier sub-module folder mirroring (`{role}-modules/{role}-{domain}/{submodule}/`);
+- test files start with `test-` ending in `-e2e.py` or `-selenium.py` (`test-[role]-[submodule]-e2e.py`, `test-[role]-[submodule]-selenium.py`, and optional `test-[role]-[submodule]-edge-selenium.py` — note `-selenium.py` suffix per V1 Rule 112; co-located Python helpers use `snake_case` e.g. `manager_auth_helper.py` so Python `import` works cleanly);
+- negative-flow & edge-state coverage;
 - no shared helpers/utilities;
 - no cross-module imports;
 - `_test-forbidden.md`;
@@ -8392,7 +8345,7 @@ Verify EXACTLY:
 - real ORM/database behavior;
 - behavioral assertions;
 - regression tests;
-- backup Selenium locators.
+- primary and ONLY `[data-testid='...']` Selenium locators (zero fragile CSS/XPath fallback locators per V1 Rule 112 Item 9).
 
 Do not merely check whether E2E files exist.
 
@@ -8402,16 +8355,16 @@ Do not merely check whether E2E files exist.
 
 Do not treat inability to run the application as an automatic failure.
 
-When a runtime environment is NOT available (ZIP-only scenario, no live server), the AI MUST use exactly these states:
+When a runtime environment is NOT available (ZIP-only scenario, no live server), the AI MUST use canonical evidence/compliance states from `V1` & Section 5.4:
 
 ```text
-STATICALLY_VERIFIED       ← Code reviewed and correct by static analysis alone
-RUNTIME_VERIFIED          ← Confirmed by actual execution
-RUNTIME_NOT_AVAILABLE     ← Server not running; static analysis only; no over-claim
+STATICALLY_INSPECTED      ← Code reviewed and verified via static inspection (`COMPLIANT` statically)
+RUNTIME_EXECUTED          ← Confirmed by actual runtime execution (`COMPILED` / `UNIT_TESTED` / `E2E_TESTED`)
+DEFERRED_TO_HOST_RUNTIME  ← Server/runner not active; static analysis only; host runtime verification deferred
 BLOCKED_BY_SUPPLIED_SCOPE ← Required artifact not in supplied scope
 ```
 
-> ⛔ OVER-CLAIM PROHIBITION: When only a ZIP was supplied and the application was NOT started, the AI MUST NOT claim `RUNTIME_VERIFIED`. It MUST report `RUNTIME_NOT_AVAILABLE` and declare that findings are based on static analysis only. Silently treating `RUNTIME_NOT_AVAILABLE` as a PASS is an audit failure.
+> ⛔ OVER-CLAIM PROHIBITION: When only a ZIP was supplied and tests/app were NOT executed, the AI MUST NOT claim `RUNTIME_EXECUTED` / `UNIT_TESTED`. Report runtime verification strictly as `DEFERRED_TO_HOST_RUNTIME` (evaluating static compliance fairly as `COMPLIANT`).
 
 Never claim runtime verification unless actually executed.
 
@@ -8496,7 +8449,7 @@ Verify:
 - Analytics queries MUST read from the immutable event log (CQRS read-replica), NOT the live transactional DB.
 - Historical analytics use immutable event history.
 - Operational widgets may use transactional read models where architecture permits;
-- Analytics Metric Provenance Mandate: every dashboard KPI, chart series, and report metric documents its authoritative provenance in `_backend-feature.md` (`events_log` vs `ledger_entries` vs operational read model) — zero invented formulas.
+- Analytics Metric Provenance Mandate: every dashboard KPI, chart series, and report metric documents its authoritative provenance in `{submodule}-backend-feature.md` (`events_log` vs `ledger_entries` vs operational read model) — zero invented formulas.
 
 Valid event name example:
 
@@ -8533,45 +8486,41 @@ Verify:
 
 ## RULE 121 — OFFLINE SYNC & DELTA SYNCHRONIZATION
 
-For syncable mobile feature modules, verify:
-- Delta synchronization support via `?since=<ISO8601-UTC>` timestamp query;
-- Response includes `serverTime` (UTC) for client synchronization anchoring;
-- Response contains `deletedIds[]` for tombstone propagation (90-day retention);
-- Pagination of large deltas via cursor or token with `hasMore: boolean`;
-- Soft-deleted entities retain tombstones to enable offline client sync.
+For syncable mobile feature modules, verify per `V1` Rule 121:
+- Delta endpoints return cursor-based deltas (`hasMore: boolean`) rather than full historical datasets;
+- Tombstones use soft-delete payloads (`isDeleted: true`, `deletedAt: string`) so clients purge local caches cleanly;
+- Server-controlled version/revision fields enforce optimistic concurrency (never trusting client timestamps for ordering) returning HTTP `409 Conflict` (`SYNC.ENTITY.VERSION_CONFLICT`) on stale writes;
+- Offline writes enforce Rule 103 retry-safe idempotency and declare an explicit conflict strategy (`server-wins` | `client-wins` | `last-write-wins with versioning` | `merge-by-field` | `manual-resolution-required`).
 
 ---
 
 ## RULE 122 — MOBILE UPLOAD AND DOWNLOAD RESILIENCE
 
-Verify:
-- Pre-signed cloud storage URLs (S3/GCS) with short-lived expiration for large file operations;
-- Content-Type / MIME validation before pre-signed URL generation;
-- Chunked upload session initiation and completion endpoints for large media;
-- Content-Length validation against strict maximum limits;
-- Original filenames stripped and replaced with UUIDs before storage.
+Verify per `V1` Rule 122:
+- Pre-signed cloud storage URLs (`S3`/`GCS`) with short-lived expiry, `Content-Type`/MIME validation, and strict `Content-Length` bounds (UUID storage keys stripping original filenames);
+- Explicit upload processing state machine (`PENDING_UPLOAD` | `PROCESSING` | `READY` | `FAILED`) + checksum/verification before marking assets ready;
+- Chunked upload session initiation and completion endpoints for large media where required.
 
 ---
 
 ## RULE 123 — MOBILE PUSH NOTIFICATION DEVICE REGISTRATION
 
-Where push notifications are supported, verify:
-- Dedicated device registration endpoint (`POST /devices/register`);
-- Registration payload includes `deviceToken`, `platform` (`IOS` | `ANDROID`), and optional `appVersion`;
-- Push tokens stored in a dedicated `device_tokens` table scoped to `user_id` and `tenant_id`;
-- Inactive/invalid tokens deactivated upon APNs/FCM feedback;
-- No sensitive PII or credentials included in raw push notification payloads.
+Where push notifications are supported, verify per `V1` Rule 123:
+- Canonical versioned registration endpoint (`/api/v1/{role}/notifications/devices/register` or `/api/v1/{role}/devices/register` per frozen contract);
+- Payload validates `deviceToken`, `platform` (`IOS` | `ANDROID`), optional `appVersion`, and binds to `deviceSessionId`;
+- Push tokens stored in `device_tokens` scoped to `user_id` + `gym_id` (and `branch_id` where applicable — Rule 0G, never unaligned `tenant_id` column in `TENANT_DB`);
+- Immediate token deactivation on user logout / session revocation and invalid APNs/FCM provider feedback;
+- Zero sensitive PII or credentials inside push notification payloads.
 
 ---
 
 ## RULE 124 — MOBILE TIME, CURRENCY, AND LOCALE SEMANTICS
 
-Verify:
-- All timestamps transmitted as ISO-8601 UTC strings (`YYYY-MM-DDTHH:mm:ss.sssZ`);
-- Monetary values transmitted as integers in the smallest currency unit paired with standard ISO 4217 currency codes;
-- Locale negotiation via `Accept-Language` header;
-- Error messages return machine-readable error codes (`ERROR_CODE`) alongside human-readable default text;
-- Backend avoids sending pre-formatted localized currency/date strings that strip raw numerical values from the client.
+Verify per `V1` Rule 124:
+- Timestamps transmitted as ISO-8601 UTC (`YYYY-MM-DDTHH:mm:ss.sssZ`); date-only business fields (`dob`, `membershipEndDate`) use timezone-free `YYYY-MM-DD`;
+- Domain scheduling, membership expiry, and notifications compute in each tenant's IANA business timezone (e.g., `Asia/Kolkata`);
+- Monetary values stored/transmitted as integer minor units paired with ISO 4217 currency code (Rule 109) — never pre-formatted localized strings replacing numeric values;
+- Locale negotiation via `Accept-Language`, returning machine-readable `errorCode` (`DOMAIN.ENTITY.REASON`, Rule 64) + safe user text.
 
 ---
 
@@ -8776,7 +8725,7 @@ serializers.py for validation/data formatting
 > - `admin.py` (Django admin registration)
 > - `migrations/` (Django migration folder — always unprefixed by framework convention)
 >
-> **What is NOT exempt:** Sub-folders created inside a Django app module (e.g., `services/`, `repositories/`, `utils/`) MUST still be prefixed with the module name (e.g., `members-services/`). Only the framework-mandated filenames listed above are exempt — do NOT treat this as a blanket exception for arbitrary generic folders.
+> **What is NOT exempt:** Sub-folders created inside a Django app module (e.g., `services/`, `repositories/`, `utils/`) MUST still be prefixed with the module name (e.g., `directory-services/`). Only the framework-mandated filenames listed above are exempt — do NOT treat this as a blanket exception for arbitrary generic folders.
 
 
 
@@ -8795,7 +8744,7 @@ The final report MUST identify which framework mapping was actually used.
 
 # 47H. BACKEND FEATURE-DOCUMENT TEMPLATE COMPLETENESS GATE (CANONICAL 22 SECTIONS & DOCUMENTATION TRIO)
 
-Rule 19 is not satisfied merely because `[role]-[module]-backend-feature.md` exists. Under the Universal Day-1 Sub-Module Architecture (Rule 0A.2), every autonomous backend sub-module MUST contain its dedicated **Documentation Trio** with ALL 22 Canonical Sections in `-backend-feature.md`:
+Rule 19 is not satisfied merely because `{submodule}-backend-feature.md` exists. Under the Universal Day-1 Sub-Module Architecture (Rule 0A.2), every autonomous backend sub-module MUST contain its dedicated **Documentation Trio** with ALL 22 Canonical Sections in `-backend-feature.md`:
 
 ```text
 [ ] 1. ## Scope and Non-Scope
@@ -8817,7 +8766,7 @@ Rule 19 is not satisfied merely because `[role]-[module]-backend-feature.md` exi
 [ ] 17. ## File Responsibility Map & Architecture Exceptions
 [ ] 18. ## ADR (Architectural Decision Records) & Known Contract Gaps
 [ ] 19. ## Rule Compliance Checklist (35+ Verification Items)
-[ ] 20. ## Standalone Run, Mock & Test Harness (Seeders, SQLite/Testcontainers Harness)
+[ ] 20. ## Standalone Run, Mock & Test Harness (Seeders, `pg-mem` / `@nestjs/testing` Mock DataSource)
 [ ] 21. ## Module Portability & Host Integration Guide (Drop-in host integration)
 [ ] 22. ## Deliverables & Version History (Sub-Module Self-Audit 10/10 Portability Score)
 ```
@@ -8839,7 +8788,7 @@ Must contain one row per endpoint with HTTP method, path, purpose, status codes,
 Must specify exact request shapes (DTOs), response shapes (canonical envelope DTOs), and field types.
 
 #### 5. UI-Required Fields Mapping (Rule 82A Parity)
-Must map every frontend UI requirement from `_features.md` (table columns, KPI metrics, charts, badges, search filters).
+Must map every frontend UI requirement from `[role]_[submodule]_features.md` (table columns, KPI metrics, charts, badges, search filters).
 
 #### 6. Query & Mutation Flow / Key Sequences
 For every non-trivial mutation, verify the step-by-step execution chain (Controller ➔ DTO ➔ Orchestrator ➔ UnitOfWork ➔ Service ➔ Repository ➔ Outbox ➔ Commit).
@@ -8857,7 +8806,7 @@ Must verify concern-based splitting (read/write), N+1 query prevention (Rule 34)
 Must verify cache key formats, TTL values, and explicit mutation-triggered invalidation.
 
 #### 11. Event Emitter & Consumer Registry
-Must verify emitted domain events from `event-registry.constants.ts` and Transactional Outbox + Redis Streams durability.
+Must verify local event constants (`{submodule}-constants/[role]-[submodule]-events.constants.ts`), host `event-registry.constants.ts` aggregation, and Transactional Outbox + Redis Streams durability.
 
 #### 12. Background Jobs & Distributed Queue Tasks
 Must verify BullMQ queue names, trigger conditions, payload schemas, retry policies, and idempotency guarantees.
@@ -8875,7 +8824,7 @@ Must verify PII masking (Rule 35) and structured audit logging (Rule 14/30).
 Must list approved dependencies. Sibling sub-module dependencies must be strictly **NONE**.
 
 #### 17. File Responsibility Map & Architecture Exceptions
-Every file must declare `// RESPONSIBILITY:` and `// FLOW:` comments (Rule 76, 79). Any exception must include `// architecture-exception: [reason]`.
+Every file must declare language-appropriate `RESPONSIBILITY:` + `FLOW:` comments (`//` in TS, `#` in Python; Rules 76, 79). Any exception must include `// ARCHITECTURE-EXCEPTION: Rule 75 [justification] [review-date]`.
 
 #### 18. ADR & Known Contract Gaps
 Must document architectural decisions and state known contract gaps (or "None").
@@ -8884,7 +8833,7 @@ Must document architectural decisions and state known contract gaps (or "None").
 Do NOT accept a static copy-paste. Every checked item (35+ rules) must match current code and current architecture.
 
 #### 20. Standalone Run, Mock & Test Harness
-Must document exact harness location (`{submodule}-tests/harness/[submodule].harness.ts`), local seeders (`[submodule].seed.ts`), in-memory SQLite/Testcontainers DB, and execution command for standalone testing without host monolith.
+Must document exact harness location (`{submodule}-tests/harness/[submodule].harness.ts`), local seeders (`[submodule].seed.ts`), `pg-mem` / `@nestjs/testing` mock DataSource (NO SQLite), and execution command for standalone testing without host monolith.
 
 #### 21. Module Portability & Host Integration Guide
 Must provide 4-step instructions for dropping the sub-module into a host application, registering in domain aggregator module, running migrations, and verifying environment keys.
@@ -8898,13 +8847,13 @@ Must verify all 10 items of the Sub-Module Self-Audit & ZIP Compliance Gate:
 5. Complete Repository & Query Isolation
 6. Documentation Trio Present & Complete
 7. Frozen API Contract Verified
-8. Ambient Core Stubs & Machine-Readable Manifest (`contracts/core-contracts.stub.ts`, `required-core-contracts.json` budget ≤ 7)
-9. Standard 8-State Mock Scenario Catalog (`fixtures/mock-scenarios.ts`)
+8. Ambient Core Stubs & Machine-Readable Manifest (`contracts/core-contracts.stub.ts`, `contracts/required-core-contracts.json` budget ≤ 7)
+9. Standard 8-State Mock Scenario Catalog (`{submodule}-tests/fixtures/[role]-[submodule]-mock-scenarios.ts`) + `AI_REPAIR_SCOPE.md`
 10. AI Portability Guarantee
 
-### Documentation Trio Audit (`_backend-forbidden.md` & `_backend-contract.md`)
-- `[role]-[submodule]-backend-forbidden.md`: Must list concrete sub-module-specific forbidden anti-patterns (no sibling imports, no parent shared folders, no tenant bypass).
-- `[role]-[submodule]-backend-contract.md`: Must freeze public endpoint URLs, request/response DTO schemas, and emitted event payloads.
+### Documentation Trio Audit (`{submodule}-backend-forbidden.md` & `{submodule}-backend-contract.md`)
+- `{submodule}-backend-forbidden.md`: Must list concrete sub-module-specific forbidden anti-patterns (no sibling imports, no parent shared folders, no tenant bypass).
+- `{submodule}-backend-contract.md`: Must freeze public endpoint URLs, request/response DTO schemas, and emitted event payloads.
 
 ---
 
@@ -8986,7 +8935,7 @@ This is especially important for:
 - `/api/v1/...` examples;
 - Redis/S3/BullMQ examples;
 - sample event names;
-- example `-backend-feature.md` content.
+- example `{submodule}-backend-feature.md` content.
 
 When the prompt example differs from the supplied project:
 
@@ -9237,9 +9186,10 @@ Any frontend-critical backend field sourced from mock/demo/placeholder data is a
 
 Inspect supplied backend documentation including, where present:
 
-* `-backend-feature.md`;
-* `-dependencies.md`;
-* `-forbidden.md`;
+* `{submodule}-backend-feature.md`;
+* `{submodule}-backend-contract.md`;
+* `{submodule}-backend-forbidden.md`;
+* `[role]-[domain]-dependencies.md`;
 * API contract;
 * frozen API contract;
 * data/state architecture;
@@ -10108,7 +10058,7 @@ Overall Coverage Rate:    X%   (Actioned requirements / Total Discovered)
 Rules:
 - `NOT_A_BACKEND_REQUIREMENT` items are excluded from the denominator.
 - `BLOCKED` items reduce confidence but are not counted as failures.
-- `IMPLEMENTED_NOT_VERIFIED` counts as partial ONLY when source-level implementation is incomplete. When all source-level code, types, migrations, and unit tests with mocks are fully implemented and verified statically, the static architecture compliance is evaluated as `COMPLIANT` (up to 10.0), with dynamic execution noted as `DEFERRED_TO_HOST_RUNTIME`.
+- Source-complete requirements whose runtime tests were not executed (`IMPLEMENTED_NOT_VERIFIED` solely due to host/runtime absence) MUST NOT reduce Static Architecture Compliance (evaluated as `COMPLIANT` statically up to `10.0`, excluding unexecuted runtime checks from static failure counts and noting `DEFERRED_TO_HOST_RUNTIME`). Partial source implementation belongs in `PARTIALLY_IMPLEMENTED`.
 - If `Not Implemented` count > 0, overall readiness MUST NOT be `READY`.
 
 ```text
@@ -10119,14 +10069,13 @@ COMPLETENESS & QUALITY METRICS:
 - Endpoints Audited/Created:     [N/N (X%)]
 
 FRONTEND-REQUIRED BACKEND COMPLETENESS:
-[COMPLETE / PARTIAL / INCOMPLETE / NOT VERIFIED / BLOCKED_PENDING_FRONTEND_CHANGE]
+[COMPLETE / PARTIAL / INCOMPLETE / NOT_VERIFIED / BLOCKED_PENDING_FRONTEND_CHANGE]
 
 BACKEND ARCHITECTURE COMPLIANCE:
-[COMPLIANT / PARTIALLY COMPLIANT / NON-COMPLIANT / NOT VERIFIED]
+[COMPLIANT / PARTIALLY_COMPLIANT / NON_COMPLIANT / NOT_VERIFIED]
 
 RUNTIME VERIFICATION STATUS:
-[use RUNTIME VERIFICATION taxonomy: STATICALLY_INSPECTED / COMPILED / UNIT_TESTED /
-INTEGRATION_TESTED / E2E_TESTED / RUNTIME_EXECUTED / NOT_EXECUTED / DEFERRED_TO_HOST_RUNTIME]
+[STATICALLY_INSPECTED / COMPILED / UNIT_TESTED / INTEGRATION_TESTED / E2E_TESTED / RUNTIME_EXECUTED / NOT_EXECUTED / DEFERRED_TO_HOST_RUNTIME]
 
 SCOPE AND EVIDENCE LIMITATIONS:
 [what could not be verified; exact list of BLOCKED_BY_SUPPLIED_SCOPE and NOT_VERIFIED items]
@@ -10167,8 +10116,8 @@ BACKEND ENDPOINTS:
 BACKEND RULES:
 [discovered / audited / passed / failed / not verified]
 
-PACKAGE / DELIVERY STATUS:
-[PACKAGED_AND_DELIVERED / MANIFEST_ONLY_ARCHIVE_NOT_PRODUCED / NOT_DELIVERED — with reason]
+PACKAGE / DELIVERY STATUS (V1 Rule 113):
+[VERIFIED_DELIVERED_ZIP / SOURCE_COMPLETE_ARTIFACT_PENDING_HOST_PACKAGING / SOURCE_COMPLETE_LOCAL_TREE_VERIFIED / PARTIALLY_DELIVERED_BLOCKED / FAILED_DELIVERY_ENVIRONMENT_LIMITATION — with reason]
 
 OVERALL READINESS:
 [READY /
@@ -10186,7 +10135,7 @@ OVERALL READINESS:
 > - `BACKEND_READY_PENDING_FRONTEND_CHANGE` — backend is correct as far as possible, but requires documented frontend changes for end-to-end integration.
 >
 > ⛔ **HOST/RUNTIME GAP IS NOT A SCORE CAP OR RELEASE BLOCKER:**
-> If all source-level files, schemas, entities, DTOs, migrations, and architecture rules are compliant, runtime/host unavailability (no live DB, no running server, unexecuted tests) MUST NOT cause `NOT_READY_DUE_TO_IN_SCOPE_FINDINGS` or artificially cap the Static Architecture & Code Completeness rating below 10.0. The runtime execution status is reported as `DEFERRED_TO_HOST_RUNTIME` under non-blocking limitations, allowing `READY_WITH_NON_BLOCKING_LIMITATIONS` or `READY` with static compliance rating up to 10.0.
+> If all source-level files, schemas, entities, DTOs, migrations, and architecture rules are compliant, runtime/host unavailability (no live DB, no running server, unexecuted tests) MUST NOT cause `NOT_READY_DUE_TO_IN_SCOPE_FINDINGS` or artificially cap the Static Architecture & Code Completeness rating below 10.0. Report runtime verification as `DEFERRED_TO_HOST_RUNTIME`, and set `OVERALL READINESS: READY_WITH_NON_BLOCKING_LIMITATIONS` cleanly (`READY` requires runtime execution passed too, zero P0–P3 open).
 
 ### FRONTEND_CHANGE_REQUIRED Status Definition
 
@@ -10201,7 +10150,7 @@ Rules:
 - It prevents `FULLY VERIFIED`.
 - It MUST be fully documented in `FRONTEND_CHANGE_REQUIRED.md`.
 - It MUST be included in the final verdict and blocker/readiness counts.
-- It MUST NOT be silently downgraded to `SOURCE CONFLICT` merely to make the audit appear cleaner.
+- It MUST NOT be silently downgraded to `SOURCE_CONFLICT` merely to make the audit appear cleaner.
 
 ### Conditional Verdict When FRONTEND_CHANGE_REQUIRED.md Exists
 
@@ -10232,7 +10181,7 @@ OVERALL READINESS:
 
 If no frontend change is required, do not use `BLOCKED_PENDING_FRONTEND_CHANGE` or `BACKEND_READY_PENDING_FRONTEND_CHANGE`.
 
-Do NOT invent ungrounded or arbitrary numerical scores — use the deterministic Static Compliance Rubric (Section 4.1B / Boot) or evidence-based counts when reporting.
+Do NOT invent ungrounded or arbitrary numerical scores — use the Boot Static Scoring Directive, Section 86B.5 Dynamic Scorecard, and evidence-based counts when reporting.
 
 Do NOT allow a high pass count to hide a P0/P1 blocker.
 
@@ -10245,10 +10194,12 @@ For every unresolved issue create an actionable repair plan.
 Order repairs by dependency rather than blindly using categories.
 
 ### REPAIR PLAN FIX CLASSIFICATION (MANDATORY)
-Every repair step in the plan MUST be classified under one of the three categories:
-1. **`SOURCE_LEVEL_FIX`:** All source-level changes (controllers, services, entities, DTOs, repositories, migrations, guards, decorators, validation pipes, unit tests, mock fixtures, Swagger documentation, config files, TypeScript types) repairable in the supplied scope. The Repair AI MUST fix all of these in the current session. Host/runtime absence (no live DB, no running server, no test runner) is NEVER a reason to mark these as blocked or to pause.
-2. **`DEFERRED_TO_HOST_RUNTIME`:** Code and tests are fully implemented, but running the tests/server requires a host runtime. The Repair AI writes the code, and designates verification as `DEFERRED_TO_HOST_RUNTIME` along with the exact CLI commands for the human developer.
-3. **`EXTERNAL_PRODUCT_DECISION_BLOCKED`:** Genuine external blockers (breaking business requirements, cross-service schema migrations requiring DB admin / product owner approval). Host/runtime absence MUST NEVER be placed here.
+Every repair step in the plan MUST be classified using the canonical repair/resolution classifications (matching Section 6.11):
+1. **`SOURCE_LEVEL_FIX`:** All source-level changes (controllers, services, entities, DTOs, repositories, migrations, guards, decorators, validation pipes, unit tests, mock fixtures, Swagger documentation, config files, TypeScript types) repairable in the supplied scope. The Repair AI MUST fix all of these in the current session. Host/runtime absence is NEVER a reason to mark these blocked.
+2. **`DEFERRED_TO_HOST_RUNTIME`:** Code and tests are fully implemented; running live tests/server requires a host runtime (list exact CLI commands).
+3. **`EXTERNAL_PRODUCT_DECISION_BLOCKED`:** Genuine external product/architecture decisions requiring owner approval. Host/runtime absence MUST NEVER be placed here.
+4. **`BLOCKED_BY_SUPPLIED_SCOPE`:** Required upstream evidence sits outside granted writable scope.
+5. **`FRONTEND_CHANGE_REQUIRED`:** Backend rules prevail; frontend change documented cleanly in `FRONTEND_CHANGE_REQUIRED.md`.
 
 Preferred dependency logic:
 
@@ -10498,8 +10449,8 @@ Before producing the final verdict, verify:
 [ ] Resource authorization checked
 [ ] Tenant isolation checked
 [ ] IDOR checked
-[ ] Idempotency checked on every mutating endpoint
-[ ] Controller-level Idempotency-Key enforcement checked
+[ ] Idempotency checked on every non-naturally idempotent mutating endpoint (and naturally idempotent status verified on all others)
+[ ] Controller-level Idempotency-Key (or X-Idempotency-Key) enforcement verified
 [ ] Concurrency checked
 [ ] Transactions checked
 [ ] Audit trail checked
@@ -10520,13 +10471,13 @@ Before producing the final verdict, verify:
 [ ] Anti-Junk-Drawer Law & Bounded Context Affinity — No banned generic junk drawers (*-operations, *-management, *-general); Aggregate Root mutation ownership respected; zero domain count lock confirmed (no rigid numeric ceilings)
 [ ] Rules added after prior Universal prompt versions included
 [ ] Latest extended architecture checks completed
-[ ] Rule 78 (Forbidden Patterns File) — `-forbidden.md` present, specific, rule-cited, and consequence-explained (not generic)
+[ ] Rule 78 (Forbidden Patterns File) — `{submodule}-backend-forbidden.md` present, specific, rule-cited, and consequence-explained (not generic)
 [ ] Rule 79 (Responsibility+Flow Annotation) — Language-appropriate `RESPONSIBILITY:` + `FLOW:` annotation in every service, controller, and repository file (TypeScript/JavaScript: `// RESPONSIBILITY:` + `// FLOW:`; Python/Django: `# RESPONSIBILITY:` + `# FLOW:`)
 [ ] Rule 80 (Method Documentation) — Framework-appropriate method documentation on ALL service methods, repository methods, adapter methods, and utility functions (TypeScript/JavaScript: JSDoc; Python/Django: Python docstrings)
 [ ] Rule 82A (Complete Response DTOs) — Backend response DTOs satisfy COMPLETE frontend UI data requirements (no frontend reconstruction)
 [ ] Rule 101 (Test Integrity Gate) — Tests prove real behavior (not trivially-passing stubs or mock-only assertions)
 [ ] Rule 102 (Table Prefix Enforcement) — Database tables are prefixed correctly in monolith
-[ ] Rule 103 (Global Idempotency Enforcement) — Strict mutational idempotency (Idempotency-Key contract) on all state-changing endpoints
+[ ] Rule 103 (Global Idempotency Enforcement) — Strict mutational idempotency (Idempotency-Key / X-Idempotency-Key contract) on all non-naturally idempotent state-changing endpoints
 [ ] Rule 104 (WebSocket Scalability) — WebSockets are horizontally scalable (Redis scaling layer, no in-process state)
 [ ] Rule 105 (Role-Based Serialization) — Role-based data serialization and field masking applied (NestJS DTOs or Django DRF)
 [ ] Rule 106 (Cache Invalidation Strictness) — Cache invalidation strategy is strict and consistent
@@ -10545,9 +10496,9 @@ Before producing the final verdict, verify:
 [ ] Rule 39A (Single Authoritative Table Ownership) — Sole `(role, domain-module)` owner per PostgreSQL table; `MASTER_DB` vs `TENANT_DB` separation verified
 [ ] Rule 39B (Tenant-Safe Foreign Keys) — Same-DB physical FKs declared cleanly (`FK_[table]_[ref]_[col]`, `<= 63 bytes`); zero cross-DB physical FKs
 [ ] Rule 119 (Immutable Ledger) — Immutable ledger rows, `journal_id`, `account_id`, `direction`, positive `amount_minor_units`, balanced debits/credits, reversal journals; NO direct UPDATEs
-[ ] Rule 120 (Mobile Client Compatibility Contract) — `X-Client-Platform`/`X-Client-Version` headers, `X-API-Deprecated`/`X-API-Sunset`, 426 forced upgrade contract verified
+[ ] Rules 120–124 (Mobile Compatibility, Delta Sync & Revisions, Upload State Machine, Push Token Registry, IANA TZ/Minor Units) verified per V1
 [ ] Tests checked for behavioral integrity
-[ ] Rule 19 Documentation Trio verified — every autonomous sub-module contains _backend-feature.md (with ALL 22 canonical sections, Section 20 Standalone Harness & Seeders, Section 21 Portability Guide, Section 22 Revision History & 10/10 Portability Score), _backend-forbidden.md, and _backend-contract.md
+[ ] Rule 19 Documentation Trio verified — every autonomous sub-module contains {submodule}-backend-feature.md (all 22 sections), {submodule}-backend-forbidden.md, {submodule}-backend-contract.md, contracts/, and AI_REPAIR_SCOPE.md
 [ ] Shared/outside-scope dependencies classified
 [ ] Runtime availability disclosed
 [ ] Omission sweep completed
@@ -10608,30 +10559,13 @@ If the report cannot answer these questions, the audit is incomplete.
 
 ---
 
-# 86. FINAL VERDICT / REPORT STRUCTURE
-
-The final Stage 3 response MUST use this structure:
+# 86. FINAL REPORT PRESENTATION STRUCTURE (Stored inside `INTEGRATION_GUIDE.md` / `RE_AUDIT_CHECKLIST_RESULT.md`; Chat Reply Stays Concise per 86B.3.9)
 
 # FINAL BACKEND VERDICT (MODE A: CREATION LOG / MODE B: AUDIT)
 
-## 1. Executive Result
+## 1. Executive Result (Canonical 18-Field Verdict — Exact Schema from Section 79)
 
-*(Note: Section 79 is the canonical verdict schema. Section 86 is for report presentation.)*
-
-```text
-FRONTEND-REQUIRED BACKEND COMPLETENESS:        [updated verdict]
-BACKEND ARCHITECTURE COMPLIANCE:               [updated verdict]
-RUNTIME VERIFICATION:                          [updated verdict]
-SCOPE:                                         [updated verdict]
-CRITICAL BLOCKERS:                             [updated count + IDs]
-HIGH PRIORITY ISSUES:                          [updated count + IDs]
-UNVERIFIED REQUIREMENTS:                       [updated count]
-BLOCKED_BY_SUPPLIED_SCOPE ITEMS:               [updated count]
-FRONTEND-DERIVED BACKEND REQUIREMENTS:         [updated count]
-BACKEND ENDPOINTS:                             [updated count]
-BACKEND RULES:                                 [updated count]
-OVERALL READINESS:                             [updated verdict]
-```
+*(Must emit the COMPLETE Section 79 canonical 18-field Verdict block + Section 86B.5 Dynamic Scorecard counts — never a reduced subset.)*
 
 ## 2. Scope and Coverage
 
@@ -10705,38 +10639,15 @@ Only discovered real invariants.
 
 Exact binary DONE criteria.
 
-## 85. BACKEND DELIVERY FREEZE GATE (References Section 6.12 & 6.12A)
+## 86.17 BACKEND DELIVERY FREEZE GATE & STACK CONTAMINATION CHECK (References Section 6.12 & 6.12A)
 
-Run the authoritative **Delivery Freeze Gate (Section 6.12)** and **3-Ledger Physical Cross-Check (Section 6.12A)** alongside the binary stack check below before creating/delivering any ZIP (`PARTIAL` vs `ALL-RBGS-COMPLETE`):
+Run the authoritative **Delivery Freeze Gate (Section 6.12)** and **3-Ledger Physical Cross-Check (Section 6.12A)** plus verify on the **supplied backend codebase**:
 
-- [ ] Zero `SOURCE_LEVEL_FIX` CRITICAL/MAJOR findings open (contracts, Rule 0H naming, Rule 0G tenant AST filters, Rule 39A/39B ownership & zero cross-DB FKs, Rule 24 Safe Migration Recovery, Rule 100 <= 63-byte constraints)
-- [ ] Zero forbidden packages/infra introduced, zero false missing-host-file flags, zero frontend file edits
+- [ ] Zero `SOURCE_LEVEL_FIX` CRITICAL/MAJOR findings open (contracts, Rule 0H naming, Rule 0G tenant AST filters, Rule 39A/39B ownership & zero cross-DB FKs, Rule 24 Safe Migration Recovery, Rule 100 <= 63-byte constraints, `RE_AUDIT_CHECKLIST_RESULT.md`, `postman_collection.json`, `backend-e2e/`, `backend-selenium/`)
+- [ ] Zero forbidden packages/infra introduced, zero false missing-host-file flags, zero frontend file edits, zero references to unapproved stacks (Prisma, MySQL, Memcached, RabbitMQ, Kafka) in generated/repaired backend code (NestJS: TypeORM + PostgreSQL + Redis + BullMQ/Streams/PubSub + JWT; Django: Django ORM + PostgreSQL + Redis + Celery/Streams/PubSub + JWT)
 - [ ] Idempotent transactional seeds, Redis decision table adherence, synced `progress.json`, accurate `INTEGRATION_GUIDE.md` Section 1 Changelog, and complete Section 6.12A ledgers (`Table 1`, `Table 1A`, `Table 2`, `Table 2A`, `Table 3`)
 
-
-## FINAL STACK CONTAMINATION CHECK
-
-After all edits, search the complete architecture document and audit prompt.
-
-For project-specific normative implementation sections, there MUST be zero remaining references to:
-
-- Prisma
-- MySQL
-- Memcached
-- RabbitMQ
-- Kafka
-
-except where a historical conflict/finding must be explicitly documented as evidence.
-
-Final project infrastructure MUST resolve to:
-
-NestJS:
-TypeORM + PostgreSQL + Redis + BullMQ/Redis + Redis Streams + Redis Pub/Sub + JWT
-
-Django:
-Django ORM + PostgreSQL + Redis + Celery/Redis + Redis Streams + Redis Pub/Sub + JWT
-
-## 85A. Supplementary Verdict Projection
+## 86.18 Supplementary Verdict Projection
 
 *(Note: Section 79 is the canonical verdict schema. The following is a supplementary projection only — use for orientation, not as the final deliverable schema.)*
 
@@ -10754,10 +10665,6 @@ SCOPE / EVIDENCE COMPLETENESS
 ```
 
 ---
-
-
----
-
 
 # 86A. LATE-RULE COMPLETENESS SMOKE CHECK
 
@@ -10785,13 +10692,13 @@ DO NOT dump massive output tables directly into the chat. You MUST write your fi
 - Stage 2 Output → `stage-2-backend-audit.md`
 - Stage 3 Output → `stage-3-final-verdict.md`
 
-*(Note: These stage artifacts are written to the intermediate execution-state directory `/mnt/data/.ai_execution_state/[SAFE_TASK_ID]/` during execution turns to prevent context truncation. In the final delivery ZIP, they are consolidated into `INTEGRATION_GUIDE.md` and `RE_AUDIT_CHECKLIST_RESULT.md` per the No Loose Markdown Clutter Rule in Section 86B.3.8.)*
+*(Note: These intermediate artifacts are written to the execution-state directory — `/mnt/data/.ai_execution_state/[SAFE_TASK_ID]/` on Linux/Mac or `%LOCALAPPDATA%/.ai_execution_state/[SAFE_TASK_ID]/` on Windows — and consolidated into `INTEGRATION_GUIDE.md` + `RE_AUDIT_CHECKLIST_RESULT.md` in the final ZIP per Section 86B.3.8.)*
 
-## UI AUTOMATION APPLICABILITY RULE
+## UI AUTOMATION APPLICABILITY RULE (Runtime Execution vs Static Authoring)
 
 API contract tests are mandatory for every backend endpoint implemented or repaired.
 
-UI automation tests are mandatory only when ALL of the following are true:
+**Executing** live UI automation at runtime is mandatory only when ALL of the following are true (authoring the static `backend-selenium/` and `backend-e2e/` test files from frontend source remains mandatory in Stage 3 per Section 86B.2):
 1. A frontend test harness is supplied or explicitly approved;
 2. The relevant UI test framework and dependency are approved in the normative package registry;
 3. The writable scope includes the approved UI/E2E test location;
@@ -10842,33 +10749,36 @@ You have everything required to write complete, realistic Selenium tests without
 
 Files MUST follow the exact project naming pattern:
 
-```
+```text
 backend-e2e/
   backend-[role]-e2e/
     [role]-modules/
-      [role]-[module]/
-        test-[role]-[module]-e2e.py
+      [role]-[domain]/
+        [submodule]/
+          test-[role]-[submodule]-e2e.py
+    _test-forbidden.md                  ← API E2E forbidden patterns doc
 
 backend-selenium/
   backend-[role]-selenium/
     [role]-modules/
-      [role]-[module]/
-        test-[role]-[module]-selenium.py
-        test-[role]-[module]-selenium-edge.py
-  _test-forbidden.md                  ← Selenium forbidden patterns doc
+      [role]-[domain]/
+        [submodule]/
+          test-[role]-[submodule]-selenium.py
+          test-[role]-[submodule]-edge-selenium.py
+    _test-forbidden.md                  ← Selenium forbidden patterns doc
 ```
 
 Examples:
 
-```
-backend-selenium/backend-admin-selenium/admin-modules/admin-members/test-admin-members-selenium.py
-backend-selenium/backend-admin-selenium/admin-modules/admin-members/test-admin-members-selenium-edge.py
-backend-selenium/backend-superadmin-selenium/superadmin-modules/superadmin-dashboard/test-superadmin-dashboard-selenium.py
+```text
+backend-selenium/backend-admin-selenium/admin-modules/admin-members/members-directory/test-admin-members-directory-selenium.py
+backend-selenium/backend-admin-selenium/admin-modules/admin-members/members-directory/test-admin-members-directory-edge-selenium.py
+backend-selenium/backend-superadmin-selenium/superadmin-modules/superadmin-dashboard/dashboard-overview/test-superadmin-dashboard-overview-selenium.py
 ```
 
 ### What Each Selenium Test File MUST Cover
 
-#### `test-[role]-[module]-selenium.py` — Happy Path Flows
+#### `test-[role]-[submodule]-selenium.py` — Happy Path Flows
 
 For every major user-facing feature, cover the complete happy path:
 
@@ -10888,7 +10798,7 @@ Each test MUST:
 * use real browser automation (Selenium WebDriver);
 * start from a fresh authenticated session;
 * navigate to the actual route;
-* use primary `data-testid` element locators paired with documented semantic backup locators (`aria-label`, `role`, visible button text);
+* strictly use `[data-testid='...']` element locators ONLY (zero fragile CSS/XPath/text fallback locators per V1 Rule 112 Item 9);
 * assert on visible UI content, not internal state;
 * verify the result after each action;
 * verify the post-action URL where navigation is expected.
@@ -10908,7 +10818,7 @@ Mandatory happy-path flows to cover (where applicable to the supplied module):
 * tabs: click tab → content changes;
 * modal/drawer: open → interact → close → original state preserved.
 
-#### `test-[role]-[module]-selenium-edge.py` — Edge Cases and Negative Flows
+#### `test-[role]-[submodule]-edge-selenium.py` — Edge Cases and Negative Flows
 
 For every major feature, cover:
 
@@ -10929,7 +10839,7 @@ Create this file in BOTH `backend-e2e/backend-[role]-e2e/` AND `backend-selenium
 Document at least 5 patterns that API E2E and Selenium tests in this module MUST NEVER do:
 
 ```markdown
-# [Role] [Module] — API E2E and Selenium Test Forbidden Patterns
+# [Role] — API E2E and Selenium Test Forbidden Patterns
 
 - No DB mocking (API E2E)
 - No internal service imports (API E2E)
@@ -10962,7 +10872,7 @@ Each test file MUST:
 ```python
 # RESPONSIBILITY: [what this test file validates in one sentence]
 # FLOW: [Browser → Route → UI Interaction → Assert Visible Result]
-# MODULE: [role]-[module]
+# MODULE: [role]-[submodule]
 # RULE: Rule 112 — Complete E2E/Selenium isolation
 
 import pytest
@@ -10975,29 +10885,40 @@ import os
 
 BASE_URL = os.getenv("E2E_BASE_URL", "http://localhost:3000")
 
-class Test[Role][Module]UI:
-    """Happy path Selenium flows for [role] [module]."""
+@pytest.fixture
+def driver():
+    """Self-contained WebDriver fixture local to this isolated test module (Rule 112)."""
+    options = webdriver.ChromeOptions()
+    options.add_argument("--headless=new")
+    browser = webdriver.Chrome(options=options)
+    yield browser
+    browser.quit()
+
+
+class TestAdminMembersDirectoryUI:
+    """Happy path Selenium flows for admin members directory."""
 
     @pytest.fixture(autouse=True)
-    # Fixture MUST be locally defined within this test module per isolation rules
     def setup(self, driver: webdriver.Chrome):
-        # authenticate, navigate to module root
-        ...
+        driver.get(f"{BASE_URL}/admin/members/directory")
 
-    def test_list_loads_with_records(self, driver):
-        """[route] renders at least one record when data exists."""
-        ...
+    def test_list_loads_with_records(self, driver: webdriver.Chrome):
+        """List route renders at least one record using strict data-testid contract."""
+        el = WebDriverWait(driver, 10).until(
+            EC.visibility_of_element_located((By.CSS_SELECTOR, "[data-testid='admin_members_directory-table-row']"))
+        )
+        assert el.is_displayed()
 
-    def test_create_flow(self, driver):
-        """Create form → submit → new record appears in list."""
+    def test_create_flow(self, driver: webdriver.Chrome):
+        """Create form -> submit -> new record appears in list."""
         ...
 ```
 
 * No cross-module imports (Rule 112 WET requirement);
 * No shared helper files between modules;
-* Self-contained fixtures;
+* Self-contained fixtures (`driver()` defined locally);
 * Real browser, real HTTP to backend;
-* Backup locators for every primary locator.
+* Strict `[data-testid='...']` locators ONLY (no fallback locators per V1 Rule 112 Item 9).
 
 ### Selenium Generation Timing
 
@@ -11009,14 +10930,14 @@ class Test[Role][Module]UI:
 
 In Stage 3, create the actual API E2E and Selenium test files (keeping intermediate `stage-3-final-verdict.md` inside `.ai_execution_state/` and consolidated into `INTEGRATION_GUIDE.md` + `RE_AUDIT_CHECKLIST_RESULT.md`, never loose at the ZIP root):
 
-```
-backend-e2e/backend-[role]-e2e/[role]-modules/[role]-[module]/test-[role]-[module]-e2e.py
+```text
+backend-e2e/backend-[role]-e2e/[role]-modules/[role]-[domain]/[submodule]/test-[role]-[submodule]-e2e.py
 
 backend-e2e/backend-[role]-e2e/_test-forbidden.md
 
-backend-selenium/backend-[role]-selenium/[role]-modules/[role]-[module]/test-[role]-[module]-selenium.py
+backend-selenium/backend-[role]-selenium/[role]-modules/[role]-[domain]/[submodule]/test-[role]-[submodule]-selenium.py
 
-backend-selenium/backend-[role]-selenium/[role]-modules/[role]-[module]/test-[role]-[module]-selenium-edge.py
+backend-selenium/backend-[role]-selenium/[role]-modules/[role]-[domain]/[submodule]/test-[role]-[submodule]-edge-selenium.py
 
 backend-selenium/backend-[role]-selenium/_test-forbidden.md
 ```
@@ -11181,17 +11102,13 @@ inside the final backend ZIP unless explicitly required.
 
 ## 86B.3.8 Final Delivery
 
-Only after all final verification passes:
+Intermediate RBG checkpoints (ONLY when requested mid-repair while RBGs `X+1..N` are pending) package as `backend-{role}-v{N}-PARTIAL-rbg{X}.zip`.
+
+ONLY after all planned RBGs `1..N`, final verification, and Section 6.12A cross-checks pass cleanly:
 
 ```text
-Mode A:
-backend-{role}-v1.zip
-
-Mode B intermediate checkpoint:
-backend-{role}-v{N}-PARTIAL-rbg{X}.zip
-
-Mode B 100% complete repair:
-backend-{role}-v{N}-ALL-RBGS-COMPLETE.zip
+Mode A (First Creation):        backend-{role}-v1.zip
+Mode B (100% Complete Repair):  backend-{role}-v{N}-ALL-RBGS-COMPLETE.zip
 ```
 
 The ZIP MUST contain the required final artifacts already mandated by this prompt:
@@ -11217,7 +11134,7 @@ FRONTEND_CHANGE_REQUIRED.md             ← ONLY when backend-only resolution wa
                                             and frontend modification is actually required.
                                             Do NOT create if no frontend change is needed.
                                             INTEGRATION_GUIDE.md must reference this file when it exists.
-postman_collection.json                 ← complete API Postman collection
+postman_collection.json                 ← ZIP-root Postman collection (domain folders also keep `[role]-[domain]-collection.json` per Rule 16)
 backend-e2e/...                         ← all API E2E test files
 backend-selenium/...                    ← all Selenium test files (Section 86B.2)
 ```
@@ -11285,7 +11202,7 @@ COMPLETE — final verification passed.
 If execution stops before final delivery:
 
 DO NOT restart from zero.
-DO NOT deliver a partial ZIP.
+DO NOT deliver an unlabeled partial archive or claim final completion.
 DO NOT claim completion.
 
 Instead:
@@ -11363,7 +11280,7 @@ It is a targeted verification pass:
    - Produce the checklist with `[✅]` for `PASS` (or justified `NOT_APPLICABLE`), `[❌]` for `FAIL`, and `[⚠️]` for `NOT_VERIFIED` / `BLOCKED_BY_SUPPLIED_SCOPE` / `DEFERRED_TO_HOST_RUNTIME`.
 
 3. **Produce the final verdict (Section 79):**
-   ```
+   ```text
    FRONTEND-REQUIRED BACKEND COMPLETENESS:        [updated verdict]
    BACKEND ARCHITECTURE COMPLIANCE:               [updated verdict]
    RUNTIME VERIFICATION:                          [updated verdict]
@@ -11400,14 +11317,10 @@ Write results to `RE_AUDIT_CHECKLIST_RESULT.md`:
 - New issues introduced by repair: [count]
 
 ## 118-item Anti-Skipping Checklist (Post-Repair)
-[INSERT ALL 118 ROWS FROM SECTION 84 VERBATIM HERE]
-[❌] [any still-failing item with reason]
+[REPRODUCE ALL 118 ITEMS FROM SECTION 84, REPLACING `[ ]` WITH `[✅]`/`[❌]`/`[⚠️]` AND APPENDING CANONICAL STATUS + FILE EVIDENCE PER ITEM]
 
-## Updated Final Verdict
-FRONTEND-REQUIRED BACKEND COMPLETENESS: ...
-BACKEND ARCHITECTURE COMPLIANCE: ...
-RUNTIME VERIFICATION: ...
-OVERALL READINESS: ...
+## Updated Final Verdict (Complete 18-Field Section 79 Schema)
+[INSERT COMPLETE CANONICAL SECTION 79 VERDICT BLOCK HERE]
 
 ## Remaining Issues (if any)
 [If count > 0 — fix these before delivering]
@@ -11435,7 +11348,7 @@ Report what was actually discovered.
 
 Minimum required scorecard columns:
 
-| Category | PASS | FAIL | PARTIAL | NOT VERIFIED | BLOCKED_BY_SUPPLIED_SCOPE | NOT_APPLICABLE |
+| Category | COMPLIANT | NON_COMPLIANT | PARTIALLY_COMPLIANT | NOT_VERIFIED | BLOCKED_BY_SUPPLIED_SCOPE | NOT_APPLICABLE |
 |---|---:|---:|---:|---:|---:|---:|
 | Dynamically derived from supplied architecture | | | | | | |
 
@@ -11450,12 +11363,13 @@ SOURCE NUMBERING GAPS: [count]
 
 RULES DISCOVERED: [count]
 RULES APPLICABLE: [count]
-RULES PASS: [count]
-RULES FAIL: [count]
-RULES PARTIAL: [count]
-RULES NOT VERIFIED: [count]
-RULES BLOCKED BY SUPPLIED SCOPE: [count]
-RULES NOT APPLICABLE: [count]
+RULES COMPLIANT: [count]
+RULES NON_COMPLIANT: [count]
+RULES PARTIALLY_COMPLIANT: [count]
+RULES SUPERSEDED: [count]
+RULES NOT_VERIFIED: [count]
+RULES BLOCKED_BY_SUPPLIED_SCOPE: [count]
+RULES NOT_APPLICABLE: [count]
 HIGHEST DISCOVERED RULE NUMBER: [number / identifier]
 ```
 
@@ -11599,7 +11513,7 @@ The V6.4 audit standard is exhaustive:
 - no frontend business-semantic reconstruction where backend support is required;
 - no frontend file created, edited, renamed, or deleted under any circumstances — the frontend is READ-ONLY evidence (Section 2A); violation of this rule invalidates the entire audit output;
 - BOTH API E2E and Selenium test generation are strictly required and none skipped — Selenium test files are mandatory deliverables in Stage 3, generated from the frontend flows you have read during Stage 1 and Stage 2 (Section 86B.2);
-- no partial product delivery — do NOT deliver any source file, partial ZIP, code block intended as a deliverable, or download link before ALL repairs are complete and the full re-audit is CLEAN according to Section 86B.4; checkpoint state and concise non-deliverable progress messages are permitted under Section 6 and Section 86B.3;
-- no delivery without re-audit — after all repairs are done, the complete 118-item Anti-Skipping Checklist MUST be re-run on the repaired code and produce a clean RE_AUDIT_CHECKLIST_RESULT.md before ANY output is given to the user (Section 86B.4).
+- no premature complete product delivery — do NOT deliver `ALL-RBGS-COMPLETE.zip` or claim completion before ALL planned RBGs and Section 86B.4 re-audit are clean (intermediate `PARTIAL-rbg{X}.zip` checkpoints remain permitted under Section 6.10/6.11A when pending RBGs are explicitly listed);
+- no completion claim without re-audit — after all repairs are done, the complete 118-item Anti-Skipping Checklist MUST be re-run on the repaired code and produce a clean `RE_AUDIT_CHECKLIST_RESULT.md` before final delivery or any completion claim is given to the user (Section 86B.4).
 
 

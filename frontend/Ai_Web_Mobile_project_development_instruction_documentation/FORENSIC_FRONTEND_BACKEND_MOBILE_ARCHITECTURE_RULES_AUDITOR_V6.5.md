@@ -16,7 +16,7 @@ When instructions conflict across documents or supplied sources, apply this exac
 4. Normative architecture rules (`MOBILE_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md` / `WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md` / `BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md`)
 5. Design-system rules (`MOBILE_UI_UX_DESIGN.md` / `WEB_FRONTEND_UI_UX_DESIGN.md`) for visual/token decisions
 6. Execution workflow documents (`FRONTEND_ROLE_MODULE_CREATE_AUDIT_REPAIR_V2_11.md` / `BACKEND_ROLE_MODULE_CREATE_AUDIT_REPAIR_FROM_FRONTEND_V6_4.md`) for audit sequencing, delivery artifacts, and reporting
-7. Feature-local documentation trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`)
+7. Feature-local documentation trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`, or Backend `{submodule}-backend-feature.md`, `{submodule}-backend-forbidden.md`, `{submodule}-backend-contract.md`)
 8. Existing implementation conventions
 
 A lower-priority rule MUST NOT override a higher-priority rule.
@@ -233,7 +233,7 @@ Every AI agent executing this prompt MUST strictly obey these invariants at all 
    - **Anti-Junk-Drawer Law, Self-Evident Domain Naming & Bounded Context Affinity:** Generic dumping-ground domains (`*_operations/`, `*_management/`, `*_general/`, `*_facilities/`, `*_resources/`, `*_misc/`, `*_tools/`, `*_actions/`, `*_hub/`, `*_portal/`, `*_services/`, `*_data/`, or hyphenated mergers like `*_crm_and_members/`, `*_finance_and_expenses/`) are **PERMANENTLY BANNED**. Every domain name MUST be **100% self-evident and descriptive** (e.g. `admin_seat_shift_locker/` directly communicates that it contains seats, shifts, and lockers). Cross-domain entity smuggling (putting active member subscriptions in CRM, or invoices in Attendance/Members instead of Billing/Accounting) is an **IMMEDIATE ARCHITECTURE FAILURE**.
    - **Domain Root Quarantine:** Domain container root contains ONLY the navigation shell (`layout.tsx`, `Navigator.tsx`, or aggregator `.module.ts`), default redirect (`page.tsx`), and autonomous sub-module folders. Loose `components/`, `hooks/`, `mocks/`, `services/`, `controllers/`, or `utils/` directly at domain root = IMMEDIATE ARCHITECTURE VIOLATION.
    - **Sibling Sub-Modules Isolation (Strict WET Law):** Sibling sub-modules (e.g. `attendance_dashboard/` vs `attendance_history/`) MUST have 0% cross-imports, zero relationship, and zero shared parent folders (`attendance/common/` = FORBIDDEN). Any shared UI, formatters, or logic MUST be duplicated locally (Strict WET).
-   - **Submodule Documentation Trio & Run Harness:** Every single sub-module MUST have its own isolated documentation trio (`[role]_[submodule]_features.md` with Section 20 Standalone Run/Mock Harness, `_forbidden.md`, `_theme_contract.md`).
+   - **Submodule Documentation Trio & Run Harness:** Every single sub-module MUST have its own isolated documentation trio (`[role]_[submodule]_features.md` with Section 20 Standalone Run/Mock Harness, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`; or Backend `{submodule}-backend-feature.md`, `{submodule}-backend-forbidden.md`, `{submodule}-backend-contract.md`).
    - **Meaningful Domain-Prefixed Submodule Naming (`{domain}_{capability}`) & The Clarity-Over-Brevity Law:** 5-Second Comprehension Invariant; **ZERO PENALTY for long descriptive names** (e.g. `seat_allocation_and_booking/`, `shift_timings_and_slot_management/`); ban on cryptic shorthands (`seat_alloc/`, `crm_enq/`); ban on lazy names (`tab1/`, `main/`, `default/`, `home/`, `view/`, `details/`). Names MUST be fully expanded so anyone inspecting the directory tree immediately knows 100% of internal capability and purpose.
    - **The Sub-Module ZIP Guarantee:** Verify that any single sub-module can be independently extracted, zipped, and audited with 0% dependency on sibling sub-modules or the host app.
 10. **AUDIT COMPLETENESS & ANTI-LAZY COMPLETION AUDIT (ZERO EXCUSES FOR INCOMPLETE CODE):**
@@ -470,7 +470,7 @@ When multiple supplied sources or rules conflict, resolve them in this exact can
 4. Normative architecture rules (`MOBILE_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md` / `WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md` / `BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md`)
 5. Design-system rules (`MOBILE_UI_UX_DESIGN.md` / `WEB_FRONTEND_UI_UX_DESIGN.md`) for visual/token decisions
 6. Execution workflow documents (`FRONTEND_ROLE_MODULE_CREATE_AUDIT_REPAIR_V2_11.md` / `BACKEND_ROLE_MODULE_CREATE_AUDIT_REPAIR_FROM_FRONTEND_V6_4.md`) for execution workflow, audit sequencing, delivery artifacts, and reporting
-7. Feature-local documentation trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`)
+7. Feature-local documentation trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`, or Backend `{submodule}-backend-feature.md`, `{submodule}-backend-forbidden.md`, `{submodule}-backend-contract.md`)
 8. Existing implementation conventions
 
 A lower-priority rule MUST NOT override a higher-priority rule.
@@ -1314,7 +1314,7 @@ All downloadable files generated by the AI MUST follow this standardized naming 
 ### Formula Components:
 1. **`[stackTarget]`** (Detected from scope and framework):
    - `frontendWeb` — Web Frontend (Next.js, Vite, React Web)
-   - `frontendMobile` — Mobile Frontend (React Native, Expo)
+   - `frontendMobile` — Mobile Frontend (React Native)
    - `backend` — Backend (NestJS, Django, Python)
    - `integration` — Dual-stack cross-verification
 
@@ -2138,7 +2138,7 @@ Any prior status (PASS, FAIL, PARTIAL, NOT_VERIFIED, etc.) may be revised by lat
 If static evidence and runtime evidence conflict (e.g. code looks compliant, but runtime fails, or vice versa): the rule status MUST be set to `EVIDENCE_CONFLICT` until reconciled.
 
 ## 13. GENERATED ROOT CAUSE RULE
-Defects found in generated files (e.g. Prisma clients, OpenAPI SDKs, Auto-generated DTOs) MUST be traced back to the authored source responsible for generation. Generated files MUST NOT become primary repair targets unless the generation source is unavailable.
+Defects found in generated files (e.g. ORM-generated clients/migrations, OpenAPI SDKs, Auto-generated DTOs) MUST be traced back to the authored source responsible for generation. Generated files MUST NOT become primary repair targets unless the generation source is unavailable.
 
 ## 14. LATE DISCOVERED AUTHORITY RULE
 If a new authoritative architecture or design document is discovered/supplied AFTER batch execution begins, all impacted prior findings MUST automatically become `NOT_VERIFIED` until re-evaluated against the new authority.
@@ -2311,15 +2311,15 @@ For every import that crosses a role or module boundary in the frontend, classif
 | Pure UI primitive with zero business knowledge (Button, Input, Modal shell, Spinner) | `ZERO_BUSINESS_PRIMITIVE` | `ACCEPTABLE_SHARED_INFRA` — permitted in `src/components/ui/` (zero domain logic) |
 | UI component that contains any business status, label, or domain value (StatusBadge, PaymentBadge, MembershipTag) | `BUSINESS_AWARE_COMPONENT` | `ISOLATION_VIOLATION` — sharing is strictly prohibited; must be duplicated per feature module |
 | Hook that fetches or mutates domain data (useMemberList, useGymStats) | `DOMAIN_HOOK` | `ISOLATION_VIOLATION` — sharing is strictly prohibited; must be duplicated per feature module |
-| Hook wrapping pure infrastructure (useDebounce, usePagination with zero domain types) | `INFRASTRUCTURE_HOOK` | `ACCEPTABLE_SHARED_INFRA` — permitted in `src/hooks/` (zero domain types) |
+| Hook wrapping pure infrastructure (`useLocalStorage`, `useFeatureFlag`, `useUnsavedChangesGuard` with zero domain types) | `INFRASTRUCTURE_HOOK` | `ACCEPTABLE_SHARED_INFRA` — permitted on Web only via Approved Infrastructure Allowlist (`src/lib/*`; e.g., `src/lib/storage.ts`, `src/lib/feature-flags.ts`, `src/lib/navigation/unsaved-changes.ts`), and on Mobile via `src/core/hooks/` |
 | Zod schema or TypeScript type describing a business entity | `DOMAIN_TYPE` | `ISOLATION_VIOLATION` — sharing across roles is strictly forbidden; must be duplicated per feature module |
 | API client function (fetchMembers, createInvoice) | `DOMAIN_API_CLIENT` | `ISOLATION_VIOLATION` — sharing is strictly prohibited; must be duplicated per feature module |
 | Zustand store slice with domain state | `DOMAIN_STORE` | `ISOLATION_VIOLATION` — sharing is strictly prohibited; must be duplicated per feature module |
 | Constants with business-specific values (STATUS_OPTIONS, PLAN_TYPES) | `BUSINESS_CONSTANTS` | `ISOLATION_VIOLATION` — sharing is strictly prohibited; must be duplicated per feature module |
-| Constants with zero-domain values (DEBOUNCE_MS, PAGE_SIZE_OPTIONS) | `INFRA_CONSTANTS` | `ACCEPTABLE_SHARED_INFRA` — permitted in `src/constants/` (zero domain values) |
+| Env/framework configuration constants with zero-domain values (`env`, breakpoints, palette tokens) | `INFRA_CONSTANTS` | `ACCEPTABLE_SHARED_INFRA` — permitted on Web only in `src/config/env.ts` or `src/design-system/*`, and on Mobile in `src/core/config/` or `src/design-system/` (`src/constants/` is BANNED on Web) |
 | Navigation link referencing another role's route | `CROSS_ROLE_NAV` | `ISOLATION_VIOLATION` — importing from sibling role is strictly forbidden; each role must own its link |
 | Same UI feature copied across Admin AND Manager | `CROSS_ROLE_FEATURE` | `ACCEPTABLE` — strict WET duplication is required by architecture; report as `PASS` |
-| Utility with zero business knowledge (formatDate, cn) | `INFRA_UTILITY` | `ACCEPTABLE_SHARED_INFRA` — permitted in `src/utils/` (zero domain knowledge) |
+| Utility with zero business knowledge (`displayValue`, `logger`, `toast`, `confirm` on Web; `src/core/utils/` on Mobile) | `INFRA_UTILITY` | `ACCEPTABLE_SHARED_INFRA` — permitted on Web only in `src/lib/*` (`src/lib/display_value.ts`, `src/lib/logger.ts`, `src/lib/toast.ts`, `src/lib/confirm.ts`), and on Mobile in `src/core/utils/` (`src/utils/` is BANNED on Web) |
 | Utility that formats business-domain data (formatMembershipStatus) | `DOMAIN_UTILITY` | `ISOLATION_VIOLATION` — sharing is strictly prohibited; must be duplicated per feature module |
 
 **Finding format for every cross-boundary import:**
@@ -2381,7 +2381,8 @@ Audit whether the role container's sidebar navigation aligns strictly 1-to-1 wit
    - Does the feature domain module folder (`src/app/frontend_{role}/{role}_{domain}/`) follow the **Pure Domain Container** pattern containing ONLY:
      1. Navigational shell (`layout.tsx`) mounting sub-navigation tabs/links
      2. Default route redirect (`page.tsx`) redirecting to the primary initial sub-module
-     3. Autonomous Sub-Modules (`{domain}_{capability}/`, e.g., `attendance_dashboard/`, `attendance_history/`, `attendance_analytics/`)
+     3. Master domain documentation trio (`[role]_[domain]_features.md`, `[role]_[domain]_forbidden.md`, `[role]_[domain]_theme_contract.md`)
+     4. Autonomous Sub-Modules (`{domain}_{capability}/`, e.g., `attendance_dashboard/`, `attendance_history/`, `attendance_analytics/`)
    - Are there loose `components/`, `hooks/`, `api/`, `mocks/`, `utils/`, or `state/` placed directly at the domain root (e.g., `manager_attendance/components/` or `manager_attendance/mocks/`)?
      → If YES: Flag as `FINDING: DOMAIN_ROOT_QUARANTINE_VIOLATION` (Severity: CRITICAL). Remediation: Move 100% of feature implementation code into autonomous sub-modules (`{domain}_{capability}/`).
    - Sibling Sub-Module Isolation & Parent Shared Folder Ban: Do sibling sub-modules import from each other, or does a parent shared folder (`attendance/common/`, `attendance/shared/`) exist?
@@ -2412,7 +2413,7 @@ Audit whether the role container's sidebar navigation aligns strictly 1-to-1 wit
 
 # 26D. PRIMARY NAVIGATION 1-TO-1 FEATURE MODULE MAPPING AUDIT [MOBILE ONLY]
 
-> **APPLIES WHEN:** Audit target is MOBILE (React Native / Expo). Skip and mark `NOT_APPLICABLE_TO_STACK` for Web and Backend audits.
+> **APPLIES WHEN:** Audit target is MOBILE (React Native). Skip and mark `NOT_APPLICABLE_TO_STACK` for Web and Backend audits.
 >
 > ⛔ **UNIVERSAL SCOPE: This section applies equally to EVERY role application in the mobile codebase (e.g., `frontend_admin`, `frontend_manager`, `frontend_trainer`, `frontend_member`). References to `manager_attendance`, `trainer_schedule`, or `member_workouts` are illustrative examples only.**
 
@@ -2440,7 +2441,7 @@ Audit whether the mobile primary navigation (Bottom Tab Navigator / Drawer Navig
      → If YES: Flag as `FINDING: UNJUSTIFIED_ROOT_FRACTURING` (Severity: MAJOR). Remediation: Consolidate internal screens and sub-flows under the owning feature folder.
 
 2. **Universal Day-1 Mobile Sub-Module Architecture & Domain Root Quarantine:**
-   - Does the mobile domain container (`{role}_{domain}/`) contain ONLY the domain navigator shell (`screens/Manager[Domain]Navigator.tsx`) and autonomous Sub-Modules (`{domain}_{capability}/`, e.g., `attendance_dashboard/`, `attendance_history/`)?
+   - Does the mobile domain container (`{role}_{domain}/`) contain ONLY the domain navigator shell (`screens/[Role][Domain]Navigator.tsx`) and autonomous Sub-Modules (`{domain}_{capability}/`, e.g., `attendance_dashboard/`, `attendance_history/`)?
    - Are there loose screens, components, hooks, stores, or mocks placed directly at the domain root (e.g., `manager_attendance/screens/ManagerAttendanceScreen.tsx`)?
      → If YES: Flag as `FINDING: DOMAIN_ROOT_QUARANTINE_VIOLATION` (Severity: CRITICAL). Remediation: Move 100% of executable screen and feature code into autonomous sub-modules.
    - Sibling Isolation & Parent Shared Folder Ban: Are there cross-imports between sibling mobile sub-modules or does a parent shared folder (`attendance/common/`, `attendance/shared/`) exist?
@@ -2469,16 +2470,16 @@ Audit whether the mobile primary navigation (Bottom Tab Navigator / Drawer Navig
 
 Audit whether the backend architecture enforces strict 1-to-1 isomorphism with frontend feature modules per Rule 0A.1, Rule 0A.2, and the WET Principle:
 1. **1-to-1 Feature Isomorphism Audit (Rule 0A.1):**
-   - Does every primary feature module exposed on the frontend across ANY role map strictly 1-to-1 to a dedicated autonomous backend feature domain module under the corresponding role container (`backend-{role}/{role}-modules/{role}-{feature}/`)?
+   - Does every primary feature module exposed on the frontend across ANY role map strictly 1-to-1 to a dedicated autonomous backend feature domain module under the corresponding role container (`backend-{role}/{role}-modules/{role}-{domain}/`)?
    - Are multiple distinct frontend features merged into a monolithic backend mega-module (e.g., combining `manager-finance` and `manager-expenses`, or `admin-billing` and `admin-plans`)?
      → If YES: Flag as `FINDING: MISSING_FEATURE_MODULE_ISOLATION` (Severity: CRITICAL). Remediation: Split into dedicated sibling backend feature modules per frontend feature.
    - Are endpoints, controllers, or services for a single feature scattered across arbitrary or shared role-level controllers?
-     → If YES: Flag as `FINDING: SCATTERED_FEATURE_ENDPOINTS` (Severity: MAJOR). Remediation: Consolidate 100% of the controllers, services, repositories, entities, DTOs, events, and migrations inside `{role}-{feature}/`.
+     → If YES: Flag as `FINDING: SCATTERED_FEATURE_ENDPOINTS` (Severity: MAJOR). Remediation: Consolidate 100% of the controllers, services, repositories, entities, DTOs, events, and migrations inside `{role}-{domain}/` sub-modules.
 
 2. **Universal Day-1 Sub-Module Architecture & Domain Module Quarantine (Rule 0A.2):**
    - Does the parent feature domain folder (`backend-{role}/{role}-modules/{role}-{domain}/`) contain ONLY:
      1. Parent aggregator module (`[role]-[domain].module.ts`) importing sub-modules
-     2. Master documentation files (`{role}-{domain}-feature.md`)
+     2. Master documentation files (`[role]-[domain]-backend-feature.md`, `[role]-[domain]-backend-forbidden.md`, `[role]-[domain]-backend-contract.md`, `[role]-[domain]-dependencies.md`)
      3. Autonomous Sub-Modules (`{submodule}/`, e.g., `attendance-dashboard/`, `attendance-history/`, `profile-overview/`)
    - Are loose controllers, services, repositories, entities, or DTOs placed directly at the domain module root?
      → If YES: Flag as `FINDING: DOMAIN_ROOT_QUARANTINE_VIOLATION` (Severity: CRITICAL). Remediation: Move 100% of executable source code, entities, DTOs, and tests into child sub-modules (`{submodule}/`).
@@ -2567,7 +2568,7 @@ Do not ignore an explicit file-size rule because the implementation still "works
 The auditor MUST strictly verify the Canonical Naming Rules based on the supplied scope.
 
 **Global Rules:**
-1. Every file (except framework reserved) MUST be prefixed with `{Role}{Module}`.
+1. Every file inside a Tier-4 autonomous sub-module (except framework-reserved files) MUST be prefixed with `{Role}{Submodule}` (Web/Mobile) or `[role]-[submodule]-` (Backend).
 2. Child folder naming differs by stack — see stack-specific rules below.
 
 **If WEB FRONTEND is in scope:**
@@ -2577,9 +2578,9 @@ The auditor MUST strictly verify the Canonical Naming Rules based on the supplie
    - Autonomous Sub-Module: `{domain}_{capability}/` (e.g., `attendance_dashboard/`, `attendance_history/`).
 4. Inside Sub-Modules: Standard canonical folders are used (`components/`, `hooks/`, `api/`, `mocks/`, `utils/`, `state/`, `types/`, `schemas/`, `tests/`).
 5. Files MUST use `PascalCase` or `camelCase` with `{Role}{Submodule}{Name}` prefix (e.g., `ManagerAttendanceDashboardMetricCard.tsx`, `useManagerAttendanceDashboardMetrics.ts`).
-6. Locale files MUST be named `[role]_[submodule]_{lang}.json` (with `[role]_[submodule]_en.json` as source of truth) and live strictly inside `locales/` or `_locales/`.
+6. Locale files MUST be named `[role]_[submodule]_{lang}.json` (with `[role]_[submodule]_en.json` as source of truth) and live strictly inside `locales/` (Web; Mobile uses `_locales/` per item 15).
 7. URL Config files MUST reside inside `config/[role]_[submodule].url_config.ts` and export typed contracts (`[ROLE]_[SUBMODULE]_ROUTES` and `[ROLE]_[SUBMODULE]_API`) with UPPER_SNAKE_CASE keys and `as const`.
-7A. Root Quarantine Rule: Strictly ONLY Next.js routing files (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`), `config/[role]_[submodule].url_config.ts`, `contracts/host-stubs.d.ts`, and the documentation trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`) are permitted at the sub-module root/entry perimeter. Loose implementation files at domain root = `CRITICAL ARCHITECTURE VIOLATION`.
+7A. Root Quarantine Rule: Inside a Web sub-module root, ONLY Next.js routing files (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`), `contracts/host-stubs.d.ts`, `config/[role]_[submodule].url_config.ts` (inside `config/`), and the documentation trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`) are permitted (outside canonical artifact subfolders `components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `constants/`, `locales/`, `mocks/`, `utils/`, `tests/`). Loose implementation files at domain root (`{role}_{domain}/`) = `CRITICAL ARCHITECTURE VIOLATION`.
 7B. Mandatory Documentation Trio: Every autonomous sub-module MUST contain all THREE: `[role]_[submodule]_features.md` (with all 22 canonical sections), `[role]_[submodule]_forbidden.md`, and `[role]_[submodule]_theme_contract.md`. Missing any file = INCOMPLETE MODULE.
 7C. Zero Barrel Files Ban: NO `index.ts` or re-export facades across the entire module. All imports must be direct absolute paths (`@/...`).
 
@@ -2601,10 +2602,10 @@ The auditor MUST strictly verify the Canonical Naming Rules based on the supplie
 >
 > | Level | Prefix Rule | Correct Example | FORBIDDEN Example |
 > |-------|-------------|-----------------|-------------------|
-> | 1. Role Container | `backend-{role}/` | `backend-admin/` | `admin/` or `backend_admin/` |
+> | 1. Role Container | `src/backend-{role}/` | `src/backend-admin/` | `src/admin/` or `backend_admin/` |
 > | 2. Feature Domain Module Container | `{role}-modules/{role}-{domain}/` | `admin-modules/admin-billing/` | `billing/` or `admin-billing-controllers/` at root |
 > | 3. Autonomous Sub-Module | `{submodule}/` (`{domain}-{capability}/`) | `billing-invoices/` | `invoices/` or `tab1/` |
-> | 4. Artifact sub-folders inside Sub-Module | `{submodule}-{artifact}/` ONLY | `invoices-services/`, `invoices-controllers/` | `billing-invoices-services/` or generic `services/` |
+> | 4. Artifact sub-folders inside Sub-Module | `{submodule}-{artifact}/` ONLY (capability stem `{capability}-{artifact}/` per Backend Rule 0H) | `invoices-services/`, `invoices-controllers/` | `admin-billing-invoices-services/`, `admin-directory-services/`, or generic `services/` |
 > | 5. Files inside artifact sub-folders | `[role]-[submodule]-[description].[type].ts` | `admin-billing-invoices-query.service.ts` | `invoices-query.service.ts` |
 >
 > **The rule in one sentence:** Artifact folders inside `{submodule}/` use SUBMODULE name only as prefix (`{submodule}-{artifact}/`); Files use ROLE+SUBMODULE name as prefix (`[role]-[submodule]-[description].[type].ts`).
@@ -2612,8 +2613,8 @@ The auditor MUST strictly verify the Canonical Naming Rules based on the supplie
 17. Migration files MUST follow `{timestamp}-{RoleSubmodule}-{Description}.ts` format obeying Safe Migration Recovery (Backend Rule 24): `ADDITIVE`/reversible migrations implement an accurate `down()`, while `DATA_TRANSFORMING`/irreversible migrations use explicit guarded recovery + forward-fix migrations instead of naive data-destructive `down()` statements.
 
 **If BACKEND (Django) is in scope:**
-15. Apps follow Django app naming conventions as defined in the supplied architecture rules.
-16. View files, serializer files, URL files, and model files follow the pattern defined in the supplied architecture document.
+18. Apps follow Django app naming conventions as defined in the supplied architecture rules.
+19. View files, serializer files, URL files, and model files follow the pattern defined in the supplied architecture document.
 
 ---
 
@@ -3170,7 +3171,7 @@ If the target is Web (Next.js App Router / React / TypeScript / Tailwind CSS), i
 
 ### 1. Canonical Module Hierarchy & Root Quarantine (Rule 1, 1B, 1C, 1D)
 - **Role Container:** MUST be `src/app/frontend_{role}/` (e.g., `src/app/frontend_admin/`), NOT unprefixed `src/app/admin/`. Unprefixed container = IMMEDIATE ARCHITECTURE VIOLATION.
-- **Canonical Feature Module (Domain Container):** MUST be `{role}_{module}/` inside role container (e.g., `manager_attendance/`). Generic name (`attendance/`) = NON_COMPLIANT.
+- **Canonical Feature Module (Domain Container):** MUST be `{role}_{domain}/` inside role container (e.g., `manager_attendance/`). Generic name (`attendance/`) = NON_COMPLIANT.
 - **Sidebar Domain Grouping (Zero Flat Submodule Dumping — No Arbitrary Count Locks):** Primary sidebar navigation MUST map strictly 1:1 to Tier 3 Domain Containers. Flat-dumping granular submodules or screens directly into the top-level sidebar is a CRITICAL VIOLATION (`FINDING: SIDEBAR_FLAT_SUBMODULE_POLLUTION`). All sub-modules MUST be accessed via Secondary Navigation (Top Tab Bar or Collapsible Accordion). Roles have NO arbitrary numerical limits on genuine business domains.
 - **Strict Anti-Action Nano-Module Ban:** Creating sub-modules or sidebar links for single actions (`*_add`, `*_edit`, `*_create`) = IMMEDIATE P0 ARCHITECTURE FAILURE (`FINDING: ACTION_NANO_MODULE_VIOLATION`). Actions belong in `components/` as modals/drawers or child route `create/page.tsx`.
 - **Anti-Junk-Drawer Law & Bounded Context Affinity:** Generic names (`*_operations`, `*_management`, `*_general`, `*_misc`, etc.) and cross-domain entity smuggling (member subscriptions in CRM, invoices in Attendance) = IMMEDIATE CRITICAL FAILURE (`FINDING: BANNED_JUNK_DRAWER_DOMAIN_VIOLATION` & `FINDING: BOUNDED_CONTEXT_AFFINITY_VIOLATION`).
@@ -3186,10 +3187,10 @@ If the target is Web (Next.js App Router / React / TypeScript / Tailwind CSS), i
 
 ### 2. Zero Barrel Files Ban (Rule 32)
 - Zero `index.ts` files or re-export facades across the entire module.
-- All imports MUST be direct absolute paths: `import { ... } from '@/app/frontend_{role}/{role}_{module}/...'`. Barrel file = CIRCULAR DEPENDENCY RISK = FAIL.
+- All imports MUST be direct absolute paths: `import { ... } from '@/app/frontend_{role}/{role}_{domain}/{domain}_{capability}/...'`. Barrel file = CIRCULAR DEPENDENCY RISK = FAIL.
 
 ### 3. Absolute Module Isolation, Sibling Firewall & Strict WET Law (Rule 1A, Rule 54, Rule 63)
-- **Zero Business Logic in `src/components/ui/` or `src/shared/`:** `src/components/ui/` is strictly for dumb, zero-business primitives (raw Buttons, Inputs, Dialogs).
+- **Zero Business Logic in `src/components/ui/` or Global Infrastructure (`src/lib/*`, `src/design-system/*`, `src/core/*`; `src/shared/` is BANNED):** `src/components/ui/` is strictly for dumb, zero-business primitives (raw Buttons, Inputs, Dialogs).
 - **Sub-Module Isolation Firewall:** Sibling sub-modules (e.g. `attendance_dashboard/` vs `attendance_history/`) MUST have **0% cross-imports, zero relationship, and zero shared parent folders** (`attendance/common/` or `attendance/shared/` = STRICTLY FORBIDDEN).
 - **Strict WET Principle:** If multiple sub-modules require similar UI elements (status badges, date pickers, table formatters), each sub-module MUST duplicate it locally within its own `components/` or `utils/`.
 - **Zero Cross-Module Business Imports:** A feature module MUST NOT import business components, hooks, stores, or APIs from sibling feature modules.
@@ -3202,7 +3203,7 @@ If the target is Web (Next.js App Router / React / TypeScript / Tailwind CSS), i
 
 ### 5. Server State via TanStack Query v5, Tenant Cache Isolation & Session Hygiene (Rule 8, 15C, 22, 42, 58, 60, 66, Extended Rule 17)
 - TanStack Query **v5** compliance: Mutations MUST use `isPending`, NEVER deprecated `isLoading`.
-- Query key namespaces: Authenticated/multi-tenant query keys MUST include both module/resource identity AND active session `QueryTenantScope` (`tenantId`, `branchId`, `userId`): e.g. `['[role]_[module]', scope.tenantId, scope.branchId ?? 'all', scope.userId, 'detail', id]`.
+- Query key namespaces: Authenticated/multi-tenant query keys MUST include both module/resource identity AND active session `QueryTenantScope` (`tenantId`, `branchId`, `userId`): e.g. `['[role]_[submodule]', scope.tenantId, scope.branchId ?? 'all', scope.userId, 'detail', id]`.
 - Cache Invalidation & Session Purge: Mutation hooks MUST call `queryClient.invalidateQueries(...)` scoped to active `tenantScope`. On logout, unrecoverable `401` expiry, or tenant/branch switch, global session teardown MUST execute `queryClient.clear()` and reset module Zustand stores.
 - Cookie/CSRF & Auth Interception: HTTP-only cookie auth uses centralized `apiFetch` (`credentials: 'include'` + CSRF header propagation per Rule 22) and a single-flight `401` refresh lock.
 - Server data (API responses) MUST NOT be duplicated into Zustand stores as a secondary cache.
@@ -3228,12 +3229,12 @@ If the target is Web (Next.js App Router / React / TypeScript / Tailwind CSS), i
 
 ### 10. Multi-Currency Monetary Contract (Rule 80, Extended Rule 20)
 - Backend sends monetary amounts as **integers in smallest units** (cents/paise).
-- Display MUST go through module-local `[module]FormatCurrency()` utility using `Intl.NumberFormat` and active locale.
+- Display MUST go through sub-module-local `[role][Submodule]FormatCurrency()` utility using `Intl.NumberFormat` and active locale.
 - Strict ban on raw `/ 100` inline in JSX and hardcoded currency symbols (`₹`, `$`, `€`).
 
 ### 11. En-Dash Nullable Display Fallback & Formatter Boundary (Rule 78, Rule 80)
 - All nullable or optional fields rendered via `displayValue()` showing en-dash (`—`).
-- `displayValue()` MUST be imported from `src/lib/display_value.ts` (neutral zero-business empty-state primitive).
+- `displayValue()` MUST be imported from `src/lib/display_value.ts` on Web (`src/core/utils/displayValue.ts` on Mobile) as the neutral zero-business empty-state primitive.
 - **Prohibition of Global Business Formatters:** Finding a general `src/lib/formatters.ts` business library = NON_COMPLIANT.
 - All business formatters (`formatCurrency`, dates, phone, tax, invoice) MUST be feature-local inside `utils/` (Strict WET isolation).
 - Zero blank table cells or empty data values.
@@ -3248,9 +3249,9 @@ If the target is Web (Next.js App Router / React / TypeScript / Tailwind CSS), i
 - No central `src/messages/` dumping directory.
 
 ### 14. Mandatory Module Documentation Trio & Centralized URL Config (Rule 11, Rule 13, Rule 40)
-- `[role]_[submodule]_features.md` (or `_features.md`) with all 22 canonical sections (no generic boilerplate or TBDs, including Section 20 Standalone Harness, Section 21 Portability Guide, and Section 22 Version History + Portability Score).
-- `[role]_[submodule]_forbidden.md` (or `_forbidden.md`) detailing module-specific anti-patterns.
-- `[role]_[submodule]_theme_contract.md` (or `_theme_contract.md`) listing all consumed semantic design tokens.
+- `[role]_[submodule]_features.md` with all 22 canonical sections (no generic boilerplate or TBDs, including Section 20 Standalone Harness, Section 21 Portability Guide, and Section 22 Version History + Portability Score).
+- `[role]_[submodule]_forbidden.md` detailing sub-module-specific anti-patterns.
+- `[role]_[submodule]_theme_contract.md` listing all consumed semantic design tokens.
 - `config/[role]_[submodule].url_config.ts` exporting exactly two typed contracts:
   1. `[ROLE]_[SUBMODULE]_ROUTES` (browser navigation paths)
   2. `[ROLE]_[SUBMODULE]_API` (backend API endpoint paths)
@@ -3263,13 +3264,13 @@ If the target is Web (Next.js App Router / React / TypeScript / Tailwind CSS), i
 If the target is Mobile (React Native), inspect ALL of the following where applicable:
 
 ### Architecture Boundary Checks
-- **Universal Mobile Day-1 Sub-Module Architecture:** Role container (`src/features/frontend_{role}/`) ➔ Feature Domain Container (`{role}_{domain}/`, e.g., `manager_attendance/`) containing ONLY `screens/Manager[Domain]Navigator.tsx` (navigation wrapper) and autonomous Sub-Modules (`{sub_module}/`, e.g., `attendance_dashboard/`, `attendance_history/`, `attendance_analytics/`, `attendance_biometrics/`).
+- **Universal Mobile Day-1 Sub-Module Architecture:** Role container (`src/features/frontend_{role}/`) ➔ Feature Domain Container (`{role}_{domain}/`, e.g., `manager_attendance/`) containing ONLY `screens/[Role][Domain]Navigator.tsx` (navigation wrapper) and autonomous Sub-Modules (`{sub_module}/`, e.g., `attendance_dashboard/`, `attendance_history/`, `attendance_analytics/`, `attendance_biometrics/`).
 - **Primary Mobile Navigation Domain Grouping (Bottom Tabs / Drawer — No Arbitrary Count Locks):** Primary navigation items map strictly 1:1 to Tier 3 Domain Containers. Core domains live on Bottom Tabs with remaining domains accessible via the Drawer or "More" hub; sub-modules live inside domains and are accessed via Secondary Navigation. Flat-dumping granular screens or submodules directly into primary navigation = `FINDING: MOBILE_NAVIGATION_FLAT_POLLUTION`. Roles have NO arbitrary numerical limits on genuine business domains.
 - **Strict Anti-Action Nano-Module Ban (Mobile):** Submodules or navigation tabs for actions (`*_add`, `*_edit`, `*_create`) = IMMEDIATE P0 FAILURE (`FINDING: ACTION_NANO_MODULE_VIOLATION`). Action sheets, forms, and modals MUST live inside `components/` as `@gorhom/bottom-sheet` panels or child stack screens.
 - **Anti-Junk-Drawer Law & Bounded Contexts:** Generic dumping-ground domains (`*_operations`, `*_management`, `*_general`, etc.) and cross-domain entity smuggling = IMMEDIATE CRITICAL FAILURE (`FINDING: BANNED_JUNK_DRAWER_DOMAIN_VIOLATION` & `FINDING: BOUNDED_CONTEXT_AFFINITY_VIOLATION`).
 - **Forbidden Mobile Root Code Monolith:** Creating loose screens, components, hooks, stores, or mocks directly at the domain root (e.g. `manager_attendance/screens/ManagerAttendanceScreen.tsx` or `manager_attendance/mocks/`) is a **CRITICAL ARCHITECTURE VIOLATION**. 100% of feature implementation code lives inside autonomous sub-modules.
 - **Mobile Sub-Module Isolation Firewall:** Sibling sub-modules have **0% cross-imports and zero shared parent folders** (`attendance/common/` = STRICTLY FORBIDDEN). If multiple sub-modules require similar UI elements (status badges, date pickers), each sub-module MUST duplicate it locally (Strict WET).
-- **Mobile Sub-Folder Formula:** Inside `{sub_module}/`, canonical folders are `screens/`, `components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `mocks/`, `utils/`, `tests/` with globally unique `[Role][Submodule][Name]` prefix (e.g., `ManagerAttendanceDashboardMetricCard.tsx`, `useManagerAttendanceDashboardMetrics.ts`).
+- **Mobile Sub-Folder Formula:** Inside `{sub_module}/`, canonical folders are `screens/`, `components/`, `hooks/`, `api/`, `state/`, `config/`, `types/`, `schemas/`, `mocks/`, `utils/`, `_locales/`, `tests/` with globally unique `[Role][Submodule][Name]` prefix (e.g., `ManagerAttendanceDashboardMetricCard.tsx`, `useManagerAttendanceDashboardMetrics.ts`).
 - UI Thread vs JS Thread execution blocking
 - Platform-specific code branching (`Platform.OS` or `.ios.ts` / `.android.ts`)
 - React Native New Architecture compatibility (Fabric / TurboModules)
@@ -3312,7 +3313,7 @@ If the target is Mobile (React Native), inspect ALL of the following where appli
 
 ### Query & State Management (Mobile-specific)
 - Every feature MUST have a dedicated query key registry file (`*.query_keys.ts`)
-- Query keys MUST include both the role+module resource identity AND active session `QueryTenantScope` (`tenantId`, `branchId`, `userId`) (e.g., `['manager_members', scope.tenantId, scope.branchId ?? 'all', scope.userId, 'detail', memberId]`)
+- Query keys MUST include both the role+submodule resource identity AND active session `QueryTenantScope` (`tenantId`, `branchId`, `userId`) (e.g., `['manager_members_directory', scope.tenantId, scope.branchId ?? 'all', scope.userId, 'detail', memberId]`)
 - Generic keys like `['members']` or keys omitting `QueryTenantScope` are forbidden, and logout / unrecoverable `401` / tenant switch MUST clear query caches (`queryClient.clear()`)
 - Mutations MUST be orchestrated through dedicated mutation hooks (e.g., `useCreateMember.ts`)
 - Screens MUST NOT call `useMutation()` directly
@@ -3323,7 +3324,7 @@ If the target is Mobile (React Native), inspect ALL of the following where appli
 
 ### Form & Keyboard Handling
 - Every form screen MUST wrap content in `KeyboardAvoidingView` with `behavior={Platform.OS === 'ios' ? 'padding' : 'height'}` and `ScrollView keyboardShouldPersistTaps="handled"` -- missing this causes keyboard to cover inputs on iOS
-- Every multi-step form screen MUST wire `useUnsavedChangesGuard(isDirty)` from `src/core/hooks/useUnsavedChangesGuard.ts` -- absence allows silent data loss on back navigation
+- Every multi-step form screen MUST wire `useUnsavedChangesGuard(isDirty, promptMessage)` from `src/core/hooks/useUnsavedChangesGuard.ts` -- absence allows silent data loss on back navigation
 
 ### Pull-to-Refresh
 - Every server-backed `FlashList`/`FlatList` MUST implement pull-to-refresh with `refreshing={isRefetching}` and `onRefresh={refetch}` -- absence is a UX contract failure
@@ -3387,16 +3388,16 @@ If the target is Mobile (React Native), inspect ALL of the following where appli
 - Backend `response.message` values displayed as-is -- NOT passed through `t()`
 
 ### Currency & Number Formatting (Mobile-Specific)
-- Feature-local `utils/{module}FormatCurrency.ts` MUST exist with self-contained `currencyMetadata` including `divisor` per currency
+- Feature-local `utils/{role}{Submodule}FormatCurrency.ts` MUST exist with self-contained `currencyMetadata` including `divisor` per currency
 - `formatCurrency` MUST NOT be imported from `src/core/` -- duplicated per feature (Strict WET)
 - Null/undefined amounts MUST return en-dash from `formatCurrency` -- never blank or N/A
 - Unsupported currency codes MUST throw -- never silently default to divisor 100
 - Masked amount display MUST use `tokens.color.muted` and `maskSensitiveData()` -- never raw asterisks
 
 ### Async States (Mobile-Specific)
-- Every list screen MUST have `[Feature]ListSkeleton.tsx` mimicking exact card layout
-- Every list screen MUST have `[Feature]EmptyState.tsx` with contextual icon, message, and CTA
-- Every screen MUST have `[Feature]ErrorFallback.tsx` with retry button and backend `response.message`
+- Every list screen MUST have `[Role][Submodule]Skeleton.tsx` mimicking exact card layout
+- Every list screen MUST have `[Role][Submodule]EmptyState.tsx` with contextual icon, message, and CTA
+- Every screen MUST have `[Role][Submodule]ErrorFallback.tsx` with retry button and backend `response.message`
 - `PermissionDenied` component MUST be shown when API returns 403 -- never a blank screen
 - Offline state MUST be handled -- list screens show last cached data with `OfflineBanner`; mutation screens show `OfflineBlocker`
 
@@ -3422,15 +3423,16 @@ If the target is Backend (NestJS / Django / TypeScript / Python), inspect ALL of
   ```
 - **Domain Container:** MUST be `{role}-modules/{role}-{domain}/` (e.g., `manager-modules/manager-attendance/`).
 - **Universal Day-1 Sub-Module Architecture:** Every backend domain module container contains ONLY:
-  1. Parent aggregator module (`[role]-[module].module.ts`) importing sub-modules
-  2. Master documentation files (`{role}-{domain}-feature.md`)
+  1. Parent aggregator module (`[role]-[domain].module.ts`) importing sub-modules
+  2. Master documentation files (`[role]-[domain]-backend-feature.md`, `[role]-[domain]-backend-forbidden.md`, `[role]-[domain]-backend-contract.md`, `[role]-[domain]-dependencies.md`)
   3. One or more autonomous Sub-Modules (`{sub-module}/`, e.g., `attendance-dashboard/`, `attendance-history/`, `profile-overview/`).
 - **Forbidden Root Code Monolith (Domain Quarantine):** Placing loose controllers, services, repositories, DTOs, or entities directly at the domain module root is a **CRITICAL ARCHITECTURE VIOLATION** (`FAIL — ROOT_CODE_MONOLITH`). 100% of executable implementation code lives inside sub-modules.
 - **Sub-Folder Formula Inside Sub-Modules:** Inside `{sub-module}/`, sub-folders follow `{submodule}-{artifact}/`:
   - `{submodule}-controllers/`
   - `{submodule}-services/`
   - `{submodule}-dto/`
-  - `{submodule}-repositories/` (contains repositories and `*.entity.ts` TypeORM/Prisma schema mappings)
+  - `{submodule}-repositories/` (contains data-access repositories AND `[role]-[submodule].entity.ts` TypeORM schema entities; standalone `*-entities/` folders are BANNED per Backend Rule 89)
+  - `{submodule}-models/` (Django only — ORM models)
   - `{submodule}-domain/` (pure enterprise business models, domain events, domain exceptions)
   - `{submodule}-mappers/` (entity-to-domain and domain-to-DTO translators)
   - `{submodule}-tests/`
@@ -3473,15 +3475,15 @@ If the target is Backend (NestJS / Django / TypeScript / Python), inspect ALL of
 
 ### 8. Autonomous Sub-Module Documentation Trio & Standalone Test Harness
 - Every backend sub-module MUST contain its own dedicated **Documentation Trio** directly at its root:
-  1. `[role]-[submodule]-backend-feature.md` (or `_backend-feature.md`): Master specification containing ALL 22 Canonical Sections:
+  1. `{submodule}-backend-feature.md` (inside autonomous sub-module `{submodule}/`): Master specification containing ALL 22 Canonical Sections:
      - Section 4: Frozen API Contract & DTO Schemas
-     - Section 5: UI-Required Fields Mapping (Rule 82A Parity with frontend `_features.md`)
+     - Section 5: UI-Required Fields Mapping (Rule 82A Parity with frontend `[role]_[submodule]_features.md`)
      - Section 7: Permissions, RBAC & Multi-Tenancy Isolation (`gymId`/`branchId` from JWT)
-     - Section 20: Standalone Run, Mock & Test Harness (location: `{submodule}-tests/harness/[submodule].harness.ts`, local seeders: `[submodule].seed.ts`, `pg-mem` / Testcontainers PostgreSQL DB, standalone execution command)
+     - Section 20: Standalone Run, Mock & Test Harness (location: `{submodule}-tests/harness/[submodule].harness.ts`, local seeders: `{submodule}-seeds/[submodule].seed.ts`, `pg-mem` / Testcontainers PostgreSQL DB, standalone execution command)
      - Section 21: Module Portability & Host Integration Guide (4-step drop-in instructions)
      - Section 22: Deliverables, Version History & 10/10 Portability Score
-  2. `[role]-[submodule]-backend-forbidden.md` (or `_backend-forbidden.md`): Concrete sub-module-specific forbidden anti-patterns (no sibling imports, no parent shared folders, no tenant bypass).
-  3. `[role]-[submodule]-backend-contract.md` (or `_backend-contract.md`): Frozen public endpoint URLs, request/response DTO schemas, and emitted event payloads.
+  2. `{submodule}-backend-forbidden.md`: Concrete sub-module-specific forbidden anti-patterns (no sibling imports, no parent shared folders, no tenant bypass).
+  3. `{submodule}-backend-contract.md` (+ `contracts/required-core-contracts.json` + `AI_REPAIR_SCOPE.md`): Frozen public endpoint URLs, request/response DTO schemas, emitted/consumed event payloads, and core contract budget (≤ 7 core dependency slots).
 
 ---
 
@@ -3623,15 +3625,15 @@ Aesthetic preference is not a documented rule.
 
 1. `globals.css` (Tailwind v4 `@theme inline`) MUST define `:root`, `.dark` (including all 6 semantic `--chart-*` colors, `--chart-grid`, `--chart-tooltip-bg`), Shadows, Tailwind v4 `--duration-*` motion tokens (NOT `--animate-duration-*`), Status tokens, and Payment tokens.
 2. Zero hardcoded hex/RGB colors, arbitrary CSS variable brackets (`bg-[var(--*)]`, `text-[var(--*)]`), or arbitrary motion durations (`duration-[350ms]`) in JSX — standard Tailwind spacing scales come first, permitting only explicitly documented layout-stabilization dimension exceptions (e.g., CLS < 0.1 skeletons per Web Rule 15F.4 & Rule 36).
-3. Motion/animation durations MUST use Tailwind v4 `--duration-*` mapped utilities (`duration-fast`, `duration-base`, `duration-slow`, `duration-xslow`) — never inline milliseconds.
-4. Utility classes MUST match `@theme inline` 1-to-1 without collision (`text-text-primary` for body text vs `text-primary` accent gold, `text-text-secondary`, `text-success-text`, `text-danger-text`, `text-purple-text`, `ring-focus-ring`, `border-border-focus`, `rounded-md`).
+3. Motion/animation durations MUST use Tailwind v4 `--duration-*` (`--transition-duration-*`) mapped utilities (`duration-fast`, `duration-base`, `duration-slow`, `duration-xslow`) — never inline milliseconds.
+4. Utility classes MUST match `@theme inline` 1-to-1 without collision (`text-text-primary` for body text vs `text-primary` accent gold and `text-primary-text` / `--primary-text: #854D0E` light accessible gold text, `text-text-secondary`, `text-success-text`, `text-danger-text`, `text-purple-text`, `ring-focus-ring`, `border-border-focus`, `border-border-input`, `bg-header-translucent`, `z-30` modals vs `z-40` popovers, `rounded-md`).
 5. Flag any legacy Tailwind v3 `tailwind.config.ts` token drift when the Web baseline requires Tailwind v4 `@theme inline`.
 
 **If MOBILE FRONTEND (React Native) is in scope**, verify token compliance per `MOBILE_UI_UX_DESIGN.md`:
 
 1. The React Native theme module MUST implement ALL token categories: Color, Status, Payment, Spacing (`tokens.space[N]`), Typography (`tokens.typography.*`), Radius (`tokens.radius.*`), Layout tokens (Section 5A), Icon size tokens (Section 5B), Touch Target (`getMinTouchTarget()` resolving 44pt iOS / 48dp Android), Shadow/Elevation (`getShadowStyle()`), Motion (`tokens.duration.*`, `tokens.pressScale`), Opacity, Skeleton, and Z-Index.
 2. Feature components MUST consume theme tokens via `const tokens = useThemeTokens()` (static `tokens.ts` import in feature UI is forbidden), with zero raw hex/RGB colors or arbitrary dp spacing/radius values.
-3. Primary brand accent MUST use Gold (`tokens.color.primary` + `tokens.color.onPrimary = #111111`), muted/masked values use `tokens.color.muted`, and motion durations use named token constants with reduced-motion gating.
+3. Primary brand accent MUST use Gold (`tokens.color.primary` + `tokens.color.onPrimary = #111111` + `tokens.color.primaryText = #854D0E` Light / `#FACC15` Dark + `tokens.color.borderInput = #71717A`), muted/masked values use `tokens.color.muted`, and motion durations use named token constants with reduced-motion gating.
 4. **CI Token Validation Gate (Host CI vs Isolated Sub-Module Scope):** Verify whether CI is configured to fail when the theme module references an unknown token. If auditing an isolated sub-module ZIP, record this as `HOST_CI_RESPONSIBILITY / DEFERRED_TO_HOST_CI`; if auditing a full host repository and no check exists, classify as `FAIL — CI_TOKEN_VALIDATION_MISSING`.
 5. **FLAT CAMELCASE TOKEN SHAPE ENFORCEMENT (CRITICAL):** Mobile tokens use a FLAT camelCase shape -- NOT nested object paths. Verify:
    - `tokens.color.card` (NOT `tokens.color.surface.card`) -- wrong nested path = FAIL
@@ -3786,7 +3788,7 @@ When auditing React Native, additionally verify:
 - Touch targets minimum 44x44pt on iOS and 48x48dp on Android -- use `minWidth`/`minHeight` or `hitSlop`; icon-only buttons without padding/hitSlop = FAIL
 - Primary Gold (#FACC15 / #EAB308) contrast compliance: Any text on Gold background MUST be Dark Charcoal (#111111); White text on Gold = FAIL (WCAG AA contrast violation)
 - Field-level validation error mapping: 400 validation responses must map to form fields via `setError()` / `handleValidationErrors()`; generic toast only when field errors exist = FAIL
-- Query key isolation: Query keys MUST include role+module resource identity tuple (e.g. `['manager_members']`, NOT generic `['members']`); cross-role collision risk = FAIL
+- Query key isolation: Query keys MUST include role+submodule resource identity + `QueryTenantScope` tuple (e.g. `['manager_members_directory', scope.tenantId, scope.branchId ?? 'all', scope.userId, ...]`, NOT generic `['members']`); cross-role collision risk = FAIL
 - Decorative icons: `accessible={false}` AND `importantForAccessibility="no-hide-descendants"` -- missing either = screen reader announces decorative noise
 
 ---
@@ -3862,7 +3864,7 @@ pytest API E2E tests
 [ ] Parent Shared Folder Ban verified (zero attendance/common/, attendance/shared/, or attendance/services/ folders)
 [ ] Strict WET Principle verified (query helpers, DTO validators, and mappers duplicated locally inside {submodule}/)
 [ ] Sub-Module ZIP Guarantee verified (any single sub-module can be independently extracted, zipped, and audited/repaired with zero missing dependencies)
-[ ] Autonomous Sub-Module Documentation Trio verified (_backend-feature.md with all 22 canonical sections, _backend-forbidden.md, _backend-contract.md)
+[ ] Autonomous Sub-Module Documentation Trio verified ({submodule}-backend-feature.md with all 22 canonical sections, {submodule}-backend-forbidden.md, {submodule}-backend-contract.md)
 [ ] Standalone Test Harness verified ({submodule}-tests/harness/[submodule].harness.ts with local seeders [submodule].seed.ts)
 ```
 
@@ -4134,8 +4136,8 @@ If MOBILE FRONTEND (React Native) is in scope, verify the E2E test structure:
 ```text
 Verify:
 [ ] Mobile E2E tests live in a separate top-level `mobile_e2e/` directory
-[ ] Canonical path: `mobile_e2e/frontend_{role}_e2e/{role}_{module}/{role}_{module}.yaml`
-    (e.g., `mobile_e2e/frontend_admin_e2e/admin_members/admin_members.yaml`)
+[ ] Canonical path: `mobile_e2e/frontend_{role}_e2e/{role}_{domain}/{domain}_{capability}/{role}_{submodule}.yaml`
+    (e.g., `mobile_e2e/frontend_manager_e2e/manager_members/members_directory/manager_members_directory.yaml`)
 [ ] Executable E2E YAML files MUST NOT be stored inside `src/features/`
 [ ] E2E tests use Maestro as the test tool (YAML-based)
 [ ] WET (Write Everything Twice) principle: NO shared `utils/` or `shared/` folders in mobile_e2e/
@@ -4147,11 +4149,11 @@ If WEB FRONTEND (Next.js) is in scope, verify the Playwright E2E test structure:
 
 ```text
 Verify:
-[ ] Top-level E2E directory exists and follows: `playwright_E2E/frontend_{role}_e2e/{role}_{module}/`
-    (e.g., `playwright_E2E/frontend_admin_e2e/admin_members/admin_members_e2e.spec.ts`)
+[ ] Top-level E2E directory exists and follows: `playwright_E2E/frontend_{role}_e2e/{role}_{domain}/{domain}_{capability}/`
+    (e.g., `playwright_E2E/frontend_manager_e2e/manager_members/members_directory/manager_members_directory.e2e.spec.ts`)
 [ ] E2E tests are completely decoupled from `src/` app directory
 [ ] Module-level WET Principle: Business fixtures, workflows, and domain assertions are 100% self-contained in the module folder
-[ ] Zero Cross-Module Business Imports: A test script in `manager_members/` MUST NOT import fixtures or helpers from `manager_billing/`
+[ ] Zero Cross-Module Business Imports: A test script in `manager_members/members_directory/` MUST NOT import fixtures or helpers from `manager_billing/` or sibling sub-modules
 [ ] Controlled Test-Support Layer (`playwright_E2E/_support/`): Permitted ONLY for neutral infrastructure:
     - `auth-setup.ts` (browser authentication setup)
     - `msw-utils.ts` (MSW service worker registration helpers)
@@ -4159,7 +4161,7 @@ Verify:
     - `factory.ts` (synthetic data factories for non-business primitive types)
 [ ] ZERO business fixtures, domain workflows, or feature assertions in `playwright_E2E/_support/`
 [ ] Each module's E2E tests are 100% self-contained — login helpers, fixtures duplicated per module under `helpers/`
-[ ] No cross-module imports: `frontend_{role}_e2e/{role}_{module}/` MUST NOT import from sibling E2E suites
+[ ] No cross-module imports: `frontend_{role}_e2e/{role}_{domain}/{domain}_{capability}/` MUST NOT import from sibling E2E suites
 [ ] A developer must be able to ZIP only one module's E2E folder and run it independently
 [ ] Playwright specs cover critical flows: happy path, empty state, error/permission-denied states (`401`/`403`/`500`), and retry recovery
 [ ] Destructive action flows verify explicit confirmation dialog/modal (`useConfirm()`) appears and blocks execution until confirmed
@@ -4243,57 +4245,58 @@ For every autonomous sub-module (e.g. `attendance_dashboard/`, `attendance_histo
 [ ] [role]_[submodule]_features.md     — MANDATORY (see required 22 sections below)
 [ ] [role]_[submodule]_forbidden.md    — MANDATORY (must list concrete forbidden patterns for this sub-module)
 [ ] [role]_[submodule]_theme_contract.md — MANDATORY (must list all design tokens used by this sub-module)
+```
 
-> **MANDATORY FRONTMATTER REQUIREMENT (`_features.md`):**
-> Every `_features.md` MUST begin with this structured YAML frontmatter:
+> **MANDATORY FRONTMATTER REQUIREMENT (`[role]_[submodule]_features.md`):**
+> Every `[role]_[submodule]_features.md` MUST begin with this structured YAML frontmatter:
 > ```yaml
 > ---
 > feature: "{role}_{submodule}"
 > owner_role: "{role}"
 > module_version: 1
-> api_contract_source: "verified-api-contract | web-zip-extraction | supplied-scope"
+> api_contract_source: "verified-api-contract | supplied-contract | normative-rules"
 > last_verified_date: "YYYY-MM-DD"
 > last_verified_commit: "commit-sha-or-host-unavailable"
 > documentation_status: "current"
+> portability_score: "8/8"
 > ---
 > ```
 > Missing or non-structured frontmatter = `FAIL — DOCUMENTATION_HEADER_INVALID`.
-```
 
 **Missing any of these 3 files in ANY sub-module = FAIL.**
 
 **A file that exists but contains only generic boilerplate or placeholder text = PARTIAL.**
 
-### `_features.md` MANDATORY SECTION AUDIT (CANONICAL 22 SECTIONS)
+### `[role]_[submodule]_features.md` MANDATORY SECTION AUDIT (CANONICAL 22 SECTIONS)
 
-Every `_features.md` file MUST contain ALL 22 of these canonical sections with non-generic content. Missing even one = PARTIAL:
+Every `[role]_[submodule]_features.md` file MUST contain ALL 22 of these canonical sections with non-generic content. Missing even one = PARTIAL:
 
 ```text
-[ ] 1. ## Scope and Non-Scope
-[ ] 2. ## Screen Inventory
-[ ] 3. ## Navigation Contract
-[ ] 4. ## API Contract
-[ ] 5. ## Query Key Registry
-[ ] 6. ## Mutation Inventory
+[ ] 1. ## Scope and Non-Scope (Module Purpose, System Context & Dependencies)
+[ ] 2. ## Screen Inventory & Component Responsibility Map
+[ ] 3. ## Navigation Contract & User Flows
+[ ] 4. ## API Contract & UI Data Requirements
+[ ] 5. ## Query Key Registry & Server State
+[ ] 6. ## Mutation Inventory & Lifecycle Operations
 [ ] 7. ## Permissions and Role Rules
-[ ] 8. ## State Ownership
-[ ] 9. ## Offline and Reconnect Behavior
-[ ] 10. ## Security and PII Rules
-[ ] 11. ## Accessibility Requirements
-[ ] 12. ## Background Tasks
-[ ] 13. ## Feature Flags
-[ ] 14. ## Cache Invalidation
-[ ] 15. ## Migration and Rollback
-[ ] 16. ## Test Coverage Map
-[ ] 17. ## Architecture Exceptions (must document any // architecture-exception: comments)
-[ ] 18. ## Known Contract Gaps
+[ ] 8. ## State Ownership & Architecture Flow
+[ ] 9. ## Offline, Loading, Empty, and Error States
+[ ] 10. ## Security and PII Rules (Data Masking & Guards)
+[ ] 11. ## Accessibility Requirements (A11y)
+[ ] 12. ## Background Tasks & Realtime Events
+[ ] 13. ## Feature Flags & Tenant Settings
+[ ] 14. ## Cache Invalidation & Consistency
+[ ] 15. ## Migration, Rollback & Edge Cases (AI Warnings)
+[ ] 16. ## Test Coverage Map & Quality Gates
+[ ] 17. ## Architecture Exceptions (ADRs; must document any // architecture-exception: comments)
+[ ] 18. ## Known Contract Gaps & Bug Log
 [ ] 19. ## Rule Compliance Checklist (35+ Verification Items)
 [ ] 20. ## Standalone Run, Mock & Test Harness (How to run this sub-module standalone with mock data)
 [ ] 21. ## Module Portability & Host Integration Guide (Drop-in reuse into other host applications)
-[ ] 22. ## Deliverables & Version History
+[ ] 22. ## Deliverables & Version History (8/8 Portability Score)
 ```
 
-### `_theme_contract.md` AUDIT
+### `[role]_[submodule]_theme_contract.md` AUDIT
 
 ```text
 [ ] Lists every design token used by this module's components
@@ -4302,7 +4305,7 @@ Every `_features.md` file MUST contain ALL 22 of these canonical sections with n
 [ ] Both light and dark mode tokens documented where applicable
 ```
 
-### `_forbidden.md` AUDIT
+### `[role]_[submodule]_forbidden.md` AUDIT
 
 ```text
 [ ] Lists concrete, module-specific forbidden patterns (not just generic advice)
@@ -4315,13 +4318,14 @@ Every `_features.md` file MUST contain ALL 22 of these canonical sections with n
 Under the Universal Day-1 Sub-Module Architecture (Rule 0A.2), every autonomous backend sub-module MUST contain its own dedicated **Documentation Trio** directly at its root:
 
 ```text
-[ ] [role]-[submodule]-backend-feature.md (or _backend-feature.md) — MANDATORY (see 22 canonical sections below)
-[ ] [role]-[submodule]-backend-forbidden.md (or _backend-forbidden.md) — MANDATORY (sub-module-specific forbidden anti-patterns)
-[ ] [role]-[submodule]-backend-contract.md (or _backend-contract.md) — MANDATORY (frozen public endpoints, DTO schemas & events)
+[ ] {submodule}-backend-feature.md — MANDATORY (see 22 canonical sections below)
+[ ] {submodule}-backend-forbidden.md — MANDATORY (sub-module-specific forbidden anti-patterns)
+[ ] {submodule}-backend-contract.md — MANDATORY (frozen public endpoints, DTO schemas & events)
+[ ] contracts/required-core-contracts.json + AI_REPAIR_SCOPE.md — MANDATORY (Rule 0A/0E core slots & repair scope boundary)
 ```
 
-> **MANDATORY FRONTMATTER REQUIREMENT (`_backend-feature.md`):**
-> Every `_backend-feature.md` MUST begin with this structured YAML frontmatter:
+> **MANDATORY FRONTMATTER REQUIREMENT (`{submodule}-backend-feature.md`):**
+> Every `{submodule}-backend-feature.md` MUST begin with this structured YAML frontmatter:
 > ```yaml
 > ---
 > feature: "[role]-[submodule]"
@@ -4336,16 +4340,16 @@ Under the Universal Day-1 Sub-Module Architecture (Rule 0A.2), every autonomous 
 > ```
 > Missing or non-structured frontmatter = `FAIL — DOCUMENTATION_HEADER_INVALID`.
 
-### `_backend-feature.md` MANDATORY SECTION AUDIT (CANONICAL 22 SECTIONS)
+### `{submodule}-backend-feature.md` MANDATORY SECTION AUDIT (CANONICAL 22 SECTIONS)
 
-Every `_backend-feature.md` file MUST contain ALL 22 of these canonical sections with non-generic content. Missing even one = PARTIAL:
+Every `{submodule}-backend-feature.md` file MUST contain ALL 22 of these canonical sections with non-generic content. Missing even one = PARTIAL:
 
 ```text
 [ ] 1. ## Scope and Non-Scope
 [ ] 2. ## Module Architecture & Responsibility
 [ ] 3. ## Controller & Endpoint Inventory
 [ ] 4. ## Frozen API Contract (Request/Response DTOs & Validation Schemas)
-[ ] 5. ## UI-Required Fields Mapping (Rule 82A Parity with frontend _features.md)
+[ ] 5. ## UI-Required Fields Mapping (Rule 82A Parity with frontend [role]_[submodule]_features.md)
 [ ] 6. ## Query & Mutation Flow / Key Sequences
 [ ] 7. ## Permissions, RBAC & Tenant Isolation Rules (gymId/branchId from JWT)
 [ ] 8. ## Data and State Architecture (Entities, DB Tables & Soft-Delete)
@@ -4360,19 +4364,19 @@ Every `_backend-feature.md` file MUST contain ALL 22 of these canonical sections
 [ ] 17. ## File Responsibility Map & Architecture Exceptions
 [ ] 18. ## ADR & Known Contract Gaps
 [ ] 19. ## Rule Compliance Checklist (35+ Verification Items)
-[ ] 20. ## Standalone Run, Mock & Test Harness (Location: harness/[submodule].harness.ts, local seeders: [submodule].seed.ts, `pg-mem` / Testcontainers PostgreSQL DB, standalone execution command)
+[ ] 20. ## Standalone Run, Mock & Test Harness (Location: {submodule}-tests/harness/[submodule].harness.ts, local seeders: {submodule}-seeds/[submodule].seed.ts, `pg-mem` / `@nestjs/testing` DataSource, standalone execution command)
 [ ] 21. ## Module Portability & Host Integration Guide (4-step drop-in instructions)
 [ ] 22. ## Deliverables & Version History (10/10 Portability Score)
 ```
 
-### `_backend-forbidden.md` AUDIT
+### `{submodule}-backend-forbidden.md` AUDIT
 ```text
 [ ] Lists concrete, sub-module-specific forbidden anti-patterns (no sibling imports, no parent shared folders, no tenant bypass)
 [ ] Forbidden patterns are specific enough for an AI to avoid them
 [ ] Not a copy-paste of generic documentation
 ```
 
-### `_backend-contract.md` AUDIT
+### `{submodule}-backend-contract.md` AUDIT
 ```text
 [ ] Freezes public endpoint URLs and HTTP methods
 [ ] Freezes exact request shapes (DTOs) and response shapes (canonical envelope DTOs)
@@ -4779,7 +4783,7 @@ Do not merge unrelated defects merely to reduce issue count.
 
 Every issue MUST use:
 
-```markdown
+````markdown
 ### ISSUE-[NNN] [P0|P1|P2|P3] — [Short title]
 
 **Status**:
@@ -4888,7 +4892,7 @@ HIGH | MEDIUM | LOW
 
 **Regression guard**:
 [existing behavior that must remain unchanged]
-```
+````
 
 > ⛔ **MANDATORY FIX CLASSIFICATION RULES FOR AUDITOR:**
 > 1. **SOURCE_LEVEL_FIX:** Any finding that can be fixed in source code (e.g. Zod schema, TypeScript type, missing error boundary, missing loading state, hardcoded token/color, form handler, query key, mock fixture, missing test, etc.). The downstream Repair AI MUST fix all of these directly in code. Missing host/runtime is NEVER a reason to classify these as blocked.
@@ -5723,7 +5727,7 @@ Separate:
 ```text
 NOT_VERIFIED
 BLOCKED_BY_SUPPLIED_SCOPE
-RUNTIME_NOT_AVAILABLE
+DEFERRED_TO_HOST_RUNTIME
 FRAMEWORK_NOT_VERIFIED
 SOURCE_CONFLICT
 OUTSIDE_TARGET_SCOPE
@@ -5991,7 +5995,7 @@ The audit is complete only when ALL of the following are true:
 [ ] — Web: Forbidden Root Code Monolith checked (zero loose components, hooks, mocks, or utils at domain root)
 [ ] — Web: Sibling Sub-Module Isolation Firewall checked (zero cross-submodule imports between siblings, e.g. attendance_dashboard vs attendance_history)
 [ ] — Web: Strict WET Principle checked (zero parent attendance/common/ or shared/ folders; shared badges/filters duplicated locally)
-[ ] — Web: Sub-Module Documentation Trio checked ([role]_[submodule]_features.md with 22 canonical sections including Section 20 Run Harness, _forbidden.md, _theme_contract.md)
+[ ] — Web: Sub-Module Documentation Trio checked (`[role]_[submodule]_features.md` with 22 canonical sections including Section 20 Run Harness, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`)
 [ ] — Web: Sub-Module ZIP Guarantee checked (any single sub-module can be zipped and audited independently)
 [ ] — Web: Zero Barrel Files checked (no index.ts, direct absolute imports @/...)
 [ ] — Web: Zero Business Logic in src/components/ui/ checked (dumb primitives only)
@@ -5999,20 +6003,20 @@ The audit is complete only when ALL of the following are true:
 [ ] — Web: React Hook Form v7 + Zod resolver checked (zero Yup/Joi)
 [ ] — Web: Idempotency-Key Header checked on all mutating API calls (POST/PATCH/PUT/DELETE — strictly `Idempotency-Key`, not `X-Idempotency-Key` in frontend clients)
 [ ] — Web: Rule 59 & MSW Rule 75D Envelope Parity checked (mandatory ApiFailure.error + requestId + 100% UI Data Contract coverage)
-[ ] — Web: Tailwind v4 `@theme inline` & `.dark` Charts/Motion checked (`text-text-primary` vs accent `text-primary`, `ring-focus-ring`, `--duration-*`, all 6 `.dark` `--chart-*` colors, CLS skeleton rules)
+[ ] — Web: Tailwind v4 `@theme inline` & `.dark` Charts/Motion checked (`text-text-primary` vs accent `text-primary` vs accessible `--primary-text: #854D0E`, `border-border-input`, `bg-header-translucent`, `ring-focus-ring`, `z-30`/`z-40`, `--duration-*`/`--transition-duration-*`, all 6 `.dark --chart-*` colors, CLS skeleton rules)
 [ ] — Web: Multi-Currency Minor Unit Contract checked (integer subunit formatting, no raw /100 in JSX)
 [ ] — Web: En-Dash Nullable Fallback checked (displayValue() used, zero blank cells)
 [ ] — Web: Unsaved Changes Guard checked on complex forms (browser exit + router navigation)
 [ ] — Web: Module-Co-located Locales checked (`[role]_[submodule]_en.json` + active languages in `locales/`)
 [ ] — Web: Centralized URL Config checked (`config/[role]_[submodule].url_config.ts` exports `[ROLE]_[SUBMODULE]_ROUTES`/`_API` as `const`)
-[ ] — Web: Playwright E2E Isolation checked (`playwright_E2E/frontend_{role}_e2e/{role}_{module}/` decoupled from `src/`, Section 51D)
+[ ] — Web: Playwright E2E Isolation checked (`playwright_E2E/frontend_{role}_e2e/{role}_{domain}/{domain}_{capability}/` decoupled from `src/`, Section 51D)
 [ ] Backend architecture checked when applicable
 [ ] — Backend: Universal Day-1 Sub-Module Architecture checked (backend-{role}/{role}-modules/{role}-{domain}/{sub-module}/)
 [ ] — Backend: Forbidden Root Code Monolith checked (zero loose controllers, services, repositories at domain root)
 [ ] — Backend: Anti-Double-Prefixing & Naming Formula checked (folders: {submodule}-{artifact}/, files: [role]-[submodule]-[description].[type].ts)
 [ ] — Backend: Sibling Sub-Module Isolation Firewall checked (attendance-dashboard never imports services/repos from attendance-history)
 [ ] — Backend: Strict WET Principle checked (shared DTOs/validators duplicated locally, zero shared domain common/ folders)
-[ ] — Backend: Sub-Module Documentation Trio checked (_backend-feature.md with all 22 canonical sections, Section 20 Standalone Harness & Seeders, Section 21 Portability Guide, Section 22 10/10 Portability Score, _backend-forbidden.md, and _backend-contract.md)
+[ ] — Backend: Sub-Module Documentation Trio checked (`{submodule}-backend-feature.md` with all 22 canonical sections, Section 20 Standalone Harness & Seeders, Section 21 Portability Guide, Section 22 10/10 Portability Score, `{submodule}-backend-forbidden.md`, `{submodule}-backend-contract.md`, `contracts/required-core-contracts.json`, `AI_REPAIR_SCOPE.md`, 118-Item Audit Matrix)
 [ ] — Backend: Modular Monolith Isolation Check done (.forFeature() used, no .forRoot() in feature modules)
 [ ] — Backend: Rule 39A/39B DB Ownership & Tenant-Safe FKs checked (Single Authoritative Table Owner, Master DB vs Tenant DB placement, same-DB TypeORM relations vs logical IDs across DBs, <= 63-byte constraint naming)
 [ ] — Backend: Cross-Domain Mutations & External APIs checked (External HTTP calls outside SQL transactions; Transactional Outbox + Redis Streams / event registry for cross-domain side-effects)
@@ -6022,7 +6026,7 @@ The audit is complete only when ALL of the following are true:
 [ ] — Backend: Safe Migration Recovery checked (Rule 24: synchronize: false, reversible ADDITIVE down() vs guarded forward-fix recovery for DATA_TRANSFORMING migrations)
 [ ] — Backend: Soft-Deletes checked (@DeleteDateColumn() in repository layer, no hard DELETE)
 [ ] — Backend: Redis Responsibility Segregation checked
-[ ] — Backend: Event Registry & Rule 118 Immutable Analytics checked (`events_log` append-only event log, Redis Streams durability, Analytics Metric Provenance in `_backend-feature.md`)
+[ ] — Backend: Event Registry & Rule 118 Immutable Analytics checked (`events_log` append-only event log, Redis Streams durability, Analytics Metric Provenance in `{submodule}-backend-feature.md`)
 [ ] — Backend: Rule 109 Minor-Unit Currency & Rule 119 Immutable Double-Entry Ledger checked (no direct balance UPDATEs)
 [ ] — Backend: E2E & Selenium Isolation checked (`backend-e2e/backend-{role}-e2e/` and `backend-selenium/backend-{role}-selenium/`, Section 51B)
 [ ] — Backend: Django: no independent DB connections in feature apps
@@ -6033,7 +6037,7 @@ The audit is complete only when ALL of the following are true:
 [ ] — Mobile: Anti-Junk-Drawer Law & Bounded Context Affinity checked (zero banned junk-drawer domains; zero cross-domain smuggling)
 [ ] — Mobile: Forbidden Root Code Monolith checked (zero loose screens, components, hooks, or mocks at domain root)
 [ ] — Mobile: Sibling Sub-Module Isolation Firewall checked (zero cross-submodule imports, zero parent common/ folders)
-[ ] — Mobile: Sub-Module Documentation Trio checked ([role]_[submodule]_features.md with 22 canonical sections, _forbidden.md, _theme_contract.md)
+[ ] — Mobile: Sub-Module Documentation Trio checked (`[role]_[submodule]_features.md` with 22 canonical sections, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`)
 [ ] — Mobile: Auth tokens stored strictly in `react-native-keychain` (`AsyncStorage` banned — CRITICAL security)
 [ ] — Mobile: react-native-reanimated vs legacy Animated API check done
 [ ] — Mobile: Lists > 20 items use `@shopify/flash-list` / `FlatList` with `React.memo` row items check done
@@ -6043,13 +6047,13 @@ The audit is complete only when ALL of the following are true:
 [ ] — Mobile: `config/{role}_{submodule}.url_config.ts` present & no hardcoded URLs in API clients check done
 [ ] — Mobile: `Idempotency-Key` header on all state mutations & `ApiResponse<T>` (`ApiFailure.error` mandatory) parity check done
 [ ] — Mobile: Module-co-located `_locales/{role}_{submodule}_{lang}.json` check done
-[ ] — Mobile: Maestro E2E structure verified (`mobile_e2e/frontend_{role}_e2e/{role}_{module}/` + WET principle, Section 51C)
+[ ] — Mobile: Maestro E2E structure verified (`mobile_e2e/frontend_{role}_e2e/{role}_{domain}/{domain}_{capability}/` + WET principle, Section 51C)
 [ ] — Mobile: KeyboardAvoidingView + keyboardShouldPersistTaps on all form screens check done
 [ ] — Mobile: Pull-to-refresh (refreshing={isRefetching} + onRefresh={refetch}) on all server-backed lists check done
 [ ] — Mobile: Pessimistic UI on financial/destructive mutations check done (no optimistic updates)
 [ ] — Mobile: useConfirm() + ConfirmBottomSheet for destructive/financial actions check done (no Alert.alert())
-[ ] — Mobile: showToast() sole entry point + dedupKey on all mutation toasts check done
-[ ] — Mobile: useUnsavedChangesGuard(isDirty) on all multi-step forms check done
+[ ] — Mobile: `showToast()` (`src/core/interaction/toast.ts`) sole entry point + `dedupKey` on all mutation toasts check done
+[ ] — Mobile: useUnsavedChangesGuard(isDirty, promptMessage) on all multi-step forms check done
 [ ] — Mobile: maskSensitiveData() for PII in list/card views check done
 [ ] — Mobile: tokens.layout.buttonMinWidth on async-submit buttons check done
 [ ] — Mobile: Token refresh single-flight (concurrent 401s share one promise) check done
@@ -6063,7 +6067,7 @@ The audit is complete only when ALL of the following are true:
 [ ] — Mobile: `getMinTouchTarget()` cross-platform minimum touch targets (44x44pt iOS / 48x48dp Android) check done
 [ ] — Mobile: Decorative icons accessible={false} + importantForAccessibility check done
 [ ] — Mobile: react-i18next used (not next-intl) check done
-[ ] — Mobile: Feature-local formatCurrency with divisor per currency check done
+[ ] — Mobile: Feature-local `[role][Submodule]FormatCurrency` with divisor per currency check done
 [ ] — Mobile: PermissionDenied component for 403 responses check done
 [ ] — Mobile: OfflineBanner (list) + OfflineBlocker (mutation) offline state check done
 [ ] Security checked when applicable

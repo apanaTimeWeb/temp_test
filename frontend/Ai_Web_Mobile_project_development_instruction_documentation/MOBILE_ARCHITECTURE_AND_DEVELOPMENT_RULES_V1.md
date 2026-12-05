@@ -14,7 +14,7 @@ When instructions conflict across documents, apply this exact order of authority
 8. Existing implementation conventions
 
 A lower-priority rule MUST NOT override a higher-priority rule.
-Any unresolved conflict MUST be recorded as `BLOCKED_BY_SUPPLIED_CONTRACT` rather than resolved through invention.
+Any unresolved internal conflict MUST be recorded as `SOURCE_CONFLICT`, any unverified external API or domain assumption as `CONTRACT_CONFLICT` or `NOT_VERIFIED`, and any out-of-scope requirement as `BLOCKED_BY_SUPPLIED_SCOPE` (reserving `BLOCKED_BY_SUPPLIED_CONTRACT` strictly for mutually contradictory supplied contract inputs) rather than resolved through invention.
 
 ## Canonical Rule Reference Policy
 
@@ -91,7 +91,7 @@ When a rule is repeated for convenience:
 > [ ] Read complete MOBILE_UI_UX_DESIGN.md (all 22 sections)
 > [ ] Confirmed TECHNOLOGY BASELINE — React Native Bare-Metal (New Architecture / Fabric + TurboModules)
 > [ ] CRITICAL MOBILE STRUCTURE GATE passed — folder tree verified before any deeper rule
-> [ ] Canonical feature structure confirmed (src/features/frontend_{role}/{role}_{module}/)
+> [ ] Canonical domain & sub-module structure confirmed (src/features/frontend_{role}/{role}_{domain}/{domain}_{capability}/)
 > [ ] WET PRINCIPAL confirmed — zero cross-feature business imports, zero DRY shortcuts for business logic
 > [ ] File size ceilings verified (Screen 80 lines, Component 200 lines, Hooks/API 150 lines, Store 180 lines, Util 120 lines)
 > [ ] MOBILE DELIVERY FREEZE GATE & DEFINITION OF DONE loaded into context
@@ -114,7 +114,7 @@ When a rule is repeated for convenience:
 > 2. **Pre-Delivery Cross-Check Gate (Zero-Excuse Law):** Must execute and output the 3 physical verification tables (Section 67G) before packaging. Post-delivery excuses ("Oh sorry, cross-check nahi kiya") are strictly banned as P0 audit fraud.
 > 3. **1-Click Interactive Button Priority:** Publish RBG Plans and Checkpoints as actionable artifacts (`RequestFeedback: true`) or modals (`ask_question`) so user can approve via 1-click button instead of manual typing.
 > 4. **Interactive Clarification Modal with (Recommended) Default:** All questions/decisions MUST use structured modals/checkboxes with Option 1 marked `(Recommended)`. Zero open-ended technical essay questions.
-> 5. **Live Progress Heartbeat Telemetry & Bilingual Clarity:** Output real-time non-blocking progress lines (`✓ [Done]: ... ⚙️ [In Progress]: ...`) in clear Roman Hinglish (Latin script, NEVER Devanagari) or matched user language, while keeping structured tables, statuses, verification ledgers, documentation (`_features.md`), code identifiers, file paths, and syntax in **English**. (Example: `✓ [Done]: Mobile screen touch targets aur hook-form Zod mapping complete ho gaya. ⚙️ [In Progress]: Abhi Maestro E2E test suite verify kar raha hoon.`).
+> 5. **Live Progress Heartbeat Telemetry & Bilingual Clarity:** Output real-time non-blocking progress lines (`✓ [Done]: ... ⚙️ [In Progress]: ...`) in clear Roman Hinglish (Latin script, NEVER Devanagari) or matched user language, while keeping structured tables, statuses, verification ledgers, documentation (`[role]_[submodule]_features.md`), code identifiers, file paths, and syntax in **English**. (Example: `✓ [Done]: Mobile screen touch targets aur hook-form Zod mapping complete ho gaya. ⚙️ [In Progress]: Abhi Maestro E2E test suite verify kar raha hoon.`).
 > 6. **Substantive Workload Density:** Calibrate RBGs by workload floor (min 8 findings / 4 files) and safety ceiling (max 25 findings / 18 files) for a balanced ~5–8 min sprint without token blowouts or hallucinations.
 
 ## CRITICAL MOBILE STRUCTURE GATE (NON-NEGOTIABLE)
@@ -129,11 +129,11 @@ Before generating, auditing, or repairing ANY mobile feature module, verify ALL 
 | Verification Item | Requirement | Consequence of Failure |
 |---|---|---|
 | **Role Container & Canonical Path** | Must be `src/features/frontend_{role}/` (e.g., `src/features/frontend_admin/`), containing `{role}_{domain}/{domain}_{capability}/`. React Native mobile modules reside strictly under `src/features/frontend_{role}/`, NEVER under `src/app/mobile_{role}/` or root `src/screens/`. | Unprefixed role container or wrong root path = ARCHITECTURE VIOLATION. In repair: move to canonical prefix in RBG 1. |
-| **Canonical Feature Module** | Must be `src/features/frontend_{role}/{role}_{module}/` (e.g., `src/features/frontend_manager/manager_members/`) — path MUST start with `src/features/` and module MUST be prefixed with role name | Unprefixed or wrong-path placement = NON_COMPLIANT. In repair: relocate and rename in RBG 1. |
-| **Thin Screen Composition** | Screens in `screens/` MUST only compose components; hard ceiling **80 lines** (zero exceptions); ZERO business logic, state calculations, or direct API calls. Screen renders `<SafeAreaView>`, `<StatusBar>`, extracts route params, and renders ONE `[Role][Module][Screen]MainView.tsx` component. | Heavy screen or logic in screen = ARCHITECTURE VIOLATION. In repair: extract to MainView component in RBG 1. |
-| **Prefixed Component Files** | Components in `components/` MUST use PascalCase with **Role+Module** prefix (e.g., `ManagerMembersMemberCard.tsx`, NOT `MembersMemberCard.tsx`). Hard ceiling **200 lines** (exceeding requires `// architecture-exception: <reason>` and entry in `_features.md`). | Unprefixed component or undocumented >200 lines = NON_COMPLIANT. In repair: rename to Role+Module prefixed in RBG 1. |
-| **Feature Custom Hooks** | Hooks in `hooks/` MUST use camelCase with `use` + **Role+Module** name (e.g., `useManagerMembers.ts`, `useManagerMembersFilters.ts`). Hard ceiling **150 lines** (exceeding requires `// architecture-exception: <reason>` and entry in `_features.md`). | Generic hook name or undocumented >150 lines = NON_COMPLIANT. In repair: rename to Role+Module hook in RBG 1. |
-| **Root Quarantine** | Feature domain root (`src/features/frontend_{role}/{role}_{module}/`) contains ONLY `screens/Manager[Domain]Navigator.tsx` (pure navigation shell) and autonomous sub-module directories `{submodule}/`. 100% of feature business code lives inside autonomous sub-modules. Inside each autonomous sub-module, the sub-module root contains ONLY canonical subfolders (`screens/`, `components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `mocks/`, `utils/`, `tests/`, `_locales/`, `config/`) and the Documentation Trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`). Route screens live strictly inside `screens/`, never loose at sub-module root. | Any business code in domain root or loose screen/code file at sub-module root = NON_COMPLIANT. In repair: move to correct subfolder in RBG 1. |
+| **Canonical Feature Domain Container** | Must be `src/features/frontend_{role}/{role}_{domain}/` (e.g., `src/features/frontend_manager/manager_members/`) containing autonomous `{domain}_{capability}/` sub-modules — path MUST start with `src/features/` and domain MUST be prefixed with role name | Unprefixed or wrong-path placement = NON_COMPLIANT. In repair: relocate and rename in RBG 1. |
+| **Thin Screen Composition** | Screens in `screens/` MUST only compose components; hard ceiling **80 lines** (zero exceptions); ZERO business logic, state calculations, or direct API calls. Screen renders `<SafeAreaView>`, `<StatusBar>`, extracts route params, and renders ONE `[Role][Submodule][Screen]MainView.tsx` component. | Heavy screen or logic in screen = ARCHITECTURE VIOLATION. In repair: extract to MainView component in RBG 1. |
+| **Prefixed Component Files** | Components in `components/` MUST use PascalCase with **Role+Submodule** prefix (e.g., `ManagerMembersDirectoryCard.tsx`, NOT `DirectoryCard.tsx` or `MemberCard.tsx`). Hard ceiling **200 lines** (exceeding requires `// architecture-exception: <reason>` and entry in `[role]_[submodule]_features.md`). | Unprefixed component or undocumented >200 lines = NON_COMPLIANT. In repair: rename to Role+Submodule prefixed in RBG 1. |
+| **Feature Custom Hooks** | Hooks in `hooks/` MUST use camelCase with `use` + **Role+Submodule** name (e.g., `useManagerMembersDirectoryList.ts`, `useManagerMembersDirectoryFilters.ts`). Hard ceiling **150 lines** (exceeding requires `// architecture-exception: <reason>` and entry in `[role]_[submodule]_features.md`). | Generic hook name or undocumented >150 lines = NON_COMPLIANT. In repair: rename to Role+Submodule hook in RBG 1. |
+| **Root Quarantine** | Feature domain root (`src/features/frontend_{role}/{role}_{domain}/`) contains ONLY `screens/[Role][Domain]Navigator.tsx` (pure navigation shell), optional domain master doc trio (`[role]_[domain]_*.md`), and autonomous sub-module directories `{domain}_{capability}/`. 100% of feature business code lives inside autonomous sub-modules. Inside each autonomous sub-module, the sub-module root contains ONLY canonical subfolders (`screens/`, `components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `mocks/`, `utils/`, `tests/`, `_locales/`, `config/`) and the Documentation Trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`). Route screens live strictly inside `screens/`, never loose at sub-module root. | Any business code in domain root or loose screen/code file at sub-module root = NON_COMPLIANT. In repair: move to correct subfolder in RBG 1. |
 | **Central Hardware Secure Storage** | Auth tokens, refresh tokens, biometric keys MUST use iOS Keychain / Android Keystore via `react-native-keychain`. NEVER `AsyncStorage`. | Tokens in AsyncStorage = CRITICAL SECURITY AUDIT FAILURE. In repair: replace with `react-native-keychain` wrapper in RBG 1. |
 | **Sub-Module Documentation Trio** | Every autonomous sub-module MUST contain `[role]_[submodule]_features.md` (with all 22 canonical sections, Section 20 Standalone Harness, Section 21 Portability Guide), `[role]_[submodule]_forbidden.md`, and `[role]_[submodule]_theme_contract.md`. | Missing doc artifact = INCOMPLETE MODULE. In repair: generate missing docs from source in RBG 1. |
 | **Centralized URL Config** | `config/[role]_[submodule].url_config.ts` MUST exist inside each sub-module and define all routes and API endpoints as `as const`. | Missing URL config = HARDCODED ROUTE RISK. In repair: generate centralized URL config in RBG 1. |
@@ -142,7 +142,7 @@ Before generating, auditing, or repairing ANY mobile feature module, verify ALL 
 | **No Barrel Files** | Runtime business code barrel files (`index.ts`, `*Export.ts`, re-export facades) are strictly prohibited across all feature sub-modules. All imports must be direct paths (`@/...`). (Ambient type definitions like `host-stubs.d.ts` are declarations, not runtime business barrels). | Barrel file = CIRCULAR DEPENDENCY RISK. In repair: remove barrel files and update imports in RBG 1. |
 
 > ⛔ **ANTI-INVENTION LAW FOR SUB-MODULE DOCUMENTATION TRIO (22 CANONICAL SECTIONS):**
-> Generated documentation (`[role]_[submodule]_features.md`, `_forbidden.md`, `_theme_contract.md`) MUST describe ONLY verified source code, supplied API contracts, or verified fixtures. For any unverified, unprovided, or missing business requirement, the AI MUST explicitly mark that section as `CONTRACT_MISSING` or `DEFERRED_TO_HOST_SPECIFICATION`. Hallucinating or inventing imaginary API endpoints, mock schemas, or role permissions to make documentation look "complete" is strictly prohibited as P0 Audit Fraud.
+> Generated documentation (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`) MUST describe ONLY verified source code, supplied API contracts, or verified fixtures. For any unverified, unprovided, or missing business requirement, the AI MUST explicitly mark that section as `CONTRACT_MISSING` or `DEFERRED_TO_HOST_SPECIFICATION`. Hallucinating or inventing imaginary API endpoints, mock schemas, or role permissions to make documentation look "complete" is strictly prohibited as P0 Audit Fraud.
 >
 > ⛔ **Skipping this gate invalidates all downstream compliance results.**
 
@@ -158,7 +158,7 @@ This document defines the canonical architecture and development rules for a Rea
 >
 > Any package not listed requires explicit human approval before installation or import.
 >
-> The feature's `_features.md` MUST document:
+> The feature's `[role]_[submodule]_features.md` MUST document:
 > - the approval reference;
 > - business justification;
 > - New Architecture compatibility impact;
@@ -175,6 +175,7 @@ This document defines the canonical architecture and development rules for a Rea
 | **Navigation** | `@react-navigation/native-stack` | Native stack navigator |
 | **Navigation** | `@react-navigation/bottom-tabs` | Bottom tab navigator |
 | **Navigation** | `@react-navigation/drawer` | Drawer navigator |
+| **Navigation** | `@react-navigation/material-top-tabs` | Secondary top-tab bar inside `[Role][Domain]Navigator.tsx` |
 | **Safe Area** | `react-native-safe-area-context` | SafeAreaView + useSafeAreaInsets |
 | **Screens** | `react-native-screens` | Required by React Navigation |
 | **Lists** | `@shopify/flash-list` | Virtualized lists (preferred over FlatList for >20 items) |
@@ -206,6 +207,7 @@ This document defines the canonical architecture and development rules for a Rea
 | **Crypto / UUIDv4** | `react-native-get-random-values` (or Hermes native crypto) | Required by `src/core/network/idempotencyKey.ts` for `generateIdempotencyKey()` |
 | **Date & Time** | `date-fns` | Locale-aware date and time formatting |
 | **Native SVG** | `react-native-svg` | Allowed only for approved native libraries or explicit direct SVG requirements |
+| **Toast / Snackbar** | `react-native-toast-message` | Underlying global toast primitive (imported ONLY inside `src/core/interaction/toast.ts`) |
 
 ### Dependency Classification Contract
 
@@ -222,9 +224,9 @@ Any package not in the locked registry requires:
 3. Security and vulnerability review;
 4. Entry in `docs/decisions/approved-dependencies.md`;
 5. Formal update to the locked registry table;
-6. `_features.md` justification if feature-specific.
+6. `[role]_[submodule]_features.md` justification if feature-specific.
 
-A `_features.md` justification alone does NOT authorize a dependency.
+A `[role]_[submodule]_features.md` justification alone does NOT authorize a dependency.
 
 > ⛔ **FORBIDDEN packages (common AI hallucination traps):**
 > `expo-font`, `expo-status-bar`, `expo-haptics`, `expo-permissions`, `expo-date-picker`, `@expo/vector-icons`, `react-native-vector-icons` (use `lucide-react-native` instead), `react-native-elements`, `native-base`
@@ -241,7 +243,7 @@ AI MUST:
 - never assume the newest package API;
 - never upgrade, downgrade, or add dependencies unless explicitly approved;
 - update lockfile only when an approved dependency change is part of the task;
-- document the reason and compatibility impact in the feature `_features.md` when an approved dependency is added or changed.
+- document the reason and compatibility impact in the feature `[role]_[submodule]_features.md` when an approved dependency is added or changed.
 
 ### Native Project Boundary
 
@@ -295,13 +297,13 @@ and feature UI remain WET and feature-local.
 | Theme helper / token resolver | Yes | No | useThemeTokens, getMinTouchTarget, getShadowStyle |
 | Security / transport / permission infrastructure | Yes | No | networkClient, secureStorage, permissionService |
 | Generic formatting with no business rules | Yes, if explicitly approved | No | formatDate, displayValue |
-| Business status badge | No | Yes | MemberPaymentStatusBadge, TrainerTierBadge |
-| Feature filter with business presets | No | Yes | ManagerMembersDateFilter, AttendanceStatusFilter |
-| Entity card / list item | No | Yes | ManagerMembersMemberCard, TrainerClientCard |
-| Domain API hook / mutation | No | Yes | useManagerMembersCreate, useDeleteTrainerClient |
-| Domain Zustand store | No | Yes | useManagerMembersStore, useTrainerClientsStore |
+| Business status badge | No | Yes | ManagerMembersDirectoryStatusBadge, TrainerClientsDirectoryTierBadge |
+| Feature filter with business presets | No | Yes | ManagerMembersDirectoryDateFilter, ManagerAttendanceDashboardStatusFilter |
+| Entity card / list item | No | Yes | ManagerMembersDirectoryCard, TrainerClientsDirectoryCard |
+| Domain API hook / mutation | No | Yes | useManagerMembersDirectoryCreate, useTrainerClientsDirectoryDelete |
+| Domain Zustand store | No | Yes | useManagerMembersDirectoryStore, useTrainerClientsDirectoryStore |
 | Domain enum / business mapping | No | Yes | membershipStatusLabelMap, planDurationEnum |
-| Feature-specific test helper / fixture | No | Yes | manager_members.fixtures.ts, trainer_clients.handlers.ts |
+| Feature-specific test helper / fixture | No | Yes | manager_members_directory.fixtures.ts, trainer_clients_directory.handlers.ts |
 
 > ⛔ **STRICT BOUNDARY TEST:** If an artifact contains a business noun, role name, module name, API endpoint, permission rule, business status, domain enum, feature-specific copy, or domain transformation, it MUST remain inside the owning feature folder.
 
@@ -313,7 +315,7 @@ and feature UI remain WET and feature-local.
   * **Unclassified artifacts** → Record `ARCHITECTURE_REVIEW_REQUIRED` before duplicating or sharing.
 - **Currency & Formatting Distinction:**
   * Generic number formatting primitives (`formatNumber`, `displayValue`) = **Centralized** in `src/core/utils/`.
-  * Business-aware currency presentation (`[module]FormatCurrency.ts` with minor-unit divisors, currency metadata, and domain fallback labels) = **Feature-Local (WET)**.
+  * Business-aware currency presentation (`[role][Submodule]FormatCurrency.ts` with minor-unit divisors, currency metadata, and domain fallback labels) = **Feature-Local (WET)**.
 - Over-isolation is always compliant; sharing business logic is NEVER permitted.
 
 ### WET vs DRY Governance Boundary
@@ -377,9 +379,9 @@ The same principle applies to every role and every domain.
 
 | Artifact | Requirement Level | Mandatory Trigger Condition | Consequence of Omission |
 |---|---|---|---|
-| `[role]_[submodule]_features.md` (or `_features.md`) | **MANDATORY FOR ALL SUB-MODULES** | Every single autonomous sub-module (all 22 canonical sections) | `NON_COMPLIANT` — Sub-module lacks architectural map |
-| `[role]_[submodule]_forbidden.md` (or `_forbidden.md`) | **MANDATORY FOR ALL SUB-MODULES** | Every single autonomous sub-module | `NON_COMPLIANT` — Sub-module lacks safety boundaries & WET rules |
-| `[role]_[submodule]_theme_contract.md` (or `_theme_contract.md`) | **MANDATORY FOR ALL SUB-MODULES** | Every single autonomous sub-module | `NON_COMPLIANT` — Visual portability contract unverified |
+| `[role]_[submodule]_features.md` | **MANDATORY FOR ALL SUB-MODULES** | Every single autonomous sub-module (all 22 canonical sections) | `NON_COMPLIANT` — Sub-module lacks architectural map |
+| `[role]_[submodule]_forbidden.md` | **MANDATORY FOR ALL SUB-MODULES** | Every single autonomous sub-module | `NON_COMPLIANT` — Sub-module lacks safety boundaries & WET rules |
+| `[role]_[submodule]_theme_contract.md` | **MANDATORY FOR ALL SUB-MODULES** | Every single autonomous sub-module | `NON_COMPLIANT` — Visual portability contract unverified |
 | `config/[role]_[submodule].url_config.ts` | **MANDATORY FOR ALL SUB-MODULES** | Every sub-module with routes or API calls | `NON_COMPLIANT` — URL centralization contract broken |
 | `api/[role]_[submodule].query_keys.ts` (or `config/`) | **MANDATORY FOR ALL MODULES** | Every module with API calls | `NON_COMPLIANT` — Cache key consistency broken |
 | `screens/` | **MANDATORY FOR ALL MODULES** | Every feature module with UI | `NON_COMPLIANT` — Missing screen entry points |
@@ -392,7 +394,7 @@ The same principle applies to every role and every domain.
 | `_locales/` | **MANDATORY FOR ALL MODULES** | Every feature module (`_en.json` + active languages) | `NON_COMPLIANT` — Hardcoded strings in JSX |
 | `state/` | **Conditionally Required** | MUST exist when module has shared client state | `NON_COMPLIANT` if client state is stored in global or component state |
 | `utils/` | **Conditionally Required** | MUST exist when module has formatters/helpers | `NON_COMPLIANT` if helpers are placed in global `src/core/` |
-| `tests/` | **MANDATORY FOR ALL MODULES** | Every feature module (harness/ bootstrap, [Submodule]Harness.tsx, and integration tests) | `NON_COMPLIANT` — Zero integration test verification |
+| `tests/` | **MANDATORY FOR ALL MODULES** | Every feature module (harness/ bootstrap, [Role][Submodule]Harness.tsx, and integration tests) | `NON_COMPLIANT` — Zero integration test verification |
 
 ---
 
@@ -407,7 +409,7 @@ FEATURE BUG
    ↓
 PROVIDE ONLY THE FEATURE MODULE FOLDER
    ↓
-AI READS _features.md FIRST, THEN _forbidden.md
+AI READS [role]_[submodule]_features.md FIRST, THEN [role]_[submodule]_forbidden.md
    ↓
 AI UNDERSTANDS THE FEATURE
    ↓
@@ -466,7 +468,7 @@ APPLICATION
 Because the project contains a 1-to-1 mapping of frontend and backend roles, the AI MUST explicitly separate frontend folders from backend folders.
 - **The Rule:** EVERY top-level frontend role container or domain folder MUST be prefixed with `frontend_`.
 - **Primary Examples:** `frontend_admin/`, `frontend_manager/`, `frontend_superadmin/`.
-- **Why?** If an AI is told to "fix the manager billing bug" and the context contains `manager/billing/`, it may hallucinate and write backend NestJS code inside a frontend /React Native file. By strictly enforcing `frontend_manager/billing/`, there is zero ambiguity for the AI or the human developer.
+- **Why?** If an AI is told to "fix the manager billing bug" and the context contains `manager/billing/`, it may hallucinate and write backend NestJS code inside a frontend /React Native file. By strictly enforcing `frontend_manager/manager_billing/billing_invoices/`, there is zero ambiguity for the AI or the human developer.
 
 Examples of ROLE CONTAINERS:
 ```text
@@ -507,7 +509,7 @@ To guarantee that any AI agent or mobile developer can repair, test, or expand a
    - **Domain Container as Primary Navigation Destination & Self-Evident UI Label:** Every primary destination present in ANY mobile role's primary navigation (Bottom Tab Bar or Role Drawer: e.g., in Manager: Dashboard, Members, CRM, Attendance, Accounting, Inventory, Staff, Settings; in Admin: Dashboard, Gyms, Billing, Staff, Seats • Shifts • Lockers, Reports, Settings; in Superadmin: Dashboard, Tenants, Plans, Billing, Analytics, Audit, Settings; in Trainer: Dashboard, Schedule, Clients, Workouts, Earnings, Settings; in Member: Dashboard, Membership, Attendance, Bookings, Payments, Profile) MUST map strictly 1-to-1 to an autonomous Tier 3 Domain Container directly under that role container: `src/features/frontend_{role}/{role}_{domain}/` (e.g., `src/features/frontend_manager/manager_crm/`). Furthermore, its **human-facing Navigation Display Label (Bottom Tab / Drawer Title) MUST be 100% self-evident, descriptive, and polished Title Case** (e.g., 🪑 `"Seats, Shifts & Lockers"`, 💰 `"Assets & Maintenance"`). Vague umbrella labels (`"Facilities"`, `"Operations"`, `"Resources"`, `"Others"`) are **STRICTLY BANNED**.
    - **Mobile Domain Grouping Principle (Zero Flat Submodule Dumping — NO Numeric Lock):** Top-level primary navigation MUST represent cohesive, high-level Business Domains (Tier 3 Domain Containers). Flat-dumping granular screens, sub-modules, or actions directly into primary navigation or bottom tabs is a **CRITICAL UX & ARCHITECTURE VIOLATION**. On mobile devices, bottom tabs hold primary core domains with remaining domains accessible via the Role Drawer or a "More" domain hub. The domain count is NOT locked to any artificial number — roles may have as few or as many domains as their authentic business aggregate roots demand.
    - **Sub-Modules as Secondary Navigation:** Autonomous sub-modules inside a domain container (e.g., inside `manager_crm/`: `crm_enquiries/`, `crm_leads/`, `crm_pipeline/`; inside `manager_accounting/`: `accounting_assets/`, `accounting_ledgers/`, `accounting_maintenance/`) MUST be accessed via Secondary Navigation:
-     - **Pattern A (Mobile Secondary Top Tab / Segmented Bar):** Rendered by `Manager[Domain]Navigator.tsx` across the top of the screen (`[ Enquiries ] [ Leads ] [ Pipeline ]`) using `@react-navigation/material-top-tabs` or custom segmented bar.
+     - **Pattern A (Mobile Secondary Top Tab / Segmented Bar):** Rendered by `[Role][Domain]Navigator.tsx` across the top of the screen (`[ Enquiries ] [ Leads ] [ Pipeline ]`) using `@react-navigation/material-top-tabs` or custom segmented bar.
      - **Pattern B (Domain Hub / Stack Screen Navigation):** The domain navigator mounts stack screens where the domain index screen presents operational cards or list links to sub-modules.
    - **STRICT PROHIBITION ON ACTION NANO-MODULES (THE ANTI-ACTION BAN):**
      - Creating a sub-module or navigation tab for a single action, form, or modal (e.g. `crm_enquiry_add/`, `crm_enquiry_edit/`, `accounting_asset_maintenance_add/`, `member_add/`) is an immediate **P0 ARCHITECTURE FAILURE (NANO-MODULE VIOLATION)**.
@@ -522,7 +524,7 @@ Before writing ANY code or creating ANY folder in mobile, the AI MUST run this 3
 ```text
 Q1: Is this a core high-level Business Domain (e.g., CRM, Accounting, Members, Attendance)?
     ├── YES ──> Create Tier 3 Domain Container: src/features/frontend_{role}/{role}_{domain}/
-    │           (Mounts in primary Bottom Tab / Drawer; contains screens/Manager[Domain]Navigator.tsx)
+    │           (Mounts in primary Bottom Tab / Drawer; contains screens/[Role][Domain]Navigator.tsx)
     └── NO  ──> Proceed to Q2
 
 Q2: Is this a distinct operational capability with its own entity lifecycle, list/card views, and filters (5–20 files)?
@@ -544,7 +546,7 @@ Use React Navigation route parameters (`route.params: { mode, filter, status }`)
 - Tab selection when it does not represent an independent resource lifecycle
 
 Use nested Stack screens or `@gorhom/bottom-sheet` inside the SAME sub-module for:
-- Entity detail screens (e.g. `ManagerMembersDetailScreen.tsx`)
+- Entity detail screens (e.g. `ManagerMembersDirectoryDetailScreen.tsx`)
 - Create / add / edit sheets and screens (e.g. `ManagerCrmEnquiryCreateSheet.tsx`)
 - Multi-step onboarding or checkout wizards
 - Workflows requiring distinct permission checks or independent navigation headers
@@ -562,9 +564,9 @@ src/features/frontend_manager/
 │   │
 │   ├── crm_enquiries/                                 ← Autonomous Sub-Module 1 (AI Repair Unit)
 │   │   ├── screens/
-│   │   │   ├── ManagerCrmEnquiriesScreen.tsx          ← Thin orchestrator (< 80 lines)
-│   │   │   └── ManagerCrmEnquiriesMainView.tsx
+│   │   │   └── ManagerCrmEnquiriesScreen.tsx          ← Thin orchestrator (≤ 80 lines)
 │   │   ├── components/
+│   │   │   ├── ManagerCrmEnquiriesMainView.tsx        ← ≤ 200 lines main orchestrator
 │   │   │   ├── ManagerCrmEnquiriesCardList.tsx
 │   │   │   ├── ManagerCrmEnquiriesFilterSheet.tsx
 │   │   │   └── ManagerCrmEnquiryCreateSheet.tsx       ← "Add Enquiry" lives HERE as Bottom Sheet! NOT a submodule!
@@ -672,11 +674,11 @@ If an AI agent is uncertain which domain owns a feature (e.g. "Trainer Payouts: 
      - State management: Atomic Zustand stores or context providers (under 180 lines)
      - API services: REST/GraphQL queries and mutations (`.api.ts`)
      - Testing & Mocks: Unit/widget tests and mock fixtures
-     - Local contract documentation: `[role_module]_features.md`, `[role_module]_forbidden.md`, `[role_module]_theme_contract.md`
+     - Local contract documentation: `[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`
    - ZERO cross-feature business imports: It is STRICTLY PROHIBITED for any feature module to import business components, hooks, stores, or types from any sibling feature (Rule 28).
 
 3. **Isolated AI Repair Hand-Off & AI Repair Context Boundary:**
-   - The editable scope remains one owning feature module by default (`src/features/frontend_{role}/{role}_{feature}/`).
+   - The editable scope remains one owning sub-module (or domain container) by default (`src/features/frontend_{role}/{role}_{domain}/{domain}_{capability}/`).
    - However, every AI repair hand-off MUST include a read-only **Core Contract Pack**:
      - `src/core/contracts/` public type contracts
      - `src/core/network/networkClient.ts` public API surface only
@@ -691,10 +693,10 @@ If an AI agent is uncertain which domain owns a feature (e.g. "Trainer Payouts: 
    - The AI MUST NOT request sibling feature business code by default.
 
 4. **Feature-Owned Route Config & Stack Navigator (AI Zip Principle):**
-   - Every feature module MUST own its internal screen route names and param types inside `config/{role_module}.url_config.ts` (e.g., `config/manager_members.url_config.ts`). This file exports both internal `SCREEN_ROUTES` constants and the feature's `ParamList` type.
-   - Every primary tab/drawer feature module MUST own a thin **`[Role][Module]Navigator.tsx`** (e.g., `ManagerMembersNavigator.tsx`) inside its `screens/` folder. This navigator orchestrates the internal stack (List → Detail → Add screens) and any feature-level modals/bottom sheets.
+   - Every autonomous sub-module MUST own its internal screen route names and param types inside `config/[role]_[submodule].url_config.ts` (e.g., `config/manager_members_directory.url_config.ts`). This file exports `[ROLE]_[SUBMODULE]_ROUTES`, `[ROLE]_[SUBMODULE]_API`, and the sub-module's `[Role][Submodule]ParamList` type.
+   - Every primary tab/drawer domain container MUST own a thin **`[Role][Domain]Navigator.tsx`** (e.g., `ManagerMembersNavigator.tsx`) inside its Tier-3 domain `screens/` folder. This navigator orchestrates the internal stack (List → Detail → Add screens) and any feature-level modals/bottom sheets.
    - `src/core/navigation/` (Root/BottomTab/Drawer Navigator) mounts ONLY the top-level tab/drawer entries. It consumes the feature navigator component — it MUST NOT define internal screen routes for individual features.
-   - Global `src/core/navigation/routes.ts` defines ONLY top-level tab/drawer route names. Feature-internal screen names live exclusively in the feature's own `config/{role_module}.url_config.ts`.
+   - Global `src/core/navigation/routes.ts` defines ONLY top-level tab/drawer route names. Feature-internal screen names live exclusively in the sub-module's own `config/[role]_[submodule].url_config.ts`.
    - **Why:** If a developer needs to add a new sub-screen to `manager_members`, they ZIP only `src/features/frontend_manager/manager_members/` and hand it to the AI. The AI finds all route definitions, param types, and the stack navigator inside that single folder — zero dependency on global files.
 
 5. **Navigation Shell Isolation:**
@@ -712,7 +714,7 @@ If an AI agent is uncertain which domain owns a feature (e.g. "Trainer Payouts: 
    >
    > **Every single mobile feature domain across the entire application — whether `manager_profile`, `manager_settings`, `manager_attendance`, `manager_notifications`, or `manager_billing` — MUST be structured as an autonomous Sub-Module Container right from Day 1.**
    >
-   > An engineer or AI agent is STRICTLY FORBIDDEN from creating loose `screens/`, `components/`, `hooks/`, `api/`, `mocks/`, or `utils/` at the domain root level. 100% of executable source code, mocks, and tests MUST live inside a dedicated `{sub_module}/` folder.
+   > An engineer or AI agent is STRICTLY FORBIDDEN from creating loose business `components/`, `hooks/`, `api/`, `state/`, `mocks/`, or `utils/` at the domain root level. Only the pure navigational shell `screens/[Role][Domain]Navigator.tsx` (and optional master domain doc trio `[role]_[domain]_*.md`) may reside at Tier-3 domain root; 100% of executable feature screens, business logic, mocks, and tests MUST live inside a dedicated Tier-4 `{sub_module}/` folder.
 
    #### The Universal Mobile 4-Tier Hierarchy:
 
@@ -720,27 +722,27 @@ If an AI agent is uncertain which domain owns a feature (e.g. "Trainer Payouts: 
    APPLICATION
      └── ROLE CONTAINER (e.g., src/features/frontend_manager/)
            └── FEATURE DOMAIN CONTAINER (e.g., manager_profile/, manager_attendance/, manager_settings/)
-                 ├── screens/                                      # Pure Navigational Shell
-                 │    └── Manager[Domain]Navigator.tsx             # Stack/TopTab navigator mounting sub-screens
+                 ├── screens/                                      # Pure Navigational Shell (Tier-3 Domain Root ONLY)
+                 │    └── [Role][Domain]Navigator.tsx              # Stack/TopTab navigator mounting sub-screens
                  │
                  ├── {sub_module_1}/                               # 100% Autonomous Sub-Feature (AI Repair Unit)
-                 │    ├── screens/                                 # [Role][Submodule][Screen]Screen.tsx
-                 │    ├── components/                              # [Role][Submodule][Name].tsx
-                 │    ├── hooks/                                   # use[Role][Submodule][Name].ts
+                 │    ├── screens/                                 # [Role][Submodule][Screen]Screen.tsx (≤80 lines)
+                 │    ├── components/                              # [Role][Submodule][Screen]MainView.tsx & widgets (≤200 lines)
+                 │    ├── hooks/                                   # use[Role][Submodule][Name].ts (≤150 lines)
                  │    ├── api/                                     # [role]_[submodule].api.ts, [role]_[submodule].query_keys.ts
-                 │    ├── state/                                   # use[Role][Submodule]Store.ts
-                 │    ├── types/ & schemas/                        # Zod schemas & types
+                 │    ├── state/                                   # use[Role][Submodule]Store.ts (≤180 lines)
+                 │    ├── types/ & schemas/                        # [role]_[submodule].types.ts & [role]_[submodule].schemas.ts
                  │    ├── mocks/                                   # scenarios/, fixtures, MSW handlers
-                 │    │    ├── scenarios/[role]_[submodule].scenarios.ts # Scenario registry (active, empty, error, timeout)
+                 │    │    ├── scenarios/[role]_[submodule].scenarios.ts # 5 scenarios: ACTIVE_RECORDS, EMPTY_DATA, SERVER_500_ERROR, NETWORK_TIMEOUT, UNAUTHORIZED_401
                  │    │    ├── [role]_[submodule].fixtures.ts      # Mutable in-memory seed data
                  │    │    └── [role]_[submodule].handlers.ts      # MSW handlers that mutate state
-                 │    ├── utils/                                   # Local WET formatters
+                 │    ├── utils/                                   # [role][Submodule]FormatCurrency.ts (Strict WET)
                  │    ├── tests/                                   # Integration & Harness tests
                  │    │    ├── harness/
                  │    │    │    ├── bootstrap.ts                   # Standalone harness bootstrap
                  │    │    │    └── [Role][Submodule]Harness.tsx   # Standalone isolated test harness
-                 │    │    └── [role]_[submodule].integration.test.ts
-                 │    ├── config/[role]_[submodule].url_config.ts
+                 │    │    └── [role]_[submodule].integration.test.tsx
+                 │    ├── config/[role]_[submodule].url_config.ts  # (+ optional [role]_[submodule].constants.ts)
                  │    ├── _locales/[role]_[submodule]_en.json
                  │    ├── [role]_[submodule]_features.md
                  │    ├── [role]_[submodule]_forbidden.md
@@ -775,7 +777,7 @@ If an AI agent is uncertain which domain owns a feature (e.g. "Trainer Payouts: 
    ├── components/             <-- ❌ FORBIDDEN! Components must live inside profile_overview/components/!
    └── profile_overview/
    ```
-   The domain root contains ONLY `screens/Manager[Domain]Navigator.tsx` (navigation wrapper). 100% of feature code lives inside sub-modules.
+   The domain root contains ONLY `screens/[Role][Domain]Navigator.tsx` (pure navigation wrapper; plus optional domain master docs `[role]_[domain]_*.md`). 100% of feature business code lives inside sub-modules.
 
    #### Meaningful Domain-Prefixed Submodule Naming Standard & The Clarity-Over-Brevity Law:
    Every mobile submodule folder MUST follow the exact semantic formula: `{domain}_{capability}` or `{domain}_{screen_intent}`:
@@ -790,15 +792,15 @@ If an AI agent is uncertain which domain owns a feature (e.g. "Trainer Payouts: 
      - `attendance_dashboard` MUST NEVER import from `attendance_history`.
      - `attendance_history` MUST NEVER import from `attendance_analytics`.
    - **100% Self-Contained Sub-Module Directory:**
-     - Each sub-navigation folder is an autonomous micro-modular unit containing its own screens, components, hooks, stores, types, schemas, mocks, tests, and Documentation Trio (`[submodule]_features.md`, `[submodule]_forbidden.md`, `[submodule]_theme_contract.md`).
+     - Each sub-navigation folder is an autonomous micro-modular unit containing its own screens, components, hooks, stores, types, schemas, mocks, tests, and Documentation Trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`).
    - **Parent Shared Folders Strictly Forbidden:**
-     - Creating `attendance/common/` or `attendance/shared/` is STRICTLY PROHIBITED. All shared code must either be pure domain-agnostic UI primitives in `src/core/ui/` or duplicated locally (Strict WET).
+     - Creating `{role}_attendance/common/` or `{role}_attendance/shared/` is STRICTLY PROHIBITED. All shared code must either be pure domain-agnostic UI primitives in `src/core/ui/` or duplicated locally (Strict WET).
    - **The Sub-Module ZIP Guarantee:**
-     - If an engineer or AI needs to fix a bug in `attendance_history`, they ZIP ONLY `src/features/frontend_{role}/attendance/attendance_history/`. The AI repairs the sub-module without ever needing the parent or sibling sub-modules.
+     - If an engineer or AI needs to fix a bug in `attendance_history`, they ZIP ONLY `src/features/frontend_{role}/{role}_attendance/attendance_history/`. The AI repairs the sub-module without ever needing the parent or sibling sub-modules.
    - **Sub-Module Deletion Safety:**
      - Completely deleting `attendance_analytics` MUST leave `attendance_dashboard` and `attendance_history` compiling and passing tests with ZERO missing imports.
    - **Inter-Sub-Module Navigation:**
-     - Communication between sub-modules happens exclusively via React Navigation route dispatch with typed route params (`navigation.navigate('AttendanceHistory', { employeeId: 'EMP001' })`), never via shared stores or in-memory cross-references.
+     - Communication between sub-modules happens exclusively via React Navigation route dispatch using route constants (`[ROLE]_[SUBMODULE]_ROUTES.*`, Rule 35) with typed route params (never raw route strings or shared stores/in-memory cross-references).
    - **Sub-Module Role+Submodule Naming Invariant (AI Anti-Hallucination):**
      - To eliminate AI naming hallucinations across split sub-modules, all mobile artifacts MUST carry the full `[Role][Submodule]` prefix:
        - Screens: `[Role][Submodule][Screen]Screen.tsx` (e.g., `ManagerAttendanceDashboardScreen.tsx`, `ManagerAttendanceHistoryScreen.tsx`).
@@ -809,9 +811,9 @@ If an AI agent is uncertain which domain owns a feature (e.g. "Trainer Payouts: 
        - URL Config: `config/[role]_[submodule].url_config.ts`.
        - Query Keys: `api/[role]_[submodule].query_keys.ts`.
        - Documentation Trio: `[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`.
-   - **Zero Root Code in Parent Domain Folder (Parent Quarantine):**
-     - The parent grouping folder (e.g., `attendance/`) MUST NOT contain loose screens, components, hooks, or stores.
-     - It serves exclusively as a filesystem directory containing the self-contained sub-modules. Any top-level tab or stack navigator mounts the sub-module screens directly from their respective sub-folders.
+   - **Zero Business Code in Parent Domain Folder (Parent Quarantine):**
+     - The parent domain container (e.g., `manager_attendance/`) MUST NOT contain business screens, components, hooks, stores, mocks, or utils.
+     - Besides its sub-module directories, it holds ONLY `screens/[Role][Domain]Navigator.tsx` (pure navigational shell mounting the sub-module screens from their sub-folders) and optional domain master docs.
    - **Query Key & MSW Mock Namespace Separation:**
      - Each mobile sub-module MUST isolate its TanStack Query keys with its own distinct sub-module namespace:
        ```typescript
@@ -823,7 +825,7 @@ If an AI agent is uncertain which domain owns a feature (e.g. "Trainer Payouts: 
       - Mobile hierarchy depth below `{role}_{domain}/` is **STRICTLY BOUNDED TO EXACTLY 1 LEVEL** (`{domain}_{capability}/`).
       - Tier 4 (`src/features/frontend_{role}/{role}_{domain}/{domain}_{capability}/`) is the **absolute terminal leaf feature execution unit**.
       - **Sub-submodules are STRICTLY FORBIDDEN:** Creating nested folders inside a sub-module that act as child sub-modules (e.g., `attendance_history/details/` or `attendance_history/table/`) is a **CRITICAL P0 ARCHITECTURE VIOLATION**.
-      - All decomposition inside a mobile sub-module happens PURELY via standard canonical category folders (`screens/`, `components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `mocks/`, `utils/`, `tests/`).
+      - All decomposition inside a mobile sub-module happens PURELY via standard canonical category folders (`screens/`, `components/`, `hooks/`, `api/`, `state/`, `config/`, `types/`, `schemas/`, `mocks/`, `utils/`, `_locales/`, `tests/`).
       - Multi-step wizards, bottom sheets, modals, detail sub-screens, and secondary tabs MUST live inside that sub-module's `screens/` or `components/` folders (e.g., `ManagerAttendanceHistoryDetailSheet.tsx`), orchestrated via typed React Navigation params, NEVER via nested sub-submodule folders.
     - **Deterministic 5-Gate Sub-Module Qualification Decision Matrix (Mobile):**
       - **Gate 1 (Navigation Invariant):** Does this capability map to a secondary tab in the domain navigator or a distinct top-tab/stack screen? If YES → **Autonomous Sub-Module** (`{domain}_{capability}/`). If it is opened as a bottom sheet, modal, action sheet, or wizard step → **Internal Component/Widget** in `components/`.
@@ -881,19 +883,19 @@ tests, and the context file — lives inside that single folder. Zero need to op
 - Every feature lives ENTIRELY inside its own feature folder. Nothing feature-specific
   exists outside it.
 - **The 5-Second Comprehension Invariant:** A new engineer or AI agent MUST understand the exact responsibility and boundary of any file or folder within 5 seconds of opening it. If understanding requires tracing spaghetti dependencies, inspecting sibling business folders, or decoding ambiguous abbreviations, the architectural isolation has FAILED.
-- **Screen + MainView Pattern (80-line ceiling compliance):** `*Screen.tsx` (≤80 lines) renders ONLY `<SafeAreaView>`, `<StatusBar>`, route param extraction, and ONE `[Role][Module][Screen]MainView.tsx` component (inside `components/`, ≤200 lines). The MainView orchestrates all hooks, loading/empty/error states, and child components. This is the mobile equivalent of Web's `page.tsx` + `[ModuleName]Main.tsx` pattern.
+- **Screen + MainView Pattern (80-line ceiling compliance):** `*Screen.tsx` (≤80 lines) renders ONLY `<SafeAreaView>`, `<StatusBar>`, route param extraction, and ONE `[Role][Submodule][Screen]MainView.tsx` component (inside `components/`, ≤200 lines). The MainView orchestrates all hooks, loading/empty/error states, and child components. This is the mobile equivalent of Web's `page.tsx` + `[Role][Submodule]Main.tsx` pattern.
 
 ### File Size Governance
 
 The following are hard architectural ceilings and decomposition limits:
 
-- **Screens (≤80 lines — HARD CEILING, ZERO EXCEPTIONS):** Screen files in `screens/` MUST NOT contain direct API calls, state management, or business/state calculation beyond route-param extraction. They render `<SafeAreaView>`, `<StatusBar>`, and compose the single `[Role][Module][Screen]MainView.tsx` component.
-- **Components (≤200 lines — HARD CEILING):** Presentational widgets and bottom sheets in `components/`. If a component exceeds 200 lines, it MUST be decomposed into sub-components unless granted a documented exception (`// architecture-exception: <reason>`) and cataloged in Section 17 of `_features.md`.
+- **Screens (≤80 lines — HARD CEILING, ZERO EXCEPTIONS):** Screen files in `screens/` MUST NOT contain direct API calls, state management, or business/state calculation beyond route-param extraction. They render `<SafeAreaView>`, `<StatusBar>`, and compose the single `[Role][Submodule][Screen]MainView.tsx` component.
+- **Components (≤200 lines — HARD CEILING):** Presentational widgets and bottom sheets in `components/`. If a component exceeds 200 lines, it MUST be decomposed into sub-components unless granted a documented exception (`// architecture-exception: <reason>`) and cataloged in Section 17 of `[role]_[submodule]_features.md`.
 - **Hooks & API Modules (≤150 lines — HARD CEILING):** Custom hooks and API service files. Exceeding 150 lines requires splitting query, mutation, and UI state concerns unless covered by a documented exception.
 - **State Stores (≤180 lines — HARD CEILING):** Zustand stores in `state/`. Monolithic stores are banned; stores must be decomposed into atomic domain slices.
 - **Utilities & Schemas (≤120 lines / ≤150 lines — HARD CEILING):** Single-purpose pure functions and Zod schemas.
 
-A file may exceed its ceiling only where it has one coherent responsibility, extraction would worsen coupling, and the reason is explicitly documented with an inline `// architecture-exception: <specific reason>` comment and listed in the feature `_features.md` under Section 17 (Architecture Exceptions).
+A file may exceed its ceiling only where it has one coherent responsibility, extraction would worsen coupling, and the reason is explicitly documented with an inline `// architecture-exception: <specific reason>` comment and listed in the feature `[role]_[submodule]_features.md` under Section 17 (Architecture Exceptions).
 
 ## File-Size Exception Process
 
@@ -906,7 +908,7 @@ An exception is allowed only when all conditions are met:
    or reduce readability;
 3. The file has a top-level comment:
    `// architecture-exception: <specific reason>`
-4. The exception is documented in `[feature]_features.md` under
+4. The exception is documented in `[role]_[submodule]_features.md` under
    `## Architecture Exceptions`;
 5. The file remains independently testable.
 
@@ -972,10 +974,17 @@ src/
       useDebounce.ts
       useUnsavedChangesGuard.ts
       useConfirm.ts
+      useFeatureFlag.ts
     utils/
       displayValue.ts
       formatNumber.ts
       handleValidationErrors.ts
+      maskSensitiveData.ts
+      copyToClipboard.ts
+    types/
+      pagination.types.ts
+    websocket/
+      WebSocketContext.tsx
     observability/
       sentry.ts
       sanitizeTelemetry.ts
@@ -992,140 +1001,140 @@ src/
         │
         └── members_directory/            ← autonomous sub-module (AI repair unit)
             ├── screens/                  ← thin composition only (≤80 lines each)
-            │   ├── TrainerMembersListScreen.tsx      ← renders <SafeAreaView>+<StatusBar>+<TrainerMembersListMainView/>
-            │   ├── TrainerMembersDetailScreen.tsx    ← renders <SafeAreaView>+<StatusBar>+<TrainerMembersDetailMainView/>
-            │   └── TrainerMembersAddScreen.tsx       ← renders <SafeAreaView>+<StatusBar>+<TrainerMembersAddMainView/>
+            │   ├── TrainerMembersDirectoryListScreen.tsx      ← renders <SafeAreaView>+<StatusBar>+<TrainerMembersDirectoryListMainView/>
+            │   ├── TrainerMembersDirectoryDetailScreen.tsx    ← renders <SafeAreaView>+<StatusBar>+<TrainerMembersDirectoryDetailMainView/>
+            │   └── TrainerMembersDirectoryAddScreen.tsx       ← renders <SafeAreaView>+<StatusBar>+<TrainerMembersDirectoryAddMainView/>
             ├── components/
-            │   ├── TrainerMembersListMainView.tsx    ← ≤200 lines — main orchestrator for list screen
-            │   ├── TrainerMembersDetailMainView.tsx  ← ≤200 lines — main orchestrator for detail screen
-            │   ├── TrainerMembersAddMainView.tsx     ← ≤200 lines — main orchestrator for add screen
-            │   ├── TrainerMembersMemberCard.tsx      ← Role+Module prefixed
-            │   ├── TrainerMembersMemberCard.test.tsx
-            │   ├── TrainerMembersMemberListItem.tsx
-            │   └── TrainerMembersEmptyState.tsx
+            │   ├── TrainerMembersDirectoryListMainView.tsx    ← ≤200 lines — main orchestrator for list screen
+            │   ├── TrainerMembersDirectoryDetailMainView.tsx  ← ≤200 lines — main orchestrator for detail screen
+            │   ├── TrainerMembersDirectoryAddMainView.tsx     ← ≤200 lines — main orchestrator for add screen
+            │   ├── TrainerMembersDirectoryMemberCard.tsx      ← Role+Submodule prefixed
+            │   ├── TrainerMembersDirectoryMemberCard.test.tsx
+            │   ├── TrainerMembersDirectoryMemberListItem.tsx
+            │   └── TrainerMembersDirectoryEmptyState.tsx
             ├── hooks/
-            │   ├── useTrainerMembers.ts             ← Role+Module prefixed
-            │   ├── useTrainerMembers.test.ts
-            │   ├── useTrainerMembersFilters.ts
-            │   └── useTrainerMembersFilters.test.ts
+            │   ├── useTrainerMembersDirectory.ts              ← Role+Submodule prefixed
+            │   ├── useTrainerMembersDirectory.test.ts
+            │   ├── useTrainerMembersDirectoryFilters.ts
+            │   └── useTrainerMembersDirectoryFilters.test.ts
             ├── schemas/
-            │   └── trainer_members.schema.ts
+            │   └── trainer_members_directory.schemas.ts
             ├── types/
-            │   └── trainer_members.types.ts
+            │   └── trainer_members_directory.types.ts
             ├── api/
-            │   ├── trainer_members.api.ts
-            │   └── trainer_members.query_keys.ts
+            │   ├── trainer_members_directory.api.ts
+            │   └── trainer_members_directory.query_keys.ts
             ├── config/
-            │   ├── trainer_members.url_config.ts   ← internal routes + API endpoints
-            │   └── trainer_members.navigation.ts   ← feature navigation descriptor
+            │   ├── trainer_members_directory.url_config.ts    ← internal routes + API endpoints
+            │   └── trainer_members_directory.navigation.ts    ← feature navigation descriptor
             ├── mocks/
             │   ├── scenarios/
-            │   │   └── trainer_members.scenarios.ts ← scenarios registry (active, empty, error, timeout)
-            │   ├── trainer_members.fixtures.ts    ← initial seed data (mutable in-memory)
-            │   └── trainer_members.handlers.ts    ← MSW handlers that mutate in-memory state
+            │   │   └── trainer_members_directory.scenarios.ts ← 5 scenarios (ACTIVE_RECORDS, EMPTY_DATA, SERVER_500_ERROR, NETWORK_TIMEOUT, UNAUTHORIZED_401)
+            │   ├── trainer_members_directory.fixtures.ts      ← initial seed data (mutable in-memory)
+            │   └── trainer_members_directory.handlers.ts      ← MSW handlers that mutate in-memory state
             ├── state/
-            │   └── trainer_members.store.ts
+            │   └── useTrainerMembersDirectoryStore.ts
             ├── tests/
             │   ├── harness/
-            │   │   ├── bootstrap.ts               ← standalone harness bootstrap
-            │   │   └── TrainerMembersHarness.tsx  ← isolated zero-business test harness
-            │   └── trainer_members.integration.test.ts
+            │   │   ├── bootstrap.ts                           ← standalone harness bootstrap
+            │   │   └── TrainerMembersDirectoryHarness.tsx     ← isolated zero-business test harness
+            │   └── trainer_members_directory.integration.test.tsx
             ├── utils/
-            │   └── trainerMembersFormatCurrency.ts  ← feature-local currency formatter (WET)
+            │   └── trainerMembersDirectoryFormatCurrency.ts   ← feature-local currency formatter (WET)
             ├── _locales/
-            │   ├── trainer_members_en.json
-            │   └── trainer_members_hi.json
-            ├── trainer_members_features.md
-            ├── trainer_members_forbidden.md
-            └── trainer_members_theme_contract.md
+            │   ├── trainer_members_directory_en.json
+            │   └── trainer_members_directory_hi.json
+            ├── trainer_members_directory_features.md
+            ├── trainer_members_directory_forbidden.md
+            └── trainer_members_directory_theme_contract.md
 ```
 
 ### Hyper-Descriptive, Module-Prefixed Naming (AI Context Guarantee)
 
-Every file name MUST make the feature identity immediately explicit. When you tag a file
-in an AI prompt (e.g. `@MembersMemberCard.tsx`), the AI instantly knows which module
+Every file name MUST make the role and submodule identity immediately explicit. When you tag a file
+in an AI prompt (e.g. `@TrainerMembersDirectoryMemberCard.tsx`), the AI instantly knows which role and submodule
 it belongs to — zero ambiguity, zero cross-module hallucination risk.
 
-**Canonical filename grammar for the `trainer_members` feature (role = `trainer`, module = `members`):**
+**Canonical filename grammar for the `trainer_members_directory` sub-module (role = `trainer`, domain = `members`, submodule = `members_directory`):**
 
 ```
-Screens (thin, ≤80 lines, Role+Module prefixed):
-  TrainerMembersListScreen.tsx      ← renders SafeAreaView + StatusBar + TrainerMembersListMainView
-  TrainerMembersDetailScreen.tsx
-  TrainerMembersAddScreen.tsx
-  TrainerMembersNavigator.tsx       ← feature-owned stack navigator
+Screens (thin, ≤80 lines, Role+Submodule prefixed):
+  TrainerMembersDirectoryListScreen.tsx      ← renders SafeAreaView + StatusBar + TrainerMembersDirectoryListMainView
+  TrainerMembersDirectoryDetailScreen.tsx
+  TrainerMembersDirectoryAddScreen.tsx
+  TrainerMembersNavigator.tsx                ← domain-level stack navigator (at domain root screens/)
 
 Main View Orchestrators (inside components/, ≤200 lines):
-  TrainerMembersListMainView.tsx    ← Web equivalent of [ModuleName]Main.tsx
-  TrainerMembersDetailMainView.tsx
-  TrainerMembersAddMainView.tsx
+  TrainerMembersDirectoryListMainView.tsx
+  TrainerMembersDirectoryDetailMainView.tsx
+  TrainerMembersDirectoryAddMainView.tsx
 
-Components / Widgets (PascalCase, Role+Module-prefixed):
-  TrainerMembersMemberCard.tsx      ← Role+Module prefix MANDATORY
-  TrainerMembersMemberListItem.tsx
-  TrainerMembersEmptyState.tsx
-  TrainerMembersListSkeleton.tsx
+Components / Widgets (PascalCase, Role+Submodule-prefixed):
+  TrainerMembersDirectoryMemberCard.tsx      ← Role+Submodule prefix MANDATORY
+  TrainerMembersDirectoryMemberListItem.tsx
+  TrainerMembersDirectoryEmptyState.tsx
+  TrainerMembersDirectoryListSkeleton.tsx
 
-Hooks (camelCase with required `use` prefix + Role+Module name):
-  useTrainerMembers.ts              ← Role+Module prefix MANDATORY
-  useTrainerMembersFilters.ts
-  useTrainerMembersSearch.ts
+Hooks (camelCase with required `use` prefix + Role+Submodule name):
+  useTrainerMembersDirectory.ts              ← Role+Submodule prefix MANDATORY
+  useTrainerMembersDirectoryFilters.ts
+  useTrainerMembersDirectorySearch.ts
 
-API / Types / Schema / Store / Config (dot-notation, role_module-prefixed, lowercase):
-  trainer_members.api.ts
-  trainer_members.types.ts
-  trainer_members.schema.ts
-  trainer_members.store.ts
-  trainer_members.url_config.ts     ← lives inside config/ sub-folder
-  trainer_members.query_keys.ts     ← lives inside api/ sub-folder
+API / Types / Schema / Store / Config (dot-notation, role_submodule-prefixed, lowercase except Store):
+  trainer_members_directory.api.ts
+  trainer_members_directory.types.ts
+  trainer_members_directory.schemas.ts
+  useTrainerMembersDirectoryStore.ts         ← inside state/ sub-folder
+  trainer_members_directory.url_config.ts    ← inside config/ sub-folder
+  trainer_members_directory.query_keys.ts    ← inside api/ sub-folder
 
 Mocks (mutable in-memory state & scenarios):
-  mocks/scenarios/trainer_members.scenarios.ts ← scenarios registry (ACTIVE_RECORDS, EMPTY_DATA, SERVER_500_ERROR, NETWORK_TIMEOUT, UNAUTHORIZED_401)
-  trainer_members.fixtures.ts       ← initial seed data array
-  trainer_members.handlers.ts       ← MSW handlers that READ/MUTATE in-memory state
+  mocks/scenarios/trainer_members_directory.scenarios.ts ← 5 scenarios (ACTIVE_RECORDS, EMPTY_DATA, SERVER_500_ERROR, NETWORK_TIMEOUT, UNAUTHORIZED_401)
+  trainer_members_directory.fixtures.ts      ← initial seed data array
+  trainer_members_directory.handlers.ts      ← MSW handlers that READ/MUTATE in-memory state
 
 Tests (isolated integration & harness):
-  tests/harness/bootstrap.ts        ← standalone harness bootstrap
-  tests/harness/TrainerMembersHarness.tsx ← isolated zero-business test harness
-  tests/trainer_members.integration.test.ts ← integration tests
+  tests/harness/bootstrap.ts                           ← standalone harness bootstrap
+  tests/harness/TrainerMembersDirectoryHarness.tsx     ← isolated zero-business test harness
+  tests/trainer_members_directory.integration.test.tsx ← integration tests
 
 Feature-local utilities (WET — never shared to src/core/):
-  trainerMembersFormatCurrency.ts   ← inside utils/ sub-folder
+  trainerMembersDirectoryFormatCurrency.ts   ← inside utils/ sub-folder
 
 Locale files (co-located, NOT in global src/i18n/):
-  _locales/trainer_members_en.json
-  _locales/trainer_members_hi.json
+  _locales/trainer_members_directory_en.json
+  _locales/trainer_members_directory_hi.json
 
-Mandatory documentation files (feature root level):
-  trainer_members_features.md
-  trainer_members_forbidden.md
-  trainer_members_theme_contract.md
+Mandatory documentation files (sub-module root level):
+  trainer_members_directory_features.md
+  trainer_members_directory_forbidden.md
+  trainer_members_directory_theme_contract.md
 ```
 
-**Why Role+Module prefix on EVERY file?** When you tag a file in an AI prompt (e.g. `@TrainerMembersMemberCard.tsx`), the AI instantly knows which role AND module it belongs to — zero ambiguity, zero cross-role hallucination risk. Without the role prefix, `useMembers.ts` in `frontend_admin/admin_members/` and `useMembers.ts` in `frontend_manager/manager_members/` are indistinguishable in AI context.
+**Why Role+Submodule prefix on EVERY file?** When you tag a file in an AI prompt (e.g. `@TrainerMembersDirectoryMemberCard.tsx`), the AI instantly knows which role AND submodule it belongs to — zero ambiguity, zero cross-role hallucination risk. Without the role prefix, `useMembers.ts` in `frontend_admin/admin_members/members_directory/` and `useMembers.ts` in `frontend_manager/manager_members/members_directory/` are indistinguishable in AI context.
 
 | Pattern | Example | Why permitted |
 |---|---|---|
-| `use` prefix on hooks | `useTrainerMembers.ts` | React/RN framework convention; Role+Module name follows immediately |
-| dot-notation API/type files | `trainer_members.api.ts` | Role+Module name IS the prefix, separated by dot |
-| `*.integration.test.ts` suffix | `trainer_members.integration.test.ts` | Test type suffix is structural, Role+Module still prefixed |
-| `*_features.md`, `*_forbidden.md` | `trainer_members_features.md` | Mandatory doc format — Role+Module name leads |
-| `_locales/{feature}_{lang}.json` | `_locales/trainer_members_en.json` | Explicitly prefixed with Role+Module per Rule 61 |
+| `use` prefix on hooks/stores | `useTrainerMembersDirectory.ts`, `useTrainerMembersDirectoryStore.ts` | React/Zustand convention; Role+Submodule name follows immediately |
+| dot-notation API/type/schema files | `trainer_members_directory.api.ts`, `trainer_members_directory.schemas.ts` | Role+Submodule name IS the prefix, separated by dot |
+| `*.integration.test.tsx` suffix | `trainer_members_directory.integration.test.tsx` | Test type suffix is structural, Role+Submodule still prefixed |
+| `[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md` | `trainer_members_directory_features.md` | Mandatory doc format — Role+Submodule name leads |
+| `_locales/{role}_{submodule}_{lang}.json` | `_locales/trainer_members_directory_en.json` | Explicitly prefixed with Role+Submodule per Rule 61 |
 
 **What is forbidden regardless:**
 ```
 ❌ BAD:  Card.tsx, hook.ts, api.ts, store.ts, types.ts
-❌ BAD:  useData.ts, useMembers.ts, loadItems.ts, getData.ts   ← missing role+module identity
-✅ GOOD: TrainerMembersMemberCard.tsx, useTrainerMembers.ts, trainer_members.api.ts
+❌ BAD:  useData.ts, useMembers.ts, loadItems.ts, getData.ts   ← missing role+submodule identity
+✅ GOOD: TrainerMembersDirectoryMemberCard.tsx, useTrainerMembersDirectory.ts, trainer_members_directory.api.ts
 ```
 
-**AI warning:** Do NOT rename `useTrainerMembers.ts` to `trainerMembersUseHook.ts` or similar to "fix" the prefix. `useTrainerMembers.ts` is the correct, compliant filename.
+**AI warning:** Do NOT rename `useTrainerMembersDirectory.ts` to `trainerMembersDirectoryUseHook.ts` or similar to "fix" the prefix. `useTrainerMembersDirectory.ts` is the correct, compliant filename.
 
 - **No abbreviations:** Never `Btn`, `Nav`, `Util`. Use `Button`, `Navigation`, `Utility`.
 - **Suffix by type:** `...Card`, `...List`, `...Form`, `...Modal`, `...Sheet`, `...EmptyState`.
-- **Exported name = filename:** `TrainerMembersMemberCard.tsx` must export `TrainerMembersMemberCard`.
+- **Exported name = filename:** `TrainerMembersDirectoryMemberCard.tsx` must export `TrainerMembersDirectoryMemberCard`.
   No default exports with a different name — this prevents AI hallucination.
-- **Props interfaces prefixed:** `export interface TrainerMembersMemberCardProps` — never generic `Props`.
+- **Props interfaces prefixed:** `export interface TrainerMembersDirectoryMemberCardProps` — never generic `Props`.
 
 ### Role Isolation
 
@@ -1142,14 +1151,17 @@ Global UI primitives are permitted only when they contain zero business logic.
 > Components that contain domain-specific data/constants MUST be duplicated per feature, NEVER globalized.
 > Global folders are strictly for dumb, zero-business primitives (like raw Buttons, Inputs, Dialogs).
 
-```
+```text
 features/
 ├── frontend_admin/
-│   └── members/      ← AdminMembers — completely isolated
+│   └── admin_members/
+│       └── members_directory/   ← AdminMembersDirectory — completely isolated
 ├── frontend_manager/
-│   └── members/      ← ManagerMembers — isolated, even if visually similar
+│   └── manager_members/
+│       └── members_directory/   ← ManagerMembersDirectory — isolated, even if visually similar
 └── frontend_trainer/
-    └── members/      ← TrainerMembers — isolated
+    └── trainer_members/
+        └── members_directory/   ← TrainerMembersDirectory — isolated
 ```
 
 ## Rule 1A — Architectural Dependency & Interaction Rules
@@ -1183,15 +1195,14 @@ Critical interactions must have:
   in-app navigation — never a second, separately maintained linking map.
 - React Navigation is the canonical navigation framework for this React Native project.
   All navigation requirements in this document apply to React Navigation.
-- Modals, bottom sheets, and nested tab/stack navigators must be defined once at
-  the top of the navigation tree, not re-implemented per screen.
+- App-global modals/navigators live once at root navigation (`src/core/navigation/`), Domain Stack/TopTab shells live once in Tier-3 `screens/[Role][Domain]Navigator.tsx`, and feature-local `@gorhom/bottom-sheet` action panels live strictly inside their Tier-4 sub-module `components/` — never duplicated per child screen.
 
 ### Navigation Ownership Contract
 
 Feature modules MUST NOT edit the root navigation graph unless explicit authorization is granted.
 
-Each feature may expose one read-only navigation descriptor:
-`src/features/frontend_{role}/{role}_{module}/config/{role}_{module}.navigation.ts`
+Each sub-module may expose one read-only navigation descriptor inside its `config/` sub-folder:
+`src/features/frontend_{role}/{role}_{domain}/{domain}_{capability}/config/[role]_[submodule].navigation.ts`
 
 The descriptor may contain only:
 - route names owned by the feature;
@@ -1270,7 +1281,7 @@ State Ownership
 | Anything from an API (lists, details, counts, status) | **Server state** | Managed by TanStack Query v5 for React Native. Never duplicated into a separate "client" state container. **AI BAN:** `isLoading` is banned (use `isPending`). `onSuccess` inside `useQuery` is banned. For `useMutation`, `onSuccess: () => queryClient.invalidateQueries(...)` is **REQUIRED** inside the dedicated mutation hook — this is the canonical cache invalidation pattern (see Rule 60). |
 | UI-only state shared across 2+ components in one feature | **Client state (shared)** | A lightweight, feature-scoped state container (e.g. Zustand). One container per feature — never one giant global store. |
 | UI-only state used by exactly one component | **Client state (local)** | Local component state (`useState`/`useReducer` equivalent, or `React Component` local fields). |
-| Data that must survive app restart offline | **Server state — persisted** | Only when explicitly required — server-state cache persisted to local storage. Must be documented in the feature's `_features.md` (Rule 24), including conflict-resolution strategy. Persistence does not make this a new category; it is still server state, stored locally. |
+| Data that must survive app restart offline | **Server state — persisted** | Only when explicitly required — server-state cache persisted to local storage. Must be documented in the feature's `[role]_[submodule]_features.md` (Rule 24), including conflict-resolution strategy. Persistence does not make this a new category; it is still server state, stored locally. |
 
 **Hard rule:** never copy API response data into the shared client-state
 container "just in case." Components read server state directly through the
@@ -1285,10 +1296,9 @@ Derived calculations (e.g., `fullName`, `membershipStatus`, `expiryIndicator`) M
 
 - All non-trivial forms use a form-management library + a schema-validation
   library, kept separate from each other.
-- **Enforced Stack:** React Hook Form (v7) + Zod. 
-- **AI BAN:** The v6 `import { useForm, FormProvider }` without proper v7 register patterns is STRICTLY BANNED. Do not hallucinate legacy v6 patterns.
-- Validation schema/rules live in the feature's `schemas/` (or `validators/`)
-  folder — never written inline inside the widget/component.
+- **Enforced Stack:** React Hook Form (v7) + Zod (`@hookform/resolvers/zod` or manual Zod safeParse adapter).
+- **AI BAN:** Legacy v6 `useForm`/`errors` patterns (v6 top-level `errors` instead of `formState: { errors }`, or calling DOM `register()` without `<Controller>`/`useController` in React Native) are STRICTLY BANNED. Use `import { useForm, Controller } from 'react-hook-form';` with controlled RN inputs.
+- Validation schema/rules live in the sub-module's `schemas/` folder — never written inline inside the widget/component.
 - Client-side validation messages are for immediate UX feedback only. The
   backend's validation response (see Rule 7) is the final source of truth for
   what's actually accepted — never assume client validation alone is sufficient.
@@ -1296,7 +1306,7 @@ Derived calculations (e.g., `fullName`, `membershipStatus`, `expiryIndicator`) M
 ## Rule 5A — Interface, Schema, & TypeScript Strictness
 
 - **Type Isolation (No Inline String Type Unions):** Never hardcode string type unions (e.g., `'idle' | 'loading' | 'success' | 'error'`) inline inside interfaces or component definitions. Always extract these into a named type in the module's `types/` folder.
-- **Absolute Imports Mandate:** Every import across the mobile codebase MUST use the `@/...` path alias (e.g., `@/features/frontend_manager/manager_members/hooks/useManagerMembers`). Relative imports (`./` or `../`) are STRICTLY FORBIDDEN except within the same file's immediate test co-location. Configure `tsconfig.json` with `"paths": { "@/*": ["src/*"] }`.
+- **Absolute Imports Mandate:** Every import across the mobile codebase MUST use the `@/...` path alias (e.g., `@/features/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryList`). Relative imports (`./` or `../`) are STRICTLY FORBIDDEN except within the same file's immediate test co-location. Configure `tsconfig.json` with `"paths": { "@/*": ["src/*"] }`.
 - **No Barrel Files:** Place schemas and constants strictly in their respective folders (`schemas/`, `config/`). Do NOT create barrel files (`index.ts`) to re-export them. Import the specific file directly using absolute imports.
 - **TypeScript Strictness:**
   - `any` is strictly forbidden. Use `unknown` and narrow safely.
@@ -1352,7 +1362,7 @@ Every feature API contract MUST define:
 A finding code explains the issue.
 A delivery/blocking status explains the final execution outcome.
 
-The API transport layer (`src/core/network/networkClient.ts`) consumes canonical `ApiResponse<T>` (`ApiSuccess<T> | ApiFailure`), and maps HTTP/network failures into a normalized client error (`NormalizedApiError`) thrown cleanly to TanStack Query (`useQuery.isError` / `useMutation.onError`) when the query/mutation hook unwraps `response.data`:
+The API transport layer (`src/core/network/networkClient.ts`) returns `Promise<ApiResponse<T>>` (`ApiSuccess<T> | ApiFailure`). Query hooks MUST check `if (!response.success) throw toNormalizedApiError(response)` so TanStack Query `useQuery` populates native `isError` / `error` (`NormalizedApiError`) and `data` (`ApiSuccess<T>`). Mutation hooks return `Promise<ApiResponse<T>>` cleanly (or throw `NormalizedApiError` on unrecoverable transport failure), handled via `handleValidationErrors()` in `onSuccess`/`onError`:
 ```typescript
 export interface NormalizedApiError {
   code: string; // mapped from ApiFailure.errorCode (or transport fallback)
@@ -1426,23 +1436,23 @@ Financial, destructive, identity, role, permission, and tenant-changing mutation
 the same explicit verb naming defined by the supplied feature API contract:
 - `fetchMembers(params)` — paginated list
 - `fetchMemberById(id)` — single entity
-- `createMember(dto)` — POST creation
-- `updateMember(id, dto)` — PATCH/PUT update
-- `deleteMember(id)` — DELETE
+- `createMember(dto, idempotencyKey)` — POST creation (Rule 53)
+- `updateMember(id, dto, idempotencyKey)` — PATCH/PUT update (Rule 53)
+- `deleteMember(id, idempotencyKey)` — DELETE (Rule 53)
 - `exportMembersReport(params)` — report/export
 
 **Non-CRUD Domain Action Verbs:** For domain actions that are not standard CRUD operations,
-use the **exact operation name defined by the supplied feature/API contract**. Mobile architecture
+use the **exact operation name defined by the supplied feature/API contract** (and include mandatory `idempotencyKey` on POST/PATCH/PUT/DELETE per Rule 53). Mobile architecture
 MUST remain decoupled from server-side implementation details.
 Only the external API operation/contract is authoritative.
 
 ```typescript
-// Domain action verb examples — match the external API contract exactly:
-renewMembership(memberId, dto)      // POST /api/v1/members/:id/renew
-suspendMember(memberId, dto)        // POST /api/v1/members/:id/suspend
-restoreMember(memberId)             // POST /api/v1/members/:id/restore
-activateMember(memberId)            // POST /api/v1/members/:id/activate
-assignTrainer(memberId, trainerId)  // POST /api/v1/members/:id/assign-trainer
+// Domain action verb examples — match the external API contract & Rule 53 idempotencyKey exactly:
+renewMembership(memberId, dto, idempotencyKey)      // POST /api/v1/members/:id/renew
+suspendMember(memberId, dto, idempotencyKey)        // POST /api/v1/members/:id/suspend
+restoreMember(memberId, idempotencyKey)             // POST /api/v1/members/:id/restore
+activateMember(memberId, idempotencyKey)            // POST /api/v1/members/:id/activate
+assignTrainer(memberId, trainerId, idempotencyKey)  // POST /api/v1/members/:id/assign-trainer
 ```
 
 AI agents must never invent arbitrary function names like `loadData()`, `getData()`,
@@ -1473,7 +1483,7 @@ the feature is considered complete:
 ```text
 UI Requirement
       ↓
-Feature API Contract (_features.md § API Contract)
+Feature API Contract (`[role]_[submodule]_features.md` § API Contract)
       ↓
 Type / Model (*.types.ts / models/*.)
       ↓
@@ -1514,21 +1524,21 @@ When the backend is unavailable, the `mocks/` folder MUST maintain an in-memory 
 A toast-only mutation success that leaves the mock list unchanged is **FORBIDDEN**. The mock handlers MUST mutate the in-memory array so that when TanStack Query invalidates and refetches, the updated list is returned.
 
 Structure inside `mocks/`:
-- `[role_module].fixtures.ts` — initial seed data (exported mutable array)
-- `[role_module].handlers.ts` — MSW handlers that read/mutate the in-memory state
+- `[role]_[submodule].fixtures.ts` — initial seed data (exported mutable array)
+- `[role]_[submodule].handlers.ts` — MSW handlers that read/mutate the in-memory state
 
 ```typescript
-// mocks/manager_members.fixtures.ts
-export let memberFixtures: Member[] = [
+// mocks/manager_members_directory.fixtures.ts
+export const memberFixtures: Member[] = [
   { id: '1', name: 'Rahul Sharma', status: MemberStatus.ACTIVE, ... },
   { id: '2', name: 'Priya Singh', status: MemberStatus.EXPIRED, ... },
 ];
 
-// mocks/manager_members.handlers.ts
+// mocks/manager_members_directory.handlers.ts
 http.post(MANAGER_MEMBERS_DIRECTORY_API.CREATE, async ({ request }) => {
   const dto = createMemberSchema.parse(await request.json());
-  const newMember = { id: generateIdempotencyKey(), ...dto };
-  memberFixtures.push(newMember); // ✅ MUTATES in-memory state
+  const newMember: Member = { id: generateIdempotencyKey(), status: MemberStatus.ACTIVE, ...dto };
+  memberFixtures.push(newMember); // ✅ MUTATES shared array in place
   return HttpResponse.json({
     success: true,
     message: 'Member created successfully',
@@ -1538,7 +1548,8 @@ http.post(MANAGER_MEMBERS_DIRECTORY_API.CREATE, async ({ request }) => {
   }, { status: 201 });
 }),
 http.delete(MANAGER_MEMBERS_DIRECTORY_API.DELETE(':id'), ({ params }) => {
-  memberFixtures = memberFixtures.filter(m => m.id !== params.id); // ✅ MUTATES
+  const idx = memberFixtures.findIndex((m) => m.id === String(params.id));
+  if (idx !== -1) memberFixtures.splice(idx, 1); // ✅ MUTATES in place without ESM import reassignment
   return HttpResponse.json({
     success: true,
     message: 'Member deleted successfully',
@@ -1565,21 +1576,21 @@ the mock response used in tests and development MUST:
    `EmptyState` component.
 4. Support an **error scenario** that visibly triggers the error fallback.
 
-### Mock Scenarios Registry (`mocks/scenarios/[role_module].scenarios.ts`)
+### Mock Scenarios Registry (`mocks/scenarios/[role]_[submodule].scenarios.ts`)
 
-Every mobile feature module's mock suite MUST define a canonical scenarios registry at `mocks/scenarios/[role_module].scenarios.ts`.
+Every mobile sub-module's mock suite MUST define a canonical scenarios registry at `mocks/scenarios/[role]_[submodule].scenarios.ts`.
 This ensures any engineer or AI agent can immediately switch scenarios and verify all mobile UI states deterministically without manual mocking hacks.
 
 Standard mandatory scenario keys:
 1. `ACTIVE_RECORDS` (Default): Standard populated dataset for normal list/card rendering.
 2. `EMPTY_DATA`: Zero records array (`data: []`, `total: 0`) to verify the module's `EmptyState` component.
 3. `SERVER_500_ERROR`: Simulated 500 error response to verify the module's `ErrorFallback` boundary and retry button.
-4. `NETWORK_TIMEOUT`: Simulated high latency (15,000ms delay) to verify loading skeletons, button disabled states, and offline alerts.
+4. `NETWORK_TIMEOUT`: Simulated high latency (15,000ms delay, exceeding `TIMEOUT_CONFIG.DEFAULT`) to verify loading skeletons, disabled submit buttons, and request timeout alerts (while the harness's `OFFLINE_DISCONNECTED` toggle verifies `OfflineBanner`/`OfflineBlocker`).
 5. `UNAUTHORIZED_401` / `FORBIDDEN_403`: Session expiry or permission denial to verify auth recovery and session expiry toast.
 
 ```typescript
-// Example: mocks/scenarios/manager_members.scenarios.ts
-export const MANAGER_MEMBERS_SCENARIOS = {
+// Example: mocks/scenarios/manager_members_directory.scenarios.ts
+export const MANAGER_MEMBERS_DIRECTORY_SCENARIOS = {
   ACTIVE_RECORDS: {
     status: 200,
     envelope: {
@@ -1642,9 +1653,9 @@ export const MANAGER_MEMBERS_SCENARIOS = {
 } as const;
 ```
 
-### Standalone Module Harness / Bootstrap (`tests/harness/bootstrap.ts` / `[Feature]Harness.tsx`)
+### Standalone Module Harness / Bootstrap (`tests/harness/bootstrap.ts` / `[Role][Submodule]Harness.tsx`)
 
-To guarantee absolute **Feature ZIP Portability**, every mobile feature module MUST include a self-contained mounting harness located inside `tests/harness/` (e.g., `MembersHarness.tsx` or `bootstrap.ts`).
+To guarantee absolute **Feature ZIP Portability**, every mobile sub-module MUST include a self-contained mounting harness located inside `tests/harness/` (e.g., `ManagerMembersDirectoryHarness.tsx` or `bootstrap.ts`).
 
 The Harness MUST:
 1. Initialize the module's MSW worker with the active scenario;
@@ -1766,7 +1777,7 @@ business data hides an incomplete mock/API response. The correct fix is:
 
 ```text
 UI requires field
-→ update API contract in _features.md
+→ update API contract in `[role]_[submodule]_features.md`
 → update Type / Model
 → update Schema / Validator
 → update mock/stub response
@@ -1780,13 +1791,13 @@ When the real API endpoint becomes available:
 - The feature API client MUST remain the same unless the backend contract
   legitimately changes (see the supplied feature API contract).
 - Any contract change MUST update the corresponding Type/Model, Schema/Validator,
-  mock response, `_features.md` API Contract, and tests in the same change.
+  mock response, `[role]_[submodule]_features.md` API Contract, and tests in the same change.
 
 ### AI Verification Requirement
 
 Before declaring a mobile feature complete, the AI MUST verify:
 
-1. Every displayed data field has a documented source in `_features.md § API Contract`.
+1. Every displayed data field has a documented source in `[role]_[submodule]_features.md § API Contract`.
 2. Every source field exists in the feature's Type/Model.
 3. Every required field is present in the mock/stub response.
 4. Every mock field is consumed correctly by the UI.
@@ -1804,7 +1815,7 @@ visually renders with placeholder values.
 
 ## Rule 7B — URL Config Contract
 
-Every feature module MUST have exactly one `[role]_[submodule].url_config.ts` (e.g., `manager_members.url_config.ts`).
+Every autonomous sub-module MUST have exactly one `config/[role]_[submodule].url_config.ts` (e.g., `config/manager_members_directory.url_config.ts`).
 
 **Placement:** This file lives inside the Tier-4 sub-module's `config/` sub-folder (e.g., `src/features/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config.ts`), NOT at the Tier-3 domain root.
 
@@ -1870,9 +1881,9 @@ Whenever data belongs to a specific resource, query keys MUST include the resour
   ['members']
   ['profile']
 
-✅ Required (module + session QueryTenantScope + resource identity):
-  ['manager_members', tenantScope.tenantId, tenantScope.branchId ?? 'all', tenantScope.userId, 'detail', memberId]
-  ['admin_attendance', tenantScope.tenantId, tenantScope.branchId ?? 'all', tenantScope.userId, 'list', { page: 1 }]
+✅ Required (sub-module + session QueryTenantScope + resource identity):
+  ['manager_members_directory', tenantScope.tenantId, tenantScope.branchId ?? 'all', tenantScope.userId ?? 'anon', 'detail', memberId]
+  ['admin_attendance_dashboard', tenantScope.tenantId, tenantScope.branchId ?? 'all', tenantScope.userId ?? 'anon', 'list', { page: 1 }]
 ```
 
 Two different resources MUST NOT share the same cache entry. Resource identity must remain consistent across:
@@ -1883,25 +1894,26 @@ A route representing Resource A MUST NOT display cached data from Resource B. Th
 
 ### Dedicated Mutation Hook Rule
 
-Mutations MUST be orchestrated through dedicated, named mutation hooks (e.g., `useCreateMember.ts`, `useDeleteMember.ts`).
+Mutations MUST be orchestrated through dedicated, named mutation hooks (e.g., `useManagerMembersDirectoryCreate.ts`, `useManagerMembersDirectoryDelete.ts`).
 Screens and components MUST NEVER call `useMutation` directly or mix mutation logic inside JSX or Screen components.
 
 ```typescript
 // ❌ BAD — mutation logic inlined in screen
-function ManagerMembersAddScreen() {
+function ManagerMembersDirectoryAddScreen() {
   const { mutate } = useMutation({ mutationFn: createMember });
   // ...
 }
 
 // ✅ GOOD — dedicated mutation hook with onSuccess cache invalidation
-// hooks/useCreateManagerMember.ts
-export function useCreateManagerMember(tenantScope: QueryTenantScope) {
+// hooks/useManagerMembersDirectoryCreate.ts
+export function useManagerMembersDirectoryCreate(tenantScope: QueryTenantScope) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: createMember,
-    onSuccess: () => {
+    onSuccess: (response) => {
+      if (!response.success) return;
       // onSuccess IS REQUIRED here for cache invalidation — this is the canonical pattern
-      queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_QUERY_KEYS.lists(tenantScope) });
+      queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.lists(tenantScope) });
     },
   });
 }
@@ -1927,7 +1939,7 @@ const [rawSearchQuery, setRawSearchQuery] = useState('');
 const debouncedSearch = useDebounce(rawSearchQuery, 300);
 
 // TanStack Query consumes the debounced value only
-const { data, isPending } = useManagerMembersList({ search: debouncedSearch, page: 1 });
+const { data, isPending } = useManagerMembersDirectoryList({ search: debouncedSearch, page: 1 });
 ```
 
 ## Rule 9 — Images & Media Assets
@@ -1974,7 +1986,7 @@ Every user-browsable list (`FlatList` / `FlashList`) that displays server-fetche
 
 ```typescript
 // ✅ REQUIRED — every server-backed FlatList/FlashList
-const { data, isPending, isRefetching, refetch } = useManagerMembers(params);
+const { data, isPending, isRefetching, refetch } = useManagerMembersDirectoryList(params);
 
 <FlashList
   data={data?.data ?? []}
@@ -2020,9 +2032,9 @@ Rules:
 - Isolate genuinely divergent iOS/Android implementations into separate
   platform-specific files (e.g. `.ios.ts`, `.android.ts`) — not scattered inline
   platform checks throughout shared files.
-- Inline `Platform.OS` / `Platform.select` checks MUST NOT exceed 2 occurrences per file (restricted strictly to minor style offsets such as shadow or border-radius). Any component requiring 3 or more platform checks MUST be split into `.ios.tsx` and `.android.tsx` files.
+- Inline `Platform.OS` / `Platform.select` checks MUST NOT exceed 2 occurrences per file (restricted strictly to minor platform ergonomics such as Rule 10A `<KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>` or shadow/border-radius offsets). Any component requiring 3 or more platform checks MUST be split into `.ios.tsx` and `.android.tsx` files.
 - Every platform-specific behavior (permission dialog wording, native UI
-  quirks) must be noted in that feature's `_features.md` (Rule 24).
+  quirks) must be noted in that feature's `[role]_[submodule]_features.md` (Rule 24).
 
 ## Rule 14 — Permissions & Native Modules
 
@@ -2051,17 +2063,17 @@ Rules:
   is opt-in per feature, explicitly justified — not a blanket architecture
   decision.
 - Any feature requiring offline reads persists its server-state cache (Rule 4)
-  to local storage, documented in that feature's `_features.md`, including
+  to local storage, documented in that feature's `[role]_[submodule]_features.md`, including
   cache invalidation triggers.
 - Any offline write (queued mutation) requires an explicit, written
   conflict-resolution strategy — never silently assume "last write wins."
 - **OfflineBanner vs OfflineBlocker distinction (MANDATORY):**
-  - `[Feature]OfflineBanner` — inline non-blocking banner shown when network is lost BUT cached data is still visible. User can still browse stale data.
-  - `[Feature]OfflineBlocker` — full-screen blocking component shown ONLY when the feature has NO cached data AND requires network to function at all (e.g., payment processing). Never use `OfflineBlocker` when cached data can be shown. Only for features that explicitly declare offline support in `_features.md`.
+  - `[Role][Submodule]OfflineBanner` — inline non-blocking banner shown when network is lost BUT cached data is still visible. User can still browse stale data.
+  - `[Role][Submodule]OfflineBlocker` — full-screen blocking component shown ONLY when the feature has NO cached data AND requires network to function at all (e.g., payment processing). Never use `OfflineBlocker` when cached data can be shown. Only for features that explicitly declare offline support in `[role]_[submodule]_features.md`.
 
 ### Offline Support Contract
 
-Offline support is declared feature-by-feature in `_features.md`.
+Offline support is declared feature-by-feature in `[role]_[submodule]_features.md`.
 
 For each offline-enabled feature document:
 - Readable resources eligible for cache;
@@ -2093,22 +2105,23 @@ For each offline-enabled feature document:
 ```text
 mobile_e2e/
 └── frontend_{role}_e2e/
-    └── {role}_{module}/
-        ├── {role}_{module}.yaml
-        └── helpers/
-            └── login.yaml
+    └── {role}_{domain}/
+        └── {domain}_{capability}/
+            ├── {role}_{submodule}.yaml
+            └── helpers/
+                └── login.yaml
 ```
-The canonical path is `mobile_e2e/frontend_{role}_e2e/{role}_{feature}/{role}_{feature}.yaml`.
-Never dump executable E2E YAML files into the `src/features/` folder. The feature's `_features.md` MUST reference its corresponding Maestro suite, but executable E2E assets remain exclusively in `mobile_e2e/`.
-Each `mobile_e2e/frontend_{role}_e2e/{role}_{module}/` folder is self-contained. Business-specific E2E helpers MUST be duplicated at module level under strict WET. No shared global `mobile_e2e` helper directory is permitted.
-  2. **WET Over DRY (Module-Level Isolation):** Mobile E2E tests must be 100% self-contained at the **MODULE level**. Do NOT create a global `shared/` or `utils/` folder for E2E. If both the `manager_members` test and `manager_dashboard` test need a login helper script, duplicate it directly into BOTH folders.
-     - **Why:** If a bug occurs in the manager_members mobile flow, a developer must be able to ZIP only the `mobile_e2e/frontend_manager_e2e/manager_members/` folder and feed it to an AI. If the AI is missing parent helpers, it loses context and breaks the test.
-  3. **No Cross-Module Imports:** A test script in `frontend_manager_e2e/manager_members/` MUST NOT import a fixture or helper from `frontend_manager_e2e/manager_dashboard/`. Isolation is absolute.
+The canonical path is `mobile_e2e/frontend_{role}_e2e/{role}_{domain}/{domain}_{capability}/{role}_{submodule}.yaml`.
+Never dump executable E2E YAML files into the `src/features/` folder. The sub-module's `[role]_[submodule]_features.md` MUST reference its corresponding Maestro suite, but executable E2E assets remain exclusively in `mobile_e2e/`.
+Each `mobile_e2e/frontend_{role}_e2e/{role}_{domain}/{domain}_{capability}/` folder is self-contained. Business-specific E2E helpers MUST be duplicated at sub-module level under strict WET. No shared global `mobile_e2e` helper directory is permitted.
+  2. **WET Over DRY (Sub-Module-Level Isolation):** Mobile E2E tests must be 100% self-contained at the **SUB-MODULE level**. Do NOT create a global `shared/` or `utils/` folder for E2E. If both `manager_members/members_directory/` and `manager_dashboard/dashboard_overview/` tests need a login helper script, duplicate it directly into BOTH folders.
+     - **Why:** If a bug occurs in the `manager_members/members_directory/` mobile flow, a developer must be able to ZIP only the `mobile_e2e/frontend_manager_e2e/manager_members/members_directory/` folder and feed it to an AI. If the AI is missing parent helpers, it loses context and breaks the test.
+  3. **No Cross-Module Imports:** A test script in `frontend_manager_e2e/manager_members/members_directory/` MUST NOT import a fixture or helper from `frontend_manager_e2e/manager_dashboard/dashboard_overview/` or sibling sub-modules. Isolation is absolute.
 - Native modules (camera, biometrics, secure storage, notifications) are
   mocked at the test boundary — unit and component tests never touch a real
   native API.
 - No feature is considered complete without its core logic/component tests
-  passing — tracked in that feature's `_features.md` checklist.
+  passing — tracked in that sub-module's `[role]_[submodule]_features.md` checklist.
 
 ### AI Test Integrity Gate
 
@@ -2217,7 +2230,7 @@ The config module MUST:
   which validates presence/shape at app startup or runtime.
 
 > **Separation of Infra vs Feature URL Concerns:** Rule 20 governs the BASE URL (scheme + host + port) only.
-> Feature endpoint PATHS live in each feature's `config/manager_members.url_config.ts` (Rule 7B).
+> Feature endpoint PATHS live in each sub-module's `config/manager_members_directory.url_config.ts` (Rule 7B).
 > These two concerns MUST NEVER be merged into a single file or a single rule.
 
 ## Rule 21 — Over-The-Air (OTA) Updates & Hotfix Strategy
@@ -2251,7 +2264,7 @@ Every pull request affecting mobile code MUST run and pass:
 7. File-size ceiling check (Screen ≤80, Component ≤200, Hook ≤150, Store ≤180, Util ≤120 lines)
 8. Raw visual-value / token enforcement check
 9. Theme token synchronization and contrast check (WCAG AA 4.5:1)
-10. Deterministic testID coverage check (`[role]_[module]-[component]-[action/state]`)
+10. Deterministic testID coverage check (`[role]_[submodule]-[component]-[action/state]`)
 11. Forbidden dependency/import check (no `expo-*`, no `react-native-vector-icons`)
 12. Secret scan
 13. Dependency vulnerability scan (SCA)
@@ -2272,7 +2285,7 @@ The repository MUST expose these stable scripts or equivalent CI jobs:
 - `npm run design:tokens` (verifies zero raw hex colors and 100% token usage)
 - `npm run design:contrast` (verifies WCAG AA 4.5:1 contrast on semantic pairs)
 - `npm run accessibility:static` (verifies accessible names, roles, and touch targets)
-- `npm run docs:validate` (verifies presence and freshness frontmatter of _features.md, _forbidden.md, _theme_contract.md)
+- `npm run docs:validate` (verifies presence and freshness frontmatter of `[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`)
 - `npm run security:secrets` (verifies zero committed credentials or keys)
 - `npm run security:dependencies` (runs npm audit / SCA scan)
 - `npm run e2e:maestro` (executes Maestro YAML suites)
@@ -2286,14 +2299,14 @@ Every CI job MUST report:
 A passing check without file-level evidence is insufficient for compliance reporting.
 
 ### Mechanical CI Failure Conditions (FAIL if):
-- `../../frontend_*` imports a sibling feature
-- any feature imports from another feature except explicitly permitted read-only type contracts
+- `../../frontend_*` or `@/features/frontend_*` imports a sibling domain or sibling sub-module
+- any feature imports from another feature (Rule 28 Strict WET: zero cross-feature or cross-submodule imports)
 - `index.ts` or `index.tsx` exists as a barrel file
 - `expo-*` or `@expo/*` is imported
 - `react-native-vector-icons` is imported
 - raw `#hex` / `rgb` / `rgba` visual color appears in feature UI
 - static `tokenDefinitions.ts`, `lightTheme.ts`, `darkTheme.ts`, or any raw `tokens` file is imported directly in feature UI (must use `useThemeTokens()`)
-- a feature lacks `_features.md`, `_forbidden.md`, or `_theme_contract.md`
+- a feature lacks `[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, or `[role]_[submodule]_theme_contract.md`
 - a screen exceeds its documented responsibility boundary (e.g. direct API calls)
 - an interactive control lacks a stable `testID`
 
@@ -2348,8 +2361,7 @@ Telemetry MUST NOT contain:
 All telemetry fields must pass through the central PII-redaction layer in `src/core/observability/sanitizeTelemetry.ts`.
 
 - Crash reporting and JS exception tracking wired at app root, before
-  any other initialization — use a React Native crash-reporting SDK
-  (e.g. Sentry or Firebase Crashlytics).
+  any other initialization — use `@sentry/react-native` (approved in the Locked NPM Package Registry; NEVER install unapproved crash SDKs like Firebase Crashlytics).
 - Every centralized module (network client, storage, permissions) reports
   errors with enough context (feature name, action attempted) to trace an
   issue without needing physical device logs.
@@ -2361,17 +2373,17 @@ All telemetry fields must pass through the central PII-redaction layer in `src/c
 
 **This is the most important rule for AI-driven development.**
 
-Every feature folder MUST contain a file named `[featureName]_features.md`.
+Every autonomous sub-module root MUST contain a file named `[role]_[submodule]_features.md`.
 This file is the single source of truth for that feature — an AI given ONLY
 this file plus the feature folder must be able to fully understand, modify,
 or debug it without reading any other part of the codebase.
 
-**Before modifying a feature, read its `_features.md` in full first.**
+**Before modifying a feature, read its `[role]_[submodule]_features.md` in full first.**
 If it is missing or stale, updating it is part of the same change — a feature
 is never "done" while its context file is out of date.
 
 ### Source Code as Last Resort Mandate
-An AI agent or engineer MUST be able to completely understand the feature's business purpose, user flows, state lifecycle, API contracts, permissions, test requirements, and edge cases purely by reading `_features.md` and `_forbidden.md`.
+An AI agent or engineer MUST be able to completely understand the feature's business purpose, user flows, state lifecycle, API contracts, permissions, test requirements, and edge cases purely by reading `[role]_[submodule]_features.md` and `[role]_[submodule]_forbidden.md`.
 - **The Rule:** Source code inspection MUST be the last resort, never the starting point.
 - **The Rationale:** When an AI is forced to reverse-engineer business intent from JSX markup and complex React hooks, hallucinations soar to 80%. When the AI operates against verified contract documentation, guessing drops below 5%. If an AI cannot understand the feature without opening source code files, the documentation has FAILED.
 
@@ -2422,30 +2434,30 @@ memberships, record payments, and assign diet/workout plans. Trainers see ONLY t
 assigned members with no financial data visible.
 
 ## Screens & Entry Points
-| MembersListScreen   | members/list       | MANAGER (all members), TRAINER (assigned only) |
-| MembersDetailScreen | members/detail/:id | MANAGER, TRAINER                               |
-| MembersAddScreen    | members/add        | MANAGER only                                   |
+| ManagerMembersDirectoryListScreen   | ManagerMembersDirectoryList   | MANAGER (all members), TRAINER (assigned only) |
+| ManagerMembersDirectoryDetailScreen | ManagerMembersDirectoryDetail | MANAGER, TRAINER                               |
+| ManagerMembersDirectoryAddScreen    | ManagerMembersDirectoryAdd    | MANAGER only                                   |
 
 ## Edge Cases / AI Warnings
 - Deleting a member removes ALL their membership history permanently. The confirmation
   bottom sheet must explicitly state this. Do not soften the message.
 - The Add Member form is a 3-step wizard. Step 2 fetches live plan data from fetchPlans()
   — do NOT hardcode plan options in the form.
-- Phone numbers must be masked (98****2310) in MembersMemberCard — full number visible
-  only in MembersDetailScreen. Never remove masking from the list view.
-- Member IDs are UUIDs. Never use array index as a FlatList/FlatList key.
+- Phone numbers must be masked via `maskSensitiveData()` in `ManagerMembersDirectoryCard` — full number visible
+  only in `ManagerMembersDirectoryDetailScreen`. Never remove masking from the list view.
+- Member IDs are UUIDs. Never use array index as a FlashList/FlatList key.
 ```
 
 **The rule:** if a section contains "TBD", "Handles X operations", "Do not bypass API
 interceptors", or any other generic filler, the documentation **FAILS** this rule and
 must be rewritten before the feature is considered complete.
 
-### Mandatory `_features.md` Template with Content Requirements
+### Mandatory `[role]_[submodule]_features.md` Template with Content Requirements
 
-Every `_features.md` MUST use this structure. Each section has mandatory content depth
+Every `[role]_[submodule]_features.md` MUST use this structure. Each section has mandatory content depth
 requirements listed inline.
 
-```markdown
+````markdown
 ---
 feature: "[role]_[submodule]"
 owner_role: "[role]"
@@ -2514,9 +2526,9 @@ Each row must have a real Purpose description, real API endpoints, and an accura
 
 | Screen / Sheet | Route / Stack Name | What the User Can Do | Key Components | Main API Calls | Status |
 |---|---|---|---|---|---|
-| Members List | `ManagerMembersList` | View paginated list, search, pull-to-refresh, tap card to navigate to detail | `ManagerMembersMemberCard.tsx`, `ManagerMembersFilterSheet.tsx` | `fetchMembers()` | Complete |
-| Member Detail | `ManagerMembersDetail` | View profile tabs, status badge, renewal CTA | `ManagerMembersDetailHeader.tsx`, `ManagerMembersTabs.tsx` | `fetchMemberById()` | Complete |
-| Add Member Sheet | `ManagerMembersAdd` | 3-step registration wizard: Personal Info → Plan → Payment | `ManagerMembersAddForm.tsx` | `createMember()` | Complete |
+| Members List | `ManagerMembersDirectoryList` | View paginated list, search, pull-to-refresh, tap card to navigate to detail | `ManagerMembersDirectoryCard.tsx`, `ManagerMembersDirectoryFilterSheet.tsx` | `fetchMembers()` | Complete |
+| Member Detail | `ManagerMembersDirectoryDetail` | View profile tabs, status badge, renewal CTA | `ManagerMembersDirectoryDetailHeader.tsx`, `ManagerMembersDirectoryDetailTabs.tsx` | `fetchMemberById()` | Complete |
+| Add Member Sheet | `ManagerMembersDirectoryAdd` | 3-step registration wizard: Personal Info → Plan → Payment | `ManagerMembersDirectoryAddForm.tsx` | `createMember()` | Complete |
 
 ### Component Responsibility Map
 [REQUIRED: Lists every component file with a one-line responsibility statement so an AI knows exactly which file to open.]
@@ -2525,42 +2537,42 @@ Each row must have a real Purpose description, real API endpoints, and an accura
 |---|---|
 | `ManagerMembersDirectoryListScreen.tsx` | Thin screen orchestrator (≤80 lines). Renders `SafeAreaView`, `<StatusBar>`, and `MainView`. |
 | `ManagerMembersDirectoryListMainView.tsx` | Composes header, search bar, and FlashList. Zero direct API calls. |
-| `ManagerMembersMemberCard.tsx` | Single list item with masked phone. Handles tap → navigates to detail. |
-| `ManagerMembersDetailScreen.tsx` | Screen wrapper for member profile. Extracts route param `memberId`. |
-| `ManagerMembersEmptyState.tsx` | Empty state shown when list has zero items. Has "Add Member" CTA. |
-| `ManagerMembersListSkeleton.tsx` | Loading skeleton matching member card dimensions. |
+| `ManagerMembersDirectoryCard.tsx` | Single list item with masked phone. Handles tap → navigates to detail. |
+| `ManagerMembersDirectoryDetailScreen.tsx` | Screen wrapper for member profile. Extracts route param `memberId`. |
+| `ManagerMembersDirectoryEmptyState.tsx` | Empty state shown when list has zero items. Has "Add Member" CTA. |
+| `ManagerMembersDirectoryListSkeleton.tsx` | Loading skeleton matching member card dimensions. |
 
 ## 3. Navigation Contract & User Flows
 [REQUIRED: Document internal screen route names, typed navigation params, and 2–4 most important multi-step user journeys.]
 
 ```typescript
-export type ManagerMembersParamList = {
-  ManagerMembersList: { statusFilter?: string };
-  ManagerMembersDetail: { memberId: string };
-  ManagerMembersAdd: undefined;
+export type ManagerMembersDirectoryParamList = {
+  ManagerMembersDirectoryList: { statusFilter?: string };
+  ManagerMembersDirectoryDetail: { memberId: string };
+  ManagerMembersDirectoryAdd: undefined;
 };
 ```
 
 ### Flow 1: Add New Member
-1. Manager taps "Add Member" FAB in `ManagerMembersListScreen`
-2. `ManagerMembersAdd` screen/sheet pushes onto stack
+1. Manager taps "Add Member" FAB in `ManagerMembersDirectoryListScreen`
+2. `ManagerMembersDirectoryAdd` screen/sheet pushes onto stack
 3. 3-step form: Personal Info → Plan Selection (fetches live plans) → Payment
-4. On submit: `createMember(dto)` called with `Idempotency-Key: UUIDv4`
+4. On submit: `createMember(dto, idempotencyKey)` called with `Idempotency-Key: UUIDv4`
 5. On success: query cache invalidated, sheet dismisses, toast shows backend message
 6. On error: form preserves entered data, inline error displayed from `response.validationErrors` or `response.message`
 
 ### Flow 2: View & Renew Member
-1. User taps member card in list → `navigation.navigate('ManagerMembersDetail', { memberId })`
-2. Detail screen fetches member profile via `useManagerMembersDetail(memberId)`
+1. User taps member card in list → `navigation.navigate(MANAGER_MEMBERS_DIRECTORY_ROUTES.DETAIL, { memberId })`
+2. Detail screen fetches member profile via `useManagerMembersDirectoryDetail(memberId)`
 3. User taps "Renew" CTA → bottom sheet opens with pre-filled plan
-4. On confirm: `renewMembership(id, dto)` called → query cache invalidated → toast displayed
+4. On confirm: `renewMembership(id, dto, idempotencyKey)` called → query cache invalidated → toast displayed
 
 ### Logical Integration Points (Zero Code Imports)
 | Target Domain / Feature | Interaction Type | Data Flow / Event | Isolation Mechanism |
 |---|---|---|---|
-| `admin_members` | Entity Identity | Consumes `memberId` via route params | Zero code imports; state passed purely via typed route params |
-| `admin_billing` | Payment Status | Triggers billing stack redirect or receives payment verification via API | Decoupled via centralized API endpoint / route config |
-| `notifications` | Async Alert | Dispatches or listens to server-sent WebSocket events | Centralized `WebSocketContext` at `src/core/`, zero feature-to-feature imports |
+| `admin_members/members_directory` | Entity Identity | Consumes `memberId` via route params | Zero code imports; state passed purely via typed route params |
+| `admin_billing/billing_payments` | Payment Status | Triggers billing stack redirect or receives payment verification via API | Decoupled via centralized API endpoint / route config |
+| `notifications` (`src/core/`) | Async Alert | Dispatches or listens to server-sent WebSocket events | Centralized `WebSocketContext` at `src/core/`, zero feature-to-feature imports |
 
 ## 4. API Contract & UI Data Requirements
 [REQUIRED: Every API function in the module's API file must be listed with its exact
@@ -2596,12 +2608,12 @@ export interface QueryTenantScope {
   userId?: string;
 }
 
-export const MANAGER_MEMBERS_QUERY_KEYS = {
-  all: (scope: QueryTenantScope) => ['manager_members', scope.tenantId, scope.branchId ?? 'all', scope.userId ?? 'anon'] as const,
-  lists: (scope: QueryTenantScope) => [...MANAGER_MEMBERS_QUERY_KEYS.all(scope), 'list'] as const,
-  list: (scope: QueryTenantScope, params: Record<string, unknown>) => [...MANAGER_MEMBERS_QUERY_KEYS.lists(scope), params] as const,
-  details: (scope: QueryTenantScope) => [...MANAGER_MEMBERS_QUERY_KEYS.all(scope), 'detail'] as const,
-  detail: (scope: QueryTenantScope, id: string) => [...MANAGER_MEMBERS_QUERY_KEYS.details(scope), id] as const,
+export const MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS = {
+  all: (scope: QueryTenantScope) => ['manager_members_directory', scope.tenantId, scope.branchId ?? 'all', scope.userId ?? 'anon'] as const,
+  lists: (scope: QueryTenantScope) => [...MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.all(scope), 'list'] as const,
+  list: (scope: QueryTenantScope, params: Record<string, unknown>) => [...MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.lists(scope), params] as const,
+  details: (scope: QueryTenantScope) => [...MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.all(scope), 'detail'] as const,
+  detail: (scope: QueryTenantScope, id: string) => [...MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.details(scope), id] as const,
 };
 ```
 
@@ -2630,7 +2642,7 @@ export const MANAGER_MEMBERS_QUERY_KEYS = {
 
 ## 8. State Ownership & Architecture Flow
 - **Server State:** TanStack Query v5 (`useQuery`, `useMutation`). Native status flags (`isPending`, `isError`, `data`).
-- **UI Transient State:** Zustand store (`useManagerMembersStore.ts`) — active filter bottom sheet open state, active tab index.
+- **UI Transient State:** Zustand store (`useManagerMembersDirectoryStore.ts`) — active filter bottom sheet open state, active tab index.
 - **Navigation Route Params:** `memberId`, search filters passed via typed `RouteProp`. Never duplicated into global stores.
 - **Encrypted Local Storage:** Auth tokens and biometric keys in iOS Keychain / Android Keystore only via `react-native-keychain`. Zero business entities stored in unencrypted storage.
 
@@ -2652,10 +2664,10 @@ MSW Handlers / Fixtures (Dev/Test) OR Real Backend API (Prod)
 
 | Section | Loading State | Empty State | Error State |
 |---|---|---|---|
-| Members list | `ManagerMembersListSkeleton.tsx` — 5 ghost card rows matching card height | `ManagerMembersEmptyState.tsx` — icon + "No members found" + "Add Member" CTA | `ManagerMembersErrorFallback.tsx` — retry button calling `refetch()` |
+| Members list | `ManagerMembersDirectoryListSkeleton.tsx` — 5 ghost card rows matching card height | `ManagerMembersDirectoryEmptyState.tsx` — icon + `t('manager_members_directory.EMPTY_TITLE')` + "Add Member" CTA | `ManagerMembersDirectoryErrorFallback.tsx` — retry button calling `refetch()` |
 | Detail screen | Skeleton matching header + 3 tab sections | N/A | Inline retry banner calling `refetch()` |
 
-- **Network Offline Fallback:** Surfaces user-friendly i18n message (`t('errors.network')`), never exposes raw fetch errors.
+- **Network Offline Fallback:** Surfaces user-friendly i18n message (`t('manager_members_directory.ERRORS_NETWORK')`), never exposes raw fetch errors.
 - **Pull-to-Refresh:** Integrated via `refreshing={isRefetching}` and `onRefresh={refetch}` on FlashList.
 
 ## 10. Security and PII Rules (Data Masking & Guards)
@@ -2681,14 +2693,14 @@ MSW Handlers / Fixtures (Dev/Test) OR Real Backend API (Prod)
 - **Tenant Currency & Locale:** Consumed via Tenant Config Provider for locale-accurate formatting.
 
 ## 14. Cache Invalidation & Consistency
-- **Authoritative Invalidation:** Mutations trigger `queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_QUERY_KEYS.lists(tenantScope) })` inside `onSuccess`.
-- **Resource Identity & Tenant Cache Isolation:** Two different tenants or members never share the same query cache entry (`['manager_members', tenantScope.tenantId, tenantScope.branchId ?? 'all', tenantScope.userId, 'detail', memberId]`), and logout/tenant switch executes `queryClient.clear()`.
+- **Authoritative Invalidation:** Mutations trigger `queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.lists(tenantScope) })` inside `onSuccess`.
+- **Resource Identity & Tenant Cache Isolation:** Two different tenants or members never share the same query cache entry (`['manager_members_directory', tenantScope.tenantId, tenantScope.branchId ?? 'all', tenantScope.userId ?? 'anon', 'detail', memberId]`), and logout/tenant switch executes `queryClient.clear()`.
 - **Pessimistic UI Updates:** Financial and destructive mutations wait for 2xx response before updating UI state.
 
 ## 15. Migration, Rollback & Edge Cases (AI Warnings)
 [REQUIRED: Specific, non-generic warnings for THIS module.]
 
-- **Hardware Back Press Trap:** On Android, active bottom sheets (`ManagerMembersFilterSheet`) MUST trap back press via `BackHandler` and close the sheet before popping the screen.
+- **Hardware Back Press Trap:** On Android, active bottom sheets (`ManagerMembersDirectoryFilterSheet`) MUST trap back press via `BackHandler` and close the sheet before popping the screen.
 - **Keyboard Safety:** Wrap forms in `KeyboardAvoidingView` with `keyboardShouldPersistTaps="handled"` on ScrollView.
 - **Renewal form pre-fills current plan — do not reset on open:** Sheet receives `currentPlan` prop and pre-fills selector.
 - **`deleteMember` removes ALL membership history:** Irreversible operation; confirmation sheet must state this explicitly.
@@ -2722,7 +2734,7 @@ None
 - [ ] Rule 5: Forms use form library + schema validator (React Hook Form + Zod)
 - [ ] Rule 6: Auth tokens in hardware-backed secure storage only (`react-native-keychain`)
 - [ ] Rule 7 (API): All API calls through central `networkClient`, typed verb contract, `ApiResponse<T>` envelope
-- [ ] Rule 7 (messages): User-facing messages come from backend `response.message` — never hardcoded
+- [ ] Rule 7 (messages): API error/mutation outcomes display backend `response.message`; transport/timeout fallbacks and static UI use localized `t('...')` keys — never hardcoded UI strings
 - [ ] Rule 7A: API/mock response covers ALL UI fields — no missing card fields, KPI fields, chart series, or filters
 - [ ] Rule 8A: Lists use virtualized component (`FlashList` / optimized `FlatList`) for > 20 items
 - [ ] Rule 8B: Search/filter inputs debounced — minimum 300ms before API call
@@ -2731,10 +2743,10 @@ None
 - [ ] Rule 17: Co-located unit tests present; E2E for critical flows; AI Test Integrity Gate satisfied
 - [ ] Rule 22: No unapproved dependencies added
 - [ ] Rule 23: Observability wired for critical error paths
-- [ ] Rule 24: This `_features.md` is complete, specific, and non-generic
+- [ ] Rule 24: This `[role]_[submodule]_features.md` is complete, specific, and non-generic
 - [ ] Rule 25: All interactive elements have accessible labels + `getMinTouchTarget()` (44pt iOS / 48dp Android) with `hitSlop`
 - [ ] Rule 28: Zero cross-feature imports (Strict WET principle verified)
-- [ ] Rule 29: `_forbidden.md` exists, is specific, and has minimum 5 entries
+- [ ] Rule 29: `[role]_[submodule]_forbidden.md` exists, is specific, and has minimum 5 entries
 - [ ] Rule 30: Sensitive data masked in list/card views — full values only in detail screens
 - [ ] Rule 31: Destructive/financial actions use `useConfirm()` + confirmation bottom sheet
 - [ ] Rule 33: Paginated responses typed with canonical `PaginationMeta` — no local pagination re-derivation
@@ -2756,7 +2768,7 @@ None
 - **Standalone Harness Entry:** `tests/harness/bootstrap.ts` / `[Role][Submodule]Harness.tsx`
 - **Integration Test Execution:** `npm run test:integration -- src/features/frontend_{role}/{role}_{domain}/{domain}_{capability}`
 - **Unit Test Execution:** `npm run test:unit -- src/features/frontend_{role}/{role}_{domain}/{domain}_{capability}`
-- **Maestro E2E Suite:** `mobile_e2e/frontend_{role}_e2e/{role}_{domain}/{domain}_{capability}/{role}_{domain}_{capability}.yaml`
+- **Maestro E2E Suite:** `mobile_e2e/frontend_{role}_e2e/{role}_{domain}/{domain}_{capability}/{role}_{submodule}.yaml`
 - **Primary Route & Stack:** `[ROLE]_[SUBMODULE]_ROUTES.LIST` via `config/[role]_[submodule].url_config.ts`
 - **Seed Test User & Role:** `role: "MANAGER"`, `branchId: "branch-001"`, `tenantId: "tenant-dev"`
 - **Mock Scenarios Registry:** `mocks/scenarios/[role]_[submodule].scenarios.ts`
@@ -2781,7 +2793,7 @@ None
 - [ ] **1. ZIP Self-Sufficiency:** Sub-module can be zipped and given to an external AI agent with zero parent codebase context and zero missing types.
 - [ ] **2. Zero Cross-Feature Business Imports:** Zero imports from sibling sub-modules or parent shared folders.
 - [ ] **3. Mock Parity & Scenario Completeness:** Handlers cover all 5 canonical scenarios (ACTIVE, EMPTY, SERVER_500, TIMEOUT, UNAUTHORIZED).
-- [ ] **4. Standalone Harness / Bootstrap:** `tests/harness/bootstrap.ts` / `[Submodule]Harness.tsx` mounts the sub-module in total isolation.
+- [ ] **4. Standalone Harness / Bootstrap:** `tests/harness/bootstrap.ts` / `[Role][Submodule]Harness.tsx` mounts the sub-module in total isolation.
 - [ ] **5. Token Integrity:** Zero hardcoded hex, RGB, or magic dp values; 100% `useThemeTokens()` consumption.
 - [ ] **6. Triad UI States:** Skeleton loading, non-generic EmptyState, and ErrorFallback with retry CTA verified.
 - [ ] **7. Mutation Safety:** Idempotency key attached to all state-changing calls, double-click prevention verified.
@@ -2791,12 +2803,12 @@ None
 | Version | Date | Author / Agent | Changes & Architectural Rationale |
 |---|---|---|---|
 | v1.0.0 | [YYYY-MM-DD] | [Engineer/AI] | Initial canonical sub-module implementation with MSW mocks and doc trio |
-```
+````
 
 ### Documentation Freshness Rule
 
 Every time a component is added, an API endpoint changes, a new screen is added, or a
-user flow changes, the `_features.md` for that feature MUST be updated in the same
+user flow changes, the `[role]_[submodule]_features.md` for that feature MUST be updated in the same
 commit. Stale documentation is worse than no documentation because it actively misleads
 future AI agents.
 
@@ -2819,7 +2831,7 @@ future AI agents.
   kept in sync with actual data collection/usage — reviewed before every
   release, owned by whoever last touched the permissions or analytics code.
 - Any use of advertising/tracking identifiers is documented in the relevant
-  feature's `_features.md` and reflected in the store compliance forms.
+  feature's `[role]_[submodule]_features.md` and reflected in the store compliance forms.
 - App icons, splash screens, and store metadata are managed through one
   central, version-controlled config — never manually edited inside
   platform-native project files directly (breaks on next native rebuild).
@@ -2871,7 +2883,7 @@ A feature **MUST NEVER** depend on:
 
 `src/core/` is an **infrastructure boundary**, NOT a business-logic sharing layer.
 
-The AI must understand the feature's business behavior from only the feature folder + `_features.md`.
+The AI must understand the feature's business behavior from only the feature folder + `[role]_[submodule]_features.md`.
 Any external dependency must be explicitly documented in Approved External Dependencies with its integration contract.
 The AI MUST NOT need unrelated business modules.
 
@@ -2891,7 +2903,7 @@ Every mobile feature module MUST satisfy the **Feature ZIP Guarantee**:
 1. An AI agent or human developer MUST be able to zip ONLY the sub-module folder (`src/features/frontend_{role}/{role}_{domain}/{domain}_{capability}/`) along with the Documentation Trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`), drop it into an isolated prompt or project, and completely understand, run, mock, test, and repair it.
 2. The feature MUST NEVER require sibling feature code or ask for other role folders.
 3. All dependencies on core application infrastructure (network client, theme tokens, hardware keychain) MUST be satisfied through the documented Core Application Contracts.
-4. **Scope of Isolated Sub-Module Testing vs Host E2E:** Inside the isolated sub-module ZIP, 100% self-sufficient testing is achieved via local integration tests and the mock scenario harness (`tests/` and `tests/harness/` with in-memory MSW scenarios). Full-system Maestro E2E test suites reside in the host repository (`mobile_e2e/frontend_{role}_e2e/{role}_{feature}/`) and are classified as `DEFERRED_TO_HOST_RUNTIME` when auditing/testing an isolated sub-module ZIP in an emulator-less or standalone AI environment. An isolated sub-module ZIP is 100% self-sufficient for unit, integration, and scenario-based harness testing without requiring host E2E runners.
+4. **Scope of Isolated Sub-Module Testing vs Host E2E:** Inside the isolated sub-module ZIP, 100% self-sufficient testing is achieved via local integration tests and the mock scenario harness (`tests/` and `tests/harness/` with in-memory MSW scenarios). Full-system Maestro E2E test suites reside in the host repository (`mobile_e2e/frontend_{role}_e2e/{role}_{domain}/{domain}_{capability}/`) and are classified as `DEFERRED_TO_HOST_RUNTIME` when auditing/testing an isolated sub-module ZIP in an emulator-less or standalone AI environment. An isolated sub-module ZIP is 100% self-sufficient for unit, integration, and scenario-based harness testing without requiring host E2E runners.
 
 Enforce mechanically via `eslint-plugin-boundaries` so violations are caught in CI, not in
 code review.
@@ -2928,9 +2940,9 @@ feature with CRUD operations.
 - NEVER import from any sibling sub-module (e.g., attendance_dashboard must NEVER import from attendance_history) — zero cross-sub-module imports, Rule 28
 - NEVER create or import from parent shared folders (e.g., attendance/common/ or attendance/components/ are strictly forbidden) — strict WET principle
 - NEVER share React Context or Zustand stores between sub-modules — communicate exclusively via route navigation with typed params
-- NEVER import from any other feature or role folder (frontend_admin/members/, frontend_trainer/members/, etc.) — zero cross-feature imports, Rule 28
-- NEVER call the HTTP client directly — always use [submodule].api.ts which goes through the central network client
-- NEVER store API response data in [submodule].store.ts — the TanStack Query cache is the single source of truth for server data
+- NEVER import from any other feature or role folder (`frontend_admin/admin_members/members_directory/`, `frontend_trainer/trainer_members/members_directory/`, etc.) — zero cross-feature imports, Rule 28
+- NEVER call the HTTP client directly — always use `[role]_[submodule].api.ts` which goes through the central `networkClient`
+- NEVER store API response data in `use[Role][Submodule]Store.ts` — the TanStack Query cache is the single source of truth for server data
 - NEVER execute delete/suspend actions on single tap — always show the centralized confirmation bottom sheet first (Rule 31)
 - NEVER add a new dependency without checking approved-dependencies.md first (Rule 22)
 - NEVER hardcode hex colors, dp values, or font sizes — use design tokens via useThemeTokens() only (Rule 3)
@@ -3013,31 +3025,7 @@ inline — always import from this central hook.
 
 ---
 
-## Workflow Checklist — What to Verify After AI Writes Code
-
-1. Read the feature's `_features.md` and then `_forbidden.md` before giving the AI any files.
-2. Identify the exact layer (UI? Hook? API? Schema? State?) and pass only those files.
-3. After the AI writes code, verify:
-   - All styles use design tokens — no raw hex/dp values? (Rule 3)
-   - State placed per Server/Client matrix? (Rule 4)
-   - Pessimistic UI on financial/destructive mutations? (Rule 32)
-   - Forms using library + schema validator? (Rule 5)
-   - API calls through central client, typed verb names? (Rule 7)
-   - Search/filter inputs debounced at 300ms? (Rule 32)
-   - Lists virtualized for >20 items? (Rule 8)
-   - User messages from `response.message`, never hardcoded? (Rule 7)
-   - Auth tokens in hardware-backed secure storage only? (Rule 6)
-   - Sensitive data masked in list/card views? (Rule 30)
-   - Destructive/financial actions use confirmation bottom sheet? (Rule 31)
-   - Co-located tests exist for new hooks and components? (Rule 17)
-   - Crash reporting wired for new critical paths? (Rule 23)
-   - Is any new dependency on the approved list? (Rule 22)
-   - `_features.md` updated with non-generic content? (Rule 24)
-   - All interactive elements have accessible labels + 44/48dp targets? (Rule 25)
-   - Any cross-feature imports? (Rule 28)
-   - `_forbidden.md` current and specific? (Rule 29)
-4. Run CI gates: lint, type check, test pyramid, SCA scan, secrets scan.
-5. For auth, payment, storage, or tenant-routing changes: ensure CODEOWNERS human review.
+> ℹ️ **Workflow Verification Checklist:** Use the authoritative unified **Updated Workflow Checklist — What to Verify After AI Writes Code** (covering Rules 1–68) below rather than a partial early checklist.
 
 ---
 
@@ -3070,7 +3058,7 @@ const [total, setTotal] = useState(0);
 const hasMore = data.length < total;
 
 // ✅ GOOD — reading canonical meta
-const { data } = useMembers(params);
+const { data } = useManagerMembersDirectoryList(params);
 const hasNextPage = data?.meta?.hasNextPage ?? false;
 ```
 
@@ -3120,7 +3108,7 @@ Cross-reference: Rule 7 and the feature API contract.
 Navigation route names are split into two layers:
 
 1. **Top-level tab/drawer routes** (e.g., `MANAGER_TAB.MEMBERS`) MUST be defined in `src/core/navigation/routes.ts`. This file contains ONLY the top-level tab/drawer entry names — never internal screen names.
-2. **Feature-internal screen routes** (e.g., `MANAGER_MEMBERS_ROUTES.LIST`, `MANAGER_MEMBERS_ROUTES.DETAIL`, `MANAGER_MEMBERS_ROUTES.ADD`) and their `ParamList` types MUST live exclusively in the feature's own `config/{role_module}.url_config.ts`. No screen, hook, or component may contain a hardcoded route string literal.
+2. **Sub-module-internal screen routes** (e.g., `MANAGER_MEMBERS_DIRECTORY_ROUTES.LIST`, `MANAGER_MEMBERS_DIRECTORY_ROUTES.DETAIL`, `MANAGER_MEMBERS_DIRECTORY_ROUTES.ADD`) and their `ParamList` types MUST live exclusively in the sub-module's own `config/[role]_[submodule].url_config.ts`. No screen, hook, or component may contain a hardcoded route string literal.
 
 ```typescript
 // src/core/navigation/routes.ts (ONLY top-level tabs/drawer — ZERO internal feature screens)
@@ -3129,32 +3117,32 @@ export const MANAGER_TABS = {
   ATTENDANCE: 'ManagerAttendanceTab',
 } as const;
 
-// Owning feature: config/manager_members.url_config.ts (feature-internal screen names + ParamList)
-export const MANAGER_MEMBERS_ROUTES = {
-  LIST:   'ManagerMembersListScreen',
-  DETAIL: 'ManagerMembersDetailScreen',
-  ADD:    'ManagerMembersAddScreen',
+// Owning sub-module: config/manager_members_directory.url_config.ts (sub-module-internal screen names + ParamList)
+export const MANAGER_MEMBERS_DIRECTORY_ROUTES = {
+  LIST:   'ManagerMembersDirectoryListScreen',
+  DETAIL: 'ManagerMembersDirectoryDetailScreen',
+  ADD:    'ManagerMembersDirectoryAddScreen',
 } as const;
 
-export type ManagerMembersStackParamList = {
-  [MANAGER_MEMBERS_ROUTES.LIST]:   undefined;
-  [MANAGER_MEMBERS_ROUTES.DETAIL]: { memberId: string };
-  [MANAGER_MEMBERS_ROUTES.ADD]:    undefined;
+export type ManagerMembersDirectoryStackParamList = {
+  [MANAGER_MEMBERS_DIRECTORY_ROUTES.LIST]:   undefined;
+  [MANAGER_MEMBERS_DIRECTORY_ROUTES.DETAIL]: { memberId: string };
+  [MANAGER_MEMBERS_DIRECTORY_ROUTES.ADD]:    undefined;
 };
 ```
 
 ```typescript
 // ❌ BAD — hardcoded string in a component
-navigation.navigate('ManagerMembersDetailScreen', { memberId: id });
+navigation.navigate('ManagerMembersDirectoryDetailScreen', { memberId: id });
 
-// ✅ GOOD — typed feature-owned route constant
-navigation.navigate(MANAGER_MEMBERS_ROUTES.DETAIL, { memberId: id });
+// ✅ GOOD — typed sub-module-owned route constant
+navigation.navigate(MANAGER_MEMBERS_DIRECTORY_ROUTES.DETAIL, { memberId: id });
 ```
 
 Consequence of violation: a renamed screen breaks navigation silently at runtime
 with no TypeScript error, and putting feature-internal screens inside `src/core/`
-violates Rule 28 isolation. Feature-local route constants belong strictly inside
-`config/{role_module}.url_config.ts`.
+violates Rule 28 isolation. Sub-module-local route constants belong strictly inside
+`config/[role]_[submodule].url_config.ts`.
 
 Cross-reference: Rule 2 (navigation), Rule 7B (`url_config.ts`), Rule 28 (zero cross-feature imports).
 
@@ -3162,20 +3150,23 @@ Cross-reference: Rule 2 (navigation), Rule 7B (`url_config.ts`), Rule 28 (zero c
 
 ## Rule 36 — React Native / TypeScript: `import type` Mandate
 
-Any import that brings in ONLY a TypeScript type, interface, or enum (no runtime
-value) MUST use `import type`. This is enforced by ESLint (`@typescript-eslint/consistent-type-imports`).
+Any import that brings in ONLY a TypeScript type, interface, or type-only enum annotation (no runtime
+value) MUST use `import type`. Conversely, `enum` symbols accessed as runtime values (e.g., `MemberStatus.ACTIVE`, `z.nativeEnum(MemberStatus)`) MUST use a standard value `import` so `TS1361` does not occur. Enforced by ESLint (`@typescript-eslint/consistent-type-imports`).
 
 ## Rule 37 — Currency and Number Formatting Utility
 
-All generic numeric and percentage formatting MUST go through the central zero-business formatter utility at src/core/utils/formatters.ts.
+All generic numeric and percentage formatting MUST go through the central zero-business formatter utility at `src/core/utils/formatNumber.ts` (importing `displayValue` from `@/core/utils/displayValue`).
 Do not use raw `.toFixed()` or inline `new Intl.NumberFormat` anywhere in JSX/components.
 
 ```typescript
+// src/core/utils/formatNumber.ts
+import { displayValue } from '@/core/utils/displayValue';
+
 /**
  * Formats a generic number according to the specified locale.
  *
  * @param value - The number to format.
- * @param locale - The active locale string (e.g., 'en', 'hi').
+ * @param locale - The active locale string (e.g., 'en-IN', 'hi-IN').
  * @returns The formatted number string.
  */
 export function formatNumber(value: number | null | undefined, locale: string): string {
@@ -3188,30 +3179,31 @@ export function formatNumber(value: number | null | undefined, locale: string): 
 }
 
 /**
- * Formats a number as a percentage.
+ * Formats a decimal fraction as a percentage (`0.15` -> `"15%"`).
+ * Pass a pre-divided decimal fraction (never a raw 0–100 integer unless normalized first).
  *
- * @param value - The decimal or percentage value.
+ * @param fraction - The decimal fraction value (e.g., `0.15` for 15%).
  * @param locale - The active locale string.
  * @returns The formatted percentage string.
  */
-export function formatPercent(value: number | null | undefined, locale: string): string {
-  if (value == null) return displayValue(value);
+export function formatPercent(fraction: number | null | undefined, locale: string): string {
+  if (fraction == null) return displayValue(fraction);
   return new Intl.NumberFormat(locale, {
     style: 'percent',
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
-  }).format(value);
+  }).format(fraction);
 }
 ```
 
-Rule 63 supersedes the currency portion of Rule 37. Currency formatting is feature-local. Rule 37 remains authoritative only for generic number and percentage formatting.
+Rule 63 supersedes the currency portion of Rule 37. Currency formatting is feature-local (`utils/[role][Submodule]FormatCurrency.ts`). Rule 37 remains authoritative only for generic number and percentage formatting.
 
 ## Rule 38 — En-Dash Fallback for Null / Empty Data
 
 Any field that may be `null`, `undefined`, or an empty string MUST render an
 en-dash (`—`) rather than blank space, `"N/A"`, `"null"`, or `undefined`.
 
-Define ONE central utility in `src/core/utils/formatters.ts`:
+Define ONE central utility in `src/core/utils/displayValue.ts`:
 
 ```typescript
 export function displayValue(
@@ -3259,10 +3251,10 @@ touch targets.
   disabled={isPending}
   accessibilityRole="button"
   accessibilityState={{ disabled: isPending, busy: isPending }}
-  testID="manager_members-form-submit"
+  testID="manager_members_directory-form-submit"
 >
   {isPending ? <ActivityIndicator color={tokens.color.onPrimary} size="small" /> : null}
-  <Text style={styles.buttonText}>{isPending ? t('manager_members.SAVING') : t('manager_members.SAVE_MEMBER')}</Text>
+  <Text style={styles.buttonText}>{isPending ? t('manager_members_directory.SAVING') : t('manager_members_directory.SAVE_MEMBER')}</Text>
 </TouchableOpacity>
 ```
 
@@ -3296,6 +3288,9 @@ toast with the same semantic key.
  * @param type - The semantic level (e.g. 'error', 'success').
  * @param dedupKey - A unique string representing the action intent.
  */
+// src/core/interaction/toast.ts
+import Toast from 'react-native-toast-message';
+
 const activeToasts = new Map<string, ReturnType<typeof setTimeout>>();
 
 export function toastKey(role: string, module: string, action: string, entityId: string, detail?: string): string {
@@ -3346,21 +3341,28 @@ Implement as ONE shared hook: `src/core/hooks/useUnsavedChangesGuard.ts`
 // src/core/hooks/useUnsavedChangesGuard.ts
 import { useEffect } from 'react';
 import { useNavigation } from '@react-navigation/native';
+import { useConfirm } from '@/core/hooks/useConfirm';
 
-export function useUnsavedChangesGuard(isDirty: boolean) {
+export function useUnsavedChangesGuard(
+  isDirty: boolean,
+  prompt: { title: string; description: string; confirmLabel?: string },
+) {
   const navigation = useNavigation();
+  const confirm = useConfirm();
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', (e) => {
       if (!isDirty) return;
       e.preventDefault();
-      // Show confirmation dialog — use the centralized useConfirm() (Rule 31)
-      // If confirmed, dispatch e.data.action to proceed
+      void confirm({ ...prompt, destructive: true }).then((confirmed) => {
+        if (confirmed) navigation.dispatch(e.data.action);
+      });
     });
     return unsubscribe;
-  // navigation: current navigator; isDirty: enables/disables unsaved-change interception
-    }, [navigation, isDirty]);
+    // navigation, confirm: stable navigator/dialog helpers; isDirty/prompt control interception
+  }, [navigation, confirm, isDirty, prompt]);
 }
+// NOTE: Screens nested directly inside BottomTabNavigator must ALSO attach a parent `tabPress` listener for tab-switch interception when `isDirty` is true.
 ```
 
 ```typescript
@@ -3368,14 +3370,18 @@ export function useUnsavedChangesGuard(isDirty: boolean) {
 function MembersAddScreen() { ... }
 
 // ✅ GOOD — guard wired to form dirty state via hook
-function useMemberForm() {
+function useManagerMembersDirectoryForm() {
   const form = useForm();
   return { form, isDirty: form.formState.isDirty };
 }
 
-function MembersAddScreen() {
-  const { isDirty } = useMemberForm();
-  useUnsavedChangesGuard(isDirty);
+function ManagerMembersDirectoryAddScreen() {
+  const { isDirty } = useManagerMembersDirectoryForm();
+  useUnsavedChangesGuard(isDirty, {
+    title: t('manager_members_directory.UNSAVED_CHANGES_TITLE'),
+    description: t('manager_members_directory.UNSAVED_CHANGES_PROMPT'),
+    confirmLabel: t('manager_members_directory.DISCARD_CHANGES'),
+  });
   // ...
 }
 ```
@@ -3436,20 +3442,24 @@ reading the file in isolation, not for humans who already know the codebase.
 
 ```typescript
 // ❌ BAD — no documentation; AI must guess intent and parameters
-export function useMembers(params: MemberListParams) { ... }
+export function useManagerMembersDirectoryList(params: MemberListParams) { ... }
 
 // ✅ GOOD — full JSDoc; AI can use this hook correctly without reading its body
 /**
  * Fetches the paginated member list for the current branch.
  *
+ * @param tenantScope - Active authenticated tenant/branch scope
  * @param params - Filter and pagination params: { page, limit, search, status }
  * @returns TanStack Query result with `data.data: Member[]` and `data.meta: PaginationMeta`
  *
- * Cache key: ['members', 'list', params] — invalidated on createMember / deleteMember.
+ * Cache key: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.list(tenantScope, params) — invalidated on createManagerMembersDirectory / deleteManagerMembersDirectory.
  * Do NOT pass the full Member object through navigation after selecting — pass memberId
- * and use fetchMemberById in the detail screen (Rule 2).
+ * and use fetchManagerMembersDirectoryById in the detail screen (Rule 2).
  */
-export function useMembers(params: MemberListParams) { ... }
+export function useManagerMembersDirectoryList(
+  tenantScope: QueryTenantScope,
+  params: MemberListParams,
+) { ... }
 ```
 
 Minimum JSDoc fields for hooks: `@param`, `@returns`, cache key (if server state),
@@ -3469,11 +3479,11 @@ Every executable .ts / .tsx source file in a feature folder (every screen, navig
 
 ```typescript
 // RESPONSIBILITY: Renders a single member card in the list. Displays masked phone,
-//   membership status badge, and expiry date. Tap navigates to MembersDetailScreen.
+//   membership status badge, and expiry date. Tap navigates to ManagerMembersDirectoryDetailScreen.
 //   No API calls. No business logic. Presentational only.
 //
-// FLOW: MembersListScreen → FlatList renderItem → MembersMemberCard (this file)
-//   → tap → navigation.navigate(ROUTES.MEMBERS.DETAIL, { memberId })
+// FLOW: ManagerMembersDirectoryListScreen → FlashList renderItem → ManagerMembersDirectoryCard (this file)
+//   → tap → navigation.navigate(MANAGER_MEMBERS_DIRECTORY_ROUTES.DETAIL, { memberId })
 ```
 
 Format rules:
@@ -3493,10 +3503,10 @@ import React from 'react';
 // ✅ GOOD — AI understands the file's role in 2 seconds
 // RESPONSIBILITY: Central data-fetching hook for the members list. Wraps TanStack
 //   Query's useQuery. Handles pagination, search, and status filtering. Does NOT
-//   manage UI state (filter panel open/close lives in useMembersFilters.ts).
+//   manage UI state (filter panel open/close lives in useManagerMembersDirectoryFilters.ts).
 //
-// FLOW: MembersListScreen → useMembers(params) → members.api.ts → fetchMembers()
-//   → GET /api/v1/{role}/members → ApiResponse<Member[]> + PaginationMeta
+// FLOW: ManagerMembersDirectoryListScreen → useManagerMembersDirectoryList(tenantScope, params) → manager_members_directory.api.ts → fetchManagerMembersDirectory()
+//   → GET /api/v1/manager/members → ApiResponse<Member[]> + PaginationMeta
 import { useQuery } from '@tanstack/react-query';
 ...
 ```
@@ -3535,12 +3545,12 @@ useEffect(() => {
 }, []);
 
 // ✅ REQUIRED — use TanStack Query v5 native status directly
-const { data, isPending, isError, refetch } = useManagerMembers(params);
+const { data, isPending, isError, refetch } = useManagerMembersDirectoryList(params);
 
-if (isPending) return <ManagerMembersListSkeleton />;
-if (isError) return <ManagerMembersErrorFallback onRetry={refetch} />;
-if (!data?.data?.length) return <ManagerMembersEmptyState />;
-return <ManagerMembersList members={data.data} />;
+if (isPending) return <ManagerMembersDirectoryListSkeleton />;
+if (isError) return <ManagerMembersDirectoryErrorFallback onRetry={refetch} />;
+if (!data?.data?.length) return <ManagerMembersDirectoryEmptyState />;
+return <ManagerMembersDirectoryList members={data.data} />;
 ```
 
 **For non-Query local async (device operations only):**
@@ -3557,7 +3567,7 @@ export type NetworkState<T> =
 
 Any background task, scheduled job, periodic sync, or push-notification handler
 that runs outside the main UI thread MUST be documented in the feature's
-`_features.md` under a dedicated `## Background Tasks` section.
+`[role]_[submodule]_features.md` under a dedicated `## Background Tasks` section.
 
 Required documentation per task:
 
@@ -3578,7 +3588,7 @@ Rules:
 - Any task that can run while the app is in the background (not just foregrounded)
   must be noted explicitly — these have different lifecycle constraints on iOS vs Android.
 
-Cross-reference: Rule 7 (API layer), Rule 6 (secure storage), Rule 24 (_features.md documentation).
+Cross-reference: Rule 7 (API layer), Rule 6 (secure storage), Rule 24 (`[role]_[submodule]_features.md` documentation).
 
 ---
 
@@ -3604,12 +3614,17 @@ const response = await axios.get(MANAGER_MEMBERS_DIRECTORY_API.LIST);
 
 // ✅ GOOD — central networkClient inherits TIMEOUT_CONFIG.DEFAULT (10s) unless overridden
 const response = await networkClient.get(MANAGER_MEMBERS_DIRECTORY_API.LIST);
-const exportRes = await networkClient.post('/api/v1/manager/reports/export', dto, idempotencyKey, {
-  timeout: TIMEOUT_CONFIG.REPORT,
-});
+const exportRes = await networkClient.post(
+  MANAGER_MEMBERS_DIRECTORY_API.EXPORT_REPORT,
+  dto,
+  {
+    headers: { 'Idempotency-Key': idempotencyKey },
+    timeout: TIMEOUT_CONFIG.REPORT,
+  },
+);
 ```
 
-On timeout: surface `showToast(t('common.REQUEST_TIMED_OUT'), 'error', toastKey('core', 'network', 'timeout', endpoint))`
+On timeout: surface `showToast(t('manager_members_directory.REQUEST_TIMED_OUT'), 'error', toastKey('manager', 'members_directory', 'timeout', endpoint))`
 (Rule 40) — never a blank screen or silent failure.
 
 Cross-reference: Rule 7 (API layer), Rule 40 (toast utility).
@@ -3647,14 +3662,14 @@ Mobile handling — map to form fields via React Hook Form's `setError`:
 ```typescript
 // src/core/utils/handleValidationErrors.ts
 import type { UseFormSetError, FieldValues, Path } from 'react-hook-form';
-import type { ApiFailure, ApiResponse } from '@/core/network/apiResponse.types';
+import type { ApiFailure, ApiResponse, NormalizedApiError } from '@/core/network/apiResponse.types';
 
 export function handleValidationErrors<T extends FieldValues>(
-  response: ApiFailure | ApiResponse<unknown>,
+  errorOrResponse: ApiFailure | NormalizedApiError | ApiResponse<unknown>,
   setError: UseFormSetError<T>,
 ): void {
-  if (response.success) return;
-  response.validationErrors?.forEach(({ field, message }) => {
+  if ('success' in errorOrResponse && errorOrResponse.success) return;
+  errorOrResponse.validationErrors?.forEach(({ field, message }) => {
     setError(field as Path<T>, { type: 'server', message });
   });
 }
@@ -3664,15 +3679,20 @@ export function handleValidationErrors<T extends FieldValues>(
 // ❌ BAD — raw error string shown in a toast; user doesn't know which field failed
 showToast(response.message, 'error', 'val-err');
 
-// ✅ GOOD — dedicated mutation hook + idempotencyKey + field-level error mapping
+// ✅ GOOD — dedicated mutation hook + stable intent idempotencyKey + field-level error mapping
+const intentKeyRef = useRef<string | null>(null);
 const onSubmit = (dto: CreateMemberDto) => {
-  createMemberMutation.mutate({ dto, idempotencyKey: ensureIntentKey() }, {
+  intentKeyRef.current ??= generateIdempotencyKey();
+  createMemberMutation.mutate({ dto, idempotencyKey: intentKeyRef.current }, {
     onSuccess: (response) => {
       if (!response.success) {
         handleValidationErrors(response, setError);
         return;
       }
-      resetIntentKey();
+      intentKeyRef.current = null;
+    },
+    onError: (err) => {
+      handleValidationErrors(err as NormalizedApiError, setError);
     },
   });
 };
@@ -3690,12 +3710,12 @@ a stable, unique entity ID as the item key — never the array index.
 ```typescript
 // ❌ BAD — index key causes wrong items to re-render on insert/delete/reorder
 members.map((member, index) => (
-  <MembersMemberCard key={index} member={member} />
+  <ManagerMembersDirectoryCard key={index} member={member} />
 ))
 
 // ✅ GOOD — stable UUID key; React/RN reconciles correctly
 members.map((member) => (
-  <MembersMemberCard key={member.id} member={member} />
+  <ManagerMembersDirectoryCard key={member.id} member={member} />
 ))
 ```
 
@@ -3730,9 +3750,10 @@ import Clipboard from '@react-native-clipboard/clipboard';
 export async function copyToClipboard(
   value: string,
   successMessage: string,
+  dedupKey: string,
 ): Promise<void> {
   await Clipboard.setString(value);
-  showToast(successMessage, 'success');
+  showToast(successMessage, 'success', dedupKey);
 }
 ```
 
@@ -3743,7 +3764,8 @@ export async function copyToClipboard(
 // ✅ GOOD — tap to copy with feedback
 <TouchableOpacity onPress={() => copyToClipboard(
   member.id,
-  t('COMMON.COPIED_TO_CLIPBOARD', { label: t('MEMBERS.MEMBER_ID') }),
+  t('manager_members_directory.COPIED_MEMBER_ID'),
+  toastKey('manager', 'members_directory', 'copy_id', member.id),
 )}>
   <Text>{member.id}</Text>
   <CopyIcon size={tokens.icon.sm} />
@@ -3768,7 +3790,7 @@ screen or a generic "No data" text is not acceptable.
 {members.length === 0 && <Text>No members found.</Text>}
 
 // ✅ GOOD — dedicated component with context-aware content
-{members.length === 0 && <MembersEmptyState />}
+{members.length === 0 && <ManagerMembersDirectoryEmptyState />}
 ```
 
 Every empty-state component MUST include:
@@ -3778,13 +3800,13 @@ Every empty-state component MUST include:
 3. A primary CTA where applicable (e.g. "Add Member" button for an empty
    unfiltered list; "Clear Filters" for an empty filtered list).
 
-Naming convention: `[Feature]EmptyState.tsx` or `[Feature][Entity]EmptyState.tsx` — e.g.
-`MembersEmptyState.tsx`, `AttendanceEmptyState.tsx`.
+Naming convention: `[Role][Submodule]EmptyState.tsx` or `[Role][Submodule][Entity]EmptyState.tsx` — e.g.
+`ManagerMembersDirectoryEmptyState.tsx`, `ManagerAttendanceDashboardEmptyState.tsx`.
 
-The empty-state component is listed in the feature's `_features.md` under
+The empty-state component is listed in the feature's `[role]_[submodule]_features.md` under
 "Loading, Empty, and Error States" (Rule 24 template).
 
-Cross-reference: Rule 1 (module-prefixed naming), Rule 24 (_features.md template).
+Cross-reference: Rule 1 (module-prefixed naming), Rule 24 (`[role]_[submodule]_features.md` template).
 
 ---
 
@@ -3812,15 +3834,15 @@ The React Native application's theme module MUST exactly implement the complete 
 
 Any raw values or tokens missing from the code's theme configuration that are present in `MOBILE_UI_UX_DESIGN.md` will cause CI/Design validation failure.
 
-## Rule 52A — [featureName]_theme_contract.md Documentation
+## Rule 52A — [role]_[submodule]_theme_contract.md Documentation
 
-Every feature folder MUST contain a `members_theme_contract.md` (or equivalent for that feature name) file at the feature root.
-This file lists ONLY the design tokens that THIS specific feature consumes — no values, just the token names.
+Every autonomous sub-module folder MUST contain a `[role]_[submodule]_theme_contract.md` (e.g., `manager_members_directory_theme_contract.md`) file at the sub-module root.
+This file lists ONLY the design tokens that THIS specific sub-module consumes — no values, just the token names.
 
-Purpose: When copying a feature module into a new project, this file tells the target project's theme implementor exactly which tokens must exist.
+Purpose: When copying a sub-module into a new project, this file tells the target project's theme implementor exactly which tokens must exist.
 
 ```markdown
-# members — Theme Contract
+# manager_members_directory — Theme Contract
 
 ## Color Tokens Used
 - `tokens.color.primary`, `tokens.color.onPrimary` — FAB and action buttons
@@ -3857,7 +3879,7 @@ Every mutating API call (POST, PUT, PATCH, DELETE) MUST generate an `Idempotency
 3. **Lifecycle:** Generate exactly once per user intent. Reuse the same key for retries. Generate a new key only for a new user intent. Never generate a new key on retry.
 
 ```typescript
-// features/frontend_manager/billing/api/billing.api.ts
+// features/frontend_manager/manager_billing/billing_payments/api/manager_billing_payments.api.ts
 export interface ProcessPaymentRequest {
   memberId: string;
   amountMinor: number;
@@ -3868,7 +3890,7 @@ export interface ProcessPaymentRequest {
 export async function processPaymentApi(
   req: ProcessPaymentRequest
 ): Promise<ApiResponse<ProcessPaymentResponse>> {
-  return await networkClient.post<ProcessPaymentResponse>(ADMIN_BILLING_PAYMENT_API.PROCESS, {
+  return await networkClient.post<ProcessPaymentResponse>(MANAGER_BILLING_PAYMENTS_API.PROCESS, {
     memberId: req.memberId,
     amountMinor: req.amountMinor,
     paymentMethodId: req.paymentMethodId,
@@ -3890,7 +3912,7 @@ For every POST/PATCH/PUT/DELETE/domain mutation:
 - Prevent duplicate navigation or repeated haptics while in-flight.
 - Invalidate or update every affected query key after confirmed success.
 - Use pessimistic updates by default for financial, destructive, permission, and role-sensitive actions.
-- Optimistic updates require explicit rollback logic and must be documented in `_features.md`.
+- Optimistic updates require explicit rollback logic and must be documented in `[role]_[submodule]_features.md`.
 - Map server validation errors to form fields where applicable via `handleValidationErrors()`.
 - Announce success/error accessibly.
 - Ensure repeated API completion callbacks cannot produce duplicate toast or navigation.
@@ -3949,7 +3971,7 @@ For sensitive screens:
 > Replaces the original checklist at the end of Rule 32. All prior items retained;
 > new items for Rules 33–66 appended, including Rule 58A.
 
-1. Read the feature's `_features.md` and then `_forbidden.md` before giving the AI any files.
+1. Read the sub-module's `[role]_[submodule]_features.md` and then `[role]_[submodule]_forbidden.md` before giving the AI any files.
 2. Identify the exact layer (UI? Hook? API? Schema? State?) and pass only those files.
 3. After the AI writes code, verify:
    - All styles use design tokens — no raw hex/dp values? (Rule 3)
@@ -3959,17 +3981,17 @@ For sensitive screens:
    - API calls through central client, typed verb names? (Rule 7)
    - Search/filter inputs debounced at 300ms? (Rule 32)
    - Lists virtualized for >20 items? (Rule 8)
-   - User messages from `response.message`, never hardcoded? (Rule 7)
+   - Backend `response.message` displayed directly only when guaranteed user-safe and localized; static UI uses `t(...)`? (Rule 7)
    - Auth tokens in hardware-backed secure storage only? (Rule 6)
    - Sensitive data masked in list/card views? (Rule 30)
    - Destructive/financial actions use confirmation bottom sheet? (Rule 31)
    - Co-located tests exist for new hooks and components? (Rule 17)
    - Crash reporting wired for new critical paths? (Rule 23)
    - Is any new dependency on the approved list? (Rule 22)
-   - `_features.md` updated with non-generic content, including Dependency Manifest and Feature Lifecycle Contract? (Rule 24)
+   - `[role]_[submodule]_features.md` updated with non-generic content, including Dependency Manifest and Feature Lifecycle Contract? (Rule 24)
    - All interactive elements have accessible labels + 44/48dp targets? (Rule 25)
    - Any cross-feature imports? (Rule 28)
-   - `_forbidden.md` current and specific? (Rule 29)
+   - `[role]_[submodule]_forbidden.md` current and specific? (Rule 29)
    - Paginated responses use canonical `PaginationMeta` shape? (Rule 33)
    - Status/type fields use enums — no magic strings? (Rule 34)
    - Navigation calls use `[ROLE]_[SUBMODULE]_ROUTES` constants — no hardcoded strings? (Rule 35)
@@ -3983,16 +4005,16 @@ For sensitive screens:
    - All hooks and utilities have JSDoc blocks? (Rule 43)
    - Every file has `RESPONSIBILITY:` + `FLOW:` header comment? (Rule 44)
    - Async state: TanStack Query v5 native `isPending`/`isError` used directly — zero parallel `NetworkState<T>` wrappers on server state? (Rule 45)
-   - Background tasks documented in `_features.md`? (Rule 46)
+   - Background tasks documented in `[role]_[submodule]_features.md`? (Rule 46)
    - API calls have explicit timeouts from `TIMEOUT_CONFIG`? (Rule 47)
    - 400 validation errors mapped to form fields via `handleValidationErrors()`? (422 only if explicitly approved by API contract) (Rule 48)
    - List items keyed by entity ID — no index keys? (Rule 49)
    - Permitted record identifiers have copy-to-clipboard affordance? (Rule 50)
    - Every list screen has a dedicated `EmptyState` component? (Rule 51)
    - New tokens added to `MOBILE_UI_UX_DESIGN.md` before implementation? (Rule 52)
-   - `[featureName]_theme_contract.md` updated with any newly used tokens? (Rule 52A)
-   - `manager_members.url_config.ts` (or `[role]_[submodule].url_config.ts`) exists in `config/` sub-folder — no hardcoded URLs in `*.api.ts`? (Rule 7B)
-   - Query keys use the canonical factory from `manager_members.query_keys.ts` (or `[role]_[submodule].query_keys.ts`)? (Rule 7C)
+   - `[role]_[submodule]_theme_contract.md` updated with any newly used tokens? (Rule 52A)
+   - `[role]_[submodule].url_config.ts` (e.g., `manager_members_directory.url_config.ts`) exists in `config/` sub-folder — no hardcoded URLs in `*.api.ts`? (Rule 7B)
+   - Query keys use the canonical factory from `[role]_[submodule].query_keys.ts`? (Rule 7C)
    - Mutations use dedicated mutation hooks — no inline `useMutation` in screens/components? (Rule 7C)
    - Every POST/PATCH/PUT/DELETE mutation uses a required stable Idempotency-Key; the same key is reused on retry and a new key is generated only for a new user intent? (Rule 53)
    - Token refresh is single-flight? (Rule 54)
@@ -4004,38 +4026,39 @@ For sensitive screens:
    - Role-masked fields typed as optional in interfaces/schemas; UI handles `undefined` gracefully? (Rule 59)
    - Every dedicated mutation hook invalidates affected TanStack Query keys inside `useMutation({ onSuccess })` per Rule 60? (Rule 60)
    - All client-authored/static user-visible strings use `t('namespace.KEY')` — no hardcoded UI text in components; backend-supplied `response.message` values are displayed as supplied by the API and are NOT passed through `t()` (Rule 61)
-   - Locale files named `[featureName]_{lang}.json` and co-located in feature `_locales/`? (Rule 61)
+   - Locale files named `[role]_[submodule]_{lang}.json` and co-located in sub-module `_locales/`? (Rule 61)
    - `Accept-Language` header attached automatically by central network client? (Rule 61)
    - Feature flags accessed via `useFeatureFlag()` — no raw build/env reads in components? (Rule 62)
-   - Currency formatting is feature-local `formatCurrency.ts`; approved currency metadata used; unknown codes throw? (Rule 63)
+   - Currency formatting is feature-local `[role][Submodule]FormatCurrency.ts`; approved currency metadata used; unknown codes throw? (Rule 63)
    - Tenant data export triggers async backend call + `202 Accepted` toast — no in-app download? (Rule 64)
-   - Every interactive control and critical state indicator has a deterministic `testID` in `[role]_[module]-[component]-[action/state]` format? (Rule 65)
+   - Every interactive control and critical state indicator has a deterministic `testID` in `[role]_[submodule]-[component]-[action/state]` format? (Rule 65)
    - Every custom hook, complex component, and state store has an exhaustive JSDoc / docstring? (Rule 66)
+   - Mobile Execution & Audit Governance (Rules 67A–67G) & Cache Schema Versioning (Rule 68) satisfied?
 4. Run CI gates: lint (`eslint-plugin-boundaries`, `consistent-type-imports`), type check, test pyramid, SCA scan, secrets scan, hard-write-boundary diff check.
 5. For auth, payment, storage, or tenant-routing changes: ensure CODEOWNERS human review.
 
-### No `_features.md` Inside Internal Category Sub-Folders
+### No `[role]_[submodule]_features.md` Inside Internal Category Sub-Folders
 
-The autonomous sub-module root MUST contain exactly ONE authoritative `[role]_[submodule]_features.md` that covers ALL screens, flows, and capabilities of that sub-module. Creating additional `_features.md` files inside internal category sub-folders (`components/`, `hooks/`, `api/`, etc.) is FORBIDDEN — it violates Root Quarantine and fragments the AI repair context. All sub-screen documentation MUST be sections within the single sub-module root `_features.md`.
+The autonomous sub-module root MUST contain exactly ONE authoritative `[role]_[submodule]_features.md` that covers ALL screens, flows, and capabilities of that sub-module. Creating additional `[role]_[submodule]_features.md` files inside internal category sub-folders (`components/`, `hooks/`, `api/`, etc.) is FORBIDDEN — it violates Root Quarantine and fragments the AI repair context. All sub-screen documentation MUST be sections within the single sub-module root `[role]_[submodule]_features.md`.
 
 ### Documentation Freshness Metadata Header
 
-Every `_features.md` MUST begin with this structured YAML frontmatter header to verify synchronization:
+Every `[role]_[submodule]_features.md` MUST begin with this structured YAML frontmatter header to verify synchronization:
 
 ```yaml
 ---
-feature: "{role}_{module}"
+feature: "{role}_{submodule}"
 owner_role: "{role}"
 module_version: 1
-api_contract_source: "verified-api-contract | web-zip-extraction | supplied-scope"
+api_contract_source: "verified-api-contract | normative-rules | supplied-contract"
 last_verified_date: "YYYY-MM-DD"
 last_verified_commit: "commit-sha-or-host-unavailable"
 documentation_status: "current"
 ---
 ```
 
-### Mandatory Sections in `_features.md`:
-Every sub-module's `_features.md` MUST define these sections with non-generic content:
+### Mandatory Sections in `[role]_[submodule]_features.md`:
+Every sub-module's `[role]_[submodule]_features.md` MUST define these sections with non-generic content:
 1. `## Scope and Non-Scope (Module Purpose, System Context & Dependencies)`
 2. `## Screen Inventory & Component Responsibility Map`
 3. `## Navigation Contract & User Flows` (includes `Logical Integration Points`)
@@ -4059,9 +4082,9 @@ Every sub-module's `_features.md` MUST define these sections with non-generic co
 21. `## Module Portability & Host Integration Guide`
 22. `## Deliverables & Version History (8/8 Portability Score)`
 
-CI MUST fail when a changed feature source file does not have a corresponding update to its `[feature]_features.md`, unless the change is test-only or a documented no-behavior-change refactor.
+CI MUST fail when a changed feature source file does not have a corresponding update to its `[role]_[submodule]_features.md`, unless the change is test-only or a documented no-behavior-change refactor.
 
-Every time a component is added, an API endpoint changes, a new screen is added, or a user flow changes, the `_features.md` for that feature MUST be updated in the same commit with updated `last_verified_date`.
+Every time a component is added, an API endpoint changes, a new screen is added, or a user flow changes, the `[role]_[submodule]_features.md` for that feature MUST be updated in the same commit with updated `last_verified_date`.
 
 ## Rule 57 — Strict Case Sensitivity for File Names and Imports (Linux/CI Compatibility)
 All imports and file paths MUST exactly match the casing of the actual file on disk. While development often happens on Windows/macOS (which have case-insensitive file systems), production deployments and CI pipelines typically run on Linux (which has a strict case-sensitive file system).
@@ -4072,7 +4095,7 @@ All imports and file paths MUST exactly match the casing of the actual file on d
 
 ## Rule 58 — WebSockets & Real-Time Communication
 * **The Rule:** WebSockets must never be instantiated directly via `new WebSocket()` or `io()` inside UI components.
-* **Implementation:** Always use a centralized `WebSocketContext` or `SocketProvider` to manage connection lifecycles (connect, disconnect, reconnect). Feature modules must consume WebSockets via dedicated custom hooks (e.g., `useSocketEvent('NOTIFICATION_RECEIVED', callback)`). This guarantees that event listeners are correctly cleaned up on component unmount and avoids memory leaks.
+* **Implementation:** Always use a centralized `WebSocketContext` or `SocketProvider` to manage connection lifecycles (connect, disconnect, reconnect). Feature modules must consume WebSockets via dedicated custom hooks (e.g., `useSocketEvent('NOTIFICATION.RECEIVED', callback)`). This guarantees that event listeners are correctly cleaned up on component unmount and avoids memory leaks.
 
 ## Rule 58A — Notification & WebSocket Recovery
 
@@ -4080,7 +4103,7 @@ All imports and file paths MUST exactly match the casing of the actual file on d
 If the user's app is closed or loses internet connection when a server notification event is emitted, the event is lost.
 
 ### The Rule
-1. **Real-time:** Listen to WebSocket events (e.g., `notification.received`) and update the UI (bell icon, toast) immediately if the app is open.
+1. **Real-time:** Listen to WebSocket events (e.g., `NOTIFICATION.RECEIVED`) and update the UI (bell icon, toast) immediately if the app is open.
 2. **Offline Recovery:** Whenever the application mounts or comes to the foreground, it MUST call the exact notification-recovery endpoint defined by the supplied feature API contract. The AI MUST NOT invent, shorten, or substitute the endpoint path.
 
    Canonical project pattern: `GET /api/v1/{role}/notifications`
@@ -4093,15 +4116,15 @@ If the user's app is closed or loses internet connection when a server notificat
 
 ## Rule 60 — Strict Cache Invalidation Strategy
 * **The Rule:** TanStack Query (React Query) server state must always remain perfectly synchronized with the backend data.
-* **Implementation:** Every dedicated mutation hook (`useCreateMember.ts`, `useDeleteMember.ts`, etc.) MUST invalidate affected queries inside `onSuccess` within the `useMutation` call. This is the canonical pattern — `onSuccess` inside `useMutation` is **REQUIRED** (not banned) for cache invalidation. The ban applies ONLY to `onSuccess` inside `useQuery`.
+* **Implementation:** Every dedicated mutation hook (`useManagerMembersDirectoryCreate.ts`, `useManagerMembersDirectoryDelete.ts`, etc.) MUST invalidate affected queries inside `onSuccess` within the `useMutation` call. This is the canonical pattern — `onSuccess` inside `useMutation` is **REQUIRED** (not banned) for cache invalidation. The ban applies ONLY to `onSuccess` inside `useQuery`.
 
 ```typescript
 // ✅ REQUIRED — onSuccess inside useMutation for cache invalidation
-export function useDeleteManagerMember(tenantScope: QueryTenantScope) {
+export function useManagerMembersDirectoryDelete(tenantScope: QueryTenantScope) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) =>
-      deleteManagerMember(id, idempotencyKey),
+      deleteManagerMembersDirectory(id, idempotencyKey),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.lists(tenantScope) });
     },
@@ -4110,8 +4133,8 @@ export function useDeleteManagerMember(tenantScope: QueryTenantScope) {
 
 // ❌ FORBIDDEN — onSuccess inside useQuery
 const { data } = useQuery({
-  queryKey: MANAGER_MEMBERS_QUERY_KEYS.list(tenantScope, filters),
-  queryFn: () => fetchManagerMembers(filters),
+  queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.list(tenantScope, filters),
+  queryFn: () => fetchManagerMembersDirectory(filters),
   onSuccess: (data) => { /* BANNED in TanStack Query v5 */ },
 });
 ```
@@ -4122,7 +4145,7 @@ const { data } = useQuery({
 
 All user-facing strings MUST use i18n keys via `t('namespace.KEY')`. Feature code MUST NOT contain hardcoded visible English or Hindi strings except documented test fixtures.
 
-Every feature locale file (`_locales/[role_module]_en.json` & `_hi.json`) MUST define keys for:
+Every feature locale file (`_locales/[role]_[submodule]_en.json` & `_hi.json`) MUST define keys for:
 - loading states;
 - empty states;
 - error states;
@@ -4140,8 +4163,8 @@ The mobile frontend uses a co-located locale file architecture. The active launc
 Each feature module owns its own translation keys.
 
 ### Locale File Naming Convention
-Locale files MUST follow: `[role]_[submodule]_{lang}.json` (e.g., `manager_members_en.json`, `manager_members_hi.json`)
-- ✅ **GOOD:** `manager_members_en.json`, `manager_members_hi.json`
+Locale files MUST follow: `[role]_[submodule]_{lang}.json` (e.g., `manager_members_directory_en.json`, `manager_members_directory_hi.json`)
+- ✅ **GOOD:** `manager_members_directory_en.json`, `manager_members_directory_hi.json`
 - ❌ **BAD:** `en.json`, `translation.json`, `members_en.json` (missing role prefix)
 
 The `_locales/` folder inside each feature MUST contain ONLY locale files for that feature.
@@ -4149,9 +4172,9 @@ Locale files are grouped by feature, NOT by language.
 Do NOT create `src/locales/en/` or any global language folder.
 
 ```json
-// src/features/frontend_manager/manager_members/_locales/manager_members_en.json
+// src/features/frontend_manager/manager_members/members_directory/_locales/manager_members_directory_en.json
 {
-  "manager_members": {
+  "manager_members_directory": {
     "PAGE_TITLE": "Members",
     "ADD_MEMBER": "Add Member"
   }
@@ -4159,16 +4182,16 @@ Do NOT create `src/locales/en/` or any global language folder.
 ```
 
 ### Generated Resources
-Merged locale resources are generated under `src/i18n/generated/`:
+Merged locale resources are generated under `src/core/i18n/generated/`:
 ```typescript
-import en from './generated/en';
-import hi from './generated/hi';
+import en from '@/core/i18n/generated/en';
+import hi from '@/core/i18n/generated/hi';
 ```
 
 ### Component Usage
 ```typescript
 const { t } = useTranslation();
-t('manager_members.PAGE_TITLE'); // MUST use t('NAMESPACE.KEY') matching _locales/{role}_{submodule}_{lang}.json
+t('manager_members_directory.PAGE_TITLE'); // MUST use t('NAMESPACE.KEY') matching _locales/{role}_{submodule}_{lang}.json
 ```
 
 ### Network Client Header
@@ -4199,7 +4222,7 @@ if (isNewBillingEnabled) { ... }
 ## Rule 63 — Multi-Currency Monetary Amounts
 
 Rule 63 supersedes the currency portion of Rule 37. Currency formatting is **feature-local** (Strict WET — never in `src/core/`).
-Currency formatting MUST be feature-local (`[feature]/utils/[module]FormatCurrency.ts`, e.g., `managerMembersFormatCurrency.ts`). Rule 63 internally handles nulls by returning `—`; `displayValue()` (Rule 38) is NOT called for currency values.
+Currency formatting MUST be sub-module-local (`{domain}_{capability}/utils/[role][Submodule]FormatCurrency.ts`, e.g., `managerMembersDirectoryFormatCurrency.ts`). Rule 63 internally handles nulls by returning `—`; `displayValue()` (Rule 38) is NOT called for currency values.
 
 Only currencies present in the project's approved currency metadata are supported. Unsupported currency codes MUST fail validation. Never silently default an unknown currency to divisor 100.
 
@@ -4221,7 +4244,7 @@ const currencyMetadata: Record<string, { divisor: number }> = {
  * @returns The formatted currency string.
  * @throws If the currency is not in the approved metadata.
  */
-export function formatCurrency(
+export function managerBillingPaymentsFormatCurrency(
   amountMinor: number | null | undefined,
   currency: string,
   locale: string,
@@ -4246,8 +4269,8 @@ export function formatCurrency(
 Data exports take minutes to process. Mobile operating systems are not designed to easily download and extract massive ZIP files of business CSVs. Therefore, the mobile app MUST handle the export trigger strictly as an asynchronous background request that emails the file to the user.
 
 ### UI Placement
-The export functionality MUST live in a dedicated section: **Admin Settings -> Data Export & Offboarding**. 
-- **Role Constraint:** This UI MUST only be available in the **Superadmin** (or top-level Gym Admin) mobile dashboard. Never add export buttons to manager, trainer, or member interfaces.
+The export functionality MUST live in a dedicated section: **Superadmin Settings -> Data Export & Offboarding** (or Admin Settings strictly if the product grants Tenant Admin export).
+- **Role Constraint:** This UI MUST be strictly restricted to the **Superadmin** (or explicitly contract-authorized top-level Tenant Admin) mobile dashboard. Never add export buttons to manager, trainer, or member interfaces.
 
 ### Interaction Flow
 1. **Button:** Display a clear `[ Request Full Data Export ]` button.
@@ -4256,7 +4279,7 @@ The export functionality MUST live in a dedicated section: **Admin Settings -> D
 3. **Feedback:** Do NOT show a continuous loading spinner. Since the API returns `202 Accepted` immediately, show a success toast/alert: 
    *"Export started. A secure download link will be sent to your email within a few minutes."*
 4. **Format Expectation:** The UI MUST explicitly inform the user that their data will be sent via email as a ZIP file containing Excel (CSV) files, which are best viewed on a computer.
-5. **Real-time Completion Feedback:** The mobile dashboard MUST listen for a WebSocket event (e.g., `export.completed`) or poll a status endpoint. When received, update the UI to confirm: *"Your data export is ready and the email has been sent."*
+5. **Real-time Completion Feedback:** The mobile dashboard MUST listen for a WebSocket event (e.g., `EXPORT.DATA.COMPLETED`) or poll a status endpoint. When received, update the UI to confirm: *"Your data export is ready and the email has been sent."*
 
 > **AI AGENT NOTE:** Never attempt to download, parse, or open the `.zip` file directly within the mobile app's file system or using a Webview. The mobile app's ONLY responsibility is to hit the export endpoint and display a confirmation message indicating that an email is on the way.
 
@@ -4273,18 +4296,18 @@ have a deterministic `testID`.
 
 Canonical format:
 
-`testID="[role]_[module]-[component]-[action/state]"`
+`testID="[role]_[submodule]-[component]-[action/state]"`
 
 Examples:
 
-`manager_members-addform-submit`
-`manager_billing-invoice-status-paid`
+`manager_members_directory-addform-submit`
+`manager_billing_invoices-invoice-status-paid`
 
 Gesture-driven surfaces MUST expose a `testID` on the view that receives
 the gesture interaction.
 
 ### Rule 66 — Component-Level AI Docstrings (JSDoc / Doc)
-* **The Problem:** The `_features.md` file provides module-level context, but AI agents also need granular, file-level context when editing a specific controller, hook, or widget.
+* **The Problem:** The `[role]_[submodule]_features.md` file provides module-level context, but AI agents also need granular, file-level context when editing a specific controller, hook, or widget.
 * **The Rule:** Every custom hook, complex React Native component, and State Store MUST have an exhaustive docstring block directly above its declaration.
 * **What to include:** Explain the business intent, state dependencies, and explicit edge cases. Example: `/** ... */ Manages local wizard state for Member Creation. @edge-case Resets to step 1 if the API throws 409 Conflict.`
 
@@ -4305,7 +4328,7 @@ For mobile feature folders where the total file count or token size may exceed a
 
 Chunking rules:
 
-1. **Feature ZIP first:** Extract and freeze the full requirement baseline (from `_features.md`, API contract, and UI/UX design) before inspecting any implementation files.
+1. **Feature ZIP first:** Extract and freeze the full requirement baseline (from `[role]_[submodule]_features.md`, API contract, and UI/UX design) before inspecting any implementation files.
 2. **Per-layer chunks:** Process each layer of a feature (screens → hooks → API → state → tests → docs) as a separate bounded work unit. Complete + checkpoint before moving to the next.
 3. **Never mix requirement reading with repair** in the same bounded unit — this causes context pollution and hallucination.
 4. **Checkpoint after every work unit** (see Section 67C). The checkpoint must record which requirements have been satisfied so far.
@@ -4345,7 +4368,7 @@ An RBG MUST represent a meaningful, substantive cluster of repair work calibrate
 
 | RBG Category / Severity | Target Findings per RBG | Target Batches | Scope & Complexity Profile | Token & Safety Ceiling |
 |---|---|---|---|---|
-| **P0 Architectural & Structural** (Rule 0A/0A.3 1:1 primary nav, root quarantine, sibling isolation, Keychain auth) | **6–12 substantive findings / files** | 3–4 batches | Deep architectural refactoring, screen thinness extraction, navigation shell isolation | Max 14 files |
+| **P0 Architectural & Structural** (Rule 0A/0A.3 1:1 primary nav, root quarantine, sibling isolation, Keychain auth) | **8–12 substantive findings / 4+ files** | 3–4 batches | Deep architectural refactoring, screen thinness extraction, navigation shell isolation | Max 14 files |
 | **P1 Core Functional & State** (Forms, React Navigation, TanStack Query, mutation flows, Zod validation) | **10–18 findings** | 3–5 batches | State management, queries, mutation hooks, form handlers | Max 18 files / 20 findings |
 | **P2 Design System, Tests & Docs** (Semantic tokens, Documentation Trio 22 sections, MSW mocks, Maestro YAML tests) | **12–22 findings** | 4–6 batches | Design token replacement, mock scenarios, documentation trio | Max 22 findings |
 | **P3 Formatting & Minor Conventions** (Code comments, minor naming, formatting) | Bundle with P2 or bundle **15–25 findings** | 4–6 batches | Non-breaking cosmetic, comment, and convention fixes | Max 25 findings |
@@ -4432,7 +4455,7 @@ Or reply "Adjust" to change the grouping.
 10. **LIVE PROGRESS HEARTBEAT TELEMETRY IN ROMAN HINGLISH (ANTI-HANG ASSURANCE):**
     - During execution turns touching multiple files, the AI MUST NOT remain completely silent. A prolonged lack of visible response creates the false impression that the AI is frozen, hung, or stuck.
     - After completing each substantive fix/file within the RBG, the AI MUST emit a concise, real-time telemetry line:
-      - **Language Rule (Bilingual Clarity Aligned with V6.5 Section 82):** Conversational progress telemetry (`✓ [Done]: ... ⚙️ [In Progress]: ...`) and narrative summaries use **Roman Hinglish** (Latin letters, NEVER Devanagari) or matched user language, while structured docs (`_features.md`), matrices, statuses, code identifiers, and file paths MUST remain in **English**.
+      - **Language Rule (Bilingual Clarity):** Conversational progress telemetry (`✓ [Done]: ... ⚙️ [In Progress]: ...`) and narrative summaries use **Roman Hinglish** (Latin letters, NEVER Devanagari) or matched user language, while structured docs (`[role]_[submodule]_features.md`), matrices, statuses, code identifiers, and file paths MUST remain in **English**.
       - **Informational Only (Non-blocking):** It does NOT ask for user input or pause execution.
       - **Format & Concrete Examples:**
         ```text
@@ -4679,9 +4702,9 @@ When an AI agent or engineer implements or repairs a mobile feature, they MUST f
 AI must read in order:
 1. `MOBILE_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md`
 2. `MOBILE_UI_UX_DESIGN.md`
-3. Target feature's `_features.md`
-4. Target feature's `_forbidden.md`
-5. Target feature's `_theme_contract.md`
+3. Target sub-module's `[role]_[submodule]_features.md`
+4. Target sub-module's `[role]_[submodule]_forbidden.md`
+5. Target sub-module's `[role]_[submodule]_theme_contract.md`
 6. Read-only Core Contract Pack (`src/core/`)
 
 Produce an internal change plan before modifying code:
@@ -4705,18 +4728,18 @@ Strict file creation order:
 3. Config (`config/*.url_config.ts`, `api/*.query_keys.ts`);
 4. API service (`api/*.api.ts`);
 5. Hooks & Mutations (`hooks/use*.ts`);
-6. State store (`state/*.store.ts` — only if shared UI state);
+6. State store (`state/use*Store.ts` — only if shared UI state);
 7. Components (`components/*.tsx`);
 8. Screens (`screens/*Screen.tsx`, `*Navigator.tsx`);
 9. Tests (unit co-located, integration in `tests/`);
-10. Documentation trio update (`_features.md`, `_forbidden.md`, `_theme_contract.md`);
+10. Documentation trio update (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`);
 11. Maestro E2E test (`mobile_e2e/...`).
 
 #### Phase 4: Static Verification Gates
 Must pass before packaging:
 - TypeScript strict check (`npm run typecheck`);
 - ESLint (`npm run lint`);
-- Circular dependency check (`madge`);
+- Circular dependency & import-boundary check (`eslint-plugin-import` `no-cycle` / `eslint-plugin-boundaries`);
 - Forbidden import check (no cross-feature, no bare AsyncStorage);
 - Token / magic-value check;
 - i18n string check (no raw English text in JSX);
@@ -4769,7 +4792,7 @@ accessibility evidence.
 
 ### 67F — Mandatory Feature Edge Case Matrix Template
 
-Every feature's `_features.md` MUST include this Edge Case Matrix:
+Every feature's `[role]_[submodule]_features.md` MUST include this Edge Case Matrix:
 
 | Category | Documented Handling |
 |---|---|
@@ -4803,7 +4826,7 @@ Every feature's `_features.md` MUST include this Edge Case Matrix:
 *(Every single authored mobile submodule in the role MUST be listed individually with filesystem proof):*
 | Submodule Path | Artifact Folders Verified | Doc Trio (22 Canonical Sections) | Screen Thinness (≤ 80 Lines) | Sibling Isolation (Zero Cross-Imports) | Anti-Lazy Scan (Zero TODO/Ellipsis) | Submodule Status |
 |---|---|---|---|---|---|---|
-| `{submodule-1}` | PASS (`screens/`, `components/`, `hooks/`, `api/`, `mocks/`) | PASS (`_features.md`, `_forbidden.md`, `_theme_contract.md`) | PASS (All screens ≤ 80 lines) | PASS (Zero cross-submodule imports) | PASS (Zero `// TODO`, zero `// ... rest unchanged`) | 100% VERIFIED |
+| `{submodule-1}` | PASS (`screens/`, `components/`, `hooks/`, `api/`, `mocks/`) | PASS (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`) | PASS (All screens ≤ 80 lines) | PASS (Zero cross-submodule imports) | PASS (Zero `// TODO`, zero `// ... rest unchanged`) | 100% VERIFIED |
 | `{submodule-2}` | PASS | PASS | PASS | PASS | PASS | 100% VERIFIED |
 
 #### Table 3: Mobile Canonical Rules Sweep Table
@@ -4853,7 +4876,7 @@ Requirements:
 - Remove feature flags only after rollout completion, telemetry confirmation, and
   cleanup of inactive code paths.
 - Document migration, rollback, and cache invalidation behavior in the feature
-  `_features.md`.
+  `[role]_[submodule]_features.md`.
 
 ## MOBILE DELIVERY FREEZE GATE
 
@@ -4864,8 +4887,8 @@ Requirements:
 >
 > ⛔ **DELIVERY RESOLUTION MANDATE (CAPABILITY-TRUTH & ZERO-STALL):**
 > This requirement is subject to the Capability-Truth Delivery Rule. If archive generation
-is unavailable, the AI MUST report SOURCE_COMPLETE_ARTIFACT_PENDING_HOST_PACKAGING
-and MUST NOT claim that a ZIP was generated.
+> is unavailable, the AI MUST report `SOURCE_COMPLETE_ARTIFACT_PENDING_HOST_PACKAGING`
+> and MUST NOT claim that a ZIP was generated.
 > When all fixable source-level code within the supplied mobile scope is complete, the AI MUST deliver the final output per the Artifact Delivery Resolution Rule:
 > - If repository write access and archive-generation capability are available: create the required versioned ZIP artifact (`mobile-{role}-v{N}-ALL-RBGS-COMPLETE.zip` for complete repair, `mobile-{role}-v{N}-PARTIAL-rbg{X}.zip` for intermediate checkpoint, or `mobile-{role}-v1.zip` for first creation) and report its exact file name and contents.
 > - If repository write access or archive-generation capability is unavailable: do NOT claim that a ZIP was created; provide the complete source-level repair or generated file content within the interface; report status as `SOURCE_COMPLETE_ARTIFACT_PENDING_HOST_PACKAGING`; list the exact required archive name and artifact layout.
@@ -4884,9 +4907,9 @@ and MUST NOT claim that a ZIP was generated.
 | **Gate 8** | TanStack Query & Hook Architecture | Query keys registered in `api/[role]_[submodule].query_keys.ts` with resource identity & `QueryTenantScope`; screens NOT calling `useMutation` directly; cache invalidation via `useMutation({ onSuccess })` per Rule 60 | **STOP.** Broken server state / crash |
 | **Gate 9** | Form Architecture Compliance | React Hook Form + Zod validator class/schema; zero Yup/Joi; controlled inputs | **STOP.** Broken form validation |
 | **Gate 10** | Screen Thinness Ceilings Enforced | All screens in `screens/` ≤ **80 lines**; composition only; zero business logic or direct API calls | **STOP.** Monolithic screen = ARCHITECTURE FAILURE |
-| **Gate 11** | Scope Integrity Verified | Changed-file list produced — strictly target feature files changed (`features/frontend_{role}/{module}/**`) | **STOP.** Scope leak = REJECTED DELIVERY |
+| **Gate 11** | Scope Integrity Verified | Changed-file list produced — strictly target sub-module files changed (`features/frontend_{role}/{role}_{domain}/{domain}_{capability}/**`) | **STOP.** Scope leak = REJECTED DELIVERY |
 | **Gate 12** | Multi-Tenancy & Cache Isolation | Verify `x-tenant-id` derived from trusted session context (never route params/client payload), query keys include `QueryTenantScope`, and logout/tenant switch calls `queryClient.clear()` + resets stores | **STOP.** Cross-tenant data vulnerability |
-| **Gate 13** | Complete Async States | Verify loading skeletons (`[Feature]Skeleton.tsx`), empty states (`[Feature]EmptyState.tsx`), and error fallbacks implemented | **STOP.** Blank screen on async fetch |
+| **Gate 13** | Complete Async States | Verify loading skeletons (`[Role][Submodule]Skeleton.tsx`), empty states (`[Role][Submodule]EmptyState.tsx`), and error fallbacks implemented | **STOP.** Blank screen on async fetch |
 | **Gate 14** | Consolidated Integration Guide & Re-Audit Included | `INTEGRATION_GUIDE.md` (consolidating changelog, navigation route registry, host integration steps, and verification commands), `RE_AUDIT_CHECKLIST_RESULT.md`, and Maestro E2E test suite present inside ZIP root | **STOP.** Missing deliverable = REJECTED DELIVERY |
 
 > ⛔ **If ANY source-level code gate fails: STATUS = `REPAIR_REQUIRED`. Fix the source code. Once all source-level code fixes are written, deliver the output per the Artifact Delivery Resolution Rule with deferred/out-of-scope items explicitly documented.**
@@ -4924,7 +4947,7 @@ and MUST NOT claim that a ZIP was generated.
 ### 4. Error Handling & Feedback Gate
 - [ ] **Backend-Driven Messages:** User-facing success and error messages display `response.message`. Localized fallback strings used for network failures. — *STOP if raw JS error shown.*
 - [ ] **Structured Validation Mapping (Rule 48):** 400 validation error dictionaries mapped directly to form fields via `handleValidationErrors()`. — *STOP if generic error toast replaces field errors.*
-- [ ] **Toast Deduplication (Rule 40):** Stable `toastId` passed to all emitted toasts. Identical error notifications do not stack. — *STOP if duplicate toasts flood screen.*
+- [ ] **Toast Deduplication (Rule 40):** Stable `dedupKey` (`toastKey(...)`) passed to all emitted `showToast()` calls. Identical error notifications do not stack. — *STOP if duplicate toasts flood screen.*
 
 ### 5. Testing & Verification Gate
 - [ ] **Behavioral Testing Proof (Rule 17):** Unit/component tests verify real user actions (tap -> submit -> visible state update). Element existence checks alone are REJECTED. — *STOP if tests are superficial.*
@@ -4949,4 +4972,4 @@ and MUST NOT claim that a ZIP was generated.
 
 ### 9. Accessibility & Design Token Gate (Rules 3, 25, 52A, 65)
 - [ ] **Dynamic Theme & Shadow Helpers:** Styles consume `useThemeTokens()`, `tokens.space[N]`, and `getShadowStyle()` — zero static `tokenDefinitions.ts`/`lightTheme.ts` imports or manual shadow composition. — *STOP if theme switching breaks.*
-- [ ] **WCAG / Native Accessibility & `testID` (Rule 25, 65):** Interactive elements expose localized `accessibilityLabel`, `accessibilityRole`, `accessibilityState`, `getMinTouchTarget()` (44pt iOS / 48dp Android) + `hitSlop`, `allowFontScaling={true}`, reduced-motion compliance, and `[role]_[module]-[component]-[action/state]` `testID` attributes. — *STOP if screen reader or E2E selector contract fails.*
+- [ ] **WCAG / Native Accessibility & `testID` (Rule 25, 65):** Interactive elements expose localized `accessibilityLabel`, `accessibilityRole`, `accessibilityState`, `getMinTouchTarget()` (44pt iOS / 48dp Android) + `hitSlop`, `allowFontScaling={true}` on `<Text>`/`<TextInput>` text elements, reduced-motion compliance, and `[role]_[submodule]-[component]-[action/state]` `testID` attributes. — *STOP if screen reader or E2E selector contract fails.*
