@@ -1,0 +1,32 @@
+// RESPONSIBILITY: Sole owner of platform SaaS account; separate from operational TENANT_DB ledger.
+import {Entity, Column, Check, Unique, Index, ManyToOne, JoinColumn} from 'typeorm';
+import {BaseMasterEntity} from '../../../../../core/entities/base-master.entity.js';
+
+@Entity("superadmin_accounting_ledger_accounts")
+@Check("CHK_superadmin_accounting_ledger_accounts_code", "account_code ~ '^[A-Z0-9_.-]{1,64}$'")
+@Check("CHK_superadmin_accounting_ledger_accounts_type", "account_type IN ('ASSET','LIABILITY','EQUITY','REVENUE','EXPENSE')")
+@Check("CHK_superadmin_accounting_ledger_accounts_currency", "currency ~ '^[A-Z]{3}$'")
+@Check("CHK_superadmin_accounting_ledger_accounts_status", "status IN ('ACTIVE','INACTIVE')")
+@Unique("UQ_superadmin_accounting_ledger_accounts_scope_code", ["gymId","currency","accountCode"])
+@Unique("UQ_superadmin_accounting_ledger_accounts_id_scope", ["id","gymId","currency"])
+@Index("IDX_superadmin_accounting_ledger_accounts_gym_status", ["gymId","status"])
+export class SuperadminAccountingFinancialLedgerAccountEntity extends BaseMasterEntity {
+  @Column({ ...{"name":"gym_id","type":"uuid","nullable":false} })
+  declare gymId: string;
+
+  @Column({ ...{"name":"account_code","type":"text","nullable":false} })
+  declare accountCode: string;
+
+  @Column({ ...{"name":"account_type","type":"text","nullable":false} })
+  declare accountType: string;
+
+  @Column({ ...{"name":"currency","type":"char","nullable":false,"length":3} })
+  declare currency: string;
+
+  @Column({ ...{"name":"status","type":"text","nullable":false} })
+  declare status: string;
+
+  @ManyToOne("CoreLibrariesEntity", {nullable: false, onDelete: 'RESTRICT', cascade: false})
+  @JoinColumn({"name":"gym_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_sa_ledger_accounts_library"})
+  declare libraryRelation: unknown;
+}
