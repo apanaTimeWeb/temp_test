@@ -535,9 +535,9 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview",
-          "status": "CONDITIONAL_ENTITY_SOURCE_IMPLEMENTED",
-          "implementation": "PARTIAL_NOT_REGISTERED",
-          "verification": "LOCAL_FEATURE_POLICY_TESTS_PASS; POSTGRES_NOT_RUN",
+          "status": "CONDITIONAL_SOURCE_IMPLEMENTED",
+          "implementation": "PARTIAL_HOST_UNBOUND",
+          "verification": "LOCAL_DOMAIN_TESTS_PASS; POSTGRES_NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_features/features_overview/page.tsx",
           "databaseArchitecture": {
@@ -556,7 +556,7 @@
             "proposedNewTables": [
               "plan_feature_entitlements"
             ],
-            "verification": "backend/database-architecture/entity-phase1/phase7/feature-governance-verification.json"
+            "verification": "backend/database-architecture/entity-phase1/phase7/plan-quota-usage-verification.json"
           }
         },
         {
@@ -1451,9 +1451,9 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview",
-          "status": "STRUCTURAL_RESERVATION_ONLY",
-          "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN",
+          "status": "READ_PROJECTION_DOMAIN_SOURCE_ONLY",
+          "implementation": "PARTIAL_HOST_UNBOUND",
+          "verification": "LOCAL_DOMAIN_TESTS_PASS; POSTGRES_NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_usage/usage_overview/page.tsx",
           "databaseArchitecture": {
@@ -1471,16 +1471,17 @@
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
           },
           "entityPhase1": {
-            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "status": "READ_PROJECTION_DOMAIN_SOURCE_ONLY",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
-            "proposedNewTables": []
+            "proposedNewTables": [],
+            "verification": "backend/database-architecture/entity-phase1/phase7/plan-quota-usage-verification.json"
           }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests",
-          "status": "STRUCTURAL_RESERVATION_ONLY",
-          "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN",
+          "status": "CONDITIONAL_SOURCE_IMPLEMENTED",
+          "implementation": "PARTIAL_HOST_UNBOUND",
+          "verification": "LOCAL_DOMAIN_TESTS_PASS; POSTGRES_NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_usage/usage_quota_requests/page.tsx",
           "databaseArchitecture": {
@@ -1495,9 +1496,10 @@
             "classification": "PROPOSED_OWNER"
           },
           "entityPhase1": {
-            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "status": "CONDITIONAL_SOURCE_IMPLEMENTED",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
-            "proposedNewTables": []
+            "proposedNewTables": [],
+            "verification": "backend/database-architecture/entity-phase1/phase7/plan-quota-usage-verification.json"
           }
         }
       ]
@@ -1989,7 +1991,7 @@
     }
   ],
   "entityFirstPhase7": {
-    "status": "PARTIALLY_DELIVERED_CONDITIONAL_SOURCE_ONLY",
+    "status": "PARTIALLY_DELIVERED_CONDITIONAL_AND_DOMAIN_SOURCE",
     "sourceCommit": "af714d3ce9c7340d815206b3b48cc2e29c16469b",
     "verification": "backend/database-architecture/entity-phase1/phase7/quota-candidate-verification.json",
     "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-quota-request.entity.ts",
@@ -1997,13 +1999,13 @@
     "domain": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-domain/superadmin-usage-quota-requests-candidate.domain.ts",
     "testPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-tests/unit/superadmin-usage-quota-requests-candidate.test.ts",
     "registeredEntitySources": 27,
-    "conditionalEntitySources": 6,
-    "totalEntitySources": 33,
-    "remainingWithoutEntitySource": 42,
+    "conditionalEntitySources": 7,
+    "totalEntitySources": 34,
+    "remainingWithoutEntitySource": 41,
     "noSeparateTable": 1,
     "registeredMigrationSources": 16,
-    "conditionalMigrationSources": 5,
-    "totalMigrationSources": 21,
+    "conditionalMigrationSources": 6,
+    "totalMigrationSources": 22,
     "phase7Scope": "Feature Governance, Usage & Quotas; quota request candidate only",
     "closure": "NOT_VERIFIED",
     "domainTestsPassed": 4,
@@ -2033,6 +2035,37 @@
       "registeredMigrationSources": 16,
       "conditionalMigrationSources": 5,
       "totalMigrationSources": 21,
+      "closure": "NOT_VERIFIED"
+    },
+    "planQuotaUsage": {
+      "status": "CONDITIONAL_ENTITY_AND_DOMAIN_SOURCE_IMPLEMENTED_NOT_ACTIVATED",
+      "sourceCommit": "0557c1d87b0c76b4b32ed229677ed2207d337809",
+      "verification": "backend/database-architecture/entity-phase1/phase7/plan-quota-usage-verification.json",
+      "addedEntitySources": 1,
+      "addedMigrationSources": 1,
+      "addedDomainSources": 3,
+      "refactoredDomainSources": 1,
+      "addedTestSources": 3,
+      "columns": 11,
+      "physicalForeignKeys": 3,
+      "checks": 1,
+      "uniqueConstraints": 1,
+      "indexes": 2,
+      "triggers": 2,
+      "functions": 1,
+      "registeredEntitySources": 27,
+      "conditionalEntitySources": 7,
+      "totalEntitySources": 34,
+      "remainingWithoutEntitySource": 41,
+      "noSeparateTable": 1,
+      "registeredMigrationSources": 16,
+      "conditionalMigrationSources": 6,
+      "totalMigrationSources": 22,
+      "newDomainTestsPassed": 17,
+      "regressionTestsPassed": 8,
+      "localTestsPassed": 25,
+      "localTestsFailed": 0,
+      "domainOnlyStrictTypecheck": "PASS",
       "closure": "NOT_VERIFIED"
     }
   }
