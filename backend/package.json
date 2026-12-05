@@ -31,7 +31,8 @@
     "test:phase6-financial-evidence-domain": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/unit/superadmin-billing-invoices-financial-evidence.test.ts",
     "test:phase6-financial-evidence-static": "node --test src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/unit/superadmin-billing-invoices-conditional-financial-schema.test.mjs",
     "test:phase6-financial-evidence-postgres": "node --test src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/integration/superadmin-billing-invoices-conditional-financial-evidence.integration.test.mjs",
-    "test:phase7-quota-domain": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-tests/unit/superadmin-usage-quota-requests-candidate.test.ts"
+    "test:phase7-quota-domain": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-tests/unit/superadmin-usage-quota-requests-candidate.test.ts",
+    "test:phase7-feature-policy": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-tests/unit/superadmin-features-overview-candidate-policy.test.ts src/core/feature-governance/tests/core-feature-flag.service.test.ts"
   },
   "dependencies": {
     "typeorm": "1.1.3",
