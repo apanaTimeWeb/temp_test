@@ -356,7 +356,7 @@ Critical user journeys must include Maestro accessibility-oriented assertions wh
 | `primary` | `#EAB308` | `#FACC15` | Primary buttons, active nav item, FAB |
 | `primary-pressed` | `#CA8A04` | `#EAB308` | Primary button pressed state |
 | `primary-subtle` | `rgba(234,179,8,0.15)` | `rgba(250,204,21,0.15)` | Soft badge backgrounds, selected row highlight |
-| `primary-text` | `#EAB308` | `#FACC15` | Text links, primary text buttons |
+| `primary-text` | `#A16207` | `#FACC15` | Text links, primary text buttons (WCAG AA >=4.5:1 on white/surface) |
 | `destructive` | `#B91C1C` | `#B91C1C` | Errors, delete actions |
 | `border` | `#E4E4E7` | `#27272A` | Dividers, input borders |
 | `border-focus` | `#A16207` | `#FACC15` | Input border on focus |
@@ -551,17 +551,17 @@ When a user taps a Domain Container from the Bottom Tab or Drawer (e.g. `CRM`), 
 #### Pattern A: The Native Top Segmented Bar / Material Top Tabs (Canonical)
 - **Mount Point:** Rendered by `Manager[Domain]Navigator.tsx` across the top of the screen directly beneath the safe-area header.
 - **Visual Design:**
-  - Container: `height: 44pt`, `backgroundColor: tokens.color.background`, `flexDirection: 'row'`, `paddingHorizontal: tokens.spacing.md`, `borderBottomWidth: 1`, `borderBottomColor: tokens.color.border`.
-  - Active Segment: Pill background `tokens.color.primary` (`#FACC15`), label text `tokens.color.onPrimary` (`#111111`, font-weight: 600, font-size: 13pt), active slide spring animation (`spring-medium`).
-  - Inactive Segment: Transparent background, label text `tokens.color.muted` (`#A1A1AA`), font-weight: 500.
-  - Badge Count: Pill indicator with `backgroundColor: tokens.color.primarySubtle`, text `tokens.color.primaryText`, font-size: 11pt, bold.
+  - Container: `minHeight: getMinTouchTarget()` (44pt iOS / 48dp Android), `backgroundColor: tokens.color.background`, `flexDirection: 'row'`, `paddingHorizontal: tokens.space[4]`, `borderBottomWidth: StyleSheet.hairlineWidth`, `borderBottomColor: tokens.color.border`.
+  - Active Segment: Pill background `tokens.color.primary`, label text `tokens.color.onPrimary` (`tokens.typography.bodySm`, font-weight `'600'`), active slide spring animation (`tokens.spring.medium`).
+  - Inactive Segment: Transparent background, label text `tokens.color.muted`, font-weight `'500'`.
+  - Badge Count: Pill indicator with `backgroundColor: tokens.color.primarySubtle`, text `tokens.color.primaryText`, typography `tokens.typography.labelUppercase` (`11pt`, `'600'`).
 - **Benefit:** Keeps the mobile bottom tabs focused while providing a swipeable, instant secondary workspace for the active business domain.
 
 #### Pattern B: Domain Hub & Stack Screen Drilldown
 - **Mount Point:** The domain navigator starts with `Manager[Domain]IndexScreen.tsx`.
 - **Visual Design:**
   - Screen displays high-level operational metric cards and navigable list items leading to sub-modules via `navigation.navigate('SubmoduleScreen')`.
-  - Cards use `backgroundColor: tokens.color.card`, `borderRadius: tokens.radius.lg`, with right chevron `lucide-react-native` (`ChevronRight`, 18pt, `tokens.color.muted`).
+  - Cards use `backgroundColor: tokens.color.card`, `borderRadius: tokens.radius.lg`, with right chevron `lucide-react-native` (`ChevronRight`, `size={tokens.icon.md}` (20pt), `tokens.color.muted`).
   - Tapping any card executes a native stack push animation (`duration-slow`).
 
 ---
@@ -575,10 +575,10 @@ When a user taps a Domain Container from the Bottom Tab or Drawer (e.g. `CRM`), 
 #### Canonical Action Bottom Sheet Specification (`@gorhom/bottom-sheet`):
 - **Snap Points:** `['50%', '90%']` for creation/edit forms; `['40%']` for quick confirmation or filter sheets.
 - **Surface Token:** `backgroundColor: tokens.color.card` (`#111111` dark / `#FFFFFF` light), `borderTopLeftRadius: tokens.radius.xl`, `borderTopRightRadius: tokens.radius.xl`.
-- **Handle Indicator:** Centered pill, `width: 36`, `height: 4`, `borderRadius: 2`, `backgroundColor: tokens.color.border`.
-- **Backdrop:** `tokens.color.overlay` (`rgba(0,0,0,0.7)`), tap outside dismisses sheet unless uncommitted dirty form state exists.
-- **Header:** Title in `heading-sm` (bold, `tokens.color.foreground`), right close icon button `lucide-react-native` (`X`, 20pt, `tokens.color.muted`, hitSlop: 12).
-- **Primary CTA:** Full-width button, `backgroundColor: tokens.color.primary`, text `tokens.color.onPrimary` (`#111111`, bold), height: 48pt (WCAG touch-target compliant).
+- **Handle Indicator:** Centered pill, `width: tokens.space[8]` (40pt) / `tokens.space[7]` (32pt), `height: tokens.space[1]` (4pt), `borderRadius: tokens.radius.sm`, `backgroundColor: tokens.color.border`.
+- **Backdrop:** `tokens.color.overlayBackdrop` (`rgba(0,0,0,0.6)`), tap outside dismisses sheet unless uncommitted dirty form state exists.
+- **Header:** Title in `tokens.typography.headingSm`, right close icon button `lucide-react-native` (`X`, `size={tokens.icon.md}`, `tokens.color.muted`, hitSlop `tokens.space[3]`).
+- **Primary CTA:** Full-width button, `backgroundColor: tokens.color.primary`, text `tokens.color.onPrimary`, `minHeight: getMinTouchTarget()` (44pt iOS / 48dp Android WCAG touch-target compliant).
 
 ---
 
@@ -589,12 +589,12 @@ To maintain the Luxury Premium Gold aesthetic across all mobile screens, navigat
 | Navigation Element | State | Background Token | Border / Accent | Label / Text Token | Icon Token | Touch Feedback |
 |---|---|---|---|---|---|---|
 | **Bottom Tab Item** | Default / Inactive | `transparent` | `none` | `tokens.color.muted` (`#A1A1AA`) | `tokens.color.muted` (`#A1A1AA`) | `press-scale: 0.96` |
-| **Bottom Tab Item** | Active / Selected | `transparent` | Top accent dot / pill in `tokens.color.primary` | `tokens.color.primary` (`#FACC15`) | `tokens.color.primary` (`#FACC15`) | Light Haptic Impact |
-| **Drawer Nav Item** | Default / Inactive | `transparent` | `none` | `tokens.color.muted` (`#A1A1AA`) | `tokens.color.muted` (`#A1A1AA`) | `opacity: 0.7` |
-| **Drawer Nav Item** | Active / Selected | `tokens.color.primarySubtle` | 3px left border `tokens.color.primary` | `tokens.color.foreground` (Weight: 600) | `tokens.color.primary` (`#FACC15`) | Light Haptic Impact |
-| **Top Tab Segment** | Default / Inactive | `transparent` | `none` | `tokens.color.muted` (`#A1A1AA`) | `tokens.color.muted` | `press-scale: 0.96` |
-| **Top Tab Segment** | Active / Selected | `tokens.color.primary` (`#FACC15`) | `border-radius: tokens.radius.full` | `tokens.color.onPrimary` (`#111111`, Bold) | `tokens.color.onPrimary` | Spring slide animation |
-| **Floating Action Button** | Default | `tokens.color.primary` (`#FACC15`) | `shadow-xl` | — | `tokens.color.onPrimary` (`#111111`) | `press-scale: 0.92` + Light Haptic |
+| **Bottom Tab Item** | Active / Selected | `transparent` | Top accent dot / pill in `tokens.color.primary` | `tokens.color.primaryText` | `tokens.color.primary` | Light Haptic Impact |
+| **Drawer Nav Item** | Default / Inactive | `transparent` | `none` | `tokens.color.muted` | `tokens.color.muted` | `opacity: tokens.opacity.loading` |
+| **Drawer Nav Item** | Active / Selected | `tokens.color.primarySubtle` | `borderLeftWidth: tokens.space[1]` `tokens.color.primary` | `tokens.color.foreground` (Weight: `'600'`) | `tokens.color.primary` | Light Haptic Impact |
+| **Top Tab Segment** | Default / Inactive | `transparent` | `none` | `tokens.color.muted` | `tokens.color.muted` | `tokens.pressScale` (`0.96`) |
+| **Top Tab Segment** | Active / Selected | `tokens.color.primary` | `borderRadius: tokens.radius.full` | `tokens.color.onPrimary` (Bold) | `tokens.color.onPrimary` | Spring slide animation |
+| **Floating Action Button** | Default | `tokens.color.primary` | `getShadowStyle('xl')` | — | `tokens.color.onPrimary` | `tokens.pressScale` (`0.96`) + Light Haptic |
 
 ---
 
@@ -668,7 +668,7 @@ values inline. Global design defines only semantic visual meaning such as succes
 | `status-purple-text` | `#581C87` | `#C084FC` |
 | `status-purple-bg` | `#F3E8FF` | `#3B0764` |
 
-**Rule:** Each feature owns its own status-to-semantic-token mapping inside its feature folder (e.g., `/features/members/config/membersStatusConfig.ts`). Do NOT make global design responsible for feature business-status mapping (like `Active`, `Paid`, `Pending`).
+**Rule:** Each feature owns its own status-to-semantic-token mapping inside its feature folder (e.g., `src/features/frontend_manager/manager_members/members_directory/constants/manager_members_directory.constants.ts`). Do NOT make global design responsible for feature business-status mapping (like `Active`, `Paid`, `Pending`).
 
 ## 8a. Payment Mode Color Tokens
 
@@ -680,7 +680,7 @@ Payment mode colors are separated from status colors to avoid visual collision. 
 | `pay-cash-bg` | `#CCFBF1` | `#134E4A` |
 | `pay-upi-text` | `#0E7490` | `#67E8F9` |
 | `pay-upi-bg` | `#CFFAFE` | `#164E63` |
-| `pay-card-text` | `#334155` | `#94A3B8` |
+| `pay-card-text` | `#334155` | `#CBD5E1` |
 | `pay-card-bg` | `#F1F5F9` | `#1E293B` |
 | `pay-bank-text` | `#0369A1` | `#7DD3FC` |
 | `pay-bank-bg` | `#E0F2FE` | `#0C4A6E` |
@@ -708,7 +708,7 @@ Series color order (applied consistently across every chart in the app). Charts 
 | `shadow-lg` | opacity 0.15, radius 12 | elevation 8 | Bottom sheet, modal |
 | `shadow-xl` | opacity 0.2, radius 20 | elevation 16 | FAB, prominent overlays |
 
-Shadow tokens must be implemented through a central `getShadowStyle(level)` helper (`src/core/theme/getShadowStyle.ts`).
+Shadow tokens must be implemented through a central `getShadowStyle(level: keyof Tokens['shadow']): ViewStyle` helper (`src/core/theme/getShadowStyle.ts`, paired with `getMinTouchTarget(): number` in `src/core/theme/getMinTouchTarget.ts`).
 Feature UI MUST NOT manually compose `shadowColor`, `shadowOpacity`, `shadowRadius`, `shadowOffset`, or `elevation`.
 
 The helper resolves:
@@ -776,8 +776,8 @@ Every state MUST be deterministically testable via the module's `mocks/scenarios
 | **Empty** | `EMPTY_DATA` | Fetch succeeded, zero results (`data: []`) | A dedicated `[Feature]EmptyState` component with a contextual icon, a short human-readable message, and a primary CTA (e.g. "Add your first member"). Never a blank white screen. |
 | **Error** | `SERVER_500_ERROR` | Fetch failed or network error (500) | A `[Feature]ErrorFallback` component showing a safe user-facing message, a "Try again" retry button, and optionally a help link. Use backend `response.message` only when the API contract explicitly guarantees that it is user-safe and localized for the active app locale. Otherwise show a feature-specific translated fallback through `t('...')`. Never expose raw Axios errors, JavaScript errors, stack traces, raw `error.message`, or unvalidated server text. |
 | **Permission denied** | `UNAUTHORIZED_401` | User lacks role access to the resource (401/403) | A `[Feature]PermissionDenied` component explaining the access restriction. Never show a blank screen or a cryptic error code. |
-| **Offline** | `NETWORK_TIMEOUT` | No network detected (if offline is a declared feature) | An inline `OfflineBanner` (not a full-screen takeover) with the last-cached data still visible. Only for features that explicitly declare offline support in `_features.md`. |
-| **Offline Blocker** | `NETWORK_TIMEOUT` | No network AND feature has no cached data to show | A full-screen `[Feature]OfflineBlocker` component that blocks interaction and explains the feature requires connectivity. Use ONLY when the feature cannot function at all without network (e.g., payment processing). Never use `OfflineBlocker` for features that can show cached data — use `OfflineBanner` instead. |
+| **Offline** | `OFFLINE_DISCONNECTED` (harness network toggle) | No network detected (if offline is a declared feature) | An inline `OfflineBanner` (not a full-screen takeover) with the last-cached data still visible. Distinct from `NETWORK_TIMEOUT` (`504`); toggle offline network state in `bootstrap.ts` harness. |
+| **Offline Blocker** | `OFFLINE_DISCONNECTED` + `EMPTY_DATA` | No network AND feature has no cached data to show | A full-screen `[Role][Submodule]OfflineBlocker` component that blocks interaction and explains the feature requires connectivity. Use ONLY when the feature cannot function at all without network (e.g., payment processing). |
 
 ## 14. Safe Area & Notch Handling
 
@@ -1029,14 +1029,16 @@ export interface Tokens {
     8: number,  // 40
     9: number,  // 48
   },
+  focusRingWidth: number,  // 2
+  focusRingOffset: number, // 2
   typography: {
-    caption:        { fontSize: 12, lineHeight: 18, letterSpacing: 0.5,  fontWeight: '400' as const },
-    bodySm:         { fontSize: 14, lineHeight: 21, letterSpacing: 0,    fontWeight: '400' as const },
-    body:           { fontSize: 16, lineHeight: 24, letterSpacing: 0,    fontWeight: '400' as const },
-    headingSm:      { fontSize: 18, lineHeight: 22, letterSpacing: -0.5, fontWeight: '600' as const },
-    headingLg:      { fontSize: 22, lineHeight: 28, letterSpacing: -0.5, fontWeight: '700' as const },
-    kpi:            { fontSize: 28, lineHeight: 34, letterSpacing: -1,   fontWeight: '700' as const },
-    labelUppercase: { fontSize: 11, lineHeight: 16, letterSpacing: 1,    fontWeight: '600' as const },
+    caption:        { fontSize: 12, lineHeight: 18, letterSpacing: 0.5,  fontWeight: '400' },
+    bodySm:         { fontSize: 14, lineHeight: 21, letterSpacing: 0,    fontWeight: '400' },
+    body:           { fontSize: 16, lineHeight: 24, letterSpacing: 0,    fontWeight: '400' },
+    headingSm:      { fontSize: 18, lineHeight: 22, letterSpacing: -0.5, fontWeight: '600' },
+    headingLg:      { fontSize: 22, lineHeight: 28, letterSpacing: -0.5, fontWeight: '700' },
+    kpi:            { fontSize: 28, lineHeight: 34, letterSpacing: -1,   fontWeight: '700' },
+    labelUppercase: { fontSize: 11, lineHeight: 16, letterSpacing: 1,    fontWeight: '600' },
   },
   radius: {
     sm:   4,
@@ -1066,6 +1068,9 @@ export interface Tokens {
     base:   200,
     slow:   300,
     xslow:  500,
+  },
+  spring: {
+    medium: { damping: 18, stiffness: 180, mass: 1 },
   },
   pressScale: 0.96,
   shadow: {
@@ -1117,7 +1122,7 @@ A CI token-sync script compares:
 - token property names and hierarchy;
 - light and dark value pairs;
 - deprecated token aliases;
-- WCAG AA contrast compliance (4.5:1 for normal text, 3:1 for large text/icons).
+- WCAG AA contrast compliance (4.5:1 minimum for all text including large text; 3:1 for non-text icons/UI components).
 
 ### Theme Consumption Performance Rule
 
@@ -1132,7 +1137,7 @@ For render-heavy components:
 **Workflow rule (when a new token is needed):**
 1. Add the token to THIS file first — with light + dark values and a usage description.
 2. Implement it in the React Native theme module (Rule 3).
-3. List it in the owning feature's `[featureName]_theme_contract.md` (Rule 52A).
+3. List it in the owning sub-module's `[role]_[submodule]_theme_contract.md` (Rule 52A).
 4. AI agents writing components MUST reference THIS document to pick token names — never guess a token name or hardcode a value from memory.
 
 
@@ -1313,7 +1318,7 @@ When a custom Android `BackHandler` is required:
 - [ ] **End-to-End User Flows:** All documented user flows work end-to-end with verified navigation transitions. — *STOP if broken navigation or orphaned screen.*
 - [ ] **Validation & Error States:** All form validations and error states trigger correctly with field-level feedback. — *STOP if generic error toast replaces field errors.*
 - [ ] **Authoritative Data Rendering:** All API-driven data renders from real fixture or backend response. — *STOP if hardcoded mock data remains in production paths.*
-- [ ] **Mutation Feedback:** All mutations show correct success/error feedback via non-blocking toasts/alerts with stable `dedupKey`. — *STOP if mutation completes without visual feedback or duplicate toasts stack.*
+- [ ] **Mutation Feedback:** All mutations show correct success/error feedback via non-blocking `showToast()` / inline banners with stable `dedupKey` (`Alert.alert()` strictly forbidden). — *STOP if mutation completes without visual feedback or duplicate toasts stack.*
 - [ ] **Null & Undefined Safe-Fallbacks:** Every nullable or optional field in lists, cards, and profiles uses `displayValue(val, '—')`. — *STOP if raw 'null', 'undefined', or blank cell rendered.*
 - [ ] **Debounced Search Inputs:** All search and rapid filter inputs debounced by ≥ 300ms. — *STOP if API triggers on every keystroke.*
 
@@ -1321,7 +1326,7 @@ When a custom Android `BackHandler` is required:
 - [ ] **Loading / Skeleton State:** Mimics exact layout of real content (`[Feature]Skeleton.tsx`); never a full-screen spinner. — *STOP if full-screen spinner used.*
 - [ ] **Empty State:** `[Feature]EmptyState.tsx` rendered with icon, message, and CTA where applicable. — *STOP if blank screen shown on empty list.*
 - [ ] **Error State:** `[Feature]ErrorFallback.tsx` rendered with retry button and user-friendly message. — *STOP if raw JavaScript exception shown to user.*
-- [ ] **Large List Virtualization:** Any collection with potential > 50 items uses `FlashList` or optimized `FlatList` with `windowSize={5}`. — *STOP if plain ScrollView or un-virtualized View used.*
+- [ ] **Large List Virtualization:** Any collection with potential > 20 items uses `FlashList` or optimized `FlatList` with `windowSize={5}` (matching Mobile Architecture Rule 8A). — *STOP if plain ScrollView or un-virtualized View used.*
 - [ ] **Permission Denied State:** `[Feature]PermissionDenied.tsx` rendered with clear rationale and settings deep link. — *STOP if feature silently fails when permission denied.*
 - [ ] **Offline State:** Non-blocking banner displayed if feature declares offline support. — *STOP if app crashes or locks up when offline.*
 - [ ] **Mock Scenario Validation:** All 5 canonical scenarios (`ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401`) validated against the UI using the standalone `bootstrap.ts` harness. — *STOP if any scenario fails to render or crashes.*
@@ -1355,7 +1360,7 @@ When a custom Android `BackHandler` is required:
 ### 6. Security & Token Sync Gate
 - [ ] **Sensitive Data Masking:** Sensitive data masked per Section 16 rules in all list and card views. — *STOP if unmasked PII displayed.*
 - [ ] **Zero PII in Telemetry:** No PII in error monitoring or analytics payloads. — *STOP if user emails or tokens logged.*
-- [ ] **Server-Enforced Auth:** Frontend permission checks are UX controls only; server auth enforced for all endpoints. — *STOP if frontend assumes bypass.*
+- [ ] **Server-Enforced Auth, Keychain & Tenant Cache Purge:** Frontend permission checks are UX controls only; tokens reside strictly in `react-native-keychain` (zero `AsyncStorage`); and logout/tenant switch executes `queryClient.clear()` + MMKV/store reset. — *STOP if insecure token storage or cross-tenant cache leak exists.*
 - [ ] **Token Sync CI Check:** Token-sync CI script passes (no unknown tokens, no missing dark/light pairs). — *STOP if orphan token found.*
 - [ ] **WCAG AA Contrast:** All semantic text/background pairs pass WCAG AA contrast check (4.5:1 minimum). — *STOP if contrast ratio fails WCAG AA.*
 

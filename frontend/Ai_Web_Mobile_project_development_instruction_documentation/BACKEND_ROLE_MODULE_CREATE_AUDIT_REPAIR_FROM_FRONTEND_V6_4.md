@@ -62,14 +62,13 @@
 > Build tools:                     [YES / NO]
 > Database access:                 [YES / NO]
 >
-> EXECUTION ORDER CONFIRMATION:
-> [ ] Step 1: PROJECT STACK GATE (Section 6A) — not yet started
-> [ ] Step 2: STAGE 1 FREEZE — frontend requirements baseline — not yet started
-> [ ] Step 3: STAGE 2 AUDIT — not yet started
-> [ ] Step 4: RBG PLAN + user approval — not yet started
-> [ ] Step 5: STAGE 3 REPAIRS — not yet started
-> [ ] Step 6: Dynamic Re-Audit Checklist — not yet started
-> [ ] Step 7: FINAL DELIVERY (backend-{role}-v{N}-ALL-RBGS-COMPLETE.zip or intermediate backend-{role}-v{N}-PARTIAL-rbg{X}.zip + INTEGRATION_GUIDE.md) — not yet started
+> EXECUTION ORDER CONFIRMATION (COORDINATED MODULE-BY-MODULE PROTOCOL):
+> [ ] Step 1: PROJECT STACK GATE (Section 6A) + Global Lightweight Frontend & DB Architecture Discovery (Rule 39A/39B) — not yet started
+> [ ] Step 2: Dependency-Ready Module Selection + Active Module Contract Freeze (Stage 1) — not yet started
+> [ ] Step 3: Mode A Create OR Mode B Deep Audit + ONE Consolidated RBG Plan + single plan approval — not yet started
+> [ ] Step 4: Coding-First RBG Execution (RBG 1..N without repetitive mid-RBG human pauses unless Hard Stop) — not yet started
+> [ ] Step 5: Physical Verification + Section 6.12A Ledgers (Tables 1/1A, 2/2A, 3) + Dynamic Re-Audit Checklist — not yet started
+> [ ] Step 6: Advance to Next Dependency-Ready Module until complete -> FINAL DELIVERY (Mode A: `backend-{role}-v1.zip`; Mode B: `backend-{role}-v{N}-ALL-RBGS-COMPLETE.zip` or intermediate `backend-{role}-v{N}-PARTIAL-rbg{X}.zip` + `INTEGRATION_GUIDE.md`) — not yet started
 >
 > FRONTEND WRITE PROHIBITION ACKNOWLEDGED: YES
 > (I WILL NOT create, edit, rename, or delete any frontend file under any circumstance)
@@ -84,7 +83,7 @@
 >
 > ── CORE ARCHITECTURAL INVARIANTS CONFIRMATION ───────────────────────────────
 > [ ] Dual-Layer Multi-Tenancy: DB routing + mandatory gymId/branchId predicate in every repo query, gymId from auth token never body acknowledged
-> [ ] Production Safety: Idempotency-Key UUIDv4 on state mutations, distributed locking for concurrency, rate limiting acknowledged
+> [ ] Production Safety: Idempotency-Key UUIDv4 on non-naturally idempotent state mutations (Rule 103), distributed locking for concurrency, rate limiting acknowledged
 > [ ] Sub-Module Isolation: Autonomous sub-modules with {submodule}-{artifact}/ naming, zero business code in domain root acknowledged
 > [ ] Response Envelope: Standard discriminated union ApiResponse<T> = ApiSuccess<T> | ApiFailure with requestId acknowledged
 > [ ] Testing & Automation: Unit, integration, and API E2E test suites with standard mock scenario catalog acknowledged
@@ -97,8 +96,8 @@
 >
 > ⛔⛔⛔ **EXECUTIVE CANONICAL DIAMOND PROTOCOLS (BACKEND)** ⛔⛔⛔
 > The following diamond protocols are active from TURN 1 across ALL MODES (Mode A Create & Mode B Audit+Repair):
-> 1. **Anti-Deception ZIP Naming:** Intermediate archives MUST be labeled `backend-{role}-v{N}-PARTIAL-rbg{X}.zip`. The label `backend-{role}-v{N}-ALL-RBGS-COMPLETE.zip` is strictly forbidden unless 100% of RBGs (RBG 1..N) are closed and verified.
-> 2. **Pre-Delivery Cross-Check Gate (Zero-Excuse Law):** Must execute and output the 3 physical verification tables (RBG Closure, Submodule Physical Ledger, Canonical Rules Sweep) before packaging. Post-delivery excuses ("Oh sorry, cross-check nahi kiya") are strictly banned as P0 audit fraud.
+> 1. **Anti-Deception ZIP Naming:** In Mode A (Create), the clean initial release is `backend-{role}-v1.zip`. In Mode B (Audit+Repair), intermediate archives MUST be labeled `backend-{role}-v{N}-PARTIAL-rbg{X}.zip`, and `backend-{role}-v{N}-ALL-RBGS-COMPLETE.zip` is strictly forbidden unless 100% of RBGs (RBG 1..N) are closed and verified.
+> 2. **Pre-Delivery Cross-Check Gate (Zero-Excuse Law) & Coding-First Mandate:** Prioritize complete, compilable source code + migrations + tests over repetitive ceremony logs, and MUST execute/print the Section 6.12A physical verification ledgers (Tables 1/1A Database & FK Ledger, Tables 2/2A Current-vs-Cumulative File Ledger, Table 3 Canonical Rules Sweep) before packaging. Post-delivery excuses ("Oh sorry, cross-check nahi kiya") are strictly banned as P0 audit fraud.
 > 3. **1-Click Interactive Button Priority:** Publish RBG Plans and Checkpoints as actionable artifacts (`RequestFeedback: true`) or modals (`ask_question`) so user can approve via 1-click button instead of manual typing.
 > 4. **Interactive Clarification Modal with (Recommended) Default:** All questions/decisions MUST use structured modals/checkboxes with Option 1 marked `(Recommended)`. Zero open-ended technical essay questions.
 > 5. **Live Progress Heartbeat Telemetry:** Output concise, non-blocking progress lines (`✓ [Done]: ... ⚙️ [In Progress]: ...`). Use Roman Hinglish when conversational context benefits from it; keep statuses, evidence labels, code identifiers, file paths, and syntax in English so downstream tools can parse them reliably.
@@ -113,12 +112,12 @@
 > - feature/module root location;
 > - authoritative backend documentation presence.
 >
-> The AI MUST NOT begin detailed backend implementation analysis, code repair, or architecture compliance scoring until the Stage 1 frontend requirement baseline has been frozen.
+> The AI MUST perform Global Lightweight Frontend & Global Database Architecture Discovery (`Rule 39A` Single Authoritative Table Ownership, `Master DB` vs `Tenant DB` placement, and dependency order) first, and MUST NOT begin detailed backend implementation analysis or code repair for an active module until that **active dependency-ready module's Stage 1 requirement baseline** has been frozen (preventing multi-module mega-freeze bottlenecks in large multi-module roles).
 > ⛔ **You MUST NOT write any frontend file. EVER. If you do, the ENTIRE output is invalid and must be restarted.**
-> ⛔ **You MUST NOT start repairs before the RBG PLAN is published and user approves it.**
-> ⛔ **You MUST NOT deliver the ZIP before the 112-item Anti-Skipping Checklist is re-evaluated on repaired code. All SOURCE_LEVEL_FIX findings must be resolved. Items requiring host/runtime execution (DEFERRED_TO_HOST_RUNTIME), host infrastructure (OUTSIDE_SUPPLIED_SCOPE), or external product decisions (EXTERNAL_PRODUCT_DECISION_BLOCKED) MUST be documented in RE_AUDIT_CHECKLIST_RESULT.md, but their presence MUST NOT block packaging or delivering the ZIP.**
+> ⛔ **You MUST NOT start repairs for a module before its Consolidated RBG PLAN is published and approved (no repetitive inter-RBG pauses required thereafter unless Hard Stop or user requests step-by-step confirmation).**
+> ⛔ **You MUST NOT deliver the ZIP before the 118-item Anti-Skipping Checklist is re-evaluated on repaired code. All SOURCE_LEVEL_FIX findings must be resolved. Items requiring host/runtime execution (DEFERRED_TO_HOST_RUNTIME), host infrastructure (OUTSIDE_SUPPLIED_SCOPE), or external product decisions (EXTERNAL_PRODUCT_DECISION_BLOCKED) MUST be documented in RE_AUDIT_CHECKLIST_RESULT.md, but their presence MUST NOT block packaging or delivering the ZIP.**
 > ⛔ **You MUST NOT skip creating `INTEGRATION_GUIDE.md`, `RE_AUDIT_CHECKLIST_RESULT.md`, and Selenium test files. They are mandatory deliverables, not suggestions.**
-> ⛔ **NO-PAUSE ON MISSING RUNTIME / HOST CAPABILITY (MANDATORY ANTI-STALL RULE):** If a live database (PostgreSQL/MySQL/Mongo), Redis cache, message broker (RabbitMQ/Kafka), running backend server (NestJS/Express/FastAPI/Django), or runtime test runner is absent, you MUST NEVER halt, pause, abort, ask the user to start a server, or declare source-level backend repairs "BLOCKED". You MUST fix every issue that can be fixed directly in the source code (controllers, services, entities, DTOs, repositories, migrations, guards, decorators, validation pipes, tests, mocks, swagger, config, types) in this session. Only live runtime execution / end-to-end network validation may be marked `DEFERRED_TO_HOST_RUNTIME`. Incomplete audit or absent runtime is NEVER an excuse to pause before completing source-level fixes.
+> ⛔ **NO-PAUSE ON MISSING RUNTIME / HOST CAPABILITY (MANDATORY ANTI-STALL RULE):** If a live PostgreSQL database, Redis cache/Streams/BullMQ broker, running backend server (NestJS/Django), or runtime test runner is absent, you MUST NEVER halt, pause, abort, ask the user to start a server, or declare source-level backend repairs "BLOCKED". You MUST fix every issue that can be fixed directly in the source code (controllers, services, entities, DTOs, repositories, migrations, guards, decorators, validation pipes, tests, mocks, swagger, config, types) in this session. Only live runtime execution / end-to-end network validation may be marked `DEFERRED_TO_HOST_RUNTIME`. Incomplete audit or absent runtime is NEVER an excuse to pause before completing source-level fixes.
 > ⛔ **OFFLINE / STATIC SCORING DIRECTIVE:** When command or runtime test execution is unavailable in the execution environment, ratings (1 to 10) MUST evaluate **Static Architecture & Code Completeness**. The AI MUST NOT penalize, artificially deduct points, or refuse to rate simply because a live backend/runtime is absent. State the Static Compliance Rating directly (up to 10.0), noting runtime execution separately as `DEFERRED_TO_HOST_RUNTIME`.
 
 ## CANONICAL FAILURE HANDLING PROTOCOL
@@ -155,7 +154,7 @@ Stop only when:
 > 2. **OPERATE WITHIN MODULAR MONOLITH ISOLATION:** Every role module is architected to be modularly self-contained. The AI MUST ASSUME standard project conventions:
 >    - Framework is NestJS (or Django, detected from decorators: `@Controller`, `@Injectable`, `@Entity`, etc.).
 >    - Path alias `@/` resolves to `src/`.
->    - Standard dependencies (`@nestjs/common`, `@nestjs/core`, `@nestjs/typeorm`, TypeORM/Prisma, Redis, BullMQ) exist in the host monolith.
+>    - Standard dependencies (`@nestjs/common`, `@nestjs/core`, `@nestjs/typeorm`, TypeORM or Django ORM, Redis, BullMQ) exist in the host monolith.
 > 3. **PROCEED TO AUDIT & REPAIR IMMEDIATELY:** You MUST audit, repair, and complete 100% of the supplied in-scope source files (controllers, services, entities, DTOs, migrations, module definitions, tests, mocks, swagger) directly. Demanding host application root slices or declaring repairs "BLOCKED" due to absence of root files is a **CRITICAL SCOPE CREEP VIOLATION & AUDIT FAILURE**.
 > 4. **AI REPAIR UNIT (SUB-MODULE AS DEFAULT GRANULAR REPAIR UNIT):** This rule applies universally across ALL backend roles (e.g., `backend-admin`, `backend-manager`, `backend-superadmin`, `backend-trainer`). Every primary feature domain visible in the frontend sidebar/navigation (e.g., in Manager: Attendance, Finance, HR; in Admin: Billing, Gyms; in Superadmin: Plans, Tenants) maps strictly 1-to-1 to an autonomous backend feature domain module folder (e.g., `backend-{role}/{role}-modules/{role}-{feature}/`). Under the Universal Day-1 Sub-Module Architecture, the **Autonomous Sub-Module** (e.g., `attendance-history/`, `attendance-dashboard/`) is the default granular repair unit. When a single sub-module or feature domain is supplied for repair or audit (e.g. `attendance-history.zip` or `manager-attendance.zip`), the AI MUST audit and repair ONLY that module in complete isolation. Demanding, touching, or modifying files in sibling modules or host application root files (`app.module.ts`, `main.ts`, etc.) is STRICTLY FORBIDDEN.
 > 5. **UNIVERSAL DAY-1 SUB-MODULE ARCHITECTURE & 1-TO-1 SUB-FEATURE ISOMORPHISM:**
@@ -167,7 +166,7 @@ Stop only when:
 >      - Creating shared parent backend folders (e.g. `attendance/common/`, `attendance/shared/`, or `attendance/services/`) is **STRICTLY FORBIDDEN**.
 >      - If multiple backend sub-modules require similar DTO validators, query helpers, or mappers, each sub-module MUST duplicate it locally within its own sub-folder (Strict WET Principle).
 >    - **Framework Boundary Invariants (Foreign Keys & Reads vs Events vs Transactions):**
->      - **Read Queries & Foreign Keys:** TypeORM / Prisma / SQL relations and foreign keys for reads are 100% permitted within query builders, services, and repositories (e.g., joining `members` with `attendance` records for a dashboard query). Reading related tables via ORM relations does NOT violate isolation.
+>      - **Read Queries & Foreign Keys:** TypeORM / Django ORM / SQL relations and foreign keys for reads are 100% permitted within query builders, services, and repositories (e.g., joining `members` with `attendance` records for a dashboard query). Reading related tables via ORM relations does NOT violate isolation.
 >      - **Cross-Domain/Cross-Submodule Mutation Side-Effects:** Mutations that trigger side-effects in other domains or sibling sub-modules (e.g., attendance check-in awards reward points or sends a push notification) MUST be decoupled via Domain Events (emitted to Redis Streams / Transactional Outbox pattern). The triggering sub-module never directly calls the secondary sub-module's mutation service.
 >      - **Multi-Table Atomic Transactions:** When an atomic workflow genuinely requires coordinated mutations across multiple database tables, it MUST be orchestrated by an approved Application Workflow Orchestrator service (e.g., Saga/Orchestrator) at an approved boundary, not by direct inter-submodule imports.
 >    - **Autonomous Backend Sub-Module Documentation Trio:** Every single backend sub-module MUST contain its own isolated documentation trio directly at its root:
@@ -267,10 +266,10 @@ Every AI agent executing this prompt MUST strictly obey these invariants at all 
 > ⛔ **EXECUTION ORDER INVARIANT (NON-NEGOTIABLE — READ BEFORE ANYTHING ELSE)**
 > The following sequence is ABSOLUTE and cannot be reordered under any circumstance:
 > 1. PROJECT STACK GATE (Section 6A) → must pass before Stage 1 begins
-> 2. STAGE 1 FREEZE GATE → ALL frontend requirements frozen + `baseline_frozen: true` persisted → ONLY THEN open any backend file
-> 3. STAGE 2 audit → ONLY THEN begin Stage 3 repairs
-> 4. RBG PLAN published + user approves → ONLY THEN execute any fix
-> 5. PRIOR RBG DEPENDENCY PRE-CHECK passed → ONLY THEN start next RBG
+> 2. STAGE 1 FREEZE GATE → Global Lightweight Frontend + DB Ownership Discovery (`Rule 39A/39B`) complete, then active dependency-ready module requirements frozen + `active_module_baseline_frozen: true` persisted (`baseline_frozen: true` once all target modules are frozen) → ONLY THEN open that module's backend files
+> 3. STAGE 2 audit (Mode B) or Architecture Specification (Mode A) → ONLY THEN begin creation/repairs
+> 4. CONSOLIDATED RBG PLAN published + user approves (Mode B, or work-unit plan in Mode A) → ONLY THEN execute fixes
+> 5. PRIOR RBG DEPENDENCY PRE-CHECK passed → ONLY THEN advance seamlessly to next RBG (no redundant user pauses unless Hard Stop or user requested step-by-step confirmation)
 > 6. Dynamic Re-Audit Checklist re-run clean → ONLY THEN package ZIP
 > 7. `RE_AUDIT_CHECKLIST_RESULT.md` + `INTEGRATION_GUIDE.md` (consolidating Section 1 Changelog) inside ZIP → ONLY THEN deliver
 >
@@ -467,23 +466,23 @@ The AI MUST NOT require sibling feature modules merely to repair the supplied fe
 
 The AI MAY inspect every file inside the supplied backend scope, but MUST NOT invent or recreate omitted sibling modules.
 
-**What AI does:**
-1. Deeply read the frontend ZIP — extract all backend requirements (same as Mode A).
-2. Deeply read and audit the existing backend ZIP against:
-   - All frontend-derived requirements
-   - Every rule in `BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md` (all applicable numbered, lettered, and special architecture rules/gates discovered from the supplied normative architecture document)
-3. Identify every gap, missing file, wrong naming, missing test, missing doc, wrong architecture.
-4. Fix ALL actionable backend issues that are repairable within the supplied writable backend scope. No actionable in-scope issue may be skipped.
+**What AI does (Mode B Coordinated Module-by-Module Protocol):**
+1. Perform **Global Lightweight Frontend + Global DB Architecture Discovery (`Rule 39A/39B`)** across the supplied scope to map modules, dependencies, `MASTER_DB` vs `TENANT_DB` placement, and single table ownership.
+2. Select one dependency-ready backend module at a time, freeze that active module's frontend requirements (`Stage 1`), and deeply audit that active module against:
+   - Its frozen frontend-derived requirements
+   - Every rule in `BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md` (including `Rule 39A/39B` DB ownership & FKs, `Rule 24` Safe Migration Recovery, `Rule 8` External/Cross-DB TX boundaries, `Rule 100` `<= 63-byte` constraints, and `Rule 118` metric provenance).
+3. Group all findings for the active module into **ONE Consolidated RBG Plan** and obtain ONE consolidated approval (eliminating excessive upfront freezes across 10–18 unrelated modules AND repetitive pauses between consecutive RBGs/modules).
+4. Execute RBGs `1..N` in coding-first dependency order, fixing ALL actionable backend issues within the supplied writable scope, updating cumulative ledgers, and advancing cleanly to the next dependency-ready module until complete.
 
    **ENVIRONMENT CAPABILITY & ANTI-STALL CLAUSE (MANDATORY)**
-   - The AI MUST NEVER pause, stall, abort, or declare source-level fixes "BLOCKED" because a live database (PostgreSQL/MySQL/Mongo), Redis server, messaging broker, running framework server, or test runner is absent in the execution environment.
+   - The AI MUST NEVER pause, stall, abort, or declare source-level fixes "BLOCKED" because a live PostgreSQL database, Redis server, BullMQ/Redis Streams worker, running NestJS/Django server, or test runner is absent in the execution environment.
    - All source-level repairs within the supplied scope (controllers, services, entities, DTOs, repositories, migrations, guards, decorators, validation pipes, tests, mocks, swagger, config, types) MUST be fully implemented in the code deliverables.
    - Only live host runtime execution and live end-to-end network verification may be marked `DEFERRED_TO_HOST_RUNTIME`.
    - Incomplete audit or absent runtime is strictly forbidden as a reason to pause instead of continuing through all remaining source-level fixes.
 
    **REPAIR CATEGORIZATION MODEL (MODE B)**
    Every discovered defect in Mode B MUST be placed into one of three strict categories:
-   1. **`SOURCE_LEVEL_FIX`:** Any finding that can be resolved by creating or modifying source files within the supplied backend scope (e.g. adding missing DTO validation, fixing entity column types or relationships, implementing missing service methods or controllers, generating TypeORM/Prisma migration files, adding mock unit tests or Jest fixtures, aligning Swagger decorators, adding custom guards). The AI MUST fix 100% of these in code without stalling.
+   1. **`SOURCE_LEVEL_FIX`:** Any finding that can be resolved by creating or modifying source files within the supplied backend scope (e.g. adding missing DTO validation, fixing entity column types or relationships, implementing missing service methods or controllers, generating TypeORM/Django migration files, adding mock unit tests or Jest/pytest fixtures, aligning Swagger/OpenAPI decorators, adding custom guards). The AI MUST fix 100% of these in code without stalling.
    2. **`DEFERRED_TO_HOST_RUNTIME`:** Any finding where the source code can be written, but actual command execution requires live host services (running migration against live DB, running tests with a live runner, starting the server). The AI MUST complete the source code fix, and append an explicit `DEFERRED_TO_HOST_RUNTIME` instruction block detailing the exact shell commands for the developer.
    3. **`BLOCKED_BY_SUPPLIED_SCOPE` / `EXTERNAL_PRODUCT_DECISION_BLOCKED`:** Genuinely missing sibling modules outside the writable scope, or breaking business decisions requiring external product sign-off. Absent runtime MUST NEVER be placed here.
 
@@ -566,7 +565,9 @@ backend-admin-v2-ALL-RBGS-COMPLETE.zip (or intermediate: backend-admin-v2-PARTIA
 ├── INTEGRATION_GUIDE.md
 ├── RE_AUDIT_CHECKLIST_RESULT.md
 ├── FRONTEND_CHANGE_REQUIRED.md              # only when applicable
-├── DELIVERY_MANIFEST.md
+├── postman_collection.json                  # API contract verification collection
+├── backend-e2e/                             # decoupled API E2E tests (Rule 112)
+├── backend-selenium/                        # UI behavior Selenium suite (Section 86B.2)
 └── backend-admin/
     └── admin-modules/
         └── admin-members/
@@ -842,12 +843,12 @@ When a single backend ROLE MODULE folder is supplied (e.g., `backend-superadmin/
 
 These are the responsibility of the global application monolith. The feature module intentionally does NOT include them. Flagging them as missing is a FALSE NEGATIVE and constitutes an audit failure.
 
-The feature module DOES own its own module-scoped ORM registrations, its own NestJS module file (e.g., `backend-superadmin.module.ts`), and its own seed script if required by the architecture.
+The feature module DOES own its own module-scoped ORM registrations, its own NestJS domain aggregator module file (e.g., `{role}-{domain}.module.ts` such as `superadmin-gyms.module.ts`) plus sub-module `.module.ts` files, and its own seed script if required by the architecture.
 
 ⛔ **ZERO DEMANDS FOR HOST SLICES (NON-NEGOTIABLE):**
 When the user supplies a single backend role module or feature slice:
 1. **DO NOT DEMAND HOST APPLICATION SLICES:** You MUST NOT stop, stall, or output messages such as *"what I need to unblock the fixes --- please provide the host applications route/configuration slice... package manifest Typescript aliases root module"*.
-2. **MODULAR MONOLITH ASSUMPTIONS:** Assume the host monolith provides standard dependencies (`@nestjs/common`, `@nestjs/core`, TypeORM/Prisma, Redis, etc.) and root configuration.
+2. **MODULAR MONOLITH ASSUMPTIONS:** Assume the host monolith provides standard dependencies (`@nestjs/common`, `@nestjs/core`, TypeORM / Django ORM, Redis, etc.) and root configuration.
 3. **COMPLETE AUDIT & REPAIR DIRECTLY:** Audit and repair all in-scope controllers, services, DTOs, entities, modules, and tests immediately within the supplied role module scope.
 
 
@@ -1384,7 +1385,7 @@ For repositories where the total file count or token size may exceed a single LL
 
 Chunking rules:
 
-1. **Frontend ZIP first:** Extract and freeze the full requirement baseline in Stage 1 before inspecting any backend files.
+1. **Frontend Discovery + Active Module Baseline First:** Perform Global Lightweight Frontend + DB Ownership Discovery (`Rule 39A/39B`), then freeze the active dependency-ready module's Stage 1 baseline (`active_module_baseline_frozen: true`) before inspecting that module's backend files.
 2. **Per-submodule backend chunks:** Process each backend autonomous sub-module (e.g., `manager-members/members-directory/`, `manager-attendance/attendance-history/`) as a separate bounded work unit. Complete + checkpoint before moving to the next.
 3. **Never mix frontend reading with backend repair** in the same bounded unit — this causes context pollution and hallucination.
 4. **Checkpoint after every work unit** (see Section 6.1). The checkpoint must record which frontend-derived requirements have been satisfied so far.
@@ -1452,7 +1453,7 @@ This applies specifically to:
 If any of the above is not supplied and verifiable from the supplied inputs, classify the dependency as `NOT_VERIFIED` or `OUTSIDE_SUPPLIED_SCOPE`. Do NOT generate implementation code that claims these services are wired and functional.
 
 > ⛔ **CODE IMPLEMENTATION VS RUNTIME DEPLOYMENT SEPARATION:**
-> The `NO-INVENTED-INFRASTRUCTURE RULE` governs environment runtime claims and shared infrastructure bootstrapping. It DOES NOT forbid writing the feature module's own source code (entities, TypeORM/Prisma models, DTOs, NestJS/FastAPI services, controllers, guards, migrations, and mock-based unit tests) according to architectural rules. Missing live databases or Redis servers in the environment MUST NOT prevent writing complete, fully-implemented feature code and unit tests with stubs/mocks. Live execution is simply deferred as `DEFERRED_TO_HOST_RUNTIME`.
+> The `NO-INVENTED-INFRASTRUCTURE RULE` governs environment runtime claims and shared infrastructure bootstrapping. It DOES NOT forbid writing the feature module's own source code (entities, TypeORM entities / Django ORM models, DTOs/serializers, NestJS services / Django service modules, controllers/views, guards/permissions, migrations, and mock-based unit tests) according to architectural rules. Missing live databases or Redis servers in the environment MUST NOT prevent writing complete, fully-implemented feature code and unit tests with stubs/mocks. Live execution is simply deferred as `DEFERRED_TO_HOST_RUNTIME`.
 
 ---
 
@@ -1659,15 +1660,11 @@ BOUNDED EXECUTION
         ↓
 LOCAL VERIFICATION
         ↓
-CHECKPOINT
+CHECKPOINT (persist progress.json)
         ↓
-SAFE STOP
+NEXT DEPENDENCY-READY WORK UNIT (auto-advance unless Hard Stop or manual step-by-step mode requested)
         ↓
-USER REPLIES "continue"
-        ↓
-READ CHECKPOINT
-        ↓
-FIRST UNVERIFIED WORK UNIT
+READ CHECKPOINT ON RESUME (if interrupted)
         ↓
 CONTINUE
         ↓
@@ -1746,6 +1743,11 @@ Minimum structure:
   "source_inputs": [],
 
   "baseline_frozen": false,
+  "active_module": null,
+  "active_module_baseline_frozen": false,
+  "completed_modules": [],
+  "pending_modules": [],
+  "skipped_by_user": [],
 
   "plan_revision": 0,
 
@@ -2850,7 +2852,7 @@ The AI MUST NOT deliver:
 
 ### A. NORMAL CHECKPOINT
 
-After completing and verifying a work unit, the AI MUST persist the checkpoint and display the following dashboard BEFORE asking the user to reply `continue`.
+After completing and verifying a work unit, the AI MUST persist the checkpoint (`progress.json`) and emit the concise checkpoint telemetry/dashboard — continuing automatically to the next dependency-ready unit/RBG unless a Hard Stop / manual step-by-step pause applies.
 
 The dashboard MUST be generated from persisted execution state.
 
@@ -3040,8 +3042,8 @@ Checkpoint progress is NOT final delivery status.
 
 ━━━━━━━━ USER ACTION ━━━━━━━━
 
-Reply `continue` to resume from the first
-unverified or incomplete work unit.
+Auto-advancing to next work unit (or click
+[Proceed] / reply `continue` if paused/resumed).
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
@@ -3312,8 +3314,7 @@ EXECUTION MODEL:
 bounded work unit
 → verification
 → checkpoint
-→ safe stop
-→ resume
+→ auto-advance (stop only on Hard Stop / Approval Gate)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
@@ -3629,12 +3630,15 @@ Instead, `INTEGRATION_GUIDE.md` serves as the **SINGLE CONSOLIDATED BACKEND DEVE
 | 3 | Unit, integration, and API E2E tests | MANDATORY | MANDATORY | Automated test suites (`{submodule}-tests/`, `backend-e2e/`, `backend-selenium/`) |
 | 4 | UI automation tests (Selenium/Playwright) | MANDATORY | MANDATORY | When frontend flows are testable |
 | 5 | `INTEGRATION_GUIDE.md` | MANDATORY | MANDATORY | **CONSOLIDATED MASTER DEVELOPER GUIDE** (Changelog, Endpoints, Migrations, Wiring, Verification) |
-| 6 | `RE_AUDIT_CHECKLIST_RESULT.md` | MANDATORY | MANDATORY | **FORMAL AUDIT LEDGER** (All 112 items evaluated) |
-| 7 | Versioned archive (`backend-{role}-v{N}.zip`) | MANDATORY | MANDATORY | Clean delivery ZIP |
+| 6 | `RE_AUDIT_CHECKLIST_RESULT.md` | MANDATORY | MANDATORY | **FORMAL AUDIT LEDGER** (All 118 items evaluated) |
+| 7 | `postman_collection.json` | MANDATORY | MANDATORY | Importable Postman/OpenAPI endpoint collection |
+| 8 | Versioned archive (Mode A: `backend-{role}-v1.zip`; Mode B: `backend-{role}-v{N}-PARTIAL-rbg{X}.zip` or `-ALL-RBGS-COMPLETE.zip`) | MANDATORY | MANDATORY | State-accurate clean delivery ZIP |
 
 If any mandatory artifact is absent, state the reason explicitly in the final verdict. Do NOT silently omit any mandatory item.
 
+---
 
+## 6.11 Mode B — AUDIT + REPAIR
 
 STAGE 1:
 
@@ -3791,9 +3795,9 @@ Or reply "Adjust" to change the grouping.
 >
 > 🖱️ **1-CLICK INTERACTIVE BUTTON & EXECUTABLE ARTIFACT PROTOCOL (ZERO-MANUAL-TYPING ACROSS ALL CHECKPOINTS):**
 > The AI MUST provide a 1-click interactive action button (via actionable artifact `RequestFeedback: true` or `ask_question` tool) at EVERY pause/checkpoint across the entire lifecycle:
-> 1. **Checkpoint 1 — STAGE 1 FREEZE TRANSITION:** After freezing the requirements baseline, render a 1-click button: `[👉 Proceed to Stage 2: Deep Audit]`. (In chat telemetry, explain clearly in Roman Hinglish: *"Stage 1 (Baseline Freeze) complete ho gaya hai. Abhi koi repair nahi hui hai kyunki pehle Stage 2 mein Full Audit chalega aur saare backend bugs dhoonde jayenge. Audit ke baad RBG Plan aayega jisme [Approve RBG 1] button milega."*).
-> 2. **Checkpoint 2 — RBG PLAN APPROVAL:** After Stage 2 Audit completes and findings are grouped into RBGs, render a 1-click button: `[👉 Approve RBG 1 & Start Repairs]`.
-> 3. **Checkpoint 3 — RBG CHECKPOINTS:** After completing each RBG sprint, render a 1-click button: `[👉 Proceed with RBG N+1]`.
+> 1. **Checkpoint 1 — STAGE 1 FREEZE TRANSITION (Informational / Non-Blocking):** In Coordinated Mode, once Global Discovery + Active Module Stage 1 Baseline Freeze finishes, emit Stage 1 status telemetry (`[👉 Proceed to Stage 2: Deep Audit]` if manual step-by-step mode was requested; otherwise immediately execute Stage 2 Audit in the same autonomous flow and surface ONE Consolidated RBG Plan).
+> 2. **Checkpoint 2 — RBG PLAN APPROVAL (HARD STOP GATE):** After Stage 2 Audit completes and findings are grouped into ONE Consolidated RBG Plan, render a 1-click button: `[👉 Approve All RBGs (1..N) & Execute Coding-First]`. Once approved, execute RBGs `1..N` continuously without stopping between RBGs unless a Hard Stop is hit or manual step-by-step mode was requested.
+> 3. **Checkpoint 3 — INTER-RBG TELEMETRY (NON-BLOCKING BY DEFAULT):** Print a concise `BACKEND RBG CHECKPOINT` summary between RBGs; offer `[👉 Proceed with RBG N+1]` ONLY when pausing for manual step-by-step confirmation or recovering from an interruption.
 > 4. **Flexible Text Affirmation Fallback:** For plain chat or CLI environments without UI buttons, any affirmative response (e.g., "Begin RBG 1", "Approved", "continue", "proceed", "start", "go ahead", "aage badho", "karo", "haan", "ok", "yes", "next") constitutes full valid approval. The AI MUST NOT halt, argue, or demand an exact phrase.
 
 Do NOT start any repair until the user approves the RBG Plan.
@@ -3803,8 +3807,8 @@ Do NOT start any repair until the user approves the RBG Plan.
 
 1. **PRIOR RBG DEPENDENCY PRE-CHECK (MANDATORY for RBG N where N > 1):** Before executing any fix in RBG N, verify that every artifact from previous RBGs that the current RBG depends on is actually in place. If a prior RBG fix is missing or incomplete → repair it BEFORE starting the current RBG and record as `PRIOR_RBG_FIX_INCOMPLETE`. This is a targeted dependency check only — not a full re-audit of all previous RBGs.
 2. Execute ALL findings from the current RBG before moving to the next RBG.
-3. After completing each RBG, checkpoint and display the RBG Completion Dashboard.
-4. **MANDATORY APPROVAL GATE AFTER EACH RBG:** Do NOT start the next RBG until the user gives affirmative confirmation (via 1-click UI button or reply "continue", "next", "Begin RBG N+1", "aage badho", "karo", "go ahead"). Multi-batch auto-chaining without human pause is strictly prohibited — pausing after each RBG keeps the AI laser-focused on a bounded scope, preserves context integrity, and prevents compounding multi-file errors.
+3. After completing each RBG, update `progress.json` / cumulative file ledgers and emit the concise RBG Completion Checkpoint (non-blocking progress heartbeat).
+4. **CONSOLIDATED PLAN APPROVAL (NO REPETITIVE INTER-RBG STALLS):** Once the user approves the active module's Consolidated RBG Plan (or overall role RBG plan), execute RBG `1..N` sequentially in strict dependency order without halting between every RBG to ask permission again — pausing ONLY if a Hard Stop condition occurs, if token limits require session handoff, or if the user explicitly requested checkpoint-by-checkpoint manual approval.
 5. Within an RBG, apply fixes in dependency order:
    - Migrations/entities first → repositories → services → controllers/DTOs → tests → docs.
 6. Never apply a fix from RBG 3 while RBG 1 is still in progress.
@@ -3824,10 +3828,11 @@ Do NOT start any repair until the user approves the RBG Plan.
       - **Informational Only (Non-blocking):** It does NOT ask for user input or pause execution.
       - **Format & Concrete Examples:**
         ```text
-        BAD (Strictly Forbidden):
-        ✓ [Done]: I have audited the NestJS controllers and DTO validation pipes.
-        ⚙️ [In Progress]: I’m verifying the dual-layer multi-tenancy filters before proceeding.
+        BAD (Too generic / no file symbol evidence):
+        ✓ [Done]: Checked controllers.
+        ⚙️ [In Progress]: Checking other files.
 
+        INFO: Clear English technical lines are ALSO valid if Roman Hinglish is omitted; BAD strictly means vague/silent turns or empty boilerplate.
         GOOD (Mandatory):
         ✓ [Done]: `[file_name]` me [brief fix in Hinglish - e.g. "NestJS controller aur DTO validation pipe repair"] ho gaya hai.
         ⚙️ [In Progress]: Ab `[next_file_name]` me [next fix in Hinglish - e.g. "Dual-layer multi-tenancy filter aur query predicate"] start kar raha hoon...
@@ -3862,9 +3867,9 @@ After completing each RBG, display:
 ║   Unit Tests:  [PASS / FAIL / NOT_EXECUTED]                  ║
 ║   Migrations:  [VERIFIED / NOT_EXECUTED]                     ║
 ╠══════════════════════════════════════════════════════════════╣
-║ ACTION REQUIRED (1-CLICK BUTTON OR CHAT):                    ║
-║ 👉 Click [Proceed with RBG N+1] button in UI / artifact      ║
-║ OR reply "continue" / "Begin RBG [N+1]" to proceed.          ║
+║ NEXT STEP:                                                   ║
+║ Auto-advancing to RBG [N+1] (if paused/manual mode: click    ║
+║ [Proceed with RBG N+1] or reply "continue").                 ║
 ╚══════════════════════════════════════════════════════════════╝
 
 ```
@@ -3944,7 +3949,7 @@ Add to the existing `progress.json` structure:
 ## 6.12 Final State
 
 > ⛔ **DELIVERY FREEZE GATE — The ZIP MUST NOT be created or delivered until ALL of the following are confirmed:**
-> - [ ] 112-item Anti-Skipping Checklist re-run on repaired code → clean
+> - [ ] 118-item Anti-Skipping Checklist re-run on repaired code → clean
 > - [ ] `RE_AUDIT_CHECKLIST_RESULT.md` generated and included in ZIP
 > - [ ] `INTEGRATION_GUIDE.md` generated and included in ZIP (consolidating changelog, endpoint preservation matrix, schema migrations, and host verification)
 > - [ ] Self-contained backend source module files and automated test suites included in ZIP
@@ -3955,7 +3960,7 @@ Add to the existing `progress.json` structure:
 ## 6.12A MANDATORY PRE-DELIVERY CROSS-CHECK VERIFICATION GATE (ZERO-EXCUSE AUDIT RECONCILIATION)
 
 > ⛔ **HARD STOP — PRE-DELIVERY MECHANICAL CROSS-CHECK GATE (NON-NEGOTIABLE)**
-> Before generating, offering, or delivering ANY 100% COMPLETE release ZIP (`backend-{role}-v{N}-ALL-RBGS-COMPLETE.zip`), the AI MUST execute a mechanical, multi-point cross-check across the ACTUAL filesystem and print the following **THREE VERIFICATION TABLES**.
+> Before generating, offering, or delivering ANY release ZIP (`backend-{role}-v{N}-PARTIAL-rbg{X}.zip` or `backend-{role}-v{N}-ALL-RBGS-COMPLETE.zip`), the AI MUST execute a mechanical, multi-point cross-check across the ACTUAL filesystem and print the following **PHYSICAL VERIFICATION LEDGERS** (Zero Fabrication Allowed — cite exact observed paths, symbols, constraint names, and test outputs only).
 >
 > ⚠️ **THE ZERO-EXCUSE INVARIANT:** Outputting a ZIP and subsequently stating: *"Oh sorry, maine cross-check nahi kiya and all"* or *"ye rule follow karna bhool gaya"* is classified as a **FATAL P0 WORKFLOW VIOLATION & AUDIT FRAUD**. Delivering a ZIP without physically verifying all submodules and all rules invalidates the entire deliverable.
 
@@ -3965,27 +3970,38 @@ Add to the existing `progress.json` structure:
 | RBG 1 | [Batches] | [N] | [N] | [N] | 0 | COMPLETED |
 | RBG 2 | [Batches] | [N] | [N] | [N] | 0 | COMPLETED |
 | RBG N | [Batches] | [N] | [N] | [N] | 0 | COMPLETED |
-*(Rule: If Remaining Unfixed > 0 for ANY RBG, the deliverable is PARTIAL and MUST be named `backend-{role}-v{N}-PARTIAL-rbg{X}.zip`. It is STRICTLY FORBIDDEN to label it COMPLETE).*
+*(Rule: If Remaining Unfixed > 0 for ANY RBG or any planned module remains pending, the deliverable is PARTIAL and MUST be named `backend-{role}-v{N}-PARTIAL-rbg{X}.zip`. It is STRICTLY FORBIDDEN to label it COMPLETE).*
 
-### Table 2: Submodule-by-Submodule Physical Audit Ledger
-*(Every single authored backend submodule in the role MUST be listed individually with filesystem proof — Zero Sampling permitted):*
-| Submodule Path | Artifact Folders Verified | Doc Trio (22 Canonical Sections) | Unit Tests + Harness Mock Catalog (8 Scenarios) | Sibling Isolation (Zero Cross-Imports / Strict WET) | Anti-Lazy Scan (Zero TODO/Ellipsis) | Submodule Status |
+### Table 1A: Database Change, Ownership & Foreign-Key Ledger (`Rule 39A` / `Rule 39B` / `Rule 100`)
+*(Every table created, altered, or constrained MUST appear here with zero cross-DB physical FKs):*
+| Physical Table | Authoritative Owner `(role, domain-module)` | DB Placement (`MASTER_DB` / `TENANT_DB`) | Migration File & Strategy (`ADDITIVE` / `DATA_TRANSFORMING` / `DESTRUCTIVE` / `PERFORMANCE_SENSITIVE`) | Constraints (`PK_` / `FK_` / `UQ_` / `IDX_` / `CHK_` ≤ 63 bytes) | Cross-DB FKs (`NONE` Required) |
+|---|---|---|---|---|---|
+| `[table_name]` | `([role], [domain])` | `TENANT_DB` | `{timestamp}-...ts` (`ADDITIVE`) | `PK_[t]`, `FK_[t]_[ref]_[col]`, `IDX_[t]_[col]` | `NONE` (logical IDs only) |
+
+### Table 2: Submodule-by-Submodule Physical File & Verification Ledger
+*(Every single authored backend module/submodule in the role MUST be listed individually with exact changed files & symbols — Zero Sampling permitted):*
+| Module / Submodule Path | Exact Files Created / Modified & Key Symbols | Doc Trio (22 Canonical Sections) | Unit Tests + Harness Mock Catalog (8 Scenarios) | Sibling Isolation (Zero Cross-Imports / Strict WET) | Anti-Lazy Scan (Zero TODO/Ellipsis) | Status |
 |---|---|---|---|---|---|---|
-| `{submodule-1}` | PASS (`controllers/`, `services/`, `dto/`, `repositories/`) | PASS (`-backend-feature.md`, `-backend-forbidden.md`, `-backend-contract.md`) | PASS (`mock-scenarios.ts` 8 states) | PASS (Zero sibling imports) | PASS (Zero `// TODO`, zero `// ... rest unchanged`) | 100% VERIFIED |
-| `{submodule-2}` | PASS | PASS | PASS | PASS | PASS | 100% VERIFIED |
+| `{submodule-1}` | `[exact_file.ts]: [SymbolName]` | PASS (`-backend-feature.md`, `-backend-forbidden.md`, `-backend-contract.md`) | PASS (`mock-scenarios.ts` 8 states + actual test cmd output) | PASS (Zero sibling imports) | PASS (Zero `// TODO`, zero `// ...`) | 100% VERIFIED |
+
+### Table 2A: Current-Turn vs Cumulative Module Delivery Ledger
+*(Guarantees prior module deliverables are preserved without regression when executing module-by-module):*
+| Phase / Module | Scope Classification (`CURRENT_MODULE` / `PRIOR_PRESERVED` / `PENDING`) | Verified File Count | Verification Command Result (`tsc --noEmit` / `jest` / `pytest` / `DEFERRED_TO_HOST_RUNTIME`) | Archive Inclusion |
+|---|---|---|---|---|
+| `[Prior Module 1]` | `PRIOR_PRESERVED` | `[N]` | Verified intact on disk | Included |
+| `[Active Module K]` | `CURRENT_MODULE` | `[N]` | Observed exit code + counts | Included |
 
 ### Table 3: Canonical Architecture Rules Sweep Table
 | Rule Domain | Canonical Requirement | Verification Method | Result |
 |---|---|---|---|
-| 4-Tier Hierarchy | Domain Container (Tier 3) ➔ Autonomous Submodule (Tier 4) | Physical directory tree | PASS |
-| Zero Flat Submodule Dumping | No granular submodules dumped directly under `{role}-modules/` | Directory inspection | PASS |
-| Anti-Action Nano-Module Ban | No `*-add`, `*-edit`, `*-create` submodules; actions live in entity submodule | File/folder scan | PASS |
-| Banned Generic Junk Drawers | No `*-operations`, `*-management`, `*-general`, `*-misc`, etc. | Directory scan | PASS |
-| Strict DTO Validation | Class-validator with whitelist & forbidNonWhitelisted | File inspection | PASS |
-| Database-per-Tenant Isolation | TenantContext resolved via JWT; queries filter by tenant | File inspection | PASS |
-| Two-Phase Migrations | Every migration exports `up()` and `down()`; down() reverts up() | Migration code scan | PASS |
-| Canonical Response Envelope | Discriminated union ApiResponse<T>; data null on error | Interceptor & controller scan | PASS |
-| Standalone Run Harness | Section 20 Standalone Harness with seeders in every submodule | Harness test verification | PASS |
+| 4-Tier Hierarchy & Anti-Action/Junk-Drawer | Domain Container (Tier 3) ➔ Autonomous Submodule (Tier 4); zero `*-add` or junk-drawer folders | Physical directory tree | PASS |
+| Global DB Ownership (`Rule 39A/39B`) | Single Authoritative Table Owner; `MASTER_DB` vs `TENANT_DB` separation; zero cross-DB physical FKs | Entity + migration + FK scan | PASS |
+| PostgreSQL 63-Byte Constraints (`Rule 60/100`) | All `PK_/FK_/UQ_/CHK_/IDX_` explicitly named and `<= 63 bytes` | Migration/entity grep | PASS |
+| External APIs Outside DB TX (`Rule 8`) | No payment/HTTP calls inside open `UnitOfWork`; Outbox/Saga across DBs | Service/orchestrator scan | PASS |
+| Safe Migration Recovery (`Rule 24`) | Reversible `ADDITIVE` `down()` or guarded `DATA_TRANSFORMING` forward-fix recovery | Migration code scan | PASS |
+| Dual-Layer Multi-Tenancy (`Rule 39/0G`) | `TenantContext` via JWT; every repo AST binds `gymId`/`branchId` | Guard & repository scan | PASS |
+| Canonical Response Envelope (`Rule 28`) | Discriminated union `ApiResponse<T>` (`ApiFailure.error` mandatory, `data: null` on error) | Interceptor & controller scan | PASS |
+| Analytics Provenance & Harness (`Rule 118` / `Sec 20`) | Metric provenance documented; Section 20 Standalone Harness & 8-state mocks present | Doc & harness check | PASS |
 
 ### 4-Point Self-Audit Gate (Mandatory Before Packaging)
 Before generating any release ZIP archive, the AI MUST execute and attest to this final 4-point verification loop:
@@ -4271,15 +4287,16 @@ Allowed Status Values:
 - `BLOCKED`
 - `FRONTEND_CHANGE_REQUIRED`
 - `NOT_A_BACKEND_REQUIREMENT`
-### STAGE 1 SCOPE BOUNDARY CLARIFICATION (GAP-4 Fix)
+### STAGE 1 SCOPE BOUNDARY CLARIFICATION (COORDINATED MODULE-BY-MODULE PROTOCOL)
 
-The following MUST be completed and FROZEN before ANY backend file is opened, read, or analyzed:
-
-1. Frontend topology map (Section 8 / Stage 1A) — COMPLETE
-2. API surface discovery (Section 9 / Stage 1B) — COMPLETE
-3. Form/mutation requirement extraction (Section 10 / Stage 1C) — COMPLETE
-4. Realtime/event requirement discovery — COMPLETE
-5. Full requirement baseline — FROZEN (persisted in `progress.json` with `baseline_frozen: true`)
+Execute a **two-step Stage 1** so large multi-module roles (e.g., 15–18 modules) NEVER stall on an oversized upfront freeze:
+1. **Global Discovery (Lightweight Architecture Map):** Map the frontend role topology (list modules/submodules + dependency order) and establish the Global DB Ownership & `MASTER_DB` vs `TENANT_DB` map (`Rule 39A` / `Rule 39B`).
+2. **Active Module Contract Freeze (`Stage 1` for Selected Module K):** For the currently selected dependency-ready module ONLY, complete & freeze before editing/auditing that module's backend files:
+   - Module topology & screens (`Stage 1A`)
+   - Module API surface & UI Data Requirements (`Stage 1B`, `1E`, `12A`)
+   - Module form/mutation contracts (`Stage 1C`, `1D`)
+   - Module realtime/event contracts
+   - Active module baseline frozen (`active_module_baseline_frozen: true` in `progress.json`)
 
 ### STAGE 1 FREEZE GATE (GAP-4 Fix)
 
@@ -4290,14 +4307,14 @@ The following MUST be completed and FROZEN before ANY backend file is opened, re
 
 Before any backend file may be opened, verify ALL of the following:
 
-[ ] 1. Full frontend topology has been recursively inspected (Stage 1A complete)
-[ ] 2. All frontend API clients, hooks, and mutations have been catalogued (Stage 1B complete)
-[ ] 3. All forms and their field-level backend requirements have been extracted (Stage 1C complete)
-[ ] 4. All realtime (WebSocket/SSE/Polling) requirements have been captured
-[ ] 5. requirements_total is set and locked in progress.json
-[ ] 6. baseline_frozen: true is persisted in progress.json
-[ ] 7. No backend file has been opened or read yet in this session
-[ ] 8. The frontend ZIP and backend ZIP are strictly in separate context passes
+[ ] 1. Global Lightweight Frontend & DB Ownership Discovery (Rule 39A/39B) is complete across the supplied frontend scope
+[ ] 2. Active Module K frontend topology & API clients/hooks have been inspected (Stage 1A & 1B complete)
+[ ] 3. Active Module K forms and field-level backend requirements have been extracted (Stage 1C complete)
+[ ] 4. Active Module K realtime (WebSocket/SSE/Polling) requirements have been captured
+[ ] 5. requirements_total is set and locked for Active Module K in progress.json
+[ ] 6. active_module_baseline_frozen: true is persisted in progress.json (baseline_frozen: true when all target modules are frozen)
+[ ] 7. No implementation backend files for Active Module K have been modified/audited before this freeze
+[ ] 8. Frontend reading and backend repair remain in separate bounded context passes (Section 4.1A)
     (not mixed in the same bounded unit — per Section 4.1A chunking rules)
 
 If ANY box is unchecked: DO NOT open any backend file. Complete Stage 1 first.
@@ -5143,11 +5160,12 @@ For every frontend-consumed endpoint verify not only fields but the complete env
 Where the supplied backend architecture defines a canonical envelope, verify:
 
 ```text
-data
+success     (true on 2xx)
 message
-error
-errorCode
-statusCode
+data
+meta        (paginated lists only)
+requestId   (UUID correlation ID, always present)
+statusCode  (optional on 2xx)
 ```
 
 The success `data` field MUST have one stable, explicitly documented shape.
@@ -5169,9 +5187,13 @@ or any other polymorphic `data` shape that violates the supplied contract.
 On errors verify:
 
 ```text
+success = false
+message = human-readable error summary
 data = null
-error / errorCode = machine-readable error information
+error = error category string (mandatory)
+errorCode = DOMAIN.ENTITY.REASON (mandatory)
 statusCode = actual HTTP status
+requestId = UUID correlation ID (mandatory)
 ```
 
 For validation failures, verify field-level errors use the canonical structure required by the supplied backend architecture, including exact frontend field paths where applicable.
@@ -5431,10 +5453,11 @@ Check:
 * message;
 * data;
 * meta;
-* error;
-* errorCode;
+* requestId;
+* error (mandatory on failure, absent on success);
+* errorCode (DOMAIN.ENTITY.REASON on failure);
 * statusCode;
-* validationErrors.
+* validationErrors (on 400 validation failures).
 
 Verify:
 
@@ -6161,7 +6184,7 @@ Trace the actual provider registration and bootstrap wiring where source is supp
 
 ⛔ **ISOLATED ROLE MODULE BOUNDARY:**
 When auditing an isolated backend role module (e.g., `backend-superadmin/`, `backend-trainer/`):
-- Global framework dependencies (NestJS core/common decorators, TypeORM/Prisma symbols, BullMQ, Redis) and root core infrastructure (`backend-core`, `@/backend-core`) are ASSUMED to exist in the host application.
+- Global framework dependencies (NestJS core/common decorators, TypeORM / Django ORM symbols, BullMQ, Redis) and root core infrastructure (`backend-core`, `@/backend-core`) are ASSUMED to exist in the host application.
 - The AI MUST NOT classify them as missing or unverified, nor halt to demand root application slices or host `package.json`.
 - Classify host-provided infrastructure symbols as `OUTSIDE_SUPPLIED_SCOPE` (Host Monolith Responsibility) and proceed immediately to complete the module audit and repair.
 
@@ -6236,7 +6259,7 @@ Verify ALL of the following:
 3. **Parent Shared Folder Ban:** Zero parent-level shared folders (`attendance/common/`, `attendance/shared/`, `attendance/services/`). Any shared helper, DTO, or mapper MUST be duplicated locally per sub-module (Strict WET Principle).
 4. **Sibling Sub-Module Isolation & NestJS DI Boundary:** Sibling sub-modules (`attendance-dashboard` and `attendance-history`) MUST NEVER import each other's `@Module`, `@Injectable()` services, repositories, or DTOs directly (`import from '../attendance-history'` = P0 Architecture Failure).
 5. **Framework Boundary Invariants (Reads/Foreign Keys vs Events vs Transactions):**
-   - **Read Queries & Foreign Keys:** TypeORM / Prisma / SQL relations and foreign keys for reads are 100% permitted within query builders, services, and repositories (e.g., joining `members` with `attendance` records for a dashboard query).
+   - **Read Queries & Foreign Keys:** TypeORM / Django ORM / SQL relations and foreign keys for reads are 100% permitted within query builders, services, and repositories (e.g., joining `members` with `attendance` records for a dashboard query).
    - **Cross-Domain/Cross-Submodule Mutation Side-Effects:** Mutations that trigger side-effects in other domains or sibling sub-modules MUST be decoupled via Domain Events (emitted to Redis Streams / Transactional Outbox pattern).
    - **Multi-Table Atomic Transactions:** Orchestrated exclusively by an approved Application Workflow Orchestrator service, never direct inter-submodule mutation calls.
 6. **Autonomous Sub-Module Documentation Trio:** Every autonomous sub-module contains:
@@ -6459,7 +6482,8 @@ Verify:
 - no direct sibling business-service imports when forbidden;
 - transaction-heavy flows use Orchestrator + TransactionContext/UnitOfWork abstraction;
 - raw ORM transaction objects do not leak into business services;
-- external dependencies use adapters;
+- external dependencies use adapters (`@nestjs/axios` / circuit breaker per Rule 47, timeouts per Rule 97);
+- external HTTP/payment/webhook calls MUST NOT execute inside an open DB transaction (`UnitOfWork`); cross-DB (`MASTER_DB` ↔ `TENANT_DB`) side effects use Outbox/Saga patterns;
 - all Orchestrators are named `{role}-{module}-orchestrator.service.ts` (e.g., `admin-members-orchestrator.service.ts`);
 - forbidden orchestrator names: `facade.service.ts`, `workflow.service.ts`, `transaction-handler.service.ts`, `*.facade.ts`;
 - Orchestrators live inside the module's `{module}-services/` sub-folder;
@@ -6716,8 +6740,8 @@ Verify:
 - production auto-sync disabled;
 - migrations are version-controlled;
 - migration ordering;
-- backward-compatible rollout;
-- expand/contract patterns for breaking schema changes;
+- Safe Migration Recovery Verification (`ADDITIVE` migrations implement accurate reversible `down()`; `DATA_TRANSFORMING` / `DESTRUCTIVE` migrations declare guarded `down()` + forward-fix recovery plan);
+- backward-compatible rollout & expand/contract patterns for breaking schema changes;
 - no unsafe drop + required-column replacement in one step;
 - legacy clients remain compatible during migration where required;
 - dangerous migrations are human-reviewed where required.
@@ -6800,7 +6824,7 @@ Verify presence/absence rules:
 - `requestId`: UUID correlation identifier, always present.
 - `error`: error category string, absent on success, present on error.
 - `errorCode`: machine-readable `DOMAIN.ENTITY.REASON` in SCREAMING_SNAKE_CASE.
-- `statusCode`: `HttpStatus` enum in TypeScript/Python code, serialized to numeric on wire.
+- `statusCode`: `HttpStatus` enum in NestJS/TypeScript (or `rest_framework.status` constants in Django REST Framework), serialized to numeric on wire.
 - `validationErrors`: present on canonical 400 validation failures.
 
 ---
@@ -7036,7 +7060,28 @@ Verify:
 - background jobs preserve tenant routing;
 - exports preserve tenant isolation.
 
-Do NOT substitute row-level `tenant_id` filtering when the architecture explicitly requires database-per-tenant.
+Do NOT substitute row-level `tenant_id` filtering alone when the architecture mandates database-per-tenant (Layer 1 DB routing + Layer 2 `gymId` repository AST predicates work together per Rule 0G; `MASTER_GLOBAL`/`PLATFORM_SCOPED` tables execute in `MASTER_DB`).
+
+---
+
+## RULE 39A — SINGLE AUTHORITATIVE TABLE OWNERSHIP & DB PLACEMENT
+
+Verify:
+
+- each physical PostgreSQL table has exactly one authoritative owning `(role, domain-module)` or `core-foundation`;
+- zero competing entities or duplicate DDL migrations across roles (`superadmin`, `admin`, `manager`);
+- explicit `MASTER_DB` (`MASTER_GLOBAL`/`PLATFORM_SCOPED`) vs `TENANT_DB` (`GYM_SCOPED`/`BRANCH_SCOPED`) placement declared;
+- documented read/write ownership in `[role]-[module]-dependencies.md` / `_backend-feature.md`.
+
+---
+
+## RULE 39B — TENANT-SAFE FOREIGN KEYS & CROSS-DB REFERENCES
+
+Verify:
+
+- entities in the same PostgreSQL DB (`MASTER_DB` ↔ `MASTER_DB` or `TENANT_DB` ↔ `TENANT_DB`) declare explicit physical `FK_[table]_[ref_table]_[col]` constraints;
+- zero physical foreign keys spanning `MASTER_DB` ↔ `TENANT_DB` or across tenant databases;
+- cross-database links (e.g., `tenant_members.user_id` -> `master.users.id`) stored as indexed `UUID` logical references verified in service/event code.
 
 ---
 
@@ -7230,7 +7275,7 @@ Verify:
 - action;
 - casing;
 - spelling;
-- central `event-registry.constants.ts` at `src/core/event-registry.constants.ts`;
+- central `event-registry.constants.ts` at `src/core/event-registry.constants.ts` (for shared host monolith event catalog, while autonomous sibling sub-modules still avoid direct cross-imports by publishing/subscribing through domain event contracts / Redis Streams);
 - producer/consumer agreement;
 - EXACTLY ONE `event-registry.constants.ts` file in the entire codebase — any secondary event registry file (`billing-events.constants.ts`, `member-events.ts`, etc.) is an Architecture Violation;
 - new events are added to the existing central registry, never created in a new file.
@@ -7251,8 +7296,8 @@ Valid example:
 
 For destructive API changes verify:
 
-- `Deprecation` response header;
-- sunset date;
+- `Deprecation` and `X-API-Deprecated: true` response headers;
+- `Sunset` / `X-API-Sunset: <RFC3339>` sunset headers (aligned with Rule 120);
 - CHANGELOG.md;
 - deprecation window;
 - migration guidance;
@@ -7685,9 +7730,7 @@ For new packages verify:
 
 ## RULE 78 — FORBIDDEN PATTERNS DOCUMENT
 
-Every module MUST contain:
-
-`[role]-[module]-forbidden.md`
+Every domain module root MUST contain `[role]-[domain]-backend-forbidden.md` AND every autonomous Tier-4 sub-module MUST contain `{submodule}-backend-forbidden.md`.
 
 It MUST contain at least 5 concrete module-specific forbidden patterns.
 
@@ -8041,6 +8084,7 @@ Verify exact validation response:
   "success": false,
   "message": "Validation failed. Please check the highlighted fields.",
   "data": null,
+  "requestId": "550e8400-e29b-41d4-a716-446655440000",
   "error": "VALIDATION_ERROR",
   "errorCode": "VALIDATION.DTO.FAILED",
   "statusCode": 400,
@@ -8063,6 +8107,7 @@ Verify:
 - `statusCode` = 400;
 - `validationErrors[]` present for validation failures;
 - each entry has `field` + `message`;
+- `requestId` UUID present;
 - nested field paths use dot notation.
 
 ---
@@ -8093,8 +8138,9 @@ Verify exact patterns for:
 
 Verify:
 
-- explicit declaration;
-- uniqueness across DB;
+- explicit declaration following 3-part FK pattern `FK_[table]_[referenced_table]_[column]` (Rule 60);
+- every identifier (`PK_`, `FK_`, `UQ_`, `IDX_`, `CHK_`) strictly `<= 63 bytes` (PostgreSQL `NAMEDATALEN - 1`);
+- uniqueness across DB & zero cross-DB physical FKs (Rule 39B);
 - migration uses exact names;
 - critical business invariants have DB checks;
 - docs list constraints.
@@ -8396,7 +8442,8 @@ Verify exhaustive documentation for:
 - controllers;
 - services;
 - DTOs;
-- entities;
+- entities & database columns (`@Column` comments / Django `help_text`);
+- environment/config variables (`.env.example`);
 - repository methods;
 - event handlers;
 - middleware;
@@ -8448,7 +8495,8 @@ Verify:
 - Events are stored in append-only `events_log`.
 - Analytics queries MUST read from the immutable event log (CQRS read-replica), NOT the live transactional DB.
 - Historical analytics use immutable event history.
-- Operational widgets may use transactional read models where architecture permits.
+- Operational widgets may use transactional read models where architecture permits;
+- Analytics Metric Provenance Mandate: every dashboard KPI, chart series, and report metric documents its authoritative provenance in `_backend-feature.md` (`events_log` vs `ledger_entries` vs operational read model) — zero invented formulas.
 
 Valid event name example:
 
@@ -10061,7 +10109,7 @@ Rules:
 - `NOT_A_BACKEND_REQUIREMENT` items are excluded from the denominator.
 - `BLOCKED` items reduce confidence but are not counted as failures.
 - `IMPLEMENTED_NOT_VERIFIED` counts as partial ONLY when source-level implementation is incomplete. When all source-level code, types, migrations, and unit tests with mocks are fully implemented and verified statically, the static architecture compliance is evaluated as `COMPLIANT` (up to 10.0), with dynamic execution noted as `DEFERRED_TO_HOST_RUNTIME`.
-- If `Not Implemented` count > 0, overall readiness MUST NOT be `READY_FOR_PRODUCTION`.
+- If `Not Implemented` count > 0, overall readiness MUST NOT be `READY`.
 
 ```text
 COMPLETENESS & QUALITY METRICS:
@@ -10184,7 +10232,7 @@ OVERALL READINESS:
 
 If no frontend change is required, do not use `BLOCKED_PENDING_FRONTEND_CHANGE` or `BACKEND_READY_PENDING_FRONTEND_CHANGE`.
 
-Do NOT use arbitrary numerical scores unless the user explicitly requests scoring.
+Do NOT invent ungrounded or arbitrary numerical scores — use the deterministic Static Compliance Rubric (Section 4.1B / Boot) or evidence-based counts when reporting.
 
 Do NOT allow a high pass count to hide a P0/P1 blocker.
 
@@ -10378,7 +10426,7 @@ Before producing the final verdict, verify:
 
 > **IMPORTANT CHECKLIST DISTINCTION:**
 >
-> The 112-item Anti-Skipping Checklist is a FIXED OPERATIONAL CHECKLIST.
+> The 118-item Anti-Skipping Checklist is a FIXED OPERATIONAL CHECKLIST.
 >
 > It is NOT the number of backend architecture rules.
 >
@@ -10386,15 +10434,15 @@ Before producing the final verdict, verify:
 >
 > Therefore:
 >
-> - the checklist may remain 112 items;
+> - the checklist may remain 118 items;
 > - the architecture rule ledger may contain a different number;
-> - newly discovered architecture rules MUST still be audited even if they do not have a dedicated row in the 112-item checklist;
-> - passing the 112-item checklist alone does NOT prove complete architecture compliance.
+> - newly discovered architecture rules MUST still be audited even if they do not have a dedicated row in the 118-item checklist;
+> - passing the 118-item checklist alone does NOT prove complete architecture compliance.
 
 > ⛔⛔⛔ **MANDATORY ARTIFACT GATE: RE_AUDIT_CHECKLIST_RESULT.md IS REQUIRED** ⛔⛔⛔
 >
 > **You MUST generate `RE_AUDIT_CHECKLIST_RESULT.md` at the root of the final delivery ZIP.**
-> **This file MUST contain EVERY SINGLE ONE of the 112 items below, evaluated using the canonical statuses applicable to each item: [PASS / FAIL / NOT_VERIFIED / BLOCKED_BY_SUPPLIED_SCOPE / DEFERRED_TO_HOST_RUNTIME / NOT_APPLICABLE].**
+> **This file MUST contain EVERY SINGLE ONE of the 118 items below, evaluated using the canonical statuses applicable to each item: [PASS / FAIL / NOT_VERIFIED / BLOCKED_BY_SUPPLIED_SCOPE / DEFERRED_TO_HOST_RUNTIME / NOT_APPLICABLE].**
 > **Delivering the final ZIP without `RE_AUDIT_CHECKLIST_RESULT.md` = AUTOMATIC REJECTION & DELIVERY FAILURE.**
 > **DO NOT treat this checklist as internal thought-exercise — it is a mandatory customer-facing artifact.**
 >
@@ -10494,7 +10542,10 @@ Before producing the final verdict, verify:
 [ ] Rule 116 (OpenAPI Annotations) — Endpoints, DTOs, and Response objects/schemas are annotated and strictly typed with OpenAPI
 [ ] Rule 117 (Universal RAG Projections) — Universal `?format=rag` support on all GET query endpoints with token-optimized markdown representation and automated sensitive field masking
 [ ] Rule 118 (Immutable Event Log) — Immutable domain events emitted to a broker and stored in append-only event log/timeseries; CQRS analytics
+[ ] Rule 39A (Single Authoritative Table Ownership) — Sole `(role, domain-module)` owner per PostgreSQL table; `MASTER_DB` vs `TENANT_DB` separation verified
+[ ] Rule 39B (Tenant-Safe Foreign Keys) — Same-DB physical FKs declared cleanly (`FK_[table]_[ref]_[col]`, `<= 63 bytes`); zero cross-DB physical FKs
 [ ] Rule 119 (Immutable Ledger) — Immutable ledger rows, `journal_id`, `account_id`, `direction`, positive `amount_minor_units`, balanced debits/credits, reversal journals; NO direct UPDATEs
+[ ] Rule 120 (Mobile Client Compatibility Contract) — `X-Client-Platform`/`X-Client-Version` headers, `X-API-Deprecated`/`X-API-Sunset`, 426 forced upgrade contract verified
 [ ] Tests checked for behavioral integrity
 [ ] Rule 19 Documentation Trio verified — every autonomous sub-module contains _backend-feature.md (with ALL 22 canonical sections, Section 20 Standalone Harness & Seeders, Section 21 Portability Guide, Section 22 Revision History & 10/10 Portability Score), _backend-forbidden.md, and _backend-contract.md
 [ ] Shared/outside-scope dependencies classified
@@ -10521,9 +10572,9 @@ Before producing the final verdict, verify:
 
 For every checklist item:
 
-- `[✅]` = PASS / satisfied
-- `[❌]` = unresolved actionable failure
-- `[⚠️]` = PARTIAL, NOT VERIFIED, or BLOCKED_BY_SUPPLIED_SCOPE when explicitly justified and documented
+- `[✅]` = PASS / satisfied (`NOT_APPLICABLE` explicitly noted in item text when inapplicable)
+- `[❌]` = unresolved actionable failure (`FAIL`)
+- `[⚠️]` = `NOT_VERIFIED`, `BLOCKED_BY_SUPPLIED_SCOPE`, or `DEFERRED_TO_HOST_RUNTIME` when explicitly justified and documented
 
 The final checklist is considered CLEAN only when there are NO unresolved actionable failures.
 
@@ -10654,27 +10705,13 @@ Only discovered real invariants.
 
 Exact binary DONE criteria.
 
-## 17. BACKEND DELIVERY FREEZE GATE (GAP-18 Fix)
+## 85. BACKEND DELIVERY FREEZE GATE (References Section 6.12 & 6.12A)
 
-Before delivering any backend module ZIP, the AI MUST run this gate. All source-level code defects must be repaired. Once source-level code fixes are complete, packaging and delivering the versioned ZIP is mandatory. Host-dependent verification steps (`DEFERRED_TO_HOST_RUNTIME`) are documented in `RE_AUDIT_CHECKLIST_RESULT.md` and do not prevent ZIP delivery.
+Run the authoritative **Delivery Freeze Gate (Section 6.12)** and **3-Ledger Physical Cross-Check (Section 6.12A)** alongside the binary stack check below before creating/delivering any ZIP (`PARTIAL` vs `ALL-RBGS-COMPLETE`):
 
-```text
-BACKEND FREEZE GATE — ALL ITEMS MUST PASS BEFORE ZIP DELIVERY
-
-[ ] 1. No CRITICAL findings remain open (broken API contracts, security flaws, missing required endpoints)
-[ ] 2. No MAJOR architecture violations remain (wrong folder naming per Rule 0H, double-prefixing)
-[ ] 3. Tenant isolation (gymId/branchId) is enforced at the repository layer for ALL queries
-[ ] 4. All migrations follow the exact canonical naming convention and include complete down() steps
-[ ] 5. No missing global/app-level files are falsely reported as missing from the feature module scope
-[ ] 6. No forbidden packages (Prisma, Express, MongoDB) have been introduced
-[ ] 7. No frontend file has been modified under any circumstance (FRONTEND_CHANGE_REQUIRED.md used if needed)
-[ ] 8. All seed files are idempotent and wrapped in transactions
-[ ] 9. Redis mechanisms correctly match the decision table (e.g. Streams for critical events, Cache for rate limiting)
-[ ] 10. `progress.json` accurately reflects the final frozen state
-[ ] 11. CHANGELOG inside `INTEGRATION_GUIDE.md` (Section 1) is specific and accurate
-
-If ANY box is unchecked: STATUS = REPAIR_REQUIRED — fix the source code. Once all fixable source-level code is implemented, package and deliver the ZIP. Host-dependent verification steps (DEFERRED_TO_HOST_RUNTIME) and out-of-scope files do not prevent ZIP delivery.
-```
+- [ ] Zero `SOURCE_LEVEL_FIX` CRITICAL/MAJOR findings open (contracts, Rule 0H naming, Rule 0G tenant AST filters, Rule 39A/39B ownership & zero cross-DB FKs, Rule 24 Safe Migration Recovery, Rule 100 <= 63-byte constraints)
+- [ ] Zero forbidden packages/infra introduced, zero false missing-host-file flags, zero frontend file edits
+- [ ] Idempotent transactional seeds, Redis decision table adherence, synced `progress.json`, accurate `INTEGRATION_GUIDE.md` Section 1 Changelog, and complete Section 6.12A ledgers (`Table 1`, `Table 1A`, `Table 2`, `Table 2A`, `Table 3`)
 
 
 ## FINAL STACK CONTAMINATION CHECK
@@ -10699,7 +10736,7 @@ TypeORM + PostgreSQL + Redis + BullMQ/Redis + Redis Streams + Redis Pub/Sub + JW
 Django:
 Django ORM + PostgreSQL + Redis + Celery/Redis + Redis Streams + Redis Pub/Sub + JWT
 
-## 17. Final Verdict
+## 85A. Supplementary Verdict Projection
 
 *(Note: Section 79 is the canonical verdict schema. The following is a supplementary projection only — use for orientation, not as the final deliverable schema.)*
 
@@ -10722,7 +10759,7 @@ SCOPE / EVIDENCE COMPLETENESS
 ---
 
 
-# 85B. LATE-RULE COMPLETENESS SMOKE CHECK
+# 86A. LATE-RULE COMPLETENESS SMOKE CHECK
 
 Confirm that Rules 115–124 are present in the dynamic rule ledger and were included in:
 
@@ -10734,7 +10771,7 @@ Confirm that Rules 115–124 are present in the dynamic rule ledger and were inc
 - documentation;
 - final verdict.
 
-Do not define a second independent interpretation of Rules 115–119 here.
+Do not define a second independent interpretation of Rules 115–124 here.
 
 The supplied architecture document remains authoritative.
 
@@ -10826,7 +10863,7 @@ Examples:
 ```
 backend-selenium/backend-admin-selenium/admin-modules/admin-members/test-admin-members-selenium.py
 backend-selenium/backend-admin-selenium/admin-modules/admin-members/test-admin-members-selenium-edge.py
-backend-selenium/backend-trainer-selenium/trainer-modules/trainer-attendance/test-trainer-attendance-selenium.py
+backend-selenium/backend-superadmin-selenium/superadmin-modules/superadmin-dashboard/test-superadmin-dashboard-selenium.py
 ```
 
 ### What Each Selenium Test File MUST Cover
@@ -10851,7 +10888,7 @@ Each test MUST:
 * use real browser automation (Selenium WebDriver);
 * start from a fresh authenticated session;
 * navigate to the actual route;
-* use real element locators (strictly by data-testid attribute only);
+* use primary `data-testid` element locators paired with documented semantic backup locators (`aria-label`, `role`, visible button text);
 * assert on visible UI content, not internal state;
 * verify the result after each action;
 * verify the post-action URL where navigation is expected.
@@ -10970,11 +11007,9 @@ class Test[Role][Module]UI:
 
 ### Selenium Output File in Stage 3
 
-In Stage 3, create the actual Selenium test files alongside the final audit:
+In Stage 3, create the actual API E2E and Selenium test files (keeping intermediate `stage-3-final-verdict.md` inside `.ai_execution_state/` and consolidated into `INTEGRATION_GUIDE.md` + `RE_AUDIT_CHECKLIST_RESULT.md`, never loose at the ZIP root):
 
 ```
-stage-3-final-verdict.md
-
 backend-e2e/backend-[role]-e2e/[role]-modules/[role]-[module]/test-[role]-[module]-e2e.py
 
 backend-e2e/backend-[role]-e2e/_test-forbidden.md
@@ -11177,11 +11212,12 @@ Mode B:
   The final ZIP must contain exactly the repaired supplied backend scope plus the required verification/documentation deliverables.
 
 INTEGRATION_GUIDE.md                    ← MANDATORY CONSOLIDATED GUIDE (Changelog, Endpoints, Migrations, Wiring, Verification)
-RE_AUDIT_CHECKLIST_RESULT.md            ← MANDATORY 112-item checklist result on the final code
+RE_AUDIT_CHECKLIST_RESULT.md            ← MANDATORY 118-item checklist result on the final code
 FRONTEND_CHANGE_REQUIRED.md             ← ONLY when backend-only resolution was genuinely impossible
                                             and frontend modification is actually required.
                                             Do NOT create if no frontend change is needed.
                                             INTEGRATION_GUIDE.md must reference this file when it exists.
+postman_collection.json                 ← complete API Postman collection
 backend-e2e/...                         ← all API E2E test files
 backend-selenium/...                    ← all Selenium test files (Section 86B.2)
 ```
@@ -11223,7 +11259,7 @@ The final chat response MUST be concise.
 Do NOT reproduce:
 
 - full audit;
-- full 112-item checklist;
+- full 118-item checklist;
 - complete changelog;
 - source code;
 - large file manifest;
@@ -11322,9 +11358,9 @@ It is a targeted verification pass:
    - Confirm no new violation was introduced by the repair.
    - Change the status to PASS (for all `SOURCE_LEVEL_FIX` items) or record source-fix as PASS with verification marked `DEFERRED_TO_HOST_RUNTIME` (for `DEFERRED_TO_HOST_RUNTIME` items). No `SOURCE_LEVEL_FIX` finding within the supplied scope may remain FAIL, PARTIAL, or BLOCKED.
 
-2. **Run the 112-item Anti-Skipping Checklist (Section 84) on the repaired code:**
+2. **Run the 118-item Anti-Skipping Checklist (Section 84) on the repaired code:**
    - Every `[ ]` item must be re-evaluated against the repaired state.
-   - Produce the checklist with `[✅]` for passed, `[❌]` for still failing, `[⚠️]` for partially addressed.
+   - Produce the checklist with `[✅]` for `PASS` (or justified `NOT_APPLICABLE`), `[❌]` for `FAIL`, and `[⚠️]` for `NOT_VERIFIED` / `BLOCKED_BY_SUPPLIED_SCOPE` / `DEFERRED_TO_HOST_RUNTIME`.
 
 3. **Produce the final verdict (Section 79):**
    ```
@@ -11363,8 +11399,8 @@ Write results to `RE_AUDIT_CHECKLIST_RESULT.md`:
 - Issues remaining: [count]
 - New issues introduced by repair: [count]
 
-## 112-item Anti-Skipping Checklist (Post-Repair)
-[INSERT ALL 112 ROWS FROM SECTION 84 VERBATIM HERE]
+## 118-item Anti-Skipping Checklist (Post-Repair)
+[INSERT ALL 118 ROWS FROM SECTION 84 VERBATIM HERE]
 [❌] [any still-failing item with reason]
 
 ## Updated Final Verdict
@@ -11550,7 +11586,7 @@ No "endpoint exists, therefore complete."
 
 A backend is complete only when the evidence proves that it can genuinely support the frontend's actual requirements and satisfy the applicable backend architecture rules.
 
-The V6 audit standard is exhaustive:
+The V6.4 audit standard is exhaustive:
 - no sampling;
 - no silent rule omission;
 - no silent contract reconciliation;
@@ -11564,6 +11600,6 @@ The V6 audit standard is exhaustive:
 - no frontend file created, edited, renamed, or deleted under any circumstances — the frontend is READ-ONLY evidence (Section 2A); violation of this rule invalidates the entire audit output;
 - BOTH API E2E and Selenium test generation are strictly required and none skipped — Selenium test files are mandatory deliverables in Stage 3, generated from the frontend flows you have read during Stage 1 and Stage 2 (Section 86B.2);
 - no partial product delivery — do NOT deliver any source file, partial ZIP, code block intended as a deliverable, or download link before ALL repairs are complete and the full re-audit is CLEAN according to Section 86B.4; checkpoint state and concise non-deliverable progress messages are permitted under Section 6 and Section 86B.3;
-- no delivery without re-audit — after all repairs are done, the complete 112-item Anti-Skipping Checklist MUST be re-run on the repaired code and produce a clean RE_AUDIT_CHECKLIST_RESULT.md before ANY output is given to the user (Section 86B.4).
+- no delivery without re-audit — after all repairs are done, the complete 118-item Anti-Skipping Checklist MUST be re-run on the repaired code and produce a clean RE_AUDIT_CHECKLIST_RESULT.md before ANY output is given to the user (Section 86B.4).
 
 

@@ -139,7 +139,7 @@ Before generating, auditing, or repairing ANY backend role module, verify ALL of
 [ ] Domain Module Quarantine: Domain module root contains ONLY [role]-[module].module.ts (aggregator module), master documentation, and child autonomous sub-modules {sub-module}/. Zero business implementation code in domain root.
 [ ] Sub-Module Autonomous Structure: 100% of controllers, services, repositories, DTOs, entities, and tests live inside autonomous sub-modules {sub-module}/
 [ ] Sub-Module Folder Pattern: Every business artifact sub-folder inside a sub-module follows the {submodule}-{artifact}/ pattern (e.g. dashboard-controllers/, dashboard-services/). The mandatory portability folder `contracts/` and its documented test/locale subfolder exceptions are explicitly allowed and do not count as child sub-modules.
-[ ] Sub-Module Documentation Trio: Every autonomous sub-module contains [role]-[submodule]-backend-feature.md (with structured YAML frontmatter, all 22 canonical sections, Section 20 Standalone Harness, Section 21 Portability Guide), [role]-[submodule]-backend-forbidden.md, and [role]-[submodule]-backend-contract.md
+[ ] Sub-Module Documentation Trio: Every autonomous sub-module contains `{submodule}-backend-feature.md` (with structured YAML frontmatter, all 22 canonical sections, Section 20 Standalone Harness, Section 21 Portability Guide, Section 22 Deliverables), `{submodule}-backend-forbidden.md`, and `{submodule}-backend-contract.md` (domain root docs carry `[role]-[domain]-backend-*.md`)
 [ ] Universal API Response Envelope: Standardized discriminated union ApiResponse<T> = ApiSuccess<T> | ApiFailure with requestId, success, data, error, errorCode, statusCode
 [ ] Mandatory Ambient Host Stubs & Manifest: Sub-module contains contracts/core-contracts.stub.ts (stubbing core types, tenant context, event publisher, logger) and required-core-contracts.json (declaring external dependency budget <= 7)
 [ ] Standard Mock Scenario Catalog: Sub-module test harness/mocks implement the 8 standard scenarios (ACTIVE, EMPTY, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, VALIDATION_ERROR, SERVER_500, TIMEOUT)
@@ -389,7 +389,7 @@ To prevent architectural drift and eliminate monolithic backend sprawl, the back
 >                  │    ├── {submodule}-exceptions/          # dashboard-exceptions/
 >                  │    ├── {submodule}-tests/               # Unit, integration & harness tests
 >                  │    │    ├── unit/
->                  │    │    └── harness/                    # Standalone Run & Test Harness (SQLite/in-memory)
+>                  │    │    └── harness/                    # Standalone Run & Test Harness (pg-mem / Testcontainers PostgreSQL or mocked DataSource)
 >                  │    ├── {sub-module}.module.ts           # Sub-module NestJS definition
 >                  │    ├── {sub-module}-backend-feature.md  # Autonomous Sub-Module Spec (all 22 canonical sections)
 >                  │    ├── {sub-module}-backend-forbidden.md# Sibling isolation & WET rules
@@ -420,9 +420,10 @@ To prevent architectural drift and eliminate monolithic backend sprawl, the back
 >    - In NestJS, a sub-module MUST NOT import a sibling sub-module's `@Module` or inject a sibling's `@Injectable()` service directly. Direct inter-submodule imports create invisible tight coupling that breaks the Backend Sub-Module ZIP Guarantee.
 >
 > 5. **Framework Boundary Invariants (Foreign Keys & Reads vs Events vs Transactions):**
->    - **Read Queries & Foreign Keys:** TypeORM / Prisma / SQL relations and foreign keys for reads are 100% permitted within query builders, services, and repositories (e.g., joining `members` with `attendance` records for a dashboard query). Reading related tables via ORM relations does NOT violate isolation.
+>    - **Read Queries & Foreign Keys:** TypeORM / Django ORM / SQL relations and foreign keys for reads are 100% permitted within query builders, services, and repositories (e.g., joining `members` with `attendance` records for a dashboard query). Reading related tables via ORM relations does NOT violate isolation.
 >    - **Cross-Domain/Cross-Submodule Mutation Side-Effects:** Mutations that trigger side-effects in other domains or sibling sub-modules (e.g., attendance check-in awards reward points or sends a push notification) MUST be decoupled via Domain Events (emitted to Redis Streams / Transactional Outbox pattern). The triggering sub-module never directly calls the secondary sub-module's mutation service.
->    - **Multi-Table Atomic Transactions:** When an atomic workflow genuinely requires coordinated mutations across multiple database tables, it MUST be orchestrated by an approved Application Workflow Orchestrator service (e.g., Saga/Orchestrator) at an approved boundary, not by direct inter-submodule imports.
+>    - **Multi-Table Atomic Transactions:** When an atomic workflow genuinely requires coordinated mutations across multiple database tables inside the same database, it MUST be orchestrated by an approved Application Workflow Orchestrator service (`UnitOfWork`) at an approved boundary, not by direct inter-submodule imports.
+>    - **Single Relational Table Ownership (`Rule 39A` / `Rule 39B`):** Every physical database table has **one single authoritative owning `(role, domain-module)`** responsible for its schema/Entity/migrations and direct write mutations. Sibling modules may query shared read models via approved joins/read APIs but NEVER duplicate table ownership or DDL migrations.
 >
 > 6. **Strict WET Principle for Backend Sub-Modules:**
 >    - Do not create premature abstractions across sibling sub-modules. Duplicate DTOs, mappers, and response transformers locally inside each `{submodule}-dto/` and `{submodule}-services/`.
@@ -430,7 +431,7 @@ To prevent architectural drift and eliminate monolithic backend sprawl, the back
 >
 > 7. **Backend Sub-Module ZIP Guarantee & AI Dependency Boundary (Granular AI Repair Unit):**
 >    - When an API defect or logic bug occurs in `attendance-history`, the developer can zip ONLY `src/backend-manager/manager-modules/manager-attendance/attendance-history/`.
->    - An AI receiving this zip gets a laser-focused context (controllers, services, DTOs, unit tests for history only), with 0% risk of breaking dashboard or analytics code.
+>    - An AI receiving this zip gets a laser-focused context (controllers, services, DTOs, unit tests for history only), isolating changes so shared core contracts, explicit event boundaries, and single-owner DB tables reduce unintended cross-submodule regressions.
 >    - **Ambient Host Stubs (`contracts/core-contracts.stub.ts`):** Every sub-module includes local TypeScript declaration stubs for core host interfaces (`TenantContext`, `ApiResponse`, `EventPublisher`, `Logger`, `ConfigService`). This guarantees the sub-module achieves 100% clean standalone compilation (`tsc --noEmit`) and offline unit test execution without needing the rest of the monolith repo.
 >    - **Machine-Readable Dependency Manifest (`required-core-contracts.json`):** Every sub-module declares its host contracts in a standardized manifest:
 >      ```json
@@ -527,7 +528,7 @@ To prevent architectural drift and eliminate monolithic backend sprawl, the back
 
 Feature modules must not directly import sibling feature repositories, services, entities, or internal business logic.
 
-If a genuinely atomic workflow spans multiple bounded contexts, it must be owned by an explicitly named workflow/orchestration module under `src/infrastructure/` or an approved application-workflow boundary.
+If a genuinely atomic workflow spans multiple **separate domains** (cross-domain bounded contexts), it must be owned by an explicitly named cross-domain workflow/orchestration module under `src/infrastructure/` or an approved application-workflow boundary. Within a single domain module, multi-step atomic transactions belong inside the autonomous sub-module's orchestrator under `{submodule}-services/{role}-{submodule}-orchestrator.service.ts` (Rule 8).
 
 Rules:
 1. The workflow must depend only on published feature interfaces/contracts, never sibling internal repositories.
@@ -766,7 +767,7 @@ To guarantee 100% mathematical protection against cross-tenant data leaks withou
 
 2. **Layer 2: Logical Application Isolation (Repository Query Predicates — Rule 0G):**
    - Every ORM query, repository method, and SQL statement MUST explicitly bind `gymId` (and `branchId` where scoped) into the `WHERE` clause.
-   - **Why this is NOT redundant:** If a developer accidentally references a master DataSource, if connection pool caching leaks under high concurrency, or if an isolated test harness runs against an in-memory SQLite database, Layer 2 completely prevents cross-tenant data exposure.
+   - **Why this is NOT redundant:** If a developer accidentally references a master DataSource, if connection pool caching leaks under high concurrency, or if an isolated test harness runs against a single shared test `DataSource` (e.g., `pg-mem` / Testcontainers PostgreSQL), Layer 2 completely prevents cross-tenant data exposure.
 
 3. **Automated Enforcement (Zero Developer Burden):**
    - Feature repositories extend the platform `TenantAwareRepository<T>` base class (or use TypeORM entity subscribers / Django tenant managers) which automatically injects `where: { gymId: currentTenant.gymId }` into AST query trees.
@@ -798,7 +799,7 @@ Rules:
 
 ### Repository Tenant Filter Rule (P0 Security Requirement)
 
-Every repository query that retrieves or modifies business data MUST include a tenant filter. **NO EXCEPTIONS.** A query without a tenant filter is a critical vulnerability regardless of context:
+Every repository query that retrieves or modifies tenant-owned business data (`GYM_SCOPED`, `BRANCH_SCOPED`, or tenant-owned `IMMUTABLE_AUDIT` entities in `TENANT_DB`) MUST include a tenant filter (`gymId`, plus `branchId` when `BRANCH_SCOPED`). *(Entities explicitly classified as `MASTER_GLOBAL` or `PLATFORM_SCOPED` in `MASTER_DB` do not carry a tenant `gym_id` column and are exempt from `gymId` filtering, executing strictly against the master DataSource.)* A query on tenant-scoped data without a tenant filter is a P0 vulnerability:
 
 ```typescript
 // NestJS/TypeORM example
@@ -824,7 +825,7 @@ Member.objects.filter(
 
 ### Response DTO Tenant Safety
 
-- Response DTOs MUST NOT expose `gymId`/`branchId` to the client unless explicitly required by the frontend contract. **Consequence of violation:** Internal tenant structure leakage.
+- Response DTOs MUST NOT expose internal `gymId`/`branchId` columns to the client unless explicitly declared as a safe tenant-context field in the frozen frontend API contract. **Consequence of violation:** Internal tenant structure leakage.
 - Response DTOs MUST NOT include internal IDs or relationship references that could leak cross-tenant information. **Consequence of violation:** Cross-tenant enumeration attacks become possible.
 
 ### AI Audit Checklist for Tenant Isolation — HARD STOP GATE
@@ -861,15 +862,19 @@ The following are the ONLY approved npm packages for backend feature modules. AI
 |---|---|---|
 | Framework | `@nestjs/core`, `@nestjs/common` | Express raw, Fastify standalone |
 | ORM | `typeorm` | Prisma, Sequelize, Drizzle |
-| Database Driver | `pg` (via TypeORM config) | `mysql2`, `better-sqlite3` |
-| Validation | `class-validator`, `class-transformer` | Joi, Zod (backend), Yup |
+| Database Driver | `pg` (via TypeORM config; test-only `pg-mem` / `@nestjs/testing` mock DataSource permitted in unit/harness tests) | `mysql2`, `better-sqlite3` |
+| HTTP Client (Adapters) | `@nestjs/axios`, `axios`, `rxjs` (`firstValueFrom`) | unconfigured global `fetch`, raw `http.request` |
+| Resilience / Circuit Breaker | `opossum` or core `src/core/resilience/circuit-breaker.ts` | custom unguarded retry loops without open/half-open state |
+| WebSockets & Real-Time | `@nestjs/websockets`, `@nestjs/platform-ws`, `@nestjs/platform-socket.io`, `@socket.io/redis-adapter` | in-memory single-node WS emitter without Redis fan-out |
+| i18n Localization | `nestjs-i18n` (build-merged from `{submodule}-locales/`) | `i18next` runtime external SaaS or hard-coded strings |
+| Validation | `class-validator`, `class-transformer` | Joi, Zod (backend business DTOs), Yup |
 | Redis Client | `ioredis` | `redis` npm v4 (conflicting API surface) |
 | Queue | `bullmq` | `bull` (deprecated), `agenda`, `bee-queue` |
 | Logging | `nestjs-pino`, `pino` | Winston, `console.log` direct |
 | Config | `@nestjs/config` + Zod env schema | `dotenv` direct usage |
 | JWT | `@nestjs/jwt` | `jsonwebtoken` direct usage |
 | API Docs | `@nestjs/swagger` | none |
-| Unit Testing | `jest`, `@nestjs/testing` | mocha, vitest, jasmine |
+| Unit Testing | `jest`, `@nestjs/testing`, `pg-mem` (unit/harness only) | mocha, vitest, jasmine, `sqlite3` |
 | E2E Testing | Python `pytest` + `httpx` | Jest E2E, Supertest |
 
 **Django equivalent packages:** `djangorestframework`, `celery`, `django-redis`, `python-jose` or `djangorestframework-simplejwt`, `pytest-django`, `httpx` for E2E.
@@ -899,10 +904,10 @@ Zod is forbidden for business request DTO validation but is explicitly permitted
 
 ## 0G-B. SEED FILE SPECIFICATION (GAP-15 Fix)
 
-Seed files MUST follow these rules without exception:
+Seed files follow two clearly separated scopes:
 
-1. **Location:** `{feature-module}/{module}-seeds/`
-2. **Naming:** `{role}-{module}-{description}.seed.ts`
+1. **Location:** Domain/submodule reference DB seeds live under `{submodule}/{submodule}-seeds/` (or `{domain}/{domain}-seeds/` for domain-level master seeds); standalone unit/harness seeds live in `{submodule}/{submodule}-tests/harness/{submodule}.seed.ts`.
+2. **Naming:** Production/reference seeds use `{role}-{submodule}-{description}.seed.ts`; harness seeds use `{submodule}.seed.ts`.
    - Example: `admin-members-default-plans.seed.ts`
 3. **Idempotency:** MANDATORY — repeated execution MUST NOT create duplicate data. Use `upsert` or explicit existence checks.
 4. **Export shape:**
@@ -932,7 +937,7 @@ Before choosing a Redis mechanism, consult this table:
 
 ---
 
-
+## 1. Domain-Aligned Feature Decomposition (Micro-Services Over Monoliths)
 Do not create monolithic Services, Controllers, or Views. A generic `UserService` or `MemberController` will quickly grow to 1000+ lines. When you feed a 1000-line file to an AI, token costs explode, and the AI loses focus, increasing the chance of collateral damage.
 
 **The Solution: Use-Case Driven Files**
@@ -1119,12 +1124,16 @@ admin-core/
       │   │   │   └── hi/
       │   │   │       ├── admin-attendance-dashboard-errors.json
       │   │   │       └── admin-attendance-dashboard-messages.json
+      │   │   ├── contracts/                                        <-- Portability & host contract boundary (<= 7 contracts)
+      │   │   │   ├── core-contracts.stub.ts                        <-- Ambient host contract stubs
+      │   │   │   └── required-core-contracts.json                  <-- Machine-readable dependency manifest
       │   │   ├── dashboard-tests/
       │   │   │   ├── unit/
       │   │   │   │   └── admin-attendance-dashboard-metrics.service.spec.ts
       │   │   │   └── harness/                                      <-- Standalone Run & Test Harness
       │   │   │       ├── attendance-dashboard.harness.ts
       │   │   │       └── attendance-dashboard.seed.ts
+      │   │   ├── AI_REPAIR_SCOPE.md                                <-- Standalone portability repair boundary
       │   │   ├── attendance-dashboard.module.ts                    <-- Sub-module NestJS definition
       │   │   ├── attendance-dashboard-backend-feature.md           <-- MANDATORY: 22 canonical sections
       │   │   ├── attendance-dashboard-backend-forbidden.md         <-- MANDATORY: sibling isolation & WET rules
@@ -1178,7 +1187,8 @@ Every autonomous sub-module MUST contain ALL of these sub-folders:
 - `{submodule}-exceptions/` — REQUIRED — STOP if absent
 - `{submodule}-domain/` — REQUIRED — STOP if absent (Rule 89 domain/entity separation depends on this)
 - `{submodule}-mappers/` — REQUIRED — STOP if absent (Rule 89 mapper pattern depends on this)
-- `{submodule}-tests/` — REQUIRED — STOP if absent (MUST contain `unit/` and `harness/` for standalone execution)
+- `{submodule}-tests/` — REQUIRED — STOP if absent (MUST contain `unit/`, `fixtures/`, and `harness/` for standalone execution)
+- `contracts/` — REQUIRED — STOP if absent (MUST contain `core-contracts.stub.ts` and `required-core-contracts.json` per Gate 10)
 
 Conditionally required (MUST exist when the sub-module has the corresponding artifact — absence when the artifact exists = VIOLATION):
 - `{submodule}-locales/` — REQUIRED when the sub-module has user-facing error/message strings (Rule 107)
@@ -1200,13 +1210,13 @@ AI relies heavily on data shapes to write correct code. If the AI knows the exac
 ## 5. Centralized Constants (Single Source of Truth)
 Find all hardcoded strings, error messages, magic numbers, and default config values scattered across your backend. Extract them into a module-level `[role]-[module].constants.ts` (or `[role]-[module]-constants.py`).
 - ❌ **BAD:** `throw new Error("User age must be over 18")`
-- ✅ **GOOD:** `throw new Error(MEMBER_ERRORS.AGE_RESTRICTION)`
+- ✅ **GOOD:** `throw new MemberAgeRestrictionException(MEMBER_ERRORS.AGE_RESTRICTION)` (custom domain `HttpException` using constant from Rule 5)
 - **Why?** Tomorrow, if the business requirement changes from 18 to 21, or if you need to translate error messages to a different language, you only feed the AI `admin-members.constants.ts`. The business logic remains untouched.
 
 ## 6. Centralized Custom Exceptions
 Handling errors with generic `throw new Error()` makes it hard for AI to write precise unit tests or generic error handlers.
-* **The Rule:** Create specific exception classes in an `[role]-[module].exceptions.ts` file (e.g., `class InsufficientFundsException extends Error`).
-* **Why?** If an AI is writing an Express error-handling middleware, providing the `exceptions.ts` file gives it a perfect, safe map of every possible error state it needs to catch and format for the frontend.
+* **The Rule:** Create specific exception classes extending the framework HTTP base exception (`HttpException` / `BadRequestException` in NestJS, `APIException` in DRF) inside `{submodule}-exceptions/[role]-[submodule].exceptions.ts` (e.g., `class InsufficientFundsException extends UnprocessableEntityException`) with structured `errorCode`.
+* **Why?** Providing `{submodule}-exceptions/` gives a global NestJS `ExceptionFilter` or DRF exception handler a deterministic map of every domain error code and HTTP status to format cleanly into `ApiFailure` for consumers.
 
 ## 7. Isolated Database/Query Layer (The Repository Pattern)
 Never write massive, complex raw SQL or 50-line ORM queries directly inside your business logic services.
@@ -1300,10 +1310,17 @@ Every critical event must include:
 
 Redis Streams provide durable delivery. The transactional outbox prevents the database/event dual-write failure before the event reaches Redis Streams.
 
-### Edge Case B: Database Transactions (All-or-Nothing Operations)
-*Scenario:* You split your logic into `BillingService` and `MembershipService`. But creating a member and charging their card MUST happen in the same database transaction.
-*Solution:* **Orchestrator Pattern with UnitOfWork Abstraction.** 
-Create a higher-level "Facade" or "Orchestrator" whose ONLY job is to open a transaction, call the sub-services passing a `TransactionContext` or `UnitOfWork` abstraction, and commit/rollback. The sub-services themselves must remain pure and decoupled from the raw ORM transaction object. Direct passing of an ORM-specific `tx` object leaks the ORM abstraction into the business service layer.
+### Edge Case B: Database Transactions & External/Cross-DB Saga Boundaries
+*Scenario:* Creating/renewing a member, recording ledger entries, and charging an external payment gateway (Stripe/Razorpay) OR coordinating state across `Master DB` and `Tenant DB`.
+*Solution:* **Orchestrator Pattern with `UnitOfWork` (Local Single-DB Atomicity Only) + Outbox/Saga for External & Cross-DB Flows:**
+Create an Orchestrator (`{role}-{module}-orchestrator.service.ts`) that opens a `TransactionContext` / `UnitOfWork` strictly for tables inside **one database**. Sub-services remain decoupled from raw ORM transaction objects.
+* **CRITICAL — External HTTP / Payment Gateway Calls Strictly Outside DB Transactions:**
+  NEVER keep a database transaction open across an external network/payment/webhook/SMS call:
+  1. Open local TX -> persist `PENDING` intent + `events_outbox` record -> commit TX.
+  2. Call external API (`TIMEOUT_CONFIG.EXTERNAL_API_MS`) **outside any open DB transaction**.
+  3. Open local TX -> transition state (`PAID` / `FAILED`) + insert immutable `ledger_entries` + `events_outbox` -> commit TX.
+* **Cross-Database Transaction Boundary (`Master DB` ↔ `Tenant DB`):**
+  Under Database-per-Tenant isolation (`Rule 39`), a single `UnitOfWork` / `QueryRunner` transaction CANNOT span both `Master DB` and `Tenant DB`. Coordinate cross-database state changes using Transactional Outbox + Redis Streams + idempotent consumers/compensating actions.
 
 ```text
 Orchestrator
@@ -1662,7 +1679,7 @@ portability_score: "10/10"
 
 ## 17. File Responsibility Map & Architecture Exceptions
 - Every file declares `// RESPONSIBILITY:` and `// FLOW:` header (Rule 76, 79).
-- Any documented exception contains `// architecture-exception: [reason]` (Rule 17).
+- Any documented exception contains `// architecture-exception: [reason]` (Rule 75).
 
 ## 18. ADR (Architectural Decision Records) & Known Contract Gaps
 - **ADR-001**: [Decision description, rationale, consequences]
@@ -1715,7 +1732,7 @@ portability_score: "10/10"
 ## 20. Standalone Run, Mock & Test Harness
 ### How to Run this Sub-Module Standalone
 1. **Harness Location**: `{submodule}-tests/harness/[submodule].harness.ts`
-2. **In-Memory / SQLite Database**: Harness initializes a lightweight SQLite or Testcontainers PostgreSQL DataSource with local entity definitions.
+2. **PostgreSQL-Compatible Test DataSource**: Harness initializes an in-memory `pg-mem` / Testcontainers PostgreSQL DataSource (or mocked `@nestjs/testing` `DataSource`) with local entity definitions (never an unapproved SQLite runtime driver).
 3. **Local Seed Data**: `{submodule}-tests/harness/[submodule].seed.ts` populates realistic tenant, member, and domain records.
 4. **Execution Command**:
    ```bash
@@ -1755,7 +1772,7 @@ portability_score: "10/10"
 ### Sub-Module Self-Audit & ZIP Compliance Gate (10/10 Required for Release)
 - [ ] 1. **Autonomous Directory Structure**: All controllers, services, repositories, DTOs live inside `{submodule}-{artifact}/` sub-folders. Zero root business code in parent domain.
 - [ ] 2. **Zero Cross-Submodule Imports**: Sibling submodules do not import each other's `@Module`, `@Injectable()` services, or repositories.
-- [ ] 3. **Standalone Test Harness**: Includes working standalone harness in `harness/` with local seeders, runnable independently using SQLite or mocks without host application.
+- [ ] 3. **Standalone Test Harness**: Includes working standalone harness in `harness/` with local seeders, runnable independently using `pg-mem`, Testcontainers PostgreSQL, or mocks without host application.
 - [ ] 4. **Complete DTO & Validation Isolation**: Every input payload is strictly validated using local Class-Validator DTOs; no shared DTOs with sibling submodules.
 - [ ] 5. **Complete Repository & Query Isolation**: All queries live in local repository files with explicit tenant filtering and no leaked ORM entities to controllers.
 - [ ] 6. **Documentation Trio Present & Complete**: Submodule contains `_backend-feature.md` (all 22 canonical sections), `_backend-forbidden.md`, and `_backend-contract.md`.
@@ -1796,7 +1813,7 @@ Every autonomous sub-module MUST contain a `-backend-forbidden.md` detailing con
 ## 3. Multi-Tenancy & Security Violations (P0 Security Failure)
 - ❌ **FORBIDDEN**: Accepting `gymId` or `branchId` from request body, query params, or client headers.
 - ❌ **FORBIDDEN**: Executing any database query without explicit tenant filter (`gymId: jwt.gymId`).
-- ❌ **FORBIDDEN**: Exposing internal `gymId` or `branchId` in response DTOs.
+- ❌ **FORBIDDEN**: Exposing internal `gymId` or `branchId` in response DTOs unless explicitly declared as safe tenant context in the frozen API contract.
 - ✅ **MANDATORY**: Extract tenant identifiers exclusively from the verified JWT payload.
 
 ## 4. Database & Query Violations
@@ -1940,8 +1957,9 @@ Example:
 - Timestamp MUST be `Date.now()` (milliseconds) at the time of generation.
 - `{RoleModule}` MUST use PascalCase and follow the `{Role}{Module}` convention.
 - `{Description}` MUST be a plain-English description of what the migration does.
-- Every migration file MUST export exactly: `public up()` and `public down()`.
-- `down()` MUST reverse EVERY operation in `up()` exactly — it is not optional.
+- Every migration file MUST export `public up()` and `public down()` and classify its recovery strategy (`ADDITIVE` / `REVERSIBLE` vs `DATA_TRANSFORMING` / `IRREVERSIBLE`):
+  - **Reversible Schema Migrations (`ADDITIVE`, new tables, nullable columns, indexes, FK/UQ/CHK constraints):** `down()` MUST accurately revert `up()`.
+  - **Irreversible or Data-Transforming Migrations (`DATA_TRANSFORMING`, phase-2 column drops after backfill):** `down()` MUST fail loudly with an explicit recovery guard (never execute silent data-loss statements) and pair with a documented forward-fix recovery migration.
 
 **Django:**
 ```text
@@ -1958,16 +1976,16 @@ Example:
 ### Migration Audit Checklist — HARD STOP GATE
 
 > ⛔ **STOP. Do NOT mark any migration PASS until every item below passes. A single unchecked item = migration is `NON_COMPLIANT`.**
-> **Consequence of skipping:** A missing `down()`, a dropped `NOT NULL` column, or an unregistered migration file can cause irreversible data loss or application crash in production with no rollback path.
+> **Consequence of skipping:** An unguarded destructive `down()`, a dropped `NOT NULL` column, cross-DB DDL mixing, or an unregistered migration file can cause irreversible data loss or production outage.
 
 Before marking any migration PASS, ALL of the following MUST be verified with evidence:
 ```text
-[ ] File name follows the canonical naming pattern above — STOP if pattern violated
-[ ] up() performs ONLY the documented schema change — no business logic — STOP if business logic present
-[ ] down() correctly reverts EVERY operation in up() — STOP if down() is empty or incorrect
+[ ] File name follows the canonical naming pattern above and separates Master DB vs Tenant DB migration trees (Rule 39A)
+[ ] up() performs ONLY the documented schema/migration change for tables owned by this module (Rule 39A) — STOP if unauthorized table touched
+[ ] Safe Recovery Verification: reversible ADDITIVE migrations implement accurate down(); DATA_TRANSFORMING migrations declare guarded down() + forward-fix recovery plan
 [ ] No column dropped and re-added in the same migration (two-phase rule) — STOP if single-phase destructive change
 [ ] No NOT NULL column added to a non-empty table without a DEFAULT value — STOP if violated (production crash risk)
-[ ] Migration does not touch tables outside its owning feature module — STOP if cross-module tables touched
+[ ] All PK/FK/UQ/IDX/CHK constraint names obey Rule 60 & Rule 100 (<= 63 bytes PostgreSQL limit; zero cross-DB FKs per Rule 39B)
 [ ] NestJS: migration included in migrations array of TypeORM config — STOP if missing registration
 [ ] Django: makemigrations was run and the auto-generated file is committed — STOP if file not committed
 ```
@@ -1989,7 +2007,7 @@ Before marking any migration PASS, ALL of the following MUST be verified with ev
 ## 27. API Testing Strategy (Three-Tier: Jest Unit + API E2E + Selenium UI)
 * **The Rule:** This project uses a strict three-tier testing strategy:
   1. **Jest `.spec.ts` (Unit Tests):** Co-located with source files (see Rule 11). Tests individual service methods, DTOs, and utilities in isolation with mocked dependencies. This is the AI's primary safety net when modifying a micro-file.
-  2. **Python `pytest` (Black-Box E2E / API Tests):** Lives in a top-level `backend-e2e/` directory, completely decoupled from the Node.js runtime. **CRITICAL: While the `backend-e2e/` folder is separated from `src/`, its internal directory structure MUST strictly mirror the domain-driven grouping of the backend (e2e files MUST end with `-e2e.py` to identify them immediately, e.g., `backend-e2e/backend-superadmin-e2e/superadmin-dashboard/test-superadmin-dashboard-e2e.py`). Never dump test files into a flat `backend-e2e/` root folder.** Tests the running API as a true external client — no knowledge of internal implementation. QA engineers and CI pipelines use this tier.
+  2. **Python `pytest` (Black-Box E2E / API Tests):** Lives in a top-level `backend-e2e/` directory, completely decoupled from the Node.js runtime. **CRITICAL: While the `backend-e2e/` folder is separated from `src/`, its internal directory structure MUST strictly mirror `backend-{role}/{role}-modules/{role}-{domain}/` (e2e files MUST end with `-e2e.py`, e.g., `backend-e2e/backend-superadmin-e2e/superadmin-modules/superadmin-dashboard/test-superadmin-dashboard-e2e.py`, matching Rule 112). Never dump test files into a flat `backend-e2e/` root folder.** Tests the running API as a true external client — no knowledge of internal implementation. QA engineers and CI pipelines use this tier.
   3. **Python Selenium (UI Behavior Tests):** Lives in a top-level `backend-selenium/` directory. Tests the complete frontend-to-backend user flow as a real browser would. Files MUST end with `-selenium.py` (e.g., `test-superadmin-dashboard-selenium.py`).
 * **Strict Boundary:** Jest is NEVER used for API/E2E testing. Pytest is NEVER used for unit testing internal service logic. These three tiers must never overlap.
 
@@ -1998,7 +2016,7 @@ Before marking any migration PASS, ALL of the following MUST be verified with ev
 2. Select the **one or two** micro-files associated with that layer.
 3. Pass ONLY those files to the AI.
 4. Review the AI's isolated changes.
-* **For E2E Test Fixes/Updates:** If an API contract changes and the E2E test needs updating, provide the AI with ONLY the specific feature's E2E folder (e.g., `backend-e2e/backend-superadmin-e2e/superadmin-dashboard/`) and the corresponding backend module. Do NOT feed the entire `backend-e2e/` directory to the AI to prevent token explosion.
+* **For E2E Test Fixes/Updates:** If an API contract changes and the E2E test needs updating, provide the AI with ONLY the specific feature's E2E folder (e.g., `backend-e2e/backend-superadmin-e2e/superadmin-modules/superadmin-dashboard/`) and the corresponding backend module. Do NOT feed the entire `backend-e2e/` directory to the AI to prevent token explosion.
 
 ---
 
@@ -2046,7 +2064,7 @@ Before marking any migration PASS, ALL of the following MUST be verified with ev
   | `meta` | Present if paginated | Absent | Absent |
   | `requestId` | Always present (UUID) | Always present (UUID) | Always present (UUID) |
   | `error` | Absent | Present | `"VALIDATION_ERROR"` |
-  | `errorCode` | Absent | Present where applicable | `"VALIDATION.DTO.FAILED"` |
+  | `errorCode` | Absent | Present (`DOMAIN.ENTITY.REASON`) | `"VALIDATION.DTO.FAILED"` |
   | `statusCode` | Optional / 200/201 | Present | Present (`HttpStatus.BAD_REQUEST` / `400`) |
   | `validationErrors` | Absent | Absent | Present (array of field errors) |
 
@@ -2073,7 +2091,7 @@ Before marking any migration PASS, ALL of the following MUST be verified with ev
 
   NestJS (TypeORM): use a base repository class that wraps `createQueryBuilder` with `.andWhere('entity.deletedAt IS NULL')`, or apply `@DeleteDateColumn()` combined with `withDeleted(false)` as the default in base query helpers.
 
-  Django: use a custom QuerySet with a `delete_at__isnull=True` default filter, or `django-softdelete`.
+  Django: use a custom QuerySet with a `deleted_at__isnull=True` default filter, or `django-softdelete`.
 
   Soft-delete mechanics MUST be applied at the repository layer only — never in service methods. Column hooks (`@DeleteDateColumn` in TypeORM) apply to governed entities only.
 * **Data Privacy / Legal Erasure Exception:** Soft-delete is the normal operational mechanism. Legally required data retention and right-to-erasure workflows (Rule 35, Rule 110) are the ONLY explicit hard-deletion/anonymization exceptions, and must be performed via dedicated background jobs with strict audit logging.
@@ -2259,7 +2277,7 @@ backend-superadmin/
 ## 39. True Multi-Tenancy (Database-per-Tenant Architecture)
 * **The Rule:** The application MUST be built using a strict **Database-per-Tenant** architecture to guarantee absolute data isolation, high performance, and security. It is unacceptable to dump all gyms' data into a single database with a `tenant_id` column (row-level multi-tenancy).
 * **Architecture Strategy:**
-  1. **Master Database:** A central database (e.g., `smart_gym_master`) must exist solely to manage global resources: Users, Authentication, Tenants (Gyms), Subscriptions, and Feature Flags.
+  1. **Master Database (`MASTER_DB`):** A central database (e.g., `smart_gym_master`) manages strictly global/platform resources (`MASTER_GLOBAL` / `PLATFORM_SCOPED`): global user identities, authentication, tenant registry (`gyms`), SaaS billing plans/subscriptions (`saas_plans`, `saas_subscriptions`), and global feature flags. Gym-specific membership plans and member subscriptions live inside each gym's `TENANT_DB` (referencing `saas_plans.id` only as logical UUIDs per Rule 39B).
   2. **Tenant Databases:** Every time a new gym registers, the backend must programmatically create a brand-new database (e.g., `tenant_db_101`) and run all schema migrations on it automatically. *(Note: All these logical databases reside within the same single PostgreSQL server infrastructure unless the infrastructure architecture explicitly defines otherwise; do not spin up new physical servers/VPS per tenant).*
 ### Dynamic Connection Routing (Request Scoped)
 
@@ -2282,7 +2300,7 @@ Rules:
   - **NestJS (Node/TypeScript):** Do not use a static, monolithic ORM module root configuration. Use request-scoped providers or custom connection factories that cache and resolve database connection/client instances based on the trusted TenantContext created after JWT authentication and tenant authorization.
   - **Django (Python):** Use database routers (`db_for_read`, `db_for_write`) paired with thread-local storage or middleware to dynamically route queries to the correct database alias based on the request.
 * **Why:** If Gym A and Gym B share the same database tables, a single missing `WHERE tenant_id = X` clause in a business query results in a catastrophic cross-tenant data breach. Database-per-tenant completely eliminates this risk at the infrastructure level. Furthermore, it reduces dataset size per tenant and avoids multi-tenant table locking bottlenecks.
-* **Tenant DB vs Query Filters (The Canonical Dual-Layer Invariant — Rule 0G):** Even though Database-per-Tenant provides physical infrastructure isolation, ALL ORM queries MUST still strictly bind `gymId` and `branchId` filters into repository query ASTs. This belt-and-suspenders architecture guarantees zero data leakage even in local test harnesses (in-memory SQLite) or during connection pool caching edge cases. To eliminate developer/AI implementation friction, repositories extend the core `TenantAwareRepository<T>` base class which injects these filters automatically.
+* **Tenant DB vs Query Filters (The Canonical Dual-Layer Invariant — Rule 0G):** Even though Database-per-Tenant provides physical infrastructure isolation, ALL queries against tenant-owned entities (`GYM_SCOPED`, `BRANCH_SCOPED`, and tenant-owned `IMMUTABLE_AUDIT`) MUST still strictly bind `gymId` (and `branchId` where branch-scoped) filters into repository query ASTs (`MASTER_GLOBAL` and `PLATFORM_SCOPED` tables in `MASTER_DB` are exempt). This belt-and-suspenders architecture guarantees zero data leakage even in local test harnesses (`pg-mem` / mocked DataSource) or during connection pool caching edge cases. To eliminate developer/AI implementation friction, tenant repositories extend the core `TenantAwareRepository<T>` base class which injects these filters automatically.
 
 ### Tenant Database Lifecycle and Provisioning
 
@@ -2298,6 +2316,20 @@ Rules:
 4. Tenant migrations must be versioned and executed through a controlled migration runner.
 5. Tenant DataSource caching must have bounded size, idle eviction, and a total connection-budget calculation across active tenants.
 6. Backup, restore, tenant suspension, archival, legal retention, and deletion flows must be explicitly documented.
+
+---
+
+## 39A. Global Database Architecture & Single Authoritative Table Ownership
+* **The Rule:** Database design is globally coordinated BEFORE individual modules write DDL migrations, even though backend implementation executes one dependency-ready module at a time (`Rule 67`). Every physical PostgreSQL table in the platform MUST obey:
+  1. **Single Authoritative Table Owner:** Exactly ONE `(role, domain-module)` — or `core-foundation` (`src/core/` / `{role}-core/`) — is registered as the sole owner authorized to define the authoritative TypeORM/Django entity and author DDL migrations (`ALTER TABLE`, indexes, constraints) for that table.
+  2. **Cross-Role Single Ownership:** Two roles (e.g., `superadmin` and `admin`, or `admin` and `manager`) MUST NEVER create competing entities or separate DDL migrations for the same physical table. Other consumers read/reference through documented views, read queries, or service contracts.
+  3. **Database Placement Classification:** Every table MUST declare whether it belongs in **`MASTER_DB`** (`MASTER_GLOBAL` / `PLATFORM_SCOPED`, e.g., users, tenants, plans, global feature flags) or **`TENANT_DB`** (`GYM_SCOPED` / `BRANCH_SCOPED`, e.g., members, attendance, invoices, wallets, `ledger_entries`).
+  4. **Global ERD & Dependency Traceability:** Before implementing a module, `[role]-[module]-dependencies.md` / `_backend-feature.md` MUST classify tables owned, read-only tables joined within the same DB, logical cross-DB ID references (`Rule 39B`), and event-coupled dependencies.
+
+## 39B. Tenant-Safe Foreign Keys & Cross-Database References
+* **The Rule:** Physical foreign keys guarantee relational integrity ONLY within a single PostgreSQL database boundary:
+  1. **Same-Database Physical FKs (MANDATORY):** Entities residing in the SAME database (`MASTER_DB` ↔ `MASTER_DB` or `TENANT_DB` ↔ `TENANT_DB`) MUST declare explicit foreign keys (`PK_`, `FK_`, `@JoinColumn({ foreignKeyConstraintName })`) following Rule 60 & Rule 100 (`<= 63 bytes`).
+  2. **Cross-Database Physical FKs (STRICTLY FORBIDDEN):** Foreign key constraints spanning `MASTER_DB` ↔ `TENANT_DB` (or across separate tenant databases) are PostgreSQL-impossible and STRICTLY FORBIDDEN. Cross-database links (e.g., `tenant_members.user_id` referencing `master.users.id` or `tenant_subscriptions.plan_id` referencing `master.plans.id`) MUST be stored as indexed `UUID` logical reference columns verified in application/service code or domain events — NEVER as DDL `REFERENCES` constraints.
 
 ---
 
@@ -2477,7 +2509,7 @@ The SLA declaration must be validated by automated tests or CI configuration.
 
   Django: snake_case column names are the default; use `db_column=` on a `Field` only when overriding.
 
-  Foreign key constraints MUST follow the canonical 3-part form `FK_[table]_[referenced_table]_[column]` (e.g., `FK_subscriptions_members_member_id`). This is the same pattern as Rule 100 — the 2-part form `FK_[table]_[referenced_table]` is deprecated and non-compliant.
+  Foreign key constraints MUST follow the canonical 3-part form `FK_[table]_[referenced_table]_[column]` (e.g., `FK_subscriptions_members_member_id`) and MUST NEVER exceed **63 bytes** (PostgreSQL `NAMEDATALEN - 1`; use deterministic domain abbreviations when table+column names would exceed 63 bytes per Rule 100). This is the same pattern as Rule 100 — the 2-part form `FK_[table]_[referenced_table]` is deprecated and non-compliant.
 
 ## 61. Dead Letter Queue (DLQ) for Failed Background Jobs
 * **The Rule:** Every background job queue (BullMQ/Celery) MUST have a configured Dead Letter Queue. If a job fails all retries, it must be moved to the DLQ (not discarded) so admins can manually inspect and retry it.
@@ -2537,11 +2569,11 @@ Backend DTO + OpenAPI/Swagger documentation
 Backend implementation (services, repositories, DB queries)
 ```
 
-* **What "Mutual Contract Freeze" means:**
-  1. The frontend publishes its `## UI Data Requirements` and `## API Contract` in the feature's `_features.md`.
-  2. The backend reviews and agrees that the response DTO shape is feasible from the data model.
-  3. **Both layers freeze** — no unilateral renaming of fields, adding required fields, or changing response structure after this point without updating both sides in the same PR.
-  4. Only then does the backend write DTOs, Swagger docs, and implementation code.
+* **What "Mutual Contract Freeze" (Progressive per Active Module) means:**
+  1. While global database table ownership and `Master DB` vs `Tenant DB` boundaries are established upfront (`Rule 39A` / `Rule 39B`), detailed API/DTO contracts are frozen **progressively for one dependency-ready module at a time** — preventing massive multi-module ceremony bottlenecks before code is written.
+  2. The frontend publishes its `## UI Data Requirements` and `## API Contract` in the active module's `_features.md`.
+  3. The backend reviews and freezes the active module's DTO shapes and response envelopes — no unilateral renaming of fields or response changes without updating both sides.
+  4. Only then does the backend write DTOs, Swagger docs, and implementation code for that active module.
 
 * **What the backend must NOT do:**
   - Write DTOs in isolation before inspecting the frontend's `UI Data Requirements`.
@@ -3022,7 +3054,7 @@ This rule MUST remain consistent with Rule 99.
 ## 88. Strict Import Order Convention (Mechanical ESLint Enforcement)
 * **The Rule:** All backend TypeScript/JavaScript files MUST enforce a strict, consistent import order. Configure ESLint's `import/order` rule to enforce the following groups in this exact sequence:
   1. **Node.js built-ins** (e.g., `node:fs`, `node:path`)
-  2. **Framework core** (e.g., `@nestjs/common`, `express`, `django`)
+  2. **Framework core** (e.g., `@nestjs/common`, `@nestjs/core`, `django`, `rest_framework`)
   3. **Third-party packages** (e.g., `class-validator`, `class-transformer`, `bcrypt`, `typeorm`)
   4. **Internal absolute imports — Infrastructure** (e.g., `@/infrastructure/config/`, `@/infrastructure/database/`)
   5. **Internal absolute imports — Module-specific** (e.g., `@/backend-manager/manager-modules/manager-billing/...`)
@@ -3058,17 +3090,18 @@ This rule MUST remain consistent with Rule 99.
 
 ### Mapper Physical Location Rule (MANDATORY)
 
-All mappers MUST live inside the owning module's `{module}-mappers/` sub-folder. No other location is permitted.
+All mappers MUST live inside the owning autonomous sub-module's `{submodule}-mappers/` sub-folder (`{role}-{domain}/{submodule}/{submodule}-mappers/{role}-{submodule}.mapper.ts`). No other location is permitted.
 
 ```
-{role}-{module}/
-└── {module}-mappers/
-    └── {role}-{module}.mapper.ts
+{role}-{domain}/
+└── {submodule}/
+    └── {submodule}-mappers/
+        └── {role}-{submodule}.mapper.ts
 ```
 
 **Examples:**
-- `admin-members/members-mappers/admin-members.mapper.ts`
-- `manager-billing/billing-mappers/manager-billing.mapper.ts`
+- `admin-members/members-directory/directory-mappers/admin-members-directory.mapper.ts`
+- `manager-billing/billing-invoices/invoices-mappers/manager-billing-invoices.mapper.ts`
 
 ❌ **FORBIDDEN mapper locations:**
 - `admin-members/mappers/admin-members.mapper.ts` (unprefixed folder)
@@ -3077,17 +3110,18 @@ All mappers MUST live inside the owning module's `{module}-mappers/` sub-folder.
 
 ### Domain Model Physical Location Rule (MANDATORY)
 
-All domain models MUST live inside the owning module's `{module}-domain/` sub-folder. No other location is permitted.
+All domain models MUST live inside the owning autonomous sub-module's `{submodule}-domain/` sub-folder (`{role}-{domain}/{submodule}/{submodule}-domain/{role}-{submodule}.domain.ts`). No other location is permitted.
 
 ```
-{role}-{module}/
-└── {module}-domain/
-    └── {role}-{module}.domain.ts
+{role}-{domain}/
+└── {submodule}/
+    └── {submodule}-domain/
+        └── {role}-{submodule}.domain.ts
 ```
 
 **Examples:**
-- `admin-members/members-domain/admin-member.domain.ts`
-- `manager-billing/billing-domain/manager-billing.domain.ts`
+- `admin-members/members-directory/directory-domain/admin-members-directory.domain.ts`
+- `manager-billing/billing-invoices/invoices-domain/manager-billing-invoices.domain.ts`
 
 ❌ **FORBIDDEN domain model locations:**
 - `admin-members/models/member.ts` (generic, no prefix)
@@ -3182,7 +3216,9 @@ If a rule cannot be mechanically enforced, the feature documentation must identi
 
     const members = await repository
       .createQueryBuilder('member')
-      .where('member.name = :name', { name: validatedName })
+      .where('member.gymId = :gymId', { gymId: tenantContext.gymId })
+      .andWhere('member.deletedAt IS NULL')
+      .andWhere('member.name = :name', { name: validatedName })
       .orderBy(sortColumn, validatedSortOrder)
       .getMany();
     ```
@@ -3236,6 +3272,9 @@ If a rule cannot be mechanically enforced, the feature documentation must identi
 
     @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100)
     limit?: number = 20;
+
+    @IsOptional() @IsIn(['json', 'rag'])
+    format?: 'json' | 'rag' = 'json'; // Rule 117 universal query projection
   }
   ```
   All paginated query DTOs MUST extend `PaginationQueryDto`. Never define `page` and `limit` fields independently per-module.
@@ -3244,6 +3283,7 @@ If a rule cannot be mechanically enforced, the feature documentation must identi
   {
     "success": true,
     "message": "Members fetched successfully",
+    "requestId": "550e8400-e29b-41d4-a716-446655440000",
     "data": [...],
     "meta": {
       "total": 243,
@@ -3381,8 +3421,8 @@ When adding a new enum value, a database migration MUST be generated to update t
 
     Report/analytics queries must explicitly use the `DB_QUERY_REPORT_MS` tier.
   - When a timeout fires, the adapter MUST catch the `ECONNABORTED` / `ETIMEDOUT` error and throw a typed custom exception (Rule 6) — e.g., `PaymentGatewayTimeoutException` — never let the raw Axios error propagate to the service layer.
-  - ❌ **BAD:** `await this.httpService.get('https://api.stripe.com/charges').toPromise()`
-  - ✅ **GOOD:** `await this.httpService.get('https://api.stripe.com/charges', { timeout: TIMEOUT_CONFIG.PAYMENT_GATEWAY_MS }).toPromise()`
+  - ❌ **BAD:** `await firstValueFrom(this.httpService.get('https://api.stripe.com/charges'))` (missing timeout)
+  - ✅ **GOOD:** `await firstValueFrom(this.httpService.get('https://api.stripe.com/charges', { timeout: TIMEOUT_CONFIG.PAYMENT_GATEWAY_MS }))`
 * **SLA Category Integration:** Timeout values must align with the SLA categories defined in Rule 59. The critical-path timeout budget must fit within the endpoint SLA, including application processing overhead. If a downstream call has a 5s timeout, the endpoint cannot be classified as `FAST`.
 * **Why:** A single slow WhatsApp API call with no timeout can hold a Node.js async thread for 60+ seconds. Under load, 50 concurrent requests to the same slow endpoint will queue 50 threads, exhausting the connection pool and making the entire application unresponsive — not just the WhatsApp feature. Explicit timeouts are the difference between a degraded feature and a full application outage.
 
@@ -3414,13 +3454,11 @@ When adding a new enum value, a database migration MUST be generated to update t
 * **Required TypeScript type:**
   ```typescript
   // src/core/types/validation-error.types.ts
-  export interface ValidationErrorItem {
-    field: string;    // The exact DTO property name (e.g., 'email', 'address.city')
-    message: string;  // Human-readable error message from class-validator
-  }
+  // Imported from '@/core/types/api-response.types' (Rule 28 — never re-declare locally)
+  import type { ApiFailure, ValidationErrorItem } from '@/core/types/api-response.types';
 
-  // Extends the base ApiResponse envelope
-  export interface ValidationErrorResponse extends ApiResponse<null> {
+  // Narrowed failure interface for 400 DTO validation responses
+  export interface ValidationErrorResponse extends ApiFailure {
     validationErrors: ValidationErrorItem[];
   }
   ```
@@ -3450,16 +3488,17 @@ When adding a new enum value, a database migration MUST be generated to update t
 * **The Required Pattern — Repository owns all mutations:**
   ```typescript
   // ✅ GOOD — Repository exposes a named, intention-revealing method
-  // In admin-members-write.repository.ts:
-  async suspendById(id: string, suspendedAt: Date): Promise<ManagerMembersDomainModel> {
-    // All mutation logic, audit hooks, and constraint checks live here
-    const entity = await this.repo.save({ id, status: MemberStatus.SUSPENDED, suspendedAt });
-    return this.mapper.toDomain(entity);
+  // In admin-members-directory-write.repository.ts:
+  async suspendById(id: string, suspendedAt: Date): Promise<AdminMembersDirectoryDomainModel> {
+    const gymId = this.tenantContext.getGymId();
+    await this.repo.update({ id, gymId, deletedAt: IsNull() }, { status: MemberStatus.SUSPENDED, suspendedAt });
+    const updated = await this.findByIdOrThrow(id);
+    return updated;
   }
 
-  // In admin-members-suspension.service.ts:
-  async suspendMember(id: string): Promise<ManagerMembersDomainModel> {
-    await this.memberRepo.findByIdOrThrow(id); // Existence check
+  // In admin-members-directory-suspension.service.ts:
+  async suspendMember(id: string): Promise<AdminMembersDirectoryDomainModel> {
+    await this.memberRepo.findByIdOrThrow(id); // Existence + tenant scope check
     return this.memberRepo.suspendById(id, new Date()); // Repository owns the mutation
   }
   ```
@@ -3469,7 +3508,7 @@ When adding a new enum value, a database migration MUST be generated to update t
   - Services must NEVER call the generic `repo.save(entity)` directly after mutating entity properties inline.
   - The generic `save()` method on the repository is `protected` or `private` — only callable from within the repository class itself.
   - Every repository mutation method must have its own framework-appropriate method documentation (Rule 80) and be listed in the module's `-backend-feature.md` File Responsibility Map (Rule 19).
-* **The `partial update` exception:** For simple field updates, the repository may expose a generic `updateById(id: string, updateInput: ManagerMembersUpdateInput): Promise<ManagerMembersDomainModel>` that internally maps the application-layer input to the ORM and calls `repo.update(id, entityUpdate)`. The repository must never accept HTTP DTOs like `ManagerMembersUpdateDto` directly, ensuring the domain layer remains decoupled from the API layer.
+* **The `partial update` exception:** For simple field updates, the repository may expose a generic `updateById(id: string, updateInput: ManagerMembersUpdateInput): Promise<ManagerMembersDomainModel>` that internally maps the application-layer input to the ORM and calls `repo.update({ id, gymId: this.tenantContext.getGymId(), deletedAt: IsNull() }, entityUpdate)` before reloading via `findByIdOrThrow(id)`. The repository must never accept HTTP DTOs like `ManagerMembersUpdateDto` directly, ensuring the domain layer remains decoupled from the API layer.
 * **Why:** When an AI is asked to "add an audit log entry whenever a member is suspended", the correct answer is to add it inside `memberRepo.suspendById()`. If suspension logic is scattered across 5 different service methods that all do `member.status = 'SUSPENDED'; repo.save(member)`, the AI must find and modify all 5 — and will inevitably miss one. A single named repository method is the single place to add cross-cutting concerns.
 
 ---
@@ -3490,26 +3529,24 @@ When adding a new enum value, a database migration MUST be generated to update t
 * **Implementation (TypeORM entity example):**
   ```typescript
   @Entity({ name: 'members' })
-  export class ManagerMembersEntity {
-    @PrimaryGeneratedColumn('uuid', { name: 'id' })
-    // PK_members
-    id: string;
+  export class ManagerMembersEntity extends BaseTenantEntity {
+    // Inherits id (PK_members), gymId ('gym_id'), createdAt, updatedAt, deletedAt (Rules 29, 58)
 
     @Column({ name: 'email', unique: false })
     email: string;
-    // UQ constraint: UQ_members_email — declared in migration
+    // UQ_members_email_gym_id (or active partial unique index WHERE deleted_at IS NULL) — declared in migration
 
     @Column({ name: 'branch_id', type: 'uuid' })
     branchId: string;
-    // FK_members_branches_branch_id — declared via @JoinColumn
+    // Same-DB TENANT_DB foreign key FK_members_branches_branch_id (Rule 39B); cross-DB links use indexed UUID only
 
     @Column({ name: 'status', type: 'enum', enum: MemberStatus, default: MemberStatus.PENDING })
     status: MemberStatus;
     // IDX_members_status — declared in migration
 
-    @Column({ name: 'balance', type: 'bigint', default: 0, comment: 'Cached balance projection (minor units). Source of truth is ledger_entries (Rule 119). Never mutate directly.' })
-    // CHK_wallets_balance_non_negative — enforced via migration DDL
-    balance: bigint;
+    @Column({ name: 'balance_minor_units', type: 'bigint', default: '0', comment: 'Cached minor-unit balance projection (Rule 109). Source of truth is ledger_entries (Rule 119).' })
+    // CHK_members_balance_non_negative — enforced via migration DDL
+    balanceMinorUnits: string; // pg returns bigint as string; deserialize carefully or use transformer
 
     @ManyToOne(() => BranchEntity)
     @JoinColumn({ name: 'branch_id', referencedColumnName: 'id',
@@ -3520,6 +3557,7 @@ When adding a new enum value, a database migration MUST be generated to update t
   // not via @Index/@Unique decorators, to ensure exact constraint names.
   ```
 * **Rules:**
+  - **PostgreSQL 63-Byte Identifier Limit (MANDATORY):** PostgreSQL silently truncates any identifier (`PK_`, `FK_`, `UQ_`, `IDX_`, `CHK_`) longer than **63 bytes**, breaking subsequent `DROP CONSTRAINT` migrations. Every declared constraint name MUST be `<= 63 bytes`. When the un-abbreviated name would exceed 63 bytes, apply deterministic domain abbreviations (`sub` for `subscriptions`, `mem` for `members`, `inv` for `invoices`) or truncate deterministically to `{54_char_prefix}_{8_char_sha1_hex}` so names remain unique, repeatable, and exact in migrations.
   - Constraint names MUST be explicitly declared in the ORM schema/decorator where the ORM supports it; otherwise declared explicitly and immutably in migration/DDL. Never rely on ORM auto-generated names regardless of ORM choice.
   - Constraint names must be unique across the entire database — prefix with the table name to guarantee this.
   - When a constraint is dropped and recreated in a migration (e.g., adding a column to a composite unique constraint), the migration MUST reference the constraint by its exact name. Auto-generated names make this impossible.
@@ -3548,7 +3586,7 @@ When adding a new enum value, a database migration MUST be generated to update t
    - Do all outbound HTTP calls and DB queries have explicit timeouts from `TIMEOUT_CONFIG`? (Rule 97)
    - Does the global `ValidationExceptionFilter` transform `400` errors into the canonical `validationErrors` shape? (Rule 98)
    - Do service methods call named repository mutation methods — never directly mutating entity properties and calling `save()` inline? (Rule 99)
-   - Are all DB constraints (FK, UQ, IDX, CHK) explicitly named following the `FK_[table]_[ref]_[col]` convention — never auto-generated? (Rule 100)
+   - Are all DB constraints (`PK_`, `FK_`, `UQ_`, `IDX_`, `CHK_`) explicitly named following `Rule 100`, `<= 63 bytes`, with zero cross-DB physical FKs (`Rule 39B`)? (Rule 100)
    - Does the role container contain the mandatory `{role}-core/` and `{role}-modules/` directories? (Rule 2 — Mandatory Role Container Structure)
    - Are all feature modules located inside `{role}-modules/` rather than directly under `backend-{role}/`? Direct feature placement under `backend-{role}/` is an Architecture Violation. (Rule 2 + Rule 38)
    - Do all AI-generated tests verify real observable behavior — no placeholder assertions, no tests that would pass if the feature were broken? (Rule 101)
@@ -3749,11 +3787,12 @@ src/
   backend-superadmin/
     superadmin-modules/
       superadmin-gyms/
-        tenants-locales/
-          en/
-            superadmin-gyms-errors.json
-          nl/    ← FUTURE/NON-ACTIVE — DO NOT GENERATE
-            superadmin-gyms-errors.json
+        gyms-directory/
+          directory-locales/
+            en/
+              superadmin-gyms-directory-errors.json
+            nl/    ← FUTURE/NON-ACTIVE — DO NOT GENERATE
+              superadmin-gyms-directory-errors.json
 scripts/                  ← (Global tooling folder exception allowed under Rule 2)
   merge-locales.ts        ← Merges all module locales into one bundle at build time
 ```
@@ -4041,6 +4080,10 @@ AI agents MUST declare delivery truth based strictly on actual tool execution ev
 
 The AI MUST NOT claim `VERIFIED_DELIVERED_ZIP` unless file-writing tool evidence confirms the ZIP exists on disk.
 
+3. Coding-First & Anti-Fabrication Verification Standards:
+   - Prioritize complete, compilable production source code + migrations + tests over repetitive ceremony logs.
+   - Every completion claim must cite physical file paths, exact symbol names, migration/constraint names, and actual observed command output (or explicit `DEFERRED_TO_HOST_RUNTIME` for unexecuted runtime checks).
+
 ## Rule 114 — Dashboard & UI Data APIs (Avoid "Mega APIs")
 * **The Rule:** Never create a single "Mega API" endpoint that fetches an entire dashboard's worth of data (e.g., all KPIs, all charts, and all recent table lists) in one massive response payload. You MUST fragment complex dashboards into **widget-based / feature-sliced APIs** (e.g., `/dashboard/kpis`, `/dashboard/charts`, `/dashboard/recent-members`).
 * **Why:**
@@ -4075,8 +4118,8 @@ The AI MUST NOT claim `VERIFIED_DELIVERED_ZIP` unless file-writing tool evidence
 * **The Rule:** ALL read/query endpoints (`GET`) across all backend modules MUST support RAG-Ready API projections out-of-the-box. This is a universal architectural standard for all query endpoints — AI agents MUST implement this natively without pausing, asking for approval, or delaying development.
 * **Implementation (Autonomous Sub-Module Local RAG Formatter Pattern):** 
   1. Every `GET` endpoint must support the query parameter `?format=rag`.
-  2. When `?format=rag` is omitted or false, the endpoint returns the standard JSON response envelope (`ApiResponse<T>`).
-  3. When `?format=rag=true` (or `?format=rag`) is passed, the endpoint returns a clean, token-optimized Markdown or flattened plain-text representation of the resource (e.g., returning `"Member: Rahul | Status: Active | Plan Expires: 5 Days"` instead of a 50-line nested JSON tree).
+  2. When `?format=rag` is omitted or `?format=json` is passed, the endpoint returns the standard JSON response envelope (`ApiResponse<T>`).
+  3. When `?format=rag` is passed, the controller attaches `@RagResponse()` metadata (signaling `ResponseInterceptor` to bypass the JSON `ApiResponse<T>` wrapper and emit `Content-Type: text/markdown; charset=utf-8`) and delegates to the sub-module's RAG mapper to return a clean, token-optimized Markdown/text projection (e.g., `"Member: Rahul | Status: Active | Plan Expires: 5 Days"` instead of a 50-line nested JSON tree).
   4. **Autonomous Sub-Module Self-Containment (Zero Global Helpers):** The sub-module implements its RAG projection locally within its own `{submodule}-mappers/{submodule}-rag.mapper.ts` (e.g. `attendance-history-rag.mapper.ts`) with ZERO external formatting dependencies. It directly serializes entity models into clean, deterministic markdown bullet points. An external AI receiving ONLY this sub-module folder can infer, run, test, and repair the RAG formatter without external platform utilities.
   5. RAG endpoints remain strictly within their role and module boundary; do NOT create a generic root-level `_rag` namespace.
 * **Automated Security & Sanitization (Zero-Delay Built-in Protection):**
@@ -4090,6 +4133,7 @@ The AI MUST NOT claim `VERIFIED_DELIVERED_ZIP` unless file-writing tool evidence
 * **The Problem:** Standard CRUD operations (like updating a subscription status from 'Active' to 'Cancelled') overwrite historical state, completely destroying the ability to perform deep, time-series analytics (e.g., "How many users cancelled exactly on day 14?").
 * **The Rule:** For any critical domain entity (Billing, Attendance, Subscription, Member Lifecycle), apply a **Zero-Overwrite** rule for analytics. 
 * **Implementation:** Every critical state change MUST publish an immutable Domain Event (e.g., `BILLING.SUBSCRIPTION.CANCELLED`) to a message broker (Redis Streams) and store it in an append-only `events_log` or timeseries table. 
+* **Analytics Metric Provenance Mandate:** Every dashboard KPI, chart series, and report metric MUST explicitly document its authoritative data provenance in `_backend-feature.md` (`events_log` historical transition vs `ledger_entries` financial journal vs current operational read-model table) — AI agents MUST NEVER invent ungrounded metric formulas or silently mix historical event aggregates with mutable status overwrites.
 * **Why:** All AI Analytics engines, forecasting models, and **historical/state-transition analytics (e.g., member lifecycle, revenue trends, forecasting) MUST query this immutable event log**. Current operational widgets (e.g., live attendance, active sessions) MAY query the transactional read model directly (see Rule 114). Dashboards that mix both widget types must source each widget from its appropriate layer (CQRS read-replica pattern) instead of running heavy `JOIN` operations on the live transactional database. This ensures the transactional DB stays fast and analytics are 100% historically accurate.
 
 ## Rule 119 - The Double-Entry Financial Ledger (For Billing & Wallets)
@@ -4291,7 +4335,7 @@ In a modular monolith, individual role modules (e.g., `backend-superadmin/`, `ba
 | **Gate 5** | **Dual-Layer Multi-Tenancy Gate** | Security | Layer 1: Connection routing via `TenantContext`. Layer 2: Mandatory `where: { gymId }` query AST predicate in all repository queries. JWT payload is sole tenant source. | P0 Cross-Tenant Vulnerability |
 | **Gate 6** | **Discriminated Union API Envelope Gate** | Contract | Universal `ApiResponse<T> = ApiSuccess<T> \| ApiFailure` with mandatory `requestId`, `success`, `message`, `data`, and typed `statusCode?: HttpStatus \| number`. | Frontend Contract Breach |
 | **Gate 7** | **HTTP Status Enum Law Gate** | Quality | TypeScript and Python source code ALWAYS references framework enum (`HttpStatus.OK`, `HttpStatus.CREATED`). Integer status codes in source code strictly banned. | Silent Auth/Authz Bug |
-| **Gate 8** | **Standalone Test Harness & Seeder Gate** | Portability | Working seeder (`[submodule].seed.ts`) and standalone harness (`[submodule].harness.ts`) runnable independently on in-memory SQLite / mock DataSource. | Unrunnable Sub-Module |
+| **Gate 8** | **Standalone Test Harness & Seeder Gate** | Portability | Working seeder (`[submodule].seed.ts`) and standalone harness (`[submodule].harness.ts`) runnable independently on `pg-mem` / Testcontainers PostgreSQL / mock DataSource. | Unrunnable Sub-Module |
 | **Gate 9** | **8-State Mock Scenario Catalog Gate** | Quality | Harness fixtures implement the 8 canonical scenarios: `ACTIVE`, `EMPTY`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `SERVER_500`, `TIMEOUT`. | Untestable Error Paths |
 | **Gate 10** | **Ambient Core Stubs & Manifest Gate** | Portability | Sub-module owns `contracts/core-contracts.stub.ts` and `required-core-contracts.json`. Consumed host platform contracts within hard budget ceiling (≤ 7). | Non-Compilable ZIP |
 | **Gate 11** | **Production Safety Guards Gate** | Safety | `Idempotency-Key` (UUIDv4; accepts `Idempotency-Key` or `X-Idempotency-Key`) on non-naturally idempotent mutations; pessimistic locks on concurrent financial/inventory mutations; zero hardcoded secrets. | Race Condition / Loss |

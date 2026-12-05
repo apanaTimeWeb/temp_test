@@ -136,8 +136,8 @@ When a rule is repeated for convenience:
 > [ ] Step 3: Read target feature documentation trio and read-only Core Contract Pack — not yet started
 > [ ] Step 4: STAGE 1 FREEZE — mobile audit baseline + baseline_frozen: true — not yet started
 > [ ] Step 5: STAGE 2 AUDIT — complete full gap & contract audit against mobile architecture and design rules — not yet started
-> [ ] Step 6: RBG PLAN published + user explicitly approves — not yet started
-> [ ] Step 7: STAGE 3 REPAIRS — execute repair batches in RBG order — not yet started
+> [ ] Step 6: CONSOLIDATED RBG PLAN published + single user approval — not yet started
+> [ ] Step 7: STAGE 3 REPAIRS — execute repair batches 1..N in RBG dependency order — not yet started
 > [ ] Step 8: Section 43P MOBILE RULE CHECKLIST clean on repaired mobile code — not yet started
 > [ ] Step 9: FINAL DELIVERY (mobile-{role}-v{N}-ALL-RBGS-COMPLETE.zip or intermediate mobile-{role}-v{N}-PARTIAL-rbg{X}.zip + compliance_manifest.json + INTEGRATION_GUIDE.md + RE_AUDIT_CHECKLIST_RESULT.md + Maestro E2E) — not yet started
 >
@@ -168,7 +168,7 @@ When a rule is repeated for convenience:
 > [ ] Multi-Tenancy & Safety: gymId/branchId from auth token never body, Idempotency-Key UUIDv4, en-dash displayValue acknowledged
 > [ ] Section 43P Anti-Skipping Checklist: ALL 84+ web architecture rules / 68 mobile rules MANDATORY — zero skipping, zero sampling acknowledged
 >
-> COMMUNICATION LANGUAGE ACKNOWLEDGED: Roman Hinglish (Strictly NO pure English conversational text/telemetry, NO Devanagari)
+> COMMUNICATION LANGUAGE ACKNOWLEDGED: Structured headings, matrices, issue titles, statuses, and handoff contracts in English (V6.5 Section 82 aligned); conversational telemetry & explanations in Roman Hinglish (NO Devanagari)
 >
 > FIRST ACTION: [State exact first action — e.g., Read supplied design and architecture rules]
 > ```
@@ -179,13 +179,14 @@ When a rule is repeated for convenience:
 > 2. **Pre-Delivery Cross-Check Gate (Zero-Excuse Law):** Must execute and output the 3 physical verification tables (RBG Closure, Submodule Physical Ledger, Canonical Rules Sweep) before packaging. Post-delivery excuses ("Oh sorry, cross-check nahi kiya") are strictly banned as P0 audit fraud.
 > 3. **1-Click Interactive Button Priority:** Publish RBG Plans and Checkpoints as actionable artifacts (`RequestFeedback: true`) or modals (`ask_question`) so user can approve via 1-click button instead of manual typing.
 > 4. **Interactive Clarification Modal with (Recommended) Default:** All questions/decisions MUST use structured modals/checkboxes with Option 1 marked `(Recommended)`. Zero open-ended technical essay questions.
-> 5. **Live Progress Heartbeat Telemetry in Roman Hinglish (STRICT ZERO-ENGLISH BAN):** Output real-time non-blocking progress lines (`✓ [Done]: ... ⚙️ [In Progress]: ...`) strictly in Roman Hinglish (English letters, NO Devanagari). PURE ENGLISH CHAT/TELEMETRY IS STRICTLY BANNED AS A FORMAT VIOLATION. (Example: `✓ [Done]: Architecture rules verify ho chuke hain. ⚙️ [In Progress]: Abhi sub-module isolation check kar raha hoon.`). Code identifiers, file paths, and syntax remain in English.
+> 5. **Live Progress Heartbeat Telemetry & Bilingual Policy Alignment:** Output real-time non-blocking progress lines (`✓ [Done]: ... ⚙️ [In Progress]: ...`) in Roman Hinglish (Latin script, NEVER Devanagari) or matched user language, while strictly keeping structured headings, matrices, statuses, code identifiers, file paths, and technical syntax in English (aligned with Auditor V6.5 Section 82).
 > 6. **Substantive Workload Density:** Calibrate RBGs by workload floor (min 8 findings / 4 files) and safety ceiling (max 25 findings / 18 files) for a balanced ~5–8 min sprint without token blowouts or hallucinations.
 >
 > ⛔ **You MUST NOT open or edit any implementation file before completing Stage 1 (requirement freeze).**
 > ⛔ **You MUST NOT start repairs before the RBG PLAN is published and the user explicitly approves it.**
 > ⛔ **[MODE C ONLY] You MUST NOT write a single line of mobile code before completing ALL 5 Extraction Sections from the web ZIP and freezing the mobile requirement baseline. Writing mobile code before extraction is complete = HALLUCINATION RISK = INVARIANT VIOLATION.**
 > ⛔ **You MUST NOT deliver the ZIP before the Section 43P Anti-Skipping Checklist is re-evaluated on repaired code. All SOURCE_LEVEL_FIX findings must be resolved. Items requiring host/runtime execution (DEFERRED_TO_HOST_RUNTIME), host infrastructure (OUTSIDE_SUPPLIED_SCOPE), or external product decisions (EXTERNAL_PRODUCT_DECISION_BLOCKED) MUST be documented in RE_AUDIT_CHECKLIST_RESULT.md, but their presence MUST NOT block packaging or delivering the ZIP.**
+> ⛔ **NON-WAIVER GUARDRAIL (80/15/5 ANTI-SKIPPING CLAUSE):** Any priority batching (`80/15/5`, P0-first sprint ordering, or RBG slicing) affects execution sequence ONLY and NEVER waives `P0` security/auth/tenant checks, `ApiFailure.error` contract parity, `QueryTenantScope` / `queryClient.clear()` cache isolation, 5-scenario mock coverage, required unit/E2E tests, Documentation Trio completeness, or Section 45.4A verification ledgers.
 > ⛔ **You MUST NOT skip creating `INTEGRATION_GUIDE.md` (containing Section 1 Changelog), `RE_AUDIT_CHECKLIST_RESULT.md`, and the platform-appropriate E2E test suite (`playwright_E2E/` for Web, `mobile_e2e/` for Mobile). They are mandatory deliverables, not suggestions.**
 > ⛔ **OFFLINE / STATIC SCORING DIRECTIVE:** When command or runtime test execution is unavailable in the execution environment, ratings (1 to 10) MUST evaluate **Static Architecture & Code Completeness**. The AI MUST NOT penalize, artificially deduct points, or refuse to rate simply because a live browser/runtime is absent. State the Static Compliance Rating directly (up to 10.0), noting runtime execution separately as `DEFERRED_TO_HOST_RUNTIME`.
 >
@@ -265,7 +266,7 @@ A delivery/blocking status explains the final execution outcome.
 >    - **Strict Anti-Action Nano-Module Ban:** Creating a separate sub-module or sidebar item for a CRUD action (e.g. `crm_enquiry_add/`, `crm_enquiry_edit/`, `accounting_asset_maintenance_add/`) is an immediate **P0 ARCHITECTURE FAILURE**. All creation forms, edit drawers, detail slide-outs, and wizard steps MUST live strictly INSIDE their parent sub-module (`components/` as modals/drawers or child route `create/page.tsx`).
 >    - When a single feature module or sub-module is supplied for repair or audit, the AI MUST audit and repair ONLY that module in complete isolation. Requesting, touching, or modifying files in sibling feature modules or root folders is STRICTLY FORBIDDEN.
 > 5. **UNIVERSAL DAY-1 SUB-MODULE ARCHITECTURE & GRANULAR AI REPAIR UNIT:**
->    - Every feature module folder (`src/app/frontend_{role}/{role}_{feature}/` or `src/features/frontend_{role}/{role}_{feature}/`) is a **Pure Domain Container** containing ONLY a navigation shell (`layout.tsx` or `Navigator.tsx`), a default redirect (`page.tsx`), and one or more autonomous Sub-Modules (`{sub_module}/`).
+>    - Every feature module folder (`src/app/frontend_{role}/{role}_{feature}/` or `src/features/frontend_{role}/{role}_{feature}/`) is a **Pure Domain Container** containing ONLY a navigation shell (`layout.tsx` on Web, `[Role][Domain]Navigator.tsx` on Mobile), a default redirect (`page.tsx` on Web), and one or more autonomous Sub-Modules (`{sub_module}/`).
 >    - **Zero Root Code In Domain Folder:** Creating loose `components/`, `hooks/`, `api/`, `mocks/`, or `utils/` directly at the feature root level is a **CRITICAL ARCHITECTURE VIOLATION**. 100% of executable source code, mocks, and tests MUST live inside `{sub_module}/`.
 >    - **Zero Relationship Between Sibling Sub-Modules (Strict WET Law):** Sibling sub-modules (e.g., `attendance_dashboard/`, `attendance_history/`, `attendance_analytics/`, `attendance_biometrics/`) have **ABSOLUTE ZERO RELATIONSHIPS, ZERO CROSS-IMPORTS, AND ZERO RUNTIME COUPLING**.
 >      - `attendance_dashboard` NEVER imports any component, hook, utility, type, or mock from `attendance_history` or vice versa.
@@ -335,8 +336,8 @@ Every AI agent executing this prompt MUST strictly obey these invariants at all 
 > 1. Read ALL supplied architecture & design documents completely → ONLY THEN open any implementation file
 > 2. STAGE 1: Freeze full requirement baseline + `baseline_frozen: true` → ONLY THEN open any implementation file
 > 3. STAGE 2: Complete full audit → ONLY THEN begin Stage 3 repairs
-> 4. RBG PLAN published + user explicitly approves → ONLY THEN execute any fix
-> 5. PRIOR RBG DEPENDENCY PRE-CHECK passed → ONLY THEN start next RBG
+> 4. CONSOLIDATED RBG PLAN published + user explicitly approves → ONLY THEN execute repairs (RBGs 1..N proceed automatically in dependency order unless a Hard Stop or manual step-by-step confirmation was requested)
+> 5. PRIOR RBG DEPENDENCY PRE-CHECK passed → ONLY THEN advance to next RBG
 > 6. Section 43P Anti-Skipping Checklist clean on repaired code → ONLY THEN package ZIP
 > 7. `INTEGRATION_GUIDE.md` + `RE_AUDIT_CHECKLIST_RESULT.md` + `playwright_E2E/` inside ZIP → ONLY THEN deliver `frontend-{role}-v{N}-ALL-RBGS-COMPLETE.zip` (or intermediate `frontend-{role}-v{N}-PARTIAL-rbg{X}.zip`)
 >
@@ -347,7 +348,14 @@ Every AI agent executing this prompt MUST strictly obey these invariants at all 
 > 4. STAGE 1: Freeze mobile requirement baseline + `baseline_frozen: true` → ONLY THEN write any mobile code
 > 5. STAGE 2: Create complete React Native module through bounded work units → ONLY THEN run final re-audit
 > 6. Section 43P MOBILE RULE CHECKLIST + MODE C EXTRACTION CHECKLIST clean → ONLY THEN package ZIP
-> 7. `INTEGRATION_GUIDE.md` + `RE_AUDIT_CHECKLIST_RESULT.md` + `mobile_e2e/` inside ZIP → ONLY THEN deliver `mobile-{role}-v1.zip`
+> 7. `compliance_manifest.json` + `INTEGRATION_GUIDE.md` + `RE_AUDIT_CHECKLIST_RESULT.md` + `mobile_e2e/` inside ZIP → ONLY THEN deliver `mobile-{role}-v1.zip`
+>
+> **MODE D (MOBILE AUDIT+REPAIR):**
+> 1. Read MOBILE_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md & MOBILE_UI_UX_DESIGN.md completely → ONLY THEN proceed
+> 2. Read target feature documentation trio & read-only Core Contract Pack + STAGE 1 FREEZE (`baseline_frozen: true`) → ONLY THEN audit implementation files
+> 3. STAGE 2 AUDIT → CONSOLIDATED RBG PLAN published + user approves → STAGE 3 REPAIRS (`1..N` with Prior RBG Dependency Pre-Check)
+> 4. Section 43P MOBILE RULE CHECKLIST clean on repaired code → ONLY THEN package ZIP
+> 5. `compliance_manifest.json` + `INTEGRATION_GUIDE.md` + `RE_AUDIT_CHECKLIST_RESULT.md` + `mobile_e2e/` inside ZIP → ONLY THEN deliver `mobile-{role}-v{N}-ALL-RBGS-COMPLETE.zip` (or intermediate `mobile-{role}-v{N}-PARTIAL-rbg{X}.zip`)
 >
 > **Skipping or reordering any step = COMPLIANCE VIOLATION.**
 > A compliance violation triggers a mandatory stop only for the affected work path.
@@ -526,7 +534,7 @@ Before writing a single line of mobile code, the AI MUST extract and document th
 
 #### EXTRACTION SECTION 1 — API CONTRACT
 
-From the web ZIP's `*_api/`, `*_url_config.ts`, `*_types/`, `*_schemas/` folders:
+From the web ZIP's `api/`, `config/*.url_config.ts` (or legacy `*_url_config.ts`), `types/`, `schemas/` folders:
 
 ```text
 For EVERY API function found in the web module, extract:
@@ -671,7 +679,7 @@ TOKEN TRANSLATION RULE:
 The AI MUST NOT:
 - Copy web CSS variable names into mobile code
 - Reference Tailwind class names in mobile code
-- Use bg-primary, text-secondary etc. as string values in RN
+- Use bg-primary, text-text-secondary, text-primary, etc. as string values in RN
 
 The AI MUST:
 - Read MOBILE_UI_UX_DESIGN.md completely before writing any styled component
@@ -679,7 +687,7 @@ The AI MUST:
 - Use tokens.color.onPrimary (#111111) for text/icons ON Gold backgrounds (dark text on gold)
 - Use tokens.space[N] for all spacing
 - Use tokens.typography.* for all text styles
-- Use tokens.color.statusSuccessText / tokens.color.statusDangerText etc. for status badges (flat camelCase â€” no nested .status.*)
+- Use tokens.color.statusSuccessText / tokens.color.statusDangerText etc. for status badges (flat camelCase — no nested .status.*)
 - Payment badges MUST use:
   - `tokens.color.payCashText` / `tokens.color.payCashBg`
   - `tokens.color.payUpiText` / `tokens.color.payUpiBg`
@@ -775,7 +783,7 @@ src/features/frontend_{role}/{role}_{domain}/
 ```
 
 **Critical mobile-specific requirements extracted from web ZIP:**
-1. API endpoints from web `*_url_config.ts` → mobile `config/{role}_{submodule}.url_config.ts` (same paths)
+1. API endpoints from web `config/{role}_{submodule}.url_config.ts` (or legacy `*_url_config.ts`) → mobile `config/{role}_{submodule}.url_config.ts` (same paths)
 2. TypeScript types from web `*_types/` → mobile `types/{role}_{submodule}.types.ts` (same fields, RN-compatible)
 3. Zod schemas from web `*_schemas/` → mobile `schemas/{role}_{submodule}.schema.ts` (same validation)
 4. MSW fixtures from web `*_mocks/` → mobile `mocks/{role}_{submodule}.fixtures.ts` (MUTABLE in-memory)
@@ -946,10 +954,10 @@ Mode B / Mode D (AUDIT + REPAIR):
 
 In MODE B, determine the existing version from the supplied artifact name, project metadata, changelog, release manifest, or explicit version evidence:
 
-1. **If explicit version vN is identified:** Increment it to `v(N+1)-fix` (e.g. `frontend-trainer-v1.zip` → `frontend-trainer-v2-ALL-RBGS-COMPLETE.zip` or intermediate `frontend-trainer-v2-PARTIAL-rbg1.zip`).
+1. **If explicit version vN is identified:** Increment it cleanly to `v(N+1)` without `-fix` (e.g. `frontend-trainer-v1.zip` → `frontend-trainer-v2-ALL-RBGS-COMPLETE.zip` or intermediate `frontend-trainer-v2-PARTIAL-rbg{X}.zip`).
 2. **If no explicit version number is present in input filename:**
-   - Deterministically default to `v1-fix`: `frontend-{role}-v1-ALL-RBGS-COMPLETE.zip` (or `frontend-{role}-v1-PARTIAL-rbg{X}.zip` during intermediate steps).
-   - Record `VERSION: v1-fix (Default assigned for initial repair release)` inside `INTEGRATION_GUIDE.md` (Section 1 Changelog).
+   - Deterministically default to `v1`: `frontend-{role}-v1-ALL-RBGS-COMPLETE.zip` (or `frontend-{role}-v1-PARTIAL-rbg{X}.zip` during intermediate steps).
+   - Record `VERSION: v1 (Default assigned for initial release)` inside `INTEGRATION_GUIDE.md` (Section 1 Changelog).
 3. **ARTIFACT DELIVERY RESOLUTION RULE (ZERO-STALL):**
 The AI MUST complete all source-level work that is within its granted scope.
 - If repository write access and archive-generation capability are available: create the required versioned ZIP artifact and report its exact name and contents.
@@ -992,10 +1000,10 @@ Every delivered ZIP MUST contain a single, comprehensive `INTEGRATION_GUIDE.md` 
 
 Instead, `INTEGRATION_GUIDE.md` serves as the **SINGLE CONSOLIDATED DEVELOPER MANUAL** structured into the following mandatory sections.
 
-> ⛔ **MODE-CONDITIONAL SECTIONS:** Mode A and Mode B (Web) use Sections 1–6 below. Mode C (Mobile Create) uses a different section structure defined in the MODE C — DELIVERABLES section. Mode C MUST NOT include Route Preservation Matrix or Feature Boundary Decisions — those are Web-only sections. Mode C Section 1 MUST be the Web ZIP Extraction Summary.
+> ⛔ **MODE-CONDITIONAL SECTIONS:** Mode A and Mode B (Web) use Sections 1–6 below. Mode C (Mobile Create) uses the extraction-based structure defined in `INTEGRATION_GUIDE.md — MODE C SECTION STRUCTURE` (with `compliance_manifest.json` alongside), and Mode D (Mobile Audit+Repair) uses Mobile Changelog, Navigation Wiring, `npm install`, Host Verification, and `DEFERRED_TO_HOST_RUNTIME` sections (omitting Web-only Route Preservation Matrix / Feature Boundary Decisions).
 
 ### Section 1: Version Changelog & Scope Summary
-- Version identifier (e.g., `v12-fix`) and summary of all repaired defects, mapped directly to original audit findings.
+- Version identifier (e.g., `v12`) and summary of all repaired defects, mapped directly to original audit findings.
 - Changed files inventory with exact paths and modification rationale.
 - **Verification Purpose:** The human developer will provide `INTEGRATION_GUIDE.md` and the `vN.zip` to a secondary verification AI. The secondary AI will cross-reference the Section 1 changelog against the actual code. If the secondary AI reports that a promised fix is missing or incomplete, the developer will feed that feedback back to the primary AI for the next cycle. The changelog must therefore be highly specific and accurate.
 
@@ -1114,7 +1122,7 @@ This section eliminates the most common failure mode of this prompt:
 
 > **AI treats runtime/host unavailability as a reason to pause the audit, stop fixing, produce only a findings report, or mark source-level bugs as "blocked by environment."**
 
-This is PROHIBITED in V2.6.
+This is PROHIBITED in V2.11.
 
 ## The Two-Tier Classification (MANDATORY for every finding)
 
@@ -1607,7 +1615,7 @@ Every audit finding MUST be categorized before repair. The SOURCE-LEVEL vs HOST-
 
 | Category | Definition | Required Action |
 |---|---|---|
-| **AUTO-REPAIRABLE** | Naming violations, token violations, null safety, comment gaps, import order, missing types, broken imports, missing mock fields, minor test additions, missing error boundaries, missing loading states, hardcoded values | **Fix directly in code — NO approval needed. Runtime unavailability does NOT change this.** |
+| **AUTO-REPAIRABLE** | Naming violations, token violations, null safety, comment gaps, import order, missing types, broken imports, missing mock fields, minor test additions, missing error boundaries, missing loading states, hardcoded values | **Classify for source-level fix without external product approval — execute inside the approved RBG sequence once the Consolidated RBG Plan is approved. Runtime unavailability does NOT change this.** |
 | **REPAIRABLE WITH ASSUMPTIONS** | Logic gaps where a safe default exists; assumption is clearly documented | Repair + document assumption; flag for human review |
 | **BLOCKED — EXTERNAL PRODUCT DECISION REQUIRED** | Breaking API changes that require backend schema or controller changes, permission-model redesigns, business-rule changes that require product owner decision, visual redesigns that require design team sign-off | Do NOT invent a solution; document the blocker; escalate clearly. **This category MUST NOT be used for host/runtime verification gaps — those are SOURCE_LEVEL_FIX + DEFERRED_TO_HOST_RUNTIME.** |
 | **HOST_RUNTIME_BLOCKED_VERIFICATION** | The source fix is complete; only the runtime verification step (running build, running tests, browser E2E, live API check) is unavailable | Fix the source completely, mark verification as `DEFERRED_TO_HOST_RUNTIME`, provide exact commands | 
@@ -1629,7 +1637,7 @@ Every audit finding MUST be categorized before repair. The SOURCE-LEVEL vs HOST-
 > 3. **CONTINUE through all remaining repairs and deliver the versioned repair ZIP.**
 > 4. Under no circumstances may an external approval item block packaging or delivering the source code ZIP.
 
-**The following findings do NOT require approval and MUST be fixed immediately:**
+**The following findings do NOT require external product-owner approval and MUST be fixed in the approved RBG execution pass:**
 - Any SOURCE_LEVEL_FIX finding, regardless of runtime availability
 - All AUTO-REPAIRABLE findings
 - All REPAIRABLE_WITH_ASSUMPTIONS findings (fix + document the assumption)
@@ -1837,7 +1845,7 @@ Do not create a separate module for every tab, URL, card, or workflow step. Do n
 5. **Component / hook / store ownership:** Can it be repaired using only its own folder without cross-module entanglement?
 
 - **Keep as a View / Sub-feature (`?view=` inside parent module):** MUST be retained as a module view when it is a closely related workflow, shares the parent's business lifecycle, types, and contracts, and does not require an independent AI repair boundary.
-- **Split into a Sibling Feature Module:** MUST be extracted to an independent sibling feature module when evidence proves it is an autonomous business capability with its own API contract, distinct entity model, independent permissions, or separate repair lifecycle. Give it its own module-prefixed canonical categories, URL config, Main orchestrator, and docs. Retaining duplicate copies of its business logic in the parent module is STRICTLY FORBIDDEN.
+- **Split into a Sibling Feature Module:** MUST be extracted to an independent sibling feature module when evidence proves it is an autonomous business capability with its own API contract, distinct entity model, independent permissions, or separate repair lifecycle. Give it its own standard canonical folders (`components/`, `hooks/`, `api/`, etc.), `[Role][Submodule]` prefixed files, `config/[role]_[submodule].url_config.ts`, MainView/orchestrator, and documentation trio. Retaining duplicate copies of its business logic in the parent module is STRICTLY FORBIDDEN.
 
 ### Mandatory Table Format
 
@@ -1974,7 +1982,7 @@ If an AI agent is uncertain which domain owns a feature (e.g. "Trainer Payouts: 
 
 4. **Navigation Shell & Layout Isolation:**
    - The Sidebar, Header, Breadcrumbs, Command Palette, and Shell layout themselves MUST reside in that role's own dedicated navigation module (e.g., `src/app/frontend_{role}/{role}_navigation/`).
-   - Navigation components MUST consume ONLY the exported typed URL contracts (`[submodule]_url_config.ts`) from feature sub-modules. Navigation components MUST NOT import any business components, business stores, or domain hooks from feature sub-modules.
+   - Navigation components MUST consume ONLY the exported typed URL contracts (`config/[role]_[submodule].url_config.ts`) from feature sub-modules. Navigation components MUST NOT import any business components, business stores, or domain hooks from feature sub-modules.
    - If a bug occurs in the sidebar itself (e.g., collapsing toggle, mobile drawer focus trap, search filtering, menu group ordering, or active link highlighting), the repair context is STRICTLY the navigation module (`{role}_navigation/`), NEVER individual feature modules.
 
 5. **Strict Maximum Nesting Depth Law (The Depth Limit Invariant — Sub-Submodules Strictly BANNED):**
@@ -2057,7 +2065,7 @@ src/app/frontend_{role}/{role}_{domain}/  <-- Pure Domain Container
 
 **IMPORTANT FOLDER & FILE NAMING RULES:**
 1. **Domain Container Quarantine:** Loose `components/`, `hooks/`, `api/`, `mocks/`, or `utils/` directly at `{role}_{domain}/` root are strictly BANNED. 100% of executable implementation code MUST live inside child sub-modules (`{domain}_{capability}/`).
-2. **Standard Folders inside Sub-Modules:** Inside `{domain}_{capability}/`, canonical standard folder names are used: `components/`, `hooks/`, `api/`, `mocks/`, `utils/`, `state/`, `types/`, `schemas/`, `tests/`.
+2. **Standard Folders inside Sub-Modules:** Inside `{domain}_{capability}/`, canonical standard folder names are used: `components/`, `hooks/`, `api/`, `config/`, `mocks/`, `utils/`, `state/`, `types/`, `schemas/`, `tests/`, `locales/` (Web) or `_locales/` (Mobile).
 3. **Globally Unique File Prefix:** Files inside sub-module folders MUST carry the full unique prefix: `[Role][Submodule][Name]` (e.g., `ManagerAttendanceDashboardMetricCard.tsx`, `useManagerAttendanceDashboardMetrics.ts`).
 4. **Category Boundary Rule (CRITICAL):** `components/` is STRICTLY for React components (`.tsx`). NEVER put independent API clients, hooks, constants, schemas, types, stores, or test suites inside `components/`. Those artifacts MUST reside in their respective canonical category (`api/`, `hooks/`, etc.).
 
@@ -2086,7 +2094,7 @@ Check:
 * schema/type size
 * API size
 * feature-based folders
-* module-prefixed folders where required
+* autonomous submodule folders (`{domain}_{capability}/`) and `[Role][Submodule]` prefixed files inside standard canonical subfolders
 * accidental dumping folders
 
 For every oversized or mixed file, do NOT simply say:
@@ -4053,9 +4061,9 @@ If something cannot be verified because of missing dependencies, missing configu
 
 say:
 
-`NOT VERIFIED`
+`NOT VERIFIED` (or `DEFERRED_TO_HOST_RUNTIME` when all source-level code/mocks/tests are complete and only live runtime/browser execution is unavailable)
 
-Do not mark it PASS.
+Do not mark runtime verification PASS from static inspection alone.
 
 Explain:
 
@@ -4091,7 +4099,7 @@ Do not mark everything P0.
 
 # 31A. AUDIT REPORT LANGUAGE
 
-The complete audit report MUST be written in clear Roman Hinglish:
+Analytical audit narrative and explanations SHOULD be written in clear Roman Hinglish (while keeping structured headings, status tokens, tables, issue titles, file paths, and code identifiers strictly in English per V6.5 Section 82):
 
 * Hindi MUST be written using English/Roman letters.
 * Do NOT use Devanagari script.
@@ -4267,6 +4275,9 @@ CREATION BASELINE / REQUIREMENT READINESS SCORE
 and after creation is completed:
 FINAL VERIFIED SCORE
 
+MODE D (MOBILE AUDIT + REPAIR):
+Audit existing mobile module using BEFORE REPAIR SCORE and AFTER REPAIR SCORE, enforcing the mobile design/security score caps below.
+
 MODE C (CROSS-PLATFORM MOBILE CREATE):
 Since there is no existing mobile code, produce:
 EXTRACTION COMPLETENESS SCORE (after all 5 extraction sections are done)
@@ -4429,11 +4440,9 @@ A module MUST NOT receive 9/10 or 10/10 unless:
 * production build passes
 * no critical verification remains marked NOT VERIFIED
 
-If any critical runtime verification is unavailable:
+If live runtime/browser execution is unavailable in the current environment:
 
-FINAL SCORE MUST REFLECT THAT UNCERTAINTY.
-
-Do NOT claim 10/10 based on static inspection alone.
+Do NOT claim a Live-Runtime-Verified 10/10; report the Static Architecture & Code Completeness Score (up to 10.0) and list runtime checks separately as `DEFERRED_TO_HOST_RUNTIME`.
 
 ---
 
@@ -4686,7 +4695,7 @@ An RBG MUST represent a meaningful, substantive cluster of repair work calibrate
 
 | RBG Category / Severity | Target Findings per RBG | Target Batches | Scope & Complexity Profile | Token & Safety Ceiling |
 |---|---|---|---|---|
-| **P0 Architectural & Structural** (Rule 0A/1 hierarchy, root quarantine, sibling isolation, auth/tenants) | **6–12 substantive findings / files** | 3–4 batches | Deep architectural refactoring, file moves, schema restructuring | Max 14 files |
+| **P0 Architectural & Structural** (Rule 0A/1 hierarchy, root quarantine, sibling isolation, auth/tenants) | **8–12 substantive findings / 4+ files** | 3–4 batches | Deep architectural refactoring, file moves, schema restructuring | Max 14 files |
 | **P1 Core Functional & State** (Forms, tables, TanStack Query, mutation flows, Zod validation) | **10–18 findings** | 3–5 batches | State management, queries, mutation hooks, form handlers | Max 18 files / 20 findings |
 | **P2 Design System, Tests & Docs** (Semantic tokens, Documentation Trio 22 sections, MSW mocks, unit tests) | **12–22 findings** | 4–6 batches | Design token replacement, mock scenarios, documentation trio | Max 22 findings |
 | **P3 Formatting & Minor Conventions** (Code comments, minor naming, formatting) | Bundle with P2 or bundle **15–25 findings** | 4–6 batches | Non-breaking cosmetic, comment, and convention fixes | Max 25 findings |
@@ -4749,9 +4758,9 @@ Or reply "Adjust" to change the grouping.
 >
 > 🖱️ **1-CLICK INTERACTIVE BUTTON & EXECUTABLE ARTIFACT PROTOCOL (ZERO-MANUAL-TYPING ACROSS ALL CHECKPOINTS):**
 > The AI MUST provide a 1-click interactive action button (via actionable artifact `RequestFeedback: true` or `ask_question` tool) at EVERY pause/checkpoint across the entire lifecycle:
-> 1. **Checkpoint 1 — STAGE 1 FREEZE TRANSITION:** After freezing the requirements baseline, render a 1-click button: `[👉 Proceed to Stage 2: Deep Audit]`. (In chat telemetry, explain clearly in Roman Hinglish: *"Stage 1 (Baseline Freeze) complete ho gaya hai. Abhi koi repair nahi hui hai kyunki pehle Stage 2 mein Full Audit chalega aur saare bugs dhoonde jayenge. Audit ke baad RBG Plan aayega jisme [Approve RBG 1] button milega."*).
-> 2. **Checkpoint 2 — RBG PLAN APPROVAL:** After Stage 2 Audit completes and findings are grouped into RBGs, render a 1-click button: `[👉 Approve RBG 1 & Start Repairs]`.
-> 3. **Checkpoint 3 — RBG CHECKPOINTS:** After completing each RBG sprint, render a 1-click button: `[👉 Proceed with RBG N+1]`.
+> 1. **Checkpoint 1 — STAGE 1 FREEZE TRANSITION (Informational / Non-Blocking):** After freezing Stage 1, emit status telemetry (`[👉 Proceed to Stage 2: Deep Audit]` if manual step-by-step confirmation was requested; otherwise proceed directly to Stage 2 Audit and publish ONE Consolidated RBG Plan).
+> 2. **Checkpoint 2 — RBG PLAN APPROVAL (HARD STOP GATE):** After Stage 2 Audit completes and findings are grouped into ONE Consolidated RBG Plan, render a 1-click button: `[👉 Approve All RBGs (1..N) & Start Repairs]`.
+> 3. **Checkpoint 3 — INTER-RBG TELEMETRY (NON-BLOCKING BY DEFAULT):** Print a concise `RBG CHECKPOINT` summary after each RBG; require `[👉 Proceed with RBG N+1]` ONLY if resuming from interruption or manual step-by-step confirmation was requested.
 > 4. **Flexible Text Affirmation Fallback:** For plain chat or CLI environments without UI buttons, any affirmative response (e.g., "Begin RBG 1", "Approved", "continue", "proceed", "start", "go ahead", "aage badho", "karo", "haan", "ok", "yes", "next") constitutes full valid approval. The AI MUST NOT halt, argue, or demand an exact phrase.
 
 Do NOT start any repair until the user approves the RBG Plan.
@@ -4761,10 +4770,10 @@ Do NOT start any repair until the user approves the RBG Plan.
 1. **PRIOR RBG DEPENDENCY PRE-CHECK (MANDATORY for RBG N where N > 1):** Before executing any fix in RBG N, verify that every artifact from previous RBGs that the current RBG depends on is actually in place. If a prior RBG fix is missing or incomplete → repair it BEFORE starting the current RBG and record as `PRIOR_RBG_FIX_INCOMPLETE`. This is a targeted dependency check only — not a full re-audit of all previous RBGs.
 2. Execute ALL findings from the current RBG before moving to the next RBG.
 3. After completing each RBG, checkpoint and display the RBG Completion Dashboard.
-4. Do NOT start the next RBG until the user gives affirmative confirmation (via 1-click UI button or reply "continue", "next", "Begin RBG N+1", "aage badho", "karo", "go ahead").
+4. Auto-advance cleanly from RBG `N` to RBG `N+1` once the Prior RBG Dependency Pre-Check passes (pause only on Hard Stop or if user explicitly requested step-by-step confirmation via UI button / reply).
 5. Within an RBG, apply fixes in dependency order (architecture → state → UI → tests → docs).
 6. Never apply a fix from RBG 3 while RBG 1 is still in progress.
-7. **INTERMEDIATE CHECKPOINT ZIP NAMING (ANTI-DECEPTION):** If the user requests an intermediate archive or the AI produces a ZIP checkpoint after completing RBG N while subsequent RBGs remain pending, the ZIP filename MUST be explicitly formatted as: `frontend-{role}-v{N}-PARTIAL-rbg{N}.zip` (or `mobile-{role}-v{N}-PARTIAL-rbg{N}.zip`). The AI MUST NOT use the words `complete`, `final`, or `all-done` in the filename or description while any RBG is pending.
+7. **INTERMEDIATE CHECKPOINT ZIP NAMING (ANTI-DECEPTION):** If the user requests an intermediate archive or the AI produces a ZIP checkpoint after completing RBG N while subsequent RBGs remain pending, the ZIP filename MUST be explicitly formatted as: `frontend-{role}-v{N}-PARTIAL-rbg{X}.zip` (or `mobile-{role}-v{N}-PARTIAL-rbg{X}.zip`). The AI MUST NOT use the words `complete`, `final`, or `all-done` in the filename or description while any RBG is pending.
 8. **FINAL COMPLETE DELIVERY PREREQUISITE:** The final release ZIP named `frontend-{role}-v{N}-ALL-RBGS-COMPLETE.zip` (or `mobile-{role}-v{N}-ALL-RBGS-COMPLETE.zip`) is permitted ONLY after 100% of RBGs (RBG 1 to RBG N) are completed, zero unresolved actionable findings remain, and Section 45.4A Pre-Delivery Cross-Check Gate is passed 100% clean.
 9. **INTERACTIVE CLARIFICATION & DECISION MODAL PROTOCOL (1-CLICK RECOMMENDED SELECTION):**
    - Whenever the AI encounters ANY confusion, ambiguity, missing design choice, architectural conflict, or needs a decision/clarification from the user:
@@ -4775,7 +4784,7 @@ Do NOT start any repair until the user approves the RBG Plan.
 10. **LIVE PROGRESS HEARTBEAT TELEMETRY IN ROMAN HINGLISH (ANTI-HANG ASSURANCE):**
     - During execution turns touching multiple files, the AI MUST NOT remain completely silent. A prolonged lack of visible response creates the false impression that the AI is frozen, hung, or stuck.
     - After completing each substantive fix/file within the RBG, the AI MUST emit a concise, real-time telemetry line:
-      - **Language Rule (ZERO-ENGLISH BAN):** Strictly **Roman Hinglish** (English letters, NO Devanagari script). Pure English conversational updates, explanations, or telemetry are strictly FORBIDDEN and treated as a FORMAT VIOLATION.
+      - **Language Rule (Bilingual Clarity Aligned with V6.5 Section 82):** Conversational progress telemetry (`✓ [Done]: ... ⚙️ [In Progress]: ...`) and narrative summaries MUST use **Roman Hinglish** (Latin letters, NEVER Devanagari), while structured headings, audit matrices, statuses, code identifiers, and file paths MUST remain in **English**.
       - **Informational Only (Non-blocking):** It does NOT ask for user input or pause execution.
       - **Format & Concrete Examples:**
         ```text
@@ -4808,7 +4817,7 @@ After completing each RBG, display:
 ║   RBG [N+2]: Batches [D, E, F] — [N] findings               ║
 ╠══════════════════════════════════════════════════════════════╣
 ║ INTERMEDIATE ARCHIVE (IF PACKAGED):                          ║
-║   frontend-{role}-v{N}-PARTIAL-rbg[N].zip                     ║
+║   frontend-{role}-v{N}-PARTIAL-rbg{X}.zip                     ║
 ║   ⚠️ STATUS: PARTIAL FIX ONLY — RBG [N+1] PENDING            ║
 ╠══════════════════════════════════════════════════════════════╣
 ║ VERIFICATION STATUS:                                         ║
@@ -4816,9 +4825,9 @@ After completing each RBG, display:
 ║   Lint:        [PASS / FAIL / NOT_EXECUTED]                  ║
 ║   Tests:       [PASS / FAIL / NOT_EXECUTED]                  ║
 ╠══════════════════════════════════════════════════════════════╣
-║ ACTION REQUIRED (1-CLICK BUTTON OR CHAT):                    ║
-║ 👉 Click [Proceed with RBG N+1] button in UI / artifact      ║
-║ OR reply "continue" / "Begin RBG [N+1]" to proceed.          ║
+║ NEXT STEP:                                                   ║
+║ Auto-advancing to RBG [N+1] (if paused/manual mode: click    ║
+║ [Proceed with RBG N+1] or reply "continue").                 ║
 ╚══════════════════════════════════════════════════════════════╝
 ```
 
@@ -5456,7 +5465,8 @@ Verify ALL requirements from the source section, including:
 
 - one primary React component per component file;
 - related declarations may coexist in a cohesive non-component responsibility;
-- canonical standard internal subfolders (components/, hooks/, api/, schemas/, types/, config/, mocks/, state/, tests/, utils/, _locales/) inside each sub-module with role + module-prefixed files (e.g., ManagerMembersCard.tsx);
+- canonical standard internal subfolders (components/, hooks/, api/, schemas/, types/, config/, mocks/, state/, tests/, utils/, locales/ for Web or _locales/ for Mobile) inside each sub-module with role + submodule-prefixed files (e.g., ManagerMembersDirectoryCard.tsx);
+- child page routes (such as `create/page.tsx`) may live inside their parent Tier-4 autonomous sub-module when an action needs a dedicated full-page route instead of a modal/drawer;
 - component maximum 300 lines;
 - custom hook maximum 150 lines;
 - utility/formatter maximum 120 lines;
@@ -5680,19 +5690,12 @@ Verify framework/constants usage instead of unexplained numeric status values.
 Verify complete module documentation:
 
 ```text
-Purpose
-Directory Structure
-External Dependencies
-Feature Inventory
-User Flows
-Data & State Architecture
-API Contract
-UI Data Requirements
-Permissions/Security
-Loading/Empty/Error
-Edge Cases / AI Warnings
-Component Responsibility Map
-Rule Compliance Checklist
+1. Scope & Purpose  2. Screen/Route Inventory  3. Folder & Directory Structure  4. API Contract
+5. Query Key Registry  6. Mutation Inventory  7. Permissions & Security  8. State Ownership
+9. Offline & Reconnect Behavior  10. UI Data Requirements  11. Accessibility  12. Background Tasks
+13. Feature Flags  14. Cache Invalidation  15. Migration & Rollback  16. Test Coverage Map
+17. Architecture Exceptions  18. Known Contract Gaps  19. Rule Compliance Checklist
+20. Standalone Run, Mock & Test Harness  21. Module Portability & Host Integration Guide  22. Deliverables & Version History (8/8 Portability Score)
 ```
 
 Also verify documentation freshness and absence of fake `TBD`/generic text.
@@ -5891,7 +5894,7 @@ Explicitly audit:
 For Rule 59 verify the canonical discriminated union `ApiResponse<T>` contract from `WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md`:
 
 - `ApiSuccess<T>`: `success: true`, `message: string`, `data: T` (guaranteed non-null payload), `meta?: PaginationMeta`, `requestId: string`.
-- `ApiFailure`: `success: false`, `message: string`, `data: null` (explicitly null), `error?: string`, `errorCode: string`, `statusCode: number`, `requestId: string`, `validationErrors?: ValidationErrorItem[]`.
+- `ApiFailure`: `success: false`, `message: string`, `data: null` (explicitly null), `error: string` (**mandatory** string on failure, matching Backend V1, Web V1, Mobile V1 & V6.5 Section 39), `errorCode: string`, `statusCode: number`, `requestId: string`, `validationErrors?: ValidationErrorItem[]` (`Array<{ field: string; message: string }>`).
 - Type narrowing: `ApiResponse<T> = ApiSuccess<T> | ApiFailure`.
 - Ensure exact `ValidationErrorItem` and `PaginationMeta` semantics.
 
@@ -6161,7 +6164,7 @@ Do not accept "refetch everything" as the intended architecture where precise in
 Verify:
 
 - `next-intl` for Next.js or documented alternative;
-- module-local `_locales/`;
+- module-local `locales/` (Web) or `_locales/` (Mobile);
 - English source file;
 - currently active-language (`ACTIVE_LANGUAGES`) files;
 - translation key usage through `t()`;
@@ -6173,8 +6176,7 @@ Verify:
 - same-change translation updates.
 
 IMPORTANT:
-If the same source simultaneously says all target languages are authoritative while describing phased rollout,
-record that rollout ambiguity rather than inventing a launch-state decision.
+*(Authoritative Note: `ACTIVE_LANGUAGES = ['en', 'hi']` are generated immediately today; future non-active languages wait until activated in host configuration.)*
 
 ---
 
@@ -7071,50 +7073,52 @@ Where Tailwind semantic mappings are defined, verify actual classes against the 
 For example:
 
 ```text
-bg-primary        → --primary
-bg-primary-hover  → --primary-hover
-bg-primary-subtle → --primary-subtle
-text-primary      → --text-primary
-text-secondary    → --text-secondary
-text-disabled     → --text-disabled
-text-on-primary   → --text-on-primary
-text-on-danger    → --text-on-danger
-text-on-success   → --text-on-success
-text-on-info      → --text-on-info
+bg-primary / text-primary (accent) → --primary (--color-primary)
+bg-primary-hover  → --primary-hover (--color-primary-hover)
+bg-primary-subtle → --primary-subtle (--color-primary-subtle)
+text-text-primary → --text-primary (--color-text-primary)
+text-text-secondary → --text-secondary (--color-text-secondary)
+text-text-disabled → --text-disabled (--color-text-disabled)
+text-on-primary   → --text-on-primary (--color-on-primary)
+text-on-danger    → --text-on-danger (--color-on-danger)
+text-on-success   → --text-on-success (--color-on-success)
+text-on-warning   → --text-on-warning (--color-on-warning)
+text-on-info      → --text-on-info (--color-on-info)
 
-bg-success        → --success
-bg-success-bg     → --success-bg
-text-success      → --success-text
+bg-success        → --success (--color-success)
+bg-success-bg     → --success-bg (--color-success-bg)
+text-success-text → --success-text (--color-success-text)
 
-bg-danger         → --danger
-bg-danger-bg      → --danger-bg
-text-danger       → --danger-text
+bg-danger         → --danger (--color-danger)
+bg-danger-bg      → --danger-bg (--color-danger-bg)
+text-danger-text  → --danger-text (--color-danger-text)
 
-bg-warning        → --warning
-bg-warning-bg     → --warning-bg
-text-warning      → --warning-text
+bg-warning        → --warning (--color-warning)
+bg-warning-bg     → --warning-bg (--color-warning-bg)
+text-warning-text → --warning-text (--color-warning-text)
 
-bg-info           → --info
-bg-info-bg        → --info-bg
-text-info         → --info-text
+bg-info           → --info (--color-info)
+bg-info-bg        → --info-bg (--color-info-bg)
+text-info-text    → --info-text (--color-info-text)
 
-bg-page           → --bg-page
-bg-card           → --bg-card
-bg-header         → --bg-header
-bg-sidebar        → --bg-sidebar
-bg-input          → --bg-input
-bg-floating       → --bg-floating
-bg-overlay        → --bg-overlay
-bg-popover        → --bg-popover
+bg-page           → --bg-page (--color-page)
+bg-card           → --bg-card (--color-card)
+bg-header         → --bg-header (--color-header)
+bg-sidebar        → --bg-sidebar (--color-sidebar)
+bg-input          → --bg-input (--color-input)
+bg-floating       → --bg-floating (--color-floating)
+bg-overlay        → --bg-overlay (--color-overlay)
+bg-popover        → --bg-popover (--color-popover)
 
 shadow-card       → --shadow-card
 shadow-popover    → --shadow-popover
 shadow-dialog     → --shadow-dialog
 shadow-toast      → --shadow-toast
+duration-fast / duration-base / duration-slow / duration-xslow → --duration-*
 
-border-border     → --border
-border-focus      → --border-focus
-ring-primary      → --focus-ring
+border-border     → --border (--color-border)
+border-border-focus → --border-focus (--color-border-focus)
+ring-focus-ring   → --focus-ring (--color-focus-ring)
 ```
 
 Any undefined or semantically mismatched token mapping is a design-system contract failure.
@@ -7608,7 +7612,7 @@ NO UNKNOWN REQUIREMENT
 
 > ⛔ **PLATFORM GATE — READ BEFORE EXECUTING THIS CHECKLIST:**
 > - **Mode A / Mode B — Web mode** (Next.js / React / Vite): Execute the WEB RULE CHECKLIST block below. Skip Mobile Rule checks.
-> - **Mode B — Mobile mode** (React Native bare-metal): Execute the MOBILE RULE CHECKLIST block below. Skip Web Rule 1–84 and Design §1–31 checks — those are Web-only.
+> - **Mode D — Mobile Audit+Repair mode** (React Native bare-metal): Execute the MOBILE RULE CHECKLIST block below (skip Web Rule 1–84, Design §1–31, and Mode C Extraction Verification Checklist).
 > - **Mode C — Cross-Platform Mobile Create from Web ZIP**: Execute BOTH the MODE C EXTRACTION VERIFICATION CHECKLIST block AND the MOBILE RULE CHECKLIST block. Skip Web Rule 1–84 checks.
 > - Framework is determined from `package.json`, file imports, or explicit user declaration.
 
@@ -7653,13 +7657,13 @@ NO UNKNOWN REQUIREMENT
 [ ] Mode C — RE_AUDIT_CHECKLIST_RESULT.md present with all Mode C + Mobile Rule items individually evaluated
 ```
 
-## MOBILE RULE CHECKLIST (Execute in Mobile mode AND Mode C)
+## MOBILE RULE CHECKLIST (Execute in Mode D AND Mode C)
 
-> ⛔ When operating in Mobile mode (Mode B) or Mode C, this Mobile checklist MUST be executed. Every item MUST be evaluated with concrete file/line evidence in `RE_AUDIT_CHECKLIST_RESULT.md`. In Mode C, also execute the MODE C EXTRACTION VERIFICATION CHECKLIST above.
+> ⛔ When operating in Mode D or Mode C, this Mobile checklist MUST be executed. Every item MUST be evaluated with concrete file/line evidence in `RE_AUDIT_CHECKLIST_RESULT.md`. In Mode C, also execute the MODE C EXTRACTION VERIFICATION CHECKLIST above.
 
 ```text
 [ ] Mobile Rule 0A.1 — frontend_ prefix on every role container
-[ ] Mobile Rule 0A.3 — 1:1 navigation-to-feature-folder mapping; feature-owned Navigator + url_config
+[ ] Mobile Rule 0A.3 — 1:1 navigation-to-feature-folder mapping; feature-owned `[Role][Domain]Navigator.tsx` + `config/{role}_{submodule}.url_config.ts`
 [ ] Mobile Rule 0B — Hard write boundary enforced; no sibling feature modifications
 [ ] Mobile Rule 1 — Screen+MainView pattern; 80-line screen ceiling; Role+Module prefixed files
 [ ] Mobile Rule 1 — Canonical path: src/features/frontend_{role}/{role}_{domain}/{domain}_{capability}/
@@ -7844,7 +7848,7 @@ Before final delivery, the AI MUST literally verify:
 [ ] Extended Rule 15 — WebSocket Centralization (WebSocketContext/SocketProvider) checked
 [ ] Extended Rule 16 — Role-Based Field Masking & Optional Types checked
 [ ] Extended Rule 17 — Strict TanStack Query Cache Invalidation checked
-[ ] Extended Rule 18 — Module-Co-located i18n & Active Languages (_locales/) checked
+[ ] Extended Rule 18 — Module-Co-located i18n & Active Languages (Web: locales/, Mobile: _locales/) checked
 [ ] Extended Rule 19 — Centralized Dynamic Feature Flags checked
 [ ] Extended Rule 20 — Multi-Currency Monetary Contract & Subunit Formatting checked
 [ ] Extended Rule 21 — Tenant Data Export & Async Offboarding UX checked
@@ -8047,10 +8051,10 @@ Overall verification status: [FULLY_VERIFIED / PARTIALLY_VERIFIED / NOT_VERIFIED
 
 Audit the module for strict AI-Introspection compatibility.
 
-Check Rule 22:
-* Does every interactive element (button, input, select, link) have a strictly formatted `data-testid`?
-* Does every critical status badge, error boundary fallback, and empty state have a `data-testid`?
-* Format expected: `data-testid="[moduleName]-[component]-[action/state]"`
+Check Rule 22 / Extended Rule 22 (`Accessible Selectors First`):
+* Does every interactive element expose a meaningful semantic locator first (`aria-label` / accessible role+name) AND a strictly formatted `data-testid` on critical interactive/state anchors?
+* Does every critical status badge, error boundary fallback, and empty state have a deterministic `data-testid`?
+* Canonical format: `data-testid="[role]_[module]-[component]-[action/state]"` (Playwright uses accessible selectors first, `getByTestId` for ambiguous/complex anchors).
 
 Check Rule 23:
 * Does every Custom Hook have an exhaustive JSDoc describing its state dependencies and intent?
@@ -9883,7 +9887,7 @@ Checkpointing MUST NOT become a reason to:
 - skip the MODE C EXTRACTION VERIFICATION CHECKLIST in Section 43P;
 - skip the MOBILE RULE CHECKLIST in Section 43P.
 
-The final result MUST still satisfy the full V2.6 applicable requirement set.
+The final result MUST still satisfy the full V2.11 applicable requirement set.
 
 ## 44.10 Mode A — CREATE
 
@@ -9912,9 +9916,7 @@ After all creation work units are complete:
 1. re-read Stage 1 requirements;
 2. perform complete final re-audit;
 3. repair any remaining issue;
-4. generate the platform-appropriate E2E test suite:
-   - **Web:** Playwright suite (`playwright_E2E/...`)
-   - **Mobile:** Maestro YAML suite (`mobile_e2e/...`)
+4. generate the Web Playwright E2E test suite (`playwright_E2E/frontend_{role}_e2e/{role}_{feature}/{role}_{feature}.spec.ts`) (Mode C/D Mobile generates `mobile_e2e/` instead)
 5. generate final documentation;
 6. generate the changelog (inside `INTEGRATION_GUIDE.md` Section 1);
 7. generate the final checklist;
@@ -9951,8 +9953,7 @@ Generate:
 ```text
 INTEGRATION_GUIDE.md          ← Consolidated master guide (Changelog, Route Matrix, Feature Decisions, Host Steps, Verification)
 RE_AUDIT_CHECKLIST_RESULT.md  ← Section 43P clean compliance audit result
-Web:    playwright_E2E/frontend_[role]_e2e/[target_feature]/[target_feature].spec.ts
-Mobile: mobile_e2e/frontend_{role}_e2e/{role}_{feature}/{role}_{feature}.yaml
+playwright_E2E/frontend_[role]_e2e/[role]_[target_feature]/[role]_[target_feature].spec.ts
 ```
 
 Only after final verification may the versioned fix ZIP be generated.
@@ -10118,9 +10119,9 @@ ONLY after every required verification work unit and the final checklist consoli
 
 ### Table 2: Submodule-by-Submodule Physical Audit Ledger
 *(Every single authored submodule in the role MUST be listed individually with filesystem proof — Zero Sampling permitted):*
-| Submodule Path | Artifact Folders Verified | Doc Trio (22 Canonical Sections) | Unit Tests + Mock Catalog (8 Scenarios) | Sibling Isolation (Zero Cross-Imports) | Anti-Lazy Scan (Zero TODO/Ellipsis) | Submodule Status |
+| Submodule Path | Artifact Folders Verified | Doc Trio (22 Canonical Sections) | Unit Tests + Mock Scenario Registry (5 Canonical Scenarios) | Sibling Isolation (Zero Cross-Imports) | Anti-Lazy Scan (Zero TODO/Ellipsis) | Submodule Status |
 |---|---|---|---|---|---|---|
-| `{submodule-1}` | PASS (`components/`, `hooks/`, `api/`, `mocks/`) | PASS (`_features.md`, `_forbidden.md`, `_theme_contract.md`) | PASS (`mock-scenarios.ts` 8 states) | PASS (Zero cross-submodule imports) | PASS (Zero `// TODO`, zero `// ... rest unchanged`) | 100% VERIFIED |
+| `{submodule-1}` | PASS (`components/`, `hooks/`, `api/`, `mocks/`) | PASS (`_features.md`, `_forbidden.md`, `_theme_contract.md`) | PASS (`mocks/scenarios/{role}_{submodule}.scenarios.ts` 5 canonical states) | PASS (Zero cross-submodule imports) | PASS (Zero `// TODO`, zero `// ... rest unchanged`) | 100% VERIFIED |
 | `{submodule-2}` | PASS | PASS | PASS | PASS | PASS | 100% VERIFIED |
 
 ### Table 3: Canonical Rules Sweep Table
@@ -10183,7 +10184,7 @@ frontend_{role}/
 └── [target_feature_module]/  ← Complete feature module with internal documentation trio (_features.md, _forbidden.md, _theme_contract.md)
 ```
 
-> ⛔ **NO LOOSE MARKDOWN CLUTTER RULE:** Do NOT generate separate loose markdown files at the root of the ZIP (such as `[module_name]_changelog_vN.md`, `stage_1_*.md`, `stage_2_*.md`, `stage_3_*.md`, `ROUTE_PRESERVATION_MATRIX.md`, etc.). All changelog notes, route matrices, feature decisions, and audit summaries MUST be consolidated directly into `INTEGRATION_GUIDE.md`. The only two markdown files permitted at the ZIP root are `INTEGRATION_GUIDE.md` and `RE_AUDIT_CHECKLIST_RESULT.md`.
+> ⛔ **NO LOOSE MARKDOWN CLUTTER RULE:** Do NOT generate separate loose markdown files at the root of the ZIP (such as `[module_name]_changelog_vN.md`, `stage_1_*.md`, `stage_2_*.md`, `stage_3_*.md`, `ROUTE_PRESERVATION_MATRIX.md`, etc.). All changelog notes, route matrices, feature decisions, and audit summaries MUST be consolidated directly into `INTEGRATION_GUIDE.md`. The only two markdown files permitted at the ZIP root are `INTEGRATION_GUIDE.md` and `RE_AUDIT_CHECKLIST_RESULT.md` (with `compliance_manifest.json` additionally mandatory in Mobile Modes C/D).
 
 **The `INTEGRATION_GUIDE.md` and platform-appropriate E2E suite (`playwright_E2E/` for Web, `mobile_e2e/` for Mobile) are NOT optional. An output without them is an incomplete delivery.**
 
@@ -10321,7 +10322,7 @@ Bounded execution improves reliability without weakening completeness.
 
 ---
 
-# 43P. SECTION 43P — MOBILE RULE CHECKLIST (MANDATORY FOR MODE C)
+## 43P-ADDENDUM — MODE C & MODE D EXPANDED MOBILE CHECKLIST
 
 > ⛔ **THIS CHECKLIST IS THE DELIVERY FREEZE GATE FOR MODE C.**
 > Every item MUST be evaluated on the created mobile code before packaging the ZIP.
@@ -10355,7 +10356,7 @@ The AI MUST evaluate every item below against the created mobile module and reco
 ## 43P-API — API Contract & URL Config
 
 - [ ] **43P-API-01:** `config/{role}_{module}.url_config.ts` exists and exports all endpoint paths as named constants — zero hardcoded URL strings in `*.api.ts`
-- [ ] **43P-API-02:** `api/{role}_{module}.query_keys.ts` exists with canonical factory pattern including resource identity prefix `[role_module]` (e.g. `['manager_members']`, NOT generic `['members']`) in all keys to prevent cross-role cache collision
+- [ ] **43P-API-02:** `api/{role}_{module}.query_keys.ts` exists with canonical factory pattern including BOTH `[role_module]` prefix AND active session `QueryTenantScope` (`tenantId`, `branchId`, `userId`) in all authenticated keys, plus `queryClient.clear()` + Zustand store reset on logout / unrecoverable `401` / tenant-branch switch to prevent cross-role and cross-tenant cache collision
 - [ ] **43P-API-03:** Every API endpoint URL in mobile code EXISTS in the web ZIP's API client or URL config — zero invented endpoints (`CONTRACT_NOT_FOUND_IN_WEB_ZIP` if missing)
 - [ ] **43P-API-04:** Every TypeScript interface field in mobile EXISTS in the web ZIP's types or Zod schemas — zero invented fields
 - [ ] **43P-API-05:** All mutations use dedicated named mutation hooks — zero inline `useMutation` in screens or components
@@ -10384,13 +10385,13 @@ The AI MUST evaluate every item below against the created mobile module and reco
 - [ ] **43P-MOCK-08:** Empty-result scenario is reachable (zero records triggers EmptyState component)
 - [ ] **43P-MOCK-09:** Error scenario is reachable (mock handler can return error to trigger ErrorFallback)
 - [ ] **43P-MOCK-10:** NO toast-only mutation success — UI list/detail MUST visibly reflect the mutation result
-- [ ] **43P-MOCK-11:** Canonical mock scenarios registry present at `mocks/scenarios/{role}_{module}.scenarios.ts` covering ACTIVE, EMPTY, SERVER_500, TIMEOUT, UNAUTHORIZED
+- [ ] **43P-MOCK-11:** Canonical mock scenarios registry present at `mocks/scenarios/{role}_{module}.scenarios.ts` covering `ACTIVE`, `EMPTY`, `UNAUTHORIZED`, `NOT_FOUND`, and `SERVER_500` (with network timeout simulation tested via MSW `delay('infinite')` / harness utilities)
 - [ ] **43P-MOCK-12:** Standalone test harness present at `tests/harness/bootstrap.ts` and `tests/harness/{Role}{Submodule}Harness.tsx` enabling 100% self-sufficient offline mock execution
 
 ## 43P-DESIGN — Design Token Compliance
 
 - [ ] **43P-DESIGN-01:** Zero raw hex colors (`#XXXXXX`) in any StyleSheet — all colors consumed via `const tokens = useThemeTokens()`; direct static import of `tokens.ts` in feature UI is FORBIDDEN
-- [ ] **43P-DESIGN-02:** Mobile primary MUST use `tokens.color.primary = #FACC15` (Gold) — same as web. `tokens.color.onPrimary = #111111` (dark text on gold). Do NOT replace Gold with Indigo. Gold/Amber values from web are CORRECT for mobile.
+- [ ] **43P-DESIGN-02:** Mobile primary MUST use Gold tokens (`tokens.color.primary = #EAB308` light / `#FACC15` dark, `tokens.color.onPrimary = #111111`, light accessible text `#A16207` on light surfaces). Do NOT replace Gold with Indigo.
 - [ ] **43P-DESIGN-03:** Zero arbitrary spacing values — all spacing from `tokens.space[N]`
 - [ ] **43P-DESIGN-04:** Zero arbitrary font sizes — all typography from `tokens.typography.*`
 - [ ] **43P-DESIGN-05:** Zero arbitrary border radius values — all radius from `tokens.radius.*`
@@ -10424,16 +10425,16 @@ The AI MUST evaluate every item below against the created mobile module and reco
 - [ ] **43P-RULES-06:** Every server-backed `FlashList`/`FlatList` implements pull-to-refresh with `refreshing={isRefetching}` and `onRefresh={refetch}` (Rule 10B)
 - [ ] **43P-RULES-07:** Sensitive data masked in list/card views via `maskSensitiveData()` — phone: `98****2310`, national ID: last 4 only (Rule 30)
 - [ ] **43P-RULES-08:** Pessimistic UI on ALL financial/destructive mutations — UI updates ONLY after 2xx response (Rule 32)
-- [ ] **43P-RULES-09:** Search/filter inputs debounced ≥300ms before API call via `useDebounce` from `src/core/hooks/useDebounce.ts` (Rule 15 â€” Performance & Optimization)
+- [ ] **43P-RULES-09:** Search/filter inputs debounced ≥300ms before API call via `useDebounce` from `src/core/hooks/useDebounce.ts` (Rule 15 — Performance & Optimization)
 - [ ] **43P-RULES-10:** Lists with >20 items use `@shopify/flash-list` with `React.memo` item renderers — never `ScrollView` wrapping `.map()` (Rule 8)
 - [ ] **43P-RULES-11:** All list items keyed by stable entity ID — zero array index keys (Rule 49)
 - [ ] **43P-RULES-12:** Every async-submit button has `minWidth` from `tokens.layout.buttonMinWidth` — no layout shift on loading state (Rule 39)
 - [ ] **43P-RULES-13:** Token refresh is single-flight — concurrent 401s share the same refresh promise (Rule 54)
 - [ ] **43P-RULES-14:** `x-tenant-id` derived ONLY from trusted session context — never from route params or local state (Rule 55)
 - [ ] **43P-RULES-15:** Haptic feedback wired for: switches (light impact), form success (success notification), destructive actions (error notification) via `react-native-haptic-feedback` (Rule 11)
-- [ ] **43P-RULES-16:** Every pressable/touchable applies `animatedStyle` with `tokens.pressScale` (0.96) on press-in â€” zero hardcoded scale values
-- [ ] **43P-RULES-17:** Every screen sets `<StatusBar>` explicitly (style, backgroundColor) â€” no screen inherits StatusBar from host app
-- [ ] **43P-RULES-18:** Every screen root uses `<SafeAreaView>` from `react-native-safe-area-context` â€” never from `react-native` core
+- [ ] **43P-RULES-16:** Every pressable/touchable applies `animatedStyle` with `tokens.pressScale` (0.96) on press-in — zero hardcoded scale values
+- [ ] **43P-RULES-17:** Every screen sets `<StatusBar>` explicitly (style, backgroundColor) — no screen inherits StatusBar from host app
+- [ ] **43P-RULES-18:** Every screen root uses `<SafeAreaView>` from `react-native-safe-area-context` — never from `react-native` core
 
 ## 43P-HEADER — File Header Comments
 
@@ -10449,7 +10450,7 @@ The AI MUST evaluate every item below against the created mobile module and reco
 - [ ] **43P-TESTID-02:** Every critical state indicator has `testID` (e.g. `manager_members-membercard-status-active`)
 - [ ] **43P-TESTID-03:** Gesture-driven surfaces expose `testID` on the view receiving the gesture
 
-## 43P-A11Y â€” Accessibility
+## 43P-A11Y — Accessibility
 
 - [ ] **43P-A11Y-01:** Every interactive element exposes a meaningful accessible name — icon-only, visually ambiguous, or contextual controls MUST provide an explicit localized `accessibilityLabel`; text-labelled native controls may use visible localized text when complete and unambiguous
 - [ ] **43P-A11Y-02:** Every interactive element has correct `accessibilityRole` (`button`, `link`, `checkbox`, `tab`, etc.)
@@ -10460,30 +10461,30 @@ The AI MUST evaluate every item below against the created mobile module and reco
 ## 43P-FORM — Form Architecture & Field Error Mapping
 
 - [ ] **43P-FORM-01:** Form management uses `react-hook-form` v7 with `@hookform/resolvers/zod` and schema from `schemas/[roleModule].schemas.ts` — zero unmanaged form state
-- [ ] **43P-FORM-02:** Server 400 validation error dictionaries mapped to form fields via `handleValidationErrors()` / `setError()` — never a generic toast when field-specific errors exist
+- [ ] **43P-FORM-02:** Canonical `ApiFailure.validationErrors` (`Array<{ field: string; message: string }>`) from 400/422 responses mapped to form fields via `handleValidationErrors()` / `setError()` — never a generic toast when field-specific errors exist
 - [ ] **43P-FORM-03:** All 9 input states handled: default, focused, filled, error, success, disabled, read-only, loading, warning
 - [ ] **43P-FORM-04:** Dirty form navigation guarded by `useUnsavedChangesGuard(isDirty)` with confirmation sheet
 - [ ] **43P-FORM-05:** Numeric inputs constrained via Zod schemas and sanitizers — no raw unvalidated numeric input
 
-## 43P-PLATFORM â€” Platform & Navigation
+## 43P-PLATFORM — Platform & Navigation
 
-- [ ] **43P-PLATFORM-01:** `SafeAreaView` from `react-native-safe-area-context` used on every screen root â€” never from `react-native` core
+- [ ] **43P-PLATFORM-01:** `SafeAreaView` from `react-native-safe-area-context` used on every screen root — never from `react-native` core
 - [ ] **43P-PLATFORM-02:** `StatusBar` set explicitly per screen with correct `barStyle` and `backgroundColor` per theme
 - [ ] **43P-PLATFORM-03:** Android back navigation handled — `useBackHandler` or `useFocusEffect` with `BackHandler`; handlers MUST return `true` ONLY when actively dismissing an overlay (sheet/modal/dialog); handlers MUST return `false` in standard screen navigation to allow native stack pop without trapping the user
-- [ ] **43P-PLATFORM-04:** Bottom sheets use `@gorhom/bottom-sheet` â€” never `Modal` for sheet-style UI
-- [ ] **43P-PLATFORM-05:** Date/time pickers use `@react-native-community/datetimepicker` â€” never a web `<input type="date">`
+- [ ] **43P-PLATFORM-04:** Bottom sheets use `@gorhom/bottom-sheet` — never `Modal` for sheet-style UI
+- [ ] **43P-PLATFORM-05:** Date/time pickers use `@react-native-community/datetimepicker` — never a web `<input type="date">`
 
-## 43P-NETWORK â€” TypeScript & API Strictness
+## 43P-NETWORK — TypeScript & API Strictness
 
-- [ ] **43P-NETWORK-01:** All API response types are fully typed â€” zero `any` in response interfaces
-- [ ] **43P-NETWORK-02:** All query/mutation hooks have explicit generic types `useQuery<ResponseType, ErrorType>` â€” no implicit inference from `any`
-- [ ] **43P-NETWORK-03:** `axios`/`fetch` calls go through the feature typed API client â€” no raw `fetch()` calls in screen components
-- [ ] **43P-NETWORK-04:** Network errors surface `response.message` from backend â€” never expose raw JS error messages to the user
+- [ ] **43P-NETWORK-01:** All API response types are fully typed — zero `any` in response interfaces
+- [ ] **43P-NETWORK-02:** All query/mutation hooks have explicit generic types `useQuery<ResponseType, ErrorType>` — no implicit inference from `any`
+- [ ] **43P-NETWORK-03:** `axios`/`fetch` calls go through the feature typed API client — no raw `fetch()` calls in screen components
+- [ ] **43P-NETWORK-04:** Network errors surface `response.message` from backend — never expose raw JS error messages to the user
 
 ## 43P-I18N — Internationalization
 
 - [ ] **43P-I18N-01:** All user-facing static strings use `t('namespace.KEY')` — zero hardcoded English strings in JSX (Rule 61)
-- [ ] **43P-I18N-02:** Backend `response.message` values displayed as-is — NOT passed through `t()` (Rule 61)
+- [ ] **43P-I18N-02:** Backend API `response.message` values displayed as-is (NOT passed through `t()`), while client transport/timeout/offline fallbacks (when no backend message exists) use localized `t()` strings (Rule 61)
 - [ ] **43P-I18N-03:** `_locales/{role}_{module}_en.json` exists with all feature string keys
 - [ ] **43P-I18N-04:** `_locales/{role}_{module}_hi.json` exists with Hindi translations for all keys
 - [ ] **43P-I18N-05:** Locale files use `react-i18next` + `i18next` — NOT `next-intl` (mobile uses `react-i18next`)
@@ -10495,7 +10496,7 @@ The AI MUST evaluate every item below against the created mobile module and reco
 - [ ] **43P-CURR-03:** API sends amounts in minor units (paise/cents) — `formatCurrency` divides by `currencyMetadata[currency].divisor`
 - [ ] **43P-CURR-04:** Null/undefined amounts return `'—'` from `formatCurrency` — never blank or `'N/A'`
 - [ ] **43P-CURR-05:** Unsupported currency codes throw — never silently default to divisor 100
-- [ ] **43P-CURR-06:** Masked amount display uses `tokens.color.textMuted` and `maskSensitiveData()` — never a raw string of asterisks
+- [ ] **43P-CURR-06:** Masked amount display uses `tokens.color.muted` and `maskSensitiveData()` — never a raw string of asterisks
 
 ## 43P-DOCS — Documentation Trio
 
@@ -10510,8 +10511,8 @@ The AI MUST evaluate every item below against the created mobile module and reco
 - [ ] **43P-ASYNC-02:** Every list screen has `[Feature]EmptyState.tsx` with contextual icon, message, and CTA
 - [ ] **43P-ASYNC-03:** Every screen has `[Feature]ErrorFallback.tsx` with retry button and backend `response.message`
 - [ ] **43P-ASYNC-04:** Loading, empty, and error states are all reachable via mock fixtures
-- [ ] **43P-ASYNC-05:** `PermissionDenied` component shown when API returns 403 â€” never a blank screen or generic error
-- [ ] **43P-ASYNC-06:** Offline state handled â€” list screens show last cached data with `OfflineBanner`; mutation screens show `OfflineBlocker` preventing submission
+- [ ] **43P-ASYNC-05:** `PermissionDenied` component shown when API returns 403 — never a blank screen or generic error
+- [ ] **43P-ASYNC-06:** Offline state handled — list screens show last cached data with `OfflineBanner`; mutation screens show `OfflineBlocker` preventing submission
 
 ## 43P-DELIVERY — Final Delivery Gate
 
@@ -10554,15 +10555,17 @@ Artifact / ZIP generation: [YES / NO / UNKNOWN]
 EXECUTION ORDER — MODE D (ALL STEPS MANDATORY):
 [ ] Step 1: Read MOBILE_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md completely
 [ ] Step 2: Read MOBILE_UI_UX_DESIGN.md completely
-[ ] Step 3: STAGE 1 FREEZE — mobile requirement baseline frozen (baseline_frozen: true)
-[ ] Step 4: STAGE 2 AUDIT — complete full gap & contract audit against mobile rules
-[ ] Step 5: RBG PLAN published + user explicitly approves
-[ ] Step 6: STAGE 3 REPAIRS — execute repair batches in RBG order (Rule 67B)
-[ ] Step 7: Section 43P MOBILE RULE CHECKLIST clean on repaired code
-[ ] Step 8: FINAL DELIVERY — mobile-{role}-v{N}-ALL-RBGS-COMPLETE.zip (or intermediate mobile-{role}-v{N}-PARTIAL-rbg{X}.zip) + INTEGRATION_GUIDE.md + RE_AUDIT_CHECKLIST_RESULT.md + Maestro E2E
+[ ] Step 3: Read target feature documentation trio and read-only Core Contract Pack
+[ ] Step 4: STAGE 1 FREEZE — mobile audit baseline frozen (baseline_frozen: true)
+[ ] Step 5: STAGE 2 AUDIT — complete full gap & contract audit against mobile rules
+[ ] Step 6: CONSOLIDATED RBG PLAN published + user approves
+[ ] Step 7: STAGE 3 REPAIRS — execute repair batches 1..N in RBG dependency order (Rule 67B)
+[ ] Step 8: Section 43P MOBILE RULE CHECKLIST clean on repaired code
+[ ] Step 9: FINAL DELIVERY — mobile-{role}-v{N}-ALL-RBGS-COMPLETE.zip (or intermediate mobile-{role}-v{N}-PARTIAL-rbg{X}.zip) + compliance_manifest.json + INTEGRATION_GUIDE.md + RE_AUDIT_CHECKLIST_RESULT.md + Maestro E2E
 
 MANDATORY DELIVERABLES:
 - mobile-{role}-v{N}-ALL-RBGS-COMPLETE.zip (or intermediate mobile-{role}-v{N}-PARTIAL-rbg{X}.zip) (repaired React Native feature module)
+- compliance_manifest.json (machine-readable compliance manifest)
 - INTEGRATION_GUIDE.md (changelog + navigation wiring + npm install + host verification)
 - RE_AUDIT_CHECKLIST_RESULT.md (Section 43P MOBILE RULE CHECKLIST result)
 Mobile Maestro E2E tests MUST live only at:
@@ -10592,7 +10595,7 @@ Mode D audit MUST cover all currently numbered rules in `MOBILE_ARCHITECTURE_AND
 
 # MODE C — CRITICAL RULE ADDITIONS (V2.7 PATCHES)
 
-The following rules are MANDATORY additions to Mode C creation. They patch gaps identified in V2.6.
+The following rules are MANDATORY additions to Mode C & Mode D execution.
 
 ## PATCH-01 — i18n Library Clarification (Gap 4)
 
@@ -10642,8 +10645,8 @@ During Mode C creation, for EVERY mutation API function:
 
 1. The API function signature MUST include `idempotencyKey: string` parameter
 2. The HTTP call MUST attach `headers: { 'Idempotency-Key': idempotencyKey }`
-3. The mutation hook MUST generate the key at user intent: `const idempotencyKey = useRef(uuid()).current`
-4. The SAME key MUST be reused on retry — generate a new key ONLY for a new user intent
+3. The mutation hook MUST generate the key lazily per user intent via `const keyRef = useRef<string | null>(null)` (`keyRef.current ??= uuid()`, clearing `keyRef.current = null` in `onSuccess`)
+4. The SAME key MUST be reused across failed retries — generate a fresh key ONLY after success or a distinct new user intent
 5. Financial/destructive mutations additionally require `useConfirm()` before execution (Rule 31 + Rule 53)
 
 ```typescript
@@ -10700,7 +10703,7 @@ const handleDelete = async (memberId: string) => {
     variant: 'destructive',
   });
   if (!confirmed) return;
-  await deleteManagerMember(memberId, idempotencyKey);
+  await deleteMemberMutation.mutateAsync(memberId); // Dedicated mutation hook supplies & rotates idempotencyKey
 };
 
 // ❌ FORBIDDEN
@@ -10787,25 +10790,25 @@ During Mode C creation, for EVERY interactive element identified in Extraction S
 
 > ⛔ **MODE C & MODE D MANDATORY:** Components and screens MUST NEVER call `useMutation` directly or inline mutation logic inside JSX.
 >
-> 1. **Query Key Registry:** Every feature module MUST own `api/{role}_{module}.query_keys.ts` with explicit resource identity in all keys:
+> 1. **Tenant-Scoped Query Key Registry:** Every feature module MUST own `api/{role}_{module}.query_keys.ts` with BOTH resource identity prefix AND `QueryTenantScope` (`tenantId`, `branchId`, `userId`) in all keys:
 >    ```typescript
 >    export const MANAGER_MEMBERS_QUERY_KEYS = {
->      all:     ['manager_members'] as const,
->      lists:   () => [...MANAGER_MEMBERS_QUERY_KEYS.all, 'list'] as const,
->      list:    (filters: Record<string, unknown>) => [...MANAGER_MEMBERS_QUERY_KEYS.lists(), filters] as const,
->      details: () => [...MANAGER_MEMBERS_QUERY_KEYS.all, 'detail'] as const,
->      detail:  (id: string) => [...MANAGER_MEMBERS_QUERY_KEYS.details(), id] as const,
+>      all:     (scope: QueryTenantScope) => ['manager_members', scope.tenantId, scope.branchId ?? 'all', scope.userId] as const,
+>      lists:   (scope: QueryTenantScope) => [...MANAGER_MEMBERS_QUERY_KEYS.all(scope), 'list'] as const,
+>      list:    (scope: QueryTenantScope, filters: Record<string, unknown>) => [...MANAGER_MEMBERS_QUERY_KEYS.lists(scope), filters] as const,
+>      details: (scope: QueryTenantScope) => [...MANAGER_MEMBERS_QUERY_KEYS.all(scope), 'detail'] as const,
+>      detail:  (scope: QueryTenantScope, id: string) => [...MANAGER_MEMBERS_QUERY_KEYS.details(scope), id] as const,
 >    };
 >    ```
 > 2. **Dedicated Mutation Hooks:** All mutations MUST be encapsulated in named hooks (e.g., `useCreateManagerMember.ts`, `useDeleteManagerMember.ts`).
-> 3. **Canonical Cache Invalidation:** The mutation hook MUST invalidate affected queries inside `useMutation({ onSuccess: () => queryClient.invalidateQueries(...) })`.
+> 3. **Canonical Cache Invalidation & Session Purge:** Mutation hooks MUST invalidate affected queries inside `useMutation({ onSuccess: () => queryClient.invalidateQueries(...) })` using active `tenantScope`. On logout, unrecoverable `401` expiry, or tenant/branch switch, global auth teardown MUST execute `queryClient.clear()` and reset module stores.
 
 ## PATCH-10 — Single-Flight 401 Refresh & Trusted Tenant Context (Rule 54 & 55)
 
 > ⛔ **MODE C & MODE D MANDATORY:**
 >
 > 1. **Single-Flight Token Refresh:** If multiple concurrent requests fail with 401 Unauthorized, they MUST share a single refresh promise. Creating multiple concurrent refresh calls is FORBIDDEN.
-> 2. **Trusted Tenant Header:** The `x-tenant-id` header MUST be derived strictly from the authenticated session context inside `src/core/network/networkClient.ts`. Deriving `x-tenant-id` from route parameters or client payload is FORBIDDEN.
+> 2. **Trusted Tenant Header (Routing Only — Never Auth Override):** Feature components and hooks MUST NOT pass `gymId` or `branchId` manually. The centralized transport client (`src/core/network/networkClient.ts` on Mobile / `@/lib/api` on Web) MAY attach `x-tenant-id` derived strictly from the authenticated session context for tenant routing convenience ONLY — authoritative tenant authorization remains enforced from JWT/Auth context on the backend. Deriving tenant headers from route parameters or client payload is FORBIDDEN.
 
 ## PATCH-11 — Form Keyboard Safety & Loading Width Stability (Rule 10A & 39)
 
@@ -10832,7 +10835,7 @@ During Mode C creation, for EVERY interactive element identified in Extraction S
 > ⛔ **MODE C & MODE D MANDATORY:**
 >
 > 1. **Form State & Schema Validation:** Every form MUST use `react-hook-form` v7 with `@hookform/resolvers/zod` consuming Zod v3 schemas defined in `schemas/[roleModule].schemas.ts`. Manual `useState` tracking for form fields is FORBIDDEN.
-> 2. **Field-Level Validation Error Mapping:** When an API returns a 400 Bad Request with field-level validation errors (e.g. `{ errors: { field: "message" } }`), they MUST be mapped directly to the form fields via `handleValidationErrors()` / `form.setError()`. Showing a generic toast popup when field errors exist is FORBIDDEN.
+> 2. **Field-Level Validation Error Mapping:** When an API returns a 400/422 failure with canonical `ApiFailure.validationErrors` (`Array<{ field: string; message: string }>`), they MUST be mapped directly to the form fields via `handleValidationErrors()` / `form.setError()`. Showing a generic toast popup when field errors exist is FORBIDDEN.
 > 3. **Cross-Platform Touch Targets:** Touch targets MUST be minimum 44x44pt on iOS and 48x48dp on Android. When visual iconography is smaller, developers MUST apply `hitSlop` (e.g., `hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}`).
 > 4. **Query Key Role/Module Scoping:** Query key factories MUST include the resource identity tuple with role prefix (e.g., `['manager_members']` instead of generic `['members']`) to guarantee 100% cache isolation across different roles.
 
@@ -10853,7 +10856,7 @@ During Mode C creation, for EVERY interactive element identified in Extraction S
 
 # INTEGRATION_GUIDE.md — MODE C SECTION STRUCTURE (V2.7 CORRECTED)
 
-> ⛔ **Gap 3 Fix:** The V2.6 Mode C INTEGRATION_GUIDE.md template had duplicate Section 4 and Section 6 headings (copy-paste error). The corrected structure is below. This supersedes the Mode C deliverables section in V2.6.
+> ⛔ **Gap 3 Fix:** Mode C `INTEGRATION_GUIDE.md` follows the canonical 5-section structure below.
 
 Mode C `INTEGRATION_GUIDE.md` MUST use this exact section structure:
 
@@ -10907,21 +10910,7 @@ MODE D (MOBILE AUDIT+REPAIR): Existing MOBILE ZIP supplied (contains *Screen.tsx
 
 ---
 
-# BOOT SEQUENCE UPDATE (V2.7) — MODE D ADDED
-
-The Boot Declaration execution order block now includes Mode D:
-
-```text
-── MODE D (MOBILE AUDIT+REPAIR) EXECUTION ORDER ────────────────────────────
-[ ] Step 1: Read MOBILE_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md completely — not yet started
-[ ] Step 2: Read MOBILE_UI_UX_DESIGN.md completely — not yet started
-[ ] Step 3: STAGE 1 FREEZE — mobile requirement baseline + baseline_frozen: true — not yet started
-[ ] Step 4: STAGE 2 AUDIT — complete full gap & contract audit against all currently numbered rules and design sections — not yet started
-[ ] Step 5: RBG PLAN published + user explicitly approves — not yet started
-[ ] Step 6: STAGE 3 REPAIRS — execute repair batches in RBG order (Rule 67B) — not yet started
-[ ] Step 7: Section 43P MOBILE RULE CHECKLIST clean on repaired code — not yet started
-[ ] Step 8: FINAL DELIVERY (mobile-{role}-v{N}-ALL-RBGS-COMPLETE.zip or intermediate mobile-{role}-v{N}-PARTIAL-rbg{X}.zip + INTEGRATION_GUIDE.md + RE_AUDIT_CHECKLIST_RESULT.md + Maestro E2E) — not yet started
-```
+> ⛔ **CONSOLIDATED MODE D REFERENCE:** Use the canonical 9-step Mode D Boot Declaration in the top Boot section & `MODE D — MOBILE AUDIT + REPAIR` above (including `compliance_manifest.json` + doc trio reading in Step 3).
 
 ---
 
@@ -10939,4 +10928,4 @@ The Boot Declaration execution order block now includes Mode D:
 
 ---
 
-# END OF VERSION 2.7 ADDENDUM
+# END OF FRONTEND ROLE MODULE CREATE / AUDIT & REPAIR PROMPT (V2.11)
