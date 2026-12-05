@@ -7,8 +7,8 @@ import {SuperadminBillingInvoicesWriteRepository} from '../invoices-repositories
 interface RetryPort {
  run(identity:{actorId:string;scopeKey:string;operation:string;key:string;fingerprint:string},work:(manager:EntityManager)=>Promise<DraftReceipt>):Promise<DraftReceipt>;
 }
-const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const v4=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const v4=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export class SuperadminBillingInvoicesDraftCreateService {
  constructor(private readonly auth:DraftAuthorization,private readonly retry:RetryPort,private readonly repository:SuperadminBillingInvoicesWriteRepository){}
  async create(libraryId:string,subscriptionId:string|null,key:string,input:InvoiceDraft):Promise<DraftReceipt>{

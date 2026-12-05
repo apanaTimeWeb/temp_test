@@ -22,7 +22,9 @@
     "test:subscriptions-postgres": "node --test src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-tests/integration/superadmin-subscriptions-overview-postgres.integration.test.mjs",
     "test:phase6-domain": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/unit/superadmin-billing-invoices-draft.test.ts",
     "test:phase6-static": "node --test src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/unit/superadmin-billing-invoices-schema.test.mjs",
-    "test:phase6-postgres": "node --test src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/integration/superadmin-billing-invoices-postgres.integration.test.mjs"
+    "test:phase6-postgres": "node --test src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/integration/superadmin-billing-invoices-postgres.integration.test.mjs",
+    "test:phase6-draft-persistence": "node --test src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/unit/superadmin-billing-invoices-draft-persistence.test.mjs",
+    "test:core-idempotency-transaction": "node --test src/core/idempotency/tests/core-idempotency-transaction.test.mjs"
   },
   "dependencies": {
     "typeorm": "1.1.3",

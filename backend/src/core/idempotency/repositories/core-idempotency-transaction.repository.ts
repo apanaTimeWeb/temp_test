@@ -21,7 +21,7 @@ export class CoreIdempotencyTransactionRepository {
   return new CoreIdempotencyTransactionRepository(source,masterDatabase);
  }
  async run(i:IdempotencyIdentity,work:(manager:EntityManager)=>Promise<IdempotencyResource>):Promise<IdempotencyResource>{
-  invariant(uuid(i.actorId)&&uuid(i.scopeKey)&&v4.test(i.key)&&/^[a-z][a-z0-9.-]{0,95}$/.test(i.operation)&&/^[a-f0-9]{64}$/.test(i.fingerprint),'IDEMPOTENCY.INPUT_INVALID');
+  invariant(uuid(i.actorId)&&uuid(i.scopeKey)&&i.scopeKey===i.scopeKey.toLowerCase()&&v4.test(i.key)&&/^[a-z][a-z0-9.-]{0,95}$/.test(i.operation)&&/^[a-f0-9]{64}$/.test(i.fingerprint),'IDEMPOTENCY.INPUT_INVALID');
   const identity=[i.actorId,i.scopeKey,i.operation,i.key];
   return this.source.transaction('READ COMMITTED',async manager=>{
    const db=await manager.query('SELECT current_database() AS name');

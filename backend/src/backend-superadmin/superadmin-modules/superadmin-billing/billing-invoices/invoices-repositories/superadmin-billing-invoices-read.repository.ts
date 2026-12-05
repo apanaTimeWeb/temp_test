@@ -5,7 +5,7 @@ import {SuperadminBillingInvoicesInvoiceMapper} from '../invoices-mappers/supera
 import {SuperadminBillingInvoicesInvoiceEntity} from './superadmin-billing-invoices-invoice.entity.js';
 import {SuperadminBillingInvoicesInvoiceLineItemEntity} from './superadmin-billing-invoices-invoice-line-item.entity.js';
 import {IsNull} from 'typeorm';
-const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export class SuperadminBillingInvoicesReadRepository {
  constructor(private readonly source:DataSource,private readonly masterDatabase:string,private readonly auth:DraftAuthorization){}
  async findDraft(libraryId:string,id:string):Promise<DraftRecord|null>{
