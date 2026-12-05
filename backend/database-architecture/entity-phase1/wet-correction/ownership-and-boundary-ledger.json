@@ -350,5 +350,19 @@
     "Full import-graph verification",
     "Repository/service/API layers and Rule 67/77 closure",
     "Resolve 53 remaining candidates before new DDL"
-  ]
+  ],
+  "committedSourceReadback": {
+    "checkedCommit": "7bc220775ee8e65e493a01d6c0ee621a0223de60",
+    "entityFilesInspected": 22,
+    "entityClassDeclarationsMatched": 22,
+    "physicalTableDecoratorsMatched": 22,
+    "allInspectedRelationTargetNamesResolve": true,
+    "masterTenantRegistryPlacementMatched": 22,
+    "featureEntityFilesWithDirectSuperadminModulePathImports": 0,
+    "testCommands": 11,
+    "testSourcePathsFound": 17,
+    "missingTestSourcePaths": 0,
+    "formerGlobalTestsRemaining": 0,
+    "verificationKind": "GitHub connector static source/tree inspection; no compilation, ORM metadata initialization, Jest or PostgreSQL test execution"
+  }
 }
