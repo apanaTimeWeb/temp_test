@@ -86,6 +86,10 @@
     "src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796477300001-SuperadminFeaturesOverview-CreateConditionalEntitlements.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-domain/superadmin-features-overview-plan-entitlement.domain.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-domain/superadmin-usage-quota-requests-review-preview.domain.ts",
-    "src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-domain/superadmin-usage-overview-metric.domain.ts"
+    "src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-domain/superadmin-usage-overview-metric.domain.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-candidate-provider.service.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-review-preparation.service.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-read.service.ts",
+    "src/backend-superadmin/superadmin-core/superadmin-core-feature-flag.service.ts"
   ]
 }
