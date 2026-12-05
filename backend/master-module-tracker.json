@@ -296,6 +296,12 @@
             "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
             "registry": "backend/database-architecture/entity-phase1/phase4/implemented-phase4-schema.json",
             "frontendChangeRequired": true
+          },
+          "wetCorrection": {
+            "status": "SOURCE_REPAIRED_NOT_RUNTIME_VERIFIED",
+            "testPlacement": "OWNER_LOCAL",
+            "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
+            "sourceCommit": "5bd4a08b55a47b379b4b5aefdd36b26ec6d9d283"
           }
         }
       ]
@@ -677,6 +683,12 @@
             "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
             "registry": "backend/database-architecture/entity-phase1/phase4/implemented-phase4-schema.json",
             "frontendChangeRequired": true
+          },
+          "wetCorrection": {
+            "status": "SOURCE_REPAIRED_NOT_RUNTIME_VERIFIED",
+            "testPlacement": "OWNER_LOCAL",
+            "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
+            "sourceCommit": "5bd4a08b55a47b379b4b5aefdd36b26ec6d9d283"
           }
         },
         {
@@ -892,6 +904,12 @@
             "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
             "registry": "backend/database-architecture/entity-phase1/phase5/implemented-phase5-schema.json",
             "frontendChangeRequired": true
+          },
+          "wetCorrection": {
+            "status": "SOURCE_REPAIRED_NOT_RUNTIME_VERIFIED",
+            "testPlacement": "OWNER_LOCAL",
+            "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
+            "sourceCommit": "5bd4a08b55a47b379b4b5aefdd36b26ec6d9d283"
           }
         },
         {
@@ -920,6 +938,12 @@
             "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
             "registry": "backend/database-architecture/entity-phase1/phase5/implemented-phase5-schema.json",
             "frontendChangeRequired": true
+          },
+          "wetCorrection": {
+            "status": "SOURCE_REPAIRED_NOT_RUNTIME_VERIFIED",
+            "testPlacement": "OWNER_LOCAL",
+            "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
+            "sourceCommit": "5bd4a08b55a47b379b4b5aefdd36b26ec6d9d283"
           }
         }
       ]
@@ -1262,6 +1286,12 @@
             "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
             "registry": "backend/database-architecture/entity-phase1/phase5/implemented-phase5-schema.json",
             "frontendChangeRequired": true
+          },
+          "wetCorrection": {
+            "status": "SOURCE_REPAIRED_NOT_RUNTIME_VERIFIED",
+            "testPlacement": "OWNER_LOCAL",
+            "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
+            "sourceCommit": "5bd4a08b55a47b379b4b5aefdd36b26ec6d9d283"
           }
         }
       ]
@@ -1695,5 +1725,23 @@
     "committedSourceChecksPassed": 156,
     "verifiedSourceCommit": "39676199d7c73fe8efa5bcfd5fc5b1cb72d7ebd9",
     "frontendTreeUnchanged": true
+  },
+  "wetCorrection": {
+    "status": "PARTIALLY_COMPLIANT",
+    "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+    "sourceCommit": "5bd4a08b55a47b379b4b5aefdd36b26ec6d9d283",
+    "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
+    "entitiesClassNamesCorrected": 22,
+    "featureMappersCorrected": 3,
+    "coreInfrastructureEntities": 16,
+    "featureEntities": 6,
+    "featureSubmodules": 5,
+    "entityCountUnchanged": 22,
+    "migrationCountUnchanged": 13,
+    "centralTestsMovedOrSplit": 7,
+    "ownerLocalSourceTestsAdded": 5,
+    "ownerLocalPostgresHarnesses": 5,
+    "runtime": "DEFERRED_TO_HOST_RUNTIME",
+    "closure": "NOT_VERIFIED"
   }
 }

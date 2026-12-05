@@ -12907,5 +12907,211 @@
       "decision": "Confirm NestJS TypeORM runtime package/versions/lock, pg, approved config, migration tools, test packages and host paths (Rule 77); no installs or code in this phase.",
       "status": "NOT_VERIFIED"
     }
-  ]
+  ],
+  "implementedOwnershipOverlay": {
+    "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
+    "sourceCommit": "5bd4a08b55a47b379b4b5aefdd36b26ec6d9d283",
+    "scope": "22 implemented tables; original 69-table candidate data and R3 76-candidate baseline remain historical proposals",
+    "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
+    "tables": [
+      {
+        "logical": "users",
+        "physical": "users",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/identity",
+        "entity": "backend/src/core/identity/repositories/core-users.entity.ts",
+        "className": "CoreUsersEntity"
+      },
+      {
+        "logical": "libraries",
+        "physical": "libraries",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/tenant-registry",
+        "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+        "className": "CoreLibrariesEntity"
+      },
+      {
+        "logical": "tenant_database_registries",
+        "physical": "tenant_database_registries",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/tenant-registry",
+        "entity": "backend/src/core/tenant-registry/repositories/core-tenant-database-registries.entity.ts",
+        "className": "CoreTenantDatabaseRegistriesEntity"
+      },
+      {
+        "logical": "tenant_provisioning_attempts",
+        "physical": "tenant_provisioning_attempts",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/tenant-registry",
+        "entity": "backend/src/core/tenant-registry/repositories/core-tenant-provisioning-attempts.entity.ts",
+        "className": "CoreTenantProvisioningAttemptsEntity"
+      },
+      {
+        "logical": "roles",
+        "physical": "roles",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/authorization",
+        "entity": "backend/src/core/authorization/repositories/core-roles.entity.ts",
+        "className": "CoreRolesEntity"
+      },
+      {
+        "logical": "permissions",
+        "physical": "permissions",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/authorization",
+        "entity": "backend/src/core/authorization/repositories/core-permissions.entity.ts",
+        "className": "CorePermissionsEntity"
+      },
+      {
+        "logical": "permission_role_assignments",
+        "physical": "permission_role_assignments",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/authorization",
+        "entity": "backend/src/core/authorization/repositories/core-permission-role-assignments.entity.ts",
+        "className": "CorePermissionRoleAssignmentsEntity"
+      },
+      {
+        "logical": "role_user_assignments",
+        "physical": "role_user_assignments",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/authorization",
+        "entity": "backend/src/core/authorization/repositories/core-role-user-assignments.entity.ts",
+        "className": "CoreRoleUserAssignmentsEntity"
+      },
+      {
+        "logical": "user_sessions",
+        "physical": "user_sessions",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/identity",
+        "entity": "backend/src/core/identity/repositories/core-user-sessions.entity.ts",
+        "className": "CoreUserSessionsEntity"
+      },
+      {
+        "logical": "user_login_attempts",
+        "physical": "user_login_attempts",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/identity",
+        "entity": "backend/src/core/identity/repositories/core-user-login-attempts.entity.ts",
+        "className": "CoreUserLoginAttemptsEntity"
+      },
+      {
+        "logical": "user_mfa_enrollments",
+        "physical": "user_mfa_enrollments",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/identity",
+        "entity": "backend/src/core/identity/repositories/core-user-mfa-enrollments.entity.ts",
+        "className": "CoreUserMfaEnrollmentsEntity"
+      },
+      {
+        "logical": "user_invitations",
+        "physical": "user_invitations",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/identity",
+        "entity": "backend/src/core/identity/repositories/core-user-invitations.entity.ts",
+        "className": "CoreUserInvitationsEntity"
+      },
+      {
+        "logical": "audit_logs",
+        "physical": "audit_logs",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/audit",
+        "entity": "backend/src/core/audit/repositories/core-audit-logs.entity.ts",
+        "className": "CoreAuditLogsEntity"
+      },
+      {
+        "logical": "events_log",
+        "physical": "events_log",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/event-infrastructure",
+        "entity": "backend/src/core/event-infrastructure/repositories/core-events-log.entity.ts",
+        "className": "CoreEventsLogEntity"
+      },
+      {
+        "logical": "outbox_events",
+        "physical": "outbox_events",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/event-infrastructure",
+        "entity": "backend/src/core/event-infrastructure/repositories/core-outbox-events.entity.ts",
+        "className": "CoreOutboxEventsEntity"
+      },
+      {
+        "logical": "idempotency_keys",
+        "physical": "idempotency_keys",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/idempotency",
+        "entity": "backend/src/core/idempotency/repositories/core-idempotency-keys.entity.ts",
+        "className": "CoreIdempotencyKeysEntity"
+      },
+      {
+        "logical": "onboarding_setups",
+        "physical": "superadmin_libraries_onboarding_setups",
+        "db": "MASTER_DB",
+        "scope": "PLATFORM_SCOPED",
+        "owner": "superadmin/libraries-onboarding-setup",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-repositories/superadmin-libraries-onboarding-setup-onboarding-state.entity.ts",
+        "className": "SuperadminLibrariesOnboardingSetupOnboardingStateEntity"
+      },
+      {
+        "logical": "branches",
+        "physical": "branches",
+        "db": "TENANT_DB",
+        "scope": "GYM_SCOPED",
+        "owner": "superadmin/branches-overview",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.ts",
+        "className": "SuperadminBranchesOverviewBranchEntity"
+      },
+      {
+        "logical": "branch_manager_assignments",
+        "physical": "branch_manager_assignments",
+        "db": "TENANT_DB",
+        "scope": "BRANCH_SCOPED",
+        "owner": "superadmin/branches-overview",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-manager-assignment.entity.ts",
+        "className": "SuperadminBranchesOverviewManagerAssignmentEntity"
+      },
+      {
+        "logical": "saas_plans",
+        "physical": "superadmin_saas_plans",
+        "db": "MASTER_DB",
+        "scope": "PLATFORM_SCOPED",
+        "owner": "superadmin/plans-pricing-catalog",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+        "className": "SuperadminPlansPricingCatalogPricingPlanEntity"
+      },
+      {
+        "logical": "saas_promotions",
+        "physical": "superadmin_saas_promotions",
+        "db": "MASTER_DB",
+        "scope": "PLATFORM_SCOPED",
+        "owner": "superadmin/plans-promotions",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-promotion.entity.ts",
+        "className": "SuperadminPlansPromotionsPromotionEntity"
+      },
+      {
+        "logical": "saas_subscriptions",
+        "physical": "superadmin_saas_subscriptions",
+        "db": "MASTER_DB",
+        "scope": "PLATFORM_SCOPED",
+        "owner": "superadmin/subscriptions-overview",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-subscription.entity.ts",
+        "className": "SuperadminSubscriptionsOverviewSubscriptionEntity"
+      }
+    ]
+  }
 }

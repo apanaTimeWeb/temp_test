@@ -1,0 +1,354 @@
+{
+  "status": "PARTIALLY_COMPLIANT",
+  "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+  "sourceCommit": "5bd4a08b55a47b379b4b5aefdd36b26ec6d9d283",
+  "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
+  "entitiesClassNamesCorrected": 22,
+  "featureMappersCorrected": 3,
+  "coreInfrastructureEntities": 16,
+  "featureEntities": 6,
+  "featureSubmodules": 5,
+  "entityCountUnchanged": 22,
+  "migrationCountUnchanged": 13,
+  "centralTestsMovedOrSplit": 7,
+  "ownerLocalSourceTestsAdded": 5,
+  "ownerLocalPostgresHarnesses": 5,
+  "runtime": "DEFERRED_TO_HOST_RUNTIME",
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "1d3e36f6b726e67c6cfeb259dd68473f671acb38",
+  "rulesFile": "BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1(3).md",
+  "rulesSha256": "f457ef9536851560a50001bac97043f06fdf0ebe5aebdb0279cfd2f6a767550e",
+  "owners": [
+    {
+      "logical": "users",
+      "table": "users",
+      "db": "MASTER_DB",
+      "owner": "src/core/identity",
+      "reason": "Cross-role shared identity/security records",
+      "entity": "backend/src/core/identity/repositories/core-users.entity.ts",
+      "className": "CoreUsersEntity",
+      "migrations": [
+        "backend/src/core/identity/migrations/master/1796474027874-CoreIdentity-CreateGlobalUsers.ts"
+      ]
+    },
+    {
+      "logical": "libraries",
+      "table": "libraries",
+      "db": "MASTER_DB",
+      "owner": "src/core/tenant-registry",
+      "reason": "Shared canonical library/tenant identity and provisioning/routing state; business directory workflows remain in libraries-overview",
+      "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+      "className": "CoreLibrariesEntity",
+      "migrations": [
+        "backend/src/core/tenant-registry/migrations/master/1796474027880-CoreTenantRegistry-CreateLibraryRegistry.ts"
+      ]
+    },
+    {
+      "logical": "tenant_database_registries",
+      "table": "tenant_database_registries",
+      "db": "MASTER_DB",
+      "owner": "src/core/tenant-registry",
+      "reason": "Shared canonical library/tenant identity and provisioning/routing state; business directory workflows remain in libraries-overview",
+      "entity": "backend/src/core/tenant-registry/repositories/core-tenant-database-registries.entity.ts",
+      "className": "CoreTenantDatabaseRegistriesEntity",
+      "migrations": [
+        "backend/src/core/tenant-registry/migrations/master/1796474027880-CoreTenantRegistry-CreateLibraryRegistry.ts"
+      ]
+    },
+    {
+      "logical": "tenant_provisioning_attempts",
+      "table": "tenant_provisioning_attempts",
+      "db": "MASTER_DB",
+      "owner": "src/core/tenant-registry",
+      "reason": "Shared canonical library/tenant identity and provisioning/routing state; business directory workflows remain in libraries-overview",
+      "entity": "backend/src/core/tenant-registry/repositories/core-tenant-provisioning-attempts.entity.ts",
+      "className": "CoreTenantProvisioningAttemptsEntity",
+      "migrations": [
+        "backend/src/core/tenant-registry/migrations/master/1796474027880-CoreTenantRegistry-CreateLibraryRegistry.ts"
+      ]
+    },
+    {
+      "logical": "roles",
+      "table": "roles",
+      "db": "MASTER_DB",
+      "owner": "src/core/authorization",
+      "reason": "Shared RBAC catalog and grants",
+      "entity": "backend/src/core/authorization/repositories/core-roles.entity.ts",
+      "className": "CoreRolesEntity",
+      "migrations": [
+        "backend/src/core/authorization/migrations/master/1796474027886-CoreAuthorization-CreateRolePermissionAssignments.ts"
+      ]
+    },
+    {
+      "logical": "permissions",
+      "table": "permissions",
+      "db": "MASTER_DB",
+      "owner": "src/core/authorization",
+      "reason": "Shared RBAC catalog and grants",
+      "entity": "backend/src/core/authorization/repositories/core-permissions.entity.ts",
+      "className": "CorePermissionsEntity",
+      "migrations": [
+        "backend/src/core/authorization/migrations/master/1796474027886-CoreAuthorization-CreateRolePermissionAssignments.ts"
+      ]
+    },
+    {
+      "logical": "permission_role_assignments",
+      "table": "permission_role_assignments",
+      "db": "MASTER_DB",
+      "owner": "src/core/authorization",
+      "reason": "Shared RBAC catalog and grants",
+      "entity": "backend/src/core/authorization/repositories/core-permission-role-assignments.entity.ts",
+      "className": "CorePermissionRoleAssignmentsEntity",
+      "migrations": [
+        "backend/src/core/authorization/migrations/master/1796474027886-CoreAuthorization-CreateRolePermissionAssignments.ts"
+      ]
+    },
+    {
+      "logical": "role_user_assignments",
+      "table": "role_user_assignments",
+      "db": "MASTER_DB",
+      "owner": "src/core/authorization",
+      "reason": "Shared RBAC catalog and grants",
+      "entity": "backend/src/core/authorization/repositories/core-role-user-assignments.entity.ts",
+      "className": "CoreRoleUserAssignmentsEntity",
+      "migrations": [
+        "backend/src/core/authorization/migrations/master/1796474027886-CoreAuthorization-CreateRolePermissionAssignments.ts"
+      ]
+    },
+    {
+      "logical": "user_sessions",
+      "table": "user_sessions",
+      "db": "MASTER_DB",
+      "owner": "src/core/identity",
+      "reason": "Cross-role shared identity/security records",
+      "entity": "backend/src/core/identity/repositories/core-user-sessions.entity.ts",
+      "className": "CoreUserSessionsEntity",
+      "migrations": [
+        "backend/src/core/identity/migrations/master/1796474027892-CoreIdentity-CreateIdentitySecurityRecords.ts"
+      ]
+    },
+    {
+      "logical": "user_login_attempts",
+      "table": "user_login_attempts",
+      "db": "MASTER_DB",
+      "owner": "src/core/identity",
+      "reason": "Cross-role shared identity/security records",
+      "entity": "backend/src/core/identity/repositories/core-user-login-attempts.entity.ts",
+      "className": "CoreUserLoginAttemptsEntity",
+      "migrations": [
+        "backend/src/core/identity/migrations/master/1796474027892-CoreIdentity-CreateIdentitySecurityRecords.ts"
+      ]
+    },
+    {
+      "logical": "user_mfa_enrollments",
+      "table": "user_mfa_enrollments",
+      "db": "MASTER_DB",
+      "owner": "src/core/identity",
+      "reason": "Cross-role shared identity/security records",
+      "entity": "backend/src/core/identity/repositories/core-user-mfa-enrollments.entity.ts",
+      "className": "CoreUserMfaEnrollmentsEntity",
+      "migrations": [
+        "backend/src/core/identity/migrations/master/1796474027892-CoreIdentity-CreateIdentitySecurityRecords.ts"
+      ]
+    },
+    {
+      "logical": "user_invitations",
+      "table": "user_invitations",
+      "db": "MASTER_DB",
+      "owner": "src/core/identity",
+      "reason": "Cross-role shared identity/security records",
+      "entity": "backend/src/core/identity/repositories/core-user-invitations.entity.ts",
+      "className": "CoreUserInvitationsEntity",
+      "migrations": [
+        "backend/src/core/identity/migrations/master/1796474027892-CoreIdentity-CreateIdentitySecurityRecords.ts"
+      ]
+    },
+    {
+      "logical": "audit_logs",
+      "table": "audit_logs",
+      "db": "MASTER_DB",
+      "owner": "src/core/audit",
+      "reason": "Shared append-only audit infrastructure",
+      "entity": "backend/src/core/audit/repositories/core-audit-logs.entity.ts",
+      "className": "CoreAuditLogsEntity",
+      "migrations": [
+        "backend/src/core/audit/migrations/master/1796474027898-CoreAudit-CreateAuditRecords.ts"
+      ]
+    },
+    {
+      "logical": "events_log",
+      "table": "events_log",
+      "db": "MASTER_DB",
+      "owner": "src/core/event-infrastructure",
+      "reason": "Shared durable event/outbox infrastructure",
+      "entity": "backend/src/core/event-infrastructure/repositories/core-events-log.entity.ts",
+      "className": "CoreEventsLogEntity",
+      "migrations": [
+        "backend/src/core/event-infrastructure/migrations/master/1796474027905-CoreEventInfrastructure-CreateEventsAndOutbox.ts"
+      ]
+    },
+    {
+      "logical": "outbox_events",
+      "table": "outbox_events",
+      "db": "MASTER_DB",
+      "owner": "src/core/event-infrastructure",
+      "reason": "Shared durable event/outbox infrastructure",
+      "entity": "backend/src/core/event-infrastructure/repositories/core-outbox-events.entity.ts",
+      "className": "CoreOutboxEventsEntity",
+      "migrations": [
+        "backend/src/core/event-infrastructure/migrations/master/1796474027905-CoreEventInfrastructure-CreateEventsAndOutbox.ts"
+      ]
+    },
+    {
+      "logical": "idempotency_keys",
+      "table": "idempotency_keys",
+      "db": "MASTER_DB",
+      "owner": "src/core/idempotency",
+      "reason": "Shared durable idempotency under Rule 103; business mutation policies remain local",
+      "entity": "backend/src/core/idempotency/repositories/core-idempotency-keys.entity.ts",
+      "className": "CoreIdempotencyKeysEntity",
+      "migrations": [
+        "backend/src/core/idempotency/migrations/master/1796474027911-CoreIdempotency-CreateDurableIdempotency.ts"
+      ]
+    },
+    {
+      "logical": "onboarding_setups",
+      "table": "superadmin_libraries_onboarding_setups",
+      "db": "MASTER_DB",
+      "owner": "superadmin/libraries-onboarding-setup",
+      "reason": "Owner-local feature under Rules 0A.1, 0A.2, 39A",
+      "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-repositories/superadmin-libraries-onboarding-setup-onboarding-state.entity.ts",
+      "className": "SuperadminLibrariesOnboardingSetupOnboardingStateEntity",
+      "migrations": [
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-migrations/1796475552644-SuperadminLibrariesOnboardingSetup-CreateDrafts.ts"
+      ]
+    },
+    {
+      "logical": "branches",
+      "table": "branches",
+      "db": "TENANT_DB",
+      "owner": "superadmin/branches-overview",
+      "reason": "Owner-local feature under Rules 0A.1, 0A.2, 39A",
+      "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.ts",
+      "className": "SuperadminBranchesOverviewBranchEntity",
+      "migrations": [
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796475552645-SuperadminBranchesOverview-CreateBranches.ts",
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796476031685-SuperadminBranchesOverview-EnforceTenantAndHistory.ts"
+      ]
+    },
+    {
+      "logical": "branch_manager_assignments",
+      "table": "branch_manager_assignments",
+      "db": "TENANT_DB",
+      "owner": "superadmin/branches-overview",
+      "reason": "Owner-local feature under Rules 0A.1, 0A.2, 39A",
+      "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-manager-assignment.entity.ts",
+      "className": "SuperadminBranchesOverviewManagerAssignmentEntity",
+      "migrations": [
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796475552645-SuperadminBranchesOverview-CreateBranches.ts",
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796476031685-SuperadminBranchesOverview-EnforceTenantAndHistory.ts"
+      ]
+    },
+    {
+      "logical": "saas_plans",
+      "table": "superadmin_saas_plans",
+      "db": "MASTER_DB",
+      "owner": "superadmin/plans-pricing-catalog",
+      "reason": "Owner-local feature under Rules 0A.1, 0A.2, 39A",
+      "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+      "className": "SuperadminPlansPricingCatalogPricingPlanEntity",
+      "migrations": [
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-migrations/1796476200001-SuperadminPlansPricingCatalog-CreatePlans.ts"
+      ]
+    },
+    {
+      "logical": "saas_promotions",
+      "table": "superadmin_saas_promotions",
+      "db": "MASTER_DB",
+      "owner": "superadmin/plans-promotions",
+      "reason": "Owner-local feature under Rules 0A.1, 0A.2, 39A",
+      "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-promotion.entity.ts",
+      "className": "SuperadminPlansPromotionsPromotionEntity",
+      "migrations": [
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/1796476200002-SuperadminPlansPromotions-CreatePromotions.ts"
+      ]
+    },
+    {
+      "logical": "saas_subscriptions",
+      "table": "superadmin_saas_subscriptions",
+      "db": "MASTER_DB",
+      "owner": "superadmin/subscriptions-overview",
+      "reason": "Owner-local feature under Rules 0A.1, 0A.2, 39A",
+      "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-subscription.entity.ts",
+      "className": "SuperadminSubscriptionsOverviewSubscriptionEntity",
+      "migrations": [
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/1796476200003-SuperadminSubscriptionsOverview-CreateSubscriptions.ts"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "rules": [
+        "2"
+      ],
+      "before": "22 entity and 3 mapper symbols did not match filenames",
+      "repair": "Normalize entity/mapper symbols, registered imports, string relation targets, live schema overlays. No DDL history changes.",
+      "status": "SOURCE_REPAIRED_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "rules": [
+        "11"
+      ],
+      "before": "Seven actual test files in backend/tests",
+      "repair": "Move/split into owner-local unit/integration or source-adjacent platform composition tests; preserve npm entry points.",
+      "status": "SOURCE_REPAIRED_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "rules": [
+        "39A",
+        "39B",
+        "0A.1",
+        "0A.2"
+      ],
+      "before": "Candidate registry did not explicitly reconcile implemented ownership",
+      "repair": "Register 22 unique implemented owners in canonical overlay. Keep 16 real shared platform entities, 6 feature entities in five leaf submodules; role-core contains zero ORM entities.",
+      "status": "SOURCE_REPAIRED_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "rules": [
+        "0A.2",
+        "11",
+        "67",
+        "77",
+        "113"
+      ],
+      "before": "Standalone compilation, Jest, host framework wiring, API parity not verified",
+      "repair": "Preserve open gates; no fabricated test results or public API",
+      "status": "NOT_VERIFIED"
+    }
+  ],
+  "treeReadback": {
+    "fullRecursiveTreesCompared": true,
+    "changedPaths": 56,
+    "typescriptOrMjsPathsChanged": 52,
+    "frontendChangedPaths": 0,
+    "existingMigrationFiles": 13,
+    "migrationBlobChanges": 0,
+    "roleCoreEntityFiles": 0,
+    "uniqueOwnerRows": 22,
+    "allRegistryClassNamesMatchFileStems": true
+  },
+  "runtimeEvidence": {
+    "typecheck": "DEFERRED_TO_HOST_RUNTIME",
+    "postgres": "DEFERRED_TO_HOST_RUNTIME",
+    "jest": "DEFERRED_TO_HOST_RUNTIME",
+    "fullRuleSweep": "NOT_VERIFIED",
+    "directGit": "DNS_FAILURE"
+  },
+  "remaining": [
+    "Full standalone module runtime and NestJS/Jest wiring",
+    "Full import-graph verification",
+    "Repository/service/API layers and Rule 67/77 closure",
+    "Resolve 53 remaining candidates before new DDL"
+  ]
+}
