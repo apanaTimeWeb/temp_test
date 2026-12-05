@@ -17,10 +17,12 @@ function reviewText(v:unknown, required:boolean):string|null {
   if(typeof v!=='string'||v.includes('\u0000')||!v.trim()||Array.from(v.trim()).length>4000) throw Error('INVALID_REVIEW_TEXT');
   return v.trim();
 }
+const nonblank=(v:unknown):v is string=>typeof v==='string'&&v.trim().length>0;
 export function previewQuotaReview(request:PendingQuotaSnapshot, quota:AuthoritativeQuotaSnapshot, reviewerId:string, proposal:ReviewProposal):ReviewPreview {
-  if(!request.id||!request.libraryId||!reviewerId||reviewerId===request.submittedById||!request.submittedById) throw Error('INVALID_REVIEW_ACTOR');
+  if(!request||!nonblank(request.id)||!nonblank(request.libraryId)||!nonblank(reviewerId)||reviewerId===request.submittedById||!nonblank(request.submittedById)) throw Error('INVALID_REVIEW_ACTOR');
+  if(!proposal||typeof proposal!=='object') throw Error('INVALID_REVIEW_DECISION');
   if(request.status!=='PENDING'||!Number.isInteger(request.revision)||request.revision<0||request.revision>=2147483647||proposal.expectedRevision!==request.revision) throw Error('STALE_QUOTA_REQUEST');
-  if(!quotaResources.some(r=>r===request.resourceType)||!request.unit||quota.libraryId!==request.libraryId||quota.resourceType!==request.resourceType||quota.unit!==request.unit||!quota.revision) throw Error('QUOTA_SCOPE_MISMATCH');
+  if(!quotaResources.some(r=>r===request.resourceType)||!nonblank(request.unit)||!quota||quota.libraryId!==request.libraryId||quota.resourceType!==request.resourceType||quota.unit!==request.unit||!nonblank(quota.revision)) throw Error('QUOTA_SCOPE_MISMATCH');
   const current=quotaQuantity(quota.currentLimit), usage=quotaQuantity(quota.currentUsage), requested=quotaQuantity(request.requestedLimit);
   if(quotaQuantity(request.currentLimit)!==current||requested<=current) throw Error('STALE_QUOTA_SNAPSHOT');
   const common={requestId:request.id,libraryId:request.libraryId,requestRevision:request.revision,quotaRevision:quota.revision,reviewerId};
