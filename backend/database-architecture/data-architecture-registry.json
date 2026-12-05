@@ -12911,7 +12911,7 @@
   "implementedOwnershipOverlay": {
     "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
     "sourceCommit": "66bf494a13c63fa8fd445b98b45770b7633583d0",
-    "scope": "27 registered source entities; three additional gated entity source candidates in conditionalOwnershipOverlay",
+    "scope": "27 registered source entities; six additional gated entity source candidates in conditionalOwnershipOverlay",
     "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
     "tables": [
       {
@@ -13160,8 +13160,8 @@
     ],
     "unresolvedR3": 48,
     "architectureDecision": "Platform ledger candidate names resolved to explicit superadmin Accounting MASTER_DB physical names; operational TENANT_DB ledger not claimed.",
-    "conditionalSourceCandidates": 3,
-    "remainingWithoutEntitySource": 45
+    "conditionalSourceCandidates": 6,
+    "remainingWithoutEntitySource": 42
   },
   "conditionalOwnershipOverlay": {
     "status": "CONDITIONAL_SOURCE_IMPLEMENTED_NOT_REGISTERED",
@@ -13194,6 +13194,42 @@
         "className": "SuperadminUsageQuotaRequestsQuotaRequestEntity",
         "activation": "BLOCKED",
         "sourceCommit": "af714d3ce9c7340d815206b3b48cc2e29c16469b"
+      },
+      {
+        "logical": "feature_definitions",
+        "physical": "feature_definitions",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/feature-governance",
+        "entity": "backend/src/core/feature-governance/repositories/core-feature-definitions.entity.ts",
+        "className": "CoreFeatureDefinitionsEntity",
+        "migration": "backend/src/core/feature-governance/migrations/master/1796477200001-CoreFeatureGovernance-CreateConditionalDefinitions.ts",
+        "activation": "BLOCKED",
+        "sourceCommit": "5511eed0756b317a102e2204dadc703e122352df"
+      },
+      {
+        "logical": "platform_feature_defaults",
+        "physical": "superadmin_platform_feature_defaults",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "superadmin/features-overview",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-platform-feature-default.entity.ts",
+        "className": "SuperadminFeaturesOverviewPlatformFeatureDefaultEntity",
+        "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796477200002-SuperadminFeaturesOverview-CreateConditionalDefaults.ts",
+        "activation": "BLOCKED",
+        "sourceCommit": "5511eed0756b317a102e2204dadc703e122352df"
+      },
+      {
+        "logical": "tenant_feature_overrides",
+        "physical": "superadmin_tenant_feature_overrides",
+        "db": "MASTER_DB",
+        "scope": "PLATFORM_SCOPED",
+        "owner": "superadmin/features-tenant-overrides",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-repositories/superadmin-features-tenant-overrides-tenant-feature-override.entity.ts",
+        "className": "SuperadminFeaturesTenantOverridesTenantFeatureOverrideEntity",
+        "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-migrations/1796477200003-SuperadminFeaturesTenantOverrides-CreateConditionalOverrides.ts",
+        "activation": "BLOCKED",
+        "sourceCommit": "5511eed0756b317a102e2204dadc703e122352df"
       }
     ]
   }
