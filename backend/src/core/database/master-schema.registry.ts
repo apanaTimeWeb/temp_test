@@ -1,20 +1,20 @@
 // RESPONSIBILITY: Explicitly register the approved core MASTER_DB cohort; never discover tenant migrations by glob.
-import { UsersEntity } from '../identity/repositories/core-users.entity.js';
-import { LibrariesEntity } from '../tenant-registry/repositories/core-libraries.entity.js';
-import { TenantDatabaseRegistriesEntity } from '../tenant-registry/repositories/core-tenant-database-registries.entity.js';
-import { TenantProvisioningAttemptsEntity } from '../tenant-registry/repositories/core-tenant-provisioning-attempts.entity.js';
-import { RolesEntity } from '../authorization/repositories/core-roles.entity.js';
-import { PermissionsEntity } from '../authorization/repositories/core-permissions.entity.js';
-import { PermissionRoleAssignmentsEntity } from '../authorization/repositories/core-permission-role-assignments.entity.js';
-import { RoleUserAssignmentsEntity } from '../authorization/repositories/core-role-user-assignments.entity.js';
-import { UserSessionsEntity } from '../identity/repositories/core-user-sessions.entity.js';
-import { UserLoginAttemptsEntity } from '../identity/repositories/core-user-login-attempts.entity.js';
-import { UserMfaEnrollmentsEntity } from '../identity/repositories/core-user-mfa-enrollments.entity.js';
-import { UserInvitationsEntity } from '../identity/repositories/core-user-invitations.entity.js';
-import { AuditLogsEntity } from '../audit/repositories/core-audit-logs.entity.js';
-import { EventsLogEntity } from '../event-infrastructure/repositories/core-events-log.entity.js';
-import { OutboxEventsEntity } from '../event-infrastructure/repositories/core-outbox-events.entity.js';
-import { IdempotencyKeysEntity } from '../idempotency/repositories/core-idempotency-keys.entity.js';
+import { CoreUsersEntity } from '../identity/repositories/core-users.entity.js';
+import { CoreLibrariesEntity } from '../tenant-registry/repositories/core-libraries.entity.js';
+import { CoreTenantDatabaseRegistriesEntity } from '../tenant-registry/repositories/core-tenant-database-registries.entity.js';
+import { CoreTenantProvisioningAttemptsEntity } from '../tenant-registry/repositories/core-tenant-provisioning-attempts.entity.js';
+import { CoreRolesEntity } from '../authorization/repositories/core-roles.entity.js';
+import { CorePermissionsEntity } from '../authorization/repositories/core-permissions.entity.js';
+import { CorePermissionRoleAssignmentsEntity } from '../authorization/repositories/core-permission-role-assignments.entity.js';
+import { CoreRoleUserAssignmentsEntity } from '../authorization/repositories/core-role-user-assignments.entity.js';
+import { CoreUserSessionsEntity } from '../identity/repositories/core-user-sessions.entity.js';
+import { CoreUserLoginAttemptsEntity } from '../identity/repositories/core-user-login-attempts.entity.js';
+import { CoreUserMfaEnrollmentsEntity } from '../identity/repositories/core-user-mfa-enrollments.entity.js';
+import { CoreUserInvitationsEntity } from '../identity/repositories/core-user-invitations.entity.js';
+import { CoreAuditLogsEntity } from '../audit/repositories/core-audit-logs.entity.js';
+import { CoreEventsLogEntity } from '../event-infrastructure/repositories/core-events-log.entity.js';
+import { CoreOutboxEventsEntity } from '../event-infrastructure/repositories/core-outbox-events.entity.js';
+import { CoreIdempotencyKeysEntity } from '../idempotency/repositories/core-idempotency-keys.entity.js';
 import { CoreIdentityCreateGlobalUsers1796474027874 } from '../identity/migrations/master/1796474027874-CoreIdentity-CreateGlobalUsers.js';
 import { CoreTenantRegistryCreateLibraryRegistry1796474027880 } from '../tenant-registry/migrations/master/1796474027880-CoreTenantRegistry-CreateLibraryRegistry.js';
 import { CoreAuthorizationCreateRolePermissionAssignments1796474027886 } from '../authorization/migrations/master/1796474027886-CoreAuthorization-CreateRolePermissionAssignments.js';
@@ -24,22 +24,22 @@ import { CoreEventInfrastructureCreateEventsAndOutbox1796474027905 } from '../ev
 import { CoreIdempotencyCreateDurableIdempotency1796474027911 } from '../idempotency/migrations/master/1796474027911-CoreIdempotency-CreateDurableIdempotency.js';
 
 export const MASTER_CORE_ENTITIES = [
-  UsersEntity,
-  LibrariesEntity,
-  TenantDatabaseRegistriesEntity,
-  TenantProvisioningAttemptsEntity,
-  RolesEntity,
-  PermissionsEntity,
-  PermissionRoleAssignmentsEntity,
-  RoleUserAssignmentsEntity,
-  UserSessionsEntity,
-  UserLoginAttemptsEntity,
-  UserMfaEnrollmentsEntity,
-  UserInvitationsEntity,
-  AuditLogsEntity,
-  EventsLogEntity,
-  OutboxEventsEntity,
-  IdempotencyKeysEntity,
+  CoreUsersEntity,
+  CoreLibrariesEntity,
+  CoreTenantDatabaseRegistriesEntity,
+  CoreTenantProvisioningAttemptsEntity,
+  CoreRolesEntity,
+  CorePermissionsEntity,
+  CorePermissionRoleAssignmentsEntity,
+  CoreRoleUserAssignmentsEntity,
+  CoreUserSessionsEntity,
+  CoreUserLoginAttemptsEntity,
+  CoreUserMfaEnrollmentsEntity,
+  CoreUserInvitationsEntity,
+  CoreAuditLogsEntity,
+  CoreEventsLogEntity,
+  CoreOutboxEventsEntity,
+  CoreIdempotencyKeysEntity,
 ];
 export const MASTER_CORE_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,

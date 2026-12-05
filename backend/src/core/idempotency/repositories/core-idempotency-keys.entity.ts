@@ -9,7 +9,7 @@ import { BaseMutableEntity } from '../../entities/base-mutable.entity.js';
 @Check("CHK_idempotency_keys_rule_3", "length(btrim(tenant_scope_key)) > 0")
 @Check("CHK_idempotency_keys_rule_4", "length(btrim(endpoint_key)) > 0")
 @Index("IDX_idempotency_keys_actor_id", ["actorId"])
-export class IdempotencyKeysEntity extends BaseMutableEntity {
+export class CoreIdempotencyKeysEntity extends BaseMutableEntity {
   @Column({"name":"actor_id","type":"uuid","nullable":false})
   declare actorId: string;
 
@@ -37,7 +37,7 @@ export class IdempotencyKeysEntity extends BaseMutableEntity {
   @Column({"name":"expires_at","type":"timestamptz","nullable":true})
   declare expiresAt: Date | null;
 
-  @ManyToOne("UsersEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("CoreUsersEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({ name: "actor_id", referencedColumnName: "id", foreignKeyConstraintName: "FK_idempotency_keys_users_actor_id" })
   declare actorIdRelation: unknown;
 }

@@ -11,7 +11,7 @@ import { BaseMutableEntity } from '../../entities/base-mutable.entity.js';
 @Check("CHK_user_invitations_rule_5", "NOT (consumed_at IS NOT NULL AND revoked_at IS NOT NULL)")
 @Index("IDX_user_invitations_library_id", ["libraryId"])
 @Index("IDX_user_invitations_user_id", ["userId"])
-export class UserInvitationsEntity extends BaseMutableEntity {
+export class CoreUserInvitationsEntity extends BaseMutableEntity {
   @Column({"name":"library_id","type":"uuid","nullable":false})
   declare libraryId: string;
 
@@ -33,11 +33,11 @@ export class UserInvitationsEntity extends BaseMutableEntity {
   @Column({"name":"revoked_at","type":"timestamptz","nullable":true})
   declare revokedAt: Date | null;
 
-  @ManyToOne("LibrariesEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("CoreLibrariesEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({ name: "library_id", referencedColumnName: "id", foreignKeyConstraintName: "FK_user_invitations_libraries_library_id" })
   declare libraryIdRelation: unknown;
 
-  @ManyToOne("UsersEntity", { nullable: true, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("CoreUsersEntity", { nullable: true, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({ name: "user_id", referencedColumnName: "id", foreignKeyConstraintName: "FK_user_invitations_users_user_id" })
   declare userIdRelation: unknown;
 }

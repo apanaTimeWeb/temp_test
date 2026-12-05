@@ -7,18 +7,18 @@ import { BaseMasterEntity } from '../../entities/base-master.entity.js';
 @Index("IDX_permission_role_assignments_role_id", ["roleId"])
 @Index("IDX_permission_role_assignments_permission_id", ["permissionId"])
 @Index("IDX_permission_role_assignments_created_at", ["createdAt"])
-export class PermissionRoleAssignmentsEntity extends BaseMasterEntity {
+export class CorePermissionRoleAssignmentsEntity extends BaseMasterEntity {
   @Column({"name":"role_id","type":"uuid","nullable":false})
   declare roleId: string;
 
   @Column({"name":"permission_id","type":"uuid","nullable":false})
   declare permissionId: string;
 
-  @ManyToOne("RolesEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("CoreRolesEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({ name: "role_id", referencedColumnName: "id", foreignKeyConstraintName: "FK_permission_role_assignments_roles_role_id" })
   declare roleIdRelation: unknown;
 
-  @ManyToOne("PermissionsEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("CorePermissionsEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({ name: "permission_id", referencedColumnName: "id", foreignKeyConstraintName: "FK_permission_role_assignments_permissions_permission_id" })
   declare permissionIdRelation: unknown;
 }

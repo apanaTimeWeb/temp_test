@@ -11,7 +11,7 @@ import { BaseMutableEntity } from '../../entities/base-mutable.entity.js';
 @Check("CHK_tenant_database_registries_rule_4", "status <> 'ACTIVE' OR (schema_version IS NOT NULL AND verified_at IS NOT NULL)")
 @Index("IDX_tenant_database_registries_status", ["status"])
 @Index("IDX_tenant_database_registries_created_at", ["createdAt"])
-export class TenantDatabaseRegistriesEntity extends BaseMutableEntity {
+export class CoreTenantDatabaseRegistriesEntity extends BaseMutableEntity {
   @Column({"name":"library_id","type":"uuid","nullable":false})
   declare libraryId: string;
 
@@ -36,7 +36,7 @@ export class TenantDatabaseRegistriesEntity extends BaseMutableEntity {
   @Column({"name":"revision","type":"int","nullable":false})
   declare revision: number;
 
-  @ManyToOne("LibrariesEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("CoreLibrariesEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({ name: "library_id", referencedColumnName: "id", foreignKeyConstraintName: "FK_tenant_database_registries_libraries_library_id" })
   declare libraryIdRelation: unknown;
 }

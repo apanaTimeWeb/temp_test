@@ -13,7 +13,7 @@ import { BaseMasterEntity } from '../../entities/base-master.entity.js';
 @Index("UQ_role_user_assignments_platform_live", ["roleId","userId"], { unique: true, where: "deleted_at IS NULL AND library_id IS NULL AND branch_ref_id IS NULL" })
 @Index("UQ_role_user_assignments_library_live", ["roleId","userId","libraryId"], { unique: true, where: "deleted_at IS NULL AND library_id IS NOT NULL AND branch_ref_id IS NULL" })
 @Index("UQ_role_user_assignments_branch_live", ["roleId","userId","libraryId","branchRefId"], { unique: true, where: "deleted_at IS NULL AND library_id IS NOT NULL AND branch_ref_id IS NOT NULL" })
-export class RoleUserAssignmentsEntity extends BaseMasterEntity {
+export class CoreRoleUserAssignmentsEntity extends BaseMasterEntity {
   @Column({"name":"role_id","type":"uuid","nullable":false})
   declare roleId: string;
 
@@ -29,15 +29,15 @@ export class RoleUserAssignmentsEntity extends BaseMasterEntity {
   @Column({"name":"expires_at","type":"timestamptz","nullable":true})
   declare expiresAt: Date | null;
 
-  @ManyToOne("RolesEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("CoreRolesEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({ name: "role_id", referencedColumnName: "id", foreignKeyConstraintName: "FK_role_user_assignments_roles_role_id" })
   declare roleIdRelation: unknown;
 
-  @ManyToOne("UsersEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("CoreUsersEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({ name: "user_id", referencedColumnName: "id", foreignKeyConstraintName: "FK_role_user_assignments_users_user_id" })
   declare userIdRelation: unknown;
 
-  @ManyToOne("LibrariesEntity", { nullable: true, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("CoreLibrariesEntity", { nullable: true, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({ name: "library_id", referencedColumnName: "id", foreignKeyConstraintName: "FK_role_user_assignments_libraries_library_id" })
   declare libraryIdRelation: unknown;
 }

@@ -13,7 +13,7 @@ import { BaseTenantEntity } from '../../../../../core/entities/base-tenant.entit
 @Check('CHK_branches_revision', "revision >= 0")
 @Index('IDX_branches_gym_id_status', ["gymId","status"])
 @Index('IDX_branches_gym_id_created_at', ["gymId","createdAt"])
-export class BranchEntity extends BaseTenantEntity {
+export class SuperadminBranchesOverviewBranchEntity extends BaseTenantEntity {
   @Column({"name":"code","type":"text","nullable":false})
   declare code: string;
 

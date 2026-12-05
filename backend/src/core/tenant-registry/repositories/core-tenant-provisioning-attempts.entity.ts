@@ -8,7 +8,7 @@ import { ImmutableBaseEntity } from '../../entities/immutable-base.entity.js';
 @Index("IDX_tenant_provisioning_attempts_status", ["status"])
 @Index("IDX_tenant_provisioning_attempts_occurred_at", ["occurredAt"])
 @Index("IDX_tenant_provisioning_attempts_created_at", ["createdAt"])
-export class TenantProvisioningAttemptsEntity extends ImmutableBaseEntity {
+export class CoreTenantProvisioningAttemptsEntity extends ImmutableBaseEntity {
   @Column({"name":"library_id","type":"uuid","nullable":false})
   declare libraryId: string;
 
@@ -27,7 +27,7 @@ export class TenantProvisioningAttemptsEntity extends ImmutableBaseEntity {
   @Column({"name":"error_code","type":"text","nullable":true})
   declare errorCode: string | null;
 
-  @ManyToOne("LibrariesEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("CoreLibrariesEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({ name: "library_id", referencedColumnName: "id", foreignKeyConstraintName: "FK_tenant_provisioning_attempts_libraries_library_id" })
   declare libraryIdRelation: unknown;
 }

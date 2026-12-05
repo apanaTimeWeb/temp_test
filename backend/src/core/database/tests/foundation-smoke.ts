@@ -1,12 +1,12 @@
 // Dependency-free executable smoke tests; not a substitute for approved Jest/PostgreSQL suites.
 import assert from 'node:assert/strict';
-import {validatePolicy,type DatabasePolicy} from '../../src/core/database/database-policy.ts';
-import {immutableColumns,softDeleteColumns} from '../../src/core/database/base-entity.ts';
-import {TenantRegistry,type TenantRecord,type MasterRegistryStore} from '../../src/core/database/tenant-registry.ts';
-import {TenantContext,type TenantAuthPort} from '../../src/core/database/tenant-context.ts';
-import {DataSourceRouter,type ManagedDataSource,type DataSourceFactory} from '../../src/core/database/data-source-router.ts';
-import {TenantAwareRepository,type Predicate} from '../../src/core/database/tenant-aware.repository.ts';
-import {MigrationOrchestrator,type MigrationPort} from '../../src/core/database/migration-orchestrator.ts';
+import {validatePolicy,type DatabasePolicy} from '../database-policy.ts';
+import {immutableColumns,softDeleteColumns} from '../base-entity.ts';
+import {TenantRegistry,type TenantRecord,type MasterRegistryStore} from '../tenant-registry.ts';
+import {TenantContext,type TenantAuthPort} from '../tenant-context.ts';
+import {DataSourceRouter,type ManagedDataSource,type DataSourceFactory} from '../data-source-router.ts';
+import {TenantAwareRepository,type Predicate} from '../tenant-aware.repository.ts';
+import {MigrationOrchestrator,type MigrationPort} from '../migration-orchestrator.ts';
 const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222',U='33333333-3333-4333-8333-333333333333',BR='44444444-4444-4444-8444-444444444444',ATT='55555555-5555-4555-8555-555555555555';
 const p:DatabasePolicy={masterDatabase:'library_master',schemaVersion:'test-v1',totalConnections:6,masterPool:2,tenantPool:2,maxTenantPools:2,acquireMs:100,idleMs:10,statementMs:100,transactionMs:200};
 const policy=validatePolicy(p);

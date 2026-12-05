@@ -1,8 +1,8 @@
-// RESPONSIBILITY: Check actual committed entity/migration agreement; not live database evidence.
+// RESPONSIBILITY: Host composition regression across distinct owners; source only, not PostgreSQL verification.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const root=new URL('../../',import.meta.url);
+const root=new URL('../../../../',import.meta.url);
 const read=p=>readFileSync(new URL(p.replace(/^backend\//,''),root),'utf8');
 const schema=JSON.parse(read('database-architecture/entity-phase1/phase5/implemented-phase5-schema.json'));
 test('three sole master owners, names and registration',()=>{

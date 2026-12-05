@@ -12,7 +12,7 @@ import { BaseMasterEntity } from '../../entities/base-master.entity.js';
 @Check("CHK_libraries_rule_6", "length(btrim(city)) > 0")
 @Index("IDX_libraries_status", ["status"])
 @Index("IDX_libraries_created_at", ["createdAt"])
-export class LibrariesEntity extends BaseMasterEntity {
+export class CoreLibrariesEntity extends BaseMasterEntity {
   @Column({"name":"code","type":"text","nullable":false})
   declare code: string;
 

@@ -6,7 +6,7 @@ import { BaseMasterEntity } from '../../entities/base-master.entity.js';
 @Check("CHK_roles_rule_1", "revision>=0")
 @Check("CHK_roles_rule_2", "length(btrim(name)) > 0")
 @Index("IDX_roles_created_at", ["createdAt"])
-export class RolesEntity extends BaseMasterEntity {
+export class CoreRolesEntity extends BaseMasterEntity {
   @Column({"name":"name","type":"text","nullable":false})
   declare name: string;
 

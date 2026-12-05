@@ -47,7 +47,7 @@
       "scope": "PLATFORM_SCOPED",
       "owner": "superadmin/libraries-onboarding-setup",
       "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-repositories/superadmin-libraries-onboarding-setup-onboarding-state.entity.ts",
-      "cls": "OnboardingSetupEntity",
+      "cls": "SuperadminLibrariesOnboardingSetupOnboardingStateEntity",
       "base": "BaseMasterEntity",
       "columns": [
         {
@@ -194,7 +194,7 @@
           "targetCols": [
             "id"
           ],
-          "targetClass": "LibrariesEntity",
+          "targetClass": "CoreLibrariesEntity",
           "nullable": true,
           "prop": "libraryRelation",
           "name": "FK_superadmin_libraries_onboarding_setups_libraries_library_id"
@@ -207,7 +207,7 @@
           "targetCols": [
             "id"
           ],
-          "targetClass": "UsersEntity",
+          "targetClass": "CoreUsersEntity",
           "nullable": false,
           "prop": "creatorRelation",
           "name": "FK_superadmin_libraries_onboarding_setups_users_created_by_id"
@@ -223,7 +223,7 @@
       "scope": "GYM_SCOPED",
       "owner": "superadmin/branches-overview",
       "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.ts",
-      "cls": "BranchEntity",
+      "cls": "SuperadminBranchesOverviewBranchEntity",
       "base": "BaseTenantEntity",
       "columns": [
         {
@@ -399,7 +399,7 @@
       "scope": "BRANCH_SCOPED",
       "owner": "superadmin/branches-overview",
       "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-manager-assignment.entity.ts",
-      "cls": "BranchManagerAssignmentEntity",
+      "cls": "SuperadminBranchesOverviewManagerAssignmentEntity",
       "base": "BaseBranchScopedEntity",
       "columns": [
         {
@@ -508,7 +508,7 @@
             "gym_id",
             "id"
           ],
-          "targetClass": "BranchEntity",
+          "targetClass": "SuperadminBranchesOverviewBranchEntity",
           "nullable": false,
           "prop": "branchRelation",
           "name": "FK_branch_manager_assignments_branches_gym_id_branch_id"

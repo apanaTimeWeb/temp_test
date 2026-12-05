@@ -21,7 +21,7 @@
       "owner": "identity",
       "placement": "MASTER_DB",
       "entityPath": "backend/src/core/identity/repositories/core-users.entity.ts",
-      "className": "UsersEntity",
+      "className": "CoreUsersEntity",
       "baseType": "BaseMasterEntity",
       "columns": [
         {
@@ -161,7 +161,7 @@
       "owner": "tenant-registry",
       "placement": "MASTER_DB",
       "entityPath": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
-      "className": "LibrariesEntity",
+      "className": "CoreLibrariesEntity",
       "baseType": "BaseMasterEntity",
       "columns": [
         {
@@ -388,7 +388,7 @@
       "owner": "tenant-registry",
       "placement": "MASTER_DB",
       "entityPath": "backend/src/core/tenant-registry/repositories/core-tenant-database-registries.entity.ts",
-      "className": "TenantDatabaseRegistriesEntity",
+      "className": "CoreTenantDatabaseRegistriesEntity",
       "baseType": "BaseMutableEntity",
       "columns": [
         {
@@ -563,7 +563,7 @@
       "owner": "tenant-registry",
       "placement": "MASTER_DB",
       "entityPath": "backend/src/core/tenant-registry/repositories/core-tenant-provisioning-attempts.entity.ts",
-      "className": "TenantProvisioningAttemptsEntity",
+      "className": "CoreTenantProvisioningAttemptsEntity",
       "baseType": "ImmutableBaseEntity",
       "columns": [
         {
@@ -706,7 +706,7 @@
       "owner": "authorization",
       "placement": "MASTER_DB",
       "entityPath": "backend/src/core/authorization/repositories/core-roles.entity.ts",
-      "className": "RolesEntity",
+      "className": "CoreRolesEntity",
       "baseType": "BaseMasterEntity",
       "columns": [
         {
@@ -833,7 +833,7 @@
       "owner": "authorization",
       "placement": "MASTER_DB",
       "entityPath": "backend/src/core/authorization/repositories/core-permissions.entity.ts",
-      "className": "PermissionsEntity",
+      "className": "CorePermissionsEntity",
       "baseType": "BaseMasterEntity",
       "columns": [
         {
@@ -934,7 +934,7 @@
       "owner": "authorization",
       "placement": "MASTER_DB",
       "entityPath": "backend/src/core/authorization/repositories/core-permission-role-assignments.entity.ts",
-      "className": "PermissionRoleAssignmentsEntity",
+      "className": "CorePermissionRoleAssignmentsEntity",
       "baseType": "BaseMasterEntity",
       "columns": [
         {
@@ -1071,7 +1071,7 @@
       "owner": "authorization",
       "placement": "MASTER_DB",
       "entityPath": "backend/src/core/authorization/repositories/core-role-user-assignments.entity.ts",
-      "className": "RoleUserAssignmentsEntity",
+      "className": "CoreRoleUserAssignmentsEntity",
       "baseType": "BaseMasterEntity",
       "columns": [
         {
@@ -1313,7 +1313,7 @@
       "owner": "identity",
       "placement": "MASTER_DB",
       "entityPath": "backend/src/core/identity/repositories/core-user-sessions.entity.ts",
-      "className": "UserSessionsEntity",
+      "className": "CoreUserSessionsEntity",
       "baseType": "BaseMasterEntity",
       "columns": [
         {
@@ -1490,7 +1490,7 @@
       "owner": "identity",
       "placement": "MASTER_DB",
       "entityPath": "backend/src/core/identity/repositories/core-user-login-attempts.entity.ts",
-      "className": "UserLoginAttemptsEntity",
+      "className": "CoreUserLoginAttemptsEntity",
       "baseType": "ImmutableBaseEntity",
       "columns": [
         {
@@ -1632,7 +1632,7 @@
       "owner": "identity",
       "placement": "MASTER_DB",
       "entityPath": "backend/src/core/identity/repositories/core-user-mfa-enrollments.entity.ts",
-      "className": "UserMfaEnrollmentsEntity",
+      "className": "CoreUserMfaEnrollmentsEntity",
       "baseType": "BaseMasterEntity",
       "columns": [
         {
@@ -1782,7 +1782,7 @@
       "owner": "identity",
       "placement": "MASTER_DB",
       "entityPath": "backend/src/core/identity/repositories/core-user-invitations.entity.ts",
-      "className": "UserInvitationsEntity",
+      "className": "CoreUserInvitationsEntity",
       "baseType": "BaseMutableEntity",
       "columns": [
         {
@@ -1953,7 +1953,7 @@
       "owner": "audit",
       "placement": "MASTER_DB",
       "entityPath": "backend/src/core/audit/repositories/core-audit-logs.entity.ts",
-      "className": "AuditLogsEntity",
+      "className": "CoreAuditLogsEntity",
       "baseType": "ImmutableBaseEntity",
       "columns": [
         {
@@ -2130,7 +2130,7 @@
       "owner": "event-infrastructure",
       "placement": "MASTER_DB",
       "entityPath": "backend/src/core/event-infrastructure/repositories/core-events-log.entity.ts",
-      "className": "EventsLogEntity",
+      "className": "CoreEventsLogEntity",
       "baseType": "ImmutableBaseEntity",
       "columns": [
         {
@@ -2286,7 +2286,7 @@
       "owner": "event-infrastructure",
       "placement": "MASTER_DB",
       "entityPath": "backend/src/core/event-infrastructure/repositories/core-outbox-events.entity.ts",
-      "className": "OutboxEventsEntity",
+      "className": "CoreOutboxEventsEntity",
       "baseType": "BaseMutableEntity",
       "columns": [
         {
@@ -2435,7 +2435,7 @@
       "owner": "idempotency",
       "placement": "MASTER_DB",
       "entityPath": "backend/src/core/idempotency/repositories/core-idempotency-keys.entity.ts",
-      "className": "IdempotencyKeysEntity",
+      "className": "CoreIdempotencyKeysEntity",
       "baseType": "BaseMutableEntity",
       "columns": [
         {

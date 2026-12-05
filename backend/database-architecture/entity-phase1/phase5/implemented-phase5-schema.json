@@ -17,7 +17,7 @@
       "physicalName": "superadmin_saas_plans",
       "owner": "plans-pricing-catalog",
       "db": "MASTER_DB",
-      "className": "SaasPlanEntity",
+      "className": "SuperadminPlansPricingCatalogPricingPlanEntity",
       "entityPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
       "columns": [
         {
@@ -226,7 +226,7 @@
       "physicalName": "superadmin_saas_promotions",
       "owner": "plans-promotions",
       "db": "MASTER_DB",
-      "className": "SaasPromotionEntity",
+      "className": "SuperadminPlansPromotionsPromotionEntity",
       "entityPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-promotion.entity.ts",
       "columns": [
         {
@@ -357,7 +357,7 @@
       "physicalName": "superadmin_saas_subscriptions",
       "owner": "subscriptions-overview",
       "db": "MASTER_DB",
-      "className": "SaasSubscriptionEntity",
+      "className": "SuperadminSubscriptionsOverviewSubscriptionEntity",
       "entityPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-subscription.entity.ts",
       "columns": [
         {
@@ -525,14 +525,14 @@
         {
           "col": "library_id",
           "target": "libraries",
-          "cls": "LibrariesEntity",
+          "cls": "CoreLibrariesEntity",
           "prop": "libraryRelation",
           "name": "FK_superadmin_saas_subscriptions_libraries_library_id"
         },
         {
           "col": "plan_id",
           "target": "superadmin_saas_plans",
-          "cls": "SaasPlanEntity",
+          "cls": "SuperadminPlansPricingCatalogPricingPlanEntity",
           "prop": "planRelation",
           "name": "FK_superadmin_saas_subscriptions_plans_plan_id"
         }

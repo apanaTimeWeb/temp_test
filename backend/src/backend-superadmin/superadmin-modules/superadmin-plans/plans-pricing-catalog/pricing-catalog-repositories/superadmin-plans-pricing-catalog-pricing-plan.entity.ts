@@ -15,7 +15,7 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Check("CHK_superadmin_saas_plans_retire", "deleted_at IS NULL OR active = false")
 @Index("IDX_superadmin_saas_plans_active", ["active"])
 @Index("IDX_superadmin_saas_plans_created_at", ["createdAt"])
-export class SaasPlanEntity extends BaseMasterEntity {
+export class SuperadminPlansPricingCatalogPricingPlanEntity extends BaseMasterEntity {
   @Column({"name":"name","type":"text","nullable":false})
   declare name: string;
 

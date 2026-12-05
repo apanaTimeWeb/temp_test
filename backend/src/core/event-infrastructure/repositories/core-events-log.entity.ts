@@ -8,7 +8,7 @@ import { ImmutableBaseEntity } from '../../entities/immutable-base.entity.js';
 @Index("IDX_events_log_library_id", ["libraryId"])
 @Index("IDX_events_log_occurred_at", ["occurredAt"])
 @Index("IDX_events_log_created_at", ["createdAt"])
-export class EventsLogEntity extends ImmutableBaseEntity {
+export class CoreEventsLogEntity extends ImmutableBaseEntity {
   @Column({"name":"event_id","type":"uuid","nullable":false})
   declare eventId: string;
 
@@ -33,7 +33,7 @@ export class EventsLogEntity extends ImmutableBaseEntity {
   @Column({"name":"payload","type":"jsonb","nullable":false})
   declare payload: unknown;
 
-  @ManyToOne("LibrariesEntity", { nullable: true, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("CoreLibrariesEntity", { nullable: true, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({ name: "library_id", referencedColumnName: "id", foreignKeyConstraintName: "FK_events_log_libraries_library_id" })
   declare libraryIdRelation: unknown;
 }

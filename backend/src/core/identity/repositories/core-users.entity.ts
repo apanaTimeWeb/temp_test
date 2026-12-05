@@ -8,7 +8,7 @@ import { BaseMasterEntity } from '../../entities/base-master.entity.js';
 @Check("CHK_users_rule_2", "length(btrim(email)) > 0")
 @Index("IDX_users_status", ["status"])
 @Index("IDX_users_created_at", ["createdAt"])
-export class UsersEntity extends BaseMasterEntity {
+export class CoreUsersEntity extends BaseMasterEntity {
   @Column({"name":"display_name","type":"text","nullable":false})
   declare displayName: string;
 

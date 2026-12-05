@@ -14,7 +14,7 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Check('CHK_superadmin_libraries_onboarding_setups_workflow', "workflow_view = 'overview'")
 @Index('IDX_superadmin_libraries_onboarding_setups_library_id', ["libraryId"])
 @Index('IDX_superadmin_libraries_onboarding_setups_created_by_id', ["createdById"])
-export class OnboardingSetupEntity extends BaseMasterEntity {
+export class SuperadminLibrariesOnboardingSetupOnboardingStateEntity extends BaseMasterEntity {
   @Column({"name":"library_id","type":"uuid","nullable":true})
   declare libraryId: string | null;
 
@@ -51,11 +51,11 @@ export class OnboardingSetupEntity extends BaseMasterEntity {
   @Column({"name":"revision","type":"int","nullable":false})
   declare revision: number;
 
-  @ManyToOne('LibrariesEntity', { nullable: true, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne('CoreLibrariesEntity', { nullable: true, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({"name":"library_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_superadmin_libraries_onboarding_setups_libraries_library_id"})
   declare libraryRelation: unknown;
 
-  @ManyToOne('UsersEntity', { nullable: false, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne('CoreUsersEntity', { nullable: false, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({"name":"created_by_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_superadmin_libraries_onboarding_setups_users_created_by_id"})
   declare creatorRelation: unknown;
 }

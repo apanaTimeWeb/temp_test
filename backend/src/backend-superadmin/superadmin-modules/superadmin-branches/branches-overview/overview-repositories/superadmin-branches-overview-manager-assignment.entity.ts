@@ -9,7 +9,7 @@ import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch
 @Index('IDX_branch_manager_assignments_user_id', ["userId"])
 @Index('IDX_branch_manager_assignments_gym_id_user_id', ["gymId","userId"])
 @Index('UQ_branch_manager_assignments_active', ["gymId","branchId"], { unique: true, where: "ends_at IS NULL AND deleted_at IS NULL" })
-export class BranchManagerAssignmentEntity extends BaseBranchScopedEntity {
+export class SuperadminBranchesOverviewManagerAssignmentEntity extends BaseBranchScopedEntity {
   @Column({"name":"user_id","type":"uuid","nullable":false})
   declare userId: string;
 
@@ -22,7 +22,7 @@ export class BranchManagerAssignmentEntity extends BaseBranchScopedEntity {
   @Column({"name":"reason","type":"text","nullable":true})
   declare reason: string | null;
 
-  @ManyToOne('BranchEntity', { nullable: false, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne('SuperadminBranchesOverviewBranchEntity', { nullable: false, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn([{"name":"gym_id","referencedColumnName":"gymId","foreignKeyConstraintName":"FK_branch_manager_assignments_branches_gym_id_branch_id"},{"name":"branch_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_branch_manager_assignments_branches_gym_id_branch_id"}])
   declare branchRelation: unknown;
 }

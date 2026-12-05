@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {createTenantDataSource} from '../../dist/core/database/typeorm-tenant-data-source.js';
+import {createTenantDataSource} from '../../../../../../../dist/core/database/typeorm-tenant-data-source.js';
 test('tenant branch constraints and guarded rollback',async()=>{
   const database=process.env.LIBRARY_TENANT_TEST_DB;
   assert.equal(process.env.LIBRARY_TEST_ALLOW_DDL,'YES_I_CREATED_A_DISPOSABLE_DB');

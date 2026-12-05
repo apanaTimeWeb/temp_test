@@ -7,7 +7,7 @@ import { ImmutableBaseEntity } from '../../entities/immutable-base.entity.js';
 @Index("IDX_user_login_attempts_status", ["status"])
 @Index("IDX_user_login_attempts_occurred_at", ["occurredAt"])
 @Index("IDX_user_login_attempts_created_at", ["createdAt"])
-export class UserLoginAttemptsEntity extends ImmutableBaseEntity {
+export class CoreUserLoginAttemptsEntity extends ImmutableBaseEntity {
   @Column({"name":"user_id","type":"uuid","nullable":true})
   declare userId: string | null;
 
@@ -29,7 +29,7 @@ export class UserLoginAttemptsEntity extends ImmutableBaseEntity {
   @Column({"name":"failure_reason","type":"text","nullable":true})
   declare failureReason: string | null;
 
-  @ManyToOne("UsersEntity", { nullable: true, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("CoreUsersEntity", { nullable: true, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({ name: "user_id", referencedColumnName: "id", foreignKeyConstraintName: "FK_user_login_attempts_users_user_id" })
   declare userIdRelation: unknown;
 }

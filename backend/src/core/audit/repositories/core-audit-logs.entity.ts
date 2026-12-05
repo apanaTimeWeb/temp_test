@@ -7,7 +7,7 @@ import { ImmutableBaseEntity } from '../../entities/immutable-base.entity.js';
 @Index("IDX_audit_logs_library_id", ["libraryId"])
 @Index("IDX_audit_logs_occurred_at", ["occurredAt"])
 @Index("IDX_audit_logs_created_at", ["createdAt"])
-export class AuditLogsEntity extends ImmutableBaseEntity {
+export class CoreAuditLogsEntity extends ImmutableBaseEntity {
   @Column({"name":"actor_id","type":"uuid","nullable":true})
   declare actorId: string | null;
 
@@ -35,11 +35,11 @@ export class AuditLogsEntity extends ImmutableBaseEntity {
   @Column({"name":"library_id","type":"uuid","nullable":true})
   declare libraryId: string | null;
 
-  @ManyToOne("UsersEntity", { nullable: true, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("CoreUsersEntity", { nullable: true, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({ name: "actor_id", referencedColumnName: "id", foreignKeyConstraintName: "FK_audit_logs_users_actor_id" })
   declare actorIdRelation: unknown;
 
-  @ManyToOne("LibrariesEntity", { nullable: true, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("CoreLibrariesEntity", { nullable: true, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({ name: "library_id", referencedColumnName: "id", foreignKeyConstraintName: "FK_audit_logs_libraries_library_id" })
   declare libraryIdRelation: unknown;
 }

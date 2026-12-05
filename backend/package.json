@@ -9,13 +9,17 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.persistence.json --noEmit",
     "build:persistence": "tsc -p tsconfig.persistence.json",
-    "test:foundation": "node --experimental-transform-types tests/fdb1/foundation-smoke.ts",
-    "test:core-schema": "node --test tests/entity-first/core-schema-static.test.mjs",
-    "test:core-postgres": "node --test tests/entity-first/core-postgres.integration.test.mjs",
-    "test:phase4-domain": "node --experimental-transform-types --test tests/entity-first/phase4-domain.test.ts",
-    "test:phase4-static": "node --test tests/entity-first/phase4-schema-static.test.mjs",
-    "test:phase4-postgres": "node --test tests/entity-first/phase4-postgres.integration.test.mjs",
-    "test:phase5-static": "node --test tests/entity-first/phase5-schema-static.test.mjs"
+    "test:foundation": "node --experimental-transform-types src/core/database/tests/foundation-smoke.ts",
+    "test:core-schema": "node --test src/core/database/tests/core-schema-static.test.mjs",
+    "test:core-postgres": "node --test src/core/database/tests/platform-master-composition-postgres.integration.test.mjs",
+    "test:phase4-domain": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-tests/unit/superadmin-libraries-onboarding-setup-domain.test.ts src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-tests/unit/superadmin-branches-overview-domain.test.ts",
+    "test:phase4-static": "node --test src/core/database/tests/platform-phase4-composition-static.test.mjs src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-tests/unit/superadmin-libraries-onboarding-setup-schema.test.mjs src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-tests/unit/superadmin-branches-overview-schema.test.mjs",
+    "test:phase4-postgres": "node --test src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-tests/integration/superadmin-branches-overview-postgres.integration.test.mjs",
+    "test:phase5-static": "node --test src/core/database/tests/platform-phase5-composition-static.test.mjs src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-schema.test.mjs src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-schema.test.mjs src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-tests/unit/superadmin-subscriptions-overview-schema.test.mjs",
+    "test:onboarding-postgres": "node --test src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-tests/integration/superadmin-libraries-onboarding-setup-postgres.integration.test.mjs",
+    "test:plans-postgres": "node --test src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-postgres.integration.test.mjs",
+    "test:promotions-postgres": "node --test src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/integration/superadmin-plans-promotions-postgres.integration.test.mjs",
+    "test:subscriptions-postgres": "node --test src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-tests/integration/superadmin-subscriptions-overview-postgres.integration.test.mjs"
   },
   "dependencies": {
     "typeorm": "1.1.3",

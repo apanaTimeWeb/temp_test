@@ -7,7 +7,7 @@ import { BaseMasterEntity } from '../../entities/base-master.entity.js';
 @Index("IDX_user_mfa_enrollments_user_id", ["userId"])
 @Index("IDX_user_mfa_enrollments_status", ["status"])
 @Index("IDX_user_mfa_enrollments_created_at", ["createdAt"])
-export class UserMfaEnrollmentsEntity extends BaseMasterEntity {
+export class CoreUserMfaEnrollmentsEntity extends BaseMasterEntity {
   @Column({"name":"user_id","type":"uuid","nullable":false})
   declare userId: string;
 
@@ -26,7 +26,7 @@ export class UserMfaEnrollmentsEntity extends BaseMasterEntity {
   @Column({"name":"secret_ref","type":"text","nullable":true,"select":false})
   declare secretRef: string | null;
 
-  @ManyToOne("UsersEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("CoreUsersEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({ name: "user_id", referencedColumnName: "id", foreignKeyConstraintName: "FK_user_mfa_enrollments_users_user_id" })
   declare userIdRelation: unknown;
 }

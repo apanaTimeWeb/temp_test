@@ -8,7 +8,7 @@ import { BaseMasterEntity } from '../../entities/base-master.entity.js';
 @Index("IDX_user_sessions_status", ["status"])
 @Index("IDX_user_sessions_created_at", ["createdAt"])
 @Index("IDX_user_sessions_expires_at", ["expiresAt"])
-export class UserSessionsEntity extends BaseMasterEntity {
+export class CoreUserSessionsEntity extends BaseMasterEntity {
   @Column({"name":"user_id","type":"uuid","nullable":false})
   declare userId: string;
 
@@ -36,7 +36,7 @@ export class UserSessionsEntity extends BaseMasterEntity {
   @Column({"name":"revision","type":"int","nullable":false})
   declare revision: number;
 
-  @ManyToOne("UsersEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("CoreUsersEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({ name: "user_id", referencedColumnName: "id", foreignKeyConstraintName: "FK_user_sessions_users_user_id" })
   declare userIdRelation: unknown;
 }

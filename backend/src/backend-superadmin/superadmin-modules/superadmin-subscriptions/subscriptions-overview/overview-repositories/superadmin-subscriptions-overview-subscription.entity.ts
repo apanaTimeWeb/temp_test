@@ -16,7 +16,7 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Index("IDX_superadmin_saas_subscriptions_status", ["status"])
 @Index("IDX_superadmin_saas_subscriptions_expires_at", ["expiresAt"])
 @Index("UQ_superadmin_saas_subscriptions_current_library", ["libraryId"], {"unique":true,"where":"deleted_at IS NULL AND status IN ('TRIAL','ACTIVE','PAST_DUE','GRACE_PERIOD','SUSPENDED')"})
-export class SaasSubscriptionEntity extends BaseMasterEntity {
+export class SuperadminSubscriptionsOverviewSubscriptionEntity extends BaseMasterEntity {
   @Column({"name":"library_id","type":"uuid","nullable":false})
   declare libraryId: string;
 
@@ -56,11 +56,11 @@ export class SaasSubscriptionEntity extends BaseMasterEntity {
   @Column({"name":"revision","type":"integer","nullable":false})
   declare revision: number;
 
-  @ManyToOne("LibrariesEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("CoreLibrariesEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({name:"library_id", referencedColumnName:'id', foreignKeyConstraintName:"FK_superadmin_saas_subscriptions_libraries_library_id"})
   declare libraryRelation: unknown;
 
-  @ManyToOne("SaasPlanEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
+  @ManyToOne("SuperadminPlansPricingCatalogPricingPlanEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })
   @JoinColumn({name:"plan_id", referencedColumnName:'id', foreignKeyConstraintName:"FK_superadmin_saas_subscriptions_plans_plan_id"})
   declare planRelation: unknown;
 }

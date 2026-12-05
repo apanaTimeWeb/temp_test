@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const root = new URL('../../', import.meta.url);
+const root = new URL('../../../../', import.meta.url);
 const read = p => readFileSync(new URL(p.replace(/^backend\//,''),root),'utf8');
 const schema = JSON.parse(read('database-architecture/entity-phase1/core-entities/implemented-core-schema.json'));
 const by = new Map(schema.tables.map((t,i)=>[t.logicalId,{...t,i}]));
