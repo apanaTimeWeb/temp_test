@@ -12911,7 +12911,7 @@
   "implementedOwnershipOverlay": {
     "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
     "sourceCommit": "66bf494a13c63fa8fd445b98b45770b7633583d0",
-    "scope": "27 registered source entities; two additional gated entity source candidates in conditionalOwnershipOverlay",
+    "scope": "27 registered source entities; three additional gated entity source candidates in conditionalOwnershipOverlay",
     "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
     "tables": [
       {
@@ -13160,8 +13160,8 @@
     ],
     "unresolvedR3": 48,
     "architectureDecision": "Platform ledger candidate names resolved to explicit superadmin Accounting MASTER_DB physical names; operational TENANT_DB ledger not claimed.",
-    "conditionalSourceCandidates": 2,
-    "remainingWithoutEntitySource": 46
+    "conditionalSourceCandidates": 3,
+    "remainingWithoutEntitySource": 45
   },
   "conditionalOwnershipOverlay": {
     "status": "CONDITIONAL_SOURCE_IMPLEMENTED_NOT_REGISTERED",
@@ -13184,6 +13184,16 @@
         "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-credit-note.entity.ts",
         "className": "SuperadminBillingInvoicesCreditNoteEntity",
         "activation": "BLOCKED"
+      },
+      {
+        "logical": "quota_requests",
+        "physical": "superadmin_usage_quota_requests",
+        "db": "MASTER_DB",
+        "owner": "superadmin/usage-quota-requests",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-quota-request.entity.ts",
+        "className": "SuperadminUsageQuotaRequestsQuotaRequestEntity",
+        "activation": "BLOCKED",
+        "sourceCommit": "af714d3ce9c7340d815206b3b48cc2e29c16469b"
       }
     ]
   }
