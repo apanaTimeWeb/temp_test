@@ -481,7 +481,15 @@
           "expression": "deleted_at IS NULL OR status IN ('CANCELLED','EXPIRED')"
         }
       ],
-      "unique": [],
+      "unique": [
+        {
+          "name": "UQ_superadmin_saas_subscriptions_id_library_id",
+          "cols": [
+            "id",
+            "library_id"
+          ]
+        }
+      ],
       "indexes": [
         {
           "suffix": "library_id",
@@ -552,5 +560,12 @@
   ],
   "rule67": "FRONTEND_CHANGE_REQUIRED",
   "runtime": "NOT_RUN",
-  "closure": "NOT_VERIFIED"
+  "closure": "NOT_VERIFIED",
+  "phase6AdditiveDependency": {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/1796476400001-SuperadminSubscriptionsOverview-AddInvoiceReferenceKey.ts",
+    "className": "SuperadminSubscriptionsOverviewAddInvoiceReferenceKey1796476400001",
+    "unique": "UQ_superadmin_saas_subscriptions_id_library_id",
+    "status": "SOURCE_ONLY",
+    "note": "Phase 5 historical stats retained; additional constraint is counted in Phase 6."
+  }
 }

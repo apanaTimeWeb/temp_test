@@ -14,7 +14,7 @@ test('three sole master owners, names and registration',()=>{
 });
 test('entity and DDL agree, constraints and guarded reverse migrations',()=>{
  for(const t of schema.tables){
- const e=read(t.entityPath),m=read(t.migrationPath);
+ const e=read(t.entityPath),m=read(t.migrationPath)+(t.logical==='saas_subscriptions'&&schema.phase6AdditiveDependency?read(schema.phase6AdditiveDependency.path):'');
  assert.ok(e.includes('@Entity('+JSON.stringify(t.physicalName)+')'));assert.ok(e.split('\n').length<=150);
  assert.ok(m.includes('Refusing to drop nonempty '+t.physicalName)&&m.includes('isTransactionActive'));
  for(const c of t.columns)assert.ok(m.includes(JSON.stringify('"'+c.name+'"').slice(1,-1)+' '),c.name);

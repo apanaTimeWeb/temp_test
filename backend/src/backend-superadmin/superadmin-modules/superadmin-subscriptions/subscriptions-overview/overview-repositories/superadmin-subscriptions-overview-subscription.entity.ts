@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Authoritative superadmin_saas_subscriptions MASTER_DB persistence; no public API.
-import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 
 @Entity("superadmin_saas_subscriptions")
@@ -16,6 +16,7 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Index("IDX_superadmin_saas_subscriptions_status", ["status"])
 @Index("IDX_superadmin_saas_subscriptions_expires_at", ["expiresAt"])
 @Index("UQ_superadmin_saas_subscriptions_current_library", ["libraryId"], {"unique":true,"where":"deleted_at IS NULL AND status IN ('TRIAL','ACTIVE','PAST_DUE','GRACE_PERIOD','SUSPENDED')"})
+@Unique("UQ_superadmin_saas_subscriptions_id_library_id", ["id","libraryId"])
 export class SuperadminSubscriptionsOverviewSubscriptionEntity extends BaseMasterEntity {
   @Column({"name":"library_id","type":"uuid","nullable":false})
   declare libraryId: string;

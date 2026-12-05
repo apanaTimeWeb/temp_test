@@ -17,7 +17,7 @@ test('platform composition, core FK, scoped registry CAS, append-only guards and
     await source.initialize();
     assert.equal((await source.query('SELECT current_database() AS n'))[0].n,database);
     assert.equal((await source.query("SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f','S')"))[0].n,0,'test database public schema must be empty');
-    assert.equal((await source.runMigrations({transaction:'all'})).length,11);
+    assert.equal((await source.runMigrations({transaction:'all'})).length,13);
     const { readFileSync }=await import('node:fs');
     const schema=JSON.parse(readFileSync(new URL('../../../../database-architecture/entity-phase1/core-entities/implemented-core-schema.json',import.meta.url),'utf8'));
     for(const t of schema.tables){
@@ -31,9 +31,9 @@ test('platform composition, core FK, scoped registry CAS, append-only guards and
       assert.deepEqual(metadata.columns.map(x=>x.databaseName).sort(),t.columns.map(x=>x.name).sort());
     }
     // Verify reversible empty-schema rollback, then restore schema before test data.
-    for(let i=0;i<11;i++)await source.undoLastMigration({transaction:'all'});
+    for(let i=0;i<13;i++)await source.undoLastMigration({transaction:'all'});
     assert.equal((await source.query("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname='public' AND tablename NOT IN ('migrations')"))[0].n,0);
-    assert.equal((await source.runMigrations({transaction:'all'})).length,11);
+    assert.equal((await source.runMigrations({transaction:'all'})).length,13);
     const library=randomUUID(),actor=randomUUID(),attempt=randomUUID(),db='tenant_integration_a';
     await source.query("INSERT INTO public.users(id,display_name,email,status,revision) VALUES ($1,'Test actor',$2,'ACTIVE',0)",[actor,actor+'@example.invalid']);
     await source.query("INSERT INTO public.libraries(id,code,name,city,status,revision) VALUES ($1,'TST1','Test library','Test city','DRAFT',0)",[library]);
@@ -68,8 +68,8 @@ test('platform composition, core FK, scoped registry CAS, append-only guards and
       for(const c of [t.pk,...t.checks.map(x=>x.name),...t.unique.map(x=>x.name),...t.physicalForeignKeys.map(x=>x.name)])assert.ok(constraints.has(c),c);
       for(const c of t.indexes)assert.ok(indexes.has(c.name),c.name);
     }
-    // The four empty master feature migrations are undone before checking the populated core table guard.
-    for(let i=0;i<4;i++)await source.undoLastMigration({transaction:'all'});
+    // The six empty master feature migrations are undone before checking the populated core table guard.
+    for(let i=0;i<6;i++)await source.undoLastMigration({transaction:'all'});
     await assert.rejects(source.undoLastMigration({transaction:'all'}),/Refusing to drop nonempty/);
   } finally {if(source.isInitialized)await source.destroy();}
 });
