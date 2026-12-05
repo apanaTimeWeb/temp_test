@@ -66,5 +66,13 @@
     "checks": 17,
     "indexes": 7
   },
-  "closure": "NOT_VERIFIED"
+  "closure": "NOT_VERIFIED",
+  "sourceCommit": "3b799989591dc4a21da4beb1a1ecb2b98afed00d",
+  "readback": "backend/database-architecture/entity-phase1/phase4/committed-readback.json",
+  "testedDomainBlobs": {
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-domain/superadmin-libraries-onboarding-setup-onboarding-state.domain.ts": "12820b969ee70f2bee45468e976d0ee22ac062b2",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-branch.domain.ts": "207ec8fc8d9a47a7e60f945619e1c4a5b299372b",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-manager-assignment.domain.ts": "e4657503a9ff9a4a9165ebe4167082c998c46342",
+    "backend/tests/entity-first/phase4-domain.test.ts": "65579c3ed317c62d7533d482a7321015398cb47b"
+  }
 }

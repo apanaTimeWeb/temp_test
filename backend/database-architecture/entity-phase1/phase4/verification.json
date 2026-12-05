@@ -26,11 +26,13 @@
     "entityFileCeiling": true,
     "masterTenantSeparate": true
   },
-  "newDomainTests": "NOT_RUN",
-  "newStaticTests": "NOT_RUN",
+  "newDomainTests": "3/3 PASS; strict TypeScript PASS; four exact source/test blobs matched",
+  "newStaticTests": "Committed-source readback 99 checks PASS; standalone static test file NOT_RUN",
   "newOrmTypecheck": "NOT_RUN",
   "postgresRuntime": "NOT_RUN",
   "npmRegistry": "EAI_AGAIN",
   "rule67": "FRONTEND_CHANGE_REQUIRED",
-  "closure": "NOT_VERIFIED"
+  "closure": "NOT_VERIFIED",
+  "committedReadback": "backend/database-architecture/entity-phase1/phase4/committed-readback.json",
+  "runtime": "NOT_RUN"
 }

@@ -142,6 +142,11 @@
     "registry": "backend/database-architecture/entity-phase1/phase4/implemented-phase4-schema.json",
     "frontendChangeRequired": true,
     "postgresRuntime": "NOT_RUN",
-    "closure": "NOT_VERIFIED"
+    "closure": "NOT_VERIFIED",
+    "foundationSmokeTestsPassed": 19,
+    "domainTestsPassed": 3,
+    "domainTypecheck": "PASS",
+    "readbackChecksPassed": 99,
+    "verification": "backend/database-architecture/entity-phase1/phase4/committed-readback.json"
   }
 }
