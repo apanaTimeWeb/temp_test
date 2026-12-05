@@ -1,0 +1,53 @@
+{
+  "status": "PARTIALLY_DELIVERED_BLOCKED",
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "e772df11c8a7db0344b9904285570cc4c295626f",
+  "owner": "superadmin-features/features-overview",
+  "sourceBlobs": {
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-candidate-provider.service.ts": "1aa8a056533d819b3dd18d91d59b73c6b9378087",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-tests/unit/superadmin-features-overview-candidate-provider.test.ts": "64b1d482222757651531ff211ea83c3bef87dba2",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-domain/superadmin-features-overview-candidate-policy.domain.ts": "1dd2dac14b5cb815d290441265743379e088cd60",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-domain/superadmin-features-overview-plan-entitlement.domain.ts": "dbb36c16b1a5a759127d8cd90b62f4e73040ad73"
+  },
+  "ruleReferences": [
+    "Canonical WET vs DRY Governance Boundary",
+    "0G Multi-Tenancy Contract",
+    "Rule 67 contract verification",
+    "Rule 77 dependency approval",
+    "Minimum Evidence Standard"
+  ],
+  "repairs": [
+    "Fail closed for malformed query fields and exceptions before authorization.",
+    "Capture exactly the known scoped snapshot fields once before evaluation; retain owner-local explicit entitlement policy and no live RBAC grant.",
+    "Validate real Date instances and copy timestamp values without calling overridden getters; preserve freshness and conditional authority boundaries."
+  ],
+  "verification": {
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "command": "node --experimental-transform-types --test overview-tests/unit/superadmin-features-overview-candidate-provider.test.ts",
+    "passed": 10,
+    "existing": 5,
+    "new": 5,
+    "failed": 0,
+    "skipped": 0,
+    "stdoutSha256": "93a3ac3a493328297876553006c3e60e295a0595b6d2bd5247c50a5a7f99004e",
+    "strictIsolatedTypecheck": "PASS",
+    "typecheckCommand": "tsc --strict --noEmit --target es2022 --module nodenext --allowImportingTsExtensions overview-domain/*.ts overview-services/*.ts",
+    "typecheckProductionFiles": 3,
+    "fullSemanticBuild": "NOT_RUN",
+    "postgres": "NOT_RUN",
+    "wholeSourceAudit": "NOT_RUN"
+  },
+  "counts": {
+    "totalEntitySources": 39,
+    "registered": 27,
+    "conditional": 12,
+    "totalMigrationSources": 27
+  },
+  "phase9": "NOT_STARTED",
+  "frontendChanged": false,
+  "remaining": [
+    "Full checkout unavailable due to DNS resolution; full source content audit, production dependency-installed semantic build and PostgreSQL/NestJS integration not verified.",
+    "Real host authorization and activation authority; conditional candidates remain unregistered. Rule 67/77 closure pending."
+  ]
+}
