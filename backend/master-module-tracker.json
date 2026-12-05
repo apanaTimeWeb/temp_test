@@ -221,6 +221,26 @@
             "status": "PARTIALLY_DELIVERED_BLOCKED",
             "registry": "backend/database-architecture/entity-phase1/phase6/implemented-phase6-schema.json",
             "ledger": "backend/database-architecture/entity-phase1/phase6/verification-ledger.json"
+          },
+          "phase6Continuation": {
+            "status": "PARTIALLY_DELIVERED_BLOCKED",
+            "testedSourceCommit": "83e9bd4798718f6e2b36ade99f67f2bcd3628c94",
+            "evidence": "backend/database-architecture/entity-phase1/phase6/draft-persistence-verification.json",
+            "originalFrontendReopened": true,
+            "originalEndpointContracts": "SOURCE_VERIFIED_CLIENT_ONLY; CONTRACT_CONFLICT",
+            "newDraftReadWriteRepositories": 2,
+            "draftService": 1,
+            "sharedIdempotencyAdapter": 1,
+            "ownerLocalPort": 1,
+            "localMockTestsPassed": 7,
+            "localMockTestsFailed": 0,
+            "hashVerifiedSourceTestFiles": 8,
+            "newPostgresHarness": "WRITTEN_NOT_RUN",
+            "entityCountUnchanged": 24,
+            "migrationCountUnchanged": 15,
+            "remainingCandidates": 51,
+            "ledgerOwnership": "CONTRACT_CONFLICT",
+            "closure": "NOT_VERIFIED"
           }
         },
         {
@@ -1804,6 +1824,26 @@
     "runtime": "DEFERRED_TO_HOST_RUNTIME",
     "rule67": "FRONTEND_CHANGE_REQUIRED",
     "rule77": "ADDITIVE_DEPENDENCY_SOURCE_IMPLEMENTED_NOT_RUNTIME_VERIFIED",
-    "closure": "NOT_VERIFIED"
+    "closure": "NOT_VERIFIED",
+    "continuation": {
+      "status": "PARTIALLY_DELIVERED_BLOCKED",
+      "testedSourceCommit": "83e9bd4798718f6e2b36ade99f67f2bcd3628c94",
+      "evidence": "backend/database-architecture/entity-phase1/phase6/draft-persistence-verification.json",
+      "originalFrontendReopened": true,
+      "originalEndpointContracts": "SOURCE_VERIFIED_CLIENT_ONLY; CONTRACT_CONFLICT",
+      "newDraftReadWriteRepositories": 2,
+      "draftService": 1,
+      "sharedIdempotencyAdapter": 1,
+      "ownerLocalPort": 1,
+      "localMockTestsPassed": 7,
+      "localMockTestsFailed": 0,
+      "hashVerifiedSourceTestFiles": 8,
+      "newPostgresHarness": "WRITTEN_NOT_RUN",
+      "entityCountUnchanged": 24,
+      "migrationCountUnchanged": 15,
+      "remainingCandidates": 51,
+      "ledgerOwnership": "CONTRACT_CONFLICT",
+      "closure": "NOT_VERIFIED"
+    }
   }
 }

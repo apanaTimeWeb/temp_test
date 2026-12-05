@@ -135,5 +135,25 @@
     "Library required; subscription composite FK rejects other library; line item composite FK binds invoice, library and currency.",
     "Exact quantity × rate, fractional minor rounding rejected pending policy; no float conversion.",
     "No aggregate finalization or public API; draft totals must be validated at owning workflow boundary."
-  ]
+  ],
+  "continuation": {
+    "status": "PARTIALLY_DELIVERED_BLOCKED",
+    "testedSourceCommit": "83e9bd4798718f6e2b36ade99f67f2bcd3628c94",
+    "evidence": "backend/database-architecture/entity-phase1/phase6/draft-persistence-verification.json",
+    "originalFrontendReopened": true,
+    "originalEndpointContracts": "SOURCE_VERIFIED_CLIENT_ONLY; CONTRACT_CONFLICT",
+    "newDraftReadWriteRepositories": 2,
+    "draftService": 1,
+    "sharedIdempotencyAdapter": 1,
+    "ownerLocalPort": 1,
+    "localMockTestsPassed": 7,
+    "localMockTestsFailed": 0,
+    "hashVerifiedSourceTestFiles": 8,
+    "newPostgresHarness": "WRITTEN_NOT_RUN",
+    "entityCountUnchanged": 24,
+    "migrationCountUnchanged": 15,
+    "remainingCandidates": 51,
+    "ledgerOwnership": "CONTRACT_CONFLICT",
+    "closure": "NOT_VERIFIED"
+  }
 }
