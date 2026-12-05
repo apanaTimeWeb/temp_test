@@ -1,0 +1,109 @@
+{
+  "status": "READ_ONLY_PERSISTENCE_SOURCE_IMPLEMENTED_HOST_UNBOUND",
+  "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+  "sourceCommit": "6babb7e39d0309b27511b98d0ca4389105859f74",
+  "verification": "backend/database-architecture/entity-phase1/phase7/plan-limit-persistence-verification.json",
+  "addedRepositories": 1,
+  "addedUnitTestFiles": 1,
+  "addedPostgresHarnesses": 1,
+  "localMockQueryTestsPassed": 6,
+  "localMockQueryTestsFailed": 0,
+  "strictRepositoryTypecheck": "PASS",
+  "postgresHarnessSyntax": "PASS",
+  "gitBlobsMatched": 3,
+  "registeredEntitySources": 27,
+  "conditionalEntitySources": 7,
+  "totalEntitySources": 34,
+  "remainingWithoutEntitySource": 41,
+  "totalMigrationSources": 22,
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "198d19d90c0d870c918bd40e99e9c0906a404368",
+  "rules": {
+    "file": "BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1(3).md",
+    "sha256": "f457ef9536851560a50001bac97043f06fdf0ebe5aebdb0279cfd2f6a767550e",
+    "reviewed": [
+      "39A",
+      "39B",
+      "67",
+      "76",
+      "77",
+      "108",
+      "113"
+    ],
+    "scope": "targeted source verification"
+  },
+  "frontend": {
+    "archive": "library-frotnend.zip",
+    "sha256": "9ad8462c3761465147a17ca87a25fca6ee449ffc85c43e7b72bf7d1f98d5c01d",
+    "inspected": [
+      "app/frontend_superadmin/superadmin_usage/usage_overview/types/SuperadminUsageOverviewTypes.ts",
+      "app/frontend_superadmin/superadmin_usage/usage_quota_requests/api/superadmin_usage_quota_requests.api.ts"
+    ],
+    "observation": "UI requires twelve complete metric groups and aggregates; seven registered plan limit fields alone are not a complete frontend response, live consumption, or authoritative effective quota."
+  },
+  "sourcePaths": {
+    "repository": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-plan-limit-read.repository.ts",
+    "unit": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-tests/unit/superadmin-usage-overview-plan-limit-read.test.ts",
+    "integration": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-tests/integration/superadmin-usage-overview-plan-limit-postgres.integration.test.mjs"
+  },
+  "ownership": {
+    "owner": "superadmin/usage-overview",
+    "newOwnedTables": [],
+    "readOnlyTables": [
+      "public.libraries",
+      "public.superadmin_saas_subscriptions",
+      "public.superadmin_saas_plans"
+    ],
+    "crossDatabaseJoins": 0,
+    "logicalDependencies": [
+      "verified actor authorization",
+      "registered current subscription and plan",
+      "future metric and effective quota owners"
+    ],
+    "decision": "Read-only same-MASTER_DB candidate projection; no sibling entity imports, direct mutations, new schema or live DTO. Existing user approval for architecture does not establish actual host scope or effective limit authority."
+  },
+  "design": [
+    "Bind against expected database identity; per-query database predicate, canonical tenant UUID and authorization port; parameterized SQL and explicit tenant join, reject duplicate or malformed result.",
+    "Conservative active/trial library and subscription, active nondeleted plan, effective time window; grace/past-due and plan version policy still open.",
+    "Return seven configured plan limits in exact decimal strings; storage in bytes, null stays unavailable, zero distinct from null. Preserve library/subscription/plan revisions and database observation timestamp. Do not infer units/windows or use configured base limits as effective quotas with add-ons.",
+    "No usage counters or API access quotas fabricated; no conditional table activation, schema mutation, new dependency or frontend modification."
+  ],
+  "runtime": {
+    "node": "22.16.0",
+    "tsc": "5.8.3",
+    "commands": [
+      "node --experimental-transform-types --test overview-tests/unit/*.test.ts",
+      "tsc --noEmit --target es2022 --module nodenext --moduleResolution nodenext --strict overview-repositories/*.ts",
+      "node --check overview-tests/integration/*.mjs",
+      "git hash-object <three files>"
+    ],
+    "observed": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "repositoryTypecheckExit": 0,
+      "postgresHarnessSyntaxExit": 0
+    },
+    "matchedBlobs": [
+      "7e78c6c31f1e5a965f117cd1aefbde3c687687d8",
+      "2b1b42c87540be62c5becf8715fff1f448fd1025",
+      "d3edb37f7301ee6e5cb4f4d37b8f77e207995633"
+    ],
+    "postgres": "DEFERRED_TO_HOST_RUNTIME",
+    "fullTypeorm": "DEFERRED_TO_HOST_RUNTIME",
+    "jest": "DEFERRED_TO_HOST_RUNTIME",
+    "nest": "DEFERRED_TO_HOST_RUNTIME",
+    "host": "NOT_BOUND",
+    "reason": "No psql/postgres binary or opted-in LIBRARY_TEST_* configuration in current local runtime; no dependency installation attempted. Integration harness source syntax checked, not executed."
+  },
+  "rule67": "OPEN; INTERNAL_READ_SOURCE_ONLY",
+  "rule77": "NO_NEW_DEPENDENCIES",
+  "remaining": [
+    "Freeze signed actor permissions and actual read source binding",
+    "Confirm active/trial vs grace/past-due policy and immutable plan/version semantics; effective quotas, add-ons and live consumption remain separate owner contracts",
+    "Bind all twelve resource telemetry, units/windows, supplemental details and aggregate DTO contract",
+    "Feature authority activation and transactional quota approval/billing/audit/outbox remain blocked",
+    "Execute full build and explicitly opted-in disposable PostgreSQL harness; no production DDL"
+  ]
+}
