@@ -54,6 +54,11 @@
     "src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/1796476400001-SuperadminSubscriptionsOverview-AddInvoiceReferenceKey.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796476400002-SuperadminBillingInvoices-CreateDraftInvoices.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-invoice.domain.ts",
-    "src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-invoice.mapper.ts"
+    "src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-invoice.mapper.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-draft-persistence.domain.ts",
+    "src/core/idempotency/repositories/core-idempotency-transaction.repository.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-write.repository.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-draft-create.service.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-read.repository.ts"
   ]
 }
