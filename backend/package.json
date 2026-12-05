@@ -45,7 +45,8 @@
     "test:phase8r-tenant-registry": "node --experimental-transform-types --test src/core/database/tests/tenant-registry-transition.policy.test.ts src/core/tenant-registry/tests/core-master-tenant-registry.repository.test.ts",
     "audit:wet-source": "node src/core/database/tests/platform-wet-source-audit.mjs",
     "test:phase8r-audit-tool": "node --test src/core/database/tests/platform-wet-source-audit.test.mjs",
-    "test:phase8r-pool-boundary": "node --experimental-transform-types --test src/core/database/tests/phase8r-pool-boundary.test.ts"
+    "test:phase8r-pool-boundary": "node --experimental-transform-types --test src/core/database/tests/phase8r-pool-boundary.test.ts",
+    "test:phase8r-ledger-post-boundary": "node --test src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-tests/unit/superadmin-accounting-financial-ledger-post-boundary.test.mjs"
   },
   "dependencies": {
     "typeorm": "1.1.3",
