@@ -51,5 +51,12 @@
     "Support detail tabs and branding filters remain inside existing boundaries pending independent lifecycle proof.",
     "Wallet monetary authority and users security actions not established.",
     "All source and test artifacts are scaffold reservations, not implemented."
-  ]
+  ],
+  "physicalReadback": {
+    "verifiedCommit": "5f95b993afd3d5fd80816867f86ac0f5a78624e7",
+    "report": "superadmin-structural-readback.json",
+    "missingFiles": 0,
+    "missingDirectories": 0,
+    "unexpectedPaths": 0
+  }
 }

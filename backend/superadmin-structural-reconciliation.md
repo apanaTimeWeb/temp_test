@@ -26,3 +26,12 @@ Audit base: 0c7138814e9d301381774c693a5d186553a947c2
 
 ## Physical verification
 Git tree path comparison required after branch update. Runtime NOT_RUN. No source logic, database schema or provider credentials created. Frontend and pre-existing legacy cache subtree untouched.
+
+## Committed-tree readback
+Verified commit `5f95b993afd3d5fd80816867f86ac0f5a78624e7`.
+
+- 2,966/2,966 blueprint files, 1,359/1,359 directories, zero missing/unexpected paths.
+- 57/57 submodules with all ten mandatory artifact folders; required doc paths and both mirrored test paths present.
+- All 42 frontend route entries map to existing directories. No literal timestamp migration paths.
+- Frontend tree and other non-backend root entries identical to parent commit. Legacy backend cache subtree preserved.
+- This verifies structural paths only; no executable behavior, contract freeze or 14-gate release claim.
