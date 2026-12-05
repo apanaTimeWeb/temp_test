@@ -81,6 +81,11 @@
     "src/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-repositories/superadmin-features-tenant-overrides-tenant-feature-override.entity.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-migrations/1796477200003-SuperadminFeaturesTenantOverrides-CreateConditionalOverrides.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-domain/superadmin-features-overview-candidate-policy.domain.ts",
-    "src/core/feature-governance/core-feature-flag.service.ts"
+    "src/core/feature-governance/core-feature-flag.service.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-plan-feature-entitlement.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796477300001-SuperadminFeaturesOverview-CreateConditionalEntitlements.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-domain/superadmin-features-overview-plan-entitlement.domain.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-domain/superadmin-usage-quota-requests-review-preview.domain.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-domain/superadmin-usage-overview-metric.domain.ts"
   ]
 }
