@@ -37,3 +37,31 @@ test('fingerprint stable for same input and differs when the draft changes',asyn
  const f=fixture();await f.service.create(A,null,K,d);await f.service.create(A,null,K,d);await f.service.create(A,null,K,{...d,lines:[{...d.lines[0],description:'Different'}]});
  const keys=f.calls.filter(c=>c.identity).map(c=>c.identity.fingerprint);assert.equal(keys[0],keys[1]);assert.notEqual(keys[0],keys[2]);
 });
+
+test('draft and actor are snapshotted before asynchronous host calls',async()=>{
+ const f=fixture(),input=structuredClone(d),scope={actorId:B,libraryId:A};
+ f.auth.authorize=async()=>{input.lines[0].description='changed';return scope;};
+ f.auth.supportsCurrency=async()=>{scope.actorId=A;return true;};
+ await f.service.create(A,null,K,input);
+ assert.equal(f.calls[0].identity.actorId,B);
+ assert.equal(f.calls[3].args[3],d.lines[0].description);
+});
+test('direct writer snapshots before SQL and validates returned identities',async()=>{
+ const f=fixture(),input=structuredClone(d),repo=new SuperadminBillingInvoicesWriteRepository(),query=f.manager.query.bind(f.manager);
+ f.manager.query=async(sql,args)=>{if(sql.startsWith('SELECT id FROM public.libraries'))input.lines[0].description='changed';return query(sql,args);};
+ await repo.insert(f.manager,A,null,input);
+ assert.equal(f.calls[2].args[3],d.lines[0].description);
+ const g=fixture();g.manager.query=async()=>[{id:B}];await assert.rejects(repo.insert(g.manager,A,null,d),/LIBRARY_UNAVAILABLE/);
+ const h=fixture();await assert.rejects(repo.insert(h.manager,A,B,d),/SUBSCRIPTION_UNAVAILABLE/);
+});
+test('currency permission and transaction flag require literal true',async()=>{
+ const f=fixture();f.auth.supportsCurrency=async()=> 'yes';await assert.rejects(f.service.create(A,null,K,d),/CURRENCY_UNSUPPORTED/);assert.equal(f.calls.length,0);
+ f.manager.queryRunner.isTransactionActive='yes';await assert.rejects(new SuperadminBillingInvoicesWriteRepository().insert(f.manager,A,null,d),/SCOPE_INVALID/);
+});
+test('non-string IDs, malformed lines and excessive raw description fail closed',async()=>{
+ const f=fixture();await assert.rejects(f.service.create({toString:()=>A},null,K,d),/INPUT_INVALID/);
+ await assert.rejects(f.service.create(A,null,{toString:()=>K},d),/INPUT_INVALID/);
+ await assert.rejects(f.service.create(A,null,K,{...d,lines:[null]}),/Invalid invoice draft field: line/);
+ await assert.rejects(f.service.create(A,null,K,{...d,lines:[{...d.lines[0],description:' '.repeat(501)+'x'}]}),/Invalid invoice draft field: description/);
+ assert.equal(f.calls.length,0);
+});

@@ -44,11 +44,13 @@ export function calculateDraftLineAmount(quantity:string,rateMinor:string):strin
   return amount.toString();
 }
 export function validateInvoiceDraft(d:InvoiceDraft):void {
+  if(!d||typeof d!=='object')fail('draft');
   currency(d.currency);
   if(!Array.isArray(d.lines)||d.lines.length===0)fail('lines');
   let sum=0n;
   for(const line of d.lines){
-    if(typeof line.description!=='string'||line.description.trim().length<1||line.description.trim().length>500)fail('description');
+    if(!line||typeof line!=='object')fail('line');
+    if(typeof line.description!=='string'||line.description.trim().length<1||line.description.length>500)fail('description');
     if(line.currency!==d.currency)fail('lineCurrency');
     if(calculateDraftLineAmount(line.quantity,line.unitRateMinor)!==line.lineAmountMinor)fail('lineAmountMinor');
     sum+=minor(line.lineAmountMinor,'lineAmountMinor');if(sum>MAX)fail('subtotalMinor');
@@ -65,4 +67,19 @@ export function validateInvoiceDraft(d:InvoiceDraft):void {
     return;
   }
   fail('taxSplit');
+}
+
+// Keep draft data owner-local; snapshot all validated values before awaiting external ports.
+export function snapshotInvoiceDraft(input:InvoiceDraft):InvoiceDraft {
+  if(!input||typeof input!=='object')return fail('draft');
+  const {currency,subtotalMinor,discountMinor,taxMinor,amountMinor,cgstMinor,sgstMinor,igstMinor,lines}=input;
+  if(!Array.isArray(lines)||lines.length<1||lines.length>100)return fail('lines');
+  const count=lines.length;const copied:DraftLine[]=[];
+  for(let i=0;i<count;i++){
+    const line=lines[i];if(!line||typeof line!=='object')return fail('line');
+    const {description,quantity,unitRateMinor,lineAmountMinor,currency}=line;
+    copied.push(Object.freeze({description,quantity,unitRateMinor,lineAmountMinor,currency}));
+  }
+  const draft=Object.freeze({currency,subtotalMinor,discountMinor,taxMinor,amountMinor,cgstMinor,sgstMinor,igstMinor,lines:Object.freeze(copied)});
+  validateInvoiceDraft(draft);return draft;
 }
