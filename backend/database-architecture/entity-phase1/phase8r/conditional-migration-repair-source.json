@@ -1,0 +1,100 @@
+{
+  "baseline": "54aa9ff141053bcd07e60ee37340b7ac7b3ef736",
+  "manifest": [
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796477200002-SuperadminFeaturesOverview-CreateConditionalDefaults.ts",
+      "table": "superadmin_platform_feature_defaults",
+      "testPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-tests/unit/superadmin-features-overview-create-conditional-defaults-migration-boundary.test.ts",
+      "cls": "SuperadminFeaturesOverviewCreateConditionalDefaults1796477200002",
+      "sourceBefore": "1136aa7a5dc94df7eb7f11ca4f04cce842d2fa6d",
+      "addedLock": true,
+      "existingTest": false
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796477300001-SuperadminFeaturesOverview-CreateConditionalEntitlements.ts",
+      "table": "superadmin_plan_feature_entitlements",
+      "testPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-tests/unit/superadmin-features-overview-create-conditional-entitlements-migration-boundary.test.ts",
+      "cls": "SuperadminFeaturesOverviewCreateConditionalEntitlements1796477300001",
+      "sourceBefore": "c420724cf3f440105f6ea93fea7eb8520f8b50af",
+      "addedLock": true,
+      "existingTest": false
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-migrations/1796477200003-SuperadminFeaturesTenantOverrides-CreateConditionalOverrides.ts",
+      "table": "superadmin_tenant_feature_overrides",
+      "testPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-tests/unit/superadmin-features-tenant-overrides-create-conditional-overrides-migration-boundary.test.ts",
+      "cls": "SuperadminFeaturesTenantOverridesCreateConditionalOverrides1796477200003",
+      "sourceBefore": "011467570824dd5a4f927f7a2458454748a1201a",
+      "addedLock": true,
+      "existingTest": false
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-migrations/1796477400001-SuperadminSecurityIpFirewall-CreateConditionalSchema.ts",
+      "table": "superadmin_security_ip_rules",
+      "testPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-tests/unit/superadmin-security-ip-firewall-conditional-schema.test.ts",
+      "cls": "SuperadminSecurityIpFirewallCreateConditionalSchema1796477400001",
+      "sourceBefore": "209897b72ab0ee4fea70600c38865e5300f6727a",
+      "addedLock": false,
+      "existingTest": true
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-migrations/1796477400002-SuperadminSecurityLoginSecurity-CreateConditionalSchema.ts",
+      "table": "superadmin_security_login_policies",
+      "testPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-tests/unit/superadmin-security-login-security-conditional-schema.test.ts",
+      "cls": "SuperadminSecurityLoginSecurityCreateConditionalSchema1796477400002",
+      "sourceBefore": "0e564f99670e01aded4fbc0166a73980c5da9331",
+      "addedLock": false,
+      "existingTest": true
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-migrations/1796477400004-SuperadminSecurityMfa-CreateConditionalSchema.ts",
+      "table": "superadmin_security_mfa_policies",
+      "testPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-tests/unit/superadmin-security-mfa-conditional-schema.test.ts",
+      "cls": "SuperadminSecurityMfaCreateConditionalSchema1796477400004",
+      "sourceBefore": "b7209ba6782baa29eff391c5e7eae7586a09c998",
+      "addedLock": false,
+      "existingTest": true
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-migrations/1796477400003-SuperadminSecurityPasswordPolicy-CreateConditionalSchema.ts",
+      "table": "superadmin_security_password_policies",
+      "testPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-tests/unit/superadmin-security-password-policy-conditional-schema.test.ts",
+      "cls": "SuperadminSecurityPasswordPolicyCreateConditionalSchema1796477400003",
+      "sourceBefore": "d77b7c075d2212281ae1847f8d5a38d98694c1f4",
+      "addedLock": false,
+      "existingTest": true
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-migrations/1796477400005-SuperadminSecurityThreats-CreateConditionalSchema.ts",
+      "table": "superadmin_security_threat_records",
+      "testPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-tests/unit/superadmin-security-threats-conditional-schema.test.ts",
+      "cls": "SuperadminSecurityThreatsCreateConditionalSchema1796477400005",
+      "sourceBefore": "01fee166940422140174a7f7885b4f86a6051633",
+      "addedLock": false,
+      "existingTest": true
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-migrations/1796477000001-SuperadminUsageQuotaRequests-CreateConditionalQuotaRequests.ts",
+      "table": "superadmin_usage_quota_requests",
+      "testPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-tests/unit/superadmin-usage-quota-requests-create-conditional-quota-requests-migration-boundary.test.ts",
+      "cls": "SuperadminUsageQuotaRequestsCreateConditionalQuotaRequests1796477000001",
+      "sourceBefore": "431b63bceda7665b54219fa5f0b2c92705e64f80",
+      "addedLock": true,
+      "existingTest": false
+    },
+    {
+      "path": "backend/src/core/feature-governance/migrations/master/1796477200001-CoreFeatureGovernance-CreateConditionalDefinitions.ts",
+      "table": "feature_definitions",
+      "testPath": "backend/src/core/feature-governance/tests/core-feature-governance-create-conditional-definitions-migration-boundary.test.ts",
+      "cls": "CoreFeatureGovernanceCreateConditionalDefinitions1796477200001",
+      "sourceBefore": "f2ef8cd384156803c9ffa3984511a40db5cb7bb9",
+      "addedLock": true,
+      "existingTest": false
+    }
+  ],
+  "registeredMigrationChanges": 0,
+  "conditionalMigrationChanges": 10,
+  "addedLocks": 5,
+  "status": "SOURCE_REPAIRED_VERIFICATION_PENDING",
+  "note": "Unregistered candidate migration sources only. Existing applied migration history must not be silently changed; if any candidate was manually applied by host, reconcile its migration checksum/history before attempting replay. No production activation."
+}

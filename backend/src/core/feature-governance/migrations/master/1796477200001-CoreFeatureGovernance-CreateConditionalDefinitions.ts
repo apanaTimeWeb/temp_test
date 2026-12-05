@@ -3,7 +3,8 @@ import type {MigrationInterface, QueryRunner} from 'typeorm';
 export class CoreFeatureGovernanceCreateConditionalDefinitions1796477200001 implements MigrationInterface {
   name = 'CoreFeatureGovernanceCreateConditionalDefinitions1796477200001';
   async up(q: QueryRunner): Promise<void> {
-    await q.query(`CREATE TABLE feature_definitions (
+    if(q.isTransactionActive!==true)throw new Error('Conditional migration requires transaction');
+    await q.query(`CREATE TABLE public.feature_definitions (
       id uuid NOT NULL,
       created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -26,15 +27,17 @@ export class CoreFeatureGovernanceCreateConditionalDefinitions1796477200001 impl
       CONSTRAINT "CHK_feature_definitions_revision" CHECK (revision >= 0),
       CONSTRAINT "UQ_feature_definitions_key" UNIQUE (feature_key)
     )`);
-    await q.query('CREATE INDEX "IDX_feature_definitions_category" ON feature_definitions(category)');
+    await q.query('CREATE INDEX "IDX_feature_definitions_category" ON public.feature_definitions(category)');
 
-    await q.query(`CREATE FUNCTION block_feature_definitions_candidate_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Feature authority not activated' USING ERRCODE = '55000'; END; $$`);
-    await q.query('CREATE TRIGGER candidate_no_write BEFORE INSERT OR UPDATE OR DELETE ON feature_definitions FOR EACH STATEMENT EXECUTE FUNCTION block_feature_definitions_candidate_write()');
-    await q.query('CREATE TRIGGER candidate_no_truncate BEFORE TRUNCATE ON feature_definitions FOR EACH STATEMENT EXECUTE FUNCTION block_feature_definitions_candidate_write()');
+    await q.query(`CREATE FUNCTION public.block_feature_definitions_candidate_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Feature authority not activated' USING ERRCODE = '55000'; END; $$`);
+    await q.query('CREATE TRIGGER candidate_no_write BEFORE INSERT OR UPDATE OR DELETE ON public.feature_definitions FOR EACH STATEMENT EXECUTE FUNCTION public.block_feature_definitions_candidate_write()');
+    await q.query('CREATE TRIGGER candidate_no_truncate BEFORE TRUNCATE ON public.feature_definitions FOR EACH STATEMENT EXECUTE FUNCTION public.block_feature_definitions_candidate_write()');
   }
   async down(q: QueryRunner): Promise<void> {
-    await q.query(`DO $$ BEGIN IF EXISTS (SELECT 1 FROM feature_definitions) THEN RAISE EXCEPTION 'Refusing to remove nonempty feature evidence'; END IF; END; $$`);
-    await q.query('DROP TABLE feature_definitions');
-    await q.query('DROP FUNCTION block_feature_definitions_candidate_write()');
+    if(q.isTransactionActive!==true)throw new Error('Conditional rollback requires transaction');
+    await q.query('LOCK TABLE public.feature_definitions IN ACCESS EXCLUSIVE MODE');
+    await q.query(`DO $$ BEGIN IF EXISTS (SELECT 1 FROM public.feature_definitions) THEN RAISE EXCEPTION 'Refusing to remove nonempty feature evidence'; END IF; END; $$`);
+    await q.query('DROP TABLE public.feature_definitions');
+    await q.query('DROP FUNCTION public.block_feature_definitions_candidate_write()');
   }
 }

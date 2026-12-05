@@ -3,6 +3,7 @@ import type { MigrationInterface, QueryRunner } from 'typeorm';
 export class SuperadminSecurityMfaCreateConditionalSchema1796477400004 implements MigrationInterface {
   name='SuperadminSecurityMfaCreateConditionalSchema1796477400004';
   async up(q:QueryRunner):Promise<void>{
+    if(q.isTransactionActive!==true)throw new Error('Conditional migration requires transaction');
     await q.query(`CREATE TABLE public.superadmin_security_mfa_policies (
       id uuid NOT NULL,
       created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -33,6 +34,7 @@ export class SuperadminSecurityMfaCreateConditionalSchema1796477400004 implement
     await q.query('CREATE TRIGGER candidate_no_truncate BEFORE TRUNCATE ON public.superadmin_security_mfa_policies FOR EACH STATEMENT EXECUTE FUNCTION public.block_superadmin_security_mfa_policies_candidate_write()');
   }
   async down(q:QueryRunner):Promise<void>{
+    if(q.isTransactionActive!==true)throw new Error('Conditional rollback requires transaction');
     await q.query('LOCK TABLE public.superadmin_security_mfa_policies IN ACCESS EXCLUSIVE MODE');
     await q.query(`DO $$ BEGIN IF EXISTS (SELECT 1 FROM public.superadmin_security_mfa_policies) THEN RAISE EXCEPTION 'Refusing to remove nonempty security evidence'; END IF; END; $$`);
     await q.query('DROP TABLE public.superadmin_security_mfa_policies');
