@@ -11386,9 +11386,2275 @@
       "path": "backend/backend-selenium/backend-superadmin-selenium/_test-forbidden.md",
       "changeType": "ADDED",
       "status": "STRUCTURAL_RESERVATION"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-logging.interceptor.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-core/superadmin-middleware/superadmin-core-trusted-platform-context.middleware.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-core/superadmin-tests/superadmin-core-logging.interceptor.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-core/superadmin-tests/superadmin-core-trusted-platform-context.middleware.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-jobs/superadmin-analytics-billing-reports-report-export.processor.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-services/superadmin-analytics-billing-reports-execution-authorization.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-tests/unit/superadmin-analytics-billing-reports-execution-authorization.service.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports/billing-reports-tests/unit/superadmin-analytics-billing-reports-report-export.processor.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-jobs/superadmin-analytics-platform-reports-report-export.processor.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-services/superadmin-analytics-platform-reports-execution-authorization.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-tests/unit/superadmin-analytics-platform-reports-execution-authorization.service.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-tests/unit/superadmin-analytics-platform-reports-report-export.processor.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-jobs/superadmin-analytics-security-reports-report-export.processor.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-services/superadmin-analytics-security-reports-execution-authorization.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-tests/unit/superadmin-analytics-security-reports-execution-authorization.service.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports/security-reports-tests/unit/superadmin-analytics-security-reports-report-export.processor.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-jobs/superadmin-analytics-usage-reports-report-export.processor.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-services/superadmin-analytics-usage-reports-execution-authorization.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-tests/unit/superadmin-analytics-usage-reports-execution-authorization.service.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-tests/unit/superadmin-analytics-usage-reports-report-export.processor.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys-rate-limits/keys-rate-limits-domain/superadmin-api-access-keys-rate-limits-api-key.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys-rate-limits/keys-rate-limits-domain/superadmin-api-access-keys-rate-limits-api-rate-limit-policy.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys-rate-limits/keys-rate-limits-mappers/superadmin-api-access-keys-rate-limits-api-key.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys-rate-limits/keys-rate-limits-mappers/superadmin-api-access-keys-rate-limits-api-rate-limit-policy.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys-rate-limits/keys-rate-limits-migrations/{timestamp}-SuperadminApiAccessKeysRateLimits-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys-rate-limits/keys-rate-limits-repositories/superadmin-api-access-keys-rate-limits-api-key.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys-rate-limits/keys-rate-limits-repositories/superadmin-api-access-keys-rate-limits-api-rate-limit-policy.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys-rate-limits/keys-rate-limits-repositories/superadmin-api-access-keys-rate-limits-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys-rate-limits/keys-rate-limits-seeds/superadmin-api-access-keys-rate-limits-approved-reference-data.seed.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys-rate-limits/keys-rate-limits-services/superadmin-api-access-keys-rate-limits-orchestrator.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-adapters/superadmin-backup-operations-backup-storage.adapter.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-domain/superadmin-backup-operations-backup-execution.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-domain/superadmin-backup-operations-backup-schedule.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-jobs/superadmin-backup-operations-backup-execution.processor.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-jobs/superadmin-backup-operations-backup-schedule-dispatch.processor.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-mappers/superadmin-backup-operations-backup-execution.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-mappers/superadmin-backup-operations-backup-schedule.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-migrations/{timestamp}-SuperadminBackupOperations-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-execution.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-schedule.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-services/superadmin-backup-operations-execution-authorization.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-services/superadmin-backup-operations-orchestrator.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-tests/unit/superadmin-backup-operations-backup-execution.processor.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-tests/unit/superadmin-backup-operations-backup-schedule-dispatch.processor.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-tests/unit/superadmin-backup-operations-backup-storage.adapter.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-tests/unit/superadmin-backup-operations-execution-authorization.service.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-financial-ledger-entry.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-invoice.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-credit-note-issue-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-payment-failure-policy-update-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-financial-ledger-entry.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-invoice.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/{timestamp}-SuperadminBillingInvoices-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-financial-ledger-entry.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-invoice.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-credit-note-issue.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-orchestrator.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-payment-failure-policy-update.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-activity-report-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-admin-change-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-activate-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-close-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-deactivate-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-export-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-report-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-restore-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-suspend-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-close-safety-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-plan-change-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-activity-report.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-admin-change.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-activate.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-close.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-deactivate.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-export.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-report.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-restore.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-suspend.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-close-safety.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-orchestrator.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-plan-change.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-notice.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-jobs/superadmin-communication-notices-notice-broadcast.processor.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-mappers/superadmin-communication-notices-notice.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/{timestamp}-SuperadminCommunicationNotices-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-notice.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-services/superadmin-communication-notices-execution-authorization.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-tests/unit/superadmin-communication-notices-execution-authorization.service.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-tests/unit/superadmin-communication-notices-notice-broadcast.processor.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-adapters/superadmin-communication-notification-center-notification-delivery.adapter.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-controllers/superadmin-communication-notification-center-realtime.gateway.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-domain/superadmin-communication-notification-center-notification-delivery-attempt.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-domain/superadmin-communication-notification-center-notification-template.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-domain/superadmin-communication-notification-center-notification.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-jobs/superadmin-communication-notification-center-notification-dispatch.processor.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-jobs/superadmin-communication-notification-center-notification-retry.processor.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-mappers/superadmin-communication-notification-center-notification-delivery-attempt.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-mappers/superadmin-communication-notification-center-notification-template.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-mappers/superadmin-communication-notification-center-notification.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-migrations/{timestamp}-SuperadminCommunicationNotificationCenter-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-repositories/superadmin-communication-notification-center-notification-delivery-attempt.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-repositories/superadmin-communication-notification-center-notification-template.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-repositories/superadmin-communication-notification-center-notification.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-repositories/superadmin-communication-notification-center-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-services/superadmin-communication-notification-center-execution-authorization.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-services/superadmin-communication-notification-center-orchestrator.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-tests/unit/superadmin-communication-notification-center-execution-authorization.service.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-tests/unit/superadmin-communication-notification-center-notification-delivery.adapter.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-tests/unit/superadmin-communication-notification-center-notification-dispatch.processor.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-tests/unit/superadmin-communication-notification-center-notification-retry.processor.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-overview/overview-dto/superadmin-data-resilience-overview-sandbox-drill-request-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-overview/overview-services/superadmin-data-resilience-overview-sandbox-drill-request.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-adapters/superadmin-export-management-export-artifact-storage.adapter.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-domain/superadmin-export-management-export-job.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-jobs/superadmin-export-management-export-execution.processor.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-jobs/superadmin-export-management-export-expiry.processor.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-mappers/superadmin-export-management-export-job.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-migrations/{timestamp}-SuperadminExportManagement-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-repositories/superadmin-export-management-export-job.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-repositories/superadmin-export-management-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-services/superadmin-export-management-execution-authorization.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-services/superadmin-export-management-orchestrator.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-tests/unit/superadmin-export-management-execution-authorization.service.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-tests/unit/superadmin-export-management-export-artifact-storage.adapter.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-tests/unit/superadmin-export-management-export-execution.processor.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-tests/unit/superadmin-export-management-export-expiry.processor.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-domain/superadmin-features-overview-platform-feature-default.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-domain/superadmin-features-overview-tenant-feature-override.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-dto/superadmin-features-overview-branch-override-delete-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-dto/superadmin-features-overview-branch-override-save-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-dto/superadmin-features-overview-plan-entitlement-update-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-mappers/superadmin-features-overview-platform-feature-default.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-mappers/superadmin-features-overview-tenant-feature-override.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/{timestamp}-SuperadminFeaturesOverview-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-platform-feature-default.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-tenant-feature-override.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-seeds/superadmin-features-overview-approved-reference-data.seed.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-branch-override-delete.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-branch-override-save.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-plan-entitlement-update.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-adapters/superadmin-import-migration-import-file-storage.adapter.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-domain/superadmin-import-migration-import-batch.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-jobs/superadmin-import-migration-import-execution.processor.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-mappers/superadmin-import-migration-import-batch.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-migrations/{timestamp}-SuperadminImportMigration-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-batch.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-services/superadmin-import-migration-execution-authorization.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-services/superadmin-import-migration-orchestrator.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-tests/unit/superadmin-import-migration-execution-authorization.service.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-tests/unit/superadmin-import-migration-import-execution.processor.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-tests/unit/superadmin-import-migration-import-file-storage.adapter.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-domain/superadmin-integration-entitlements-plan-access-plan-provider-entitlement.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-mappers/superadmin-integration-entitlements-plan-access-plan-provider-entitlement.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-migrations/{timestamp}-SuperadminIntegrationEntitlementsPlanAccess-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-repositories/superadmin-integration-entitlements-plan-access-plan-provider-entitlement.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-repositories/superadmin-integration-entitlements-plan-access-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-dto/superadmin-integrations-overview-api-guard-probe-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-services/superadmin-integrations-overview-api-guard-probe.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-adapters/superadmin-integrations-providers-provider-connectivity.adapter.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-domain/superadmin-integrations-providers-integration-provider.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-mappers/superadmin-integrations-providers-integration-provider.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-migrations/{timestamp}-SuperadminIntegrationsProviders-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-repositories/superadmin-integrations-providers-integration-provider.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-repositories/superadmin-integrations-providers-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-tests/unit/superadmin-integrations-providers-provider-connectivity.adapter.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-domain/superadmin-libraries-onboarding-setup-onboarding-state.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-jobs/superadmin-libraries-onboarding-setup-tenant-provisioning.processor.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-mappers/superadmin-libraries-onboarding-setup-onboarding-state.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-migrations/{timestamp}-SuperadminLibrariesOnboardingSetup-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-repositories/superadmin-libraries-onboarding-setup-onboarding-state.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-repositories/superadmin-libraries-onboarding-setup-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-execution-authorization.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-orchestrator.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-tests/unit/superadmin-libraries-onboarding-setup-execution-authorization.service.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-tests/unit/superadmin-libraries-onboarding-setup-tenant-provisioning.processor.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-account-create-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-branch-add-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-branch-manager-assignment-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-impersonation-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-manager-module-update-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-account-create.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-branch-add.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-branch-manager-assignment.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-impersonation.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-manager-module-update.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-orchestrator.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-pricing-plan.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-mappers/superadmin-plans-pricing-catalog-pricing-plan.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-migrations/{timestamp}-SuperadminPlansPricingCatalog-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-seeds/superadmin-plans-pricing-catalog-approved-reference-data.seed.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-promotion.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-mappers/superadmin-plans-promotions-promotion.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/{timestamp}-SuperadminPlansPromotions-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-promotion.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-adapters/superadmin-restore-operations-snapshot-storage.adapter.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-domain/superadmin-restore-operations-restore-drill.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-domain/superadmin-restore-operations-restore-execution.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-jobs/superadmin-restore-operations-restore-execution.processor.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-jobs/superadmin-restore-operations-sandbox-drill.processor.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-mappers/superadmin-restore-operations-restore-drill.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-mappers/superadmin-restore-operations-restore-execution.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-migrations/{timestamp}-SuperadminRestoreOperations-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-repositories/superadmin-restore-operations-restore-drill.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-repositories/superadmin-restore-operations-restore-execution.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-repositories/superadmin-restore-operations-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-services/superadmin-restore-operations-execution-authorization.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-services/superadmin-restore-operations-orchestrator.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-tests/unit/superadmin-restore-operations-execution-authorization.service.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-tests/unit/superadmin-restore-operations-restore-execution.processor.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-tests/unit/superadmin-restore-operations-sandbox-drill.processor.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-tests/unit/superadmin-restore-operations-snapshot-storage.adapter.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-domain/superadmin-retention-archive-archive-record.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-domain/superadmin-retention-archive-legal-hold.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-domain/superadmin-retention-archive-retention-rule.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-jobs/superadmin-retention-archive-retention-enforcement.processor.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-mappers/superadmin-retention-archive-archive-record.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-mappers/superadmin-retention-archive-legal-hold.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-mappers/superadmin-retention-archive-retention-rule.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-migrations/{timestamp}-SuperadminRetentionArchive-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-repositories/superadmin-retention-archive-archive-record.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-repositories/superadmin-retention-archive-legal-hold.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-repositories/superadmin-retention-archive-retention-rule.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-repositories/superadmin-retention-archive-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-services/superadmin-retention-archive-execution-authorization.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-services/superadmin-retention-archive-orchestrator.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-tests/unit/superadmin-retention-archive-execution-authorization.service.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-tests/unit/superadmin-retention-archive-retention-enforcement.processor.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-dto/superadmin-security-active-sessions-session-export-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-dto/superadmin-security-active-sessions-session-policy-update-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-dto/superadmin-security-active-sessions-session-revoke-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-services/superadmin-security-active-sessions-session-export.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-services/superadmin-security-active-sessions-session-policy-update.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-services/superadmin-security-active-sessions-session-revoke.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-domain/superadmin-security-ip-firewall-ip-rule.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-dto/superadmin-security-ip-firewall-firewall-rule-delete-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-dto/superadmin-security-ip-firewall-firewall-rule-update-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-mappers/superadmin-security-ip-firewall-ip-rule.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-migrations/{timestamp}-SuperadminSecurityIpFirewall-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-repositories/superadmin-security-ip-firewall-ip-rule.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-repositories/superadmin-security-ip-firewall-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-seeds/superadmin-security-ip-firewall-approved-reference-data.seed.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-services/superadmin-security-ip-firewall-firewall-rule-delete.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-services/superadmin-security-ip-firewall-firewall-rule-update.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-domain/superadmin-security-login-security-login-policy.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-mappers/superadmin-security-login-security-login-policy.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-migrations/{timestamp}-SuperadminSecurityLoginSecurity-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-repositories/superadmin-security-login-security-login-policy.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-repositories/superadmin-security-login-security-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-seeds/superadmin-security-login-security-approved-reference-data.seed.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-domain/superadmin-security-mfa-mfa-policy.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-dto/superadmin-security-mfa-recovery-code-management-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-mappers/superadmin-security-mfa-mfa-policy.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-migrations/{timestamp}-SuperadminSecurityMfa-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-repositories/superadmin-security-mfa-mfa-policy.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-repositories/superadmin-security-mfa-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-seeds/superadmin-security-mfa-approved-reference-data.seed.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-services/superadmin-security-mfa-recovery-code-management.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-domain/superadmin-security-password-policy-password-policy.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-mappers/superadmin-security-password-policy-password-policy.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-migrations/{timestamp}-SuperadminSecurityPasswordPolicy-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-repositories/superadmin-security-password-policy-password-policy.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-repositories/superadmin-security-password-policy-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-seeds/superadmin-security-password-policy-approved-reference-data.seed.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-domain/superadmin-security-threats-threat-record.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-mappers/superadmin-security-threats-threat-record.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-migrations/{timestamp}-SuperadminSecurityThreats-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-repositories/superadmin-security-threats-threat-record.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-repositories/superadmin-security-threats-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-domain/superadmin-settings-branding-branding-setting.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-mappers/superadmin-settings-branding-branding-setting.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-migrations/{timestamp}-SuperadminSettingsBranding-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-repositories/superadmin-settings-branding-branding-setting.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-repositories/superadmin-settings-branding-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-seeds/superadmin-settings-branding-approved-reference-data.seed.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-domain/superadmin-settings-general-platform-setting.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-dto/superadmin-settings-general-branch-defaults-policy-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-dto/superadmin-settings-general-gst-tax-policy-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-dto/superadmin-settings-general-maintenance-mode-policy-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-dto/superadmin-settings-general-platform-regional-policy-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-dto/superadmin-settings-general-retention-policy-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-dto/superadmin-settings-general-security-policy-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-dto/superadmin-settings-general-settings-export-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-dto/superadmin-settings-general-subscription-grace-policy-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-dto/superadmin-settings-general-upload-restrictions-policy-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-mappers/superadmin-settings-general-platform-setting.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-migrations/{timestamp}-SuperadminSettingsGeneral-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-repositories/superadmin-settings-general-platform-setting.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-repositories/superadmin-settings-general-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-seeds/superadmin-settings-general-approved-reference-data.seed.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-services/superadmin-settings-general-branch-defaults-policy.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-services/superadmin-settings-general-gst-tax-policy.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-services/superadmin-settings-general-maintenance-mode-policy.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-services/superadmin-settings-general-platform-regional-policy.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-services/superadmin-settings-general-retention-policy.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-services/superadmin-settings-general-security-policy.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-services/superadmin-settings-general-settings-export.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-services/superadmin-settings-general-subscription-grace-policy.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-services/superadmin-settings-general-upload-restrictions-policy.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-domain/superadmin-settings-library-configuration-library-configuration.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-mappers/superadmin-settings-library-configuration-library-configuration.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-migrations/{timestamp}-SuperadminSettingsLibraryConfiguration-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-repositories/superadmin-settings-library-configuration-library-configuration.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-repositories/superadmin-settings-library-configuration-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-seeds/superadmin-settings-library-configuration-approved-reference-data.seed.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-dto/superadmin-subscriptions-active-subscribers-bulk-whatsapp-dispatch-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-services/superadmin-subscriptions-active-subscribers-bulk-whatsapp-dispatch.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-domain/superadmin-subscriptions-overview-subscription.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-action-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-history-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-subscription.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/{timestamp}-SuperadminSubscriptionsOverview-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-subscription.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-orchestrator.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-action.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-history.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-domain/superadmin-support-tickets-support-ticket.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-dto/superadmin-support-tickets-support-access-grant-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-dto/superadmin-support-tickets-support-access-revoke-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-dto/superadmin-support-tickets-ticket-escalate-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-dto/superadmin-support-tickets-ticket-reopen-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-dto/superadmin-support-tickets-ticket-resolve-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-mappers/superadmin-support-tickets-support-ticket.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-migrations/{timestamp}-SuperadminSupportTickets-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-services/superadmin-support-tickets-orchestrator.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-services/superadmin-support-tickets-support-access-grant.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-services/superadmin-support-tickets-support-access-revoke.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-services/superadmin-support-tickets-ticket-escalate.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-services/superadmin-support-tickets-ticket-reopen.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-services/superadmin-support-tickets-ticket-resolve.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-dto/superadmin-system-health-overview-diagnostic-execution-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-dto/superadmin-system-health-overview-health-export-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-dto/superadmin-system-health-overview-service-restart-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-services/superadmin-system-health-overview-diagnostic-execution.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-services/superadmin-system-health-overview-health-export.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-services/superadmin-system-health-overview-service-restart.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-domain/superadmin-usage-quota-requests-quota-request.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-mappers/superadmin-usage-quota-requests-quota-request.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-migrations/{timestamp}-SuperadminUsageQuotaRequests-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-quota-request.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-orchestrator.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-bulk-whatsapp-dispatch-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-bulk-whatsapp-dispatch.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-dto/superadmin-users-roles-permissions-user-security-audit-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-dto/superadmin-users-roles-permissions-user-security-controls-request.dto.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-services/superadmin-users-roles-permissions-user-security-audit.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-services/superadmin-users-roles-permissions-user-security-controls.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-adapters/superadmin-webhooks-endpoints-deliveries-outbound-webhook.adapter.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-domain/superadmin-webhooks-endpoints-deliveries-webhook-delivery.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-domain/superadmin-webhooks-endpoints-deliveries-webhook-endpoint.domain.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-jobs/superadmin-webhooks-endpoints-deliveries-webhook-delivery-retry.processor.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-mappers/superadmin-webhooks-endpoints-deliveries-webhook-delivery.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-mappers/superadmin-webhooks-endpoints-deliveries-webhook-endpoint.mapper.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-migrations/{timestamp}-SuperadminWebhooksEndpointsDeliveries-CreateApprovedSchema.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-repositories/superadmin-webhooks-endpoints-deliveries-webhook-delivery.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-repositories/superadmin-webhooks-endpoints-deliveries-webhook-endpoint.entity.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-repositories/superadmin-webhooks-endpoints-deliveries-write.repository.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-services/superadmin-webhooks-endpoints-deliveries-execution-authorization.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-services/superadmin-webhooks-endpoints-deliveries-orchestrator.service.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-tests/unit/superadmin-webhooks-endpoints-deliveries-execution-authorization.service.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-tests/unit/superadmin-webhooks-endpoints-deliveries-outbound-webhook.adapter.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-tests/unit/superadmin-webhooks-endpoints-deliveries-webhook-delivery-retry.processor.spec.ts",
+      "changeType": "ADDED",
+      "status": "CONDITIONAL_STRUCTURAL_RESERVATION",
+      "implementation": "NOT_STARTED"
+    },
+    {
+      "path": "backend/superadmin-structure-status.json",
+      "changeType": "MODIFIED",
+      "status": "STRUCTURAL_TRACKER_RECONCILIATION"
+    },
+    {
+      "path": "backend/progress.json",
+      "changeType": "MODIFIED",
+      "status": "STRUCTURAL_TRACKER_RECONCILIATION"
+    },
+    {
+      "path": "backend/master-module-tracker.json",
+      "changeType": "MODIFIED",
+      "status": "STRUCTURAL_TRACKER_RECONCILIATION"
+    },
+    {
+      "path": "backend/physical-change-ledger.json",
+      "changeType": "MODIFIED",
+      "status": "STRUCTURAL_TRACKER_RECONCILIATION"
+    },
+    {
+      "path": "backend/superadmin-structure-readme.md",
+      "changeType": "MODIFIED",
+      "status": "STRUCTURAL_TRACKER_RECONCILIATION"
     }
   ],
-  "conditionalDeferred": [
+  "conditionalDeferred": [],
+  "runtime": "NOT_RUN",
+  "previousCommit": "2ebbf3b2ed3e8658273dbf8dc11e99f3a123560a",
+  "conditionalApplicabilityPending": [
     "backend/src/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-logging.interceptor.ts",
     "backend/src/backend-superadmin/superadmin-core/superadmin-middleware/superadmin-core-trusted-platform-context.middleware.ts",
     "backend/src/backend-superadmin/superadmin-core/superadmin-tests/superadmin-core-logging.interceptor.spec.ts",
@@ -11763,5 +14029,5 @@
     "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-tests/unit/superadmin-webhooks-endpoints-deliveries-outbound-webhook.adapter.spec.ts",
     "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-tests/unit/superadmin-webhooks-endpoints-deliveries-webhook-delivery-retry.processor.spec.ts"
   ],
-  "runtime": "NOT_RUN"
+  "releaseGate": "NOT_PASSED"
 }

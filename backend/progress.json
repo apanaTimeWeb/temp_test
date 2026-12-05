@@ -1,8 +1,18 @@
 {
   "scope": "superadmin",
   "stage": "STRUCTURAL_SCAFFOLD",
-  "status": "PATHS_RESERVED",
+  "status": "ALL_PROPOSED_PATHS_RESERVED",
   "implementation": "NOT_STARTED",
   "runtime": "NOT_RUN",
-  "rule67": "PENDING"
+  "rule67": "PENDING",
+  "proposedFilePaths": 2650,
+  "baselineReservedFiles": 2277,
+  "conditionalReservedFiles": 373,
+  "missingProposedPaths": 0,
+  "proposedDirectories": 1115,
+  "superadminCorePaths": 20,
+  "proposedDomains": 25,
+  "proposedSubmodules": 46,
+  "conditionalApplicability": "PENDING",
+  "releaseGate": "NOT_PASSED"
 }

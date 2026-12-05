@@ -1,10 +1,10 @@
 {
-  "status": "STRUCTURAL_SCAFFOLD_ONLY",
+  "status": "ALL_PROPOSED_PATHS_RESERVED",
   "sourceBlueprint": "superadmin-final-consolidated-structure.txt",
   "domains": 25,
   "submodules": 46,
   "baselineReservedFiles": 2277,
-  "conditionalDeferredFiles": 373,
+  "conditionalDeferredFiles": 0,
   "conditionalPaths": [
     "backend/src/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-logging.interceptor.ts",
     "backend/src/backend-superadmin/superadmin-core/superadmin-middleware/superadmin-core-trusted-platform-context.middleware.ts",
@@ -384,5 +384,15 @@
   "implementationStatus": "NOT_STARTED",
   "runtimeVerification": "NOT_RUN",
   "rule67": "PENDING",
-  "baseCommit": "7b7ed934f3907546ea08dc8a5237912dc7d1a1d5"
+  "baseCommit": "7b7ed934f3907546ea08dc8a5237912dc7d1a1d5",
+  "proposedFilePaths": 2650,
+  "conditionalReservedFiles": 373,
+  "missingProposedPaths": 0,
+  "proposedDirectories": 1115,
+  "superadminCorePaths": 20,
+  "proposedDomains": 25,
+  "proposedSubmodules": 46,
+  "conditionalApplicabilityPending": 373,
+  "previousCommit": "2ebbf3b2ed3e8658273dbf8dc11e99f3a123560a",
+  "structuralEvidence": "Expected tree calculated; physical readback required after commit."
 }

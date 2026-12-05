@@ -6,27 +6,39 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 48,
+          "conditionalPathsReserved": 4,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 48,
+          "conditionalPathsReserved": 4,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 48,
+          "conditionalPathsReserved": 4,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 48,
+          "conditionalPathsReserved": 4,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -35,9 +47,12 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys-rate-limits",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 60,
+          "conditionalPathsReserved": 10,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -46,9 +61,12 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 65,
+          "conditionalPathsReserved": 17,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -57,9 +75,12 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 59,
+          "conditionalPathsReserved": 13,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -68,9 +89,12 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 76,
+          "conditionalPathsReserved": 23,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -79,15 +103,21 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 59,
+          "conditionalPathsReserved": 9,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 73,
+          "conditionalPathsReserved": 21,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -96,9 +126,12 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 38,
+          "conditionalPathsReserved": 0,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -107,9 +140,12 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-overview",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 50,
+          "conditionalPathsReserved": 2,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -118,9 +154,12 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 66,
+          "conditionalPathsReserved": 14,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -129,9 +168,12 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 67,
+          "conditionalPathsReserved": 15,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -140,9 +182,12 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 62,
+          "conditionalPathsReserved": 12,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -151,9 +196,12 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 45,
+          "conditionalPathsReserved": 5,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -162,21 +210,30 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-logs",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 35,
+          "conditionalPathsReserved": 0,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 36,
+          "conditionalPathsReserved": 2,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 53,
+          "conditionalPathsReserved": 7,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -185,21 +242,30 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 50,
+          "conditionalPathsReserved": 10,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 58,
+          "conditionalPathsReserved": 11,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 41,
+          "conditionalPathsReserved": 0,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -208,15 +274,21 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 50,
+          "conditionalPathsReserved": 6,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 49,
+          "conditionalPathsReserved": 5,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -225,9 +297,12 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 67,
+          "conditionalPathsReserved": 17,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -236,9 +311,12 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 66,
+          "conditionalPathsReserved": 16,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -247,45 +325,66 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 41,
+          "conditionalPathsReserved": 6,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 52,
+          "conditionalPathsReserved": 10,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 46,
+          "conditionalPathsReserved": 6,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 48,
+          "conditionalPathsReserved": 8,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-overview",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 34,
+          "conditionalPathsReserved": 0,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 46,
+          "conditionalPathsReserved": 6,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 47,
+          "conditionalPathsReserved": 5,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -294,21 +393,30 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 46,
+          "conditionalPathsReserved": 6,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 66,
+          "conditionalPathsReserved": 24,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 46,
+          "conditionalPathsReserved": 6,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -317,15 +425,21 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 37,
+          "conditionalPathsReserved": 2,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 56,
+          "conditionalPathsReserved": 10,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -334,9 +448,12 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 60,
+          "conditionalPathsReserved": 16,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -345,15 +462,21 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 37,
+          "conditionalPathsReserved": 0,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 50,
+          "conditionalPathsReserved": 6,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -362,15 +485,21 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 40,
+          "conditionalPathsReserved": 0,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 52,
+          "conditionalPathsReserved": 6,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -379,15 +508,21 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-directory",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 49,
+          "conditionalPathsReserved": 2,
+          "contractFreeze": "PENDING"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 51,
+          "conditionalPathsReserved": 4,
+          "contractFreeze": "PENDING"
         }
       ]
     },
@@ -396,11 +531,15 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries",
-          "status": "STRUCTURAL_SCAFFOLD_ONLY",
+          "status": "ALL_PROPOSED_PATHS_RESERVED",
           "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN"
+          "verification": "NOT_RUN",
+          "proposedFilePaths": 65,
+          "conditionalPathsReserved": 15,
+          "contractFreeze": "PENDING"
         }
       ]
     }
-  ]
+  ],
+  "status": "ALL_PROPOSED_PATHS_RESERVED"
 }
