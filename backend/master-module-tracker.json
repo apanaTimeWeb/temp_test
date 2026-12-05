@@ -536,8 +536,8 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview",
           "status": "CONDITIONAL_SOURCE_IMPLEMENTED",
-          "implementation": "PARTIAL_INTERNAL_ADAPTERS_HOST_UNBOUND",
-          "verification": "LOCAL_MOCK_PORT_TESTS_PASS; POSTGRES_NOT_RUN",
+          "implementation": "PARTIAL_CONDITIONAL_READ_PERSISTENCE_HOST_UNBOUND",
+          "verification": "LOCAL_MOCK_QUERY_TESTS_PASS; POSTGRES_DEFERRED_TO_HOST_RUNTIME",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_features/features_overview/page.tsx",
           "databaseArchitecture": {
@@ -557,7 +557,8 @@
               "plan_feature_entitlements"
             ],
             "verification": "backend/database-architecture/entity-phase1/phase7/plan-quota-usage-verification.json",
-            "adapterVerification": "backend/database-architecture/entity-phase1/phase7/scoped-adapters-verification.json"
+            "adapterVerification": "backend/database-architecture/entity-phase1/phase7/scoped-adapters-verification.json",
+            "candidateSnapshotVerification": "backend/database-architecture/entity-phase1/phase7/candidate-snapshot-persistence-verification.json"
           }
         },
         {
@@ -1483,8 +1484,8 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests",
           "status": "CONDITIONAL_SOURCE_IMPLEMENTED",
-          "implementation": "PARTIAL_INTERNAL_ADAPTERS_HOST_UNBOUND",
-          "verification": "LOCAL_MOCK_PORT_TESTS_PASS; POSTGRES_NOT_RUN",
+          "implementation": "PARTIAL_CONDITIONAL_READ_PERSISTENCE_HOST_UNBOUND",
+          "verification": "LOCAL_MOCK_QUERY_TESTS_PASS; POSTGRES_DEFERRED_TO_HOST_RUNTIME",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_usage/usage_quota_requests/page.tsx",
           "databaseArchitecture": {
@@ -1503,7 +1504,8 @@
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": [],
             "verification": "backend/database-architecture/entity-phase1/phase7/plan-quota-usage-verification.json",
-            "adapterVerification": "backend/database-architecture/entity-phase1/phase7/scoped-adapters-verification.json"
+            "adapterVerification": "backend/database-architecture/entity-phase1/phase7/scoped-adapters-verification.json",
+            "candidateSnapshotVerification": "backend/database-architecture/entity-phase1/phase7/candidate-snapshot-persistence-verification.json"
           }
         }
       ]
@@ -2102,6 +2104,25 @@
       "strictRepositoryTypecheck": "PASS",
       "postgresHarnessSyntax": "PASS",
       "gitBlobsMatched": 3,
+      "registeredEntitySources": 27,
+      "conditionalEntitySources": 7,
+      "totalEntitySources": 34,
+      "remainingWithoutEntitySource": 41,
+      "totalMigrationSources": 22,
+      "closure": "NOT_VERIFIED"
+    },
+    "candidateSnapshotPersistence": {
+      "status": "CONDITIONAL_READ_ONLY_PERSISTENCE_SOURCE_IMPLEMENTED_HOST_UNBOUND",
+      "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+      "sourceCommit": "22312a5b81eba27771daecb2805cc6239692e01c",
+      "verification": "backend/database-architecture/entity-phase1/phase7/candidate-snapshot-persistence-verification.json",
+      "addedRepositories": 2,
+      "addedUnitTestFiles": 2,
+      "localMockQueryTestsPassed": 13,
+      "localMockQueryTestsFailed": 0,
+      "strictRepositoryAndDomainTypecheck": "PASS",
+      "gitBlobsMatched": 4,
+      "existingDomainBlobsMatched": 4,
       "registeredEntitySources": 27,
       "conditionalEntitySources": 7,
       "totalEntitySources": 34,
