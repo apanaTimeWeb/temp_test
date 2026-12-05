@@ -46,5 +46,13 @@
   "postgresRuntime": "NOT_RUN",
   "rule67": "FRONTEND_CHANGE_REQUIRED; no public API implementation",
   "rule77": "Owner broad approval recorded, selected pins published; exact compatibility/transitive vulnerability audit pending",
-  "closure": "NOT_VERIFIED"
+  "closure": "NOT_VERIFIED",
+  "followup": {
+    "registryAdapter": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED",
+    "postgresHarness": "SOURCE_CREATED_NOT_RUN",
+    "baseCoreCommit": "f8aec51419246f5c54c57d9dd0a8ec40b8817b06",
+    "manifestLock": "NOT_GENERATED",
+    "exactIntegrationTypecheck": "NOT_RUN",
+    "approvedDevelopmentBranch": "837fe4925ab85c2e8cd8ab0e21f9064cfa289200"
+  }
 }

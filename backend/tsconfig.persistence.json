@@ -23,6 +23,8 @@
     "src/core/database/master-schema.registry.ts",
     "src/core/database/typeorm-master-data-source.ts",
     "src/core/**/repositories/*.entity.ts",
-    "src/core/**/migrations/master/*.ts"
+    "src/core/**/migrations/master/*.ts",
+    "src/core/tenant-registry/repositories/core-master-tenant-registry.repository.ts",
+    "src/core/database/tenant-registry.ts"
   ]
 }

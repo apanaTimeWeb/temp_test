@@ -45,7 +45,8 @@
     "revision": "R2",
     "repairedSourceFindings": 4,
     "approvalCheckpoint": "database-architecture/fdb1/dependency-approval-checkpoint-r2.json",
-    "ormSource": "MASTER_CORE_COHORT_1"
+    "ormSource": "MASTER_CORE_COHORT_1",
+    "masterRegistryAdapter": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
   },
   "entityFirstPhase1": {
     "revision": "R3",
@@ -107,6 +108,8 @@
     "frontendChangeRequired": "backend/FRONTEND_CHANGE_REQUIRED.md",
     "remainingR3Candidates": 60,
     "runtime": "NOT_RUN",
-    "closure": "NOT_VERIFIED"
+    "closure": "NOT_VERIFIED",
+    "registryAdapter": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED",
+    "postgresHarness": "SOURCE_CREATED_NOT_RUN"
   }
 }

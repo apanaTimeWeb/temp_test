@@ -10,7 +10,8 @@
     "typecheck": "tsc -p tsconfig.persistence.json --noEmit",
     "build:persistence": "tsc -p tsconfig.persistence.json",
     "test:foundation": "node --experimental-transform-types tests/fdb1/foundation-smoke.ts",
-    "test:core-schema": "node --test tests/entity-first/core-schema-static.test.mjs"
+    "test:core-schema": "node --test tests/entity-first/core-schema-static.test.mjs",
+    "test:core-postgres": "node --test tests/entity-first/core-postgres.integration.test.mjs"
   },
   "dependencies": {
     "typeorm": "1.1.3",

@@ -18,7 +18,7 @@ export function createMasterDataSource(policyInput: DatabasePolicy, connection: 
   invariant(Number.isInteger(connection.port) && connection.port > 0 && connection.port <= 65535, 'DATABASE.CONFIG.PORT_INVALID');
   invariant(Boolean(connection.username && connection.password && connection.ca), 'DATABASE.CONFIG.SECRET_REQUIRED');
   return new DataSource({
-    type: 'postgres', database: policy.masterDatabase,
+    type: 'postgres', database: policy.masterDatabase, schema: 'public',
     host: connection.host, port: connection.port, username: connection.username, password: connection.password,
     ssl: { ca: connection.ca, rejectUnauthorized: true },
     entities: MASTER_CORE_ENTITIES, migrations: MASTER_CORE_MIGRATIONS,
@@ -27,7 +27,7 @@ export function createMasterDataSource(policyInput: DatabasePolicy, connection: 
     installExtensions: false, migrationsTransactionMode: 'all',
     poolSize: policy.masterPool,
     extra: {
-      max: policy.masterPool, connectionTimeoutMillis: policy.acquireMs,
+      max: policy.masterPool, options: '-c search_path=public', connectionTimeoutMillis: policy.acquireMs,
       idleTimeoutMillis: policy.idleMs, statement_timeout: policy.statementMs,
       idle_in_transaction_session_timeout: policy.transactionMs
     },

@@ -1,0 +1,19 @@
+{
+  "baseCommit": "f8aec51419246f5c54c57d9dd0a8ec40b8817b06",
+  "scope": "Persistent master registry repository + disposable PostgreSQL integration test",
+  "newSource": [
+    "backend/src/core/tenant-registry/repositories/core-master-tenant-registry.repository.ts",
+    "backend/tests/entity-first/core-postgres.integration.test.mjs"
+  ],
+  "changed": [
+    "backend/src/core/database/typeorm-master-data-source.ts",
+    "backend/package.json",
+    "backend/tsconfig.persistence.json",
+    "backend/INTEGRATION_GUIDE.md",
+    "backend/database-architecture/entity-phase1/core-entities/verification.json",
+    "backend/progress.json",
+    "backend/master-module-tracker.json"
+  ],
+  "runtime": "NOT_RUN",
+  "release": "NOT_VERIFIED"
+}

@@ -1586,6 +1586,8 @@
     "source": "backend/src/core",
     "remainingR3Candidates": 60,
     "frontendChangeRequired": true,
-    "release": "NOT_VERIFIED"
+    "release": "NOT_VERIFIED",
+    "registryAdapter": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED",
+    "postgresHarness": "NOT_RUN"
   }
 }
