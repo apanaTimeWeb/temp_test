@@ -1,0 +1,110 @@
+[
+  {
+    "id": "D01",
+    "title": "Canonical tenant identity",
+    "decision": "Approve libraries vs tenants/gyms naming and mapping of frontend libraryId/tenantId to normative gymId; no silent contract rename.",
+    "status": "NOT_VERIFIED",
+    "foundationBoundary": "DERIVED_AND_IMPLEMENTED_AS_INTERNAL_PORT",
+    "resolutionRef": "backend/database-architecture/fdb1/ownership-decisions.json",
+    "physicalSchemaApproval": "PENDING",
+    "phase1R3Disposition": "Canonical core boundary retained; library directory vs provisioning contract conflict recorded"
+  },
+  {
+    "id": "D02",
+    "title": "Global identity / RBAC",
+    "decision": "Approve core owner, global versus tenant role scopes, unique email/login/assignment rules, session and MFA custody.",
+    "status": "NOT_VERIFIED",
+    "foundationBoundary": "DERIVED_AND_IMPLEMENTED_AS_INTERNAL_PORT",
+    "resolutionRef": "backend/database-architecture/fdb1/ownership-decisions.json",
+    "physicalSchemaApproval": "PENDING",
+    "phase1R3Disposition": "Requires active owner contract review"
+  },
+  {
+    "id": "D03",
+    "title": "Branch ownership",
+    "decision": "Approve one tenant branch authority across SA/Admin/Manager; decide master directory projection; branch/gym composite integrity.",
+    "status": "NOT_VERIFIED",
+    "phase1R3Disposition": "Requires active owner contract review"
+  },
+  {
+    "id": "D04",
+    "title": "SaaS billing",
+    "decision": "Approve SaaS plan prices, currency and unit conversions, subscription state/ID mapping, invoice numbering and taxes. Ledger accounting chart, provider authority and reversals require explicit decision; no UI-derived payment/top-up.",
+    "status": "NOT_VERIFIED",
+    "phase1R3Disposition": "Requires active owner contract review"
+  },
+  {
+    "id": "D05",
+    "title": "Feature & settings ownership",
+    "decision": "Resolve security/general settings, retention/backup settings, branding/profile/defaults overlap; no competing mutable source.",
+    "status": "NOT_VERIFIED",
+    "phase1R3Disposition": "Requires active owner contract review"
+  },
+  {
+    "id": "D06",
+    "title": "Shared notices / notifications",
+    "decision": "Resolve shared notice endpoints and tenant-origin messaging, audience/read status/idempotency scope; no duplicate entity owner.",
+    "status": "NOT_VERIFIED",
+    "phase1R3Disposition": "Requires active owner contract review"
+  },
+  {
+    "id": "D07",
+    "title": "Support and data resilience",
+    "decision": "Approve detail flows and access scope; provider storage, backup/restore/import/export authority, safe retention, legal hold and privileged operations.",
+    "status": "NOT_VERIFIED",
+    "phase1R3Disposition": "Requires active owner contract review"
+  },
+  {
+    "id": "D08",
+    "title": "Integration/API keys/webhooks",
+    "decision": "Approve credential custody, event identity, allowlist/SSRF, retry lifecycle and rate policy precedence.",
+    "status": "NOT_VERIFIED",
+    "phase1R3Disposition": "Requires active owner contract review"
+  },
+  {
+    "id": "D09",
+    "title": "Analytics / usage",
+    "decision": "Approve immutable metric provenance and historical source, read projection/replica, usage meter collection; no fabricated KPI formula.",
+    "status": "NOT_VERIFIED",
+    "phase1R3Disposition": "Requires active owner contract review"
+  },
+  {
+    "id": "D10",
+    "title": "Tenant operational dependencies",
+    "decision": "Identify Admin/Manager owner contracts for member, staff, shift, seat, locker, membership-plan, accounting, attendance, local notifications and ledger; no SA duplicate table declarations.",
+    "status": "NOT_VERIFIED",
+    "phase1R3Disposition": "Requires active owner contract review"
+  },
+  {
+    "id": "D11",
+    "title": "Schema detail freeze",
+    "decision": "Review exact enum values, field lengths, NULL/default rules, JSON sub-schemas, uniqueness incl. NULL and soft delete, lifecycle/retention, FK delete/update policy; every candidate is unapproved.",
+    "status": "NOT_VERIFIED",
+    "phase1R3Disposition": "Requires active owner contract review"
+  },
+  {
+    "id": "D12",
+    "title": "Foundation / dependency approval",
+    "decision": "Confirm NestJS TypeORM runtime package/versions/lock, pg, approved config, migration tools, test packages and host paths (Rule 77); no installs or code in this phase.",
+    "status": "NOT_VERIFIED",
+    "phase1R3Disposition": "Rule 77 pending exact package compatibility/security approval; no install"
+  },
+  {
+    "id": "D13",
+    "title": "Rule 102 names",
+    "status": "NOT_VERIFIED",
+    "decision": "Review physical names overlay; approve explicit domain prefixes for non-shared Master tables, shared platform core names once."
+  },
+  {
+    "id": "D14",
+    "title": "Rule 103 idempotency storage",
+    "status": "NOT_VERIFIED",
+    "decision": "Approve durable Master idempotency schema, tenant equivalents, canonical scope key, encrypted/redacted replay and retention; no Redis-only implementation."
+  },
+  {
+    "id": "D15",
+    "title": "Conditional additions",
+    "status": "NOT_VERIFIED",
+    "decision": "Decide credit notes, promotion redemptions, user invitations, support access grants, notification recipients and plan-feature entitlements based on owner and frozen active contract."
+  }
+]

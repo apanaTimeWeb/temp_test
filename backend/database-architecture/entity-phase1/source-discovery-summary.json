@@ -1,0 +1,44 @@
+{
+  "archive": "library-frotnend.zip",
+  "archiveSha256": "9ad8462c3761465147a17ca87a25fca6ee449ffc85c43e7b72bf7d1f98d5c01d",
+  "crc": "PASS",
+  "uploadedArchitectureSha256": "78c94e1533990058c6828633a152ab47607c5d9ea3caedef64b6599fa75fbd3c",
+  "latestRepoRules": [
+    {
+      "name": "BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md",
+      "blob": "a3397c843163bb72461c6801e0cd3c67f333d79a",
+      "lines": 4417
+    },
+    {
+      "name": "BACKEND_ROLE_MODULE_CREATE_AUDIT_REPAIR_FROM_FRONTEND_V6_4.md",
+      "blob": "2cbf1d925e430b750d6b27e9d452d637a84983b0",
+      "lines": 11520
+    },
+    {
+      "name": "FORENSIC_FRONTEND_BACKEND_MOBILE_ARCHITECTURE_RULES_AUDITOR_V6.5.md",
+      "blob": "f7ddf43548a632c65ea9cfb3cf7e4b448f6ae436",
+      "lines": 6417
+    }
+  ],
+  "approvedBase": "837fe4925ab85c2e8cd8ab0e21f9064cfa289200",
+  "frontendTree": "ed45c98147b0c465eb0216aae3a8f6bfe25a33d0",
+  "backendSourceTree": "a43488b97b158cf7190c96d11cf54ab0aee157c9",
+  "staticEvidence": {
+    "roleFiles": 2087,
+    "leafFiles": 1897,
+    "nonLeafFiles": 190,
+    "tsTsxParsed": 1851,
+    "parseDiagnostics": 0,
+    "declaredFieldOccurrences": 5930,
+    "zodFieldOccurrences": 359,
+    "uiSignals": 4953,
+    "networkSignals": 234,
+    "literalUnionSignals": 45,
+    "markdownFiles": 183,
+    "mockFixtureTestNameSignals": 478,
+    "rawEvidenceSha256": "079fd49449513b08dff0892ec6ae0d6d1f0e46af20cbcf2ab026bafb1481a601",
+    "routeFieldSummarySha256": "f2efc9bc5cfa996029e196e23847a0ee37fe5b8db768bb1cee7e1158ce512425",
+    "deliveredEvidenceZipSha256": "d5e46772d4066de79148ce43b936122f6046050f950c77050b4e770cd2b3626e",
+    "note": "Full line-level raw evidence delivered separately in conversation ZIP; Git contains summary, selected source signals and proposed registry. AST counts include duplicates, props, schemas and tests; not semantic requirements or approved columns."
+  }
+}

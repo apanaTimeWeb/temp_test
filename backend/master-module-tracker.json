@@ -22,6 +22,11 @@
               "events_log"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -41,6 +46,11 @@
               "events_log"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -60,6 +70,11 @@
               "events_log"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -79,6 +94,11 @@
               "notification_delivery_attempts"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -100,6 +120,11 @@
             ],
             "readDependencies": [],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -121,6 +146,11 @@
             ],
             "readDependencies": [],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -147,6 +177,11 @@
               "users"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -174,6 +209,13 @@
               "ledger_journals"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": [
+              "credit_notes"
+            ]
           }
         },
         {
@@ -191,6 +233,11 @@
               "ledger_entries"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -210,6 +257,11 @@
               "payment_transaction_receipts"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -234,6 +286,11 @@
               "users"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -260,6 +317,11 @@
               "branches"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -290,6 +352,11 @@
               "backup_snapshots"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -316,6 +383,11 @@
               "users"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -342,6 +414,11 @@
               "import_batches"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -367,6 +444,11 @@
               "users"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -390,6 +472,13 @@
               "feature_definitions"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": [
+              "plan_feature_entitlements"
+            ]
           }
         },
         {
@@ -411,6 +500,11 @@
               "users"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -438,6 +532,11 @@
               "users"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -462,6 +561,11 @@
               "integration_providers"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -484,6 +588,11 @@
               "audit_logs"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -504,6 +613,11 @@
               "api_rate_limit_policies"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -520,6 +634,11 @@
             ],
             "readDependencies": [],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -543,6 +662,11 @@
               "libraries"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -563,6 +687,11 @@
               "saas_subscriptions"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -581,6 +710,11 @@
               "libraries"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -603,6 +737,11 @@
               "ledger_entries"
             ],
             "classification": "READ_ONLY_FINANCIAL_AUTHORITY_NOT_VERIFIED"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -626,6 +765,11 @@
               "notifications"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -645,6 +789,13 @@
               "users"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": [
+              "notification_recipients"
+            ]
           }
         },
         {
@@ -664,6 +815,11 @@
               "users"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -681,6 +837,11 @@
               "notification_delivery_attempts"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -702,6 +863,11 @@
             ],
             "readDependencies": [],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -718,6 +884,13 @@
             ],
             "readDependencies": [],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": [
+              "promotion_redemptions"
+            ]
           }
         }
       ]
@@ -745,6 +918,11 @@
               "audit_logs"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -766,6 +944,11 @@
               "user_sessions"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -782,6 +965,11 @@
               "audit_logs"
             ],
             "classification": "ALIAS_NO_DUPLICATE_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -800,6 +988,11 @@
               "users"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -816,6 +1009,11 @@
             ],
             "readDependencies": [],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -832,6 +1030,11 @@
             ],
             "readDependencies": [],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -853,6 +1056,11 @@
               "security_password_policies"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -869,6 +1077,11 @@
             ],
             "readDependencies": [],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -885,6 +1098,11 @@
             ],
             "readDependencies": [],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -906,6 +1124,11 @@
             ],
             "readDependencies": [],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -922,6 +1145,11 @@
             ],
             "readDependencies": [],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -938,6 +1166,11 @@
             ],
             "readDependencies": [],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -961,6 +1194,11 @@
               "libraries"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -980,6 +1218,11 @@
               "saas_plans"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -1007,6 +1250,11 @@
               "users"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -1028,6 +1276,11 @@
               "audit_logs"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -1042,6 +1295,11 @@
             "candidateTables": [],
             "readDependencies": [],
             "classification": "OBSERVABILITY_PROJECTION"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -1069,6 +1327,11 @@
               "backup_snapshots"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -1088,6 +1351,11 @@
               "users"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -1111,6 +1379,11 @@
               "roles"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -1130,6 +1403,11 @@
               "role_user_assignments"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         },
         {
@@ -1151,6 +1429,11 @@
               "role_user_assignments"
             ],
             "classification": "READ_PROJECTION_OR_SHARED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -1176,6 +1459,11 @@
               "events_log"
             ],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -1197,6 +1485,11 @@
             ],
             "readDependencies": [],
             "classification": "PROPOSED_OWNER"
+          },
+          "entityPhase1": {
+            "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
+            "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+            "proposedNewTables": []
           }
         }
       ]
@@ -1226,5 +1519,28 @@
     "revision": "R2",
     "smokeTestsPassed": 19,
     "dependencyApproval": "PENDING"
+  },
+  "entityFirstPhase1": {
+    "revision": "R3",
+    "status": "PARTIALLY_COMPLIANT",
+    "registry": "backend/database-architecture/entity-phase1/entity-candidate-registry-r3.json",
+    "routeReconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
+    "counts": {
+      "candidateTables": 76,
+      "masterCandidates": 74,
+      "tenantDependencyCandidates": 2,
+      "conditionalCandidates": 21,
+      "columns": 908,
+      "relationshipCandidates": 108,
+      "sameDbFkCandidates": 101,
+      "crossDbLogicalCandidates": 7,
+      "indexCandidates": 222,
+      "constraintAndIndexNames": 522,
+      "physicalNameAmendments": 52,
+      "dependencyLayers": 5,
+      "routeRows": 42,
+      "submodules": 57
+    },
+    "activeModuleBaselineFrozen": false
   }
 }

@@ -45,5 +45,36 @@
     "revision": "R2",
     "repairedSourceFindings": 4,
     "approvalCheckpoint": "database-architecture/fdb1/dependency-approval-checkpoint-r2.json"
+  },
+  "entityFirstPhase1": {
+    "revision": "R3",
+    "status": "PARTIALLY_COMPLIANT",
+    "phase": "GLOBAL_DISCOVERY_AND_SCHEMA_AMENDMENT",
+    "active_module": "libraries-overview (proposed next scope)",
+    "active_module_baseline_frozen": false,
+    "baseline_frozen": false,
+    "requirements_total_locked": false,
+    "counts": {
+      "candidateTables": 76,
+      "masterCandidates": 74,
+      "tenantDependencyCandidates": 2,
+      "conditionalCandidates": 21,
+      "columns": 908,
+      "relationshipCandidates": 108,
+      "sameDbFkCandidates": 101,
+      "crossDbLogicalCandidates": 7,
+      "indexCandidates": 222,
+      "constraintAndIndexNames": 522,
+      "physicalNameAmendments": 52,
+      "dependencyLayers": 5,
+      "routeRows": 42,
+      "submodules": 57
+    },
+    "verification": "backend/database-architecture/entity-phase1/phase1-verification.json",
+    "registry": "backend/database-architecture/entity-phase1/entity-candidate-registry-r3.json",
+    "rule67": "NOT_FROZEN",
+    "rule77": "PENDING",
+    "implementation": "NOT_STARTED_FOR_ENTITY_PHASE",
+    "runtime": "NOT_RUN"
   }
 }
