@@ -136,3 +136,18 @@ UI/UX impact: True conflicts and permission errors
 Migration/compatibility: Retain assignment history; authoritative closure
 Blocking severity: P0
 Can backend proceed without this change: NO — live feature parity blocked; independent schema source can proceed.
+
+## Change FCR-010 — Reconcile original ZIP and current repository API availability
+
+ID: FCR-010
+Frontend file: frontend/src/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/api/superadmin_libraries_onboarding_setup.api.ts; frontend/src/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.api.ts; frontend/src/app/frontend_superadmin/superadmin_branches/branches_overview/api/superadmin_branches_overview.api.ts
+Exact location: exported API contract status and fetch/create/update/transfer functions (current repository base 57dff905e28a598a80a52d5f4f5a8f2073421ad5)
+Current frontend behavior: profile/onboarding status unavailable, networkCallsEnabled false; branch functions return synthetic successes. Original ZIP adapters declare network calls.
+Required backend-compliant behavior: use mutually aligned, authenticated owner APIs and truthful responses; do not assume ZIP declarations are current live contracts.
+Architecture/security rule: 0G,39A,39B,67,83,103
+Required frontend change: reconcile two source versions, enable calls only after actual host contract and integration tests; preserve field/feature requirements from original ZIP.
+API contract impact: original ZIP directory, onboarding and profile API paths are source evidence only; current repository no verified live transport.
+UI/UX impact: real error/loading/empty and persisted results instead of synthetic success.
+Migration/compatibility: no synthetic IDs or fake data imported; verified existing tenant schema required.
+Blocking severity: P0
+Can backend proceed without this change: NO — API parity blocked; independent entity/migration source can proceed.

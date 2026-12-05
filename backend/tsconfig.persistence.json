@@ -41,6 +41,7 @@
     "src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-mappers/superadmin-branches-overview-manager-assignment.mapper.ts",
     "src/core/database/master-superadmin-schema.registry.ts",
     "src/core/database/tenant-schema.registry.ts",
-    "src/core/database/typeorm-tenant-data-source.ts"
+    "src/core/database/typeorm-tenant-data-source.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796476031685-SuperadminBranchesOverview-EnforceTenantAndHistory.ts"
   ]
 }

@@ -1,6 +1,7 @@
+import { SuperadminBranchesOverviewEnforceTenantAndHistory1796476031685 } from '../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796476031685-SuperadminBranchesOverview-EnforceTenantAndHistory.js';
 // RESPONSIBILITY: Explicit tenant-only branch schema registration.
 import { BranchEntity } from '../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { BranchManagerAssignmentEntity } from '../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-manager-assignment.entity.js';
 import { SuperadminBranchesOverviewCreateBranches1796475552645 } from '../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796475552645-SuperadminBranchesOverview-CreateBranches.js';
 export const TENANT_ENTITIES=[BranchEntity,BranchManagerAssignmentEntity];
-export const TENANT_MIGRATIONS=[SuperadminBranchesOverviewCreateBranches1796475552645];
+export const TENANT_MIGRATIONS = [SuperadminBranchesOverviewCreateBranches1796475552645, SuperadminBranchesOverviewEnforceTenantAndHistory1796476031685];

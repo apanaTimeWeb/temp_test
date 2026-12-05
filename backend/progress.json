@@ -147,6 +147,14 @@
     "domainTestsPassed": 3,
     "domainTypecheck": "PASS",
     "readbackChecksPassed": 99,
-    "verification": "backend/database-architecture/entity-phase1/phase4/committed-readback.json"
+    "verification": "backend/database-architecture/entity-phase1/phase4/committed-readback.json",
+    "hardening": {
+      "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796476031685-SuperadminBranchesOverview-EnforceTenantAndHistory.ts",
+      "newTenantChecks": 3,
+      "triggers": 2,
+      "sourcePreflight": "PASS",
+      "runtime": "NOT_RUN"
+    },
+    "totalPhase4MigrationSources": 3
   }
 }

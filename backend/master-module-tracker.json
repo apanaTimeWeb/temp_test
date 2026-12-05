@@ -1638,6 +1638,9 @@
     "domainTestsPassed": 3,
     "domainTypecheck": "PASS",
     "readbackChecksPassed": 99,
-    "verification": "backend/database-architecture/entity-phase1/phase4/committed-readback.json"
+    "verification": "backend/database-architecture/entity-phase1/phase4/committed-readback.json",
+    "hardening": "backend/database-architecture/entity-phase1/phase4/tenant-integrity-hardening.json",
+    "totalPhase4MigrationSources": 3,
+    "runtime": "NOT_RUN"
   }
 }
