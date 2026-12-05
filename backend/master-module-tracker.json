@@ -536,8 +536,8 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview",
           "status": "CONDITIONAL_SOURCE_IMPLEMENTED",
-          "implementation": "PARTIAL_HOST_UNBOUND",
-          "verification": "LOCAL_DOMAIN_TESTS_PASS; POSTGRES_NOT_RUN",
+          "implementation": "PARTIAL_INTERNAL_ADAPTERS_HOST_UNBOUND",
+          "verification": "LOCAL_MOCK_PORT_TESTS_PASS; POSTGRES_NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_features/features_overview/page.tsx",
           "databaseArchitecture": {
@@ -556,7 +556,8 @@
             "proposedNewTables": [
               "plan_feature_entitlements"
             ],
-            "verification": "backend/database-architecture/entity-phase1/phase7/plan-quota-usage-verification.json"
+            "verification": "backend/database-architecture/entity-phase1/phase7/plan-quota-usage-verification.json",
+            "adapterVerification": "backend/database-architecture/entity-phase1/phase7/scoped-adapters-verification.json"
           }
         },
         {
@@ -1452,8 +1453,8 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview",
           "status": "READ_PROJECTION_DOMAIN_SOURCE_ONLY",
-          "implementation": "PARTIAL_HOST_UNBOUND",
-          "verification": "LOCAL_DOMAIN_TESTS_PASS; POSTGRES_NOT_RUN",
+          "implementation": "PARTIAL_INTERNAL_ADAPTERS_HOST_UNBOUND",
+          "verification": "LOCAL_MOCK_PORT_TESTS_PASS; POSTGRES_NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_usage/usage_overview/page.tsx",
           "databaseArchitecture": {
@@ -1474,14 +1475,15 @@
             "status": "READ_PROJECTION_DOMAIN_SOURCE_ONLY",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": [],
-            "verification": "backend/database-architecture/entity-phase1/phase7/plan-quota-usage-verification.json"
+            "verification": "backend/database-architecture/entity-phase1/phase7/plan-quota-usage-verification.json",
+            "adapterVerification": "backend/database-architecture/entity-phase1/phase7/scoped-adapters-verification.json"
           }
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests",
           "status": "CONDITIONAL_SOURCE_IMPLEMENTED",
-          "implementation": "PARTIAL_HOST_UNBOUND",
-          "verification": "LOCAL_DOMAIN_TESTS_PASS; POSTGRES_NOT_RUN",
+          "implementation": "PARTIAL_INTERNAL_ADAPTERS_HOST_UNBOUND",
+          "verification": "LOCAL_MOCK_PORT_TESTS_PASS; POSTGRES_NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_usage/usage_quota_requests/page.tsx",
           "databaseArchitecture": {
@@ -1499,7 +1501,8 @@
             "status": "CONDITIONAL_SOURCE_IMPLEMENTED",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": [],
-            "verification": "backend/database-architecture/entity-phase1/phase7/plan-quota-usage-verification.json"
+            "verification": "backend/database-architecture/entity-phase1/phase7/plan-quota-usage-verification.json",
+            "adapterVerification": "backend/database-architecture/entity-phase1/phase7/scoped-adapters-verification.json"
           }
         }
       ]
@@ -1991,7 +1994,7 @@
     }
   ],
   "entityFirstPhase7": {
-    "status": "PARTIALLY_DELIVERED_CONDITIONAL_AND_DOMAIN_SOURCE",
+    "status": "PARTIALLY_DELIVERED_INTERNAL_ADAPTERS_HOST_UNBOUND",
     "sourceCommit": "af714d3ce9c7340d815206b3b48cc2e29c16469b",
     "verification": "backend/database-architecture/entity-phase1/phase7/quota-candidate-verification.json",
     "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-quota-request.entity.ts",
@@ -2066,6 +2069,23 @@
       "localTestsPassed": 25,
       "localTestsFailed": 0,
       "domainOnlyStrictTypecheck": "PASS",
+      "closure": "NOT_VERIFIED"
+    },
+    "scopedAdapters": {
+      "status": "INTERNAL_SCOPED_ADAPTER_SOURCE_IMPLEMENTED_HOST_UNBOUND",
+      "sourceCommit": "30d2d320adb2e14b41b2465e423f212aa73bf9a6",
+      "verification": "backend/database-architecture/entity-phase1/phase7/scoped-adapters-verification.json",
+      "addedServices": 4,
+      "addedTests": 4,
+      "localMockPortTestsPassed": 18,
+      "localMockPortTestsFailed": 0,
+      "strictSubsetTypecheck": "PASS",
+      "gitBlobsMatched": 14,
+      "registeredEntitySources": 27,
+      "conditionalEntitySources": 7,
+      "totalEntitySources": 34,
+      "remainingWithoutEntitySource": 41,
+      "totalMigrationSources": 22,
       "closure": "NOT_VERIFIED"
     }
   }
