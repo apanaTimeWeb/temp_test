@@ -12910,8 +12910,8 @@
   ],
   "implementedOwnershipOverlay": {
     "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
-    "sourceCommit": "5bd4a08b55a47b379b4b5aefdd36b26ec6d9d283",
-    "scope": "22 implemented tables; original 69-table candidate data and R3 76-candidate baseline remain historical proposals",
+    "sourceCommit": "8eef0caeadf235647ef5dba16b03d432151c21e3",
+    "scope": "24 implemented source tables, including two draft-only billing tables; R3 76 candidate proposal remains historical",
     "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
     "tables": [
       {
@@ -13111,7 +13111,26 @@
         "owner": "superadmin/subscriptions-overview",
         "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-subscription.entity.ts",
         "className": "SuperadminSubscriptionsOverviewSubscriptionEntity"
+      },
+      {
+        "logical": "platform_invoices",
+        "physical": "superadmin_billing_invoices",
+        "db": "MASTER_DB",
+        "scope": "PLATFORM_SCOPED_LIBRARY_LINKED",
+        "owner": "superadmin/billing-invoices",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-invoice.entity.ts",
+        "className": "SuperadminBillingInvoicesInvoiceEntity"
+      },
+      {
+        "logical": "platform_invoice_items",
+        "physical": "superadmin_billing_invoice_items",
+        "db": "MASTER_DB",
+        "scope": "PLATFORM_SCOPED_LIBRARY_LINKED",
+        "owner": "superadmin/billing-invoices",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-invoice-line-item.entity.ts",
+        "className": "SuperadminBillingInvoicesInvoiceLineItemEntity"
       }
-    ]
+    ],
+    "unresolvedR3": 51
   }
 }

@@ -207,5 +207,57 @@
     "ownerLocalPostgresHarnesses": 5,
     "runtime": "DEFERRED_TO_HOST_RUNTIME",
     "closure": "NOT_VERIFIED"
+  },
+  "entityFirstPhase6": {
+    "status": "PARTIALLY_DELIVERED_BLOCKED",
+    "sourceCommit": "8eef0caeadf235647ef5dba16b03d432151c21e3",
+    "stats": {
+      "entities": 2,
+      "migrations": 2,
+      "columns": 36,
+      "physicalForeignKeys": 3,
+      "checks": 8,
+      "uniqueConstraints": 2,
+      "indexes": 4
+    },
+    "implementedLogicalTables": [
+      "platform_invoices",
+      "platform_invoice_items"
+    ],
+    "deferred": [
+      {
+        "logical": "ledger_accounts",
+        "reason": "Accounting owner, chart and platform/tenant scope unresolved"
+      },
+      {
+        "logical": "ledger_journals",
+        "reason": "Rule119 balanced scoped immutable posting authority missing"
+      },
+      {
+        "logical": "ledger_entries",
+        "reason": "R3 master proposal lacks mandatory gym_id; Rule39A tenant ledger and master SaaS ledger distinction unresolved"
+      },
+      {
+        "logical": "payment_transaction_receipts",
+        "reason": "Verified provider identity/webhook/ledger contract absent; transactions projection not authoritative"
+      },
+      {
+        "logical": "credit_notes",
+        "reason": "Credit issuance, reversal and tax authority unresolved"
+      }
+    ],
+    "candidateBaseline": 76,
+    "cumulativeSourceEntities": 24,
+    "remainingCandidates": 51,
+    "noSeparateTable": 1,
+    "cumulativeMigrationSources": 15,
+    "masterMigrationSources": 13,
+    "registry": "backend/database-architecture/entity-phase1/phase6/implemented-phase6-schema.json",
+    "ledger": "backend/database-architecture/entity-phase1/phase6/verification-ledger.json",
+    "committedSourceChecksPassed": 62,
+    "runtime": "DEFERRED_TO_HOST_RUNTIME",
+    "rule67": "FRONTEND_CHANGE_REQUIRED",
+    "rule77": "ADDITIVE_DEPENDENCY_SOURCE_IMPLEMENTED_NOT_RUNTIME_VERIFIED",
+    "closure": "NOT_VERIFIED"
   }
 }
