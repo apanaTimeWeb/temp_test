@@ -7,12 +7,14 @@ export interface CandidateFeatureSnapshot {
   overrides:readonly CandidateOverride[];
 }
 export function resolveCandidateFeature(s:CandidateFeatureSnapshot, now:Date):boolean {
-  if (!s.libraryId || !s.featureId || s.tenantActive !== true || s.featureActive !== true || s.platformDefault !== true ||
-      (s.branchRefId !== null && (!s.branchRefId || s.branchVerified !== true)) || !Number.isFinite(now.getTime())) return false;
   const entitlement = s.tier === 'STARTER' ? s.starterPlanAllowed :
     s.tier === 'PROFESSIONAL' ? s.professionalPlanAllowed :
     s.tier === 'ENTERPRISE' ? s.enterprisePlanAllowed : null;
-  if (typeof entitlement !== 'boolean') return false;
+  return typeof entitlement === 'boolean' && resolveWithEntitlement(s,now,entitlement);
+}
+export function resolveWithEntitlement(s:CandidateFeatureSnapshot, now:Date, entitlement:boolean):boolean {
+  if (!s.libraryId || !s.featureId || s.tenantActive !== true || s.featureActive !== true || s.platformDefault !== true ||
+      (s.branchRefId !== null && (!s.branchRefId || s.branchVerified !== true)) || !Number.isFinite(now.getTime()) || typeof entitlement !== 'boolean') return false;
   let tenant:CandidateOverride|undefined, branch:CandidateOverride|undefined;
   for (const o of s.overrides) {
     // Scope mismatch in a supposedly scoped authoritative snapshot fails closed.
