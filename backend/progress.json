@@ -38,13 +38,14 @@
     "sourceFiles": 7,
     "smokeTestsPassed": 19,
     "typecheck": "PASS",
-    "dependencyApproval": "PENDING_EXACT_COMPATIBILITY_AND_SECURITY",
+    "dependencyApproval": "OWNER_APPROVED_DIRECTION; EXACT_INSTALL_GRAPH_NOT_VERIFIED",
     "realDatabaseTests": "NOT_RUN",
     "closure": "NOT_VERIFIED",
     "evidence": "backend/database-architecture/fdb1/test-evidence.json",
     "revision": "R2",
     "repairedSourceFindings": 4,
-    "approvalCheckpoint": "database-architecture/fdb1/dependency-approval-checkpoint-r2.json"
+    "approvalCheckpoint": "database-architecture/fdb1/dependency-approval-checkpoint-r2.json",
+    "ormSource": "MASTER_CORE_COHORT_1"
   },
   "entityFirstPhase1": {
     "revision": "R3",
@@ -72,7 +73,7 @@
     },
     "verification": "backend/database-architecture/entity-phase1/phase1-verification.json",
     "registry": "backend/database-architecture/entity-phase1/entity-candidate-registry-r3.json",
-    "rule67": "NOT_FROZEN",
+    "rule67": "FRONTEND_CHANGE_REQUIRED",
     "rule77": "PENDING",
     "implementation": "NOT_STARTED_FOR_ENTITY_PHASE",
     "runtime": "NOT_RUN",
@@ -84,6 +85,28 @@
       "registryCandidatesUnchanged": 76,
       "gate": "backend/database-architecture/entity-phase1/library-directory/stage1-gate-status.json",
       "checkpoint": "backend/database-architecture/entity-phase1/library-directory/approval-checkpoint.md"
-    }
+    },
+    "ownerApproval": "APPROVED_ENTERPRISE_DESIGN_DIRECTION"
+  },
+  "entityFirstCoreCohort1": {
+    "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
+    "stats": {
+      "entities": 16,
+      "migrations": 7,
+      "columns": 171,
+      "foreignKeys": 16,
+      "logicalReferences": 1,
+      "uniqueConstraints": 12,
+      "partialUniqueIndexes": 3,
+      "checkConstraints": 28,
+      "indexes": 44,
+      "immutableTables": 4
+    },
+    "registry": "backend/database-architecture/entity-phase1/core-entities/implemented-core-schema.json",
+    "guide": "backend/INTEGRATION_GUIDE.md",
+    "frontendChangeRequired": "backend/FRONTEND_CHANGE_REQUIRED.md",
+    "remainingR3Candidates": 60,
+    "runtime": "NOT_RUN",
+    "closure": "NOT_VERIFIED"
   }
 }

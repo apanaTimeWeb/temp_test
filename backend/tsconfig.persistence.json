@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "esModuleInterop": true,
+    "noEmitOnError": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": [
+      "node"
+    ],
+    "rewriteRelativeImportExtensions": true,
+    "skipLibCheck": false
+  },
+  "include": [
+    "src/core/entities/**/*.ts",
+    "src/core/database/database-policy.ts",
+    "src/core/database/canonical-constraint-naming.strategy.ts",
+    "src/core/database/master-schema.registry.ts",
+    "src/core/database/typeorm-master-data-source.ts",
+    "src/core/**/repositories/*.entity.ts",
+    "src/core/**/migrations/master/*.ts"
+  ]
+}

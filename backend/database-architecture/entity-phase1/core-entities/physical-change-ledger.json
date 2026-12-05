@@ -1,0 +1,423 @@
+{
+  "baseCommit": "9b6fd46baa2b9ce2ee64376d91221102b82d1688",
+  "reviewBranch": "gpt-superadmin-backend-review",
+  "approvedBranchExpectedHead": "837fe4925ab85c2e8cd8ab0e21f9064cfa289200",
+  "frontendExpectedSha": "ed45c98147b0c465eb0216aae3a8f6bfe25a33d0",
+  "scope": "CORE_MASTER_ENTITY_SOURCE_COHORT_1",
+  "stats": {
+    "entities": 16,
+    "migrations": 7,
+    "columns": 171,
+    "foreignKeys": 16,
+    "logicalReferences": 1,
+    "uniqueConstraints": 12,
+    "partialUniqueIndexes": 3,
+    "checkConstraints": 28,
+    "indexes": 44,
+    "immutableTables": 4
+  },
+  "createdSourceFiles": [
+    "backend/src/core/entities/immutable-base.entity.ts",
+    "backend/src/core/entities/base-mutable.entity.ts",
+    "backend/src/core/entities/base-master.entity.ts",
+    "backend/src/core/entities/base-tenant.entity.ts",
+    "backend/src/core/database/canonical-constraint-naming.strategy.ts",
+    "backend/src/core/identity/repositories/core-users.entity.ts",
+    "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+    "backend/src/core/tenant-registry/repositories/core-tenant-database-registries.entity.ts",
+    "backend/src/core/tenant-registry/repositories/core-tenant-provisioning-attempts.entity.ts",
+    "backend/src/core/authorization/repositories/core-roles.entity.ts",
+    "backend/src/core/authorization/repositories/core-permissions.entity.ts",
+    "backend/src/core/authorization/repositories/core-permission-role-assignments.entity.ts",
+    "backend/src/core/authorization/repositories/core-role-user-assignments.entity.ts",
+    "backend/src/core/identity/repositories/core-user-sessions.entity.ts",
+    "backend/src/core/identity/repositories/core-user-login-attempts.entity.ts",
+    "backend/src/core/identity/repositories/core-user-mfa-enrollments.entity.ts",
+    "backend/src/core/identity/repositories/core-user-invitations.entity.ts",
+    "backend/src/core/audit/repositories/core-audit-logs.entity.ts",
+    "backend/src/core/event-infrastructure/repositories/core-events-log.entity.ts",
+    "backend/src/core/event-infrastructure/repositories/core-outbox-events.entity.ts",
+    "backend/src/core/idempotency/repositories/core-idempotency-keys.entity.ts",
+    "backend/src/core/identity/migrations/master/1796474027874-CoreIdentity-CreateGlobalUsers.ts",
+    "backend/src/core/tenant-registry/migrations/master/1796474027880-CoreTenantRegistry-CreateLibraryRegistry.ts",
+    "backend/src/core/authorization/migrations/master/1796474027886-CoreAuthorization-CreateRolePermissionAssignments.ts",
+    "backend/src/core/identity/migrations/master/1796474027892-CoreIdentity-CreateIdentitySecurityRecords.ts",
+    "backend/src/core/audit/migrations/master/1796474027898-CoreAudit-CreateAuditRecords.ts",
+    "backend/src/core/event-infrastructure/migrations/master/1796474027905-CoreEventInfrastructure-CreateEventsAndOutbox.ts",
+    "backend/src/core/idempotency/migrations/master/1796474027911-CoreIdempotency-CreateDurableIdempotency.ts",
+    "backend/src/core/database/master-schema.registry.ts",
+    "backend/src/core/database/typeorm-master-data-source.ts",
+    "backend/tests/entity-first/core-schema-static.test.mjs"
+  ],
+  "migrations": [
+    {
+      "path": "backend/src/core/identity/migrations/master/1796474027874-CoreIdentity-CreateGlobalUsers.ts",
+      "className": "CoreIdentityCreateGlobalUsers1796474027874",
+      "timestamp": 1796474027874,
+      "tables": [
+        "users"
+      ],
+      "owner": "identity",
+      "stream": "MASTER_DB",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    },
+    {
+      "path": "backend/src/core/tenant-registry/migrations/master/1796474027880-CoreTenantRegistry-CreateLibraryRegistry.ts",
+      "className": "CoreTenantRegistryCreateLibraryRegistry1796474027880",
+      "timestamp": 1796474027880,
+      "tables": [
+        "libraries",
+        "tenant_database_registries",
+        "tenant_provisioning_attempts"
+      ],
+      "owner": "tenant-registry",
+      "stream": "MASTER_DB",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    },
+    {
+      "path": "backend/src/core/authorization/migrations/master/1796474027886-CoreAuthorization-CreateRolePermissionAssignments.ts",
+      "className": "CoreAuthorizationCreateRolePermissionAssignments1796474027886",
+      "timestamp": 1796474027886,
+      "tables": [
+        "roles",
+        "permissions",
+        "permission_role_assignments",
+        "role_user_assignments"
+      ],
+      "owner": "authorization",
+      "stream": "MASTER_DB",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    },
+    {
+      "path": "backend/src/core/identity/migrations/master/1796474027892-CoreIdentity-CreateIdentitySecurityRecords.ts",
+      "className": "CoreIdentityCreateIdentitySecurityRecords1796474027892",
+      "timestamp": 1796474027892,
+      "tables": [
+        "user_sessions",
+        "user_login_attempts",
+        "user_mfa_enrollments",
+        "user_invitations"
+      ],
+      "owner": "identity",
+      "stream": "MASTER_DB",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    },
+    {
+      "path": "backend/src/core/audit/migrations/master/1796474027898-CoreAudit-CreateAuditRecords.ts",
+      "className": "CoreAuditCreateAuditRecords1796474027898",
+      "timestamp": 1796474027898,
+      "tables": [
+        "audit_logs"
+      ],
+      "owner": "audit",
+      "stream": "MASTER_DB",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    },
+    {
+      "path": "backend/src/core/event-infrastructure/migrations/master/1796474027905-CoreEventInfrastructure-CreateEventsAndOutbox.ts",
+      "className": "CoreEventInfrastructureCreateEventsAndOutbox1796474027905",
+      "timestamp": 1796474027905,
+      "tables": [
+        "events_log",
+        "outbox_events"
+      ],
+      "owner": "event-infrastructure",
+      "stream": "MASTER_DB",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    },
+    {
+      "path": "backend/src/core/idempotency/migrations/master/1796474027911-CoreIdempotency-CreateDurableIdempotency.ts",
+      "className": "CoreIdempotencyCreateDurableIdempotency1796474027911",
+      "timestamp": 1796474027911,
+      "tables": [
+        "idempotency_keys"
+      ],
+      "owner": "idempotency",
+      "stream": "MASTER_DB",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    }
+  ],
+  "ddlLedger": [
+    {
+      "physicalTable": "users",
+      "owner": "platform src/core/identity",
+      "placement": "MASTER_DB",
+      "migration": "backend/src/core/identity/migrations/master/1796474027874-CoreIdentity-CreateGlobalUsers.ts",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE",
+      "constraints": [
+        "PK_users",
+        "UQ_users_email",
+        "CHK_users_rule_1",
+        "CHK_users_rule_2",
+        "IDX_users_status",
+        "IDX_users_created_at"
+      ],
+      "crossDbPhysicalFKs": "NONE"
+    },
+    {
+      "physicalTable": "libraries",
+      "owner": "platform src/core/tenant-registry",
+      "placement": "MASTER_DB",
+      "migration": "backend/src/core/tenant-registry/migrations/master/1796474027880-CoreTenantRegistry-CreateLibraryRegistry.ts",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE",
+      "constraints": [
+        "PK_libraries",
+        "UQ_libraries_code",
+        "CHK_libraries_rule_1",
+        "CHK_libraries_rule_2",
+        "CHK_libraries_rule_3",
+        "CHK_libraries_rule_4",
+        "CHK_libraries_rule_5",
+        "CHK_libraries_rule_6",
+        "IDX_libraries_status",
+        "IDX_libraries_created_at"
+      ],
+      "crossDbPhysicalFKs": "NONE"
+    },
+    {
+      "physicalTable": "tenant_database_registries",
+      "owner": "platform src/core/tenant-registry",
+      "placement": "MASTER_DB",
+      "migration": "backend/src/core/tenant-registry/migrations/master/1796474027880-CoreTenantRegistry-CreateLibraryRegistry.ts",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE",
+      "constraints": [
+        "PK_tenant_database_registries",
+        "UQ_tenant_database_registries_library_id",
+        "UQ_tenant_database_registries_database_identifier",
+        "CHK_tenant_database_registries_rule_1",
+        "CHK_tenant_database_registries_rule_2",
+        "CHK_tenant_database_registries_rule_3",
+        "CHK_tenant_database_registries_rule_4",
+        "IDX_tenant_database_registries_status",
+        "IDX_tenant_database_registries_created_at",
+        "FK_tenant_database_registries_libraries_library_id"
+      ],
+      "crossDbPhysicalFKs": "NONE"
+    },
+    {
+      "physicalTable": "tenant_provisioning_attempts",
+      "owner": "platform src/core/tenant-registry",
+      "placement": "MASTER_DB",
+      "migration": "backend/src/core/tenant-registry/migrations/master/1796474027880-CoreTenantRegistry-CreateLibraryRegistry.ts",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE",
+      "constraints": [
+        "PK_tenant_provisioning_attempts",
+        "UQ_tenant_provisioning_attempts_attempt_id_stage_occurred_at",
+        "IDX_tenant_provisioning_attempts_library_id",
+        "IDX_tenant_provisioning_attempts_status",
+        "IDX_tenant_provisioning_attempts_occurred_at",
+        "IDX_tenant_provisioning_attempts_created_at",
+        "FK_tenant_provisioning_attempts_libraries_library_id"
+      ],
+      "crossDbPhysicalFKs": "NONE"
+    },
+    {
+      "physicalTable": "roles",
+      "owner": "platform src/core/authorization",
+      "placement": "MASTER_DB",
+      "migration": "backend/src/core/authorization/migrations/master/1796474027886-CoreAuthorization-CreateRolePermissionAssignments.ts",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE",
+      "constraints": [
+        "PK_roles",
+        "CHK_roles_rule_1",
+        "CHK_roles_rule_2",
+        "IDX_roles_created_at"
+      ],
+      "crossDbPhysicalFKs": "NONE"
+    },
+    {
+      "physicalTable": "permissions",
+      "owner": "platform src/core/authorization",
+      "placement": "MASTER_DB",
+      "migration": "backend/src/core/authorization/migrations/master/1796474027886-CoreAuthorization-CreateRolePermissionAssignments.ts",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE",
+      "constraints": [
+        "PK_permissions",
+        "UQ_permissions_permission_key",
+        "IDX_permissions_created_at"
+      ],
+      "crossDbPhysicalFKs": "NONE"
+    },
+    {
+      "physicalTable": "permission_role_assignments",
+      "owner": "platform src/core/authorization",
+      "placement": "MASTER_DB",
+      "migration": "backend/src/core/authorization/migrations/master/1796474027886-CoreAuthorization-CreateRolePermissionAssignments.ts",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE",
+      "constraints": [
+        "PK_permission_role_assignments",
+        "UQ_permission_role_assignments_role_id_permission_id",
+        "IDX_permission_role_assignments_role_id",
+        "IDX_permission_role_assignments_permission_id",
+        "IDX_permission_role_assignments_created_at",
+        "FK_permission_role_assignments_roles_role_id",
+        "FK_permission_role_assignments_permissions_permission_id"
+      ],
+      "crossDbPhysicalFKs": "NONE"
+    },
+    {
+      "physicalTable": "role_user_assignments",
+      "owner": "platform src/core/authorization",
+      "placement": "MASTER_DB",
+      "migration": "backend/src/core/authorization/migrations/master/1796474027886-CoreAuthorization-CreateRolePermissionAssignments.ts",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE",
+      "constraints": [
+        "PK_role_user_assignments",
+        "CHK_role_user_assignments_rule_1",
+        "IDX_role_user_assignments_role_id",
+        "IDX_role_user_assignments_user_id",
+        "IDX_role_user_assignments_library_id",
+        "IDX_role_user_assignments_branch_ref_id",
+        "IDX_role_user_assignments_created_at",
+        "IDX_role_user_assignments_expires_at",
+        "UQ_role_user_assignments_platform_live",
+        "UQ_role_user_assignments_library_live",
+        "UQ_role_user_assignments_branch_live",
+        "FK_role_user_assignments_roles_role_id",
+        "FK_role_user_assignments_users_user_id",
+        "FK_role_user_assignments_libraries_library_id"
+      ],
+      "crossDbPhysicalFKs": "NONE"
+    },
+    {
+      "physicalTable": "user_sessions",
+      "owner": "platform src/core/identity",
+      "placement": "MASTER_DB",
+      "migration": "backend/src/core/identity/migrations/master/1796474027892-CoreIdentity-CreateIdentitySecurityRecords.ts",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE",
+      "constraints": [
+        "PK_user_sessions",
+        "CHK_user_sessions_rule_1",
+        "IDX_user_sessions_user_id",
+        "IDX_user_sessions_status",
+        "IDX_user_sessions_created_at",
+        "IDX_user_sessions_expires_at",
+        "FK_user_sessions_users_user_id"
+      ],
+      "crossDbPhysicalFKs": "NONE"
+    },
+    {
+      "physicalTable": "user_login_attempts",
+      "owner": "platform src/core/identity",
+      "placement": "MASTER_DB",
+      "migration": "backend/src/core/identity/migrations/master/1796474027892-CoreIdentity-CreateIdentitySecurityRecords.ts",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE",
+      "constraints": [
+        "PK_user_login_attempts",
+        "IDX_user_login_attempts_user_id",
+        "IDX_user_login_attempts_status",
+        "IDX_user_login_attempts_occurred_at",
+        "IDX_user_login_attempts_created_at",
+        "FK_user_login_attempts_users_user_id"
+      ],
+      "crossDbPhysicalFKs": "NONE"
+    },
+    {
+      "physicalTable": "user_mfa_enrollments",
+      "owner": "platform src/core/identity",
+      "placement": "MASTER_DB",
+      "migration": "backend/src/core/identity/migrations/master/1796474027892-CoreIdentity-CreateIdentitySecurityRecords.ts",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE",
+      "constraints": [
+        "PK_user_mfa_enrollments",
+        "UQ_user_mfa_enrollments_user_id_method",
+        "IDX_user_mfa_enrollments_user_id",
+        "IDX_user_mfa_enrollments_status",
+        "IDX_user_mfa_enrollments_created_at",
+        "FK_user_mfa_enrollments_users_user_id"
+      ],
+      "crossDbPhysicalFKs": "NONE"
+    },
+    {
+      "physicalTable": "user_invitations",
+      "owner": "platform src/core/identity",
+      "placement": "MASTER_DB",
+      "migration": "backend/src/core/identity/migrations/master/1796474027892-CoreIdentity-CreateIdentitySecurityRecords.ts",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE",
+      "constraints": [
+        "PK_user_invitations",
+        "UQ_user_invitations_token_digest",
+        "CHK_user_invitations_rule_1",
+        "CHK_user_invitations_rule_2",
+        "CHK_user_invitations_rule_3",
+        "CHK_user_invitations_rule_4",
+        "CHK_user_invitations_rule_5",
+        "IDX_user_invitations_library_id",
+        "IDX_user_invitations_user_id",
+        "FK_user_invitations_libraries_library_id",
+        "FK_user_invitations_users_user_id"
+      ],
+      "crossDbPhysicalFKs": "NONE"
+    },
+    {
+      "physicalTable": "audit_logs",
+      "owner": "platform src/core/audit",
+      "placement": "MASTER_DB",
+      "migration": "backend/src/core/audit/migrations/master/1796474027898-CoreAudit-CreateAuditRecords.ts",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE",
+      "constraints": [
+        "PK_audit_logs",
+        "IDX_audit_logs_actor_id",
+        "IDX_audit_logs_library_id",
+        "IDX_audit_logs_occurred_at",
+        "IDX_audit_logs_created_at",
+        "FK_audit_logs_users_actor_id",
+        "FK_audit_logs_libraries_library_id"
+      ],
+      "crossDbPhysicalFKs": "NONE"
+    },
+    {
+      "physicalTable": "events_log",
+      "owner": "platform src/core/event-infrastructure",
+      "placement": "MASTER_DB",
+      "migration": "backend/src/core/event-infrastructure/migrations/master/1796474027905-CoreEventInfrastructure-CreateEventsAndOutbox.ts",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE",
+      "constraints": [
+        "PK_events_log",
+        "UQ_events_log_event_id",
+        "CHK_events_log_rule_1",
+        "IDX_events_log_library_id",
+        "IDX_events_log_occurred_at",
+        "IDX_events_log_created_at",
+        "FK_events_log_libraries_library_id"
+      ],
+      "crossDbPhysicalFKs": "NONE"
+    },
+    {
+      "physicalTable": "outbox_events",
+      "owner": "platform src/core/event-infrastructure",
+      "placement": "MASTER_DB",
+      "migration": "backend/src/core/event-infrastructure/migrations/master/1796474027905-CoreEventInfrastructure-CreateEventsAndOutbox.ts",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE",
+      "constraints": [
+        "PK_outbox_events",
+        "UQ_outbox_events_event_id",
+        "CHK_outbox_events_rule_1",
+        "CHK_outbox_events_rule_2",
+        "IDX_outbox_events_status",
+        "IDX_outbox_events_created_at"
+      ],
+      "crossDbPhysicalFKs": "NONE"
+    },
+    {
+      "physicalTable": "idempotency_keys",
+      "owner": "platform src/core/idempotency",
+      "placement": "MASTER_DB",
+      "migration": "backend/src/core/idempotency/migrations/master/1796474027911-CoreIdempotency-CreateDurableIdempotency.ts",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE",
+      "constraints": [
+        "PK_idempotency_keys",
+        "UQ_idempotency_keys_actor_id_tenant_scope_key_endpoint_20d0c7d3",
+        "CHK_idempotency_keys_rule_1",
+        "CHK_idempotency_keys_rule_2",
+        "CHK_idempotency_keys_rule_3",
+        "CHK_idempotency_keys_rule_4",
+        "IDX_idempotency_keys_actor_id",
+        "FK_idempotency_keys_users_actor_id"
+      ],
+      "crossDbPhysicalFKs": "NONE"
+    }
+  ],
+  "runtime": "NOT_RUN",
+  "closure": "NOT_VERIFIED"
+}

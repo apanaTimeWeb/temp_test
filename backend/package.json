@@ -1,0 +1,24 @@
+{
+  "name": "library-os-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.16.0 <23"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.persistence.json --noEmit",
+    "build:persistence": "tsc -p tsconfig.persistence.json",
+    "test:foundation": "node --experimental-transform-types tests/fdb1/foundation-smoke.ts",
+    "test:core-schema": "node --test tests/entity-first/core-schema-static.test.mjs"
+  },
+  "dependencies": {
+    "typeorm": "1.1.3",
+    "pg": "8.23.1",
+    "reflect-metadata": "0.2.2"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3",
+    "@types/node": "22.20.7"
+  }
+}

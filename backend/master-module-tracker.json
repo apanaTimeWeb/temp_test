@@ -1549,5 +1549,43 @@
     "activeModule": "libraries-overview",
     "activeModuleStatus": "BLOCKED_BY_CONTRACT_CONFLICT",
     "activeModuleEvidence": "backend/database-architecture/entity-phase1/library-directory/stage1-gate-status.json"
+  },
+  "entityFirstCoreCohort1": {
+    "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
+    "implementedLogicalTables": [
+      "users",
+      "libraries",
+      "tenant_database_registries",
+      "tenant_provisioning_attempts",
+      "roles",
+      "permissions",
+      "permission_role_assignments",
+      "role_user_assignments",
+      "user_sessions",
+      "user_login_attempts",
+      "user_mfa_enrollments",
+      "user_invitations",
+      "audit_logs",
+      "events_log",
+      "outbox_events",
+      "idempotency_keys"
+    ],
+    "stats": {
+      "entities": 16,
+      "migrations": 7,
+      "columns": 171,
+      "foreignKeys": 16,
+      "logicalReferences": 1,
+      "uniqueConstraints": 12,
+      "partialUniqueIndexes": 3,
+      "checkConstraints": 28,
+      "indexes": 44,
+      "immutableTables": 4
+    },
+    "registry": "backend/database-architecture/entity-phase1/core-entities/implemented-core-schema.json",
+    "source": "backend/src/core",
+    "remainingR3Candidates": 60,
+    "frontendChangeRequired": true,
+    "release": "NOT_VERIFIED"
   }
 }
