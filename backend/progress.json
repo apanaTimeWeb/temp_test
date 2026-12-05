@@ -617,6 +617,20 @@
       "fullRuntime": "NOT_RUN",
       "closure": "NOT_VERIFIED",
       "phase9": "NOT_STARTED"
+    },
+    "usageOverviewContinuation": {
+      "status": "SCOPED_SOURCE_REPAIR_TESTED",
+      "baselineCommit": "f022c3c51b6d00fd69de3d43c453d46470dbcc9d",
+      "evidence": "backend/database-architecture/entity-phase1/phase8r/usage-overview-boundary-verification.json",
+      "productionFilesModified": 1,
+      "existingTestFilesModified": 1,
+      "localMockTestsPassed": 10,
+      "newTestsPassed": 5,
+      "localMockTestsFailed": 0,
+      "isolatedStrictTypecheck": "PASS",
+      "fullRuntime": "NOT_RUN",
+      "closure": "NOT_VERIFIED",
+      "phase9": "NOT_STARTED"
     }
   }
 }
