@@ -84,5 +84,10 @@
     "Full cross-role tenant schema and financial/provider authority not verified.",
     "Additional composite FK proposals recorded but not executable graph edges/DDL; exact nullability, enum/default/length, delete behavior, status lifecycle and query indexes require active owner review.",
     "No source code, packages, migrations or frontend modified. FDB1 remains partial. No production certification or RBG closure."
-  ]
+  ],
+  "committedReadback": {
+    "verifiedCommit": "afd3240b63b3dbc55b2e822d28c3235d490438a2",
+    "report": "phase1-committed-readback.json",
+    "internalProposalConsistency": "PASS"
+  }
 }

@@ -4,7 +4,7 @@
   "scope": "DESIGN_AND_DISCOVERY_ONLY",
   "frontendExpectedSha": "ed45c98147b0c465eb0216aae3a8f6bfe25a33d0",
   "backendSourceExpectedSha": "a43488b97b158cf7190c96d11cf54ab0aee157c9",
-  "filesCreated": 12,
+  "filesCreated": 14,
   "trackersModified": [
     "backend/progress.json",
     "backend/master-module-tracker.json"
@@ -12,5 +12,7 @@
   "actualMigrations": 0,
   "dependencyAdds": 0,
   "runtime": "NOT_RUN",
-  "closure": "NOT_VERIFIED"
+  "closure": "NOT_VERIFIED",
+  "designCommit": "afd3240b63b3dbc55b2e822d28c3235d490438a2",
+  "readback": "phase1-committed-readback.json"
 }
