@@ -1,8 +1,8 @@
-# superadmin-plans-backend-feature.md
+# superadmin-plans proposed domain map
 
-STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
 
-Proposed domain boundary: superadmin-plans.
+- `plans-pricing-catalog/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
+- `plans-promotions/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
 
-- `plans-pricing-catalog/`
-- `plans-promotions/`
+Bounded-context ownership and Rule 67 freeze remain pending; no arbitrary count lock.

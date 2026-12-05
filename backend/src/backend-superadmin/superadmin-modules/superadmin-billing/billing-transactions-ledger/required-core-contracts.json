@@ -1,0 +1,10 @@
+{
+  "role": "superadmin",
+  "domain": "superadmin-billing",
+  "submodule": "billing-transactions-ledger",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "contractStatus": "NOT_VERIFIED",
+  "mockCatalogImplemented": false,
+  "offlineTestable": false
+}

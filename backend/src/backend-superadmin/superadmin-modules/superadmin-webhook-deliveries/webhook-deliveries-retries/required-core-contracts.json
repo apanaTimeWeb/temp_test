@@ -1,0 +1,10 @@
+{
+  "role": "superadmin",
+  "domain": "superadmin-webhook-deliveries",
+  "submodule": "webhook-deliveries-retries",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "contractStatus": "NOT_VERIFIED",
+  "mockCatalogImplemented": false,
+  "offlineTestable": false
+}

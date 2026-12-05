@@ -1,8 +1,7 @@
-# superadmin-communication-backend-feature.md
+# superadmin-communication proposed domain map
 
-STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
 
-Proposed domain boundary: superadmin-communication.
+- `communication-notices/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
 
-- `communication-notices/`
-- `communication-notification-center/`
+Bounded-context ownership and Rule 67 freeze remain pending; no arbitrary count lock.

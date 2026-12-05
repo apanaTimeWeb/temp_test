@@ -1,8 +1,8 @@
-# billing-invoices-backend-forbidden.md
+# billing-invoices forbidden invariants
 
-STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
 
-- No cross-submodule business imports, shared business DTOs or repositories (Rules 0A.2, 8).
-- No unverified host contracts, public endpoints or physical table ownership (Rules 39A, 67).
-- No fake passing tests or runtime compliance claims (Rule 101).
-- No secrets, tenant-scope bypass or frontend changes.
+- No sibling business imports or duplicate API/table ownership.
+- No fabricated endpoint, provider, schema, permission, or successful tests.
+- No tenant-scope bypass or secret exposure.
+- Existing invoice API owner; transactions and outstanding reports derive from the same invoice data.

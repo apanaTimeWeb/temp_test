@@ -1,7 +1,7 @@
-# superadmin-data-resilience-backend-feature.md
+# superadmin-data-resilience proposed domain map
 
-STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
 
-Proposed domain boundary: superadmin-data-resilience.
+- `data-resilience-overview/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
 
-- `data-resilience-overview/`
+Bounded-context ownership and Rule 67 freeze remain pending; no arbitrary count lock.

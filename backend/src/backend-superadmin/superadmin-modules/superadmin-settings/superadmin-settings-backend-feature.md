@@ -1,9 +1,9 @@
-# superadmin-settings-backend-feature.md
+# superadmin-settings proposed domain map
 
-STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
 
-Proposed domain boundary: superadmin-settings.
+- `settings-branding/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
+- `settings-general/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
+- `settings-library-configuration/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
 
-- `settings-branding/`
-- `settings-general/`
-- `settings-library-configuration/`
+Bounded-context ownership and Rule 67 freeze remain pending; no arbitrary count lock.

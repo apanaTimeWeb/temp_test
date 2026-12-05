@@ -1,0 +1,10 @@
+{
+  "role": "superadmin",
+  "domain": "superadmin-api-access",
+  "submodule": "api-access-keys",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "contractStatus": "NOT_VERIFIED",
+  "mockCatalogImplemented": false,
+  "offlineTestable": false
+}

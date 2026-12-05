@@ -1,9 +1,9 @@
-# superadmin-integrations-backend-feature.md
+# superadmin-integrations proposed domain map
 
-STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
 
-Proposed domain boundary: superadmin-integrations.
+- `integrations-logs/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
+- `integrations-overview/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
+- `integrations-providers/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
 
-- `integrations-logs/`
-- `integrations-overview/`
-- `integrations-providers/`
+Bounded-context ownership and Rule 67 freeze remain pending; no arbitrary count lock.

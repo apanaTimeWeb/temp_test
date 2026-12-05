@@ -1,7 +1,9 @@
-# superadmin-billing-backend-feature.md
+# superadmin-billing proposed domain map
 
-STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
 
-Proposed domain boundary: superadmin-billing.
+- `billing-invoices/` — Existing invoice API owner; transactions and outstanding reports derive from the same invoice data.
+- `billing-outstanding-revenue-reports/` — Reports tab receives liveInvoices; separate read projection without a new reporting endpoint.
+- `billing-transactions-ledger/` — Transactions tab renders liveInvoices from the existing invoice query; separate read projection, no new transaction endpoint.
 
-- `billing-invoices/`
+Bounded-context ownership and Rule 67 freeze remain pending; no arbitrary count lock.

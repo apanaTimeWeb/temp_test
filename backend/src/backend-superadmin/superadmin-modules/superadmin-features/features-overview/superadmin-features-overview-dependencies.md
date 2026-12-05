@@ -1,10 +1,13 @@
-# superadmin-features-overview-dependencies.md
+# features-overview dependencies
 
-Status: NOT_VERIFIED. No sibling imports or external dependencies approved by this scaffold.
+Frontend route: `app/frontend_superadmin/superadmin_features/features_overview/page.tsx`
 
-- Frontend route: `app/frontend_superadmin/superadmin_features/features_overview/page.tsx`
-  - API source: app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api.ts
-  - Client functions: fetchGovernanceTenants, fetchPlatformModuleStates, fetchTenantOverrides, updatePlatformToggle, saveTenantOverride, deleteTenantOverride, simulateFeaturesApiGuard
-  - Contract status: SOURCE_ROUTE_VERIFIED; BACKEND_DESIGN_PROPOSED
+Evidence: Route and API adapter inventory
 
-Owner contracts, event registry, tenant scope and data ownership require verification before implementation.
+API adapter source inventory: app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api.ts
+
+Relevant client functions: fetchPlatformModuleStates, updatePlatformToggle, simulateFeaturesApiGuard.
+
+Platform defaults and guard simulation; tenant overrides moved. Plan entitlements/branch operations are unresolved, not approved.
+
+Rule 49: host and event contracts NOT_VERIFIED; no cross-sibling imports or new dependencies authorized.

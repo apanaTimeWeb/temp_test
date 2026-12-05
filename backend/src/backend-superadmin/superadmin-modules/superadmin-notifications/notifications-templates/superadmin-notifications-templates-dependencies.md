@@ -1,0 +1,13 @@
+# notifications-templates dependencies
+
+Frontend route: `app/frontend_superadmin/superadmin_communication/communication_notification_center/page.tsx`
+
+Evidence: components/SuperadminCommunicationNotificationCenterMain.tsx:37; api/superadmin_communication_notification_center_templates.api.ts:23-60
+
+API adapter source inventory: app/frontend_superadmin/superadmin_communication/communication_notification_center/api/superadmin_communication_notification_center.api.ts; app/frontend_superadmin/superadmin_communication/communication_notification_center/api/superadmin_communication_notification_center.store.ts; app/frontend_superadmin/superadmin_communication/communication_notification_center/api/superadmin_communication_notification_center_templates.api.ts
+
+Relevant client functions: fetchSuperadminNotificationTemplates, updateSuperadminNotificationTemplate.
+
+Templates tab and independently named list/update adapter operations.
+
+Rule 49: host and event contracts NOT_VERIFIED; no cross-sibling imports or new dependencies authorized.

@@ -1,10 +1,10 @@
-# superadmin-analytics-backend-feature.md
+# superadmin-analytics proposed domain map
 
-STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
 
-Proposed domain boundary: superadmin-analytics.
+- `analytics-billing-reports/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
+- `analytics-platform-reports/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
+- `analytics-security-reports/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
+- `analytics-usage-reports/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
 
-- `analytics-billing-reports/`
-- `analytics-platform-reports/`
-- `analytics-security-reports/`
-- `analytics-usage-reports/`
+Bounded-context ownership and Rule 67 freeze remain pending; no arbitrary count lock.

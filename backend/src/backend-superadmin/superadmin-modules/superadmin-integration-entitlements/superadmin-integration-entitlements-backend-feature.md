@@ -1,7 +1,7 @@
-# superadmin-integration-entitlements-backend-feature.md
+# superadmin-integration-entitlements proposed domain map
 
-STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
 
-Proposed domain boundary: superadmin-integration-entitlements.
+- `integration-entitlements-plan-access/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
 
-- `integration-entitlements-plan-access/`
+Bounded-context ownership and Rule 67 freeze remain pending; no arbitrary count lock.

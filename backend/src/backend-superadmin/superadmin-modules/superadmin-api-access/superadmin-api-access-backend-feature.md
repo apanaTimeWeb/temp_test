@@ -1,7 +1,7 @@
-# superadmin-api-access-backend-feature.md
+# superadmin-api-access proposed domain map
 
-STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
 
-Proposed domain boundary: superadmin-api-access.
+- `api-access-keys/` — API key issuance, list, rotation and revocation only; rate policy moved to own proposed domain.
 
-- `api-access-keys-rate-limits/`
+Bounded-context ownership and Rule 67 freeze remain pending; no arbitrary count lock.

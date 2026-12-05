@@ -1,8 +1,8 @@
-# superadmin-subscriptions-backend-feature.md
+# superadmin-subscriptions proposed domain map
 
-STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
 
-Proposed domain boundary: superadmin-subscriptions.
+- `subscriptions-active-subscribers/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
+- `subscriptions-overview/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
 
-- `subscriptions-active-subscribers/`
-- `subscriptions-overview/`
+Bounded-context ownership and Rule 67 freeze remain pending; no arbitrary count lock.

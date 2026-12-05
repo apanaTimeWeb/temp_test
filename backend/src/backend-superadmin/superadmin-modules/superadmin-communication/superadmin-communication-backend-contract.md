@@ -1,7 +1,7 @@
-# superadmin-communication-backend-contract.md
+# superadmin-communication contract draft
 
-Status: NOT_VERIFIED / Rule 67 freeze pending.
+PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
 
-- Refer to the route cross-check and approved owner design; no new route asserted.
+- superadmin-communication/communication-notices: app/frontend_superadmin/superadmin_communication/communication_notices/page.tsx
 
-No authoritative server API, permission, persistence or event contract is asserted. Shared host infrastructure remains host-owned.
+No frozen server contract asserted.

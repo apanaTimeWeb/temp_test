@@ -1,0 +1,10 @@
+{
+  "role": "superadmin",
+  "domain": "superadmin-notifications",
+  "submodule": "notifications-templates",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "contractStatus": "NOT_VERIFIED",
+  "mockCatalogImplemented": false,
+  "offlineTestable": false
+}

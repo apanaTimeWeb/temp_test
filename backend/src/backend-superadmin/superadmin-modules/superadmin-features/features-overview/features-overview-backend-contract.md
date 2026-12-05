@@ -1,10 +1,13 @@
-# features-overview-backend-contract.md
+# features-overview contract draft
 
-Status: NOT_VERIFIED / Rule 67 freeze pending.
+Frontend route: `app/frontend_superadmin/superadmin_features/features_overview/page.tsx`
 
-- Frontend route: `app/frontend_superadmin/superadmin_features/features_overview/page.tsx`
-  - API source: app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api.ts
-  - Client functions: fetchGovernanceTenants, fetchPlatformModuleStates, fetchTenantOverrides, updatePlatformToggle, saveTenantOverride, deleteTenantOverride, simulateFeaturesApiGuard
-  - Contract status: SOURCE_ROUTE_VERIFIED; BACKEND_DESIGN_PROPOSED
+Evidence: Route and API adapter inventory
 
-No authoritative server API, permission, persistence or event contract is asserted. Shared host infrastructure remains host-owned.
+API adapter source inventory: app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api.ts
+
+Relevant client functions: fetchPlatformModuleStates, updatePlatformToggle, simulateFeaturesApiGuard.
+
+Platform defaults and guard simulation; tenant overrides moved. Plan entitlements/branch operations are unresolved, not approved.
+
+Rule 67: NOT_VERIFIED. No authoritative API, persistence, or event contract asserted. No runtime registration.

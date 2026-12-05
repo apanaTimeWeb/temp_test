@@ -1,7 +1,8 @@
-# superadmin-subscriptions-backend-contract.md
+# superadmin-subscriptions contract draft
 
-Status: NOT_VERIFIED / Rule 67 freeze pending.
+PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
 
-- Refer to the route cross-check and approved owner design; no new route asserted.
+- superadmin-subscriptions/subscriptions-active-subscribers: app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/page.tsx
+- superadmin-subscriptions/subscriptions-overview: app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/page.tsx
 
-No authoritative server API, permission, persistence or event contract is asserted. Shared host infrastructure remains host-owned.
+No frozen server contract asserted.

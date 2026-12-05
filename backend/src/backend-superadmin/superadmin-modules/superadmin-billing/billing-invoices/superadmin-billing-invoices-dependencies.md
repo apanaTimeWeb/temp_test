@@ -1,10 +1,13 @@
-# superadmin-billing-invoices-dependencies.md
+# billing-invoices dependencies
 
-Status: NOT_VERIFIED. No sibling imports or external dependencies approved by this scaffold.
+Frontend route: `app/frontend_superadmin/superadmin_billing/billing_invoices/page.tsx`
 
-- Frontend route: `app/frontend_superadmin/superadmin_billing/billing_invoices/page.tsx`
-  - API source: app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api.ts
-  - Client functions: mapBillingInvoiceRowToSample, fetchSuperadminBillingInvoices, createSuperadminBillingInvoice, updateSuperadminBillingInvoice
-  - Contract status: SOURCE_ROUTE_VERIFIED; BACKEND_DESIGN_PROPOSED
+Evidence: Route and API adapter inventory
 
-Owner contracts, event registry, tenant scope and data ownership require verification before implementation.
+API adapter source inventory: app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api.ts
+
+Relevant client functions: fetchSuperadminBillingInvoices, createSuperadminBillingInvoice, updateSuperadminBillingInvoice.
+
+Existing invoice API owner; transactions and outstanding reports derive from the same invoice data.
+
+Rule 49: host and event contracts NOT_VERIFIED; no cross-sibling imports or new dependencies authorized.

@@ -1,0 +1,137 @@
+[
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys-rate-limits/keys-rate-limits-migrations/{timestamp}-SuperadminApiAccessKeysRateLimits-CreateApprovedSchema.ts",
+    "sha": "e5698ede73b65b97de65285392c0daf1c4e70391",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-migrations/{timestamp}-SuperadminBackupOperations-CreateApprovedSchema.ts",
+    "sha": "0f641629dc198a37c91960084bf6c0b6e4dc1bcc",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/{timestamp}-SuperadminBillingInvoices-CreateApprovedSchema.ts",
+    "sha": "7fcb1c064185e3983e988a840e653b45123ab86a",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/{timestamp}-SuperadminCommunicationNotices-CreateApprovedSchema.ts",
+    "sha": "c1c5d89946ecbb8e9165f43ff6cc08bc5edf4860",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-migrations/{timestamp}-SuperadminCommunicationNotificationCenter-CreateApprovedSchema.ts",
+    "sha": "377dc7b71d1f0bc4fb9ad42de982f70956b21808",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-migrations/{timestamp}-SuperadminExportManagement-CreateApprovedSchema.ts",
+    "sha": "e80ea7f0bc9a9097a7c49290f5fa18aad911db59",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/{timestamp}-SuperadminFeaturesOverview-CreateApprovedSchema.ts",
+    "sha": "8fce95a1501f33953629363fb016b815a8574203",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-migrations/{timestamp}-SuperadminImportMigration-CreateApprovedSchema.ts",
+    "sha": "adf18dffbdff84f27ac82ea0d76d5856ee086a7c",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-migrations/{timestamp}-SuperadminIntegrationEntitlementsPlanAccess-CreateApprovedSchema.ts",
+    "sha": "169a4ba30fc81c68011090b2373f91519246006a",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-migrations/{timestamp}-SuperadminIntegrationsProviders-CreateApprovedSchema.ts",
+    "sha": "d86ebf7aa84316433148b8419386b4d9036c16a9",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-migrations/{timestamp}-SuperadminLibrariesOnboardingSetup-CreateApprovedSchema.ts",
+    "sha": "1cbf836f13d9db1618b563b5f48ee0a6bcfcd693",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-migrations/{timestamp}-SuperadminPlansPricingCatalog-CreateApprovedSchema.ts",
+    "sha": "cfd4bf75f554d052ab30fb7b05f143cb09256cd4",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/{timestamp}-SuperadminPlansPromotions-CreateApprovedSchema.ts",
+    "sha": "30f1067153425a705e103e8737bd83a637b151e7",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-migrations/{timestamp}-SuperadminRestoreOperations-CreateApprovedSchema.ts",
+    "sha": "f95e0abe1b0f7948e40ed637c489b7a443f2b9ef",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-migrations/{timestamp}-SuperadminRetentionArchive-CreateApprovedSchema.ts",
+    "sha": "e22292b4511607956c813b1294c8d3e0c408332d",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-migrations/{timestamp}-SuperadminSecurityIpFirewall-CreateApprovedSchema.ts",
+    "sha": "22003a1afe6d128a0c2b64702c8033729c099741",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-migrations/{timestamp}-SuperadminSecurityLoginSecurity-CreateApprovedSchema.ts",
+    "sha": "f7a1ed5a1850e731f7e9ef34970d615915c663eb",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-migrations/{timestamp}-SuperadminSecurityMfa-CreateApprovedSchema.ts",
+    "sha": "25a3695f9535efeafd05d506e9fa82004c8d1d78",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-migrations/{timestamp}-SuperadminSecurityPasswordPolicy-CreateApprovedSchema.ts",
+    "sha": "fe0ae5c25f565d830f04f52be14494b6791c23ee",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-migrations/{timestamp}-SuperadminSecurityThreats-CreateApprovedSchema.ts",
+    "sha": "ed6d128a4eeb5596d7577fb5762f4a7cec1f584d",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-migrations/{timestamp}-SuperadminSettingsBranding-CreateApprovedSchema.ts",
+    "sha": "f5ab56d9e9095b0d49be01bb8e418c7dfd4ecdfe",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-migrations/{timestamp}-SuperadminSettingsGeneral-CreateApprovedSchema.ts",
+    "sha": "ec5acb96875e63b729226362d820c4142855fc47",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-migrations/{timestamp}-SuperadminSettingsLibraryConfiguration-CreateApprovedSchema.ts",
+    "sha": "c4b2898d6ecc0e34e6b00e912ec69088c64027eb",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/{timestamp}-SuperadminSubscriptionsOverview-CreateApprovedSchema.ts",
+    "sha": "7004b8b43484cb795172019b543c746fed76447d",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-migrations/{timestamp}-SuperadminSupportTickets-CreateApprovedSchema.ts",
+    "sha": "1a59c319f8f88f1dc982dd14c07f02f570b17c61",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-migrations/{timestamp}-SuperadminUsageQuotaRequests-CreateApprovedSchema.ts",
+    "sha": "54254ab0f6a0782701186588e75f57b92c890e25",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  },
+  {
+    "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-migrations/{timestamp}-SuperadminWebhooksEndpointsDeliveries-CreateApprovedSchema.ts",
+    "sha": "565e621fbac4acbf7988b7845f6ec874cdb6a2a1",
+    "reason": "Rule 24: literal timestamp reservation is not a valid migration. Preserve plan only; actual Date.now() filename after owner/DDL approval."
+  }
+]

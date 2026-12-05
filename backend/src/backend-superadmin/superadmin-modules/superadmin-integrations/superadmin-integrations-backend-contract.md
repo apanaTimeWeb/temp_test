@@ -1,7 +1,9 @@
-# superadmin-integrations-backend-contract.md
+# superadmin-integrations contract draft
 
-Status: NOT_VERIFIED / Rule 67 freeze pending.
+PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
 
-- Refer to the route cross-check and approved owner design; no new route asserted.
+- superadmin-integrations/integrations-logs: app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx
+- superadmin-integrations/integrations-overview: app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx
+- superadmin-integrations/integrations-providers: app/frontend_superadmin/superadmin_integrations/integrations_overview/page.tsx
 
-No authoritative server API, permission, persistence or event contract is asserted. Shared host infrastructure remains host-owned.
+No frozen server contract asserted.

@@ -1,7 +1,7 @@
-# superadmin-webhooks-backend-feature.md
+# superadmin-webhooks proposed domain map
 
-STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
 
-Proposed domain boundary: superadmin-webhooks.
+- `webhooks-endpoints/` — Endpoint registration, listing, deletion and ping only; delivery retries moved to own proposed domain.
 
-- `webhooks-endpoints-deliveries/`
+Bounded-context ownership and Rule 67 freeze remain pending; no arbitrary count lock.

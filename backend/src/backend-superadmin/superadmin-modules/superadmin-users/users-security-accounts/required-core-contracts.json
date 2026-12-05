@@ -1,0 +1,10 @@
+{
+  "role": "superadmin",
+  "domain": "superadmin-users",
+  "submodule": "users-security-accounts",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "contractStatus": "NOT_VERIFIED",
+  "mockCatalogImplemented": false,
+  "offlineTestable": false
+}

@@ -1,10 +1,13 @@
-# users-roles-permissions-backend-contract.md
+# users-roles-permissions contract draft
 
-Status: NOT_VERIFIED / Rule 67 freeze pending.
+Frontend route: `app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx`
 
-- Frontend route: `app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx`
-  - API source: app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api.ts
-  - Client functions: fetchSuperadminUsersRoles, createSuperadminUserRole, updateSuperadminUserRole
-  - Contract status: SOURCE_ROUTE_VERIFIED; BACKEND_DESIGN_PROPOSED
+Evidence: Route and API adapter inventory
 
-No authoritative server API, permission, persistence or event contract is asserted. Shared host infrastructure remains host-owned.
+API adapter source inventory: app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api.ts
+
+Relevant client functions: fetchSuperadminUsersRoles, createSuperadminUserRole, updateSuperadminUserRole.
+
+Roles matrix owns existing role API adapter; account-security tab now represented independently.
+
+Rule 67: NOT_VERIFIED. No authoritative API, persistence, or event contract asserted. No runtime registration.

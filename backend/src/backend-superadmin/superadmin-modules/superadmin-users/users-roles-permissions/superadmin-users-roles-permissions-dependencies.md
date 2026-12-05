@@ -1,10 +1,13 @@
-# superadmin-users-roles-permissions-dependencies.md
+# users-roles-permissions dependencies
 
-Status: NOT_VERIFIED. No sibling imports or external dependencies approved by this scaffold.
+Frontend route: `app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx`
 
-- Frontend route: `app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx`
-  - API source: app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api.ts
-  - Client functions: fetchSuperadminUsersRoles, createSuperadminUserRole, updateSuperadminUserRole
-  - Contract status: SOURCE_ROUTE_VERIFIED; BACKEND_DESIGN_PROPOSED
+Evidence: Route and API adapter inventory
 
-Owner contracts, event registry, tenant scope and data ownership require verification before implementation.
+API adapter source inventory: app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api.ts
+
+Relevant client functions: fetchSuperadminUsersRoles, createSuperadminUserRole, updateSuperadminUserRole.
+
+Roles matrix owns existing role API adapter; account-security tab now represented independently.
+
+Rule 49: host and event contracts NOT_VERIFIED; no cross-sibling imports or new dependencies authorized.

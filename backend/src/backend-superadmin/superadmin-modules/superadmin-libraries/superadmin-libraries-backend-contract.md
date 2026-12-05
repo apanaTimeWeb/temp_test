@@ -1,7 +1,9 @@
-# superadmin-libraries-backend-contract.md
+# superadmin-libraries contract draft
 
-Status: NOT_VERIFIED / Rule 67 freeze pending.
+PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
 
-- Refer to the route cross-check and approved owner design; no new route asserted.
+- superadmin-libraries/libraries-onboarding-setup: app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/page.tsx
+- superadmin-libraries/libraries-overview: app/frontend_superadmin/superadmin_libraries/libraries_overview/page.tsx
+- superadmin-libraries/libraries-profile-configuration: app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/page.tsx
 
-No authoritative server API, permission, persistence or event contract is asserted. Shared host infrastructure remains host-owned.
+No frozen server contract asserted.

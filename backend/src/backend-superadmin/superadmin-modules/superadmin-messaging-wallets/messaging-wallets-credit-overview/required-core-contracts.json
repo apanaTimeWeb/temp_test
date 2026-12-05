@@ -1,0 +1,10 @@
+{
+  "role": "superadmin",
+  "domain": "superadmin-messaging-wallets",
+  "submodule": "messaging-wallets-credit-overview",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "contractStatus": "NOT_VERIFIED",
+  "mockCatalogImplemented": false,
+  "offlineTestable": false
+}

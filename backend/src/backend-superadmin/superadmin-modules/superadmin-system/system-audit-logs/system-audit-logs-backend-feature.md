@@ -3,26 +3,29 @@ feature: "superadmin_system-audit-logs"
 owner_role: "superadmin"
 module_version: "0.0.0"
 api_contract_source: "system-audit-logs-backend-contract.md"
+last_verified_date: "2026-12-05"
+last_verified_commit: "0c7138814e9d301381774c693a5d186553a947c2"
 documentation_status: "STRUCTURAL_DRAFT"
 portability_score: "NOT_VERIFIED"
 ---
 
-# system-audit-logs — structural draft
+# system-audit-logs backend feature map
 
-STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
 
 ## 1. Scope and Non-Scope
-Proposed boundary: system-audit-logs. Only the owning capability is in scope; no sibling implementation or global host infrastructure.
-- Frontend route: `app/frontend_superadmin/superadmin_security/security_audit_logs/page.tsx`
-  - API source: not recorded
-  - Client functions: not recorded
-  - Contract status: ALIAS_TO_CANONICAL_SYSTEM_AUDIT_LOGS
-- Frontend route: `app/frontend_superadmin/superadmin_system/system_audit_logs/page.tsx`
-  - API source: app/frontend_superadmin/superadmin_system/system_audit_logs/api/superadmin_audit_logs_overview.api.ts
-  - Client functions: fetchSuperadminSystemAuditLogs
-  - Contract status: SOURCE_ROUTE_VERIFIED; BACKEND_DESIGN_PROPOSED
+Frontend route: `app/frontend_superadmin/superadmin_system/system_audit_logs/page.tsx`
+
+Evidence: Route and API adapter inventory
+
+API adapter source inventory: app/frontend_superadmin/superadmin_system/system_audit_logs/api/superadmin_audit_logs_overview.api.ts
+
+Relevant client functions: fetchSuperadminSystemAuditLogs.
+
+Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
 
 ## 2. Sub-Module Directory & Component Inventory
+- `AI_REPAIR_SCOPE.md`
 - `audit-logs-constants/superadmin-system-audit-logs-constants.ts`
 - `audit-logs-controllers/superadmin-system-audit-logs-query.controller.ts`
 - `audit-logs-domain/superadmin-system-audit-logs-read-model.domain.ts`
@@ -52,7 +55,6 @@ Proposed boundary: system-audit-logs. Only the owning capability is in scope; no
 - `audit-logs-tests/unit/superadmin-system-audit-logs-response.mapper.spec.ts`
 - `audit-logs-types/superadmin-system-audit-logs-types.ts`
 - `contracts/core-contracts.stub.ts`
-- `AI_REPAIR_SCOPE.md`
 - `required-core-contracts.json`
 - `superadmin-system-audit-logs-collection.json`
 - `superadmin-system-audit-logs-dependencies.md`
@@ -62,69 +64,78 @@ Proposed boundary: system-audit-logs. Only the owning capability is in scope; no
 - `system-audit-logs.module.ts`
 
 ## 3. Controller & Endpoint Inventory
-- Frontend route: `app/frontend_superadmin/superadmin_security/security_audit_logs/page.tsx`
-  - API source: not recorded
-  - Client functions: not recorded
-  - Contract status: ALIAS_TO_CANONICAL_SYSTEM_AUDIT_LOGS
-- Frontend route: `app/frontend_superadmin/superadmin_system/system_audit_logs/page.tsx`
-  - API source: app/frontend_superadmin/superadmin_system/system_audit_logs/api/superadmin_audit_logs_overview.api.ts
-  - Client functions: fetchSuperadminSystemAuditLogs
-  - Contract status: SOURCE_ROUTE_VERIFIED; BACKEND_DESIGN_PROPOSED
-No server endpoint has been created.
+Frontend route: `app/frontend_superadmin/superadmin_system/system_audit_logs/page.tsx`
+
+Evidence: Route and API adapter inventory
+
+API adapter source inventory: app/frontend_superadmin/superadmin_system/system_audit_logs/api/superadmin_audit_logs_overview.api.ts
+
+Relevant client functions: fetchSuperadminSystemAuditLogs.
+
+Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
+No server endpoint registered.
 
 ## 4. Frozen API Contract
-Rule 67 contract freeze pending. No request/response shape asserted.
+Rule 67: NOT_VERIFIED; frontend functions are evidence, not a frozen server contract.
 
 ## 5. UI-Required Fields Mapping (Rule 82A Parity)
-Implementation evidence pending; do not infer a contract from the reserved path.
+NOT_VERIFIED; implementation evidence required.
 
 ## 6. Query & Mutation Flow / Key Sequences
-Implementation evidence pending; do not infer a contract from the reserved path.
+NOT_VERIFIED; implementation evidence required.
 
 ## 7. Permissions, RBAC & Tenant Isolation Rules
-Implementation evidence pending; do not infer a contract from the reserved path.
+NOT_VERIFIED; implementation evidence required.
 
 ## 8. Data and State Architecture
-Implementation evidence pending; do not infer a contract from the reserved path.
+Rule 39A/39B: no authoritative table ownership or DDL approved.
 
 ## 9. Repository Layer & Query Methods
-Implementation evidence pending; do not infer a contract from the reserved path.
+NOT_VERIFIED; implementation evidence required.
 
 ## 10. Caching Strategy & Redis Key Registry
-Implementation evidence pending; do not infer a contract from the reserved path.
+NOT_VERIFIED; implementation evidence required.
 
 ## 11. Event Emitter & Consumer Registry
-Implementation evidence pending; do not infer a contract from the reserved path.
+NOT_VERIFIED; implementation evidence required.
 
 ## 12. Background Jobs & Distributed Queue Tasks
-Implementation evidence pending; do not infer a contract from the reserved path.
+NOT_VERIFIED; implementation evidence required.
 
 ## 13. Concurrency, Locks & Idempotency Rules
-Implementation evidence pending; do not infer a contract from the reserved path.
+NOT_VERIFIED; implementation evidence required.
 
 ## 14. Error & Exception Registry
-Implementation evidence pending; do not infer a contract from the reserved path.
+NOT_VERIFIED; implementation evidence required.
 
 ## 15. Security, PII & Audit Logging Requirements
-Implementation evidence pending; do not infer a contract from the reserved path.
+NOT_VERIFIED; implementation evidence required.
 
 ## 16. Approved External & Infrastructure Dependencies
-Implementation evidence pending; do not infer a contract from the reserved path.
+NOT_VERIFIED; implementation evidence required.
 
 ## 17. File Responsibility Map & Architecture Exceptions
-Implementation evidence pending; do not infer a contract from the reserved path.
+NOT_VERIFIED; implementation evidence required.
 
 ## 18. ADR (Architectural Decision Records) & Known Contract Gaps
-Implementation evidence pending; do not infer a contract from the reserved path.
+Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
+Domain approval and host contracts remain pending.
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)
-All implementation compliance gates NOT_VERIFIED; source/test files are reservations only.
+PARTIALLY_COMPLIANT for path structure only; implementation and release gates NOT_VERIFIED.
 
 ## 20. Standalone Run, Mock & Test Harness
-Harness and eight-state catalog are reserved. No tests run.
+Harness must use pg-mem, Testcontainers PostgreSQL or a mocked DataSource. Eight canonical scenarios: ACTIVE, EMPTY, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, VALIDATION_ERROR, SERVER_500, TIMEOUT. Harness and tests NOT_RUN.
 
 ## 21. Module Portability & Host Integration Guide
-Module and host wiring not registered; no portability claim.
+No independent bootstrap or sibling imports. Host integration and compilation NOT_VERIFIED.
 
-## 22. Frontend Integration & Contract Verification
-Implementation evidence pending; do not infer a contract from the reserved path.
+## 22. Deliverables & Version History
+### Sub-module self-audit & ZIP compliance gate
+- [ ] All ten required self-audit gates verified (not executed).
+- [ ] 14/14 release verification (not executed).
+
+### Version changelog
+| Version | Date | Change |
+|---|---|---|
+| 0.0.0 | 2026-12-05 | Structural reconciliation; no release or implementation claim. |

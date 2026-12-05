@@ -1,3 +1,4 @@
-// RESPONSIBILITY: Reserved structural path for users-roles-permissions.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Reserved structural artifact users-roles-permissions.module.ts.
+// FLOW: No NestJS module registration until source implementation is authorized and verified.
+// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// Do not infer or register an API, physical schema, external provider, or authorization from this path.

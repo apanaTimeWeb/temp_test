@@ -1,13 +1,14 @@
-# superadmin-security-backend-feature.md
+# superadmin-security proposed domain map
 
-STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
 
-Proposed domain boundary: superadmin-security.
+- `security-active-sessions/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
+- `security-audit-logs/` — Frontend security route delegates to system audit logs. Alias traceability only; system audit remains sole API owner. No controller or duplicate table.
+- `security-ip-firewall/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
+- `security-login-security/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
+- `security-mfa/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
+- `security-overview/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
+- `security-password-policy/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
+- `security-threats/` — Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification.
 
-- `security-active-sessions/`
-- `security-ip-firewall/`
-- `security-login-security/`
-- `security-mfa/`
-- `security-overview/`
-- `security-password-policy/`
-- `security-threats/`
+Bounded-context ownership and Rule 67 freeze remain pending; no arbitrary count lock.
