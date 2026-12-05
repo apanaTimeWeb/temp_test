@@ -362,5 +362,26 @@
     "conditionalEntitySources": 2,
     "remainingWithoutEntitySource": 46,
     "totalMigrationSources": 17
+  },
+  "entityFirstPhase7": {
+    "status": "CONDITIONAL_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+    "sourceCommit": "af714d3ce9c7340d815206b3b48cc2e29c16469b",
+    "verification": "backend/database-architecture/entity-phase1/phase7/quota-candidate-verification.json",
+    "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-quota-request.entity.ts",
+    "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-migrations/1796477000001-SuperadminUsageQuotaRequests-CreateConditionalQuotaRequests.ts",
+    "domain": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-domain/superadmin-usage-quota-requests-candidate.domain.ts",
+    "testPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-tests/unit/superadmin-usage-quota-requests-candidate.test.ts",
+    "registeredEntitySources": 27,
+    "conditionalEntitySources": 3,
+    "totalEntitySources": 30,
+    "remainingWithoutEntitySource": 45,
+    "noSeparateTable": 1,
+    "registeredMigrationSources": 16,
+    "conditionalMigrationSources": 2,
+    "totalMigrationSources": 18,
+    "phase7Scope": "Feature Governance, Usage & Quotas; quota request candidate only",
+    "closure": "NOT_VERIFIED",
+    "domainTestsPassed": 4,
+    "domainTestsFailed": 0
   }
 }
