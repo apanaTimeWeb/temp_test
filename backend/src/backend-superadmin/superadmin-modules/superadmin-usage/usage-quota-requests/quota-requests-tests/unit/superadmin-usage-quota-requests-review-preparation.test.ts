@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {SuperadminUsageQuotaRequestsReviewPreparationService,type QuotaReviewReadPort} from '../../quota-requests-services/superadmin-usage-quota-requests-review-preparation.service.ts';
+const request={id:'r',libraryId:'l',resourceType:'BRANCH',unit:'branches',requestedLimit:'20',currentLimit:'10',status:'PENDING',revision:1,submittedById:'u'};
+const quota={libraryId:'l',resourceType:'BRANCH',unit:'branches',currentLimit:'10',currentUsage:'12',revision:'q1'};
+const port:QuotaReviewReadPort={authorize:async()=>({libraryId:'l',actorId:'reviewer'}),readPending:async()=>request,readQuota:async()=>quota};
+const service=(p:Partial<QuotaReviewReadPort>={})=>new SuperadminUsageQuotaRequestsReviewPreparationService({...port,...p});
+const proposal={decision:'APPROVE' as const,expectedRevision:1,approvedLimit:'15'};
+test('authorized review prepared with current quota revision and no write',async()=>{const p=await service().prepare('l','r',proposal);assert.equal(p.reviewerId,'reviewer');assert.equal(p.quotaRevision,'q1');assert.equal(request.status,'PENDING');});
+test('denial blocks request read',async()=>{let reads=0;await assert.rejects(service({authorize:async()=>null,readPending:async()=>{reads++;return request;}}).prepare('l','r',proposal),/FORBIDDEN/);assert.equal(reads,0);});
+test('wrong request identity or scope blocks quota read',async()=>{let reads=0;await assert.rejects(service({readPending:async()=>({...request,id:'other'}),readQuota:async()=>{reads++;return quota;}}).prepare('l','r',proposal),/NOT_FOUND/);assert.equal(reads,0);});
+test('missing or stale authority snapshot rejects',async()=>{await assert.rejects(service({readQuota:async()=>null}).prepare('l','r',proposal),/UNAVAILABLE/);await assert.rejects(service({readQuota:async()=>({...quota,currentLimit:'11'})}).prepare('l','r',proposal),/STALE/);});
+test('review actor comes from authorization port not client',async()=>await assert.rejects(service({authorize:async()=>({libraryId:'l',actorId:'u'})}).prepare('l','r',proposal),/INVALID_REVIEW_ACTOR/));
