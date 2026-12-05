@@ -1,12 +1,8 @@
-// RESPONSIBILITY: Define common persistence field shapes; TypeORM metadata binding is deferred.
-export abstract class ImmutableBaseEntity {
-  declare id: string;
-  declare createdAt: Date;
-}
-export abstract class BaseEntity extends ImmutableBaseEntity {
-  declare updatedAt: Date;
-  declare deletedAt: Date | null;
-}
+// RESPONSIBILITY: Legacy compile-time aliases and smoke-test descriptors only.
+// Canonical ORM classes live in core/entities; this file never defines competing runtime entity classes.
+export type {ImmutableBaseEntity} from '../entities/immutable-base.entity.js';
+export type {BaseMasterEntity as BaseEntity} from '../entities/base-master.entity.js';
+// Compatibility descriptors retained for dependency-free foundation smoke checks; not ORM metadata.
 export const immutableColumns = Object.freeze({
   id: Object.freeze({name:'id',type:'uuid',primary:true}),
   createdAt: Object.freeze({name:'created_at',type:'timestamptz',nullable:false})
