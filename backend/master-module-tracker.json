@@ -1453,8 +1453,8 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview",
           "status": "READ_PROJECTION_DOMAIN_SOURCE_ONLY",
-          "implementation": "PARTIAL_INTERNAL_ADAPTERS_HOST_UNBOUND",
-          "verification": "LOCAL_MOCK_PORT_TESTS_PASS; POSTGRES_NOT_RUN",
+          "implementation": "PARTIAL_READ_REPOSITORY_HOST_UNBOUND",
+          "verification": "LOCAL_MOCK_QUERY_TESTS_PASS; POSTGRES_DEFERRED_TO_HOST_RUNTIME",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_usage/usage_overview/page.tsx",
           "databaseArchitecture": {
@@ -1476,7 +1476,8 @@
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": [],
             "verification": "backend/database-architecture/entity-phase1/phase7/plan-quota-usage-verification.json",
-            "adapterVerification": "backend/database-architecture/entity-phase1/phase7/scoped-adapters-verification.json"
+            "adapterVerification": "backend/database-architecture/entity-phase1/phase7/scoped-adapters-verification.json",
+            "planLimitPersistenceVerification": "backend/database-architecture/entity-phase1/phase7/plan-limit-persistence-verification.json"
           }
         },
         {
@@ -1994,7 +1995,7 @@
     }
   ],
   "entityFirstPhase7": {
-    "status": "PARTIALLY_DELIVERED_INTERNAL_ADAPTERS_HOST_UNBOUND",
+    "status": "PARTIALLY_DELIVERED_BLOCKED",
     "sourceCommit": "af714d3ce9c7340d815206b3b48cc2e29c16469b",
     "verification": "backend/database-architecture/entity-phase1/phase7/quota-candidate-verification.json",
     "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-quota-request.entity.ts",
@@ -2081,6 +2082,26 @@
       "localMockPortTestsFailed": 0,
       "strictSubsetTypecheck": "PASS",
       "gitBlobsMatched": 14,
+      "registeredEntitySources": 27,
+      "conditionalEntitySources": 7,
+      "totalEntitySources": 34,
+      "remainingWithoutEntitySource": 41,
+      "totalMigrationSources": 22,
+      "closure": "NOT_VERIFIED"
+    },
+    "planLimitPersistence": {
+      "status": "READ_ONLY_PERSISTENCE_SOURCE_IMPLEMENTED_HOST_UNBOUND",
+      "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+      "sourceCommit": "6babb7e39d0309b27511b98d0ca4389105859f74",
+      "verification": "backend/database-architecture/entity-phase1/phase7/plan-limit-persistence-verification.json",
+      "addedRepositories": 1,
+      "addedUnitTestFiles": 1,
+      "addedPostgresHarnesses": 1,
+      "localMockQueryTestsPassed": 6,
+      "localMockQueryTestsFailed": 0,
+      "strictRepositoryTypecheck": "PASS",
+      "postgresHarnessSyntax": "PASS",
+      "gitBlobsMatched": 3,
       "registeredEntitySources": 27,
       "conditionalEntitySources": 7,
       "totalEntitySources": 34,
