@@ -1215,5 +1215,13 @@
       "leaves": 57,
       "entityReservations": 37
     }
+  },
+  "foundation": {
+    "rbg": "F-DB1",
+    "status": "PARTIALLY_COMPLIANT",
+    "source": "backend/src/core/database",
+    "evidence": "backend/database-architecture/fdb1/work-package-ledger.json",
+    "businessEntities": "NOT_STARTED",
+    "release": "NOT_VERIFIED"
   }
 }

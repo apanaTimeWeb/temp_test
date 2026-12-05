@@ -1,0 +1,103 @@
+{
+  "status": "PARTIAL_FDB1_NOT_RELEASED",
+  "baseCommit": "a9d01f008b84d153a4e7721c89ee11be0682c4df",
+  "environment": {
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "nodeTypes": "25.1.0",
+    "typecheck": "PASS",
+    "runtime": "MOCK_PORT_SMOKE_ONLY",
+    "dependenciesInstalled": false
+  },
+  "commands": [
+    {
+      "command": "tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions --types node --typeRoots /opt/nvm/versions/node/v22.16.0/lib/node_modules/ts-node/node_modules/@types src/core/database/*.ts tests/fdb1/foundation-smoke.ts",
+      "exitCode": 0
+    },
+    {
+      "command": "node --experimental-transform-types tests/fdb1/foundation-smoke.ts",
+      "exitCode": 0,
+      "passed": 15,
+      "failed": 0
+    }
+  ],
+  "testResults": [
+    {
+      "name": "budget and timeouts reject invalid configuration",
+      "status": "PASS"
+    },
+    {
+      "name": "immutable base excludes deletedAt",
+      "status": "PASS"
+    },
+    {
+      "name": "master separated and reused",
+      "status": "PASS"
+    },
+    {
+      "name": "missing context / bad JWT / denied authorization",
+      "status": "PASS"
+    },
+    {
+      "name": "parallel ALS contexts and single-flight pools",
+      "status": "PASS"
+    },
+    {
+      "name": "nested context rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "tenant and branch predicates ANDed; hostile filters rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "immutable read skips soft-delete predicate",
+      "status": "PASS"
+    },
+    {
+      "name": "stale and suspended registry cannot route",
+      "status": "PASS"
+    },
+    {
+      "name": "idle eviction never closes leased source",
+      "status": "PASS"
+    },
+    {
+      "name": "wrong connected database quarantined and denied",
+      "status": "PASS"
+    },
+    {
+      "name": "migration failure persists fail state; retry verifies before activation",
+      "status": "PASS"
+    },
+    {
+      "name": "duplicate database registration denied",
+      "status": "PASS"
+    },
+    {
+      "name": "detached async context revoked after request completion",
+      "status": "PASS"
+    },
+    {
+      "name": "shutdown stops new acquisitions",
+      "status": "PASS"
+    }
+  ],
+  "testedBlobShas": {
+    "backend/src/core/database/base-entity.ts": "14147d09e56a07844ca780be3515dcc0b09c9275",
+    "backend/src/core/database/data-source-router.ts": "8c8f582e68f068d48eb533f99076752aa35e3756",
+    "backend/src/core/database/database-policy.ts": "9294402bbc757d7ff25eaafdbf2024be181e58a3",
+    "backend/src/core/database/migration-orchestrator.ts": "7138e856f94ab12a24b86000d5f6a9ffffb407e8",
+    "backend/src/core/database/tenant-aware.repository.ts": "3bb735b562973fc450d006762dbc19fdbdd5c242",
+    "backend/src/core/database/tenant-context.ts": "af59ae5eb3d4766df4a8b38d804a6d2967598c21",
+    "backend/src/core/database/tenant-registry.ts": "a43fd7c30e165418970860e7fe7bc96eaca43b32",
+    "backend/tests/fdb1/foundation-smoke.ts": "9af69986088edc3f561481a5f3301fd46906849c"
+  },
+  "limits": [
+    "Native smoke tests use in-memory test doubles, not real JWT signatures or real PostgreSQL.",
+    "Earlier strip-only run failed on TS parameter properties; transform-types run succeeded. No new npm packages installed.",
+    "Core ports are new proposed internal boundaries; not a verified existing host contract.",
+    "No production DB, migrations, ORM metadata binding, NestJS bootstrap or full Jest/E2E run.",
+    "No RBG closure or 14-gate certification."
+  ]
+}

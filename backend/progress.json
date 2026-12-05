@@ -31,5 +31,16 @@
     "decisions": 12,
     "implementation": "NOT_STARTED",
     "runtime": "NOT_RUN"
+  },
+  "fdb1": {
+    "status": "PARTIALLY_COMPLIANT",
+    "stage": "EXECUTABLE_FOUNDATION_SUBSET",
+    "sourceFiles": 7,
+    "smokeTestsPassed": 15,
+    "typecheck": "PASS",
+    "dependencyApproval": "PENDING",
+    "realDatabaseTests": "NOT_RUN",
+    "closure": "NOT_VERIFIED",
+    "evidence": "backend/database-architecture/fdb1/test-evidence.json"
   }
 }

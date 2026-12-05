@@ -1,0 +1,65 @@
+// RESPONSIBILITY: Separate master and tenant connections; bound process-wide pools and lease lifetimes.
+import {invariant,validatePolicy,type DatabasePolicy} from './database-policy.ts';
+import {TenantContext} from './tenant-context.ts';
+import {TenantRegistry} from './tenant-registry.ts';
+export interface ManagedDataSource {readonly databaseIdentifier:string; close():Promise<void>}
+// New adapter port: verify connected database, apply exact installed driver options, disable synchronize.
+export interface DataSourceFactory<S extends ManagedDataSource> {
+  open(request:Readonly<{databaseIdentifier:string;kind:'MASTER_DB'|'TENANT_DB';poolSize:number;synchronize:false;acquireMs:number;idleMs:number;statementMs:number;transactionMs:number}>):Promise<S>;
+}
+interface Entry<S> {source:S;leases:number;idleSince:number;quarantined:boolean;owner?:string}
+export class DataSourceRouter<S extends ManagedDataSource> {
+  private readonly policy:Readonly<DatabasePolicy>;
+  private readonly tenants=new Map<string,Entry<S>>();
+  private master:Entry<S>|undefined;
+  private tail:Promise<void>=Promise.resolve();
+  private closing=false;
+  constructor(policy:DatabasePolicy,private readonly factory:DataSourceFactory<S>,private readonly registry:TenantRegistry,private readonly context:TenantContext,private readonly clock:()=>number=Date.now) {this.policy=validatePolicy(policy);}
+  private async serial<T>(work:()=>Promise<T>):Promise<T> {
+    const previous=this.tail;let release!:()=>void;
+    this.tail=new Promise<void>(r=>{release=r;});
+    await previous;try{return await work();}finally{release();}
+  }
+  private async open(id:string,kind:'MASTER_DB'|'TENANT_DB'):Promise<Entry<S>> {
+    const p=this.policy;
+    const source=await this.factory.open(Object.freeze({databaseIdentifier:id,kind,poolSize:kind==='MASTER_DB'?p.masterPool:p.tenantPool,synchronize:false,acquireMs:p.acquireMs,idleMs:p.idleMs,statementMs:p.statementMs,transactionMs:p.transactionMs}));
+    return {source,leases:0,idleSince:this.clock(),quarantined:source.databaseIdentifier!==id};
+  }
+  private async evict():Promise<void> {
+    for(const [id,e] of this.tenants) if(e.leases===0&&(e.quarantined||this.clock()-e.idleSince>=this.policy.idleMs)) {
+      e.quarantined=true;await e.source.close();this.tenants.delete(id);
+    }
+  }
+  private async lease<T>(e:Entry<S>,work:(s:S)=>Promise<T>):Promise<T> {
+    try {invariant(!e.quarantined,'DATABASE.SOURCE.IDENTITY_MISMATCH');return await work(e.source);}
+    finally {await this.serial(async()=>{e.leases--;e.idleSince=this.clock();});}
+  }
+  // Master access is for trusted core consumers only, not a request-level authorization bypass.
+  async withMaster<T>(work:(s:S)=>Promise<T>):Promise<T> {
+    const e=await this.serial(async()=>{invariant(!this.closing,'DATABASE.ROUTER.CLOSING');
+      if(!this.master)this.master=await this.open(this.policy.masterDatabase,'MASTER_DB');
+      invariant(!this.master.quarantined,'DATABASE.SOURCE.IDENTITY_MISMATCH');this.master.leases++;return this.master;});
+    return this.lease(e,work);
+  }
+  async withTenant<T>(work:(s:S)=>Promise<T>):Promise<T> {
+    const c=this.context.current();
+    const e=await this.serial(async()=>{
+      invariant(!this.closing,'DATABASE.ROUTER.CLOSING');await this.evict();
+      const r=await this.registry.active(c.gymId);
+      invariant(c.expiresAtMs>Date.now()&&r.databaseIdentifier===c.databaseIdentifier&&r.revision===c.registryRevision,'TENANT.REGISTRY.CONTEXT_STALE');
+      invariant(this.context.current()===c,'AUTH.TENANT.CONTEXT_REQUIRED');
+      let entry=this.tenants.get(r.databaseIdentifier);
+      if(!entry){invariant(this.tenants.size<this.policy.maxTenantPools,'DATABASE.POOL.CAPACITY');entry=await this.open(r.databaseIdentifier,'TENANT_DB');entry.owner=c.gymId;this.tenants.set(r.databaseIdentifier,entry);}
+      invariant(entry.owner===c.gymId,'TENANT.REGISTRY.DATABASE_COLLISION');
+      invariant(!entry.quarantined,'DATABASE.SOURCE.IDENTITY_MISMATCH');
+      invariant(this.context.current()===c,'AUTH.TENANT.CONTEXT_REQUIRED');entry.leases++;return entry;
+    });
+    return this.lease(e,work);
+  }
+  async sweepIdle():Promise<void>{await this.serial(()=>this.evict());}
+  async shutdown():Promise<void>{await this.serial(async()=>{
+    this.closing=true;invariant(!this.master?.leases&&[...this.tenants.values()].every(e=>!e.leases),'DATABASE.POOL.LEASES_ACTIVE');
+    for(const [id,e] of this.tenants){e.quarantined=true;await e.source.close();this.tenants.delete(id);}
+    if(this.master){this.master.quarantined=true;await this.master.source.close();this.master=undefined;}
+  });}
+}
