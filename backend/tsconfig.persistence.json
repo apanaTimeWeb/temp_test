@@ -231,6 +231,9 @@
     "src/core/redis/adapters/core-ioredis-command.adapter.ts",
     "src/core/types/api-response.types.ts",
     "src/core/types/pagination.types.ts",
-    "src/core/utils/pagination.utils.ts"
+    "src/core/utils/pagination.utils.ts",
+    "src/core/event-infrastructure/services/core-resource-change-outbox-worker.service.ts",
+    "src/core/host/services/core-host-readiness.service.ts",
+    "src/core/http/middleware/core-platform-ingress.middleware.ts"
   ]
 }

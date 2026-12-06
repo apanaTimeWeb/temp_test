@@ -224,6 +224,13 @@
     "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/superadmin-plans-promotions.module.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-plans/superadmin-plans.module.ts",
     "src/core/http/filters/core-api-exception.filter.ts",
-    "src/core/identity/guards/core-platform-jwt.guard.ts"
+    "src/core/identity/guards/core-platform-jwt.guard.ts",
+    "src/app.module.ts",
+    "src/core/event-infrastructure/services/core-resource-change-outbox-worker.service.ts",
+    "src/core/host/config/core-plans-host.config.ts",
+    "src/core/host/controllers/core-host-health.controller.ts",
+    "src/core/host/services/core-host-readiness.service.ts",
+    "src/core/http/middleware/core-platform-ingress.middleware.ts",
+    "src/main.ts"
   ]
 }

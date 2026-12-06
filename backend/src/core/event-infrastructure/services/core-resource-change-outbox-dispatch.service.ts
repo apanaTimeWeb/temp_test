@@ -18,7 +18,10 @@ export class CoreResourceChangeOutboxDispatchService {
   return this.source.transaction('READ COMMITTED',async tx=>{
    const active=()=>invariant(tx.queryRunner?.isTransactionActive===true,'EVENT.DISPATCH.TRANSACTION_REQUIRED');active();
    const row=await this.repository.claim(tx);active();if(row===null)return 'EMPTY';
-   const attempt=row.attemptCount+1;let status:DispatchResult='PUBLISHED';
+   const attempt=row.attemptCount+1;
+   // Invalid registered rows are quarantined with original payload intact; never publish them or block later valid rows.
+   if('poison' in row){await this.repository.complete(tx,row,'DEAD_LETTER',attempt,c.retryBaseMs);active();return 'DEAD_LETTER';}
+   let status:DispatchResult='PUBLISHED';
    if(attempt>c.maxAttempts)status='DEAD_LETTER';else{
     // Host Redis client MUST have bounded command timeout and no offline queue. Stable event_id is consumer dedup key.
     try{const reply=await this.redis.sendCommand(['XADD',c.streamKey,'*','event_id',row.eventId,'event_type',row.eventType,'schema_version','1','aggregate_id',row.aggregateId,'payload',JSON.stringify({aggregateId:row.aggregateId,revision:row.revision,requestId:row.requestId})]);invariant(typeof reply==='string'&&/^[0-9]+-[0-9]+$/.test(reply),'EVENT.DISPATCH.REDIS_REPLY_INVALID');}catch{status=attempt>=c.maxAttempts?'DEAD_LETTER':'RETRY_SCHEDULED';}
