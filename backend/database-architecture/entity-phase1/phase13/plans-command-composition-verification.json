@@ -1,0 +1,200 @@
+{
+  "status": "CONDITIONAL_COMMAND_COMPOSITION_VERIFIED_WITH_SQL_DOUBLE",
+  "baselineCommit": "c17b50e5986a4932cd5f966a91ab9223c91cd4fb",
+  "sourceCommit": "c89b8cd01af9171a8deb8280b6d796136316939f",
+  "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+  "closure": "NOT_VERIFIED",
+  "formalPhase": "12_BLOCKED",
+  "changedFiles": [
+    {
+      "filename": "backend/package.json",
+      "status": "modified",
+      "additions": 3,
+      "deletions": 2,
+      "changes": 5,
+      "previous_filename": null
+    },
+    {
+      "filename": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-write.service.ts",
+      "status": "modified",
+      "additions": 3,
+      "deletions": 0,
+      "changes": 3,
+      "previous_filename": null
+    },
+    {
+      "filename": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-postgres.integration.test.mjs",
+      "status": "modified",
+      "additions": 37,
+      "deletions": 0,
+      "changes": 37,
+      "previous_filename": null
+    },
+    {
+      "filename": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-command-composition.test.mjs",
+      "status": "added",
+      "additions": 54,
+      "deletions": 0,
+      "changes": 54,
+      "previous_filename": null
+    },
+    {
+      "filename": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-write.test.ts",
+      "status": "modified",
+      "additions": 8,
+      "deletions": 3,
+      "changes": 11,
+      "previous_filename": null
+    },
+    {
+      "filename": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-write.service.ts",
+      "status": "modified",
+      "additions": 3,
+      "deletions": 0,
+      "changes": 3,
+      "previous_filename": null
+    },
+    {
+      "filename": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/integration/superadmin-plans-promotions-postgres.integration.test.mjs",
+      "status": "modified",
+      "additions": 37,
+      "deletions": 0,
+      "changes": 37,
+      "previous_filename": null
+    },
+    {
+      "filename": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-command-composition.test.mjs",
+      "status": "added",
+      "additions": 54,
+      "deletions": 0,
+      "changes": 54,
+      "previous_filename": null
+    },
+    {
+      "filename": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-write.test.ts",
+      "status": "modified",
+      "additions": 8,
+      "deletions": 3,
+      "changes": 11,
+      "previous_filename": null
+    }
+  ],
+  "localGitBlobsMatched": [
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+      "sha": "3ac56b9c41053ca33ac9d150465ccd4cf22be2bd"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-read.repository.ts",
+      "sha": "13393bd7a975d662dc7fc6479496f6accc61c8be"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.ts",
+      "sha": "42be4815c316ec547b29bd3587e700376713c71a"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-read.service.ts",
+      "sha": "a2972150b7d89abe2b0624243ac6f921ede17edc"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-write.service.ts",
+      "sha": "34bb852d6a66c8a40de0000301ef5e7be7d6d4aa"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-read.test.ts",
+      "sha": "71c5bc08f322c0402883af4c0c54346547d13fd1"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-write.test.ts",
+      "sha": "e04fb4cad27713fed3d4e82f603a1481b0aa43cb"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-command-composition.test.mjs",
+      "sha": "5b4eb0989f712a763ae09095eba6a54eae71c238"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.ts",
+      "sha": "a3ab9d77773d7eb93f884ad8cbebb8026735db88"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-read.repository.ts",
+      "sha": "7abc177d5ce192e236716f7f071edcdc7418c03f"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-write.repository.ts",
+      "sha": "48b29bfeeab633f7b1412dbaaa8f87447d3b8c26"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-read.service.ts",
+      "sha": "f896e53e1d6f8493d72a51639555af6240da69da"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-write.service.ts",
+      "sha": "75b3c36d6c26d95b694635bef437b6e2f0f3eb57"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-read.test.ts",
+      "sha": "1caadc7377a8f2df1d39db9fa817020202ba4c1c"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-write.test.ts",
+      "sha": "7390b3e05fe3c5ee0d1f3bb1f82ed9db1e1181bd"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-command-composition.test.mjs",
+      "sha": "2107465dfde502d94a389d1e44e2c8f242ac19ab"
+    },
+    {
+      "path": "backend/src/core/idempotency/repositories/core-idempotency-transaction.repository.ts",
+      "sha": "a4d935f69d9e00269eb3ce36dbf327ce224c06bb"
+    },
+    {
+      "path": "backend/src/core/database/database-policy.ts",
+      "sha": "e679d31baec5d678e86c388480e581d7d962f104"
+    }
+  ],
+  "verification": {
+    "unitTestsPassed": 62,
+    "compositionTestsPassed": 6,
+    "totalPassed": 68,
+    "failed": 0,
+    "newTests": 12,
+    "strictTypecheck": "PASS_14_PLANS_TS_FILES",
+    "compositionEmit": "tsc --noCheck with rewriteRelativeImportExtensions; TypeORM type dependency not installed locally",
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "testLogSha256": "691ef41eab0146b43df98e3662ccf79af9c9f6d7bf3f0435618859be11e59b04",
+    "compositionLogSha256": "0ee90fdfacf811ba99127ffc91636b21ab542a59cb285517f713eec2e4df4cfb",
+    "typecheckLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "frontendSha256": "9ad8462c3761465147a17ca87a25fca6ee449ffc85c43e7b72bf7d1f98d5c01d",
+    "frontendCRC": "PASS",
+    "frontendChanges": 0,
+    "fullCheckout": "FAILED_DNS",
+    "fullBuild": "NOT_RUN",
+    "livePostgres": "NOT_RUN",
+    "productionAuth": "NOT_VERIFIED"
+  },
+  "findings": [
+    {
+      "rule": "30",
+      "path": "backend/src/core/audit/repositories/core-audit-logs.entity.ts",
+      "finding": "Registered audit schema has actor_id, operation, occurred_at, outcome, resource_type/resource_id, request_id, reason, library_id, but lacks actor_role, old_value, new_value, ip_address required by rule 30. No schema change or fabricated historical values."
+    },
+    {
+      "rule": "50",
+      "path": "backend/src/core/event-registry.constants.ts",
+      "finding": "Fetch returned 404 at baseline; canonical registry not evidenced. Full tree not verified."
+    },
+    {
+      "rule": "103",
+      "path": "backend/src/core/idempotency/repositories/core-idempotency-transaction.repository.ts",
+      "finding": "Internal receipt replay verified against actual core repository using simulated SQL; public response cache and canonical platform scope not frozen."
+    }
+  ],
+  "limitations": [
+    "Production code changes are transaction-continuity fixes in two conditional services. Core files are unchanged. No new permissions, event names, migrations, dependencies or production adapters.",
+    "Local composed tests execute actual service and repository code against SQL doubles, not PostgreSQL, real authentication or durable audit/outbox.",
+    "Expanded disposable PostgreSQL harnesses include test-only actor, scope, policy and audit metadata; not executed; do not register test fixtures as production bindings.",
+    "Audit Rule 30 schema repair needs shared-owner compatibility review and additive migration design. Rule 50 registry and Rule 67 contract gates unresolved. No formal transition."
+  ]
+}
