@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Compose the existing provisioning state machine and registered TypeORM tenant migrations.
 // No privileged database creator, exclusive lease, ownership proof, runtime binding or production activation is fabricated.
 import type {DataSource} from 'typeorm';
+import {verifyBranchTenantIntegrity} from '../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/superadmin-branches-overview-tenant-integrity.ts';
 import {TypeOrmMasterRegistryStore} from '../tenant-registry/repositories/core-master-tenant-registry.repository.ts';
 import {TenantProvisioningRecoveryWorker,type ProvisioningSignal} from './tenant-provisioning-recovery.worker.ts';
 import {validatePolicy,invariant,type DatabasePolicy} from './database-policy.ts';
@@ -23,7 +24,7 @@ export function bindTenantProvisioningOrchestrator(registry:TenantRegistry,polic
  const access:OwnedMigrationAccess={async withOwnedSource<T>(record:Readonly<TenantRecord>,work:(source:MigrationSource)=>Promise<T>):Promise<T>{
   return host.withOwnedTenantBudget(record,async()=>{
    const source=createTenantDataSource(policy,record,settings);let failed=false;let failure:unknown;
-   try{await source.initialize();const result=await work(source);if(record.status==='VERIFYING')invariant(await host.verifyTenantPhysicalSemantics(record,source)===true,'TENANT.MIGRATION.PHYSICAL_SEMANTICS_UNVERIFIED');return result;}
+   try{await source.initialize();const result=await work(source);if(record.status==='VERIFYING'){await verifyBranchTenantIntegrity(source,record.libraryId);invariant(await host.verifyTenantPhysicalSemantics(record,source)===true,'TENANT.MIGRATION.PHYSICAL_SEMANTICS_UNVERIFIED');}return result;}
    catch(error){failed=true;failure=error;throw error;}
    finally{if(source.isInitialized)try{await source.destroy();}catch(cleanup){if(failed)throw new AggregateError([failure,cleanup],'TENANT.PROVISIONING.CLEANUP_FAILED');throw cleanup;}}
   });
