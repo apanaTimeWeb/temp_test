@@ -1,0 +1,30 @@
+// RESPONSIBILITY: Compose the existing provisioning state machine and registered TypeORM tenant migrations.
+// No privileged database creator, exclusive lease, ownership proof, runtime binding or production activation is fabricated.
+import {validatePolicy,invariant,type DatabasePolicy} from './database-policy.ts';
+import {MigrationOrchestrator,type MigrationPort} from './migration-orchestrator.ts';
+import {TenantRegistry,type TenantRecord} from './tenant-registry.ts';
+import {TenantSchemaMigrationRunner,type MigrationSource,type OwnedMigrationAccess} from './tenant-schema-migration-runner.ts';
+import {createTenantMigrationManifest} from './tenant-schema.registry.js';
+import {createTenantDataSource} from './typeorm-tenant-data-source.js';
+import type {MasterConnectionSettings} from './typeorm-master-data-source.js';
+export interface TenantProvisioningHost extends Pick<MigrationPort,'withExclusive'|'createOrVerifyTenant'|'migrateMaster'|'verifyMaster'>{
+ // Must independently establish database ownership, hold the provisioning lease and reserve the global connection budget.
+ // A database name, connection option or tenant session GUC alone is not ownership evidence.
+ withOwnedTenantBudget<T>(record:Readonly<TenantRecord>,work:()=>Promise<T>):Promise<T>;
+ // Named catalog evidence is necessary but not sufficient: verify actual definition/data/tenant binding before registry activation.
+ verifyTenantPhysicalSemantics(record:Readonly<TenantRecord>,source:MigrationSource):Promise<boolean>;
+}
+export function bindTenantProvisioningOrchestrator(registry:TenantRegistry,policyInput:DatabasePolicy,connection:MasterConnectionSettings,host:TenantProvisioningHost):MigrationOrchestrator{
+ const policy=validatePolicy(policyInput),settings=Object.freeze({...connection});
+ invariant(typeof host.withExclusive==='function'&&typeof host.createOrVerifyTenant==='function'&&typeof host.migrateMaster==='function'&&typeof host.verifyMaster==='function'&&typeof host.withOwnedTenantBudget==='function'&&typeof host.verifyTenantPhysicalSemantics==='function','TENANT.PROVISIONING.HOST_UNBOUND');
+ const access:OwnedMigrationAccess={async withOwnedSource<T>(record:Readonly<TenantRecord>,work:(source:MigrationSource)=>Promise<T>):Promise<T>{
+  return host.withOwnedTenantBudget(record,async()=>{
+   const source=createTenantDataSource(policy,record,settings);let failed=false;let failure:unknown;
+   try{await source.initialize();const result=await work(source);if(record.status==='VERIFYING')invariant(await host.verifyTenantPhysicalSemantics(record,source)===true,'TENANT.MIGRATION.PHYSICAL_SEMANTICS_UNVERIFIED');return result;}
+   catch(error){failed=true;failure=error;throw error;}
+   finally{if(source.isInitialized)try{await source.destroy();}catch(cleanup){if(failed)throw new AggregateError([failure,cleanup],'TENANT.PROVISIONING.CLEANUP_FAILED');throw cleanup;}}
+  });
+ }};
+ const runner=new TenantSchemaMigrationRunner(registry,access,policy.masterDatabase,createTenantMigrationManifest(policy.schemaVersion));
+ return new MigrationOrchestrator(registry,{withExclusive:(key,work)=>host.withExclusive(key,work),createOrVerifyTenant:record=>host.createOrVerifyTenant(record),migrateTenant:(record,version)=>runner.migrateTenant(record,version),verifyTenant:(record,version)=>runner.verifyTenant(record,version),migrateMaster:(db,version)=>host.migrateMaster(db,version),verifyMaster:(db,version)=>host.verifyMaster(db,version)},policy);
+}
