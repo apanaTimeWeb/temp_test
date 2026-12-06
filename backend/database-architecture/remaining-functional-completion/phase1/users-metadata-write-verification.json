@@ -1,0 +1,22 @@
+{
+  "baselineCommit": "16c35c45a5d9cde3e21546962ab0de71ab82403b",
+  "sourcePaths": [
+    "backend/src/core/identity/repositories/core-identity-admin-profile-write.repository.ts",
+    "backend/src/core/authorization/repositories/core-authorization-role-description-write.repository.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-user-update.service.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-services/superadmin-users-roles-permissions-role-update.service.ts",
+    "backend/src/core/authorization/tests/core-phase1-metadata-write.test.ts"
+  ],
+  "scope": "Conditional internal metadata writes; no credential, lifecycle, privilege or system role mutation",
+  "testsWritten": 5,
+  "testsExecuted": 0,
+  "fullBuild": "NOT_RUN",
+  "livePostgres": "NOT_RUN",
+  "liveRedis": "NOT_RUN",
+  "roleEventContract": "PROPOSED_HOST_UNBOUND",
+  "publicApi": "NOT_VERIFIED",
+  "closure": "NOT_VERIFIED",
+  "frontendWrites": 0,
+  "entityOrMigrationChanges": 0,
+  "newDependencies": 0
+}

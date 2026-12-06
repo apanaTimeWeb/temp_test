@@ -50,12 +50,12 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-directory",
           "baselineImplementation": "NOT_STARTED",
-          "status": "PARTIAL_INTERNAL_ACCOUNT_AND_SCOPED_ROLE_READ_SOURCE_HOST_UNBOUND"
+          "status": "PARTIAL_INTERNAL_ACCOUNT_AND_SCOPED_ROLE_READ_AND_METADATA_WRITE_SOURCE_HOST_UNBOUND"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions",
           "baselineImplementation": "NOT_STARTED",
-          "status": "PARTIAL_INTERNAL_ROLE_CATALOG_AND_PERMISSION_MATRIX_SOURCE_HOST_UNBOUND"
+          "status": "PARTIAL_INTERNAL_ROLE_CATALOG_MATRIX_AND_DESCRIPTION_WRITE_SOURCE_HOST_UNBOUND"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts",

@@ -3494,6 +3494,14 @@
       "testsPassed": 7,
       "testsFailed": 0,
       "verification": "ISOLATED_REPOSITORY_TESTS_PASS_HOST_NOT_VERIFIED"
+    },
+    "usersMetadataWrite": {
+      "status": "CONDITIONAL_INTERNAL_USER_RENAME_AND_NON_SYSTEM_ROLE_DESCRIPTION_SOURCE",
+      "baselineCommit": "16c35c45a5d9cde3e21546962ab0de71ab82403b",
+      "evidence": "backend/database-architecture/remaining-functional-completion/phase1/users-metadata-write-verification.json",
+      "closure": "NOT_VERIFIED",
+      "testsWritten": 5,
+      "testsExecuted": 0
     }
   }
 }
