@@ -1,7 +1,12 @@
 // RESPONSIBILITY: Conditional owner-local persistence; no registration or operational authority.
-import { Entity, Column, Check, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 @Entity("superadmin_support_tickets")
+@Index("IDX_sa_st_ticket_0",["libraryId","status"])
+@Index("IDX_sa_st_ticket_1",["assigneeId"])
+@Index("IDX_sa_st_ticket_2",["contactUserId"])
+@Index("IDX_sa_st_ticket_3",["resolvedById"])
+@Index("IDX_sa_st_ticket_4",["status","createdAt"])
 @Check("CHK_sa_st_ticket_subject","length(btrim(subject)) BETWEEN 1 AND 300")
 @Check("CHK_sa_st_ticket_description","length(btrim(description)) BETWEEN 1 AND 20000")
 @Check("CHK_sa_st_ticket_priority","priority IN ('Urgent','High','Medium','Low')")

@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Conditional owner-local persistence; no registration or operational authority.
-import { Entity, Column, Check, Unique, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 @Entity("superadmin_support_ticket_messages")
+@Index("IDX_sa_st_msg_0",["ticketId","sentAt"])
+@Index("IDX_sa_st_msg_1",["senderId"])
 @Unique("UQ_sa_st_msg_0",["id","ticketId"])
 @Check("CHK_sa_st_msg_sender","(sender_role = 'system' AND sender_id IS NULL) OR (sender_role IN ('tenant_admin','support_agent') AND sender_id IS NOT NULL)")
 @Check("CHK_sa_st_msg_internal","NOT is_internal_note OR sender_role IN ('support_agent','system')")

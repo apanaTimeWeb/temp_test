@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Conditional owner-local persistence; no registration or operational authority.
-import { Entity, Column, Check, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
 import { ImmutableBaseEntity } from '../../../../../core/entities/immutable-base.entity.js';
 @Entity("superadmin_support_ticket_escalations")
+@Index("IDX_sa_st_escalation_0",["ticketId","escalatedAt"])
+@Index("IDX_sa_st_escalation_1",["actorId"])
 @Check("CHK_sa_st_escalation_target","escalated_to IN ('Tier-2 Technical Specialist','Lead Cloud Architect','Security Incident Response Team','Billing Operations Lead')")
 @Check("CHK_sa_st_escalation_time","escalated_at <= created_at")
 @Check("CHK_sa_st_escalation_reason","reason IS NULL OR length(btrim(reason)) BETWEEN 1 AND 4000")

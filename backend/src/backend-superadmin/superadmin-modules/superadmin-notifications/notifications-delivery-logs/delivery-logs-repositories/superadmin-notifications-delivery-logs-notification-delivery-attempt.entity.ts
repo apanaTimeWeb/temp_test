@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Conditional owner-local persistence; no registration or operational authority.
-import { Entity, Column, Check, Unique, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
 import { ImmutableBaseEntity } from '../../../../../core/entities/immutable-base.entity.js';
 @Entity("superadmin_notifications_notification_delivery_attempts")
+@Index("IDX_sa_nt_attempt_0",["attemptedAt"])
 @Unique("UQ_sa_nt_attempt_0",["notificationId","channel","attemptNumber"])
 @Check("CHK_sa_nt_attempt_channel","channel IN ('EMAIL','SMS','WHATSAPP')")
 @Check("CHK_sa_nt_attempt_number","attempt_number > 0")

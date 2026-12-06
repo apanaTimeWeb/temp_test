@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Conditional owner-local persistence; no registration or operational authority.
-import { Entity, Column, Check, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 @Entity("superadmin_support_ticket_attachments")
+@Index("IDX_sa_st_attachment_0",["ticketId"])
+@Index("IDX_sa_st_attachment_1",["messageId","ticketId"])
 @Check("CHK_sa_st_attachment_custody","storage_ref IS NULL AND uploaded_at IS NULL")
 @Check("CHK_sa_st_attachment_size","size_bytes >= 0")
 @Check("CHK_sa_st_attachment_mime","length(mime_type) BETWEEN 3 AND 127 AND mime_type ~ '^[a-z0-9.+-]+/[a-z0-9.+-]+$'")
