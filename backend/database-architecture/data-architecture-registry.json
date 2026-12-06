@@ -13836,6 +13836,7 @@
       "support_access_grants",
       "notification_recipients"
     ],
-    "qualification": "Pending means applicability or source contract unverified; not automatically a required SQL table. This is source coverage, not module completion or actual schema activation."
+    "qualification": "Pending means applicability or source contract unverified; not automatically a required SQL table. This is source coverage, not module completion or actual schema activation.",
+    "physicalSourceManifest": "backend/database-architecture/entity-phase1/entity-coverage-repair/physical-source-manifest.json"
   }
 }

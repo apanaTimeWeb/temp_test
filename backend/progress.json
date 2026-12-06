@@ -2058,7 +2058,50 @@
       "postgres": "DEFERRED_TO_HOST_RUNTIME"
     },
     "closure": "NOT_VERIFIED",
-    "next": "Physical audit of prior 51 entities and 32 migration files; resolve eight pending applicability/source candidates; complete actual module APIs thereafter.",
-    "evidence": "backend/database-architecture/entity-phase1/entity-coverage-repair/verification.json"
+    "next": "Resolve settings/promotion and conditional candidate contracts; then dependency-ordered operational module development. Full WET audit, TypeORM build and live PostgreSQL still required on full checkout.",
+    "evidence": "backend/database-architecture/entity-phase1/entity-coverage-repair/verification.json",
+    "physicalReadback": {
+      "status": "MAPPED_ENTITY_AND_MIGRATION_PHYSICAL_READBACK_COMPLETE",
+      "manifest": "backend/database-architecture/entity-phase1/entity-coverage-repair/physical-source-manifest.json",
+      "counts": {
+        "entityFiles": 67,
+        "registeredEntities": 27,
+        "conditionalEntities": 40,
+        "migrationFiles": 43,
+        "registeredMigrations": 16,
+        "conditionalMigrations": 27,
+        "distinctCreateTableMappings": 67,
+        "literalEntityRelations": 95,
+        "mappedPlaceholders": 0,
+        "explicitBuildEntries": 150
+      },
+      "additionalRepair": {
+        "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-tenant-batch-read.repository.ts",
+        "sourceSha": "a4d214f420a73f8ecda7fc38ab526f955cbae33a",
+        "action": "Added missing explicit build entry; existing repository source unchanged"
+      },
+      "localRegression": {
+        "phase10And11TestsPassed": 68,
+        "phase10And11TestsFailed": 0,
+        "coverageToolUnitTestsPassed": 7,
+        "totalLocalTestsPassed": 75,
+        "scope": "Available local prior phase suites and synthetic coverage-tool fixtures; not full repository test suite",
+        "phase10And11Command": "node --experimental-transform-types --test <16 local Phase 10 and Phase 11 test files>",
+        "phase10And11LogSha256": "3e03e3d2cf9c1e3d572ac5ad8d9a9fb790f94ebdfe47b6e8f7d42d5a657e1499",
+        "coverageTestsLogSha256": "e05cd12f98ae803c319059fa82b6029960cd26b07ef2165b1a4f42c0e47be3df"
+      },
+      "remaining": [
+        "integration_diagnostic_events",
+        "notice_audiences",
+        "platform_settings",
+        "branding_settings",
+        "library_configuration_defaults",
+        "promotion_redemptions",
+        "support_access_grants",
+        "notification_recipients"
+      ],
+      "closure": "NOT_VERIFIED",
+      "next": "Resolve settings/promotion and conditional candidate contracts; then dependency-ordered operational module development. Full WET audit, TypeORM build and live PostgreSQL still required on full checkout."
+    }
   }
 }

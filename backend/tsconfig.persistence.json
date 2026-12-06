@@ -165,6 +165,7 @@
     "src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries-webhook-delivery.entity.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-domain/superadmin-webhooks-endpoints-metadata.domain.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-migrations/1796477700005-SuperadminWebhooksEndpoints-CreateConditionalEndpoints.ts",
-    "src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-repositories/superadmin-webhooks-endpoints-webhook-endpoint.entity.ts"
+    "src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-repositories/superadmin-webhooks-endpoints-webhook-endpoint.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-tenant-batch-read.repository.ts"
   ]
 }
