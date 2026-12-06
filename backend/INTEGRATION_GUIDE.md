@@ -285,3 +285,12 @@ Source commit `754b3230c0c3356fa92dd4ecf975b19787bcc4f3`. Billing owner now lock
 ### Security Impact Analysis
 
 Lock-wait expiry rechecks prevent stale authorized replay and rollback same-transaction effects when authority is lost. Billing read scope is explicit; invalid currency, arithmetic, revision and subscription linkage fail closed. No allow-all host adapter or financial authority is introduced. Actual DB semantics and verified resource authorization remain release gates.
+
+
+## Phase 12 continuation — notice metadata persistence candidate
+
+Source commit: `92e3876bbeabbe0d9025ccc7e713929a9d2c6bc6`. Owner-local metadata mapper, transaction check, read/write repositories and query/command services now implement bounded list/detail, parameterized create/replace/soft-delete, optimistic revision, master DB isolation and authorization callback checks. Read count and rows share REPEATABLE READ; fresh final authorization check prevents disclosure when denied. Commands use UUIDv4 key and immutable SHA256 fingerprint, require host durable retry and transaction-bound audit/outbox callbacks; those callbacks remain unbound, not a production implementation of shared infrastructure. Existing conditional notice migration still blocks INSERT/UPDATE/DELETE/TRUNCATE; unchanged. No new audience entity, role mapping, broadcast writer, public route, or schema activation: existing frontend inventory does not verify shared owner, audience linkage or fanout. No direct sibling imports and no added dependency. 21/21 SQL/host-double tests, strict isolated compilation of eight source files; seven source/test and two dependency blobs match. Full checkout, framework build and live verification pending. See `backend/database-architecture/entity-phase1/phase12/notices-metadata-persistence-verification.json`.
+
+### Security impact
+
+Never bind a caller-controlled actor ID, permission stub, non-authorized replay implementation or outbox no-op. Require verified signed principal, resource-specific authorization, bounded master pool and same-transaction durable retry/audit/outbox. Metadata list is platform-admin internal, not audience-visible notices. Canonical error/API response and frontend freeze are release gates. No migration bypass or audience access enabled.
