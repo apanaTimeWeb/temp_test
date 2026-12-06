@@ -35,7 +35,7 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup",
           "baselineImplementation": "NOT_STARTED",
-          "status": "PENDING_COMPLETION"
+          "status": "PARTIAL_INTERNAL_DRAFT_RUNTIME_SOURCE"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview",
@@ -45,7 +45,7 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration",
           "baselineImplementation": "NOT_STARTED",
-          "status": "PENDING_COMPLETION"
+          "status": "PARTIAL_INTERNAL_SELF_PROFILE_RUNTIME_SOURCE"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-directory",
@@ -62,7 +62,8 @@
           "baselineImplementation": "NOT_STARTED",
           "status": "PENDING_COMPLETION"
         }
-      ]
+      ],
+      "activeDomain": "superadmin-libraries"
     },
     {
       "phase": 2,
@@ -414,22 +415,22 @@
     "Keep branch gpt-superadmin-backend-review; frontend unchanged unless explicitly authorized; prior phase 12/13 open gates carried into appropriate phases."
   ],
   "latestCheckpoint": {
-    "status": "PHASE_1_LIBRARIES_OVERVIEW_INTERNAL_DRAFT_AND_READ_SOURCE_DELIVERED",
+    "status": "PHASE_1_ONBOARDING_AND_SELF_PROFILE_INTERNAL_SOURCE_DELIVERED",
     "delivery": "PARTIALLY_DELIVERED_BLOCKED",
     "closure": "NOT_VERIFIED",
-    "baselineCommit": "af0cec8ab7142bc479aed93baf9875fd1e2bd7b5",
-    "sourceCommit": "eb45eb560bc3dbac28859be83a92816d91991236",
-    "evidence": "backend/database-architecture/remaining-functional-completion/phase1/libraries-overview-verification.json",
+    "baselineCommit": "d01659c1b0ea651bdbee1c19bf2007a0b11b7236",
+    "sourceCommit": "8c61feb3d98f7e5d87d1732090c35cdf5605ecad",
+    "evidence": "backend/database-architecture/remaining-functional-completion/phase1/onboarding-profile-verification.json",
     "phase": 1,
-    "scope": "Libraries Overview, canonical shared library draft write owner and scoped resource metadata events",
-    "testsPassed": 129,
+    "activeDomain": "superadmin-libraries",
+    "testsPassed": 142,
     "testsFailed": 0,
-    "regressionTests": 121,
-    "newTests": 8,
-    "sourceTestBlobMatches": 7,
+    "regressionTests": 129,
+    "newTests": 13,
+    "sourceTestBlobMatches": 9,
     "strictTypecheck": "PASS_MODIFIED_CLOSURE_WITH_LOCAL_TYPEORM_SHAPE_AND_INSTALLED_NODE_TYPES",
-    "explicitBuildEntries": 249,
-    "hostCandidateEntries": 262,
+    "explicitBuildEntries": 255,
+    "hostCandidateEntries": 268,
     "frontendWrites": 0,
     "entityChanges": 0,
     "migrationChanges": 0,
@@ -442,8 +443,8 @@
     "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
   },
   "remaining": [
-    "Libraries Overview full frontend API, profile fields, provisioning/activation, branch/account orchestration and verified host wiring remain pending; draft metadata only.",
-    "Libraries profile/configuration, onboarding setup, branches, users directory, roles/permissions and security accounts must each complete applicable source, contract, migration, host and verification gates in Phase 1.",
-    "Canonical frontend contract and full live PostgreSQL, Redis, JWT, NestJS build are not available/verified in this execution. Existing phase 12/13 unresolved gates carried forward; no formal closure or unrelated phase transition."
+    "Complete active Libraries domain before unrelated domains: reconcile canonical frontend spec/API conflict, public DTO/controller/host wiring, onboarding library linkage and provisioning (never create tenant resources on draft save), full library profile/account/branch orchestration; verified contact change, avatar, MFA/device authority remain separate security workflows.",
+    "Phase 1 Branches Overview, Users Directory, Users Roles & Permissions, Users Security Accounts remain pending completion; no Phase 2 transition.",
+    "Original frontend ZIP recovered and intact, but feature specs conflict with enabled adapters. No mutual Rule 67 freeze claimed. Full backend checkout/installed dependencies and live verification unavailable."
   ]
 }

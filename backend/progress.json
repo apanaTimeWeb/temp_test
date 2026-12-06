@@ -3448,7 +3448,7 @@
     "masterRegisteredMigrationSources": 15,
     "tenantRegisteredMigrationSources": 2,
     "conditionalMigrationSources": 35,
-    "explicitBuildEntries": 246,
+    "explicitBuildEntries": 255,
     "conditionalOwnerReconciliation": {
       "businessDomainEntities": 45,
       "sharedCoreEntities": 3,
@@ -3456,19 +3456,19 @@
       "coreObservability": 1,
       "coreAuthorization": 1
     },
-    "hostCandidateEntries": 259
+    "hostCandidateEntries": 268
   },
   "remainingFunctionalCompletion": {
     "roadmap": "backend/database-architecture/remaining-functional-completion/roadmap.json",
     "activePhase": 1,
     "totalPhases": 8,
-    "status": "PHASE_1_LIBRARIES_OVERVIEW_INTERNAL_DRAFT_AND_READ_SOURCE_DELIVERED",
-    "latestSourceCommit": "eb45eb560bc3dbac28859be83a92816d91991236",
-    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/libraries-overview-verification.json",
+    "status": "PHASE_1_ONBOARDING_AND_SELF_PROFILE_INTERNAL_SOURCE_DELIVERED",
+    "latestSourceCommit": "8c61feb3d98f7e5d87d1732090c35cdf5605ecad",
+    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/onboarding-profile-verification.json",
     "remaining": [
-      "Libraries Overview full frontend API, profile fields, provisioning/activation, branch/account orchestration and verified host wiring remain pending; draft metadata only.",
-      "Libraries profile/configuration, onboarding setup, branches, users directory, roles/permissions and security accounts must each complete applicable source, contract, migration, host and verification gates in Phase 1.",
-      "Canonical frontend contract and full live PostgreSQL, Redis, JWT, NestJS build are not available/verified in this execution. Existing phase 12/13 unresolved gates carried forward; no formal closure or unrelated phase transition."
+      "Complete active Libraries domain before unrelated domains: reconcile canonical frontend spec/API conflict, public DTO/controller/host wiring, onboarding library linkage and provisioning (never create tenant resources on draft save), full library profile/account/branch orchestration; verified contact change, avatar, MFA/device authority remain separate security workflows.",
+      "Phase 1 Branches Overview, Users Directory, Users Roles & Permissions, Users Security Accounts remain pending completion; no Phase 2 transition.",
+      "Original frontend ZIP recovered and intact, but feature specs conflict with enabled adapters. No mutual Rule 67 freeze claimed. Full backend checkout/installed dependencies and live verification unavailable."
     ]
   }
 }
