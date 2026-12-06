@@ -2231,7 +2231,7 @@
       "wholeTreeAudit": "NOT_RUN",
       "activeRegistriesChanged": false
     },
-    "next": "Proceed to activation prerequisite and verified host binding, keeping formal Phase12/13 closure blocked until source/owner gates and actual verification are satisfied.",
+    "next": "Notice shared cross-role owner, authoritative audience eligibility and broadcast linkage, canonical Rule67/82A frozen frontend contract, actual host bootstrap/permissions configuration, schema activation and live integration remain pending. The candidate is platform metadata only. Internal notice metadata event types are registered v1; delivery consumers, broadcast and external sending remain unimplemented. No permission seeds or production writes. Existing Phase12 remaining conditional activation gates and Phase13 financial lifecycle, actual host verification remain open. Full checkout and dependency installation unavailable in current environment.",
     "evidence": "backend/database-architecture/entity-phase1/phase12/settings-promotions-verification.json",
     "physicalSourceManifest": "backend/database-architecture/entity-phase1/phase12/physical-source-manifest.json",
     "remainingCandidateReconciliation": [
@@ -2840,6 +2840,35 @@
           "gate": "Human approval and verified scope/permission semantics, maximum expiry policy, current ticket/library/actor evidence, revocation and audit policy; no privilege issuance."
         }
       ]
+    },
+    "noticeRuntimeComposition": {
+      "status": "INTERNAL_NOTICE_METADATA_RUNTIME_COMPOSITION_SOURCE_DELIVERED",
+      "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+      "closure": "NOT_VERIFIED",
+      "baselineCommit": "1168ab240a272ad392d3b68838d500c6c031da6a",
+      "sourceCommit": "0d0e1c4f159460ce74a357523eed051e2653785e",
+      "evidence": "backend/database-architecture/entity-phase1/phase12/notices-runtime-composition-verification.json",
+      "scope": "Approved Phase12 notice prerequisite and shared foundation repair; no public route or broadcast authority",
+      "testsPassed": 101,
+      "testsFailed": 0,
+      "regressionTests": 95,
+      "newTests": 6,
+      "sourceTestBlobMatches": 7,
+      "strictTypecheck": "PASS_MODIFIED_CLOSURE_LOCAL_TYPEORM_SHAPE_AND_INSTALLED_NODE_TYPES",
+      "explicitBuildEntries": 238,
+      "hostCandidateEntries": 251,
+      "frontendWrites": 0,
+      "entityChanges": 0,
+      "migrationChanges": 0,
+      "newDependencies": 0,
+      "entitySourceCoverage": "75/75; 27 registered, 48 conditional",
+      "runtimeComposition": "SOURCE_IMPLEMENTED_NOT_REGISTERED_IN_HOST",
+      "livePostgres": "NOT_RUN",
+      "liveRedis": "NOT_RUN",
+      "realJwtSignature": "NOT_RUN",
+      "productionWrites": "BLOCKED_EXISTING_CONDITIONAL_MIGRATION",
+      "fullBuild": "NOT_RUN",
+      "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
     }
   },
   "entityFirstPhase13": {
@@ -3365,7 +3394,7 @@
     "masterRegisteredMigrationSources": 15,
     "tenantRegisteredMigrationSources": 2,
     "conditionalMigrationSources": 35,
-    "explicitBuildEntries": 237,
+    "explicitBuildEntries": 238,
     "conditionalOwnerReconciliation": {
       "businessDomainEntities": 45,
       "sharedCoreEntities": 3,
@@ -3373,6 +3402,6 @@
       "coreObservability": 1,
       "coreAuthorization": 1
     },
-    "hostCandidateEntries": 250
+    "hostCandidateEntries": 251
   }
 }
