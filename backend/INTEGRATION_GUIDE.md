@@ -165,3 +165,8 @@ Owner-local conditional MASTER_DB singleton configuration, not request enforceme
 ## Phase 10.5–10.7 webhook persistence
 
 Three conditional entities, two ordered owner-local migrations. Endpoint inactive; no secret custody or network requests. URL syntax checks are not SSRF protection: verify DNS resolution, all addresses, redirects, egress, signing and event/tenant scope before enabling anything. Event ID logical pending producer contract. Delivery and attempt rows do not grant retry authority; atomic attempt numbering, queue idempotency, DLQ and human security review required. No payload or response snippets. Run `npm run test:phase10-webhook-endpoints`, `npm run test:phase10-webhook-deliveries`, and `npm run typecheck`. backend/database-architecture/entity-phase1/phase10/webhook-source-verification.json.
+
+
+## Phase 10.8 diagnostics and consolidated verification
+
+Owner-local diagnostics metadata projector rejects invalid values and omits payloads, route URLs, free text and headers. It is not a log repository or a public DTO. No duplicate core diagnostic entity. Run `npm run verify:phase10` on a dependency-installed checkout; full WET audit and TypeORM typecheck remain unexecuted here. 38 isolated tests passed this session; six new tested-source blobs and sixteen preceding source blobs have local hash evidence (diagnostics hashes checked before branch move). No live service or activation claim. See backend/database-architecture/entity-phase1/phase10/consolidated-source-handoff.json.

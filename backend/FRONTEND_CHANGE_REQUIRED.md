@@ -262,3 +262,8 @@ Original GET/PUT interface exposes five fields but PUT fallback reports success 
 ## Phase 10.5–10.7 webhooks
 
 Original client fabricates registration, ping 200 and retry success on network failure. Production must report actual outcomes. Verify event catalog mapping, tenant/actor authorization, secret masking, derived success rate, nullable timestamps, redacted error codes, no raw payload/response snippets, and idempotency. Frontend unchanged.
+
+
+## Phase 10.8 diagnostic projection
+
+Existing frontend logs request raw request/response payloads and free-form endpoint labels. Do not expose secrets or payload snippets. Resolve an approved redacted DTO, route template allowlist, provider identity and nullable status/latency without fabricating success. Frontend unchanged.

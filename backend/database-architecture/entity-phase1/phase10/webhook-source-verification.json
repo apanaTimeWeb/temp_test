@@ -19,7 +19,7 @@
     "testsFailed": 0,
     "recordedBlobMatches": 16
   },
-  "newTests": "WRITTEN_NOT_YET_RUN",
+  "newTests": "PASS_ISOLATED",
   "newEntitySources": 3,
   "newMigrationSources": 2,
   "newDomainSources": 1,
@@ -42,5 +42,16 @@
   "closure": "NOT_VERIFIED",
   "fullBuild": "NOT_RUN",
   "postgres": "DEFERRED_TO_HOST_RUNTIME",
-  "frontendWrites": 0
+  "frontendWrites": 0,
+  "sourceCommit": "aaa15d6a0711fb7572cc3380ae93a5ba28647d04",
+  "nativeTestsPassed": 7,
+  "nativeTestsFailed": 0,
+  "strictEndpointDomainTypecheck": "PASS",
+  "localTestedBlobHashes": {
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-migrations/1796477700006-SuperadminWebhookDeliveriesRetries-CreateConditionalDeliveries.ts": "9d1a55a3a9b0856f0ede6d2da064083449551c13",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-tests/unit/superadmin-webhooks-endpoints-conditional.test.ts": "77a5eebe0987129bd4b837985ac7ee85ec3c67e8",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-tests/unit/superadmin-webhook-deliveries-retries-conditional.test.ts": "862c4f359b05a55361db9b9eb133cfa4315f8e65",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-domain/superadmin-webhooks-endpoints-metadata.domain.ts": "d752eb2c1b1fb9bb4c236ef5b9bd94bea16a7e8d"
+  },
+  "verificationLimits": "Node 22.16.0 isolated endpoint syntax tests (3), delivery migration mocked QueryRunner tests (4); TypeScript 5.8.3 isolated domain check. 4 exact Git blob matches. Other 4 source files remotely read back, not tested by these commands. Endpoint DDL not executed; full PostgreSQL and TypeORM semantic build not run."
 }
