@@ -293,6 +293,9 @@
     "src/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-user-directory-query.service.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-user-detail-query.service.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-services/superadmin-users-roles-permissions-role-list-query.service.ts",
-    "src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-services/superadmin-users-security-accounts-query.service.ts"
+    "src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-services/superadmin-users-security-accounts-query.service.ts",
+    "src/core/authorization/repositories/core-authorization-grant-read.repository.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-services/superadmin-users-roles-permissions-permission-matrix-query.service.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-role-assignments-query.service.ts"
   ]
 }

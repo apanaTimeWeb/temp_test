@@ -118,7 +118,8 @@
     "test:remaining-phase1-enriched-library-directory": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-tests/unit/superadmin-libraries-overview-enriched-directory.test.ts",
     "test:remaining-phase1-library-invitation": "node --experimental-transform-types --test src/core/identity/tests/core-identity-library-invitation.repository.test.ts src/core/identity/tests/core-pending-library-account.test.ts",
     "test:remaining-phase1-library-account-runtime": "node --test src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-tests/unit/superadmin-libraries-overview-account-create.test.mjs",
-    "test:remaining-phase1-users-read": "node --experimental-transform-types --test src/core/identity/tests/core-identity-account-read.test.ts"
+    "test:remaining-phase1-users-read": "node --experimental-transform-types --test src/core/identity/tests/core-identity-account-read.test.ts",
+    "test:remaining-phase1-role-grants": "node --experimental-transform-types --test src/core/authorization/tests/core-authorization-grant-read.test.ts"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

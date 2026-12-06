@@ -4124,7 +4124,7 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-directory",
           "status": "STRUCTURAL_RESERVATION_ONLY",
-          "implementation": "PARTIAL_INTERNAL_AUTHORIZED_READ_SOURCE_HOST_UNBOUND",
+          "implementation": "PARTIAL_INTERNAL_ACCOUNT_AND_SCOPED_ROLE_READ_SOURCE_HOST_UNBOUND",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_users/users_directory/page.tsx",
@@ -4174,7 +4174,7 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions",
           "status": "STRUCTURAL_RESERVATION_ONLY",
-          "implementation": "PARTIAL_INTERNAL_AUTHORIZED_READ_SOURCE_HOST_UNBOUND",
+          "implementation": "PARTIAL_INTERNAL_ROLE_CATALOG_AND_PERMISSION_MATRIX_SOURCE_HOST_UNBOUND",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx",

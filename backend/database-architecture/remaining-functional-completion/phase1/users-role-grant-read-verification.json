@@ -1,0 +1,26 @@
+{
+  "baselineCommit": "87269380f3eebd1e5b03c9a1dfe42962f8ae581c",
+  "scope": "Internal stored role-permission matrix and scoped user-role assignment metadata; not effective authorization or public API",
+  "sourcePaths": [
+    "backend/src/core/authorization/repositories/core-authorization-grant-read.repository.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-services/superadmin-users-roles-permissions-permission-matrix-query.service.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-role-assignments-query.service.ts",
+    "backend/src/core/authorization/tests/core-authorization-grant-read.test.ts"
+  ],
+  "testsWritten": 7,
+  "testsExecuted": 0,
+  "livePostgres": "NOT_RUN",
+  "fullBuild": "NOT_RUN",
+  "rule67": "NOT_VERIFIED",
+  "closure": "NOT_VERIFIED",
+  "frontendWrites": 0,
+  "entityOrMigrationChanges": 0,
+  "newDependencies": 0,
+  "remaining": [
+    "Owner-approved public contract and permission binding",
+    "Role and permission mutations with audit, idempotency and transaction proof",
+    "Account creation and lifecycle updates",
+    "Complete branch operations",
+    "Live PostgreSQL and host verification"
+  ]
+}
