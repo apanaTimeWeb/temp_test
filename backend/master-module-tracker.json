@@ -6277,6 +6277,13 @@
       "next": "Resolve consolidated contract decisions before operational Plans implementation; do not repeat verified read batches or start Subscriptions under a false completion status.",
       "evidence": "backend/database-architecture/entity-phase1/phase13/plans-consolidated-source-verification.json"
     },
-    "next": "Resolve consolidated contract decisions before operational Plans implementation; do not repeat verified read batches or start Subscriptions under a false completion status."
+    "next": "Resolve consolidated contract decisions before operational Plans implementation; do not repeat verified read batches or start Subscriptions under a false completion status.",
+    "postgresReadHarness": {
+      "status": "INTEGRATION_TEST_SOURCE_DELIVERED_NOT_EXECUTED",
+      "testSourceCommit": "18f2361de9f53cdc02c70da160c75c4cff82c493",
+      "evidence": "backend/database-architecture/entity-phase1/phase13/plans-postgres-read-harness-verification.json",
+      "testsExecuted": 0,
+      "closure": "NOT_VERIFIED"
+    }
   }
 }
