@@ -2,7 +2,26 @@
 import {databaseName} from '../../database/database-policy.ts';
 export interface HostProbeSource {readonly isInitialized:boolean;query(sql:string,params?:unknown[]):Promise<unknown>}
 export interface HostProbeRedis {readonly status:string;ping():Promise<unknown>}
-const tables=Object.freeze(['users','user_sessions','roles','permissions','role_user_assignments','permission_role_assignments','idempotency_keys','audit_logs','events_log','outbox_events','superadmin_saas_plans','superadmin_saas_promotions','superadmin_saas_subscriptions']);
+// Only columns exercised by the current Plans host; conditional schemas deliberately excluded.
+const schemaColumns=Object.freeze({
+ users:'id status deleted_at',user_sessions:'id user_id status revoked_at expires_at deleted_at',roles:'id scope deleted_at',permissions:'id permission_key deleted_at',
+ role_user_assignments:'id user_id role_id expires_at library_id branch_ref_id deleted_at',permission_role_assignments:'role_id permission_id deleted_at',
+ idempotency_keys:'id actor_id tenant_scope_key endpoint_key idempotency_key request_fingerprint status response_payload response_status updated_at',
+ audit_logs:'id actor_id actor_role operation resource_type resource_id request_id library_id ip_address old_value new_value occurred_at outcome',
+ events_log:'id event_id event_type aggregate_type aggregate_id occurred_at library_id schema_version payload',
+ outbox_events:'id event_id event_type aggregate_id payload schema_version available_at published_at attempt_count status created_at updated_at',
+ superadmin_saas_plans:'id name currency monthly_minor yearly_minor half_yearly_minor branch_limit member_limit admin_limit staff_limit sms_credits whatsapp_credits storage_limit_bytes api_access export_access advanced_reports free_trial trial_days backup_policy support_level tier_type is_popular active revision deleted_at updated_at',
+ superadmin_saas_promotions:'id code description active discount_kind discount_amount_minor currency discount_percent expires_at max_uses revision deleted_at updated_at',
+ superadmin_saas_subscriptions:'id plan_id'
+});
+const requiredColumns=Object.freeze(Object.entries(schemaColumns).flatMap(([table,columns])=>columns.split(' ').map(column=>Object.freeze({table,column}))));
+const columnProbeSql="SELECT required.table_name,required.column_name,(a.attnum IS NOT NULL) AS present FROM ROWS FROM (pg_catalog.unnest($1::text[]),pg_catalog.unnest($2::text[])) AS required(table_name,column_name) LEFT JOIN pg_catalog.pg_namespace n ON n.nspname='public' LEFT JOIN pg_catalog.pg_class c ON c.relnamespace=n.oid AND c.relname=required.table_name AND c.relkind IN ('r','p') LEFT JOIN pg_catalog.pg_attribute a ON a.attrelid=c.oid AND a.attname=required.column_name AND a.attnum>0 AND NOT a.attisdropped";
+function hasRequiredColumns(rows:unknown):boolean {
+ if(!Array.isArray(rows)||rows.length!==requiredColumns.length)return false;
+ const expected=new Set(requiredColumns.map(x=>x.table+'.'+x.column));
+ for(const row of rows){if(typeof row?.table_name!=='string'||typeof row?.column_name!=='string'||row.present!==true||!expected.delete(row.table_name+'.'+row.column_name))return false;}
+ return expected.size===0;
+}
 export interface HostReadinessResult {readonly ready:boolean;readonly database:boolean;readonly redis:boolean;readonly schema:boolean;readonly permissions:boolean}
 export class CoreHostReadinessService {
  private draining=false;private inFlight:Promise<HostReadinessResult>|null=null;
@@ -18,7 +37,7 @@ export class CoreHostReadinessService {
  private async probe():Promise<HostReadinessResult>{
   let database=false,schema=false,permissions=false,redis=false;
   const db=async()=>{try{if(!this.source.isInitialized)return;const rows=await this.source.query('SELECT current_database() AS name');database=Array.isArray(rows)&&rows.length===1&&rows[0]?.name===this.masterDatabase;if(!database)return;
-   const found=await this.source.query("SELECT name,to_regclass('public.'||quote_ident(name)) IS NOT NULL AS present FROM unnest($1::text[]) AS t(name)",[tables]);schema=Array.isArray(found)&&found.length===tables.length&&tables.every(name=>found.filter(x=>x?.name===name&&x?.present===true).length===1);if(!schema)return;
+   const found=await this.source.query(columnProbeSql,[requiredColumns.map(x=>x.table),requiredColumns.map(x=>x.column)]);schema=hasRequiredColumns(found);if(!schema)return;
    const grants=await this.source.query('SELECT permission_key FROM public.permissions WHERE deleted_at IS NULL AND permission_key=ANY($1::text[])',[this.permissionKeys]);permissions=Array.isArray(grants)&&grants.length===this.permissionKeys.length&&this.permissionKeys.every(key=>grants.filter(x=>x?.permission_key===key).length===1);
   }catch{/* sanitized readiness evidence only */}};
   const cache=async()=>{try{redis=this.redis.status==='ready'&&await this.redis.ping()==='PONG';}catch{/* unavailable */}};
