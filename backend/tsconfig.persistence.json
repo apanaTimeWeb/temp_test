@@ -205,6 +205,9 @@
     "src/core/event-registry.constants.ts",
     "src/core/authorization/repositories/core-platform-permission-evidence.repository.ts",
     "src/core/authorization/services/core-platform-command-policy.service.ts",
-    "src/core/idempotency/domain/core-idempotency-response.domain.ts"
+    "src/core/idempotency/domain/core-idempotency-response.domain.ts",
+    "src/core/idempotency/domain/core-idempotency-request.domain.ts",
+    "src/core/idempotency/services/core-idempotency-redis-lease.service.ts",
+    "src/core/idempotency/services/core-idempotency-command.service.ts"
   ]
 }

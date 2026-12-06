@@ -3,21 +3,11 @@ import {randomUUID} from 'node:crypto';
 import type {DataSource,EntityManager} from 'typeorm';
 import {databaseName,invariant,uuid} from '../../database/database-policy.js';
 import {snapshotMutationResponse,type MutationResponse,type ResponseReplayPolicy} from '../domain/core-idempotency-response.domain.js';
-export interface IdempotencyIdentity {
- readonly actorId:string;readonly scopeKey:string;readonly operation:string;readonly key:string;readonly fingerprint:string;
-}
+import {snapshotIdempotencyIdentity,type IdempotencyIdentity} from '../domain/core-idempotency-request.domain.ts';
+export type {IdempotencyIdentity} from '../domain/core-idempotency-request.domain.ts';
 export interface IdempotencyResource {readonly id:string;readonly revision:number}
 export interface IdempotencyReplay<T> {readonly value:T;readonly replayed:boolean;readonly cacheHeader:'IDEMPOTENCY_HIT'|null}
-interface Completion<T> {parse(value:unknown):T;stored(value:T):{status:number|null;payload:unknown};replay(row:Record<string,unknown>):T;fullResponse:boolean}
-const v4=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-/** Snapshot only scalar contract fields before any asynchronous work; no caller-controlled coercion. */
-function identity(value:unknown):Readonly<IdempotencyIdentity> {
- invariant(value&&typeof value==='object','IDEMPOTENCY.INPUT_INVALID');
- const x=value as Partial<IdempotencyIdentity>;
- const {actorId,scopeKey,operation,key,fingerprint}=x;
- invariant(uuid(actorId)&&uuid(scopeKey)&&scopeKey===scopeKey.toLowerCase()&&typeof key==='string'&&v4.test(key)&&typeof operation==='string'&&/^[a-z][a-z0-9.-]{0,95}$/.test(operation)&&typeof fingerprint==='string'&&/^[a-f0-9]{64}$/.test(fingerprint),'IDEMPOTENCY.INPUT_INVALID');
- return Object.freeze({actorId:actorId.toLowerCase(),scopeKey,operation,key:key.toLowerCase(),fingerprint});
-}
+interface Completion<T> {parse(value:unknown):T;stored(value:T):{status:number|null;payload:unknown};replay(row:Record<string,unknown>):T;fullResponse:boolean;authorize?:(manager:EntityManager)=>Promise<boolean>}
 /** Only the resource identity and persisted int32 revision may be replayed; never store arbitrary response data. */
 function resource(value:unknown):IdempotencyResource {
  invariant(value&&typeof value==='object','IDEMPOTENCY.RESULT_INVALID');
@@ -48,15 +38,23 @@ export class CoreIdempotencyTransactionRepository {
  }
  /** Store and replay the exact approved successful HTTP response. Legacy receipt records are never silently converted. */
  async runResponse(i:IdempotencyIdentity,policy:ResponseReplayPolicy,work:(manager:EntityManager)=>Promise<MutationResponse>):Promise<IdempotencyReplay<Readonly<MutationResponse>>>{
+  return this.response(i,policy,work);
+ }
+ /** Required production candidate boundary: authorize before reservation or access to a cached response. */
+ async runAuthorizedResponse(i:IdempotencyIdentity,policy:ResponseReplayPolicy,authorize:(manager:EntityManager)=>Promise<boolean>,work:(manager:EntityManager)=>Promise<MutationResponse>):Promise<IdempotencyReplay<Readonly<MutationResponse>>>{
+  invariant(typeof authorize==='function','IDEMPOTENCY.AUTHORIZATION_REQUIRED');
+  return this.response(i,policy,work,authorize);
+ }
+ private async response(i:IdempotencyIdentity,policy:ResponseReplayPolicy,work:(manager:EntityManager)=>Promise<MutationResponse>,authorize?:(manager:EntityManager)=>Promise<boolean>):Promise<IdempotencyReplay<Readonly<MutationResponse>>>{
   invariant(policy&&typeof policy.approve==='function','IDEMPOTENCY.RESPONSE.NOT_APPROVED');
   const approve=policy.approve.bind(policy);
   const parse=(value:unknown)=>snapshotMutationResponse(value,{approve});
-  return this.execute(i,work,{fullResponse:true,parse,stored:value=>({status:value.statusCode,payload:value.body}),replay:row=>{
+  return this.execute(i,work,{fullResponse:true,authorize,parse,stored:value=>({status:value.statusCode,payload:value.body}),replay:row=>{
    invariant(typeof row.response_status==='number','IDEMPOTENCY.REPLAY_FORMAT_MISMATCH');return parse({statusCode:row.response_status,body:row.response_payload});
   }});
  }
  private async execute<T>(i:IdempotencyIdentity,work:(manager:EntityManager)=>Promise<unknown>,completion:Completion<T>):Promise<IdempotencyReplay<T>>{
-  const scope=identity(i);
+  const scope=snapshotIdempotencyIdentity(i);
   invariant(typeof work==='function','IDEMPOTENCY.INPUT_INVALID');
   const params=[scope.actorId,scope.scopeKey,scope.operation,scope.key];
   return this.source.transaction('READ COMMITTED',async manager=>{
@@ -65,6 +63,7 @@ export class CoreIdempotencyTransactionRepository {
    invariant(sameDatabase(await manager.query('SELECT current_database() AS name'),this.masterDatabase),'DATABASE.SOURCE.IDENTITY_MISMATCH');
    active();
    if(completion.fullResponse){const rows=await manager.query("SELECT current_setting('transaction_read_only',true) AS read_only");invariant(Array.isArray(rows)&&rows.length===1&&rows[0]?.read_only==='off','IDEMPOTENCY.WRITE_TRANSACTION_REQUIRED');active();}
+   if(completion.authorize){invariant(await completion.authorize(manager)===true,'IDEMPOTENCY.AUTHORIZATION_REQUIRED');active();}
    const reservationId=randomUUID();
    const inserted=await manager.query("INSERT INTO public.idempotency_keys(id,actor_id,tenant_scope_key,endpoint_key,idempotency_key,request_fingerprint,status) VALUES ($1,$2,$3,$4,$5,$6,'PENDING') ON CONFLICT (actor_id,tenant_scope_key,endpoint_key,idempotency_key) DO NOTHING RETURNING id",[reservationId,...params,scope.fingerprint]);
    invariant(Array.isArray(inserted)&&(inserted.length===0||(inserted.length===1&&inserted[0]?.id===reservationId)),'IDEMPOTENCY.RECORD_INVALID');
