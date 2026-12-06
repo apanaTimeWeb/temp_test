@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {createMasterDataSource} from '../../../../../../../dist/core/database/typeorm-master-data-source.js';
 import {SuperadminPlansPricingCatalogReadService as ReadService} from '../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-read.service.js';
+import {SuperadminPlansPricingCatalogWriteRepository as WriteRepository} from '../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.js';
 test("plan nonnegative minor units and trial coherence",async()=>{
   const database=process.env.LIBRARY_PLANS_TEST_DB;
   assert.equal(process.env.LIBRARY_TEST_ALLOW_DDL,'YES_I_CREATED_A_DISPOSABLE_DB');
@@ -44,5 +45,30 @@ test("plan nonnegative minor units and trial coherence",async()=>{
     await assert.rejects(revoked.detail(secondId),/PLANS.READ.FORBIDDEN/);
     assert.equal(checks,2);
     assert.equal((await reads.detail(secondId)).id,secondId,'pool remains usable after denied result');
+    // Conditional repository harness only: disposable database, no production command registration.
+    const writes=new WriteRepository(database);
+    const draft={name:'Repository plan',currency:'INR',monthly_minor:'9223372036854775807',yearly_minor:null,half_yearly_minor:null,branch_limit:null,member_limit:0,admin_limit:null,staff_limit:null,sms_credits:null,whatsapp_credits:null,storage_limit_bytes:null,api_access:null,export_access:null,advanced_reports:null,free_trial:null,trial_days:null,backup_policy:null,support_level:null,tier_type:null,is_popular:false,active:true};
+    const inserted=await source.transaction('READ COMMITTED',manager=>writes.insert(manager,draft));
+    assert.equal(inserted.revision,0);
+    const locked=await source.transaction('READ COMMITTED',manager=>writes.lockCurrent(manager,inserted.id,0));
+    assert.equal(locked.id,inserted.id);
+    assert.equal(locked.monthlyMinor,'9223372036854775807');
+    const attempts=await Promise.allSettled([
+      source.transaction('READ COMMITTED',manager=>writes.replace(manager,inserted.id,0,{...draft,name:'Revision A'})),
+      source.transaction('READ COMMITTED',manager=>writes.replace(manager,inserted.id,0,{...draft,name:'Revision B'}))
+    ]);
+    assert.equal(attempts.filter(x=>x.status==='fulfilled').length,1);
+    const loser=attempts.find(x=>x.status==='rejected');
+    assert.match(String(loser.reason),/PLANS.REVISION.CONFLICT/);
+    assert.equal((await reads.detail(inserted.id)).revision,1);
+    await assert.rejects(source.transaction('READ COMMITTED',manager=>writes.lockCurrent(manager,inserted.id,0)),/PLANS.REVISION.CONFLICT/);
+    await assert.rejects(source.transaction('READ COMMITTED',manager=>writes.lockCurrent(manager,retired,0)),/PLANS.REVISION.CONFLICT/);
+    let rolledBackId;
+    await assert.rejects(source.transaction('READ COMMITTED',async manager=>{
+      const receipt=await writes.insert(manager,{...draft,name:'Rollback plan'});
+      rolledBackId=receipt.id;
+      throw Error('TEST_INTENTIONAL_ROLLBACK');
+    }),/TEST_INTENTIONAL_ROLLBACK/);
+    assert.equal(await reads.detail(rolledBackId),null);
   } finally {if(source.isInitialized)await source.destroy();}
 });
