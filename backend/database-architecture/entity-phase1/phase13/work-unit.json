@@ -5,7 +5,7 @@
   "evidence": "backend/database-architecture/entity-phase1/phase13/plans-consolidated-source-verification.json",
   "closure": "NOT_VERIFIED",
   "scope": "Plans internal read and conditional mutation orchestration only; no public activation",
-  "latestSourceCommit": "c89b8cd01af9171a8deb8280b6d796136316939f",
+  "latestSourceCommit": "88428d1dcb44a5aa0a713a30fbc42fbcf06de2cd",
   "remaining": [
     {
       "decision": "Canonical transport contract",
@@ -79,5 +79,55 @@
     "strictTypecheck": "PASS_ISOLATED_14_PLANS_TS_FILES",
     "livePostgres": "NOT_RUN",
     "closure": "NOT_VERIFIED"
+  },
+  "currentPersistenceCoverage": {
+    "candidateDenominator": 75,
+    "totalEntitySources": 71,
+    "registeredEntitySources": 27,
+    "conditionalEntitySources": 44,
+    "remainingWithoutEntitySource": 4,
+    "noSeparateTable": 1,
+    "totalMigrationSources": 48,
+    "registeredMigrationSources": 17,
+    "masterRegisteredMigrationSources": 15,
+    "tenantRegisteredMigrationSources": 2,
+    "conditionalMigrationSources": 31,
+    "explicitBuildEntries": 186,
+    "conditionalOwnerReconciliation": {
+      "businessDomainEntities": 43,
+      "coreFeatureDefinitions": 1
+    }
+  },
+  "foundationAuditEventRepair": {
+    "status": "AUDIT_ADDITIVE_SCHEMA_AND_APPEND_SOURCE_REGISTERED_EVENT_REGISTRY_CREATED",
+    "sourceCommit": "88428d1dcb44a5aa0a713a30fbc42fbcf06de2cd",
+    "evidence": "backend/database-architecture/entity-phase1/phase13/foundation-audit-event-repair-verification.json",
+    "closure": "NOT_VERIFIED",
+    "auditTestsPassed": 12,
+    "plansUnitRegressionPassed": 62,
+    "plansCompositionRegressionPassed": 6,
+    "totalTestsPassed": 80,
+    "strictTypecheck": "PASS_FOUR_ISOLATED_CORE_TS_FILES",
+    "livePostgres": "NOT_RUN",
+    "productionAuditBinding": "NOT_BOUND",
+    "eventRegistry": "EMPTY_DEFAULT_DENY_PENDING_APPROVED_EVENT_CONTRACTS",
+    "currentPersistenceCoverage": {
+      "candidateDenominator": 75,
+      "totalEntitySources": 71,
+      "registeredEntitySources": 27,
+      "conditionalEntitySources": 44,
+      "remainingWithoutEntitySource": 4,
+      "noSeparateTable": 1,
+      "totalMigrationSources": 48,
+      "registeredMigrationSources": 17,
+      "masterRegisteredMigrationSources": 15,
+      "tenantRegisteredMigrationSources": 2,
+      "conditionalMigrationSources": 31,
+      "explicitBuildEntries": 186,
+      "conditionalOwnerReconciliation": {
+        "businessDomainEntities": 43,
+        "coreFeatureDefinitions": 1
+      }
+    }
   }
 }

@@ -535,9 +535,9 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices",
-          "status": "STRUCTURAL_RESERVATION_ONLY",
-          "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN",
+          "status": "PARTIAL_INVOICE_DRAFT_PERSISTENCE_SOURCE",
+          "implementation": "PARTIAL_HOST_UNBOUND",
+          "verification": "HISTORICAL_SOURCE_EVIDENCE_NOT_RUNTIME",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_billing/billing_invoices/page.tsx",
           "databaseArchitecture": {
@@ -792,9 +792,9 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview",
-          "status": "STRUCTURAL_RESERVATION_ONLY",
-          "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN",
+          "status": "PARTIAL_INTERNAL_READ_AND_CONDITIONAL_MUTATION_SOURCE",
+          "implementation": "PARTIAL_HOST_UNBOUND",
+          "verification": "HISTORICAL_ISOLATED_TEST_EVIDENCE_NOT_RUNTIME",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_branches/branches_overview/page.tsx",
           "databaseArchitecture": {
@@ -2548,9 +2548,9 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog",
-          "status": "STRUCTURAL_RESERVATION_ONLY",
-          "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN",
+          "status": "PARTIAL_INTERNAL_READ_AND_CONDITIONAL_COMMAND_SOURCE",
+          "implementation": "PARTIAL_HOST_UNBOUND",
+          "verification": "ISOLATED_UNIT_AND_SQL_DOUBLE_TESTED_NOT_RUNTIME",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/page.tsx",
           "databaseArchitecture": {
@@ -2655,9 +2655,9 @@
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions",
-          "status": "STRUCTURAL_RESERVATION_ONLY",
-          "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN",
+          "status": "PARTIAL_INTERNAL_READ_AND_CONDITIONAL_COMMAND_SOURCE",
+          "implementation": "PARTIAL_HOST_UNBOUND",
+          "verification": "ISOLATED_UNIT_AND_SQL_DOUBLE_TESTED_NOT_RUNTIME",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_plans/plans_promotions/page.tsx",
           "databaseArchitecture": {
@@ -6428,6 +6428,64 @@
       "strictTypecheck": "PASS_ISOLATED_14_PLANS_TS_FILES",
       "livePostgres": "NOT_RUN",
       "closure": "NOT_VERIFIED"
+    },
+    "foundationAuditEventRepair": {
+      "status": "AUDIT_ADDITIVE_SCHEMA_AND_APPEND_SOURCE_REGISTERED_EVENT_REGISTRY_CREATED",
+      "sourceCommit": "88428d1dcb44a5aa0a713a30fbc42fbcf06de2cd",
+      "evidence": "backend/database-architecture/entity-phase1/phase13/foundation-audit-event-repair-verification.json",
+      "closure": "NOT_VERIFIED",
+      "auditTestsPassed": 12,
+      "plansUnitRegressionPassed": 62,
+      "plansCompositionRegressionPassed": 6,
+      "totalTestsPassed": 80,
+      "strictTypecheck": "PASS_FOUR_ISOLATED_CORE_TS_FILES",
+      "livePostgres": "NOT_RUN",
+      "productionAuditBinding": "NOT_BOUND",
+      "eventRegistry": "EMPTY_DEFAULT_DENY_PENDING_APPROVED_EVENT_CONTRACTS",
+      "currentPersistenceCoverage": {
+        "candidateDenominator": 75,
+        "totalEntitySources": 71,
+        "registeredEntitySources": 27,
+        "conditionalEntitySources": 44,
+        "remainingWithoutEntitySource": 4,
+        "noSeparateTable": 1,
+        "totalMigrationSources": 48,
+        "registeredMigrationSources": 17,
+        "masterRegisteredMigrationSources": 15,
+        "tenantRegisteredMigrationSources": 2,
+        "conditionalMigrationSources": 31,
+        "explicitBuildEntries": 186,
+        "conditionalOwnerReconciliation": {
+          "businessDomainEntities": 43,
+          "coreFeatureDefinitions": 1
+        }
+      }
     }
-  }
+  },
+  "currentPersistenceCoverage": {
+    "candidateDenominator": 75,
+    "totalEntitySources": 71,
+    "registeredEntitySources": 27,
+    "conditionalEntitySources": 44,
+    "remainingWithoutEntitySource": 4,
+    "noSeparateTable": 1,
+    "totalMigrationSources": 48,
+    "registeredMigrationSources": 17,
+    "masterRegisteredMigrationSources": 15,
+    "tenantRegisteredMigrationSources": 2,
+    "conditionalMigrationSources": 31,
+    "explicitBuildEntries": 186,
+    "conditionalOwnerReconciliation": {
+      "businessDomainEntities": 43,
+      "coreFeatureDefinitions": 1
+    }
+  },
+  "sharedConditionalEntityOwners": [
+    {
+      "logical": "feature_definitions",
+      "owner": "backend/src/core/feature-governance",
+      "status": "CONDITIONAL_SOURCE_NOT_REGISTERED",
+      "qualification": "43 business-domain conditional entities plus 1 shared definition entity equals 44."
+    }
+  ]
 }
