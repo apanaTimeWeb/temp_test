@@ -12,19 +12,21 @@ import {CoreAuditAppendRepository} from '../../../../../core/audit/repositories/
 import {CoreResourceChangeOutboxRepository} from '../../../../../core/event-infrastructure/repositories/core-resource-change-outbox.repository.ts';
 import {CoreLibraryDraftRepository,snapshotLibraryDraft,type LibraryTx,type LibraryReceipt} from '../../../../../core/tenant-registry/repositories/core-library-draft.repository.ts';
 import {SuperadminLibrariesOverviewReadRepository,type LibraryPage,type LibrarySummary} from '../overview-repositories/superadmin-libraries-overview-read.repository.ts';
-import {CoreLibraryOrganizationRepository,snapshotOrganization} from '../../../../../core/tenant-registry/repositories/core-library-organization.repository.ts';
-type Action='LIST'|'DETAIL'|'CREATE'|'REPLACE'|'CONFIGURE_ORGANIZATION';
-export interface LibraryRuntimeConfig {readonly masterDatabase:string;readonly scopeKey:string;readonly platform:PlatformPolicyConfiguration;readonly permissions:Readonly<Record<Exclude<Action,'CONFIGURE_ORGANIZATION'>,string>&{CONFIGURE_ORGANIZATION?:string}>;readonly redis:{namespace:string;ttlMs:number}}
+import {CoreLibraryOrganizationRepository,snapshotOrganization,type OrganizationRead} from '../../../../../core/tenant-registry/repositories/core-library-organization.repository.ts';
+type Action='LIST'|'DETAIL'|'CREATE'|'REPLACE'|'CONFIGURE_ORGANIZATION'|'READ_ORGANIZATION';
+export interface LibraryRuntimeConfig {readonly masterDatabase:string;readonly scopeKey:string;readonly platform:PlatformPolicyConfiguration;readonly permissions:Readonly<Record<Exclude<Action,'CONFIGURE_ORGANIZATION'|'READ_ORGANIZATION'>,string>&{CONFIGURE_ORGANIZATION?:string;READ_ORGANIZATION?:string}>;readonly redis:{namespace:string;ttlMs:number}}
 export interface LibraryRequest {readonly token:string;readonly requestId:string;readonly ipAddress:string|null}
 import {normalizeLibraryDirectoryFilter} from '../overview-domain/superadmin-libraries-overview-directory-filter.domain.ts';
-export interface LibraryOperations {configureOrganization(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;listFiltered(page:number,limit:number,input:unknown):Promise<Readonly<LibraryPage>>;list(page:number,limit:number):Promise<Readonly<LibraryPage>>;detail(id:string):Promise<Readonly<LibrarySummary>|null>;create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>}
+export interface LibraryOperations {readOrganization(id:string):Promise<Readonly<OrganizationRead>|null>;configureOrganization(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;listFiltered(page:number,limit:number,input:unknown):Promise<Readonly<LibraryPage>>;list(page:number,limit:number):Promise<Readonly<LibraryPage>>;detail(id:string):Promise<Readonly<LibrarySummary>|null>;create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>}
 export interface LibraryRuntime {forRequest(input:LibraryRequest):Promise<LibraryOperations>}
 export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlatformIdentityPort,redis:RedisLeaseCommandPort,c:LibraryRuntimeConfig,report:(code:'RELEASE_FAILED'|'LEASE_EXPIRED')=>void):Promise<LibraryRuntime>{
  const permissions=Object.freeze({...c.permissions}),keys=[permissions.LIST,permissions.DETAIL,permissions.CREATE,permissions.REPLACE],db=c.masterDatabase,scopeKey=c.scopeKey;
  invariant(uuid(scopeKey)&&scopeKey===scopeKey.toLowerCase()&&new Set(keys).size===4&&keys.every(k=>typeof k==='string'&&c.platform.permissions.includes(k)),'LIBRARY.CONFIG.INVALID');
  const organizationPermission=permissions.CONFIGURE_ORGANIZATION;
  invariant(organizationPermission===undefined||(typeof organizationPermission==='string'&&!keys.includes(organizationPermission)&&c.platform.permissions.includes(organizationPermission)),'LIBRARY.CONFIG.INVALID');
- const organization=new CoreLibraryOrganizationRepository(db);
+ const readOrganizationPermission=permissions.READ_ORGANIZATION;
+ invariant(readOrganizationPermission===undefined||(typeof readOrganizationPermission==='string'&&!keys.includes(readOrganizationPermission)&&readOrganizationPermission!==organizationPermission&&c.platform.permissions.includes(readOrganizationPermission)),'LIBRARY.CONFIG.INVALID');
+ const organization=new CoreLibraryOrganizationRepository(db),readAudit=new CoreAuditAppendRepository(db,{revision:'int32'});
  const policy=new CorePlatformCommandPolicyService(identity,new CorePlatformPermissionEvidenceRepository(db),c.platform),retry=await CoreIdempotencyTransactionRepository.bind(source,db),leases=new CoreIdempotencyRedisLeaseService(redis,c.redis);
  const reads=new SuperadminLibrariesOverviewReadRepository(db),writes=new CoreLibraryDraftRepository(db),audit=new CoreAuditAppendRepository(db,{revision:'int32',status:['DRAFT']}),outbox=new CoreResourceChangeOutboxRepository(db);
  return Object.freeze({async forRequest(input:LibraryRequest):Promise<LibraryOperations>{
@@ -50,6 +52,16 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
     await outbox.append(tx,{eventType:'LIBRARIES.LIBRARY.UPDATED',aggregateId:target,revision:result.revision,requestId,libraryId:target});return result;
    }))).value;
   }
-  return Object.freeze({configureOrganization,async listFiltered(page:number,limit:number,input:unknown):Promise<Readonly<LibraryPage>>{const filter=normalizeLibraryDirectoryFilter(input);return read('LIST',tx=>reads.listFiltered(tx,page,limit,filter));},async list(page:number,limit:number):Promise<Readonly<LibraryPage>>{return read('LIST',tx=>reads.list(tx,page,limit));},async detail(id:string):Promise<Readonly<LibrarySummary>|null>{return read('DETAIL',tx=>reads.detail(tx,id));},async create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{return mutate(null,null,key,input);},async replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{invariant(uuid(id)&&Number.isInteger(expected)&&expected>=0&&expected<2147483647,'LIBRARY.DRAFT.INVALID');return mutate(id.toLowerCase(),expected,key,input);}});
+  async function readOrganization(id:string):Promise<Readonly<OrganizationRead>|null>{
+   invariant(typeof readOrganizationPermission==='string','LIBRARY.FORBIDDEN');invariant(uuid(id),'LIBRARY.ORGANIZATION.INVALID');
+   const target=id.toLowerCase();
+   const result=await source.transaction('REPEATABLE READ',async tx=>{
+    const grant=await auth(tx,'READ_ORGANIZATION',false),value=await organization.read(tx,target);
+    if(value!==null)await readAudit.append(tx,{actorId:actor,actorRole:grant.evidence.roleId,operation:'LIBRARIES.ORGANIZATION.READ',resourceType:'LIBRARY',resourceId:target,requestId,libraryId:target,ipAddress,oldValue:null,newValue:{revision:value.revision}});
+    return value;
+   });
+   await source.transaction('REPEATABLE READ',tx=>auth(tx,'READ_ORGANIZATION',false));return result;
+  }
+  return Object.freeze({configureOrganization,readOrganization,async listFiltered(page:number,limit:number,input:unknown):Promise<Readonly<LibraryPage>>{const filter=normalizeLibraryDirectoryFilter(input);return read('LIST',tx=>reads.listFiltered(tx,page,limit,filter));},async list(page:number,limit:number):Promise<Readonly<LibraryPage>>{return read('LIST',tx=>reads.list(tx,page,limit));},async detail(id:string):Promise<Readonly<LibrarySummary>|null>{return read('DETAIL',tx=>reads.detail(tx,id));},async create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{return mutate(null,null,key,input);},async replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{invariant(uuid(id)&&Number.isInteger(expected)&&expected>=0&&expected<2147483647,'LIBRARY.DRAFT.INVALID');return mutate(id.toLowerCase(),expected,key,input);}});
  }});
 }

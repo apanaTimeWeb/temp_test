@@ -4,6 +4,7 @@ import type {LibraryTx,LibraryReceipt} from './core-library-draft.repository.ts'
 const error='LIBRARY.ORGANIZATION.INVALID';
 const names=['legalBusinessName','ownerName','contactEmail','contactPhone','address','state','postalCode','countryCode','timezone','taxRegistrationNumber','websiteUrl'] as const;
 type Field=typeof names[number];
+export interface OrganizationRead {readonly id:string;readonly revision:number;readonly organization:Readonly<Record<Field,string|null>>}
 export type Organization=Readonly<Record<Exclude<Field,'timezone'>,string|null>&{timezone:string}>;
 const lengths:Record<Field,number>={legalBusinessName:200,ownerName:120,contactEmail:254,contactPhone:32,address:500,state:120,postalCode:32,countryCode:2,timezone:100,taxRegistrationNumber:32,websiteUrl:2048};
 export function snapshotOrganization(input:unknown):Organization{
@@ -25,6 +26,21 @@ function active(tx:LibraryTx):void{invariant(tx.queryRunner?.isTransactionActive
 function row(value:unknown):Record<string,unknown>{invariant(Array.isArray(value)&&value.length===1&&value[0]&&typeof value[0]==='object'&&!Array.isArray(value[0]),'LIBRARY.ORGANIZATION.EVIDENCE_INVALID');return value[0] as Record<string,unknown>;}
 export class CoreLibraryOrganizationRepository {
  constructor(private readonly db:string){invariant(databaseName(db),'LIBRARY.DATABASE.INVALID');}
+ // Caller must enforce a distinct sensitive-read permission and audit the access before returning the result.
+ async read(tx:LibraryTx,id:string):Promise<Readonly<OrganizationRead>|null>{
+  invariant(uuid(id)&&id===id.toLowerCase(),error);active(tx);
+  const db=row(await tx.query("SELECT current_database() AS name,current_setting('transaction_isolation',true) AS isolation"));active(tx);
+  invariant(db.name===this.db&&db.isolation==='repeatable read','LIBRARY.DATABASE.MISMATCH');
+  const records=await tx.query('SELECT id::text AS id,revision,legal_business_name AS "legalBusinessName",owner_name AS "ownerName",contact_email AS "contactEmail",contact_phone AS "contactPhone",address,state,postal_code AS "postalCode",country_code AS "countryCode",timezone,tax_registration_number AS "taxRegistrationNumber",website_url AS "websiteUrl" FROM public.libraries WHERE id=$1::uuid AND current_database()=$2 AND deleted_at IS NULL',[id,this.db]);active(tx);
+  invariant(Array.isArray(records)&&records.length<=1,'LIBRARY.ORGANIZATION.EVIDENCE_INVALID');if(records.length===0)return null;
+  const record=row(records),revision=record.revision;
+  invariant(record.id===id&&typeof revision==='number'&&Number.isInteger(revision)&&revision>=0&&revision<=2147483647,'LIBRARY.ORGANIZATION.EVIDENCE_INVALID');
+  const output:Partial<Record<Field,string|null>>={};
+  for(const k of names){const d=Object.getOwnPropertyDescriptor(record,k);invariant(d&&'value'in d,'LIBRARY.ORGANIZATION.EVIDENCE_INVALID');const v=d.value;
+   invariant(v===null||typeof v==='string'&&v.length>0&&v.length<=lengths[k]&&!/[\u0000-\u001f\u007f\uD800-\uDFFF]/u.test(v),'LIBRARY.ORGANIZATION.EVIDENCE_INVALID');output[k]=v;
+  }
+  return Object.freeze({id,revision,organization:Object.freeze(output as Record<Field,string|null>)});
+ }
  async configure(tx:LibraryTx,id:string,expected:number,input:unknown):Promise<Readonly<LibraryReceipt>>{
   invariant(uuid(id)&&id===id.toLowerCase()&&Number.isInteger(expected)&&expected>=0&&expected<2147483647,error);
   const data=snapshotOrganization(input);active(tx);
