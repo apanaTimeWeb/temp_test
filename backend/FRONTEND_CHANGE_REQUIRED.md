@@ -292,3 +292,8 @@ Current list/detail API omits authoritative library binding; adapter fabricates 
 ## Phase 12 Branch mutation contract
 
 Freeze trusted library scope and canonical manager user identity instead of resolving from arbitrary contact fields. Create/edit input must distinguish branch-owned profile, quota/capacity reservation, shifts and allowed-module ownership; do not silently drop features. Require revision/CAS and durable idempotency/audit. Lifecycle and branch closure require authoritative dependency checks; the client-supplied `memberDues` is not evidence of settlement. No frontend changes.
+
+
+## Phase 13 Plans Pricing Catalog contract conflict
+
+Canonical `superadmin_plans_pricing_catalog_features.md` still marks durable API contract blocked; newer API adapter calls GET/POST/PUT with narrow numeric price payload and If-Match. Freeze exact response/request and permissions, bigint/number bounds and yearly null behavior, rich pricing/options/limits, lifecycle and existing subscription side effects before public APIs. Do not silently drop form fields or turn local preview into real pricing changes. Original frontend unchanged.

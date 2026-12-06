@@ -1,0 +1,7 @@
+{
+  "state": "INDEPENDENT_SOURCE_PREPARATION_STARTED",
+  "activeFormalPhase": "12_BLOCKED",
+  "owner": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/",
+  "evidence": "backend/database-architecture/entity-phase1/phase13/pricing-catalog-read-verification.json",
+  "closure": "NOT_VERIFIED"
+}
