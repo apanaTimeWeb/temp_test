@@ -1,0 +1,35 @@
+{
+  "status": "PARTIALLY_DELIVERED_BLOCKED",
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "a1d3a34e6e4fe74eb16ec7a629d91370b5211210",
+  "sourcePaths": [
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-plan-limit-read.repository.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-tests/unit/superadmin-usage-overview-plan-limit-read.test.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-pending-read.repository.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-tests/unit/superadmin-usage-quota-requests-pending-read.test.ts"
+  ],
+  "ruleReferences": [
+    "Canonical WET vs DRY Governance Boundary",
+    "0G Multi-Tenancy Contract",
+    "39A Global Database Architecture & Single Authoritative Table Ownership",
+    "Rule 101 AI Test Integrity Gate",
+    "Rule 113 Capability-Truth Delivery Rule"
+  ],
+  "repairs": [
+    "Freeze exported plan limit key set; capture own data fields once and copy intrinsic timestamp.",
+    "Reject accessor or inherited projection fields and malformed authorization scope before data query.",
+    "Preserve conditional quota and plan read-only contracts, SQL, exact decimal limits and ownership."
+  ],
+  "verification": {
+    "existingTests": 12,
+    "newTests": 7,
+    "execution": "NOT_RUN",
+    "strictTypecheck": "NOT_RUN",
+    "wholeSourceAudit": "NOT_RUN",
+    "postgres": "NOT_RUN",
+    "fullSemanticBuild": "NOT_RUN",
+    "localCheckout": "DNS_RESOLUTION_FAILED"
+  },
+  "phase9": "NOT_STARTED",
+  "frontendChanged": false
+}

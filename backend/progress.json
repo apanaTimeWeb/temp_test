@@ -662,6 +662,18 @@
       "newTestsPassed": 5,
       "isolatedStrictTypecheck": "PASS",
       "gitBlobMatches": 4
+    },
+    "usageReadRepositoryContinuation": {
+      "status": "SCOPED_SOURCE_REPAIR_TESTS_ADDED_NOT_RUN",
+      "baselineCommit": "a1d3a34e6e4fe74eb16ec7a629d91370b5211210",
+      "evidence": "backend/database-architecture/entity-phase1/phase8r/usage-read-repository-boundary-verification.json",
+      "productionFilesModified": 2,
+      "existingTestFilesModified": 2,
+      "newTestsAdded": 7,
+      "localMockTestsPassed": null,
+      "fullRuntime": "NOT_RUN",
+      "closure": "NOT_VERIFIED",
+      "phase9": "NOT_STARTED"
     }
   }
 }

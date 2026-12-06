@@ -16,3 +16,22 @@ test('missing and duplicate rows distinguished',async()=>{const f=await fixture(
 test('nonpending, wrong scope or corrupt quantity rejects',async()=>{for(const r of [{...row,status:'APPROVED'},{...row,id:id(20)},{...row,library_id:id(20)},{...row,requested_limit:'9223372036854775808'},{...row,current_limit:row.requested_limit},{...row,revision:-1},{...row,unit:' '}]){const f=await fixture([r]);await assert.rejects(f.repo.readPending(id(1),id(2)),/ROW_INVALID/);}});
 test('malformed request ID rejected before authorization or query',async()=>{const f=await fixture([row]);await assert.rejects(f.repo.readPending(id(1),'bad'),/SCOPE_INVALID/);assert.equal(f.calls.length,1);});
 test('wrong database cannot bind',async()=>{await assert.rejects(SuperadminUsageQuotaRequestsPendingReadRepository.bind({query:async()=>[{name:'tenant_db'}]},'master_db',{authorize:async()=>auth}),/MISMATCH/);});
+
+test('accessor and inherited quota rows reject without executing getters',async()=>{
+  let invoked=false;
+  const accessor={...row};
+  Object.defineProperty(accessor,'requested_limit',{get:()=>{invoked=true;return row.requested_limit;}});
+  for(const invalid of [accessor,Object.create(row)]){
+    const f=await fixture([invalid]);await assert.rejects(f.repo.readPending(id(1),id(2)),/ROW_INVALID/);
+  }
+  assert.equal(invoked,false);
+});
+test('malformed authorization properties never permit a data query',async()=>{
+  let invoked=false;
+  const f=await fixture([row],{...auth,get requestId(){invoked=true;return id(2);}});
+  await assert.rejects(f.repo.readPending(id(1),id(2)),/FORBIDDEN/);
+  assert.equal(invoked,false);assert.equal(f.calls.length,1);
+});
+test('coercible database name rejects before querying',async()=>{
+  await assert.rejects(SuperadminUsageQuotaRequestsPendingReadRepository.bind({query:async()=>{throw Error('unexpected query');}},['master_db'] as unknown as string,{authorize:async()=>auth}),/DATABASE_INVALID/);
+});
