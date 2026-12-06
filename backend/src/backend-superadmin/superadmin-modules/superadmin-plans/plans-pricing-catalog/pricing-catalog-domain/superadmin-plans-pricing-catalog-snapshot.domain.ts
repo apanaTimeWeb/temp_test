@@ -30,3 +30,22 @@ export function page(input:unknown):CatalogPage {
  if((afterId!==null&&!uuid(afterId))||typeof limit!=='number'||!Number.isInteger(limit)||limit<1||limit>100)throw Error('PLANS.PAGE.INVALID');
  return Object.freeze({afterId,limit});
 }
+
+// Internal full replacement preparation only; not a public DTO, write, or permission grant.
+const draftFields = ['name','currency','monthly_minor','yearly_minor','half_yearly_minor','branch_limit','member_limit','admin_limit','staff_limit','sms_credits','whatsapp_credits','storage_limit_bytes','api_access','export_access','advanced_reports','free_trial','trial_days','backup_policy','support_level','tier_type','is_popular','active'] as const;
+export function validatePlanDraft(id:unknown, revision:unknown, draft:unknown):PlanSnapshot {
+ const error='PLANS.DRAFT.INVALID';
+ if(!draft||typeof draft!=='object'||Array.isArray(draft)||![Object.prototype,null].includes(Object.getPrototypeOf(draft)))throw Error(error);
+ const keys=Reflect.ownKeys(draft);
+ if(keys.length!==draftFields.length||keys.some(key=>typeof key!=='string'||!draftFields.some(field=>field===key)))throw Error(error);
+ const row:Record<string,unknown>={id,revision};
+ for(const field of draftFields)row[field]=own(draft,field,error);
+ return mapPlanSnapshot(row);
+}
+export function preparePlanReplacement(current:PlanSnapshot,expectedRevision:unknown,draft:unknown):Readonly<{expectedRevision:number;candidate:PlanSnapshot;changedFields:readonly string[]}> {
+ if(typeof expectedRevision!=='number'||!Number.isInteger(expectedRevision)||expectedRevision<0||expectedRevision!==current.revision)throw Error('PLANS.REVISION.CONFLICT');
+ const candidate=validatePlanDraft(current.id,expectedRevision,draft);
+ const changedFields=(Object.keys(candidate) as (keyof PlanSnapshot)[]).filter(key=>candidate[key]!==current[key]);
+ if(changedFields.length&&expectedRevision===2147483647)throw Error('PLANS.REVISION.EXHAUSTED');
+ return Object.freeze({expectedRevision,candidate,changedFields:Object.freeze(changedFields)});
+}
