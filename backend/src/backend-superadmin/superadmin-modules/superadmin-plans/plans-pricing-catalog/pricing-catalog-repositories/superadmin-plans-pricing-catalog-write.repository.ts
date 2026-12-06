@@ -2,7 +2,7 @@
 // NOT REGISTERED: caller must first supply approved authorization, idempotency, audit/outbox and lifecycle policy.
 // This repository does not authorize a mutation, decide pricing/redemption behavior or expose a route.
 import { randomUUID } from 'node:crypto';
-import { own, uuid, validatePlanDraft, type PlanSnapshot } from '../pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts';
+import { own, uuid, mapPlanSnapshot, validatePlanDraft, type PlanSnapshot } from '../pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts';
 
 export interface WriteTransaction {
   readonly queryRunner?: { readonly isTransactionActive: boolean } | null;
@@ -33,6 +33,23 @@ export class SuperadminPlansPricingCatalogWriteRepository {
     if (Array.isArray(rows) && rows.length === 0 && conflict) throw Error('PLANS.REVISION.CONFLICT');
     if (!Array.isArray(rows) || rows.length !== 1 || own(rows[0], 'id', error) !== id || own(rows[0], 'revision', error) !== revision) throw Error(error);
     return Object.freeze({ id, revision });
+  }
+
+  // Lock the authoritative current snapshot for caller-owned lifecycle checks in this same transaction.
+  // The lock is not a permission grant; the caller must retain the transaction until commit/rollback.
+  async lockCurrent(transaction: WriteTransaction, id: unknown, expectedRevision: unknown): Promise<PlanSnapshot> {
+    if (!uuid(id) || typeof expectedRevision !== 'number' || !Number.isInteger(expectedRevision) || expectedRevision < 0 || expectedRevision > 2147483647) throw Error('PLANS.WRITE.INPUT_INVALID');
+    await this.verify(transaction);
+    const rows = await transaction.query("SELECT id::text AS id,name,currency,monthly_minor::text AS monthly_minor,yearly_minor::text AS yearly_minor,half_yearly_minor::text AS half_yearly_minor,branch_limit,member_limit,admin_limit,staff_limit,sms_credits,whatsapp_credits,storage_limit_bytes::text AS storage_limit_bytes,api_access,export_access,advanced_reports,free_trial,trial_days,backup_policy,support_level,tier_type,is_popular,active,revision FROM public.superadmin_saas_plans WHERE id=$1::uuid AND revision=$2 AND deleted_at IS NULL AND current_database()=$3 AND current_setting('transaction_read_only',true)='off' FOR UPDATE", [id, expectedRevision, this.masterDatabase]);
+    if (transaction.queryRunner?.isTransactionActive !== true) throw Error('PLANS.WRITE.TRANSACTION_REQUIRED');
+    if (Array.isArray(rows) && rows.length === 0) throw Error('PLANS.REVISION.CONFLICT');
+    const error = 'PLANS.WRITE.RESULT_INVALID';
+    if (!Array.isArray(rows) || rows.length !== 1) throw Error(error);
+    const descriptor = Object.getOwnPropertyDescriptor(rows, '0');
+    if (!descriptor || !('value' in descriptor)) throw Error(error);
+    const snapshot = mapPlanSnapshot(descriptor.value);
+    if (snapshot.id !== id || snapshot.revision !== expectedRevision) throw Error(error);
+    return snapshot;
   }
 
   // Caller owns the transaction and all business decisions; only the row is inserted here.
