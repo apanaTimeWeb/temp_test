@@ -3516,6 +3516,14 @@
       "sourceCommit": "25e3cc7664161874e987dc7269df3334b8e784e3",
       "testsPassed": 5,
       "testsFailed": 0
+    },
+    "usersSecurityWorkflows": {
+      "status": "INTERNAL_SECURITY_HISTORY_AND_CONDITIONAL_REVOCATION_SERVICE_SOURCE",
+      "baselineCommit": "8cbc9d298bcade9dae54c56186819526fc1e4b93",
+      "evidence": "backend/database-architecture/remaining-functional-completion/phase1/users-security-workflows-verification.json",
+      "closure": "NOT_VERIFIED",
+      "testsWritten": 11,
+      "testsExecuted": 0
     }
   }
 }

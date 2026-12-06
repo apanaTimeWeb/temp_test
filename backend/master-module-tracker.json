@@ -4231,7 +4231,7 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts",
           "status": "STRUCTURAL_RESERVATION_ONLY",
-          "implementation": "PARTIAL_INTERNAL_SECURITY_METADATA_AND_CONDITIONAL_SESSION_REVOKE_SOURCE",
+          "implementation": "PARTIAL_INTERNAL_SECURITY_HISTORY_AND_CONDITIONAL_REVOCATION_SERVICE_SOURCE_HOST_UNBOUND",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx",

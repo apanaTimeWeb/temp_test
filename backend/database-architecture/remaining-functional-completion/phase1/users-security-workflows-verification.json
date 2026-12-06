@@ -1,0 +1,27 @@
+{
+  "baselineCommit": "8cbc9d298bcade9dae54c56186819526fc1e4b93",
+  "sourcePaths": [
+    "backend/src/core/identity/repositories/core-identity-security-history.repository.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-services/superadmin-users-security-accounts-history-query.service.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-services/superadmin-users-security-accounts-session-revoke.service.ts",
+    "backend/src/core/identity/tests/core-identity-security-history.test.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-tests/unit/superadmin-users-security-accounts-runtime.test.ts"
+  ],
+  "scope": "Internal session, login and enrollment history and conditional target-bound revocation orchestration; no live host registration",
+  "testsWritten": 11,
+  "testsExecuted": 0,
+  "fullBuild": "NOT_RUN",
+  "livePostgres": "NOT_RUN",
+  "liveRedis": "NOT_RUN",
+  "productionEventContract": "PROPOSED_HOST_UNBOUND",
+  "rule67": "NOT_VERIFIED",
+  "closure": "NOT_VERIFIED",
+  "frontendWrites": 0,
+  "newDependencies": 0,
+  "remaining": [
+    "Approved security history and revoke permission mappings; public API freeze",
+    "Redis revocation reconciliation and verified durable event registration",
+    "MFA enforcement, password/reset, account lifecycle and other active Phase 1 features",
+    "Full static and integration verification"
+  ]
+}

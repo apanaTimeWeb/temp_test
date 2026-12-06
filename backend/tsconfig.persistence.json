@@ -302,6 +302,9 @@
     "src/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-user-update.service.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-services/superadmin-users-roles-permissions-role-update.service.ts",
     "src/core/identity/repositories/core-identity-invitation-proof.repository.ts",
-    "src/core/identity/repositories/core-identity-session-revoke.repository.ts"
+    "src/core/identity/repositories/core-identity-session-revoke.repository.ts",
+    "src/core/identity/repositories/core-identity-security-history.repository.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-services/superadmin-users-security-accounts-history-query.service.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-services/superadmin-users-security-accounts-session-revoke.service.ts"
   ]
 }
