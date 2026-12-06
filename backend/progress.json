@@ -3448,7 +3448,7 @@
     "masterRegisteredMigrationSources": 15,
     "tenantRegisteredMigrationSources": 2,
     "conditionalMigrationSources": 35,
-    "explicitBuildEntries": 255,
+    "explicitBuildEntries": 258,
     "conditionalOwnerReconciliation": {
       "businessDomainEntities": 45,
       "sharedCoreEntities": 3,
@@ -3456,19 +3456,20 @@
       "coreObservability": 1,
       "coreAuthorization": 1
     },
-    "hostCandidateEntries": 268
+    "hostCandidateEntries": 271
   },
   "remainingFunctionalCompletion": {
     "roadmap": "backend/database-architecture/remaining-functional-completion/roadmap.json",
     "activePhase": 1,
     "totalPhases": 8,
-    "status": "PHASE_1_ONBOARDING_AND_SELF_PROFILE_INTERNAL_SOURCE_DELIVERED",
-    "latestSourceCommit": "8c61feb3d98f7e5d87d1732090c35cdf5605ecad",
-    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/onboarding-profile-verification.json",
+    "status": "PHASE_1_ONBOARDING_HANDOFF_AND_PROVISIONING_REQUEST_INTERNAL_SOURCE_DELIVERED",
+    "latestSourceCommit": "f16a500277288a3c5d89d4396bc7247e574f14d2",
+    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/handoff-provisioning-verification.json",
     "remaining": [
-      "Complete active Libraries domain before unrelated domains: reconcile canonical frontend spec/API conflict, public DTO/controller/host wiring, onboarding library linkage and provisioning (never create tenant resources on draft save), full library profile/account/branch orchestration; verified contact change, avatar, MFA/device authority remain separate security workflows.",
-      "Phase 1 Branches Overview, Users Directory, Users Roles & Permissions, Users Security Accounts remain pending completion; no Phase 2 transition.",
-      "Original frontend ZIP recovered and intact, but feature specs conflict with enabled adapters. No mutual Rule 67 freeze claimed. Full backend checkout/installed dependencies and live verification unavailable."
+      "Libraries domain remains active: verified public contract/DTO/controller/host wiring and full directory/profile/account/branch orchestration pending. Prior recovered frontend specification/API conflict not resolved by inventing endpoints.",
+      "Explicit handoff and registry REQUESTED metadata are implemented; actual isolated tenant database creation/migration/verification worker, activation authority, library timezone/configuration, tenant bootstrap data ownership, worker retry/recovery and deployment registration remain pending. No automatic seat/shift/fee-plan provisioning, database adoption, or activation.",
+      "Phase 1 Branches Overview, Users Directory, Users Roles & Permissions and Users Security Accounts pending completion. No Phase 2 transition.",
+      "Full checkout, installed framework dependencies and live runtime verification unavailable; do not claim full build or cumulative archive."
     ]
   }
 }

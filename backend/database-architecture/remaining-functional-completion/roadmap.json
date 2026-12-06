@@ -35,7 +35,7 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup",
           "baselineImplementation": "NOT_STARTED",
-          "status": "PARTIAL_INTERNAL_DRAFT_RUNTIME_SOURCE"
+          "status": "PARTIAL_INTERNAL_DRAFT_HANDOFF_AND_PROVISIONING_REQUEST_SOURCE"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview",
@@ -415,22 +415,23 @@
     "Keep branch gpt-superadmin-backend-review; frontend unchanged unless explicitly authorized; prior phase 12/13 open gates carried into appropriate phases."
   ],
   "latestCheckpoint": {
-    "status": "PHASE_1_ONBOARDING_AND_SELF_PROFILE_INTERNAL_SOURCE_DELIVERED",
+    "status": "PHASE_1_ONBOARDING_HANDOFF_AND_PROVISIONING_REQUEST_INTERNAL_SOURCE_DELIVERED",
     "delivery": "PARTIALLY_DELIVERED_BLOCKED",
     "closure": "NOT_VERIFIED",
-    "baselineCommit": "d01659c1b0ea651bdbee1c19bf2007a0b11b7236",
-    "sourceCommit": "8c61feb3d98f7e5d87d1732090c35cdf5605ecad",
-    "evidence": "backend/database-architecture/remaining-functional-completion/phase1/onboarding-profile-verification.json",
+    "baselineCommit": "50db18c07e5d1491c808382ae85d5766a7ff6f7f",
+    "sourceCommit": "f16a500277288a3c5d89d4396bc7247e574f14d2",
+    "evidence": "backend/database-architecture/remaining-functional-completion/phase1/handoff-provisioning-verification.json",
     "phase": 1,
     "activeDomain": "superadmin-libraries",
-    "testsPassed": 142,
+    "testsPassed": 155,
     "testsFailed": 0,
-    "regressionTests": 129,
+    "regressionTests": 142,
     "newTests": 13,
+    "separateLegacyRegistryTestsPassed": 6,
     "sourceTestBlobMatches": 9,
     "strictTypecheck": "PASS_MODIFIED_CLOSURE_WITH_LOCAL_TYPEORM_SHAPE_AND_INSTALLED_NODE_TYPES",
-    "explicitBuildEntries": 255,
-    "hostCandidateEntries": 268,
+    "explicitBuildEntries": 258,
+    "hostCandidateEntries": 271,
     "frontendWrites": 0,
     "entityChanges": 0,
     "migrationChanges": 0,
@@ -443,8 +444,9 @@
     "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
   },
   "remaining": [
-    "Complete active Libraries domain before unrelated domains: reconcile canonical frontend spec/API conflict, public DTO/controller/host wiring, onboarding library linkage and provisioning (never create tenant resources on draft save), full library profile/account/branch orchestration; verified contact change, avatar, MFA/device authority remain separate security workflows.",
-    "Phase 1 Branches Overview, Users Directory, Users Roles & Permissions, Users Security Accounts remain pending completion; no Phase 2 transition.",
-    "Original frontend ZIP recovered and intact, but feature specs conflict with enabled adapters. No mutual Rule 67 freeze claimed. Full backend checkout/installed dependencies and live verification unavailable."
+    "Libraries domain remains active: verified public contract/DTO/controller/host wiring and full directory/profile/account/branch orchestration pending. Prior recovered frontend specification/API conflict not resolved by inventing endpoints.",
+    "Explicit handoff and registry REQUESTED metadata are implemented; actual isolated tenant database creation/migration/verification worker, activation authority, library timezone/configuration, tenant bootstrap data ownership, worker retry/recovery and deployment registration remain pending. No automatic seat/shift/fee-plan provisioning, database adoption, or activation.",
+    "Phase 1 Branches Overview, Users Directory, Users Roles & Permissions and Users Security Accounts pending completion. No Phase 2 transition.",
+    "Full checkout, installed framework dependencies and live runtime verification unavailable; do not claim full build or cumulative archive."
   ]
 }
