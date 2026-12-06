@@ -3497,9 +3497,9 @@
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview",
-          "status": "STRUCTURAL_RESERVATION_ONLY",
-          "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN",
+          "status": "PARTIAL_INTERNAL_DRAFT_AND_READ_RUNTIME_SOURCE",
+          "implementation": "PARTIAL_HOST_UNBOUND",
+          "verification": "ISOLATED_COMPOSITION_AND_REGRESSION_TESTS_PASS_NOT_RUNTIME",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/page.tsx",
           "databaseArchitecture": {
@@ -3559,8 +3559,35 @@
               }
             ],
             "noSeparateTable": [],
-            "fullBusinessImplementation": "NOT_STARTED",
+            "fullBusinessImplementation": "PARTIAL_HOST_UNBOUND",
             "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
+          },
+          "subscriptionDraftRuntime": {
+            "status": "SUBSCRIPTIONS_INTERNAL_DRAFT_AND_READ_RUNTIME_SOURCE_DELIVERED",
+            "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+            "closure": "NOT_VERIFIED",
+            "baselineCommit": "324afcd0bc6450d468d838b10414a99ffa2937dc",
+            "sourceCommit": "3420c72f5aaa404307d32bb68873b79ba3278eac",
+            "evidence": "backend/database-architecture/entity-phase1/phase13/subscriptions-draft-runtime-verification.json",
+            "scope": "Approved registered-owner dependency for Plans and Billing financial lifecycle; no claim of Notice or formal Phase12/13 closure",
+            "testsPassed": 121,
+            "testsFailed": 0,
+            "regressionTests": 110,
+            "newTests": 11,
+            "sourceTestBlobMatches": 11,
+            "strictTypecheck": "PASS_MODIFIED_CLOSURE_LOCAL_TYPEORM_SHAPE_AND_INSTALLED_NODE_TYPES",
+            "explicitBuildEntries": 246,
+            "hostCandidateEntries": 259,
+            "frontendWrites": 0,
+            "entityChanges": 0,
+            "migrationChanges": 0,
+            "newDependencies": 0,
+            "livePostgres": "NOT_RUN",
+            "liveRedis": "NOT_RUN",
+            "realJwtSignature": "NOT_RUN",
+            "fullBuild": "NOT_RUN",
+            "productionHostBinding": "NOT_REGISTERED",
+            "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
           }
         }
       ],
@@ -6398,7 +6425,7 @@
       "newFiles": 4,
       "buildEntries": 175
     },
-    "status": "INTERNAL_AUTHORIZED_OUTBOX_DLQ_INSPECTION_AND_RETRY_SOURCE_IMPLEMENTED",
+    "status": "SUBSCRIPTIONS_INTERNAL_DRAFT_AND_READ_RUNTIME_SOURCE_DELIVERED",
     "formalPhaseActivation": "BLOCKED_PENDING_PHASE12_CLOSURE",
     "closure": "NOT_VERIFIED",
     "scope": "Internal invoice-basis quote and retry authorization repair",
@@ -6581,7 +6608,7 @@
       "next": "Resolve consolidated contract decisions before operational Plans implementation; do not repeat verified read batches or start Subscriptions under a false completion status.",
       "evidence": "backend/database-architecture/entity-phase1/phase13/plans-consolidated-source-verification.json"
     },
-    "next": "No production or public DLQ API/permission seeding or host registration; operator binding must supply real verified identity, distinct provisioned inspect/retry permission keys and trusted request context. Historical failure reason is not stored in existing schema. Inspection reports current immutable evidence (VALID or QUARANTINED), not cause of failure. Failure-reason persistence, alerting sink, consumer dedup and BullMQ DLQ remain open. At-least-once retries may redeliver same event ID; do not claim exactly-once. No Notice schema registration, audience resolution, canonical frontend contract or broadcast activation. Prior Phase12/13 source and owner gates remain open, including financial lifecycle and live integration. Full checkout and dependency installation unavailable previously; no whole-repository build or runtime verification performed in this batch.",
+    "next": "Public frontend contract, full UI parity, registered controller and host permission provisioning unresolved; no lifecycle activation, renewal, cancellation, upgrade/downgrade, history or payment posting implemented. No frontend changes. Draft-only design requires current active plan and exact expected plan revision, explicit UTC start and optional expiry, exact catalog price snapshot; no automatic expiry, prorating, tax, discount, entitlement, activation or invoice. Replaces only unmodified draft lifecycle fields; multiple DRAFT rows permitted by existing partial unique index. Plan price is not a committed payment. Runtime permission is explicitly global platform permission for each operation; libraryId scopes every read/write/retry, not tenant-user authorization. Per-library delegated grant rules are not asserted. Live PostgreSQL, Redis, JWT and full TypeORM/NestJS build not verified. Previous Notice audience ownership and Phase12 gates remain open; transition to another independent domain not formally authorized by completion gate. This work is direct registered subscription dependency for existing Plans/Billing. Event registry now includes scoped subscription draft events v1, library UUID in immutable log/outbox payload and stream. Existing global Plans/Notices v1 payloads unchanged. No consumer or delivery activation; live transport and consumer dedup pending.",
     "postgresReadHarness": {
       "status": "INTEGRATION_TEST_SOURCE_DELIVERED_NOT_EXECUTED",
       "testSourceCommit": "18f2361de9f53cdc02c70da160c75c4cff82c493",
@@ -6745,8 +6772,8 @@
       "frontendWrites": 0,
       "explicitBuildEntries": 203
     },
-    "latestSourceCommit": "271e2b6323199cd2e48f7df098ced7f0f13c18d6",
-    "latestEvidence": "backend/database-architecture/entity-phase1/phase13/core-outbox-dead-letter-verification.json",
+    "latestSourceCommit": "3420c72f5aaa404307d32bb68873b79ba3278eac",
+    "latestEvidence": "backend/database-architecture/entity-phase1/phase13/subscriptions-draft-runtime-verification.json",
     "httpOutboxSource": {
       "status": "PLANS_HTTP_AND_EVENT_DISPATCH_SOURCE_DELIVERED_HOST_UNVERIFIED",
       "baselineCommit": "d5bb9999335f6eb4e1cfc0420afe4b7646fe6e5f",
@@ -6881,6 +6908,33 @@
       "fullBuild": "NOT_RUN",
       "productionHostBinding": "NOT_REGISTERED",
       "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
+    },
+    "subscriptionDraftRuntime": {
+      "status": "SUBSCRIPTIONS_INTERNAL_DRAFT_AND_READ_RUNTIME_SOURCE_DELIVERED",
+      "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+      "closure": "NOT_VERIFIED",
+      "baselineCommit": "324afcd0bc6450d468d838b10414a99ffa2937dc",
+      "sourceCommit": "3420c72f5aaa404307d32bb68873b79ba3278eac",
+      "evidence": "backend/database-architecture/entity-phase1/phase13/subscriptions-draft-runtime-verification.json",
+      "scope": "Approved registered-owner dependency for Plans and Billing financial lifecycle; no claim of Notice or formal Phase12/13 closure",
+      "testsPassed": 121,
+      "testsFailed": 0,
+      "regressionTests": 110,
+      "newTests": 11,
+      "sourceTestBlobMatches": 11,
+      "strictTypecheck": "PASS_MODIFIED_CLOSURE_LOCAL_TYPEORM_SHAPE_AND_INSTALLED_NODE_TYPES",
+      "explicitBuildEntries": 246,
+      "hostCandidateEntries": 259,
+      "frontendWrites": 0,
+      "entityChanges": 0,
+      "migrationChanges": 0,
+      "newDependencies": 0,
+      "livePostgres": "NOT_RUN",
+      "liveRedis": "NOT_RUN",
+      "realJwtSignature": "NOT_RUN",
+      "fullBuild": "NOT_RUN",
+      "productionHostBinding": "NOT_REGISTERED",
+      "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
     }
   },
   "currentPersistenceCoverage": {
@@ -6895,7 +6949,7 @@
     "masterRegisteredMigrationSources": 15,
     "tenantRegisteredMigrationSources": 2,
     "conditionalMigrationSources": 35,
-    "explicitBuildEntries": 241,
+    "explicitBuildEntries": 246,
     "conditionalOwnerReconciliation": {
       "businessDomainEntities": 45,
       "sharedCoreEntities": 3,
@@ -6903,7 +6957,7 @@
       "coreObservability": 1,
       "coreAuthorization": 1
     },
-    "hostCandidateEntries": 254
+    "hostCandidateEntries": 259
   },
   "sharedConditionalEntityOwners": [
     {
