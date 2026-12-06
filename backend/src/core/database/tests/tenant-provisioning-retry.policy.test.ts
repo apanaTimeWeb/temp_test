@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {prepareProvisioningRetry as retry} from '../tenant-provisioning-retry.policy.ts';
+import type {TenantRecord} from '../tenant-registry.ts';
+const libraryId='11111111-1111-4111-8111-111111111111',attemptId='22222222-2222-4222-8222-222222222222';
+const record:TenantRecord={libraryId,attemptId,databaseIdentifier:'tenant_'+libraryId.replace(/-/g,''),status:'PROVISIONING_FAILED',revision:4,schemaVersion:null,verifiedAt:null};
+test('provisioning retry preserves immutable identity and advances revision',()=>{const out=retry(record,libraryId,4,'master_db');assert.deepEqual(out,{...record,status:'PROVISIONING',revision:5});assert.ok(Object.isFrozen(out));assert.equal(record.status,'PROVISIONING_FAILED');});
+test('migration retry resumes migration without recreating database',()=>{assert.deepEqual(retry({...record,status:'MIGRATION_FAILED'},libraryId,4,'master_db'),{...record,status:'MIGRATING',revision:5});});
+test('denies stale revision, wrong tenant, non-deterministic database or verification evidence',()=>{for(const r of [{...record,revision:3},{...record,libraryId:attemptId},{...record,databaseIdentifier:'tenant_other'},{...record,verifiedAt:'2026-01-01T00:00:00Z'},{...record,schemaVersion:'v1'},{...record,attemptId:'bad'}])assert.throws(()=>retry(r,libraryId,4,'master_db'),/RETRY_CONFLICT/);});
+test('denies non-failed states and revision overflow',()=>{for(const status of ['REQUESTED','PROVISIONING','MIGRATING','VERIFYING','ACTIVE','SUSPENDED','DELETION_PENDING'])assert.throws(()=>retry({...record,status} as TenantRecord,libraryId,4,'master_db'),/RETRY_CONFLICT/);assert.throws(()=>retry({...record,revision:2147483647},libraryId,2147483647,'master_db'),/RETRY_CONFLICT/);});
+test('denies malformed IDs and master database collision',()=>{assert.throws(()=>retry(record,'bad',4,'master_db'),/RETRY_CONFLICT/);assert.throws(()=>retry(record,libraryId,4,record.databaseIdentifier),/RETRY_CONFLICT/);});

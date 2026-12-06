@@ -111,7 +111,8 @@
     "test:remaining-phase1-library-directory-filter": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-tests/unit/superadmin-libraries-overview-directory-filter.test.ts",
     "test:remaining-phase1-library-organization": "node --experimental-transform-types --test src/core/tenant-registry/tests/core-library-organization.repository.test.ts",
     "test:remaining-phase1-tenant-migration-runner": "node --experimental-transform-types --test src/core/database/tests/tenant-schema-migration-runner.test.ts",
-    "test:remaining-phase1-provisioning-recovery": "node --experimental-transform-types --test src/core/database/tests/tenant-provisioning-recovery.worker.test.ts src/core/tenant-registry/tests/core-master-tenant-registry.repository.test.ts"
+    "test:remaining-phase1-provisioning-recovery": "node --experimental-transform-types --test src/core/database/tests/tenant-provisioning-recovery.worker.test.ts src/core/tenant-registry/tests/core-master-tenant-registry.repository.test.ts",
+    "test:remaining-phase1-provisioning-retry-policy": "node --experimental-transform-types --test src/core/database/tests/tenant-provisioning-retry.policy.test.ts"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

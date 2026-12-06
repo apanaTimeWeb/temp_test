@@ -277,6 +277,7 @@
     "src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-provisioning-request.factory.ts",
     "src/core/database/tenant-schema-migration-runner.ts",
     "src/core/database/tenant-provisioning-composition.ts",
-    "src/core/database/tenant-provisioning-recovery.worker.ts"
+    "src/core/database/tenant-provisioning-recovery.worker.ts",
+    "src/core/database/tenant-provisioning-retry.policy.ts"
   ]
 }

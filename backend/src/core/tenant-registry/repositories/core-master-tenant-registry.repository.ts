@@ -6,6 +6,8 @@ import { databaseName, invariant, uuid } from '../../database/database-policy.ts
 import type { MasterRegistryStore, TenantRecord } from '../../database/tenant-registry.ts';
 import { assertRegistryTransition,isRegistryRevision,isTenantStatus } from '../../database/tenant-registry-transition.policy.ts';
 
+import {prepareProvisioningRetry,RETRY_CONFLICT} from '../../database/tenant-provisioning-retry.policy.ts';
+
 type Row = Record<string, unknown>;
 function rows(value: unknown): Row[] {
   invariant(Array.isArray(value) && value.every(r=>r && typeof r === 'object' && !Array.isArray(r)), 'DATABASE.REGISTRY.RESULT_INVALID');
@@ -94,6 +96,24 @@ export class TypeOrmMasterRegistryStore implements MasterRegistryStore {
     const written=rows(await manager.query("INSERT INTO public.tenant_provisioning_attempts (id,library_id,attempt_id,stage,status,occurred_at) VALUES ($1,$2,$3,'REQUESTED','REQUESTED',CURRENT_TIMESTAMP) RETURNING id::text AS id",[attemptRecordId,record.libraryId,record.attemptId]));
     invariant(manager.queryRunner?.isTransactionActive===true&&written.length===1&&written[0].id===attemptRecordId,'TENANT.REGISTRY.ATTEMPT_WRITE_FAILED');
     return Object.freeze(record);
+  }
+  // Explicit operator retry: durable state change only, no privileged work in the HTTP transaction.
+  public async retryFailedInTransaction(manager:EntityManager,libraryId:string,expected:number):Promise<Readonly<{previous:Readonly<TenantRecord>;next:Readonly<TenantRecord>}>>{
+    invariant(uuid(libraryId)&&libraryId===libraryId.toLowerCase()&&isRegistryRevision(expected)&&expected<2147483647,RETRY_CONFLICT);
+    await this.assertTransaction(manager,true);
+    const active=()=>invariant(manager.queryRunner?.isTransactionActive===true,'TENANT.REGISTRY.TRANSACTION_REQUIRED');
+    const parents=rows(await manager.query("SELECT l.id::text AS id FROM public.libraries l WHERE l.id=$1::uuid AND l.deleted_at IS NULL AND l.status='DRAFT' AND current_database()=$2 AND EXISTS(SELECT 1 FROM pg_catalog.pg_timezone_names z WHERE z.name=l.timezone) FOR SHARE OF l",[libraryId,this.masterDatabase]));active();
+    invariant(parents.length===1&&parents[0].id===libraryId,'TENANT.PROVISIONING.LIBRARY_NOT_READY');
+    const locked=rows(await manager.query('SELECT '+SELECT+' FROM public.tenant_database_registries WHERE library_id=$1::uuid AND current_database()=$2 AND deleted_at IS NULL FOR UPDATE',[libraryId,this.masterDatabase]));active();
+    invariant(locked.length===1,RETRY_CONFLICT);
+    const previous=Object.freeze(readRecord(locked[0])),next=prepareProvisioningRetry(previous,libraryId,expected,this.masterDatabase);
+    assertRegistryTransition(previous,next);
+    const changed=rows(await manager.query('WITH changed AS (UPDATE public.tenant_database_registries SET status=$1,revision=$2,updated_at=CURRENT_TIMESTAMP WHERE library_id=$3::uuid AND database_identifier=$4 AND provisioning_attempt_id=$5::uuid AND status=$6 AND revision=$7 AND current_database()=$8 AND deleted_at IS NULL AND schema_version IS NULL AND verified_at IS NULL RETURNING '+SELECT+') SELECT * FROM changed',[next.status,next.revision,libraryId,previous.databaseIdentifier,previous.attemptId,previous.status,expected,this.masterDatabase]));active();
+    invariant(changed.length===1&&sameRecord(readRecord(changed[0]),next),RETRY_CONFLICT);
+    const id=randomUUID();
+    const written=rows(await manager.query('INSERT INTO public.tenant_provisioning_attempts (id,library_id,attempt_id,stage,status,occurred_at) VALUES ($1,$2,$3,$4,$4,CURRENT_TIMESTAMP) RETURNING id::text AS id',[id,libraryId,next.attemptId,next.status]));active();
+    invariant(written.length===1&&written[0].id===id,'TENANT.REGISTRY.ATTEMPT_WRITE_FAILED');
+    return Object.freeze({previous,next});
   }
   // Status only: database identifier and attempt ID are never exposed at the operator projection boundary.
   public async inspectInTransaction(manager:EntityManager,libraryId:string):Promise<Readonly<{libraryId:string;status:TenantRecord['status'];revision:number}>|null>{
