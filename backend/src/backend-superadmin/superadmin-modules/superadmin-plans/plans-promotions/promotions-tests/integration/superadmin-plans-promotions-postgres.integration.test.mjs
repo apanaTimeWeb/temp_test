@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {createMasterDataSource} from '../../../../../../../dist/core/database/typeorm-master-data-source.js';
+import {SuperadminPlansPromotionsReadService as ReadService} from '../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-read.service.js';
 test("promotion bounded percentage and canonical uniqueness",async()=>{
   const database=process.env.LIBRARY_PROMOTIONS_TEST_DB;
   assert.equal(process.env.LIBRARY_TEST_ALLOW_DDL,'YES_I_CREATED_A_DISPOSABLE_DB');
@@ -16,8 +17,35 @@ test("promotion bounded percentage and canonical uniqueness",async()=>{
     assert.equal((await source.query("SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f','S')"))[0].n,0,'test database public schema must be empty');
     assert.equal((await source.runMigrations({transaction:'all'})).length,14);
     const promoSql="INSERT INTO public.superadmin_saas_promotions(id,code,active,discount_kind,discount_percent,revision) VALUES ($1,'SAVE10',true,'PERCENT',$2,0)";
-    await source.query(promoSql,[randomUUID(),'10.0000']);
+    const percent=randomUUID();
+    await source.query(promoSql,[percent,'10.0000']);
     await assert.rejects(source.query(promoSql,[randomUUID(),'101']),e=>e.code==='23514');
     await assert.rejects(source.query(promoSql,[randomUUID(),'20']),e=>e.code==='23505');
+    // Production compiled read service, real SQL; only authorization is a test double.
+    const firstId=percent,secondId=randomUUID(),retired=randomUUID(),actor=randomUUID();
+    await source.query("INSERT INTO public.superadmin_saas_promotions(id,code,active,discount_kind,discount_amount_minor,currency,max_uses,revision) VALUES ($1,'FIXED1',true,'FIXED',$2,'INR',0,0)",[secondId,'9223372036854775807']);
+    await source.query("INSERT INTO public.superadmin_saas_promotions(id,code,active,discount_kind,discount_percent,revision) VALUES ($1,'RETIRED1',false,'PERCENT',1,0)",[retired]);
+    await source.query("UPDATE public.superadmin_saas_promotions SET deleted_at=now() WHERE id=$1",[retired]);
+    const reads=new ReadService(source,database,{async authorize(_operation,promotionId){return {actorId:actor,allowed:true,promotionId};}});
+    const expected=[firstId,secondId].sort();
+    const first=await reads.list({limit:1});
+    assert.deepEqual(first.items.map(x=>x.id),[expected[0]]);
+    assert.equal(first.nextAfterId,expected[0]);
+    const last=await reads.list({limit:1,afterId:first.nextAfterId});
+    assert.deepEqual(last.items.map(x=>x.id),[expected[1]]);
+    assert.equal(last.nextAfterId,null);
+    const exact=await reads.detail(secondId);
+    assert.equal(exact.discountAmountMinor,'9223372036854775807');
+    assert.equal(exact.maxUses,0);
+    assert.equal(exact.discountPercent,null);
+    const percentage=await reads.detail(firstId);
+    assert.equal(percentage.discountPercent,'10.0000');
+    assert.equal(percentage.discountAmountMinor,null);
+    assert.equal(await reads.detail(retired),null);
+    let checks=0;
+    const revoked=new ReadService(source,database,{async authorize(_operation,promotionId){return {actorId:actor,allowed:++checks===1,promotionId};}});
+    await assert.rejects(revoked.detail(secondId),/PROMOTIONS.READ.FORBIDDEN/);
+    assert.equal(checks,2);
+    assert.equal((await reads.detail(secondId)).id,secondId,'pool remains usable after denied result');
   } finally {if(source.isInitialized)await source.destroy();}
 });
