@@ -16,3 +16,22 @@ export function mapPromotion(row:unknown):PromotionSnapshot {
  return Object.freeze({id,code,description,active,discountKind:kind,discountAmountMinor,currency:discountCurrency,discountPercent,expiresAt:instant(g('expires_at')),maxUses:max===null?null:integer(max),revision:integer(g('revision'))});
 }
 export function page(v:unknown):Readonly<{afterId:string|null;limit:number}>{const err='PROMOTIONS.PAGE.INVALID';if(!v||typeof v!=='object'||Array.isArray(v)||![Object.prototype,null].includes(Object.getPrototypeOf(v))||Reflect.ownKeys(v).some(k=>k!=='afterId'&&k!=='limit'))throw Error(err);const afterId=Object.hasOwn(v,'afterId')?own(v,'afterId',err):null,limit=Object.hasOwn(v,'limit')?own(v,'limit',err):100;if((afterId!==null&&!uuid(afterId))||typeof limit!=='number'||!Number.isInteger(limit)||limit<1||limit>100)throw Error(err);return Object.freeze({afterId,limit});}
+
+// Internal full replacement preparation only; not a public DTO, write, or permission grant.
+const draftFields = ['code','description','active','discount_kind','discount_amount_minor','currency','discount_percent','expires_at','max_uses'] as const;
+export function validatePromotionDraft(id:unknown, revision:unknown, draft:unknown):PromotionSnapshot {
+ const error='PROMOTIONS.DRAFT.INVALID';
+ if(!draft||typeof draft!=='object'||Array.isArray(draft)||![Object.prototype,null].includes(Object.getPrototypeOf(draft)))throw Error(error);
+ const keys=Reflect.ownKeys(draft);
+ if(keys.length!==draftFields.length||keys.some(key=>typeof key!=='string'||!draftFields.some(field=>field===key)))throw Error(error);
+ const row:Record<string,unknown>={id,revision};
+ for(const field of draftFields)row[field]=own(draft,field,error);
+ return mapPromotion(row);
+}
+export function preparePromotionReplacement(current:PromotionSnapshot,expectedRevision:unknown,draft:unknown):Readonly<{expectedRevision:number;candidate:PromotionSnapshot;changedFields:readonly string[]}> {
+ if(typeof expectedRevision!=='number'||!Number.isInteger(expectedRevision)||expectedRevision<0||expectedRevision!==current.revision)throw Error('PROMOTIONS.REVISION.CONFLICT');
+ const candidate=validatePromotionDraft(current.id,expectedRevision,draft);
+ const changedFields=(Object.keys(candidate) as (keyof PromotionSnapshot)[]).filter(key=>candidate[key]!==current[key]);
+ if(changedFields.length&&expectedRevision===2147483647)throw Error('PROMOTIONS.REVISION.EXHAUSTED');
+ return Object.freeze({expectedRevision,candidate,changedFields:Object.freeze(changedFields)});
+}
