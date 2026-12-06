@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Conditional owner-local persistence; no registration or operational authority.
-import { Entity, Column, Check, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 @Entity("superadmin_notifications_notification_templates")
+@Index("IDX_sa_nt_tpl_0",["category"])
+@Index("IDX_sa_nt_tpl_1",["modifiedById"])
 @Check("CHK_sa_nt_tpl_category","category IN ('ADMIN_INVITATION','WELCOME_MESSAGE','SUBSCRIPTION_EXPIRY_REMINDER','PAYMENT_REMINDER','FAILED_PAYMENT_NOTIFICATION','BRANCH_CREATION_CONFIRMATION','MAINTENANCE_ALERT','SYSTEM_OUTAGE_NOTIFICATION','SECURITY_ALERT','PRODUCT_ANNOUNCEMENT')")
 @Check("CHK_sa_nt_tpl_priority","default_priority IN ('LOW','NORMAL','HIGH','URGENT')")
 @Check("CHK_sa_nt_tpl_name","length(btrim(name)) BETWEEN 1 AND 160")

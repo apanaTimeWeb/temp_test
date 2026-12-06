@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Conditional owner-local persistence; no registration or operational authority.
-import { Entity, Column, Check, Unique, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 @Entity("superadmin_notifications_notification_template_channels")
+@Index("IDX_sa_nt_variant_0",["channel"])
 @Unique("UQ_sa_nt_variant_0",["templateId","channel"])
 @Check("CHK_sa_nt_variant_channel","channel IN ('EMAIL','SMS','WHATSAPP')")
 @Check("CHK_sa_nt_variant_subject","(subject IS NULL OR (channel = 'EMAIL' AND length(btrim(subject)) BETWEEN 1 AND 300))")
