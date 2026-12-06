@@ -212,6 +212,67 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "phase10RatePolicyMetadata": {
+            "status": "CONDITIONAL_ENTITY_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+            "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+            "scope": "Phase 10.4 API rate-limit policy metadata",
+            "baselineCommit": "27a20c3a90da83705784b2e709c63620e044c127",
+            "sourcePaths": [
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-repositories/superadmin-api-rate-limits-policy-api-rate-limit-policy.entity.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-migrations/1796477700004-SuperadminApiRateLimitsPolicy-CreateConditionalPolicy.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-domain/superadmin-api-rate-limits-policy-metadata.domain.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-tests/unit/superadmin-api-rate-limits-policy-conditional.test.ts"
+            ],
+            "testedGitBlobs": {
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-repositories/superadmin-api-rate-limits-policy-api-rate-limit-policy.entity.ts": "04b2612fc20bc7c5c9338fdf5d1b276c4b0d982d",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-migrations/1796477700004-SuperadminApiRateLimitsPolicy-CreateConditionalPolicy.ts": "88a1a3e0cc792d33820d9f19c011e518a4327ffc",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-domain/superadmin-api-rate-limits-policy-metadata.domain.ts": "2a340d27819de6a4a7c6fb7430e866e24322dc18",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-tests/unit/superadmin-api-rate-limits-policy-conditional.test.ts": "3a313a87c907f7d945f17a7e16c72273612e7f71"
+            },
+            "frontendArchiveSha256": "9ad8462c3761465147a17ca87a25fca6ee449ffc85c43e7b72bf7d1f98d5c01d",
+            "frontendArchiveCrc": "PASS",
+            "frontendEvidence": [
+              "types/superadmin_integrations_overview.types.ts:73-79",
+              "components/SuperadminIntegrationsOverviewRateLimitForm.tsx",
+              "api/superadmin_integrations_webhooks_keys.api.ts:fetchRateLimits,updateRateLimits"
+            ],
+            "decisions": [
+              "One PLATFORM configuration row based on singleton frontend GET/PUT; no claim of finalized scope",
+              "dailyQuota limited to safe frontend integer and normalized to bigint string; zero semantics unresolved",
+              "CIDR syntax checked locally; PostgreSQL alignment and canonical duplicate handling require live verification",
+              "No active rate-limit changes; Rule 44 centralized policy and Redis counters remain authoritative",
+              "Replace inspected structural-only entity placeholder"
+            ],
+            "addedEntitySources": 1,
+            "addedMigrationSources": 1,
+            "addedDomainSources": 1,
+            "addedUnitTestFiles": 1,
+            "typescriptLinesAdded": 121,
+            "physicalForeignKeys": 0,
+            "uniqueConstraints": 1,
+            "checks": 7,
+            "registeredEntitySources": 27,
+            "conditionalEntitySources": 28,
+            "totalEntitySources": 55,
+            "remainingWithoutEntitySource": 20,
+            "noSeparateTable": 1,
+            "registeredMigrationSources": 16,
+            "conditionalMigrationSources": 20,
+            "totalMigrationSources": 36,
+            "nativeTestsPassed": 7,
+            "nativeTestsFailed": 0,
+            "strictDomainTypecheck": "PASS",
+            "commands": [
+              "node --experimental-transform-types --test policy-tests/unit/*.ts",
+              "tsc --strict --target es2022 --module nodenext --moduleResolution nodenext --noEmit --types node --typeRoots $(npm root -g)/ts-node/node_modules/@types policy-domain/*.ts"
+            ],
+            "verificationLimits": "Node 22.16.0: seven actual isolated tests, TypeScript 5.8.3 domain-only typecheck with installed Node types; mocked migration QueryRunner and static entity inspection. Full checkout DNS failure, no live PostgreSQL or Redis. No assertion of enforcement correctness.",
+            "activation": "UNREGISTERED; resolve trusted IP/proxy semantics, empty allowlist, zero quota, minimum security floors, policy precedence, Redis propagation, signed actor, CAS and audit, Rule 67/77",
+            "closure": "NOT_VERIFIED",
+            "frontendWrites": 0,
+            "postgres": "DEFERRED_TO_HOST_RUNTIME",
+            "evidence": "backend/database-architecture/entity-phase1/phase10/rate-policy-metadata-verification.json"
           }
         }
       ]

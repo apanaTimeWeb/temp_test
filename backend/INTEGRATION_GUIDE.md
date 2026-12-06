@@ -155,3 +155,8 @@ Conditional owner-local MASTER_DB association uses exact plan/provider UUIDs, re
 ## Phase 10.3 API key candidate metadata
 
 Owner-local conditional MASTER_DB key schema and cryptographic material helper. SHA-256 is used only for 256-bit randomly generated candidate secrets; no password hashing or live issuance implied. Digest is excluded from default entity selection, and plaintext must never enter durable storage, audit, logs, idempotency cache or general DTOs. CIDR restrictions, unique predecessor, revision and expiry/revocation guards are metadata only; no permission grant. Before activation verify service-account identity, scope, trusted source IP, atomic rotation/revocation and cache invalidation, one-time no-store delivery and idempotency replay policy. Run `npm run test:phase10-api-key-metadata` and `npm run typecheck`. Evidence: backend/database-architecture/entity-phase1/phase10/api-key-metadata-verification.json.
+
+
+## Phase 10.4 API rate-limit policy metadata
+
+Owner-local conditional MASTER_DB singleton configuration, not request enforcement. Rule 44 centralized rate tiers and Redis enforcement must remain authoritative. No default policy seeded or active protections changed. The daily quota uses bigint storage with a safe frontend numeric boundary, and CIDR arrays have basic syntax validation. Verify network alignment, canonical CIDR duplicates, zero quota and empty allowlist semantics, trusted proxy, protected minimum limits, policy precedence, authorization, CAS/audit and Redis propagation before activation. Run `npm run test:phase10-rate-policy-metadata` and `npm run typecheck`. Evidence: backend/database-architecture/entity-phase1/phase10/rate-policy-metadata-verification.json.
