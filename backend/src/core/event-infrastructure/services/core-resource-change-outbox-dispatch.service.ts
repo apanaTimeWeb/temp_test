@@ -18,7 +18,7 @@ export class CoreResourceChangeOutboxDispatchService {
   return this.source.transaction('READ COMMITTED',async tx=>{
    const active=()=>invariant(tx.queryRunner?.isTransactionActive===true,'EVENT.DISPATCH.TRANSACTION_REQUIRED');active();
    const row=await this.repository.claim(tx);active();if(row===null)return 'EMPTY';
-   const attempt=row.attemptCount+1;
+   const attempt=Math.min(row.attemptCount+1,2147483647);
    // Invalid registered rows are quarantined with original payload intact; never publish them or block later valid rows.
    if('poison' in row){await this.repository.complete(tx,row,'DEAD_LETTER',attempt,c.retryBaseMs);active();return 'DEAD_LETTER';}
    let status:DispatchResult='PUBLISHED';
