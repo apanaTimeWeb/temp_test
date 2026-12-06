@@ -361,3 +361,8 @@ The internal organization detail operation now has a separately configured sensi
 ## Remaining functional Phase 1 — provisioning retry boundary
 
 Retry is an internal operation only; public endpoint and frontend request/response contract remain unfrozen. Expected revision refers to the registry revision, not the library revision. An accepted retry is not proof of successful provisioning or library activation. No frontend changes.
+
+
+## Remaining functional Phase 1 — provisioning processor and integrity checks
+
+Internal recovery lifecycle does not add frontend transport, progress events or activation authority. Existing frontend remains unchanged. A verified public provisioning status and error contract is still required before network integration.

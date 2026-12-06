@@ -1,0 +1,52 @@
+{
+  "phase": 1,
+  "activeDomain": "superadmin-libraries",
+  "status": "PHASE_1_LIBRARIES_PROVISIONING_PROCESSOR_AND_TENANT_INTEGRITY_SOURCE_DELIVERED",
+  "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "3ffc88f1352537b3653c9e1d5d2dec4ad17cc321",
+  "sourceCommit": "bb5c8ae44ae922f5be01580dc67f8c4a1b541918",
+  "verification": {
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "isolatedTestsPassed": 8,
+    "isolatedTestsFailed": 0,
+    "processorTestsPassed": 5,
+    "branchIntegrityTestsPassed": 3,
+    "strictTypecheck": "PASS_ISOLATED_PROCESSOR_AND_BRANCH_INTEGRITY_SOURCE",
+    "sourceBlobReadback": {
+      "processor": "dee1a0e1dab3b5aa323c7455d6ea2d7e9688fc62",
+      "processorTest": "23881fb4b3c7dbb28d1717b067277dd7a1fe0336",
+      "branchIntegrity": "8efa9158284e96ef4d404827ec2fdbecf40ff538",
+      "branchIntegrityTest": "90c4e1915448601fd47da17941850295e26e34bb",
+      "allFourMatchLocallyTestedSourcesAfterImportPathRestoration": true,
+      "policyDependency": "Reconstructed from fetched source; local dependency hash differs from remote tree hash, no exact dependency blob match claimed.",
+      "guardBodyMatchesRegisteredMigrationSource": true
+    },
+    "qualification": "Actual Node tests on reconstructed isolated source and SQL/worker doubles; strict tsc checked two source files and reconstructed database-policy only. Catalog deparsing expressions and SQL semantics not verified against real PostgreSQL. No full checkout.",
+    "fullTypecheck": "NOT_RUN",
+    "fullBuild": "NOT_RUN",
+    "compositionTests": "NOT_RUN",
+    "livePostgres": "NOT_RUN",
+    "liveRedis": "NOT_RUN",
+    "realJWT": "NOT_RUN",
+    "productionHostBinding": "NOT_REGISTERED",
+    "frontendWrites": 0,
+    "frontendTree": "ed45c98147b0c465eb0216aae3a8f6bfe25a33d0",
+    "entityChanges": 0,
+    "migrationDDLChanges": 0,
+    "newDependencies": 0,
+    "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
+  },
+  "implemented": [
+    "Replaced reserved onboarding processor and spec with executable polling lifecycle, bounded cadence, sanitized signals, idempotent start, terminal drain, in-flight pass completion and error backoff. Explicit factory binds canonical recovery worker without automatic start or queue registration.",
+    "Added branch-owner integrity probes for tenant UUID check definitions, retained assignment constraint, partial unique index keys/predicate, history trigger types/function body and invalid cross-tenant or overlapping open assignment data.",
+    "Provisioning composition invokes branch integrity probes before independently required host semantic verification. No activation authority or ownership proof fabricated."
+  ],
+  "remaining": [
+    "Libraries domain remains active: verified public contract/DTO/controller/production host wiring, plan and owner-search projection, account/invitation and branch orchestration pending.",
+    "Provisioning request, configuration, migration runner, recovery, explicit retry and module-local processor lifecycle/binding implemented as internal source. Branch tenant-binding/history catalog and data probes now precede host semantic verification. Production privileged database creation, independently established database ownership, distributed exclusivity, global pool reservation, remaining semantic verification, actual scheduler registration and deployment lifecycle, tenant bootstrap data and business activation remain pending. No database created or activated.",
+    "Branches Overview, Users Directory, Users Roles & Permissions and Users Security Accounts pending completion. Branch integrity probes are a provisioning dependency, not Branches module closure. No Phase 2 transition.",
+    "Full checkout failed due to DNS. Full installed-framework typecheck/build, composition tests, real PostgreSQL catalog probes, Redis and JWT verification not run. Cumulative archive not delivered."
+  ]
+}
