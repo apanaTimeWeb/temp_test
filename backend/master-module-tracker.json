@@ -2382,9 +2382,16 @@
       "conditionalMigrationSources": 16,
       "totalMigrationSources": 32,
       "verification": "backend/database-architecture/entity-phase1/phase9/transfer-source-verification.json",
-      "phase10": "NOT_STARTED"
+      "phase10": "NOT_STARTED",
+      "sourceCommit": "37c81dc6a811f9f80db533b05540df4ea43296be",
+      "nativeDomainTestsPassed": 6,
+      "nativeDomainTestsFailed": 0,
+      "strictDomainTypecheck": "PASS",
+      "localRemoteBlobMatches": 4,
+      "sourceManifestFiles": 12
     },
     "addedDomainSources": 2,
-    "historicalTestEvidence": "Prior recorded native test results not independently established by current-session execution; not used as current verification."
+    "historicalTestEvidence": "Prior recorded native test results not independently established by current-session execution; not used as current verification.",
+    "phase9SourceCohorts": "RESILIENCE_AND_TRANSFER_CONDITIONAL_SOURCE_DELIVERED"
   }
 }
