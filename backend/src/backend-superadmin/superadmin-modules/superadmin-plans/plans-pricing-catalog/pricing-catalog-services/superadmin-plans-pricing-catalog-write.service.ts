@@ -62,10 +62,13 @@ export class SuperadminPlansPricingCatalogWriteService {
     const result = await this.retry.run({actorId: grant.actorId, scopeKey: grant.scopeKey, operation: 'plans.catalog.' + target.operation.toLowerCase(), key, fingerprint}, async transaction => {
       if (transaction.queryRunner?.isTransactionActive !== true) throw Error('PLANS.COMMAND.TRANSACTION_REQUIRED');
       const current = target.id === null ? null : await this.repository.lockCurrent(transaction, target.id, target.expectedRevision);
+      if (transaction.queryRunner?.isTransactionActive !== true) throw Error('PLANS.COMMAND.TRANSACTION_REQUIRED');
+      if (target.id !== null && (current === null || current.id !== target.id || current.revision !== target.expectedRevision)) throw Error('PLANS.COMMAND.RESULT_INVALID');
       const context = Object.freeze({target, grant, current, candidate});
       if (await this.policy.check(transaction, context) !== true) throw Error('PLANS.COMMAND.POLICY_DENIED');
       if (transaction.queryRunner?.isTransactionActive !== true) throw Error('PLANS.COMMAND.TRANSACTION_REQUIRED');
       const receipt = receiptFor(target.id === null ? await this.repository.insert(transaction, persistenceDraft(candidate)) : await this.repository.replace(transaction, target.id, target.expectedRevision, persistenceDraft(candidate)), target);
+      if (transaction.queryRunner?.isTransactionActive !== true) throw Error('PLANS.COMMAND.TRANSACTION_REQUIRED');
       if (await this.effects.record(transaction, Object.freeze({...context, receipt})) !== true) throw Error('PLANS.COMMAND.EFFECTS_REQUIRED');
       if (transaction.queryRunner?.isTransactionActive !== true) throw Error('PLANS.COMMAND.TRANSACTION_REQUIRED');
       return receipt;
