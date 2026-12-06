@@ -217,3 +217,8 @@ Phase 12 remains PARTIALLY_DELIVERED_BLOCKED, not source-complete or formally cl
 ## Phase 13 consolidated Plans internal reads
 
 Promotions owner-local read repository, snapshot domain and service implemented against registered MASTER_DB; existing catalog authorization ordering repaired to avoid nested master pool acquisition. Both read suites (20 tests) and prior local regression (58 tests excluding Plans) passed; strict isolated eight-file Plans typecheck passed. Canonical features still block public transport; no new routes, writes or redemption. Run `npm run verify:phase13-source` on approved dependency-installed host; full build and live DB not executed. Consolidated contract decisions and verification: backend/database-architecture/entity-phase1/phase13/plans-consolidated-source-verification.json. Subscriptions not started.
+
+
+## Consolidated Phase 13 command-service handoff
+
+Both Plans command services and isolated unit suites are implemented conditionally. 56/56 local tests passed; 14/14 tested source hashes verified. No public route, production provider, authorization adapter or audit/outbox binding is activated. See backend/database-architecture/entity-phase1/phase13/plans-consolidated-command-verification.json and backend/database-architecture/entity-phase1/phase13/plans-activation-decision-package.md for the one consolidated activation checkpoint, proposed transport corrections and remaining Phase 12 decisions. Do not repeat internal primitive work. Full build and live PostgreSQL remain unverified.
