@@ -3,7 +3,7 @@ import {isUuid,isDatabaseName,own,normalizeDirectoryFilter,type BranchDirectoryE
 import {SuperadminBranchesOverviewDirectoryReadRepository,type BranchReadQuery} from '../overview-repositories/superadmin-branches-overview-directory-read.repository.ts';
 // Proposed narrow host ports. The registry port is structurally compatible with TenantRegistry.active.
 export interface ActiveBranchTenant {readonly libraryId:string;readonly databaseIdentifier:string;readonly status:string;readonly revision:number;readonly schemaVersion:string|null;readonly attemptId:string;readonly verifiedAt:string|null;}
-export interface BranchDirectoryAuthority {authorize(libraryId:string,operation:'READ_DIRECTORY'):Promise<unknown>;}
+export interface BranchDirectoryAuthority {authorize(libraryId:string,operation:'READ_DIRECTORY'|'READ_DETAIL',branchId?:string):Promise<unknown>;}
 export interface BranchTenantRegistry {active(libraryId:string):Promise<Readonly<ActiveBranchTenant>>;}
 export interface BranchTenantReadLease {withReadTransaction<T>(tenant:Readonly<ActiveBranchTenant>,work:(source:BranchReadQuery)=>Promise<T>):Promise<T>;}
 function snapshot(value:unknown,libraryId:string,masterDatabase:string):Readonly<ActiveBranchTenant> {
@@ -26,4 +26,15 @@ export class SuperadminBranchesOverviewDirectoryReadService {
     if(Object.keys(tenant).some(k=>tenant[k as keyof ActiveBranchTenant]!==current[k as keyof ActiveBranchTenant]))throw Error('BRANCH.READ.REGISTRY_CHANGED');
     return result;
   }
+  async detail(libraryId:unknown,branchId:unknown):Promise<BranchDirectoryEntry|null> {
+    if(!isUuid(libraryId)||!isUuid(branchId)||!isDatabaseName(this.masterDatabase))throw Error('BRANCH.READ.BOUNDARY_INVALID');
+    const grant=await this.authority.authorize(libraryId,'READ_DETAIL',branchId),e='BRANCH.READ.FORBIDDEN';
+    if(!isUuid(own(grant,'actorId',e))||own(grant,'libraryId',e)!==libraryId||own(grant,'branchId',e)!==branchId)throw Error(e);
+    const tenant=snapshot(await this.registry.active(libraryId),libraryId,this.masterDatabase);
+    const result=await this.lease.withReadTransaction(tenant,source=>this.repository.detail(source,{libraryId,databaseIdentifier:tenant.databaseIdentifier,masterDatabase:this.masterDatabase},branchId));
+    const current=snapshot(await this.registry.active(libraryId),libraryId,this.masterDatabase);
+    if(Object.keys(tenant).some(k=>tenant[k as keyof ActiveBranchTenant]!==current[k as keyof ActiveBranchTenant]))throw Error('BRANCH.READ.REGISTRY_CHANGED');
+    return result;
+  }
+
 }

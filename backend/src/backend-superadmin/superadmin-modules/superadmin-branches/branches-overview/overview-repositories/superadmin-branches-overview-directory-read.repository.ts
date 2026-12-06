@@ -7,12 +7,9 @@ const columns={id:'b.id',code:'b.code',name:'b.name',city:'b.city',status:'b.sta
 export class SuperadminBranchesOverviewDirectoryReadRepository {
   /** Must be called inside the host's same-connection, read-only transaction. */
   async list(source:BranchReadQuery,boundary:BranchReadBoundary,filter:unknown):Promise<readonly BranchDirectoryEntry[]> {
-    const {libraryId,databaseIdentifier,masterDatabase}=boundary;
-    if(!isUuid(libraryId)||!isDatabaseName(databaseIdentifier)||!isDatabaseName(masterDatabase)||databaseIdentifier===masterDatabase)throw Error('BRANCH.READ.BOUNDARY_INVALID');
     const f=normalizeDirectoryFilter(filter);
-    const identity=await source.query(identitySql);
-    const error='BRANCH.READ.BOUNDARY_MISMATCH';
-    if(!Array.isArray(identity)||identity.length!==1||own(identity[0],'database_name',error)!==databaseIdentifier||own(identity[0],'expected_database',error)!==databaseIdentifier||own(identity[0],'master_database',error)!==masterDatabase||own(identity[0],'gym_id',error)!==libraryId)throw Error(error);
+    await this.assertBoundary(source,boundary);
+    const {libraryId,databaseIdentifier,masterDatabase}=boundary;
     // Literal allowlist controls ORDER BY. Search remains data, not SQL or a wildcard pattern.
     const sort=columns[f.sortBy];
     const sql=`SELECT b.id::text AS id,b.gym_id::text AS gym_id,b.code,b.name,b.city,b.status,b.revision,b.capacity
@@ -36,4 +33,25 @@ export class SuperadminBranchesOverviewDirectoryReadRepository {
     }
     return Object.freeze(result);
   }
+  async detail(source:BranchReadQuery,boundary:BranchReadBoundary,id:unknown):Promise<BranchDirectoryEntry|null> {
+    if(!isUuid(id))throw Error('BRANCH.READ.ID_INVALID');
+    await this.assertBoundary(source,boundary);
+    const {libraryId,databaseIdentifier,masterDatabase}=boundary;
+    const result=await source.query(`SELECT b.id::text AS id,b.gym_id::text AS gym_id,b.code,b.name,b.city,b.status,b.revision,b.capacity
+      FROM public.branches b WHERE b.gym_id=$1::uuid AND b.id=$4::uuid AND b.deleted_at IS NULL
+      AND current_database()=$2 AND current_setting('library.tenant_database',true)=$2
+      AND current_setting('library.tenant_id',true)=$1::uuid::text AND current_setting('library.master_database',true)=$3 LIMIT 2`,[libraryId,databaseIdentifier,masterDatabase,id]);
+    if(!Array.isArray(result)||result.length>1)throw Error('BRANCH.READ.ROWS_INVALID');
+    if(result.length===0)return null;
+    const d=Object.getOwnPropertyDescriptor(result,'0');if(!d||!('value' in d))throw Error('BRANCH.READ.ROWS_INVALID');
+    const row=mapDirectoryRow(d.value,libraryId);if(row.id!==id)throw Error('BRANCH.READ.ROW_INVALID');return row;
+  }
+  private async assertBoundary(source:BranchReadQuery,boundary:BranchReadBoundary):Promise<void> {
+    const {libraryId,databaseIdentifier,masterDatabase}=boundary;
+    if(!isUuid(libraryId)||!isDatabaseName(databaseIdentifier)||!isDatabaseName(masterDatabase)||databaseIdentifier===masterDatabase)throw Error('BRANCH.READ.BOUNDARY_INVALID');
+    const identity=await source.query(identitySql);
+    const error='BRANCH.READ.BOUNDARY_MISMATCH';
+    if(!Array.isArray(identity)||identity.length!==1||own(identity[0],'database_name',error)!==databaseIdentifier||own(identity[0],'expected_database',error)!==databaseIdentifier||own(identity[0],'master_database',error)!==masterDatabase||own(identity[0],'gym_id',error)!==libraryId)throw Error(error);
+  }
+
 }
