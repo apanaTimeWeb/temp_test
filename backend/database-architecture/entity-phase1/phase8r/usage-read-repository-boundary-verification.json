@@ -23,13 +23,38 @@
   "verification": {
     "existingTests": 12,
     "newTests": 7,
-    "execution": "NOT_RUN",
-    "strictTypecheck": "NOT_RUN",
+    "execution": "PASS",
+    "strictTypecheck": "PASS",
     "wholeSourceAudit": "NOT_RUN",
     "postgres": "NOT_RUN",
     "fullSemanticBuild": "NOT_RUN",
-    "localCheckout": "DNS_RESOLUTION_FAILED"
+    "localCheckout": "DNS_RESOLUTION_FAILED",
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "passed": 19,
+    "failed": 0,
+    "skipped": 0,
+    "gitBlobMatches": 6,
+    "strictTypecheckProductionFiles": 4,
+    "testCommand": "node --experimental-transform-types --test usage-overview/overview-tests/unit/*.test.ts usage-quota-requests/quota-requests-tests/unit/*.test.ts",
+    "typecheckCommand": "tsc --strict --noEmit --target es2022 --module nodenext --allowImportingTsExtensions usage-overview/overview-repositories/*.ts usage-quota-requests/quota-requests-repositories/*.ts usage-quota-requests/quota-requests-domain/*.ts",
+    "stdoutSha256": "1cd7cfad8b11f7037567c872ed132bae57d81a91354fae749a44c662d993fce7",
+    "scope": "Six exact Git blobs reconstructed locally; mock query/authorization tests only; no live DB or host integration."
   },
   "phase9": "NOT_STARTED",
-  "frontendChanged": false
+  "frontendChanged": false,
+  "sourceCommit": "6165b8dd77eb9841fb0bf7501fdbb9026482afc9",
+  "sourceBlobs": {
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-plan-limit-read.repository.ts": "b7150b7a78a7aac563662176eb8b604fb6be0a00",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-tests/unit/superadmin-usage-overview-plan-limit-read.test.ts": "200229191e77641ff2c1179017f9027a32563158",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-pending-read.repository.ts": "fda0cc40f9a650517bc9174f3221fd0d7390780c",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-tests/unit/superadmin-usage-quota-requests-pending-read.test.ts": "88ed8e5f14d8341eae3965ff2f6fe6db5d9f5f31",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-domain/superadmin-usage-quota-requests-review-preview.domain.ts": "fbe844ffd8be13914a7cea4441fc7e10847290f4",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-domain/superadmin-usage-quota-requests-candidate.domain.ts": "6c72d578df65b500e1900b78734bd12bfe0b065c"
+  },
+  "remaining": [
+    "Full checkout DNS failure; whole source audit and dependency-installed build not executed.",
+    "Rule 67/77 and conditional host authority remain open.",
+    "Phase 8R closure not verified; Phase 9 not started."
+  ]
 }
