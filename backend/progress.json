@@ -897,18 +897,18 @@
       "api/superadmin_integrations_overview.api.ts",
       "config/superadmin_integrations_overview.url_config.ts"
     ],
-    "addedEntitySources": 2,
-    "addedMigrationSources": 2,
-    "addedDomainSources": 2,
-    "addedUnitTestFiles": 2,
+    "addedEntitySources": 3,
+    "addedMigrationSources": 3,
+    "addedDomainSources": 3,
+    "addedUnitTestFiles": 3,
     "registeredEntitySources": 27,
-    "conditionalEntitySources": 26,
-    "totalEntitySources": 53,
-    "remainingWithoutEntitySource": 22,
+    "conditionalEntitySources": 27,
+    "totalEntitySources": 54,
+    "remainingWithoutEntitySource": 21,
     "noSeparateTable": 1,
     "registeredMigrationSources": 16,
-    "conditionalMigrationSources": 18,
-    "totalMigrationSources": 34,
+    "conditionalMigrationSources": 19,
+    "totalMigrationSources": 35,
     "nativeTestsPassed": 6,
     "nativeTestsFailed": 0,
     "strictDomainTypecheck": "PASS",
@@ -1049,6 +1049,67 @@
       "postgres": "DEFERRED_TO_HOST_RUNTIME",
       "evidence": "backend/database-architecture/entity-phase1/phase10/plan-provider-entitlements-verification.json"
     },
-    "historicalVerification": "Phase 10.1 evidence preserved; not rerun in this turn"
+    "historicalVerification": "Phase 10.1 and 10.2 prior evidence preserved, not counted as current test execution.",
+    "apiKeyMetadata": {
+      "status": "CONDITIONAL_ENTITY_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+      "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+      "scope": "Phase 10.3 API key candidate metadata and cryptographic material",
+      "baselineCommit": "78f04cd627d4ae22ed70ea802fa5e3f8488cbfa8",
+      "sourcePaths": [
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-repositories/superadmin-api-access-keys-api-key.entity.ts",
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-migrations/1796477700003-SuperadminApiAccessKeys-CreateConditionalMetadata.ts",
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-domain/superadmin-api-access-keys-key-material.domain.ts",
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-tests/unit/superadmin-api-access-keys-conditional.test.ts"
+      ],
+      "testedGitBlobs": {
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-repositories/superadmin-api-access-keys-api-key.entity.ts": "47edab9a8c7d3ad6203b5cd256210787e7217418",
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-migrations/1796477700003-SuperadminApiAccessKeys-CreateConditionalMetadata.ts": "7ab4e0f234a02a3c6a48212ccc46ad9b448318b7",
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-domain/superadmin-api-access-keys-key-material.domain.ts": "2edfa9c83053263bdf2e2e3d2483ee5c0511c9d5",
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-tests/unit/superadmin-api-access-keys-conditional.test.ts": "8cb5056b810a0d9924dcdddb43fb8e823e7794a1"
+      },
+      "frontendArchiveSha256": "9ad8462c3761465147a17ca87a25fca6ee449ffc85c43e7b72bf7d1f98d5c01d",
+      "frontendEvidence": [
+        "types/superadmin_integrations_overview.types.ts:60-71,126-136",
+        "constants/superadmin_integrations_overview.constants.ts:API_KEY_STATUSES",
+        "api/superadmin_integrations_webhooks_keys.api.ts:createApiKey,rotateApiKey,revokeApiKey"
+      ],
+      "decisions": [
+        "Candidate pk_v1_ format and 256-bit random material with SHA-256 digest; no persisted plaintext; digest comparison is not authentication",
+        "Role label is metadata, not RBAC; candidate scope remains platform and unregistered",
+        "CIDR array, expiry/revocation metadata, revision, unique predecessor and restrictive self FK; actual rotation/grace/revocation must be atomic and authorized",
+        "No new dependency; Node built-ins only; no live API keys issued",
+        "Replaced verified structural-only entity placeholder"
+      ],
+      "addedEntitySources": 1,
+      "addedMigrationSources": 1,
+      "addedDomainSources": 1,
+      "addedUnitTestFiles": 1,
+      "typescriptLinesAdded": 155,
+      "physicalForeignKeys": 1,
+      "uniqueConstraints": 2,
+      "checks": 13,
+      "indexes": 2,
+      "registeredEntitySources": 27,
+      "conditionalEntitySources": 27,
+      "totalEntitySources": 54,
+      "remainingWithoutEntitySource": 21,
+      "noSeparateTable": 1,
+      "registeredMigrationSources": 16,
+      "conditionalMigrationSources": 19,
+      "totalMigrationSources": 35,
+      "nativeTestsPassed": 7,
+      "nativeTestsFailed": 0,
+      "strictDomainTypecheck": "PASS",
+      "commands": [
+        "node --experimental-transform-types --test keys-tests/unit/*.ts",
+        "tsc --strict --target es2022 --module nodenext --moduleResolution nodenext --noEmit --types node --typeRoots <installed ts-node node types> keys-domain/*.ts"
+      ],
+      "verificationLimits": "Actual Node 22.16.0 tests, cryptographic functions executed, SQL emitted via mocked QueryRunner and entity source inspected; strict TypeScript 5.8.3 domain only using installed @types/node 25.1.0, not verified against host lockfile. Full checkout failed DNS; full build, live PostgreSQL and real authentication not run.",
+      "activation": "UNREGISTERED; authoritative service-account scope, tenant/platform ownership, trusted IP policy, rotation grace and atomicity, one-time secret delivery and no secret replay in idempotency cache, RBAC, audit, cache invalidation, retention, Rule 67/77 required",
+      "closure": "NOT_VERIFIED",
+      "frontendWrites": 0,
+      "postgres": "DEFERRED_TO_HOST_RUNTIME",
+      "evidence": "backend/database-architecture/entity-phase1/phase10/api-key-metadata-verification.json"
+    }
   }
 }

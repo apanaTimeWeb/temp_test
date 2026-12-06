@@ -150,3 +150,8 @@ Phase 9's source cohorts have been handed off with unresolved activation/contrac
 ## Phase 10.2 plan provider entitlements
 
 Conditional owner-local MASTER_DB association uses exact plan/provider UUIDs, restrictive parent FKs, permanent pair uniqueness, deny default, revision and retirement guard. Provider metadata is not registered; no effective access or tenant authorization is implied. Run `npm run test:phase10-plan-provider-entitlements` and `npm run typecheck`. Verify plan identity, provider account/environment mapping, signed actor and CAS/idempotency/audit before activation. Evidence: backend/database-architecture/entity-phase1/phase10/plan-provider-entitlements-verification.json.
+
+
+## Phase 10.3 API key candidate metadata
+
+Owner-local conditional MASTER_DB key schema and cryptographic material helper. SHA-256 is used only for 256-bit randomly generated candidate secrets; no password hashing or live issuance implied. Digest is excluded from default entity selection, and plaintext must never enter durable storage, audit, logs, idempotency cache or general DTOs. CIDR restrictions, unique predecessor, revision and expiry/revocation guards are metadata only; no permission grant. Before activation verify service-account identity, scope, trusted source IP, atomic rotation/revocation and cache invalidation, one-time no-store delivery and idempotency replay policy. Run `npm run test:phase10-api-key-metadata` and `npm run typecheck`. Evidence: backend/database-architecture/entity-phase1/phase10/api-key-metadata-verification.json.

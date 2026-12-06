@@ -247,3 +247,8 @@ Frontend source recovered from matching archive. Gateway PATCH accepts credentia
 ## Phase 10.2 plan provider entitlement contract
 
 Original frontend GET/PATCH uses planId/providerKey/isAllowed, mock plan aliases (plan_free etc.), and fallback returns successful writes even when API requests fail. Provider metadata distinguishes environment; plan tier labels also require an authoritative mapping. Resolve exact UUID and provider account/environment identity, revision/CAS and idempotency scope; never treat fallback as successful production mutation. Frontend unchanged.
+
+
+## Phase 10.3 API keys contract
+
+Original frontend uses Math.random and local success fallbacks after failed issuance, rotation and revoke calls. Never use these in production; reject failed calls, require server-generated secret and never replay/log/cache it. Confirm roleScope to signed service-account identity and allowed permissions, rate limit and CIDR semantics, exact masked key projection, revision/CAS, actual rotation grace period (mock claims 24h), revocation propagation and one-time response retry contract. Candidate pk_v1_ prefix is not a frozen frontend contract. No frontend edits.
