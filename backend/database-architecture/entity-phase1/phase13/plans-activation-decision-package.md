@@ -30,3 +30,8 @@ Require actual JWT actor and verified platform RBAC with resource-bound permissi
 
 ## Verification and completion
 Run npm run verify:phase13-source and npm run build:persistence on dependency-installed checkout; execute existing disposable PostgreSQL Plans/Promotions suites with approved DB prerequisites; verify JWT/RBAC, canonical API contract/E2E/Selenium, outbox, idempotency and lifecycle integration. Full module gate remains PARTIALLY_DELIVERED_BLOCKED. No next-phase closure until unresolved authoritative contracts and all applicable source gates are addressed. Full repository checkout unavailable in current container due to DNS; source-only patch is not cumulative archive.
+
+
+## Command composition verification and remaining foundation defects
+
+Both conditional command services now fail before policy/effects if the transaction ends during lock/write, and verify the locked revision. 62 unit tests plus 6 composed tests passed using real core retry, service and owner repository code with SQL doubles; 18 local blobs matched GitHub. Disposable PostgreSQL command retry/rollback harnesses extended but not executed. Rule 30: registered audit schema lacks actor_role, old_value, new_value, ip_address; Rule 50: expected central event registry path returned 404. Shared-owner compatibility and schema/registry repair design are required, with no invented historical data or event types. backend/database-architecture/entity-phase1/phase13/plans-command-composition-verification.json. No production adapter binding or phase closure. Stop repeating completed internal layers; resolve the outstanding approved contract gates as one batch.
