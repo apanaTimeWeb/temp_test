@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {createMasterDataSource} from '../../../../../../../dist/core/database/typeorm-master-data-source.js';
+import {SuperadminPlansPricingCatalogReadService as ReadService} from '../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-read.service.js';
 test("plan nonnegative minor units and trial coherence",async()=>{
   const database=process.env.LIBRARY_PLANS_TEST_DB;
   assert.equal(process.env.LIBRARY_TEST_ALLOW_DDL,'YES_I_CREATED_A_DISPOSABLE_DB');
@@ -20,5 +21,28 @@ test("plan nonnegative minor units and trial coherence",async()=>{
     await source.query(planSql,[plan,'9999']);
     await assert.rejects(source.query(planSql,[randomUUID(),'-1']),e=>e.code==='23514');
     await assert.rejects(source.query("UPDATE public.superadmin_saas_plans SET free_trial=true WHERE id=$1",[plan]),e=>e.code==='23514');
+    // Production compiled read service, real SQL; only authorization is a test double.
+    const firstId=plan,secondId=randomUUID(),retired=randomUUID(),actor=randomUUID();
+    await source.query(planSql,[secondId,'9223372036854775807']);
+    await source.query(planSql,[retired,'100']);
+    await source.query("UPDATE public.superadmin_saas_plans SET active=false,deleted_at=now() WHERE id=$1",[retired]);
+    const reads=new ReadService(source,database,{async authorize(_operation,planId){return {actorId:actor,allowed:true,planId};}});
+    const expected=[firstId,secondId].sort();
+    const first=await reads.list({limit:1});
+    assert.deepEqual(first.items.map(x=>x.id),[expected[0]]);
+    assert.equal(first.nextAfterId,expected[0]);
+    const last=await reads.list({limit:1,afterId:first.nextAfterId});
+    assert.deepEqual(last.items.map(x=>x.id),[expected[1]]);
+    assert.equal(last.nextAfterId,null);
+    const exact=await reads.detail(secondId);
+    assert.equal(exact.monthlyMinor,'9223372036854775807');
+    assert.equal(exact.yearlyMinor,null);
+    assert.equal(exact.branchLimit,null);
+    assert.equal(await reads.detail(retired),null);
+    let checks=0;
+    const revoked=new ReadService(source,database,{async authorize(_operation,planId){return {actorId:actor,allowed:++checks===1,planId};}});
+    await assert.rejects(revoked.detail(secondId),/PLANS.READ.FORBIDDEN/);
+    assert.equal(checks,2);
+    assert.equal((await reads.detail(secondId)).id,secondId,'pool remains usable after denied result');
   } finally {if(source.isInitialized)await source.destroy();}
 });
