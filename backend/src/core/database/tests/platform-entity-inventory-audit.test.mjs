@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {auditEntityInventory} from './platform-entity-inventory-audit.mjs';
+const root='backend/src/core/',a=root+'identity/repositories/users.entity.ts',b=root+'identity/repositories/other.entity.ts';
+const reg=root+'database/master-schema.registry.ts',biz=root+'database/master-superadmin-schema.registry.ts',tenant=root+'database/tenant-schema.registry.ts';
+const row={physical:'users',className:'UserEntity',entity:a,db:'MASTER_DB'};
+const registry=(active=[],conditional=[])=>({implementedOwnershipOverlay:{tables:active},conditionalOwnershipOverlay:{tables:conditional}});
+const src="@Entity('users') export class UserEntity {}";
+const active="import {UserEntity as U} from '../identity/repositories/users.entity.js'; export const MASTER_CORE_ENTITIES=[U];";
+const fixture=(extra=[],r=active)=>new Map([[a,src],[reg,r],[biz,'export const MASTER_SUPERADMIN_ENTITIES=[];'],[tenant,'export const TENANT_ENTITIES=[];'],...extra]);
+const kinds=r=>r.issues.map(x=>x.kind);
+test('registered entity, abstract base and reservation have distinct inventory states',()=>{const r=auditEntityInventory(fixture([[root+'entities/base.entity.ts','export abstract class Base {}'],[b,'// STRUCTURAL_RESERVATION_ONLY']]),registry([row]));assert.equal(r.decorated,1);assert.equal(r.entityPaths,3);assert.deepEqual(r.issues,[]);assert.deepEqual(r.inventory.map(x=>x.state),['registered','abstract-base','reservation']);});
+test('unmapped duplicates are detected independently of owner lookup',()=>{const r=auditEntityInventory(fixture([[b,src]]),registry([row]));assert.ok(kinds(r).includes('DUPLICATE_TABLE_SOURCE'));assert.ok(kinds(r).includes('DUPLICATE_CLASS_SOURCE'));assert.ok(kinds(r).includes('ENTITY_OWNER_MISMATCH'));});
+test('conditional registration and missing active registration are rejected',()=>{assert.ok(kinds(auditEntityInventory(fixture(),registry([],[row]))).includes('CONDITIONAL_ENTITY_ACTIVATED'));assert.ok(kinds(auditEntityInventory(fixture([], 'export const MASTER_CORE_ENTITIES=[];'),registry([row]))).includes('ACTIVE_REGISTRATION_MISMATCH'));});
+test('wrong database and wrong import path cannot masquerade as valid registration',()=>{const wrong=fixture([], 'export const MASTER_CORE_ENTITIES=[];');wrong.set(tenant,"import {UserEntity} from '../identity/repositories/users.entity.js'; export const TENANT_ENTITIES=[UserEntity];");assert.ok(kinds(auditEntityInventory(wrong,registry([row]))).includes('ACTIVE_REGISTRATION_MISMATCH'));assert.ok(kinds(auditEntityInventory(fixture([],active.replace('users.entity','other.entity')),registry([row]))).includes('ACTIVE_REGISTRATION_MISMATCH'));});
+test('missing registry source and unsupported array entries are explicit errors',()=>{const f=fixture([], 'export const MASTER_CORE_ENTITIES=[...other];');f.delete(tenant);const r=auditEntityInventory(f,registry([row]));assert.ok(kinds(r).includes('REGISTRATION_SOURCE_MISSING'));assert.ok(kinds(r).includes('UNVERIFIED_REGISTRATION_ENTRY'));});
+test('unclassified placeholder and stale owner row fail the audit',()=>{const f=fixture([[b,'export class Dummy {}']]);f.delete(a);const r=auditEntityInventory(f,registry([row]));assert.ok(kinds(r).includes('OWNER_SOURCE_MISSING'));assert.ok(kinds(r).includes('UNCLASSIFIED_ENTITY_PATH'));});

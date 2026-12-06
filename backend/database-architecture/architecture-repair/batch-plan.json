@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "80e4feee933a9116a507922d1d032e30bed90e6d",
+  "totalBatches": 8,
+  "activeBatch": 1,
+  "status": "ACTIVE",
+  "scope": "Cross-domain architecture repair authorized by user; no business feature activation or functional Phase 2 transition.",
+  "batches": [
+    {
+      "batch": 1,
+      "scope": "Entity inventory and ownership reconciliation, initial architecture fixes",
+      "status": "PARTIAL_SOURCE_REPAIR_DELIVERED_FULL_AUDIT_PENDING"
+    },
+    {
+      "batch": 2,
+      "scope": "Rule 95 finite enums, migrations, mapper and DTO parity",
+      "status": "QUEUED"
+    },
+    {
+      "batch": 3,
+      "scope": "Soft delete, uniqueness and retention",
+      "status": "QUEUED"
+    },
+    {
+      "batch": 4,
+      "scope": "FK, relationship, index, naming and tenant isolation",
+      "status": "QUEUED"
+    },
+    {
+      "batch": 5,
+      "scope": "Frontend field parity and data ownership",
+      "status": "QUEUED"
+    },
+    {
+      "batch": 6,
+      "scope": "Conditional constraints and workflow completion",
+      "status": "QUEUED"
+    },
+    {
+      "batch": 7,
+      "scope": "Security, RBAC, transactions, idempotency and integration",
+      "status": "QUEUED"
+    },
+    {
+      "batch": 8,
+      "scope": "Independent from-scratch audit, regression and closure",
+      "status": "QUEUED"
+    }
+  ],
+  "evidence": "backend/database-architecture/architecture-repair/batch-1-verification.json"
+}

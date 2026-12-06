@@ -3528,5 +3528,17 @@
       "testsPassed": 11,
       "testsFailed": 0
     }
+  },
+  "architectureRepair": {
+    "plan": "backend/database-architecture/architecture-repair/batch-plan.json",
+    "evidence": "backend/database-architecture/architecture-repair/batch-1-verification.json",
+    "activeBatch": 1,
+    "totalBatches": 8,
+    "status": "PARTIAL_SOURCE_REPAIR_DELIVERED_FULL_AUDIT_PENDING",
+    "ownerPaths": 75,
+    "registeredOwners": 27,
+    "conditionalOwners": 48,
+    "testsPassed": 6,
+    "closure": "NOT_VERIFIED"
   }
 }
