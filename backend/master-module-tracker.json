@@ -2621,6 +2621,16 @@
             "newTests": 8,
             "strictTypecheck": "PASS_ISOLATED_10_FILES",
             "closure": "NOT_VERIFIED"
+          },
+          "phase13LockedSnapshotAndWriteHarness": {
+            "status": "CONDITIONAL_LOCKED_SNAPSHOT_AND_WRITE_HARNESS_SOURCE_DELIVERED",
+            "sourceCommit": "3095f67b9ff5ebb698a83cd06b3ccf47c38a450d",
+            "evidence": "backend/database-architecture/entity-phase1/phase13/plans-locked-snapshot-verification.json",
+            "localTestsPassed": 38,
+            "newTests": 6,
+            "strictTypecheck": "PASS_ISOLATED_10_FILES",
+            "livePostgres": "NOT_RUN",
+            "closure": "NOT_VERIFIED"
           }
         },
         {
@@ -2718,6 +2728,16 @@
             "localTestsPassed": 32,
             "newTests": 8,
             "strictTypecheck": "PASS_ISOLATED_10_FILES",
+            "closure": "NOT_VERIFIED"
+          },
+          "phase13LockedSnapshotAndWriteHarness": {
+            "status": "CONDITIONAL_LOCKED_SNAPSHOT_AND_WRITE_HARNESS_SOURCE_DELIVERED",
+            "sourceCommit": "3095f67b9ff5ebb698a83cd06b3ccf47c38a450d",
+            "evidence": "backend/database-architecture/entity-phase1/phase13/plans-locked-snapshot-verification.json",
+            "localTestsPassed": 38,
+            "newTests": 6,
+            "strictTypecheck": "PASS_ISOLATED_10_FILES",
+            "livePostgres": "NOT_RUN",
             "closure": "NOT_VERIFIED"
           }
         }
@@ -6337,6 +6357,16 @@
       "localTestsPassed": 32,
       "newTests": 8,
       "strictTypecheck": "PASS_ISOLATED_10_FILES",
+      "closure": "NOT_VERIFIED"
+    },
+    "lockedSnapshotAndWriteHarness": {
+      "status": "CONDITIONAL_LOCKED_SNAPSHOT_AND_WRITE_HARNESS_SOURCE_DELIVERED",
+      "sourceCommit": "3095f67b9ff5ebb698a83cd06b3ccf47c38a450d",
+      "evidence": "backend/database-architecture/entity-phase1/phase13/plans-locked-snapshot-verification.json",
+      "localTestsPassed": 38,
+      "newTests": 6,
+      "strictTypecheck": "PASS_ISOLATED_10_FILES",
+      "livePostgres": "NOT_RUN",
       "closure": "NOT_VERIFIED"
     }
   }
