@@ -219,6 +219,18 @@
     "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-query-activation.service.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-runtime.factory.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-redemption-reference.repository.ts",
-    "src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-plan-reference.repository.ts"
+    "src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-plan-reference.repository.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-controllers/superadmin-plans-promotions-http.boundary.ts",
+    "src/core/event-infrastructure/repositories/core-resource-change-dispatch.repository.ts",
+    "src/core/event-infrastructure/services/core-resource-change-outbox-dispatch.service.ts",
+    "src/core/http/services/core-api-error.service.ts",
+    "src/core/http/services/core-platform-rate-limit.service.ts",
+    "src/core/http/services/core-platform-request.service.ts",
+    "src/core/identity/services/core-platform-access-token.service.ts",
+    "src/core/redis/adapters/core-ioredis-command.adapter.ts",
+    "src/core/types/api-response.types.ts",
+    "src/core/types/pagination.types.ts",
+    "src/core/utils/pagination.utils.ts"
   ]
 }

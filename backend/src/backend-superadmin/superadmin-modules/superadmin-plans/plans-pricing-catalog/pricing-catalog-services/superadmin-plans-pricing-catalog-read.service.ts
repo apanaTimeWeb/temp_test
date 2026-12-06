@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Internal plan catalog reads, not a public HTTP authorization contract.
 import {page,uuid,own,type PlanSnapshot} from '../pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts';
 import {SuperadminPlansPricingCatalogReadRepository,type CatalogQuery,type CatalogResult} from '../pricing-catalog-repositories/superadmin-plans-pricing-catalog-read.repository.ts';
+import {parseNumberedPage} from '../../../../../core/utils/pagination.utils.ts';
+import type {NumberedPage} from '../../../../../core/types/pagination.types.ts';
 export interface CatalogAuthority {authorize(operation:'READ_CATALOG'|'READ_PLAN',planId?:string):Promise<unknown>;}
 export interface MasterCatalogSource {readonly isInitialized:boolean;readonly options:{readonly type:string;readonly database?:unknown};transaction<T>(isolation:'REPEATABLE READ',work:(q:CatalogQuery)=>Promise<T>):Promise<T>;}
 export class SuperadminPlansPricingCatalogReadService {
@@ -13,5 +15,6 @@ export class SuperadminPlansPricingCatalogReadService {
   if(await authorize()!==actor)throw Error('PLANS.READ.FORBIDDEN');return result;
  }
  async list(input:unknown={}):Promise<CatalogResult>{const f=page(input);return this.read('READ_CATALOG',undefined,q=>this.repository.list(q,f));}
+ async listPage(input:unknown={}):Promise<NumberedPage<PlanSnapshot>>{const f=parseNumberedPage(input);return this.read('READ_CATALOG',undefined,q=>this.repository.listPage(q,{page:f.page,limit:f.limit}));}
  async detail(id:unknown):Promise<PlanSnapshot|null>{if(!uuid(id))throw Error('PLANS.ID.INVALID');return this.read('READ_PLAN',id,q=>this.repository.find(q,id));}
 }

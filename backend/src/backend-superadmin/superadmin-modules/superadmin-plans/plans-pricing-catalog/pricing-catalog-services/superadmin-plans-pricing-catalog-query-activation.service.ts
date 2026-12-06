@@ -5,6 +5,7 @@ import {uuid,own,type PlanSnapshot} from '../pricing-catalog-domain/superadmin-p
 import type {CatalogResult} from '../pricing-catalog-repositories/superadmin-plans-pricing-catalog-read.repository.ts';
 import {SuperadminPlansPricingCatalogReadService,type CatalogAuthority,type MasterCatalogSource} from './superadmin-plans-pricing-catalog-read.service.ts';
 import type {WriteTransaction} from '../pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.ts';
+import type {NumberedPage} from '../../../../../core/types/pagination.types.ts';
 interface VerifiedReadSource extends MasterCatalogSource {
  transaction<T>(isolation:'REPEATABLE READ',work:(tx:WriteTransaction)=>Promise<T>):Promise<T>;
 }
@@ -32,5 +33,6 @@ export class SuperadminPlansPricingCatalogQueryActivationService {
   return new SuperadminPlansPricingCatalogReadService(this.source,this.masterDatabase,authority);
  }
  async list(request:ReadRequest,input:unknown={}):Promise<CatalogResult>{return this.bind(request).list(input);}
+ async listPage(request:ReadRequest,input:unknown={}):Promise<NumberedPage<PlanSnapshot>>{return this.bind(request).listPage(input);}
  async detail(request:ReadRequest,id:unknown):Promise<PlanSnapshot|null>{return this.bind(request).detail(id);}
 }

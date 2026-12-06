@@ -13,7 +13,8 @@ export function parsePlanWireDraft(input:unknown):Readonly<{draft:Readonly<Recor
  exact(input,fields.map(f=>f[0]));
  const draft:Record<string,unknown>={};
  for(const [wire,column] of fields){const value=own(input,wire,error);draft[column]=value;}
- const {id:_id,revision:_revision,...candidate}=validatePlanDraft(validationId,0,draft);
+ let validated:PlanSnapshot;try{validated=validatePlanDraft(validationId,0,draft);}catch{throw Error(error);}
+ const {id:_id,revision:_revision,...candidate}=validated;
  return Object.freeze({draft:Object.freeze(draft),candidate:Object.freeze(candidate)});
 }
 export function parsePlanIfMatch(value:unknown):number {

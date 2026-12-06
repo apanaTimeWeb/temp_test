@@ -5,6 +5,7 @@ import {uuid,own,type PromotionSnapshot} from '../promotions-domain/superadmin-p
 import type {PromotionPage} from '../promotions-repositories/superadmin-plans-promotions-read.repository.ts';
 import {SuperadminPlansPromotionsReadService,type PromotionAuthority,type MasterPromotionSource} from './superadmin-plans-promotions-read.service.ts';
 import type {WriteTransaction} from '../promotions-repositories/superadmin-plans-promotions-write.repository.ts';
+import type {NumberedPage} from '../../../../../core/types/pagination.types.ts';
 interface VerifiedReadSource extends MasterPromotionSource {
  transaction<T>(isolation:'REPEATABLE READ',work:(tx:WriteTransaction)=>Promise<T>):Promise<T>;
 }
@@ -32,5 +33,6 @@ export class SuperadminPlansPromotionsQueryActivationService {
   return new SuperadminPlansPromotionsReadService(this.source,this.masterDatabase,authority);
  }
  async list(request:ReadRequest,input:unknown={}):Promise<PromotionPage>{return this.bind(request).list(input);}
+ async listPage(request:ReadRequest,input:unknown={}):Promise<NumberedPage<PromotionSnapshot>>{return this.bind(request).listPage(input);}
  async detail(request:ReadRequest,id:unknown):Promise<PromotionSnapshot|null>{return this.bind(request).detail(id);}
 }

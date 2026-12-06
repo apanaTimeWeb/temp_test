@@ -18,7 +18,8 @@ export function parsePromotionWireDraft(input:unknown):Readonly<{draft:Readonly<
  exact(input,fields.map(f=>f[0]));
  const draft:Record<string,unknown>={};
  for(const [wire,column] of fields){const value=own(input,wire,error);draft[column]=wire==='expiresAt'?parseInstant(value):value;}
- const {id:_id,revision:_revision,...candidate}=validatePromotionDraft(validationId,0,draft);
+ let validated:PromotionSnapshot;try{validated=validatePromotionDraft(validationId,0,draft);}catch{throw Error(error);}
+ const {id:_id,revision:_revision,...candidate}=validated;
  return Object.freeze({draft:Object.freeze(draft),candidate:Object.freeze(candidate)});
 }
 export function parsePromotionIfMatch(value:unknown):number {
