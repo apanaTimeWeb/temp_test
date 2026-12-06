@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Resume tenant provisioning and verify migrations before activation; no live DDL here.
 import {invariant,uuid,type DatabasePolicy} from './database-policy.ts';
-import {TenantRegistry,type TenantRecord} from './tenant-registry.ts';
+import type {TenantRegistry,TenantRecord} from './tenant-registry.ts';
 // Production adapters MUST provide distributed exclusivity, idempotent creation and separate migration manifests.
 export interface MigrationPort {
   withExclusive<T>(key:string,work:()=>Promise<T>):Promise<T>;
@@ -13,11 +13,15 @@ export interface MigrationPort {
 export class MigrationOrchestrator {
   constructor(private readonly registry:TenantRegistry,private readonly port:MigrationPort,private readonly policy:Readonly<DatabasePolicy>){}
   async runMaster():Promise<void>{await this.port.withExclusive('master-migrations',async()=>{await this.port.migrateMaster(this.policy.masterDatabase,this.policy.schemaVersion);invariant(await this.port.verifyMaster(this.policy.masterDatabase,this.policy.schemaVersion)===true,'DATABASE.MIGRATION.MASTER_UNVERIFIED');});}
-  async resumeTenant(libraryId:string,attemptId:string):Promise<Readonly<TenantRecord>> {
+  async resumeTenant(libraryId:string,attemptId:string):Promise<Readonly<TenantRecord>> {return this.resume(libraryId,attemptId,true);}
+  // Recovery scans can be stale. Recheck failed-state exclusion inside the distributed lease.
+  async resumePendingTenant(libraryId:string,attemptId:string):Promise<Readonly<TenantRecord>> {return this.resume(libraryId,attemptId,false);}
+  private async resume(libraryId:string,attemptId:string,allowFailed:boolean):Promise<Readonly<TenantRecord>> {
     invariant(uuid(libraryId)&&uuid(attemptId),'TENANT.PROVISIONING.INVALID_ID');
     return this.port.withExclusive('tenant-provisioning:'+libraryId,async()=>{
       let r=await this.registry.get(libraryId);invariant(r.attemptId===attemptId,'TENANT.PROVISIONING.ATTEMPT_CONFLICT');
       if(r.status==='ACTIVE')return this.registry.active(libraryId);
+      invariant(allowFailed||!['PROVISIONING_FAILED','MIGRATION_FAILED'].includes(r.status),'TENANT.PROVISIONING.EXPLICIT_RETRY_REQUIRED');
       if(r.status==='REQUESTED'||r.status==='PROVISIONING_FAILED')r=await this.registry.transition(r,'PROVISIONING');
       if(r.status==='MIGRATION_FAILED')r=await this.registry.transition(r,'MIGRATING');
       invariant(['PROVISIONING','MIGRATING','VERIFYING'].includes(r.status),'TENANT.PROVISIONING.STATE_DENIED');

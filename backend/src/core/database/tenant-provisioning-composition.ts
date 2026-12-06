@@ -40,5 +40,5 @@ export async function bindTenantProvisioningRecoveryWorker(master:DataSource,pol
  const store=await TypeOrmMasterRegistryStore.bind(master,policy.masterDatabase);
  const registry=new TenantRegistry(store,policy);
  const orchestrator=bindTenantProvisioningOrchestrator(registry,policy,connection,host);
- return new TenantProvisioningRecoveryWorker(store,orchestrator,batchSize,report);
+ return new TenantProvisioningRecoveryWorker(store,{resumeTenant:(id,attempt)=>orchestrator.resumePendingTenant(id,attempt)},batchSize,report);
 }
