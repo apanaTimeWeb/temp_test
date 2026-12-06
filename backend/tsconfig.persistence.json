@@ -253,6 +253,7 @@
     "src/core/observability/repositories/core-observability-integration-diagnostic-event.entity.ts",
     "src/core/observability/migrations/1796479500003-CoreObservabilityIntegrationDiagnosticEvent-CreateConditional.ts",
     "src/core/authorization/repositories/core-authorization-support-access-grant.entity.ts",
-    "src/core/authorization/migrations/1796479500004-CoreAuthorizationSupportAccessGrant-CreateConditional.ts"
+    "src/core/authorization/migrations/1796479500004-CoreAuthorizationSupportAccessGrant-CreateConditional.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-services/superadmin-communication-notices-runtime.factory.ts"
   ]
 }

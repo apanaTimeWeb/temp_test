@@ -27,7 +27,7 @@ export class CoreResourceChangeOutboxRepository {
   const eventType=own(event,'eventType'),aggregateId=own(event,'aggregateId'),revision=own(event,'revision'),requestId=own(event,'requestId'),libraryId=own(event,'libraryId');
   invariant(isResourceChangeEvent(eventType)&&uuid(aggregateId)&&uuid(requestId)&&(libraryId===null||uuid(libraryId))&&typeof revision==='number'&&Number.isInteger(revision)&&revision>=0&&revision<=2147483647,err);
   invariant(eventType.endsWith('.CREATED')?revision===0:revision>0,err);
-  // Plans metadata changes are global; never attach a tenant identity to a platform event.
+  // Registered metadata changes are global; never attach a tenant identity to a platform event.
   invariant(libraryId===null,err);
   assertRegisteredEvent(eventType,1);
   const eventId=randomUUID(),logId=randomUUID(),outboxId=randomUUID(),aggregateType=eventType.split('.')[1];

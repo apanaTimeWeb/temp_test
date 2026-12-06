@@ -31,7 +31,7 @@ export class CoreAuditAppendRepository {
     const actorId = own(change, 'actorId'), actorRole = own(change, 'actorRole'), operation = own(change, 'operation');
     const resourceType = own(change, 'resourceType'), resourceId = own(change, 'resourceId'), requestId = own(change, 'requestId');
     const libraryId = own(change, 'libraryId'), ipAddress = own(change, 'ipAddress');
-    invariant(uuid(actorId) && key(actorRole) && key(operation) && key(resourceType) && uuid(resourceId) && uuid(requestId) && (libraryId === null || uuid(libraryId)) && (ipAddress === null || (typeof ipAddress === 'string' && isIP(ipAddress) !== 0 && !ipAddress.includes('%'))), 'AUDIT.CHANGE.INVALID');
+    invariant(uuid(actorId) && (uuid(actorRole) || key(actorRole)) && key(operation) && key(resourceType) && uuid(resourceId) && uuid(requestId) && (libraryId === null || uuid(libraryId)) && (ipAddress === null || (typeof ipAddress === 'string' && isIP(ipAddress) !== 0 && !ipAddress.includes('%'))), 'AUDIT.CHANGE.INVALID');
     const oldValue = this.project(own(change, 'oldValue')), newValue = this.project(own(change, 'newValue'));
     invariant(oldValue !== null || newValue !== null, 'AUDIT.CHANGE.INVALID');
     // Capture the exact redacted JSON before awaiting anything; never serialize the original record.

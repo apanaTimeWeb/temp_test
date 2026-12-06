@@ -31,10 +31,17 @@ export class CoreIdempotencyTransactionRepository {
   return new CoreIdempotencyTransactionRepository(source,masterDatabase);
  }
  async run(i:IdempotencyIdentity,work:(manager:EntityManager)=>Promise<IdempotencyResource>):Promise<IdempotencyResource>{
-  const result=await this.execute(i,work,{fullResponse:false,parse:resource,stored:value=>({status:null,payload:value}),replay:row=>{
+  return (await this.receipt(i,work)).value;
+ }
+ /** Internal receipt replay with live authorization on reservation, lock and completion. */
+ async runAuthorizedReceipt(i:IdempotencyIdentity,authorize:(manager:EntityManager)=>Promise<boolean>,work:(manager:EntityManager)=>Promise<IdempotencyResource>):Promise<IdempotencyReplay<IdempotencyResource>>{
+  invariant(typeof authorize==='function','IDEMPOTENCY.AUTHORIZATION_REQUIRED');
+  return this.receipt(i,work,authorize);
+ }
+ private receipt(i:IdempotencyIdentity,work:(manager:EntityManager)=>Promise<IdempotencyResource>,authorize?:(manager:EntityManager)=>Promise<boolean>):Promise<IdempotencyReplay<IdempotencyResource>>{
+  return this.execute(i,work,{fullResponse:false,authorize,parse:resource,stored:value=>({status:null,payload:value}),replay:row=>{
    invariant(row.response_status===null||row.response_status===undefined,'IDEMPOTENCY.REPLAY_FORMAT_MISMATCH');return resource(row.response_payload);
   }});
-  return result.value;
  }
  /** Store and replay the exact approved successful HTTP response. Legacy receipt records are never silently converted. */
  async runResponse(i:IdempotencyIdentity,policy:ResponseReplayPolicy,work:(manager:EntityManager)=>Promise<MutationResponse>):Promise<IdempotencyReplay<Readonly<MutationResponse>>>{
@@ -58,11 +65,11 @@ export class CoreIdempotencyTransactionRepository {
   invariant(typeof work==='function','IDEMPOTENCY.INPUT_INVALID');
   const params=[scope.actorId,scope.scopeKey,scope.operation,scope.key];
   return this.source.transaction('READ COMMITTED',async manager=>{
-   const active=()=>{if(completion.fullResponse)invariant(manager.queryRunner?.isTransactionActive===true,'IDEMPOTENCY.TRANSACTION_REQUIRED');};
+   const active=()=>{if(completion.fullResponse||completion.authorize)invariant(manager.queryRunner?.isTransactionActive===true,'IDEMPOTENCY.TRANSACTION_REQUIRED');};
    active();
    invariant(sameDatabase(await manager.query('SELECT current_database() AS name'),this.masterDatabase),'DATABASE.SOURCE.IDENTITY_MISMATCH');
    active();
-   if(completion.fullResponse){const rows=await manager.query("SELECT current_setting('transaction_read_only',true) AS read_only");invariant(Array.isArray(rows)&&rows.length===1&&rows[0]?.read_only==='off','IDEMPOTENCY.WRITE_TRANSACTION_REQUIRED');active();}
+   if(completion.fullResponse||completion.authorize){const rows=await manager.query("SELECT current_setting('transaction_read_only',true) AS read_only");invariant(Array.isArray(rows)&&rows.length===1&&rows[0]?.read_only==='off','IDEMPOTENCY.WRITE_TRANSACTION_REQUIRED');active();}
    const authorize=async():Promise<void>=>{if(completion.authorize){invariant(await completion.authorize(manager)===true,'IDEMPOTENCY.AUTHORIZATION_REQUIRED');active();}};
    await authorize();
    const reservationId=randomUUID();

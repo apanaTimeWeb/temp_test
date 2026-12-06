@@ -33,13 +33,16 @@ export class CoreIdempotencyCommandService<Tx>{
   const identity=snapshotIdempotencyIdentity(input);
   invariant(handlers&&typeof handlers.authorize==='function'&&typeof handlers.execute==='function'&&typeof handlers.responsePolicy?.approve==='function','IDEMPOTENCY.COMMAND.HANDLERS_INVALID');
   const authorize=handlers.authorize.bind(handlers),execute=handlers.execute.bind(handlers),approve=handlers.responsePolicy.approve.bind(handlers.responsePolicy);
-  const lease=await this.leases.acquire(identity);
-  try{return await this.transactions.runAuthorizedResponse(identity,{approve},authorize,execute);}
-  finally{
-   // Release failure must not turn a committed mutation into a reported failure or mask its original exception.
-   let issue:'RELEASE_FAILED'|'LEASE_EXPIRED'|undefined;
-   try{if(await lease.release()==='NOT_OWNER')issue='LEASE_EXPIRED';}catch{issue='RELEASE_FAILED';}
-   if(issue){try{this.reportLeaseIssue(issue);}catch{/* telemetry never changes transaction outcome */}}
-  }
+  return withIdempotencyLease(this.leases,identity,this.reportLeaseIssue,()=>this.transactions.runAuthorizedResponse(identity,{approve},authorize,execute));
+ }
+}
+// Shared lease lifecycle for both HTTP responses and internal receipts.
+export async function withIdempotencyLease<T>(leases:RetryLeasePort,identity:IdempotencyScope,report:(code:'RELEASE_FAILED'|'LEASE_EXPIRED')=>void,work:()=>Promise<T>):Promise<T>{
+ const lease=await leases.acquire(identity);
+ try{return await work();}
+ finally{
+  let issue:'RELEASE_FAILED'|'LEASE_EXPIRED'|undefined;
+  try{if(await lease.release()==='NOT_OWNER')issue='LEASE_EXPIRED';}catch{issue='RELEASE_FAILED';}
+  if(issue){try{report(issue);}catch{/* telemetry never changes transaction outcome */}}
  }
 }
