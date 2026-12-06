@@ -32,7 +32,10 @@ export class CoreLibraryOrganizationRepository {
   invariant(db.name===this.db&&db.isolation==='read committed'&&db.read_only==='off','LIBRARY.DATABASE.MISMATCH');
   const current=row(await tx.query("SELECT id::text AS id,revision FROM public.libraries WHERE id=$1::uuid AND status='DRAFT' AND deleted_at IS NULL AND current_database()=$2 FOR UPDATE",[id,this.db]));active(tx);
   invariant(current.id===id&&current.revision===expected,'LIBRARY.DRAFT.CONFLICT');
-  const refs=row(await tx.query('SELECT EXISTS(SELECT 1 FROM public.tenant_database_registries WHERE library_id=$1::uuid) AS provisioned',[id]));active(tx);invariant(refs.provisioned===false,'LIBRARY.DRAFT.PROVISIONING_EXISTS');
+  // REQUESTED metadata alone has not begun provisioning. Lock the registry to serialize with its worker CAS.
+  const refs=await tx.query('SELECT status,revision,schema_version,verified_at FROM public.tenant_database_registries WHERE library_id=$1::uuid AND current_database()=$2 FOR UPDATE',[id,this.db]);active(tx);
+  invariant(Array.isArray(refs)&&refs.length<=1,'LIBRARY.DRAFT.PROVISIONING_EXISTS');
+  if(refs.length===1){const r=row(refs);invariant(r.status==='REQUESTED'&&r.revision===0&&r.schema_version===null&&r.verified_at===null,'LIBRARY.DRAFT.PROVISIONING_EXISTS');}
   const tz=row(await tx.query('SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_timezone_names WHERE name=$1) AS valid',[data.timezone]));active(tx);invariant(tz.valid===true,'LIBRARY.ORGANIZATION.TIMEZONE_INVALID');
   const saved=row(await tx.query("WITH changed AS (UPDATE public.libraries SET legal_business_name=$4,owner_name=$5,contact_email=$6,contact_phone=$7,address=$8,state=$9,postal_code=$10,country_code=$11,timezone=$12,tax_registration_number=$13,website_url=$14,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=$1::uuid AND revision=$2 AND current_database()=$3 AND status='DRAFT' AND deleted_at IS NULL RETURNING id::text AS id,revision) SELECT * FROM changed",[id,expected,this.db,...names.map(k=>data[k])]));active(tx);
   invariant(saved.id===id&&saved.revision===expected+1,'LIBRARY.DRAFT.CONFLICT');return Object.freeze({id,revision:expected+1});
