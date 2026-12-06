@@ -53,7 +53,7 @@ test('strict transport rejects omitted, extra and malformed input and noncanonic
 });
 test('create replays exact full response, reauthorizes and persists one audit/outbox pair',async()=>{
  const f=await fixture(),key=randomUUID(),first=await f.service.create(request,key,draft()),second=await f.service.create({...request,requestId:randomUUID()},key,draft());
- assert.equal(first.value.statusCode,201);assert.deepEqual(first.value,second.value);assert.equal(second.cacheHeader,'IDEMPOTENCY_HIT');assert.equal(f.authCalls,2);
+ assert.equal(first.value.statusCode,201);assert.deepEqual(first.value,second.value);assert.equal(second.cacheHeader,'IDEMPOTENCY_HIT');assert.equal(f.authCalls,5);
  assert.equal(f.state.rows.size,1);assert.equal(f.state.audits.length,1);assert.equal(f.state.events.length,1);
  assert.equal(f.state.audits[0][2],'role.'+roleId);assert.equal(f.state.events[0][2],'PLANS.PROMOTION.CREATED');
  assert.deepEqual(JSON.parse(f.state.events[0][6]),{aggregateId:first.value.body.data.id,revision:0,requestId});

@@ -63,7 +63,8 @@ export class CoreIdempotencyTransactionRepository {
    invariant(sameDatabase(await manager.query('SELECT current_database() AS name'),this.masterDatabase),'DATABASE.SOURCE.IDENTITY_MISMATCH');
    active();
    if(completion.fullResponse){const rows=await manager.query("SELECT current_setting('transaction_read_only',true) AS read_only");invariant(Array.isArray(rows)&&rows.length===1&&rows[0]?.read_only==='off','IDEMPOTENCY.WRITE_TRANSACTION_REQUIRED');active();}
-   if(completion.authorize){invariant(await completion.authorize(manager)===true,'IDEMPOTENCY.AUTHORIZATION_REQUIRED');active();}
+   const authorize=async():Promise<void>=>{if(completion.authorize){invariant(await completion.authorize(manager)===true,'IDEMPOTENCY.AUTHORIZATION_REQUIRED');active();}};
+   await authorize();
    const reservationId=randomUUID();
    const inserted=await manager.query("INSERT INTO public.idempotency_keys(id,actor_id,tenant_scope_key,endpoint_key,idempotency_key,request_fingerprint,status) VALUES ($1,$2,$3,$4,$5,$6,'PENDING') ON CONFLICT (actor_id,tenant_scope_key,endpoint_key,idempotency_key) DO NOTHING RETURNING id",[reservationId,...params,scope.fingerprint]);
    invariant(Array.isArray(inserted)&&(inserted.length===0||(inserted.length===1&&inserted[0]?.id===reservationId)),'IDEMPOTENCY.RECORD_INVALID');
@@ -71,6 +72,8 @@ export class CoreIdempotencyTransactionRepository {
    const rows=await manager.query('SELECT id,request_fingerprint,status,response_payload,response_status FROM public.idempotency_keys WHERE actor_id=$1 AND tenant_scope_key=$2 AND endpoint_key=$3 AND idempotency_key=$4 FOR UPDATE',params);
    invariant(Array.isArray(rows)&&rows.length===1&&uuid(rows[0]?.id),'IDEMPOTENCY.RECORD_INVALID');
    const row=rows[0];
+   // Reservation and row-lock waits can outlive token/session/assignment expiry.
+   await authorize();
    invariant(row.request_fingerprint===scope.fingerprint,completion.fullResponse?'IDEMPOTENCY.KEY.PAYLOAD_MISMATCH':'IDEMPOTENCY.FINGERPRINT_CONFLICT');
    active();
    if(inserted.length===0){
@@ -80,6 +83,8 @@ export class CoreIdempotencyTransactionRepository {
    invariant(row.id===reservationId&&row.status==='PENDING'&&row.response_payload===null&&(row.response_status===null||row.response_status===undefined),'IDEMPOTENCY.RECORD_INVALID');
    const result=completion.parse(await work(manager));
    active();
+   // Roll back all effects if authorization has expired during the command.
+   await authorize();
    const stored=completion.stored(result);
    const changed=completion.fullResponse?await manager.query("WITH done AS (UPDATE public.idempotency_keys SET status='COMPLETED',response_payload=$1::jsonb,response_status=$3,updated_at=CURRENT_TIMESTAMP WHERE id=$2 AND status='PENDING' RETURNING id) SELECT id FROM done",[JSON.stringify(stored.payload),reservationId,stored.status]):await manager.query("WITH done AS (UPDATE public.idempotency_keys SET status='COMPLETED',response_payload=$1::jsonb,updated_at=CURRENT_TIMESTAMP WHERE id=$2 AND status='PENDING' RETURNING id) SELECT id FROM done",[JSON.stringify(stored.payload),reservationId]);
    active();
