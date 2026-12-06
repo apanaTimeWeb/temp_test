@@ -1,0 +1,70 @@
+{
+  "status": "CONDITIONAL_ENTITY_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+  "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+  "scope": "Phase 10.2 Plan Provider Entitlements",
+  "baselineCommit": "170e3cdda2bc8b9c17bc382b026a3ae24a08d4bb",
+  "sourcePaths": [
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-repositories/superadmin-integration-entitlements-plan-access-entitlement.entity.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-migrations/1796477700002-SuperadminIntegrationEntitlementsPlanAccess-CreateConditionalEntitlements.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-domain/superadmin-integration-entitlements-plan-access-metadata.domain.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-tests/unit/superadmin-integration-entitlements-plan-access-conditional.test.ts"
+  ],
+  "testedGitBlobs": {
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-repositories/superadmin-integration-entitlements-plan-access-entitlement.entity.ts": "0f2b2c1f668c38ddf0db8a6f7b75e3b5eefb4aaf",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-migrations/1796477700002-SuperadminIntegrationEntitlementsPlanAccess-CreateConditionalEntitlements.ts": "b13bd96479939023d2fc76ab430e91002bb3c71a",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-domain/superadmin-integration-entitlements-plan-access-metadata.domain.ts": "c372556f40a91d8e7f22f17c50a8ea17801568f0",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-tests/unit/superadmin-integration-entitlements-plan-access-conditional.test.ts": "b5331a764a359b4709aa72d7f7268ac3c7314127"
+  },
+  "frontendArchiveSha256": "9ad8462c3761465147a17ca87a25fca6ee449ffc85c43e7b72bf7d1f98d5c01d",
+  "frontendEvidence": [
+    "types/superadmin_integrations_overview.types.ts:96-101",
+    "api/superadmin_integrations_overview.api.ts:111-141",
+    "config/superadmin_integrations_overview.url_config.ts:63-66",
+    "mocks/fixtures/superadmin_integrations_overview_logs.fixtures.ts: MOCK_PLAN_ENTITLEMENTS"
+  ],
+  "dependencies": [
+    {
+      "table": "superadmin_saas_plans",
+      "className": "SuperadminPlansPricingCatalogPricingPlanEntity",
+      "evidence": "phase5/implemented-phase5-schema.json; not runtime verified"
+    },
+    {
+      "table": "superadmin_integrations_integration_providers",
+      "className": "SuperadminIntegrationsProvidersProviderEntity",
+      "evidence": "actual entity source at baseline; conditional"
+    }
+  ],
+  "decisions": [
+    "Provider ID rather than ambiguous frontend providerKey; no alias conversion or runtime authorization",
+    "Permanent unique plan/provider pair; restrictive foreign keys; deny default; nonnegative revision for future CAS; retired row cannot allow",
+    "No cross-business-module imports, no registration, no live DDL"
+  ],
+  "addedEntitySources": 1,
+  "addedMigrationSources": 1,
+  "addedDomainSources": 1,
+  "addedUnitTestFiles": 1,
+  "physicalForeignKeys": 2,
+  "uniqueConstraints": 1,
+  "checks": 2,
+  "indexes": 1,
+  "registeredEntitySources": 27,
+  "conditionalEntitySources": 26,
+  "totalEntitySources": 53,
+  "remainingWithoutEntitySource": 22,
+  "noSeparateTable": 1,
+  "registeredMigrationSources": 16,
+  "conditionalMigrationSources": 18,
+  "totalMigrationSources": 34,
+  "nativeTestsPassed": 7,
+  "nativeTestsFailed": 0,
+  "strictDomainTypecheck": "PASS",
+  "commands": [
+    "node --experimental-transform-types --test plan-access-tests/unit/*.ts",
+    "tsc --strict --target es2022 --noEmit plan-access-domain/*.ts"
+  ],
+  "verificationLimits": "Actual Node 22.16.0 mock QueryRunner tests and static named constraint correspondence; TypeScript 5.8.3 strict domain subset only. Full checkout failed DNS, full build and PostgreSQL not run.",
+  "activation": "UNREGISTERED; authoritative plan alias/UUID, provider environment/account selection, tier mapping, actor RBAC, idempotency/CAS/audit, Rule 67/77 required",
+  "closure": "NOT_VERIFIED",
+  "frontendWrites": 0,
+  "postgres": "DEFERRED_TO_HOST_RUNTIME"
+}

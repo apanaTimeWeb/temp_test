@@ -242,3 +242,8 @@ Verify actual uploaded file reference, MIME/content and upload ownership; reques
 ## Phase 10.1 integration providers
 
 Frontend source recovered from matching archive. Gateway PATCH accepts credentials and lacks a verified host custody/response contract; fallback code merges submitted credentials into credentialsMasked and synthesizes a successful ping when network requests fail. Production must not do either. Specify masked-only responses, real ping evidence, provider/environment identity, nullable last ping representation, signed actor, concurrency/idempotency and secure credential submission before activation. No frontend changes authorized by this checkpoint.
+
+
+## Phase 10.2 plan provider entitlement contract
+
+Original frontend GET/PATCH uses planId/providerKey/isAllowed, mock plan aliases (plan_free etc.), and fallback returns successful writes even when API requests fail. Provider metadata distinguishes environment; plan tier labels also require an authoritative mapping. Resolve exact UUID and provider account/environment identity, revision/CAS and idempotency scope; never treat fallback as successful production mutation. Frontend unchanged.

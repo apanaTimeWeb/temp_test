@@ -145,3 +145,8 @@ Run `npm run test:phase9-transfer` on the dependency-installed host checkout.
 ## Phase 9 handoff and Phase 10.1 provider metadata
 
 Phase 9's source cohorts have been handed off with unresolved activation/contract gates; not a formal completion. Run `npm run verify:phase9` on the host checkout. Export selection SQL now rejects duplicate selections; import batch metadata reader remains unregistered. Phase 10 starts independent conditional provider metadata using frontend type vocabulary, with no live credentials or network calls. Run `npm run test:phase10-provider-metadata` and `npm run typecheck`. Resolve provider/account identity, custody, actual ping, actor/RBAC and audit/idempotency before registration. See the phase9/consolidated-handoff.json and phase10/provider-metadata-verification.json ledgers.
+
+
+## Phase 10.2 plan provider entitlements
+
+Conditional owner-local MASTER_DB association uses exact plan/provider UUIDs, restrictive parent FKs, permanent pair uniqueness, deny default, revision and retirement guard. Provider metadata is not registered; no effective access or tenant authorization is implied. Run `npm run test:phase10-plan-provider-entitlements` and `npm run typecheck`. Verify plan identity, provider account/environment mapping, signed actor and CAS/idempotency/audit before activation. Evidence: backend/database-architecture/entity-phase1/phase10/plan-provider-entitlements-verification.json.
