@@ -67,7 +67,10 @@
     "test:phase11-overview-dispatch": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-tests/unit/superadmin-notifications-overview-dispatch-conditional.test.ts src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-tests/unit/superadmin-notifications-overview-dispatch-metadata.test.ts",
     "test:phase11-delivery-logs": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-tests/unit/superadmin-notifications-delivery-logs-metadata.test.ts src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-tests/unit/superadmin-notifications-delivery-logs-conditional.test.ts",
     "test:phase11-tickets": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-tests/unit/superadmin-support-tickets-conditional.test.ts src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-tests/unit/superadmin-support-tickets-metadata.test.ts",
-    "verify:phase11": "npm run test:phase11-notices && npm run test:phase11-templates && npm run test:phase11-overview-dispatch && npm run test:phase11-delivery-logs && npm run test:phase11-tickets && npm run audit:wet-source && npm run typecheck"
+    "verify:phase11": "npm run test:phase11-notices && npm run test:phase11-templates && npm run test:phase11-overview-dispatch && npm run test:phase11-delivery-logs && npm run test:phase11-tickets && npm run audit:wet-source && npm run typecheck",
+    "test:entity-coverage": "node --test src/core/database/tests/superadmin-entity-coverage.test.mjs",
+    "audit:entity-coverage": "node src/core/database/tests/superadmin-entity-coverage.mjs",
+    "verify:entity-coverage": "npm run test:entity-coverage && npm run audit:entity-coverage && npm run audit:wet-source && npm run typecheck"
   },
   "dependencies": {
     "typeorm": "1.1.3",

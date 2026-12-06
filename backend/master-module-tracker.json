@@ -27,6 +27,39 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "platform_invoices",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-invoice.entity.ts",
+                "table": "superadmin_billing_invoices",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "saas_subscriptions",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-subscription.entity.ts",
+                "table": "superadmin_saas_subscriptions",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "ledger_entries",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-entry.entity.ts",
+                "table": "superadmin_accounting_ledger_entries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "events_log",
+                "entity": "backend/src/core/event-infrastructure/repositories/core-events-log.entity.ts",
+                "table": "events_log",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -51,6 +84,39 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "saas_subscriptions",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-subscription.entity.ts",
+                "table": "superadmin_saas_subscriptions",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "branches",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.ts",
+                "table": "branches",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "events_log",
+                "entity": "backend/src/core/event-infrastructure/repositories/core-events-log.entity.ts",
+                "table": "events_log",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -75,6 +141,39 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "audit_logs",
+                "entity": "backend/src/core/audit/repositories/core-audit-logs.entity.ts",
+                "table": "audit_logs",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "user_login_attempts",
+                "entity": "backend/src/core/identity/repositories/core-user-login-attempts.entity.ts",
+                "table": "user_login_attempts",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "security_threat_records",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-repositories/superadmin-security-threats-threat-record.entity.ts",
+                "table": "superadmin_security_threat_records",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "events_log",
+                "entity": "backend/src/core/event-infrastructure/repositories/core-events-log.entity.ts",
+                "table": "events_log",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -99,9 +198,47 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "saas_plans",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+                "table": "superadmin_saas_plans",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "events_log",
+                "entity": "backend/src/core/event-infrastructure/repositories/core-events-log.entity.ts",
+                "table": "events_log",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "notification_delivery_attempts",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-repositories/superadmin-notifications-delivery-logs-notification-delivery-attempt.entity.ts",
+                "table": "superadmin_notifications_notification_delivery_attempts",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 0,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access",
@@ -186,9 +323,29 @@
             "frontendWrites": 0,
             "postgres": "DEFERRED_TO_HOST_RUNTIME",
             "evidence": "backend/database-architecture/entity-phase1/phase10/api-key-metadata-verification.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "api_keys",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-repositories/superadmin-api-access-keys-api-key.entity.ts",
+                "table": "superadmin_api_access_api_keys",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 1,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits",
@@ -273,9 +430,29 @@
             "frontendWrites": 0,
             "postgres": "DEFERRED_TO_HOST_RUNTIME",
             "evidence": "backend/database-architecture/entity-phase1/phase10/rate-policy-metadata-verification.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "api_rate_limit_policies",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-repositories/superadmin-api-rate-limits-policy-api-rate-limit-policy.entity.ts",
+                "table": "superadmin_api_rate_limits_api_rate_limit_policies",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 1,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup",
@@ -304,9 +481,54 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "backup_schedules",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-schedule.entity.ts",
+                "table": "superadmin_backup_schedules",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "backup_executions",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-execution.entity.ts",
+                "table": "superadmin_backup_executions",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "backup_snapshots",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-snapshot.entity.ts",
+                "table": "superadmin_backup_snapshots",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "users",
+                "entity": "backend/src/core/identity/repositories/core-users.entity.ts",
+                "table": "users",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 3,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing",
@@ -404,6 +626,58 @@
             "localDomainTestsPassed": 6,
             "sourceChecksPassed": 73,
             "closure": "NOT_VERIFIED"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "platform_invoices",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-invoice.entity.ts",
+                "table": "superadmin_billing_invoices",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "platform_invoice_items",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-invoice-line-item.entity.ts",
+                "table": "superadmin_billing_invoice_items",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "payment_transaction_receipts",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-payment-receipt.entity.ts",
+                "table": "superadmin_billing_payment_receipts",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "credit_notes",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-credit-note.entity.ts",
+                "table": "superadmin_billing_credit_notes",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "saas_subscriptions",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-subscription.entity.ts",
+                "table": "superadmin_saas_subscriptions",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "ledger_journals",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-journal.entity.ts",
+                "table": "superadmin_accounting_ledger_journals",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -426,6 +700,27 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "platform_invoices",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-invoice.entity.ts",
+                "table": "superadmin_billing_invoices",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "ledger_entries",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-entry.entity.ts",
+                "table": "superadmin_accounting_ledger_entries",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -450,9 +745,47 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "platform_invoices",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-invoice.entity.ts",
+                "table": "superadmin_billing_invoices",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "ledger_entries",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-entry.entity.ts",
+                "table": "superadmin_accounting_ledger_entries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "ledger_journals",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-journal.entity.ts",
+                "table": "superadmin_accounting_ledger_journals",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "payment_transaction_receipts",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-payment-receipt.entity.ts",
+                "table": "superadmin_billing_payment_receipts",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 2,
+        "conditionalOwnerSources": 2,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches",
@@ -490,9 +823,60 @@
             "testPlacement": "OWNER_LOCAL",
             "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
             "sourceCommit": "5bd4a08b55a47b379b4b5aefdd36b26ec6d9d283"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "branches",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.ts",
+                "table": "branches",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "branch_manager_assignments",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-manager-assignment.entity.ts",
+                "table": "branch_manager_assignments",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "branches",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.ts",
+                "table": "branches",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "branch_manager_assignments",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-manager-assignment.entity.ts",
+                "table": "branch_manager_assignments",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "users",
+                "entity": "backend/src/core/identity/repositories/core-users.entity.ts",
+                "table": "users",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 2,
+        "conditionalOwnerSources": 0,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication",
@@ -594,9 +978,50 @@
             "postgres": "DEFERRED_TO_HOST_RUNTIME",
             "frontendWrites": 0,
             "evidence": "backend/database-architecture/entity-phase1/phase11/notice-source-verification.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "notices",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-notice.entity.ts",
+                "table": "superadmin_communication_notices",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [
+              "notice_audiences"
+            ],
+            "sharedReadDependencies": [
+              {
+                "logical": "users",
+                "entity": "backend/src/core/identity/repositories/core-users.entity.ts",
+                "table": "users",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "branches",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.ts",
+                "table": "branches",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 1,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-dashboard",
@@ -629,9 +1054,83 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "branches",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.ts",
+                "table": "branches",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "saas_subscriptions",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-subscription.entity.ts",
+                "table": "superadmin_saas_subscriptions",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "platform_invoices",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-invoice.entity.ts",
+                "table": "superadmin_billing_invoices",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "ledger_entries",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-entry.entity.ts",
+                "table": "superadmin_accounting_ledger_entries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "events_log",
+                "entity": "backend/src/core/event-infrastructure/repositories/core-events-log.entity.ts",
+                "table": "events_log",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "audit_logs",
+                "entity": "backend/src/core/audit/repositories/core-audit-logs.entity.ts",
+                "table": "audit_logs",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "quota_requests",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-quota-request.entity.ts",
+                "table": "superadmin_usage_quota_requests",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "support_tickets",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket.entity.ts",
+                "table": "superadmin_support_tickets",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "backup_snapshots",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-snapshot.entity.ts",
+                "table": "superadmin_backup_snapshots",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 0,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-archival",
@@ -660,9 +1159,54 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "retention_rules",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-repositories/superadmin-data-archival-retention-policy-retention-rule.entity.ts",
+                "table": "superadmin_retention_rules",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "archive_records",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-repositories/superadmin-data-archival-retention-policy-archive-record.entity.ts",
+                "table": "superadmin_archive_records",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "legal_holds",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-repositories/superadmin-data-archival-retention-policy-legal-hold.entity.ts",
+                "table": "superadmin_legal_holds",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "users",
+                "entity": "backend/src/core/identity/repositories/core-users.entity.ts",
+                "table": "users",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 3,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-resilience",
@@ -691,9 +1235,59 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "backup_schedules",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-schedule.entity.ts",
+                "table": "superadmin_backup_schedules",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "backup_executions",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-execution.entity.ts",
+                "table": "superadmin_backup_executions",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "backup_snapshots",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-snapshot.entity.ts",
+                "table": "superadmin_backup_snapshots",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "restore_drills",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-repositories/superadmin-restore-operations-restore-drill.entity.ts",
+                "table": "superadmin_restore_drills",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "export_jobs",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-repositories/superadmin-export-management-export-job.entity.ts",
+                "table": "superadmin_export_jobs",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "import_batches",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-batch.entity.ts",
+                "table": "superadmin_import_batches",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 0,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export",
@@ -764,9 +1358,48 @@
             "verificationLimits": "Tests were executed on reconstructed GitHub blob-identical isolated sources; migration tests use a mock QueryRunner, not PostgreSQL. Entity decorators were read back, not full TypeORM build. No runtime or closure claim.",
             "frontendChanged": false,
             "delivery": "PARTIALLY_DELIVERED_BLOCKED"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "export_jobs",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-repositories/superadmin-export-management-export-job.entity.ts",
+                "table": "superadmin_export_jobs",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "branches",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.ts",
+                "table": "branches",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "users",
+                "entity": "backend/src/core/identity/repositories/core-users.entity.ts",
+                "table": "users",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 1,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features",
@@ -797,6 +1430,34 @@
             "verification": "backend/database-architecture/entity-phase1/phase7/plan-quota-usage-verification.json",
             "adapterVerification": "backend/database-architecture/entity-phase1/phase7/scoped-adapters-verification.json",
             "candidateSnapshotVerification": "backend/database-architecture/entity-phase1/phase7/candidate-snapshot-persistence-verification.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "platform_feature_defaults",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-platform-feature-default.entity.ts",
+                "table": "superadmin_platform_feature_defaults",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "plan_feature_entitlements",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-plan-feature-entitlement.entity.ts",
+                "table": "superadmin_plan_feature_entitlements",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "feature_definitions",
+                "entity": "backend/src/core/feature-governance/repositories/core-feature-definitions.entity.ts",
+                "table": "feature_definitions",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "PARTIAL_CONDITIONAL_READ_PERSISTENCE_HOST_UNBOUND",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -824,9 +1485,54 @@
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": [],
             "verification": "backend/database-architecture/entity-phase1/phase7/feature-governance-verification.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "tenant_feature_overrides",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-repositories/superadmin-features-tenant-overrides-tenant-feature-override.entity.ts",
+                "table": "superadmin_tenant_feature_overrides",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "branches",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.ts",
+                "table": "branches",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "feature_definitions",
+                "entity": "backend/src/core/feature-governance/repositories/core-feature-definitions.entity.ts",
+                "table": "feature_definitions",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "users",
+                "entity": "backend/src/core/identity/repositories/core-users.entity.ts",
+                "table": "users",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "PARTIAL_NOT_REGISTERED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 3,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import",
@@ -896,9 +1602,60 @@
             "closure": "NOT_VERIFIED",
             "phase10": "NOT_STARTED",
             "evidence": "backend/database-architecture/entity-phase1/phase9/import-batch-read-verification.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "import_preflights",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-preflight.entity.ts",
+                "table": "superadmin_import_preflights",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "import_batches",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-batch.entity.ts",
+                "table": "superadmin_import_batches",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "import_validation_issues",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-validation-issue.entity.ts",
+                "table": "superadmin_import_validation_issues",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "backup_snapshots",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-snapshot.entity.ts",
+                "table": "superadmin_backup_snapshots",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "users",
+                "entity": "backend/src/core/identity/repositories/core-users.entity.ts",
+                "table": "users",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 3,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements",
@@ -996,9 +1753,42 @@
             "frontendWrites": 0,
             "postgres": "DEFERRED_TO_HOST_RUNTIME",
             "evidence": "backend/database-architecture/entity-phase1/phase10/plan-provider-entitlements-verification.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "plan_provider_entitlements",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-repositories/superadmin-integration-entitlements-plan-access-entitlement.entity.ts",
+                "table": "superadmin_integration_entitlements_plan_provider_entitlements",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "saas_plans",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+                "table": "superadmin_saas_plans",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "integration_providers",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-repositories/superadmin-integrations-providers-provider.entity.ts",
+                "table": "superadmin_integrations_integration_providers",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 1,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations",
@@ -1041,6 +1831,25 @@
             "remaining": "Verify canonical observability owner, storage applicability and source contract, scoped authorization, route template allowlist and retention; frontend DTO not frozen.",
             "closure": "NOT_VERIFIED",
             "evidence": "backend/database-architecture/entity-phase1/phase10/consolidated-source-handoff.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "integration_diagnostic_events",
+                "sourceState": "NO_VERIFIED_ENTITY_SOURCE_IN_OVERLAY"
+              },
+              {
+                "logical": "audit_logs",
+                "entity": "backend/src/core/audit/repositories/core-audit-logs.entity.ts",
+                "table": "audit_logs",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1066,6 +1875,45 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "integration_providers",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-repositories/superadmin-integrations-providers-provider.entity.ts",
+                "table": "superadmin_integrations_integration_providers",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "webhook_endpoints",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-repositories/superadmin-webhooks-endpoints-webhook-endpoint.entity.ts",
+                "table": "superadmin_webhooks_webhook_endpoints",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "webhook_deliveries",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries-webhook-delivery.entity.ts",
+                "table": "superadmin_webhook_deliveries_webhook_deliveries",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "api_keys",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-repositories/superadmin-api-access-keys-api-key.entity.ts",
+                "table": "superadmin_api_access_api_keys",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "api_rate_limit_policies",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-repositories/superadmin-api-rate-limits-policy-api-rate-limit-policy.entity.ts",
+                "table": "superadmin_api_rate_limits_api_rate_limit_policies",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1140,9 +1988,29 @@
               "No source dependency on Phase 9 conditional storage or import/export authority"
             ],
             "evidence": "backend/database-architecture/entity-phase1/phase10/provider-metadata-verification.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "integration_providers",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-repositories/superadmin-integrations-providers-provider.entity.ts",
+                "table": "superadmin_integrations_integration_providers",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 1,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries",
@@ -1179,6 +2047,28 @@
             "testPlacement": "OWNER_LOCAL",
             "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
             "sourceCommit": "5bd4a08b55a47b379b4b5aefdd36b26ec6d9d283"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "onboarding_setups",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-repositories/superadmin-libraries-onboarding-setup-onboarding-state.entity.ts",
+                "table": "superadmin_libraries_onboarding_setups",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1208,6 +2098,45 @@
             "typedFieldOccurrences": 101,
             "openConflicts": 10,
             "checkpoint": "backend/database-architecture/entity-phase1/library-directory/approval-checkpoint.md"
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "tenant_database_registries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-tenant-database-registries.entity.ts",
+                "table": "tenant_database_registries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "tenant_provisioning_attempts",
+                "entity": "backend/src/core/tenant-registry/repositories/core-tenant-provisioning-attempts.entity.ts",
+                "table": "tenant_provisioning_attempts",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "branches",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.ts",
+                "table": "branches",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "saas_subscriptions",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-subscription.entity.ts",
+                "table": "superadmin_saas_subscriptions",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1236,9 +2165,31 @@
             "status": "NOT_APPLICABLE_AS_SEPARATE_TABLE",
             "registry": "backend/database-architecture/entity-phase1/phase4/implemented-phase4-schema.json",
             "frontendChangeRequired": true
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [
+              "library_profiles"
+            ],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 1,
+        "conditionalOwnerSources": 0,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-messaging-wallets",
@@ -1263,9 +2214,35 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "notification_delivery_attempts",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-repositories/superadmin-notifications-delivery-logs-notification-delivery-attempt.entity.ts",
+                "table": "superadmin_notifications_notification_delivery_attempts",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "ledger_entries",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-entry.entity.ts",
+                "table": "superadmin_accounting_ledger_entries",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 0,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications",
@@ -1308,6 +2285,28 @@
             ],
             "evidence": "backend/database-architecture/entity-phase1/phase11/consolidated-source-handoff.json",
             "closure": "NOT_VERIFIED"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "notification_delivery_attempts",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-repositories/superadmin-notifications-delivery-logs-notification-delivery-attempt.entity.ts",
+                "table": "superadmin_notifications_notification_delivery_attempts",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "notifications",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-repositories/superadmin-notifications-overview-dispatch-notification.entity.ts",
+                "table": "superadmin_notifications_notifications",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1351,6 +2350,36 @@
             ],
             "evidence": "backend/database-architecture/entity-phase1/phase11/consolidated-source-handoff.json",
             "closure": "NOT_VERIFIED"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "notifications",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-repositories/superadmin-notifications-overview-dispatch-notification.entity.ts",
+                "table": "superadmin_notifications_notifications",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [
+              "notification_recipients"
+            ],
+            "sharedReadDependencies": [
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "users",
+                "entity": "backend/src/core/identity/repositories/core-users.entity.ts",
+                "table": "users",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1393,6 +2422,34 @@
             ],
             "evidence": "backend/database-architecture/entity-phase1/phase11/consolidated-source-handoff.json",
             "closure": "NOT_VERIFIED"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "notification_templates",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-repositories/superadmin-notifications-templates-notification-template.entity.ts",
+                "table": "superadmin_notifications_notification_templates",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "notification_template_channels",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-repositories/superadmin-notifications-templates-notification-template-channel.entity.ts",
+                "table": "superadmin_notifications_notification_template_channels",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "users",
+                "entity": "backend/src/core/identity/repositories/core-users.entity.ts",
+                "table": "users",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1415,9 +2472,35 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "notifications",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-repositories/superadmin-notifications-overview-dispatch-notification.entity.ts",
+                "table": "superadmin_notifications_notifications",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "notification_delivery_attempts",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-repositories/superadmin-notifications-delivery-logs-notification-delivery-attempt.entity.ts",
+                "table": "superadmin_notifications_notification_delivery_attempts",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 4,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans",
@@ -1452,6 +2535,21 @@
             "testPlacement": "OWNER_LOCAL",
             "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
             "sourceCommit": "5bd4a08b55a47b379b4b5aefdd36b26ec6d9d283"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "saas_plans",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+                "table": "superadmin_saas_plans",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1486,9 +2584,31 @@
             "testPlacement": "OWNER_LOCAL",
             "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
             "sourceCommit": "5bd4a08b55a47b379b4b5aefdd36b26ec6d9d283"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "saas_promotions",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-promotion.entity.ts",
+                "table": "superadmin_saas_promotions",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "pendingOwnedCandidates": [
+              "promotion_redemptions"
+            ],
+            "sharedReadDependencies": [],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 2,
+        "conditionalOwnerSources": 0,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore",
@@ -1518,9 +2638,60 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "restore_executions",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-repositories/superadmin-restore-operations-restore-execution.entity.ts",
+                "table": "superadmin_restore_executions",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "restore_drills",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-repositories/superadmin-restore-operations-restore-drill.entity.ts",
+                "table": "superadmin_restore_drills",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "backup_snapshots",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-snapshot.entity.ts",
+                "table": "superadmin_backup_snapshots",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "users",
+                "entity": "backend/src/core/identity/repositories/core-users.entity.ts",
+                "table": "users",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "audit_logs",
+                "entity": "backend/src/core/audit/repositories/core-audit-logs.entity.ts",
+                "table": "audit_logs",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 2,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security",
@@ -1544,6 +2715,21 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "user_sessions",
+                "entity": "backend/src/core/identity/repositories/core-user-sessions.entity.ts",
+                "table": "user_sessions",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1565,6 +2751,21 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "audit_logs",
+                "entity": "backend/src/core/audit/repositories/core-audit-logs.entity.ts",
+                "table": "audit_logs",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1589,6 +2790,28 @@
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": [],
             "verification": "backend/database-architecture/entity-phase1/phase8/security-cohort-verification.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "security_ip_rules",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-repositories/superadmin-security-ip-firewall-ip-rule.entity.ts",
+                "table": "superadmin_security_ip_rules",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "users",
+                "entity": "backend/src/core/identity/repositories/core-users.entity.ts",
+                "table": "users",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "PARTIAL_NOT_REGISTERED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1611,6 +2834,21 @@
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": [],
             "verification": "backend/database-architecture/entity-phase1/phase8/security-cohort-verification.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "security_login_policies",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-repositories/superadmin-security-login-security-login-policy.entity.ts",
+                "table": "superadmin_security_login_policies",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "PARTIAL_NOT_REGISTERED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1633,6 +2871,21 @@
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": [],
             "verification": "backend/database-architecture/entity-phase1/phase8/security-cohort-verification.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "security_mfa_policies",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-repositories/superadmin-security-mfa-mfa-policy.entity.ts",
+                "table": "superadmin_security_mfa_policies",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "PARTIAL_NOT_REGISTERED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1659,6 +2912,51 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "user_sessions",
+                "entity": "backend/src/core/identity/repositories/core-user-sessions.entity.ts",
+                "table": "user_sessions",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "user_login_attempts",
+                "entity": "backend/src/core/identity/repositories/core-user-login-attempts.entity.ts",
+                "table": "user_login_attempts",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "security_threat_records",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-repositories/superadmin-security-threats-threat-record.entity.ts",
+                "table": "superadmin_security_threat_records",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "security_ip_rules",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-repositories/superadmin-security-ip-firewall-ip-rule.entity.ts",
+                "table": "superadmin_security_ip_rules",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "security_mfa_policies",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-repositories/superadmin-security-mfa-mfa-policy.entity.ts",
+                "table": "superadmin_security_mfa_policies",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "security_password_policies",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-repositories/superadmin-security-password-policy-password-policy.entity.ts",
+                "table": "superadmin_security_password_policies",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1681,6 +2979,21 @@
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": [],
             "verification": "backend/database-architecture/entity-phase1/phase8/security-cohort-verification.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "security_password_policies",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-repositories/superadmin-security-password-policy-password-policy.entity.ts",
+                "table": "superadmin_security_password_policies",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "PARTIAL_NOT_REGISTERED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1703,9 +3016,29 @@
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": [],
             "verification": "backend/database-architecture/entity-phase1/phase8/security-cohort-verification.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "security_threat_records",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-repositories/superadmin-security-threats-threat-record.entity.ts",
+                "table": "superadmin_security_threat_records",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "PARTIAL_NOT_REGISTERED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 5,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings",
@@ -1729,6 +3062,16 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [
+              "branding_settings"
+            ],
+            "sharedReadDependencies": [],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1750,6 +3093,16 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [
+              "platform_settings"
+            ],
+            "sharedReadDependencies": [],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1771,9 +3124,24 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [
+              "library_configuration_defaults"
+            ],
+            "sharedReadDependencies": [],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 0,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions",
@@ -1804,6 +3172,33 @@
             "status": "CONSUMER_PROJECTION_NOT_IMPLEMENTED",
             "registry": "backend/database-architecture/entity-phase1/phase5/implemented-phase5-schema.json",
             "frontendChangeRequired": true
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "saas_subscriptions",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-subscription.entity.ts",
+                "table": "superadmin_saas_subscriptions",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "saas_plans",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+                "table": "superadmin_saas_plans",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1844,9 +3239,42 @@
             "status": "ADDITIVE_FK_TARGET_KEY_SOURCE_IMPLEMENTED",
             "registry": "backend/database-architecture/entity-phase1/phase6/implemented-phase6-schema.json",
             "ledger": "backend/database-architecture/entity-phase1/phase6/verification-ledger.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "saas_subscriptions",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-subscription.entity.ts",
+                "table": "superadmin_saas_subscriptions",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "saas_plans",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+                "table": "superadmin_saas_plans",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 1,
+        "conditionalOwnerSources": 0,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support",
@@ -1896,9 +3324,60 @@
             ],
             "evidence": "backend/database-architecture/entity-phase1/phase11/consolidated-source-handoff.json",
             "closure": "NOT_VERIFIED"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "support_tickets",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket.entity.ts",
+                "table": "superadmin_support_tickets",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "support_ticket_messages",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket-message.entity.ts",
+                "table": "superadmin_support_ticket_messages",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "support_ticket_attachments",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket-attachment.entity.ts",
+                "table": "superadmin_support_ticket_attachments",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "support_ticket_escalations",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket-escalation.entity.ts",
+                "table": "superadmin_support_ticket_escalations",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "users",
+                "entity": "backend/src/core/identity/repositories/core-users.entity.ts",
+                "table": "users",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 4,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system",
@@ -1922,6 +3401,21 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "audit_logs",
+                "entity": "backend/src/core/audit/repositories/core-audit-logs.entity.ts",
+                "table": "audit_logs",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -1941,9 +3435,22 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 0,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage",
@@ -1976,6 +3483,57 @@
             "verification": "backend/database-architecture/entity-phase1/phase7/plan-quota-usage-verification.json",
             "adapterVerification": "backend/database-architecture/entity-phase1/phase7/scoped-adapters-verification.json",
             "planLimitPersistenceVerification": "backend/database-architecture/entity-phase1/phase7/plan-limit-persistence-verification.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "saas_plans",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+                "table": "superadmin_saas_plans",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "saas_subscriptions",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-subscription.entity.ts",
+                "table": "superadmin_saas_subscriptions",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "quota_requests",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-quota-request.entity.ts",
+                "table": "superadmin_usage_quota_requests",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "notification_delivery_attempts",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-repositories/superadmin-notifications-delivery-logs-notification-delivery-attempt.entity.ts",
+                "table": "superadmin_notifications_notification_delivery_attempts",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "export_jobs",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-repositories/superadmin-export-management-export-job.entity.ts",
+                "table": "superadmin_export_jobs",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "backup_snapshots",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-snapshot.entity.ts",
+                "table": "superadmin_backup_snapshots",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "PARTIAL_READ_REPOSITORY_HOST_UNBOUND",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -2003,9 +3561,42 @@
             "verification": "backend/database-architecture/entity-phase1/phase7/plan-quota-usage-verification.json",
             "adapterVerification": "backend/database-architecture/entity-phase1/phase7/scoped-adapters-verification.json",
             "candidateSnapshotVerification": "backend/database-architecture/entity-phase1/phase7/candidate-snapshot-persistence-verification.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "quota_requests",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-quota-request.entity.ts",
+                "table": "superadmin_usage_quota_requests",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "libraries",
+                "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+                "table": "libraries",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "users",
+                "entity": "backend/src/core/identity/repositories/core-users.entity.ts",
+                "table": "users",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "PARTIAL_CONDITIONAL_READ_PERSISTENCE_HOST_UNBOUND",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 1,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users",
@@ -2031,6 +3622,33 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "users",
+                "entity": "backend/src/core/identity/repositories/core-users.entity.ts",
+                "table": "users",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "role_user_assignments",
+                "entity": "backend/src/core/authorization/repositories/core-role-user-assignments.entity.ts",
+                "table": "role_user_assignments",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "roles",
+                "entity": "backend/src/core/authorization/repositories/core-roles.entity.ts",
+                "table": "roles",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -2055,6 +3673,39 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "roles",
+                "entity": "backend/src/core/authorization/repositories/core-roles.entity.ts",
+                "table": "roles",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "permissions",
+                "entity": "backend/src/core/authorization/repositories/core-permissions.entity.ts",
+                "table": "permissions",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "permission_role_assignments",
+                "entity": "backend/src/core/authorization/repositories/core-permission-role-assignments.entity.ts",
+                "table": "permission_role_assignments",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "role_user_assignments",
+                "entity": "backend/src/core/authorization/repositories/core-role-user-assignments.entity.ts",
+                "table": "role_user_assignments",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         },
         {
@@ -2081,9 +3732,59 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "entityCoverage": {
+            "ownedSource": [],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "users",
+                "entity": "backend/src/core/identity/repositories/core-users.entity.ts",
+                "table": "users",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "roles",
+                "entity": "backend/src/core/authorization/repositories/core-roles.entity.ts",
+                "table": "roles",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "user_sessions",
+                "entity": "backend/src/core/identity/repositories/core-user-sessions.entity.ts",
+                "table": "user_sessions",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "user_login_attempts",
+                "entity": "backend/src/core/identity/repositories/core-user-login-attempts.entity.ts",
+                "table": "user_login_attempts",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "user_mfa_enrollments",
+                "entity": "backend/src/core/identity/repositories/core-user-mfa-enrollments.entity.ts",
+                "table": "user_mfa_enrollments",
+                "sourceState": "REGISTERED_SOURCE"
+              },
+              {
+                "logical": "role_user_assignments",
+                "entity": "backend/src/core/authorization/repositories/core-role-user-assignments.entity.ts",
+                "table": "role_user_assignments",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 0,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries",
@@ -2169,9 +3870,48 @@
             },
             "verificationLimits": "Node 22.16.0 isolated endpoint syntax tests (3), delivery migration mocked QueryRunner tests (4); TypeScript 5.8.3 isolated domain check. 4 exact Git blob matches. Other 4 source files remotely read back, not tested by these commands. Endpoint DDL not executed; full PostgreSQL and TypeORM semantic build not run.",
             "evidence": "backend/database-architecture/entity-phase1/phase10/webhook-source-verification.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "webhook_deliveries",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries-webhook-delivery.entity.ts",
+                "table": "superadmin_webhook_deliveries_webhook_deliveries",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "webhook_delivery_attempts",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries-webhook-delivery-attempt.entity.ts",
+                "table": "superadmin_webhook_deliveries_webhook_delivery_attempts",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [
+              {
+                "logical": "webhook_endpoints",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-repositories/superadmin-webhooks-endpoints-webhook-endpoint.entity.ts",
+                "table": "superadmin_webhooks_webhook_endpoints",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              },
+              {
+                "logical": "events_log",
+                "entity": "backend/src/core/event-infrastructure/repositories/core-events-log.entity.ts",
+                "table": "events_log",
+                "sourceState": "REGISTERED_SOURCE"
+              }
+            ],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 2,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     },
     {
       "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks",
@@ -2253,9 +3993,29 @@
             },
             "verificationLimits": "Node 22.16.0 isolated endpoint syntax tests (3), delivery migration mocked QueryRunner tests (4); TypeScript 5.8.3 isolated domain check. 4 exact Git blob matches. Other 4 source files remotely read back, not tested by these commands. Endpoint DDL not executed; full PostgreSQL and TypeORM semantic build not run.",
             "evidence": "backend/database-architecture/entity-phase1/phase10/webhook-source-verification.json"
+          },
+          "entityCoverage": {
+            "ownedSource": [
+              {
+                "logical": "webhook_endpoints",
+                "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-repositories/superadmin-webhooks-endpoints-webhook-endpoint.entity.ts",
+                "table": "superadmin_webhooks_webhook_endpoints",
+                "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+              }
+            ],
+            "pendingOwnedCandidates": [],
+            "sharedReadDependencies": [],
+            "noSeparateTable": [],
+            "fullBusinessImplementation": "NOT_STARTED",
+            "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
           }
         }
-      ]
+      ],
+      "entityCoverage": {
+        "registeredOwnerSources": 0,
+        "conditionalOwnerSources": 1,
+        "fullModuleCompletion": "NOT_VERIFIED"
+      }
     }
   ],
   "databaseArchitecture": {
@@ -3001,5 +4761,484 @@
     "addedDomainSources": 2,
     "historicalTestEvidence": "Prior recorded native test results not independently established by current-session execution; not used as current verification.",
     "phase9SourceCohorts": "RESILIENCE_AND_TRANSFER_CONDITIONAL_SOURCE_DELIVERED"
+  },
+  "entityCoverageRepair": {
+    "status": "TARGETED_OWNERSHIP_AND_BUILD_COVERAGE_REPAIRED",
+    "baselineCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
+    "auditScope": "Phase 10–11 current entity and migration files fetched directly from GitHub; prior Phase 1–9 rows carried forward, not independently re-audited this session",
+    "actualReadback": {
+      "entityFiles": 16,
+      "migrationFiles": 11,
+      "allEntityClassAndTableNamesPresent": true,
+      "placeholderCount": 0,
+      "allRecentMigrationTransactionGuards": 11,
+      "conditionalWriteBlockerCount": 16,
+      "conditionalTruncateBlockerCount": 16,
+      "rollbackLockCount": 16,
+      "rows": [
+        {
+          "logical": "api_keys",
+          "physical": "superadmin_api_access_api_keys",
+          "db": "MASTER_DB",
+          "scope": "PLATFORM_SCOPED",
+          "owner": "superadmin/api-access-keys",
+          "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-repositories/superadmin-api-access-keys-api-key.entity.ts",
+          "className": "SuperadminApiAccessKeysApiKeyEntity",
+          "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-migrations/1796477700003-SuperadminApiAccessKeys-CreateConditionalMetadata.ts",
+          "activation": "BLOCKED",
+          "phase": 10,
+          "sourceReadbackCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
+          "entityCurrentBlob": "47edab9a8c7d3ad6203b5cd256210787e7217418",
+          "migrationCurrentBlob": "7ab4e0f234a02a3c6a48212ccc46ad9b448318b7"
+        },
+        {
+          "logical": "api_rate_limit_policies",
+          "physical": "superadmin_api_rate_limits_api_rate_limit_policies",
+          "db": "MASTER_DB",
+          "scope": "PLATFORM_SCOPED",
+          "owner": "superadmin/api-rate-limits-policy",
+          "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-repositories/superadmin-api-rate-limits-policy-api-rate-limit-policy.entity.ts",
+          "className": "SuperadminApiRateLimitsPolicyApiRateLimitPolicyEntity",
+          "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-migrations/1796477700004-SuperadminApiRateLimitsPolicy-CreateConditionalPolicy.ts",
+          "activation": "BLOCKED",
+          "phase": 10,
+          "sourceReadbackCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
+          "entityCurrentBlob": "04b2612fc20bc7c5c9338fdf5d1b276c4b0d982d",
+          "migrationCurrentBlob": "88a1a3e0cc792d33820d9f19c011e518a4327ffc"
+        },
+        {
+          "logical": "integration_providers",
+          "physical": "superadmin_integrations_integration_providers",
+          "db": "MASTER_DB",
+          "scope": "PLATFORM_SCOPED",
+          "owner": "superadmin/integrations-providers",
+          "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-repositories/superadmin-integrations-providers-provider.entity.ts",
+          "className": "SuperadminIntegrationsProvidersProviderEntity",
+          "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-migrations/1796477700001-SuperadminIntegrationsProviders-CreateConditionalProviderMetadata.ts",
+          "activation": "BLOCKED",
+          "phase": 10,
+          "sourceReadbackCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
+          "entityCurrentBlob": "9c4b2c5825a1fbe90d143f432891aafa3820f957",
+          "migrationCurrentBlob": "1d93ea28abdee15be44a14cdde2e8a4cc0063a17"
+        },
+        {
+          "logical": "plan_provider_entitlements",
+          "physical": "superadmin_integration_entitlements_plan_provider_entitlements",
+          "db": "MASTER_DB",
+          "scope": "PLATFORM_SCOPED",
+          "owner": "superadmin/integration-entitlements-plan-access",
+          "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-repositories/superadmin-integration-entitlements-plan-access-entitlement.entity.ts",
+          "className": "SuperadminIntegrationEntitlementsPlanAccessEntitlementEntity",
+          "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-migrations/1796477700002-SuperadminIntegrationEntitlementsPlanAccess-CreateConditionalEntitlements.ts",
+          "activation": "BLOCKED",
+          "phase": 10,
+          "sourceReadbackCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
+          "entityCurrentBlob": "0f2b2c1f668c38ddf0db8a6f7b75e3b5eefb4aaf",
+          "migrationCurrentBlob": "b13bd96479939023d2fc76ab430e91002bb3c71a"
+        },
+        {
+          "logical": "webhook_endpoints",
+          "physical": "superadmin_webhooks_webhook_endpoints",
+          "db": "MASTER_DB",
+          "scope": "PLATFORM_SCOPED",
+          "owner": "superadmin/webhooks-endpoints",
+          "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-repositories/superadmin-webhooks-endpoints-webhook-endpoint.entity.ts",
+          "className": "SuperadminWebhooksEndpointsWebhookEndpointEntity",
+          "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-migrations/1796477700005-SuperadminWebhooksEndpoints-CreateConditionalEndpoints.ts",
+          "activation": "BLOCKED",
+          "phase": 10,
+          "sourceReadbackCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
+          "entityCurrentBlob": "8ee7e070034dcdf5cf149e951aa433a3611fe177",
+          "migrationCurrentBlob": "c5293c7917223a99602e59cf13b2f01716eaa617"
+        },
+        {
+          "logical": "webhook_deliveries",
+          "physical": "superadmin_webhook_deliveries_webhook_deliveries",
+          "db": "MASTER_DB",
+          "scope": "PLATFORM_SCOPED",
+          "owner": "superadmin/webhook-deliveries-retries",
+          "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries-webhook-delivery.entity.ts",
+          "className": "SuperadminWebhookDeliveriesRetriesWebhookDeliveryEntity",
+          "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-migrations/1796477700006-SuperadminWebhookDeliveriesRetries-CreateConditionalDeliveries.ts",
+          "activation": "BLOCKED",
+          "phase": 10,
+          "sourceReadbackCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
+          "entityCurrentBlob": "2db1c6c49396db2d8b235b77305c9e2a7d101687",
+          "migrationCurrentBlob": "9d1a55a3a9b0856f0ede6d2da064083449551c13"
+        },
+        {
+          "logical": "webhook_delivery_attempts",
+          "physical": "superadmin_webhook_deliveries_webhook_delivery_attempts",
+          "db": "MASTER_DB",
+          "scope": "IMMUTABLE_AUDIT",
+          "owner": "superadmin/webhook-deliveries-retries",
+          "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries-webhook-delivery-attempt.entity.ts",
+          "className": "SuperadminWebhookDeliveriesRetriesWebhookDeliveryAttemptEntity",
+          "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-migrations/1796477700006-SuperadminWebhookDeliveriesRetries-CreateConditionalDeliveries.ts",
+          "activation": "BLOCKED",
+          "phase": 10,
+          "sourceReadbackCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
+          "entityCurrentBlob": "424f53d6747c72a492457c8449b8d94affa6a4b1",
+          "migrationCurrentBlob": "9d1a55a3a9b0856f0ede6d2da064083449551c13"
+        },
+        {
+          "logical": "notices",
+          "physical": "superadmin_communication_notices",
+          "db": "MASTER_DB",
+          "scope": "PLATFORM_SCOPED",
+          "owner": "superadmin/communication-notices",
+          "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-notice.entity.ts",
+          "className": "SuperadminCommunicationNoticesNoticeEntity",
+          "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/1796477800001-SuperadminCommunicationNotices-CreateConditionalNotices.ts",
+          "activation": "BLOCKED",
+          "phase": 11,
+          "sourceReadbackCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
+          "entityCurrentBlob": "60ffc11b847ddd8a295331897a963f77b0fb820a",
+          "migrationCurrentBlob": "40180ed9d2081064a254062f31766af9bf5773e5"
+        },
+        {
+          "logical": "notification_templates",
+          "physical": "superadmin_notifications_notification_templates",
+          "db": "MASTER_DB",
+          "scope": "PLATFORM_SCOPED",
+          "owner": "superadmin/notifications-templates",
+          "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-repositories/superadmin-notifications-templates-notification-template.entity.ts",
+          "className": "SuperadminNotificationsTemplatesNotificationTemplateEntity",
+          "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-migrations/1796477800002-SuperadminNotificationsTemplates-CreateConditionalTemplates.ts",
+          "activation": "BLOCKED",
+          "phase": 11,
+          "sourceReadbackCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
+          "entityCurrentBlob": "ce2f2c2b517a569a858ce394d798c4a164d34dd0",
+          "migrationCurrentBlob": "99df7bad4bc2b18f0828886dd9764a4f7776d44b"
+        },
+        {
+          "logical": "notification_template_channels",
+          "physical": "superadmin_notifications_notification_template_channels",
+          "db": "MASTER_DB",
+          "scope": "PLATFORM_SCOPED",
+          "owner": "superadmin/notifications-templates",
+          "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-repositories/superadmin-notifications-templates-notification-template-channel.entity.ts",
+          "className": "SuperadminNotificationsTemplatesNotificationTemplateChannelEntity",
+          "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-migrations/1796477800002-SuperadminNotificationsTemplates-CreateConditionalTemplates.ts",
+          "activation": "BLOCKED",
+          "phase": 11,
+          "sourceReadbackCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
+          "entityCurrentBlob": "6fc22047699336286d410e3d81a04c763f3588c7",
+          "migrationCurrentBlob": "99df7bad4bc2b18f0828886dd9764a4f7776d44b"
+        },
+        {
+          "logical": "notifications",
+          "physical": "superadmin_notifications_notifications",
+          "db": "MASTER_DB",
+          "scope": "PLATFORM_SCOPED",
+          "owner": "superadmin/notifications-overview-dispatch",
+          "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-repositories/superadmin-notifications-overview-dispatch-notification.entity.ts",
+          "className": "SuperadminNotificationsOverviewDispatchNotificationEntity",
+          "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-migrations/1796477800003-SuperadminNotificationsOverviewDispatch-CreateConditionalDispatch.ts",
+          "activation": "BLOCKED",
+          "phase": 11,
+          "sourceReadbackCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
+          "entityCurrentBlob": "8985cb8e59a35ce0db9b1ccdb1d3d2b8ba116088",
+          "migrationCurrentBlob": "06a0fa4a5a5f773d637017b2262a0eed799ace99"
+        },
+        {
+          "logical": "notification_delivery_attempts",
+          "physical": "superadmin_notifications_notification_delivery_attempts",
+          "db": "MASTER_DB",
+          "scope": "IMMUTABLE_AUDIT",
+          "owner": "superadmin/notifications-delivery-logs",
+          "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-repositories/superadmin-notifications-delivery-logs-notification-delivery-attempt.entity.ts",
+          "className": "SuperadminNotificationsDeliveryLogsNotificationDeliveryAttemptEntity",
+          "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-migrations/1796477800004-SuperadminNotificationsDeliveryLogs-CreateConditionalAttempts.ts",
+          "activation": "BLOCKED",
+          "phase": 11,
+          "sourceReadbackCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
+          "entityCurrentBlob": "932d4f4ca04586f6d340264881e5dce17a0ecaca",
+          "migrationCurrentBlob": "b79cb64e77f00ce05148566af5160f382b6df01d"
+        },
+        {
+          "logical": "support_tickets",
+          "physical": "superadmin_support_tickets",
+          "db": "MASTER_DB",
+          "scope": "PLATFORM_SCOPED",
+          "owner": "superadmin/support-tickets",
+          "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket.entity.ts",
+          "className": "SuperadminSupportTicketsSupportTicketEntity",
+          "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-migrations/1796477800005-SuperadminSupportTickets-CreateConditionalSupport.ts",
+          "activation": "BLOCKED",
+          "phase": 11,
+          "sourceReadbackCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
+          "entityCurrentBlob": "01b89e128d65e45c2af3ad7ad72be71ae350d368",
+          "migrationCurrentBlob": "7bd9dc4a4f3f56cd0c92a62111361e606f476417"
+        },
+        {
+          "logical": "support_ticket_messages",
+          "physical": "superadmin_support_ticket_messages",
+          "db": "MASTER_DB",
+          "scope": "PLATFORM_SCOPED",
+          "owner": "superadmin/support-tickets",
+          "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket-message.entity.ts",
+          "className": "SuperadminSupportTicketsSupportTicketMessageEntity",
+          "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-migrations/1796477800005-SuperadminSupportTickets-CreateConditionalSupport.ts",
+          "activation": "BLOCKED",
+          "phase": 11,
+          "sourceReadbackCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
+          "entityCurrentBlob": "5233a91d22ca04d4650ee99353b2478cea7ee747",
+          "migrationCurrentBlob": "7bd9dc4a4f3f56cd0c92a62111361e606f476417"
+        },
+        {
+          "logical": "support_ticket_attachments",
+          "physical": "superadmin_support_ticket_attachments",
+          "db": "MASTER_DB",
+          "scope": "PLATFORM_SCOPED",
+          "owner": "superadmin/support-tickets",
+          "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket-attachment.entity.ts",
+          "className": "SuperadminSupportTicketsSupportTicketAttachmentEntity",
+          "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-migrations/1796477800005-SuperadminSupportTickets-CreateConditionalSupport.ts",
+          "activation": "BLOCKED",
+          "phase": 11,
+          "sourceReadbackCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
+          "entityCurrentBlob": "edea46269bc63c800c64fde43a25cbec178a0195",
+          "migrationCurrentBlob": "7bd9dc4a4f3f56cd0c92a62111361e606f476417"
+        },
+        {
+          "logical": "support_ticket_escalations",
+          "physical": "superadmin_support_ticket_escalations",
+          "db": "MASTER_DB",
+          "scope": "IMMUTABLE_AUDIT",
+          "owner": "superadmin/support-tickets",
+          "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket-escalation.entity.ts",
+          "className": "SuperadminSupportTicketsSupportTicketEscalationEntity",
+          "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-migrations/1796477800005-SuperadminSupportTickets-CreateConditionalSupport.ts",
+          "activation": "BLOCKED",
+          "phase": 11,
+          "sourceReadbackCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
+          "entityCurrentBlob": "611be016ef15f3415a130b2d3258e8626e91892a",
+          "migrationCurrentBlob": "7bd9dc4a4f3f56cd0c92a62111361e606f476417"
+        }
+      ]
+    },
+    "before": {
+      "ownershipRows": 51,
+      "conditionalRows": 24,
+      "explicitBuildEntries": 111
+    },
+    "after": {
+      "ownershipRows": 67,
+      "registeredRows": 27,
+      "conditionalRows": 40,
+      "explicitBuildEntries": 149,
+      "addedBuildEntries": [
+        "src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-domain/superadmin-api-access-keys-key-material.domain.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-migrations/1796477700003-SuperadminApiAccessKeys-CreateConditionalMetadata.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-repositories/superadmin-api-access-keys-api-key.entity.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-domain/superadmin-api-rate-limits-policy-metadata.domain.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-migrations/1796477700004-SuperadminApiRateLimitsPolicy-CreateConditionalPolicy.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-repositories/superadmin-api-rate-limits-policy-api-rate-limit-policy.entity.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-metadata.domain.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/1796477800001-SuperadminCommunicationNotices-CreateConditionalNotices.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-notice.entity.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-domain/superadmin-integration-entitlements-plan-access-metadata.domain.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-migrations/1796477700002-SuperadminIntegrationEntitlementsPlanAccess-CreateConditionalEntitlements.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-repositories/superadmin-integration-entitlements-plan-access-entitlement.entity.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-logs/logs-domain/superadmin-integrations-logs-safe-metadata.domain.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-domain/superadmin-integrations-providers-metadata.domain.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-migrations/1796477700001-SuperadminIntegrationsProviders-CreateConditionalProviderMetadata.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-repositories/superadmin-integrations-providers-provider.entity.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-domain/superadmin-notifications-delivery-logs-metadata.domain.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-migrations/1796477800004-SuperadminNotificationsDeliveryLogs-CreateConditionalAttempts.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-repositories/superadmin-notifications-delivery-logs-notification-delivery-attempt.entity.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-domain/superadmin-notifications-overview-dispatch-metadata.domain.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-migrations/1796477800003-SuperadminNotificationsOverviewDispatch-CreateConditionalDispatch.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-repositories/superadmin-notifications-overview-dispatch-notification.entity.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-domain/superadmin-notifications-templates-metadata.domain.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-migrations/1796477800002-SuperadminNotificationsTemplates-CreateConditionalTemplates.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-repositories/superadmin-notifications-templates-notification-template-channel.entity.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-repositories/superadmin-notifications-templates-notification-template.entity.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-domain/superadmin-support-tickets-metadata.domain.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-migrations/1796477800005-SuperadminSupportTickets-CreateConditionalSupport.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket-attachment.entity.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket-escalation.entity.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket-message.entity.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket.entity.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-migrations/1796477700006-SuperadminWebhookDeliveriesRetries-CreateConditionalDeliveries.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries-webhook-delivery-attempt.entity.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries-webhook-delivery.entity.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-domain/superadmin-webhooks-endpoints-metadata.domain.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-migrations/1796477700005-SuperadminWebhooksEndpoints-CreateConditionalEndpoints.ts",
+        "src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-repositories/superadmin-webhooks-endpoints-webhook-endpoint.entity.ts"
+      ],
+      "pendingWithoutEntitySource": [
+        "integration_diagnostic_events",
+        "notice_audiences",
+        "platform_settings",
+        "branding_settings",
+        "library_configuration_defaults",
+        "promotion_redemptions",
+        "support_access_grants",
+        "notification_recipients"
+      ],
+      "noSeparateTable": [
+        "library_profiles"
+      ]
+    },
+    "auditCode": {
+      "source": "backend/src/core/database/tests/superadmin-entity-coverage.mjs",
+      "tests": "backend/src/core/database/tests/superadmin-entity-coverage.test.mjs",
+      "unitTestsPassed": 7,
+      "unitTestsFailed": 0,
+      "blobs": [
+        "6802d7d4b521d257db7180642c39ad87eff77065",
+        "6d2183b33d8afe8e2c946c1f5d080a8a554afcc7"
+      ],
+      "command": "node --test superadmin-entity-coverage.test.mjs",
+      "node": "22.16.0",
+      "scope": "Local synthetic fixtures only; whole-repository audit not executed"
+    },
+    "activeRegistryArraysReadback": {
+      "masterCore": 16,
+      "masterBusiness": 9,
+      "tenant": 2,
+      "activeEntitiesUnchanged": true,
+      "activeMigrationsUnchanged": true
+    },
+    "frontend": {
+      "sha256": "9ad8462c3761465147a17ca87a25fca6ee449ffc85c43e7b72bf7d1f98d5c01d",
+      "crc": "PASS",
+      "writes": 0
+    },
+    "runtime": {
+      "fullCheckout": "FAILED_DNS",
+      "fullBuild": "NOT_RUN",
+      "wholeTreeAudit": "NOT_RUN",
+      "postgres": "DEFERRED_TO_HOST_RUNTIME"
+    },
+    "closure": "NOT_VERIFIED",
+    "next": "Physical audit of prior 51 entities and 32 migration files; resolve eight pending applicability/source candidates; complete actual module APIs thereafter.",
+    "evidence": "backend/database-architecture/entity-phase1/entity-coverage-repair/verification.json",
+    "domainCount": 29,
+    "submoduleCount": 57,
+    "internalAndCoreOwnerSources": [
+      {
+        "logical": "users",
+        "entity": "backend/src/core/identity/repositories/core-users.entity.ts",
+        "table": "users",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "libraries",
+        "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+        "table": "libraries",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "tenant_database_registries",
+        "entity": "backend/src/core/tenant-registry/repositories/core-tenant-database-registries.entity.ts",
+        "table": "tenant_database_registries",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "tenant_provisioning_attempts",
+        "entity": "backend/src/core/tenant-registry/repositories/core-tenant-provisioning-attempts.entity.ts",
+        "table": "tenant_provisioning_attempts",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "roles",
+        "entity": "backend/src/core/authorization/repositories/core-roles.entity.ts",
+        "table": "roles",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "permissions",
+        "entity": "backend/src/core/authorization/repositories/core-permissions.entity.ts",
+        "table": "permissions",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "permission_role_assignments",
+        "entity": "backend/src/core/authorization/repositories/core-permission-role-assignments.entity.ts",
+        "table": "permission_role_assignments",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "role_user_assignments",
+        "entity": "backend/src/core/authorization/repositories/core-role-user-assignments.entity.ts",
+        "table": "role_user_assignments",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "user_sessions",
+        "entity": "backend/src/core/identity/repositories/core-user-sessions.entity.ts",
+        "table": "user_sessions",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "user_login_attempts",
+        "entity": "backend/src/core/identity/repositories/core-user-login-attempts.entity.ts",
+        "table": "user_login_attempts",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "user_mfa_enrollments",
+        "entity": "backend/src/core/identity/repositories/core-user-mfa-enrollments.entity.ts",
+        "table": "user_mfa_enrollments",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "user_invitations",
+        "entity": "backend/src/core/identity/repositories/core-user-invitations.entity.ts",
+        "table": "user_invitations",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "audit_logs",
+        "entity": "backend/src/core/audit/repositories/core-audit-logs.entity.ts",
+        "table": "audit_logs",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "events_log",
+        "entity": "backend/src/core/event-infrastructure/repositories/core-events-log.entity.ts",
+        "table": "events_log",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "outbox_events",
+        "entity": "backend/src/core/event-infrastructure/repositories/core-outbox-events.entity.ts",
+        "table": "outbox_events",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "idempotency_keys",
+        "entity": "backend/src/core/idempotency/repositories/core-idempotency-keys.entity.ts",
+        "table": "idempotency_keys",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "ledger_accounts",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-account.entity.ts",
+        "table": "superadmin_accounting_ledger_accounts",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "ledger_journals",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-journal.entity.ts",
+        "table": "superadmin_accounting_ledger_journals",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "ledger_entries",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-entry.entity.ts",
+        "table": "superadmin_accounting_ledger_entries",
+        "sourceState": "REGISTERED_SOURCE"
+      },
+      {
+        "logical": "feature_definitions",
+        "entity": "backend/src/core/feature-governance/repositories/core-feature-definitions.entity.ts",
+        "table": "feature_definitions",
+        "sourceState": "CONDITIONAL_SOURCE_NOT_REGISTERED"
+      }
+    ]
   }
 }
