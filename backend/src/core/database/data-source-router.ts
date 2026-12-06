@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Separate master and tenant connections; bound process-wide pools and lease lifetimes.
 import {invariant,validatePolicy,type DatabasePolicy} from './database-policy.ts';
+import {TenantPoolBudget,type TenantPoolReservation} from './tenant-pool-budget.ts';
 import type {TenantContext} from './tenant-context.ts';
 import type {TenantRegistry} from './tenant-registry.ts';
 export interface ManagedDataSource {readonly databaseIdentifier:string; readonly isQuarantined?:boolean; close():Promise<void>}
@@ -7,14 +8,15 @@ export interface ManagedDataSource {readonly databaseIdentifier:string; readonly
 export interface DataSourceFactory<S extends ManagedDataSource> {
   open(request:Readonly<{databaseIdentifier:string;kind:'MASTER_DB'|'TENANT_DB';poolSize:number;synchronize:false;acquireMs:number;idleMs:number;statementMs:number;transactionMs:number}>):Promise<S>;
 }
-interface Entry<S> {source:S;leases:number;idleSince:number;quarantined:boolean;owner?:string}
+interface Entry<S> {source:S;leases:number;idleSince:number;quarantined:boolean;owner?:string;reservation?:TenantPoolReservation}
 export class DataSourceRouter<S extends ManagedDataSource> {
   private readonly policy:Readonly<DatabasePolicy>;
+  readonly tenantPoolBudget:TenantPoolBudget;
   private readonly tenants=new Map<string,Entry<S>>();
   private master:Entry<S>|undefined;
   private tail:Promise<void>=Promise.resolve();
   private closing=false;
-  constructor(policy:DatabasePolicy,private readonly factory:DataSourceFactory<S>,private readonly registry:TenantRegistry,private readonly context:TenantContext,private readonly clock:()=>number=Date.now) {this.policy=validatePolicy(policy);}
+  constructor(policy:DatabasePolicy,private readonly factory:DataSourceFactory<S>,private readonly registry:TenantRegistry,private readonly context:TenantContext,private readonly clock:()=>number=Date.now,budget?:TenantPoolBudget) {this.policy=validatePolicy(policy);this.tenantPoolBudget=budget??new TenantPoolBudget(this.policy);this.tenantPoolBudget.assertCompatible(this.policy);}
   private async serial<T>(work:()=>Promise<T>):Promise<T> {
     const previous=this.tail;let release!:()=>void;
     this.tail=new Promise<void>(r=>{release=r;});
@@ -22,19 +24,22 @@ export class DataSourceRouter<S extends ManagedDataSource> {
   }
   private async open(id:string,kind:'MASTER_DB'|'TENANT_DB'):Promise<Entry<S>> {
     const p=this.policy;
+    // If opening fails without a verified close, conservatively retain its reservation.
+    const reservation=kind==='TENANT_DB'?this.tenantPoolBudget.reserve(id,'ROUTED'):undefined;
     const source=await this.factory.open(Object.freeze({databaseIdentifier:id,kind,poolSize:kind==='MASTER_DB'?p.masterPool:p.tenantPool,synchronize:false,acquireMs:p.acquireMs,idleMs:p.idleMs,statementMs:p.statementMs,transactionMs:p.transactionMs}));
-    return {source,leases:0,idleSince:this.clock(),quarantined:source.databaseIdentifier!==id};
+    return {source,leases:0,idleSince:this.clock(),quarantined:source.databaseIdentifier!==id,reservation};
   }
+  private async closeEntry(e:Entry<S>):Promise<void>{await e.source.close();e.reservation?.releaseAfterClose();}
   private unhealthy(e:Entry<S>):boolean {return e.quarantined||e.source.isQuarantined===true;}
   private async evict():Promise<void> {
     for(const [id,e] of this.tenants) if(e.leases===0&&(this.unhealthy(e)||this.clock()-e.idleSince>=this.policy.idleMs)) {
-      e.quarantined=true;await e.source.close();this.tenants.delete(id);
+      e.quarantined=true;await this.closeEntry(e);this.tenants.delete(id);
     }
   }
   private async evictLeastRecentlyUsed():Promise<void> {
     const candidate=[...this.tenants.entries()].filter(([,e])=>e.leases===0).sort((a,b)=>a[1].idleSince-b[1].idleSince)[0];
     if(!candidate)return;
-    const [id,e]=candidate;e.quarantined=true;await e.source.close();this.tenants.delete(id);
+    const [id,e]=candidate;e.quarantined=true;await this.closeEntry(e);this.tenants.delete(id);
   }
   private async lease<T>(e:Entry<S>,work:(s:S)=>Promise<T>):Promise<T> {
     try {invariant(!this.unhealthy(e),'DATABASE.SOURCE.IDENTITY_MISMATCH');const result=await work(e.source);invariant(!this.unhealthy(e),'DATABASE.SOURCE.IDENTITY_MISMATCH');return result;}
@@ -59,8 +64,8 @@ export class DataSourceRouter<S extends ManagedDataSource> {
       invariant(this.context.current()===c,'AUTH.TENANT.CONTEXT_REQUIRED');
       let entry=this.tenants.get(r.databaseIdentifier);
       if(!entry){
-        if(this.tenants.size>=this.policy.maxTenantPools)await this.evictLeastRecentlyUsed();
-        invariant(this.tenants.size<this.policy.maxTenantPools,'DATABASE.POOL.CAPACITY');
+        if(this.tenantPoolBudget.available<=0)await this.evictLeastRecentlyUsed();
+        invariant(this.tenantPoolBudget.available>0,'DATABASE.POOL.CAPACITY');
         entry=await this.open(r.databaseIdentifier,'TENANT_DB');entry.owner=c.gymId;this.tenants.set(r.databaseIdentifier,entry);
       }
       invariant(entry.owner===c.gymId,'TENANT.REGISTRY.DATABASE_COLLISION');
@@ -80,7 +85,7 @@ export class DataSourceRouter<S extends ManagedDataSource> {
   async sweepIdle():Promise<void>{await this.serial(()=>this.evict());}
   async shutdown():Promise<void>{await this.serial(async()=>{
     this.closing=true;invariant(!this.master?.leases&&[...this.tenants.values()].every(e=>!e.leases),'DATABASE.POOL.LEASES_ACTIVE');
-    for(const [id,e] of this.tenants){e.quarantined=true;await e.source.close();this.tenants.delete(id);}
+    for(const [id,e] of this.tenants){e.quarantined=true;await this.closeEntry(e);this.tenants.delete(id);}
     if(this.master){this.master.quarantined=true;await this.master.source.close();this.master=undefined;}
   });}
 }

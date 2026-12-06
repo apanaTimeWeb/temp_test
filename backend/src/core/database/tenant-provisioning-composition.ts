@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Compose the existing provisioning state machine and registered TypeORM tenant migrations.
 // No privileged database creator, exclusive lease, ownership proof, runtime binding or production activation is fabricated.
 import type {DataSource} from 'typeorm';
+import {TenantPoolBudget,withProvisioningPool} from './tenant-pool-budget.ts';
 import {verifyBranchTenantIntegrity} from '../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/superadmin-branches-overview-tenant-integrity.ts';
 import {TypeOrmMasterRegistryStore} from '../tenant-registry/repositories/core-master-tenant-registry.repository.ts';
 import {TenantProvisioningRecoveryWorker,type ProvisioningSignal} from './tenant-provisioning-recovery.worker.ts';
@@ -12,6 +13,8 @@ import {createTenantMigrationManifest} from './tenant-schema.registry.js';
 import {createTenantDataSource} from './typeorm-tenant-data-source.js';
 import type {MasterConnectionSettings} from './typeorm-master-data-source.js';
 export interface TenantProvisioningHost extends Pick<MigrationPort,'withExclusive'|'createOrVerifyTenant'|'migrateMaster'|'verifyMaster'>{
+ // Mandatory same-process ledger shared with DataSourceRouter; host additionally allocates cross-process capacity.
+ readonly localPoolBudget:TenantPoolBudget;
  // Must independently establish database ownership, hold the provisioning lease and reserve the global connection budget.
  // A database name, connection option or tenant session GUC alone is not ownership evidence.
  withOwnedTenantBudget<T>(record:Readonly<TenantRecord>,work:()=>Promise<T>):Promise<T>;
@@ -21,12 +24,12 @@ export interface TenantProvisioningHost extends Pick<MigrationPort,'withExclusiv
 export function bindTenantProvisioningOrchestrator(registry:TenantRegistry,policyInput:DatabasePolicy,connection:MasterConnectionSettings,host:TenantProvisioningHost):MigrationOrchestrator{
  const policy=validatePolicy(policyInput),settings=Object.freeze({...connection});
  invariant(typeof host.withExclusive==='function'&&typeof host.createOrVerifyTenant==='function'&&typeof host.migrateMaster==='function'&&typeof host.verifyMaster==='function'&&typeof host.withOwnedTenantBudget==='function'&&typeof host.verifyTenantPhysicalSemantics==='function','TENANT.PROVISIONING.HOST_UNBOUND');
+ invariant(host.localPoolBudget instanceof TenantPoolBudget,'TENANT.PROVISIONING.POOL_BUDGET_UNBOUND');host.localPoolBudget.assertCompatible(policy);
+ const localPoolBudget=host.localPoolBudget;
  const access:OwnedMigrationAccess={async withOwnedSource<T>(record:Readonly<TenantRecord>,work:(source:MigrationSource)=>Promise<T>):Promise<T>{
   return host.withOwnedTenantBudget(record,async()=>{
-   const source=createTenantDataSource(policy,record,settings);let failed=false;let failure:unknown;
-   try{await source.initialize();const result=await work(source);if(record.status==='VERIFYING'){await verifyBranchTenantIntegrity(source,record.libraryId);invariant(await host.verifyTenantPhysicalSemantics(record,source)===true,'TENANT.MIGRATION.PHYSICAL_SEMANTICS_UNVERIFIED');}return result;}
-   catch(error){failed=true;failure=error;throw error;}
-   finally{if(source.isInitialized)try{await source.destroy();}catch(cleanup){if(failed)throw new AggregateError([failure,cleanup],'TENANT.PROVISIONING.CLEANUP_FAILED');throw cleanup;}}
+   const source=createTenantDataSource(policy,record,settings);
+   return withProvisioningPool(localPoolBudget,record.databaseIdentifier,source,async opened=>{const result=await work(opened);if(record.status==='VERIFYING'){await verifyBranchTenantIntegrity(opened,record.libraryId);invariant(await host.verifyTenantPhysicalSemantics(record,opened)===true,'TENANT.MIGRATION.PHYSICAL_SEMANTICS_UNVERIFIED');}return result;});
   });
  }};
  const runner=new TenantSchemaMigrationRunner(registry,access,policy.masterDatabase,createTenantMigrationManifest(policy.schemaVersion));

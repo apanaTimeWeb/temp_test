@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {validatePolicy,type DatabasePolicy} from '../database-policy.ts';
+import {TenantPoolBudget} from '../tenant-pool-budget.ts';
 import {DataSourceRouter,type ManagedDataSource,type DataSourceFactory} from '../data-source-router.ts';
 import type {TenantContext,TenantScope} from '../tenant-context.ts';
 import type {TenantRegistry,TenantRecord} from '../tenant-registry.ts';
@@ -47,3 +48,7 @@ test('changed connected identity after registry recheck denies callback and rele
   await assert.rejects(router.withTenant(async()=>{called=true;}),/DATABASE.SOURCE.IDENTITY_MISMATCH/);
   assert.equal(called,false);await router.shutdown();
 });
+
+test('provisioning reservation prevents routed tenant pool exceeding process budget',async()=>{const f=fixture(),budget=new TenantPoolBudget(policy),registry={async active(){return f.record;}} as unknown as TenantRegistry,router=new DataSourceRouter(policy,f.factory,registry,f.context,Date.now,budget);const reservation=budget.reserve('tenant_b','PROVISIONING');await assert.rejects(router.withTenant(async()=>1),/CAPACITY/);assert.equal(f.sources.length,0);reservation.releaseAfterClose();await router.withTenant(async()=>1);assert.equal(budget.available,0);assert.throws(()=>budget.reserve('tenant_b','PROVISIONING'),/CAPACITY/);await router.shutdown();assert.equal(budget.available,1);});
+test('router close failure retains shared slot until verified shutdown',async()=>{const f=fixture(),budget=new TenantPoolBudget(policy),registry={async active(){return f.record;}} as unknown as TenantRegistry;let fail=true;const factory:DataSourceFactory<ManagedDataSource>={async open(r){return {databaseIdentifier:r.databaseIdentifier,async close(){if(fail)throw Error('close failed');}};}};const router=new DataSourceRouter(policy,factory,registry,f.context,Date.now,budget);await router.withTenant(async()=>1);await assert.rejects(router.shutdown(),/close failed/);assert.equal(budget.available,0);fail=false;await router.shutdown();assert.equal(budget.available,1);});
+test('failed routed pool open conservatively retains shared slot',async()=>{const f=fixture(),budget=new TenantPoolBudget(policy),registry={async active(){return f.record;}} as unknown as TenantRegistry;const factory:DataSourceFactory<ManagedDataSource>={async open(){throw Error('open failed');}};const router=new DataSourceRouter(policy,factory,registry,f.context,Date.now,budget);await assert.rejects(router.withTenant(async()=>1),/open failed/);assert.equal(budget.available,0);assert.throws(()=>budget.reserve('tenant_b','PROVISIONING'),/CAPACITY/);});

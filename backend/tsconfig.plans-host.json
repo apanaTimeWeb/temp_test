@@ -278,6 +278,7 @@
     "src/core/database/tenant-provisioning-retry.policy.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-jobs/superadmin-libraries-onboarding-setup-tenant-provisioning.processor.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/superadmin-branches-overview-tenant-integrity.ts",
-    "src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-provisioning-processor.factory.ts"
+    "src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-provisioning-processor.factory.ts",
+    "src/core/database/tenant-pool-budget.ts"
   ]
 }
