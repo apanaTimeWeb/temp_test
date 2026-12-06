@@ -2631,6 +2631,16 @@
             "strictTypecheck": "PASS_ISOLATED_10_FILES",
             "livePostgres": "NOT_RUN",
             "closure": "NOT_VERIFIED"
+          },
+          "phase13ConditionalCommandService": {
+            "status": "CONDITIONAL_COMMAND_ORCHESTRATION_DELIVERED_NOT_ACTIVATED",
+            "sourceCommit": "1c492b2263cde6dd0b6759c9dd76af192eaf4d7c",
+            "evidence": "backend/database-architecture/entity-phase1/phase13/plans-consolidated-command-verification.json",
+            "activationDecisionPackage": "backend/database-architecture/entity-phase1/phase13/plans-activation-decision-package.md",
+            "localTestsPassed": 56,
+            "newTests": 18,
+            "strictTypecheck": "PASS_ISOLATED_14_FILES",
+            "closure": "NOT_VERIFIED"
           }
         },
         {
@@ -2738,6 +2748,16 @@
             "newTests": 6,
             "strictTypecheck": "PASS_ISOLATED_10_FILES",
             "livePostgres": "NOT_RUN",
+            "closure": "NOT_VERIFIED"
+          },
+          "phase13ConditionalCommandService": {
+            "status": "CONDITIONAL_COMMAND_ORCHESTRATION_DELIVERED_NOT_ACTIVATED",
+            "sourceCommit": "1c492b2263cde6dd0b6759c9dd76af192eaf4d7c",
+            "evidence": "backend/database-architecture/entity-phase1/phase13/plans-consolidated-command-verification.json",
+            "activationDecisionPackage": "backend/database-architecture/entity-phase1/phase13/plans-activation-decision-package.md",
+            "localTestsPassed": 56,
+            "newTests": 18,
+            "strictTypecheck": "PASS_ISOLATED_14_FILES",
             "closure": "NOT_VERIFIED"
           }
         }
@@ -6367,6 +6387,16 @@
       "newTests": 6,
       "strictTypecheck": "PASS_ISOLATED_10_FILES",
       "livePostgres": "NOT_RUN",
+      "closure": "NOT_VERIFIED"
+    },
+    "consolidatedCommandService": {
+      "status": "CONDITIONAL_COMMAND_ORCHESTRATION_DELIVERED_NOT_ACTIVATED",
+      "sourceCommit": "1c492b2263cde6dd0b6759c9dd76af192eaf4d7c",
+      "evidence": "backend/database-architecture/entity-phase1/phase13/plans-consolidated-command-verification.json",
+      "activationDecisionPackage": "backend/database-architecture/entity-phase1/phase13/plans-activation-decision-package.md",
+      "localTestsPassed": 56,
+      "newTests": 18,
+      "strictTypecheck": "PASS_ISOLATED_14_FILES",
       "closure": "NOT_VERIFIED"
     }
   }
