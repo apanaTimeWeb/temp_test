@@ -2,7 +2,7 @@
 // Caller owns the transaction. No direct Redis publication or consumer registration.
 import {randomUUID} from 'node:crypto';
 import {databaseName,invariant,uuid} from '../../database/database-policy.ts';
-import {assertRegisteredEvent,isResourceChangeEvent,type ResourceChangeEventType} from '../../event-registry.constants.ts';
+import {assertRegisteredEvent,isResourceChangeEvent,isLibraryScopedResourceEvent,type ResourceChangeEventType} from '../../event-registry.constants.ts';
 export interface EventWriteTransaction {
  readonly queryRunner?: {readonly isTransactionActive:boolean}|null;
  query(sql:string,parameters?:unknown[]):Promise<unknown>;
@@ -27,11 +27,11 @@ export class CoreResourceChangeOutboxRepository {
   const eventType=own(event,'eventType'),aggregateId=own(event,'aggregateId'),revision=own(event,'revision'),requestId=own(event,'requestId'),libraryId=own(event,'libraryId');
   invariant(isResourceChangeEvent(eventType)&&uuid(aggregateId)&&uuid(requestId)&&(libraryId===null||uuid(libraryId))&&typeof revision==='number'&&Number.isInteger(revision)&&revision>=0&&revision<=2147483647,err);
   invariant(eventType.endsWith('.CREATED')?revision===0:revision>0,err);
-  // Registered metadata changes are global; never attach a tenant identity to a platform event.
-  invariant(libraryId===null,err);
+  // Only explicitly registered library-scoped metadata events carry a library UUID.
+  invariant(isLibraryScopedResourceEvent(eventType)?uuid(libraryId):libraryId===null,err);
   assertRegisteredEvent(eventType,1);
   const eventId=randomUUID(),logId=randomUUID(),outboxId=randomUUID(),aggregateType=eventType.split('.')[1];
-  const payload=JSON.stringify({aggregateId,revision,requestId});
+  const payload=JSON.stringify(isLibraryScopedResourceEvent(eventType)?{aggregateId,revision,requestId,libraryId}:{aggregateId,revision,requestId});
   const identity=await transaction.query("SELECT current_database() AS name,current_setting('transaction_read_only',true) AS read_only");
   invariant(transaction.queryRunner?.isTransactionActive===true,'EVENT.OUTBOX.TRANSACTION_REQUIRED');
   invariant(Array.isArray(identity)&&identity.length===1&&own(identity[0],'name')===this.masterDatabase&&own(identity[0],'read_only')==='off','EVENT.OUTBOX.DATABASE_MISMATCH');

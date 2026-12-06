@@ -24,7 +24,7 @@ export class CoreResourceChangeOutboxDispatchService {
    let status:DispatchResult='PUBLISHED';
    if(attempt>c.maxAttempts)status='DEAD_LETTER';else{
     // Host Redis client MUST have bounded command timeout and no offline queue. Stable event_id is consumer dedup key.
-    try{const reply=await this.redis.sendCommand(['XADD',c.streamKey,'*','event_id',row.eventId,'event_type',row.eventType,'schema_version','1','aggregate_id',row.aggregateId,'payload',JSON.stringify({aggregateId:row.aggregateId,revision:row.revision,requestId:row.requestId})]);invariant(typeof reply==='string'&&/^[0-9]+-[0-9]+$/.test(reply),'EVENT.DISPATCH.REDIS_REPLY_INVALID');}catch{status=attempt>=c.maxAttempts?'DEAD_LETTER':'RETRY_SCHEDULED';}
+    try{const reply=await this.redis.sendCommand(['XADD',c.streamKey,'*','event_id',row.eventId,'event_type',row.eventType,'schema_version','1','aggregate_id',row.aggregateId,'payload',JSON.stringify({aggregateId:row.aggregateId,revision:row.revision,requestId:row.requestId,...(row.libraryId?{libraryId:row.libraryId}:{})})]);invariant(typeof reply==='string'&&/^[0-9]+-[0-9]+$/.test(reply),'EVENT.DISPATCH.REDIS_REPLY_INVALID');}catch{status=attempt>=c.maxAttempts?'DEAD_LETTER':'RETRY_SCHEDULED';}
    }
    active();const delay=Math.min(c.retryMaxMs,c.retryBaseMs*2**Math.min(attempt-1,20));
    await this.repository.complete(tx,row,status==='RETRY_SCHEDULED'?'PENDING':status,attempt,delay);active();return status;

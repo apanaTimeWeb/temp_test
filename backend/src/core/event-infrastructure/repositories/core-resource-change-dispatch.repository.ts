@@ -3,7 +3,7 @@ import {databaseName,invariant,uuid} from '../../database/database-policy.ts';
 import {isResourceChangeEvent,RESOURCE_CHANGE_EVENT_TYPES,type ResourceChangeEventType} from '../../event-registry.constants.ts';
 import {readResourceChangeEvidence,resourceChangeColumns} from '../domain/core-resource-change-evidence.domain.ts';
 import type {EventWriteTransaction} from './core-resource-change-outbox.repository.ts';
-export interface ClaimedResourceChange {readonly id:string;readonly eventId:string;readonly eventType:ResourceChangeEventType;readonly aggregateId:string;readonly revision:number;readonly requestId:string;readonly attemptCount:number}
+export interface ClaimedResourceChange {readonly id:string;readonly eventId:string;readonly eventType:ResourceChangeEventType;readonly aggregateId:string;readonly revision:number;readonly requestId:string;readonly libraryId?:string;readonly attemptCount:number}
 export interface PoisonResourceChange {readonly id:string;readonly attemptCount:number;readonly poison:true}
 export class CoreResourceChangeDispatchRepository {
  constructor(private readonly masterDatabase:string){invariant(databaseName(masterDatabase),'EVENT.DISPATCH.CONFIG_INVALID');}

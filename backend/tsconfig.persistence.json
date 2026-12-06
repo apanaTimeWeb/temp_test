@@ -257,6 +257,11 @@
     "src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-services/superadmin-communication-notices-runtime.factory.ts",
     "src/core/event-infrastructure/domain/core-resource-change-evidence.domain.ts",
     "src/core/event-infrastructure/repositories/core-resource-change-dead-letter.repository.ts",
-    "src/core/event-infrastructure/services/core-resource-change-dead-letter.service.ts"
+    "src/core/event-infrastructure/services/core-resource-change-dead-letter.service.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-domain/superadmin-subscriptions-overview-subscription.domain.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-transaction.repository.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-read.repository.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-write.repository.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-runtime.factory.ts"
   ]
 }
