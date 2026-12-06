@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Isolated registered catalog read tests with explicit external query and authorization doubles.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mapPlanSnapshot,page} from '../../pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts';
+import {mapPlanSnapshot,page,validatePlanDraft,preparePlanReplacement} from '../../pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts';
 import {SuperadminPlansPricingCatalogReadService as Service,type MasterCatalogSource} from '../../pricing-catalog-services/superadmin-plans-pricing-catalog-read.service.ts';
 const id='11111111-1111-4111-8111-111111111111',next='22222222-2222-4222-8222-222222222222',actor='33333333-3333-4333-8333-333333333333';
 const row={id,name:'Professional',currency:'INR',monthly_minor:'9223372036854775807',yearly_minor:null,half_yearly_minor:'0',branch_limit:null,member_limit:0,admin_limit:null,staff_limit:null,sms_credits:0,whatsapp_credits:null,storage_limit_bytes:'9007199254740993',api_access:null,export_access:false,advanced_reports:true,free_trial:null,trial_days:null,backup_policy:'DAILY',support_level:'PRIORITY',tier_type:'PROFESSIONAL',is_popular:false,active:true,revision:3};
@@ -16,3 +16,24 @@ test('wrong source and wrong session read mode fail closed',async()=>{const f=fi
 test('duplicate, unsorted, wrong resource and over-limit rows fail closed',async()=>{for(const rows of [[row,row],[{...row,id:next},row],new Array(1),[row,{...row,id:next},{...row,id:actor}]])await assert.rejects(fixture({rows}).service.list({limit:1}),/INVALID/);await assert.rejects(fixture({rows:[{...row,id:next}]}).service.detail(id),/INVALID/);});
 test('permission revocation after commit discards results',async()=>{for(const revokeAt of [2])await assert.rejects(fixture({revokeAt}).service.list(),/FORBIDDEN/);});
 test('legitimate empty catalog and errors propagate rather than fixture data',async()=>{assert.deepEqual(await fixture({rows:[]}).service.list(),{items:[],nextAfterId:null});await assert.rejects(fixture({fail:true}).service.list(),/query failed/);});
+
+// Draft validation operates on the registered persistence shape, not the narrow frontend transport.
+test('full plan draft preserves exact values and rejects missing or extra fields',()=>{
+ const {id:rowId,revision,...draft}=row;
+ const current=mapPlanSnapshot(row);
+ assert.deepEqual(validatePlanDraft(rowId,revision,draft),current);
+ const incomplete:Record<string,unknown>={...draft};delete incomplete['name'];
+ for(const input of [incomplete,{...draft,id:rowId},{...draft,revision},{...draft,unexpected:true},{...draft,monthly_minor:9007199254740993}])assert.throws(()=>validatePlanDraft(rowId,revision,input),/INVALID/);
+ let invoked=false;const accessor={...draft};Object.defineProperty(accessor,'name',{get(){invoked=true;return 'X';}});
+ assert.throws(()=>validatePlanDraft(rowId,revision,accessor),/INVALID/);assert.equal(invoked,false);
+});
+test('replacement preparation preserves identity, detects changes and refuses stale or exhausted revisions',()=>{
+ const {id:rowId,revision,...draft}=row;const current=mapPlanSnapshot(row);
+ const unchanged=preparePlanReplacement(current,revision,draft);assert.deepEqual(unchanged.changedFields,[]);
+ const replacement={...draft,name:'Enterprise',monthly_minor:'9007199254740993'};
+ const result=preparePlanReplacement(current,revision,replacement);
+ assert.equal(result.candidate.id,rowId);assert.equal(result.candidate.revision,revision);assert.deepEqual(result.changedFields,['name','monthlyMinor']);assert.ok(Object.isFrozen(result.changedFields));
+ assert.throws(()=>preparePlanReplacement(current,revision-1,replacement),/REVISION.CONFLICT/);
+ assert.throws(()=>preparePlanReplacement(current,String(revision),replacement),/REVISION.CONFLICT/);
+ assert.throws(()=>preparePlanReplacement(mapPlanSnapshot({...row,revision:2147483647}),2147483647,replacement),/REVISION.EXHAUSTED/);
+});
