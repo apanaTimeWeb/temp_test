@@ -19,3 +19,41 @@ test('missing snapshot returns null; unverified evidence rejects',async()=>{cons
 test('stale revisions, invalid data and mismatched base reject',async()=>{for(const r of [{...row,entitlement_plan_revision:1},{...row,library_id:id(20)},{...row,allowed:'true'},{...row,subscription_expires:now}]){const f=await fixture([r]);await assert.rejects(f.repo.read(query),/INVALID/);}});
 test('ambiguous duplicate or cross-branch overrides reject',async()=>{for(const rows of [[override,override],[override,{...override,override_branch_id:id(20)}],[override,{...override,subscription_id:id(20)}],[row,row,row]]){const f=await fixture(rows);await assert.rejects(f.repo.read(query),/AMBIGUOUS|OVERRIDE_INVALID/);}});
 test('wrong database cannot bind',async()=>{await assert.rejects(SuperadminFeaturesOverviewSnapshotReadRepository.bind({query:async()=>[{name:'tenant_db'}]},'master_db',{authorize:async()=>auth,verifyEvidence:async()=>true}),/MISMATCH/);});
+
+test('evidence callback cannot change entitlement after validation',async()=>{
+  const mutable={...row,starts_at:new Date(row.starts_at),observed_at:new Date(now)};
+  const repo=await SuperadminFeaturesOverviewSnapshotReadRepository.bind({query:async(_sql,params)=>params?[mutable]:[{name:'master_db'}]},'master_db',{
+    authorize:async()=>auth,
+    verifyEvidence:async()=>{mutable.allowed=false;mutable.entitlement_id=id(99);mutable.starts_at.setUTCFullYear(2099);mutable.observed_at.setUTCFullYear(2099);return true;}
+  });
+  const result=await repo.read(query);
+  assert.equal(result?.snapshot.explicitEntitlements[0].allowed,true);
+  assert.equal(result?.snapshot.subscription.startsAt.getUTCFullYear(),2026);
+  assert.equal(result?.observedAt.getUTCFullYear(),2026);
+});
+test('override proof cannot mutate the candidate or later evidence row',async()=>{
+  const first={...override},second={...override,override_id:id(12),override_branch_id:id(2),override_status:'Force_Enabled'};
+  const proofIds:string[]=[];
+  const repo=await SuperadminFeaturesOverviewSnapshotReadRepository.bind({query:async(_sql,params)=>params?[first,second]:[{name:'master_db'}]},'master_db',{
+    authorize:async()=>auth,
+    verifyEvidence:async(_q,proof)=>{proofIds.push(proof.id);first.override_status='Force_Enabled';second.override_id=id(99);return true;}
+  });
+  const result=await repo.read(query);
+  assert.deepEqual(proofIds,[id(9),id(12),id(7)]);
+  assert.equal(result?.snapshot.overrides[0].overrideStatus,'Force_Disabled');
+});
+test('accessor row and inherited required fields fail before evidence',async()=>{
+  const accessor={...row};Object.defineProperty(accessor,'allowed',{get:()=>true});
+  for(const malformed of [accessor,Object.create(row)]){
+    const f=await fixture([malformed]);await assert.rejects(f.repo.read(query),/SNAPSHOT_INVALID/);assert.deepEqual(f.proofs,[]);
+  }
+});
+test('expired override fails closed even if query adapter returned it',async()=>{
+  const f=await fixture([{...override,override_expires:new Date(now)}]);
+  await assert.rejects(f.repo.read(query),/OVERRIDE_INVALID/);assert.deepEqual(f.proofs,[]);
+});
+test('non-string feature keys rejected before data query',async()=>{
+  const f=await fixture([row]);
+  await assert.rejects(f.repo.read({...query,featureKey:['export'] as unknown as string}),/SCOPE_INVALID/);
+  assert.equal(f.calls.length,1);
+});

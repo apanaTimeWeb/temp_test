@@ -1,0 +1,39 @@
+{
+  "status": "PARTIALLY_DELIVERED_BLOCKED",
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "f575321fe85c4c09011679e89a5ff4fb35e92bda",
+  "owner": "superadmin-features/features-overview",
+  "ruleReferences": [
+    "Canonical WET vs DRY Governance Boundary",
+    "0G Multi-Tenancy Contract",
+    "39A Global Database Architecture & Single Authoritative Table Ownership",
+    "Rule 67",
+    "Rule 77",
+    "Rule 101 AI Test Integrity Gate",
+    "Rule 113 Capability-Truth Delivery Rule"
+  ],
+  "sourcePaths": [
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-snapshot-read.repository.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-tests/unit/superadmin-features-overview-snapshot-read.test.ts"
+  ],
+  "repairs": [
+    "Capture SQL row fields and independent Date values before asynchronous evidence verification; reject accessors and non-scalar fields.",
+    "Compare the fixed base projection across rows, validate expired override and non-string query fields; retain existing conditional authorization and read-only ownership."
+  ],
+  "verification": {
+    "regressionTestsAdded": 5,
+    "existingTests": 7,
+    "execution": "NOT_RUN",
+    "strictTypecheck": "NOT_RUN",
+    "fullSemanticBuild": "NOT_RUN",
+    "postgres": "NOT_RUN",
+    "wholeSourceAudit": "NOT_RUN",
+    "reason": "Full checkout unavailable: GitHub DNS resolution failed in local runner; connector reads and writes available. No test pass claimed."
+  },
+  "phase9": "NOT_STARTED",
+  "frontendChanged": false,
+  "remaining": [
+    "Execute added regression tests and strict TypeScript check; full content audit and host verification remain pending.",
+    "Conditional feature authority remains unregistered; Rule 67/77 not closed."
+  ]
+}
