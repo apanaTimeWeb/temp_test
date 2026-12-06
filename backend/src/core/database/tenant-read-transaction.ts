@@ -66,6 +66,7 @@ export class TenantReadTransactionLease {
 export interface InitializedReadDataSource {readonly isInitialized:boolean;readonly options:{readonly type:string;readonly database?:unknown};createQueryRunner():ReadRunner;destroy():Promise<void>}
 export class ManagedTenantReadDataSource implements RoutedReadSource {
   private unhealthy=false;
+  get isQuarantined():boolean {return this.unhealthy;}
   constructor(private readonly source:InitializedReadDataSource,readonly databaseIdentifier:string){if(!source.isInitialized||source.options.type!=='postgres'||!dbName(databaseIdentifier)||source.options.database!==databaseIdentifier)throw Error('DATABASE.READ.SOURCE_MISMATCH');}
   createQueryRunner():ReadRunner {if(this.unhealthy||!this.source.isInitialized||this.source.options.database!==this.databaseIdentifier)throw Error('DATABASE.READ.SOURCE_MISMATCH');return this.source.createQueryRunner();}
   quarantine():void{this.unhealthy=true;}

@@ -2,7 +2,7 @@
 import {invariant,validatePolicy,type DatabasePolicy} from './database-policy.ts';
 import type {TenantContext} from './tenant-context.ts';
 import type {TenantRegistry} from './tenant-registry.ts';
-export interface ManagedDataSource {readonly databaseIdentifier:string; close():Promise<void>}
+export interface ManagedDataSource {readonly databaseIdentifier:string; readonly isQuarantined?:boolean; close():Promise<void>}
 // New adapter port: verify connected database, apply exact installed driver options, disable synchronize.
 export interface DataSourceFactory<S extends ManagedDataSource> {
   open(request:Readonly<{databaseIdentifier:string;kind:'MASTER_DB'|'TENANT_DB';poolSize:number;synchronize:false;acquireMs:number;idleMs:number;statementMs:number;transactionMs:number}>):Promise<S>;
@@ -25,8 +25,9 @@ export class DataSourceRouter<S extends ManagedDataSource> {
     const source=await this.factory.open(Object.freeze({databaseIdentifier:id,kind,poolSize:kind==='MASTER_DB'?p.masterPool:p.tenantPool,synchronize:false,acquireMs:p.acquireMs,idleMs:p.idleMs,statementMs:p.statementMs,transactionMs:p.transactionMs}));
     return {source,leases:0,idleSince:this.clock(),quarantined:source.databaseIdentifier!==id};
   }
+  private unhealthy(e:Entry<S>):boolean {return e.quarantined||e.source.isQuarantined===true;}
   private async evict():Promise<void> {
-    for(const [id,e] of this.tenants) if(e.leases===0&&(e.quarantined||this.clock()-e.idleSince>=this.policy.idleMs)) {
+    for(const [id,e] of this.tenants) if(e.leases===0&&(this.unhealthy(e)||this.clock()-e.idleSince>=this.policy.idleMs)) {
       e.quarantined=true;await e.source.close();this.tenants.delete(id);
     }
   }
@@ -36,14 +37,15 @@ export class DataSourceRouter<S extends ManagedDataSource> {
     const [id,e]=candidate;e.quarantined=true;await e.source.close();this.tenants.delete(id);
   }
   private async lease<T>(e:Entry<S>,work:(s:S)=>Promise<T>):Promise<T> {
-    try {invariant(!e.quarantined,'DATABASE.SOURCE.IDENTITY_MISMATCH');return await work(e.source);}
+    try {invariant(!this.unhealthy(e),'DATABASE.SOURCE.IDENTITY_MISMATCH');const result=await work(e.source);invariant(!this.unhealthy(e),'DATABASE.SOURCE.IDENTITY_MISMATCH');return result;}
     finally {await this.serial(async()=>{e.leases--;e.idleSince=this.clock();});}
   }
   // Master access is for trusted core consumers only, not a request-level authorization bypass.
   async withMaster<T>(work:(s:S)=>Promise<T>):Promise<T> {
     const e=await this.serial(async()=>{invariant(!this.closing,'DATABASE.ROUTER.CLOSING');
+      if(this.master&&this.unhealthy(this.master)&&this.master.leases===0){this.master.quarantined=true;await this.master.source.close();this.master=undefined;}
       if(!this.master)this.master=await this.open(this.policy.masterDatabase,'MASTER_DB');
-      invariant(!this.master.quarantined,'DATABASE.SOURCE.IDENTITY_MISMATCH');this.master.leases++;return this.master;});
+      invariant(!this.unhealthy(this.master),'DATABASE.SOURCE.IDENTITY_MISMATCH');this.master.leases++;return this.master;});
     return this.lease(e,work);
   }
   async withTenant<T>(work:(s:S)=>Promise<T>):Promise<T> {
@@ -62,7 +64,7 @@ export class DataSourceRouter<S extends ManagedDataSource> {
         entry=await this.open(r.databaseIdentifier,'TENANT_DB');entry.owner=c.gymId;this.tenants.set(r.databaseIdentifier,entry);
       }
       invariant(entry.owner===c.gymId,'TENANT.REGISTRY.DATABASE_COLLISION');
-      invariant(!entry.quarantined,'DATABASE.SOURCE.IDENTITY_MISMATCH');
+      invariant(!this.unhealthy(entry),'DATABASE.SOURCE.IDENTITY_MISMATCH');
       invariant(this.context.current()===c,'AUTH.TENANT.CONTEXT_REQUIRED');entry.leases++;return entry;
     });
     return this.lease(e,async source=>{
@@ -71,7 +73,7 @@ export class DataSourceRouter<S extends ManagedDataSource> {
       const fresh=await this.registry.active(c.gymId);
       invariant(fresh.databaseIdentifier===c.databaseIdentifier&&fresh.revision===c.registryRevision,'TENANT.REGISTRY.CONTEXT_STALE');
       invariant(this.context.current()===c,'AUTH.TENANT.CONTEXT_REQUIRED');
-      invariant(source.databaseIdentifier===c.databaseIdentifier,'DATABASE.SOURCE.IDENTITY_MISMATCH');
+      invariant(source.databaseIdentifier===c.databaseIdentifier&&!this.unhealthy(e),'DATABASE.SOURCE.IDENTITY_MISMATCH');
       return work(source);
     });
   }
