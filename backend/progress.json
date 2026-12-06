@@ -3462,14 +3462,14 @@
     "roadmap": "backend/database-architecture/remaining-functional-completion/roadmap.json",
     "activePhase": 1,
     "totalPhases": 8,
-    "status": "PHASE_1_LIBRARIES_PENDING_ACCOUNT_ROLE_INVITATION_SOURCE_DELIVERED",
-    "latestSourceCommit": "37f140dbf359aa1430da0e81779b15c27e392ffc",
-    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/library-account-invitation-verification.json",
+    "status": "PHASE_1_PARTIALLY_DELIVERED_SOURCE_AND_HOST_GATES_OPEN",
+    "latestSourceCommit": "25e3cc7664161874e987dc7269df3334b8e784e3",
+    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/invitation-proof-session-revoke-verification.json",
     "remaining": [
-      "Libraries domain remains active. Configured draft creation, enriched directory, pending identity + library role + invitation atomic source delivered. Public API/DTO/controller/host registration, credential activation/redemption, secure delivery and key rotation, MFA enforcement, login ID contract, owner contact/branch/student/revenue projections, lifecycle mutation and complete branch orchestration pending.",
-      "Provisioning request, configuration, migration runner, recovery, explicit retry, processor lifecycle and process-shared pool accounting source delivered. Production privileged database creation, independent ownership proof, distributed exclusivity, cluster-wide budget, actual host bindings, tenant bootstrap and business activation pending.",
-      "Branches Overview, Users Directory, Users Roles & Permissions and Users Security Accounts remain pending completion. Canonical pending identity and role owners are prerequisites, not closure of Users modules. No Phase 2 transition.",
-      "Full git checkout attempted and failed due to DNS. Full framework typecheck/build, account runtime integration tests, live PostgreSQL, Redis and JWT verification not run. Cumulative ZIP not delivered."
+      "Libraries: existing draft/configuration, pending identity, invitation issue and proof source delivered; credential setup, single-use consumption, secure delivery/key rotation, MFA, activation and lifecycle/projection completion remain open.",
+      "Branches: existing conditional owner-local write/read primitives remain unbound; complete orchestration including quota reservations, manager eligibility, cross-database consistency, lifecycle and public contracts remains open.",
+      "Users: account/role/grant reads, bounded metadata writes and session revocation primitive delivered; general user creation, role/permission mutation, lifecycle, security control orchestration, event binding and public contract work remain open.",
+      "Full rule sweep, build, live PostgreSQL/Redis/JWT/HTTP, E2E and Selenium verification remain unverified; checkout DNS failure prevents cumulative ZIP delivery. No Phase 2 transition."
     ],
     "usersInternalRead": {
       "status": "PARTIAL_INTERNAL_READ_SOURCE_HOST_UNBOUND",
@@ -3512,7 +3512,10 @@
       "evidence": "backend/database-architecture/remaining-functional-completion/phase1/invitation-proof-session-revoke-verification.json",
       "closure": "NOT_VERIFIED",
       "testsWritten": 5,
-      "testsExecuted": 0
+      "testsExecuted": 5,
+      "sourceCommit": "25e3cc7664161874e987dc7269df3334b8e784e3",
+      "testsPassed": 5,
+      "testsFailed": 0
     }
   }
 }
