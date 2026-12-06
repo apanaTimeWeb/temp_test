@@ -35,5 +35,30 @@
   "latestSourceCommit": "9e20b385ab8b7d9a58f1d966f64e9674e39cb5ce",
   "latestEvidence": "backend/database-architecture/entity-phase1/phase12/consolidated-handoff.json",
   "next": "Continue independent registered-owner source preparation and resolve recorded Phase12 contract gates before formal activation/closure. No repeat of already-tested small work packages.",
-  "independentNextPhaseEvidence": "backend/database-architecture/entity-phase1/phase13/pricing-catalog-read-verification.json"
+  "independentNextPhaseEvidence": "backend/database-architecture/entity-phase1/phase13/pricing-catalog-read-verification.json",
+  "noticeMetadataPersistence": {
+    "status": "CONDITIONAL_NOTICE_METADATA_SOURCE_IMPLEMENTED_HOST_UNBOUND",
+    "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+    "closure": "NOT_VERIFIED",
+    "baselineCommit": "b4901a9926daa1654ed8578b39ca06615239b870",
+    "sourceCommit": "92e3876bbeabbe0d9025ccc7e713929a9d2c6bc6",
+    "evidence": "backend/database-architecture/entity-phase1/phase12/notices-metadata-persistence-verification.json",
+    "scope": "Phase 12 unresolved notice owner prerequisite; metadata only, not transition to unrelated domain or Phase 13 closure",
+    "testsPassed": 21,
+    "testsFailed": 0,
+    "strictTypecheck": "PASS_EIGHT_SOURCE_FILES_WITH_INSTALLED_NODE_TYPES_NO_FRAMEWORK_DEPENDENCIES",
+    "sourceTestBlobMatches": 7,
+    "baselineDependencyBlobMatches": 2,
+    "explicitBuildEntries": 229,
+    "hostCandidateEntries": 242,
+    "frontendWrites": 0,
+    "entityChanges": 0,
+    "migrationChanges": 0,
+    "livePostgres": "NOT_RUN",
+    "liveRedis": "NOT_RUN",
+    "hostBinding": "NOT_BOUND",
+    "rule67": "PUBLIC_CONTRACT_NOT_FROZEN",
+    "productionWrites": "BLOCKED_EXISTING_CONDITIONAL_MIGRATION",
+    "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
+  }
 }

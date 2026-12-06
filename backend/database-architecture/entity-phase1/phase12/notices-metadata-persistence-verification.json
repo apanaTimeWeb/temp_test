@@ -1,0 +1,84 @@
+{
+  "status": "CONDITIONAL_NOTICE_METADATA_SOURCE_IMPLEMENTED_HOST_UNBOUND",
+  "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "b4901a9926daa1654ed8578b39ca06615239b870",
+  "sourceCommit": "92e3876bbeabbe0d9025ccc7e713929a9d2c6bc6",
+  "evidence": "backend/database-architecture/entity-phase1/phase12/notices-metadata-persistence-verification.json",
+  "scope": "Phase 12 unresolved notice owner prerequisite; metadata only, not transition to unrelated domain or Phase 13 closure",
+  "testsPassed": 21,
+  "testsFailed": 0,
+  "strictTypecheck": "PASS_EIGHT_SOURCE_FILES_WITH_INSTALLED_NODE_TYPES_NO_FRAMEWORK_DEPENDENCIES",
+  "sourceTestBlobMatches": 7,
+  "baselineDependencyBlobMatches": 2,
+  "explicitBuildEntries": 229,
+  "hostCandidateEntries": 242,
+  "frontendWrites": 0,
+  "entityChanges": 0,
+  "migrationChanges": 0,
+  "livePostgres": "NOT_RUN",
+  "liveRedis": "NOT_RUN",
+  "hostBinding": "NOT_BOUND",
+  "rule67": "PUBLIC_CONTRACT_NOT_FROZEN",
+  "productionWrites": "BLOCKED_EXISTING_CONDITIONAL_MIGRATION",
+  "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE",
+  "verification": {
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "command": "tsc --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --rewriteRelativeImportExtensions --rootDir src --outDir dist --typeRoots <global Node types> --types node <eight exact source files>; node --test <notice persistence test>",
+    "logSha256": "f268531b4636364c2b79d3df18495ff83e9e244b8aaa14aa2547606496eea844",
+    "scope": "SQL and authorization/transaction doubles only; 21 observable cases. Initial test import path failed; fixed and final run 21/21. No live PostgreSQL, actual permission or audit/outbox verification."
+  },
+  "sourceFiles": [
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-snapshot.domain.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-read.repository.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-transaction.repository.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-write.repository.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-services/superadmin-communication-notices-command.service.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-services/superadmin-communication-notices-query.service.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-tests/unit/superadmin-communication-notices-persistence.test.mjs"
+  ],
+  "rules": [
+    {
+      "rule": "67/82A",
+      "result": "BLOCKED_PUBLIC_CONTRACT",
+      "evidence": "Existing metadata entity and historical frontend API inventory only; no new public endpoint."
+    },
+    {
+      "rule": "77",
+      "result": "PASS_NEW_DEPENDENCIES_ZERO",
+      "evidence": "Only existing core database policy and node:crypto imports."
+    },
+    {
+      "rule": "WET/38/76",
+      "result": "PASS_TARGETED_SOURCE",
+      "evidence": "All business files owned by communication-notices; responsibility headers; no sibling imports."
+    },
+    {
+      "rule": "39/63/94",
+      "result": "PARTIAL",
+      "evidence": "Explicit master identity and isolation, bounded numbered read, fixed query order; host pool/timeouts not verified; no public pagination DTO."
+    },
+    {
+      "rule": "30/50/103",
+      "result": "PARTIAL_HOST_UNBOUND",
+      "evidence": "Auth callbacks, revision evidence and durable retry fingerprint candidates; actual authorized replay/audit/outbox binding unimplemented."
+    },
+    {
+      "rule": "101",
+      "result": "PASS_ISOLATED_NOT_RUNTIME",
+      "evidence": "21 observable tests, exact changed blobs."
+    }
+  ],
+  "implemented": [
+    "Bounded internal list/detail with a consistent repeatable-read count and page, soft-delete filter and deterministic sort.",
+    "Actual parameterized conditional insert, CAS replacement and soft-delete SQL; lock-current, revision exhaustion, exact RETURNING validation, preserve creator and original timestamp.",
+    "Internal query and command services; immutable draft, UUIDv4 key, SHA256 fingerprint, explicit authorization callbacks before/after locks and before completion, safe revision evidence only. Retry/audit/outbox host port is unbound and test fixture is not runtime authority."
+  ],
+  "remaining": [
+    "Canonical cross-role notice owner, applicability, audience linkage and authoritative role/scope mapping; existing notices CRUD and independent broadcast contract do not prove recipient or notice linkage.",
+    "Verified host signed principal, platform scope, permission checks, actual authorized durable retry and transactional audit/event-outbox adapter; no invented event registry, no public routes, no deployment.",
+    "Other outstanding entity candidates notification_recipients, integration_diagnostic_events, support_access_grants; resolve ownership/authority before SQL; current entity count unchanged.",
+    "Full runtime, dependency registry and checkout remain unavailable; prior Phase 12 and 13 gates unchanged."
+  ]
+}

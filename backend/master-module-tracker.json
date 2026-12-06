@@ -924,9 +924,9 @@
       "submodules": [
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices",
-          "status": "STRUCTURAL_RESERVATION_ONLY",
-          "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN",
+          "status": "PARTIAL_CONDITIONAL_METADATA_PERSISTENCE_SOURCE",
+          "implementation": "PARTIAL_HOST_UNBOUND",
+          "verification": "ISOLATED_21_TESTS_PASS_NOT_RUNTIME",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_communication/communication_notices/page.tsx",
           "databaseArchitecture": {
@@ -1053,8 +1053,33 @@
               }
             ],
             "noSeparateTable": [],
-            "fullBusinessImplementation": "NOT_STARTED",
+            "fullBusinessImplementation": "PARTIAL_HOST_UNBOUND",
             "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
+          },
+          "noticeMetadataPersistence": {
+            "status": "CONDITIONAL_NOTICE_METADATA_SOURCE_IMPLEMENTED_HOST_UNBOUND",
+            "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+            "closure": "NOT_VERIFIED",
+            "baselineCommit": "b4901a9926daa1654ed8578b39ca06615239b870",
+            "sourceCommit": "92e3876bbeabbe0d9025ccc7e713929a9d2c6bc6",
+            "evidence": "backend/database-architecture/entity-phase1/phase12/notices-metadata-persistence-verification.json",
+            "scope": "Phase 12 unresolved notice owner prerequisite; metadata only, not transition to unrelated domain or Phase 13 closure",
+            "testsPassed": 21,
+            "testsFailed": 0,
+            "strictTypecheck": "PASS_EIGHT_SOURCE_FILES_WITH_INSTALLED_NODE_TYPES_NO_FRAMEWORK_DEPENDENCIES",
+            "sourceTestBlobMatches": 7,
+            "baselineDependencyBlobMatches": 2,
+            "explicitBuildEntries": 229,
+            "hostCandidateEntries": 242,
+            "frontendWrites": 0,
+            "entityChanges": 0,
+            "migrationChanges": 0,
+            "livePostgres": "NOT_RUN",
+            "liveRedis": "NOT_RUN",
+            "hostBinding": "NOT_BOUND",
+            "rule67": "PUBLIC_CONTRACT_NOT_FROZEN",
+            "productionWrites": "BLOCKED_EXISTING_CONDITIONAL_MIGRATION",
+            "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
           }
         }
       ],
@@ -5643,7 +5668,7 @@
       "wholeTreeAudit": "NOT_RUN",
       "activeRegistriesChanged": false
     },
-    "next": "Continue independent registered-owner source preparation and resolve recorded Phase12 contract gates before formal activation/closure. No repeat of already-tested small work packages.",
+    "next": "Continue bounded notice prerequisite ownership and host contract closure; no formal activation; Canonical cross-role notice owner, applicability, audience linkage and authoritative role/scope mapping; existing notices CRUD and independent broadcast contract do not prove recipient or notice linkage. Verified host signed principal, platform scope, permission checks, actual authorized durable retry and transactional audit/event-outbox adapter; no invented event registry, no public routes, no deployment. Other outstanding entity candidates notification_recipients, integration_diagnostic_events, support_access_grants; resolve ownership/authority before SQL; current entity count unchanged. Full runtime, dependency registry and checkout remain unavailable; prior Phase 12 and 13 gates unchanged.",
     "evidence": "backend/database-architecture/entity-phase1/phase12/settings-promotions-verification.json",
     "physicalSourceManifest": "backend/database-architecture/entity-phase1/phase12/physical-source-manifest.json",
     "remainingCandidateReconciliation": [
@@ -6135,6 +6160,31 @@
       "decision": "User requested moving forward. Phase12 source handoff recorded; no formal phase closure or release. Independent Phase13 source preparation for already registered Plans owner only, not a gated full phase transition or live API activation. V7 source-complete gate requires no unresolved business/security decisions; these are not runtime-only deferrals.",
       "next": "Continue independent registered-owner source preparation and resolve recorded Phase12 contract gates before formal activation/closure. No repeat of already-tested small work packages.",
       "evidence": "backend/database-architecture/entity-phase1/phase12/consolidated-handoff.json"
+    },
+    "noticeMetadataPersistence": {
+      "status": "CONDITIONAL_NOTICE_METADATA_SOURCE_IMPLEMENTED_HOST_UNBOUND",
+      "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+      "closure": "NOT_VERIFIED",
+      "baselineCommit": "b4901a9926daa1654ed8578b39ca06615239b870",
+      "sourceCommit": "92e3876bbeabbe0d9025ccc7e713929a9d2c6bc6",
+      "evidence": "backend/database-architecture/entity-phase1/phase12/notices-metadata-persistence-verification.json",
+      "scope": "Phase 12 unresolved notice owner prerequisite; metadata only, not transition to unrelated domain or Phase 13 closure",
+      "testsPassed": 21,
+      "testsFailed": 0,
+      "strictTypecheck": "PASS_EIGHT_SOURCE_FILES_WITH_INSTALLED_NODE_TYPES_NO_FRAMEWORK_DEPENDENCIES",
+      "sourceTestBlobMatches": 7,
+      "baselineDependencyBlobMatches": 2,
+      "explicitBuildEntries": 229,
+      "hostCandidateEntries": 242,
+      "frontendWrites": 0,
+      "entityChanges": 0,
+      "migrationChanges": 0,
+      "livePostgres": "NOT_RUN",
+      "liveRedis": "NOT_RUN",
+      "hostBinding": "NOT_BOUND",
+      "rule67": "PUBLIC_CONTRACT_NOT_FROZEN",
+      "productionWrites": "BLOCKED_EXISTING_CONDITIONAL_MIGRATION",
+      "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
     }
   },
   "entityFirstPhase13": {
@@ -6637,12 +6687,12 @@
     "masterRegisteredMigrationSources": 15,
     "tenantRegisteredMigrationSources": 2,
     "conditionalMigrationSources": 31,
-    "explicitBuildEntries": 223,
+    "explicitBuildEntries": 229,
     "conditionalOwnerReconciliation": {
       "businessDomainEntities": 43,
       "coreFeatureDefinitions": 1
     },
-    "hostCandidateEntries": 236
+    "hostCandidateEntries": 242
   },
   "sharedConditionalEntityOwners": [
     {
