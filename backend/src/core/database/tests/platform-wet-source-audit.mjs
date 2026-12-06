@@ -4,6 +4,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
+import {migrationTargets} from './phase8r-migration-targets.mjs';
 const ts=createRequire(import.meta.url)('typescript');
 const posix=path.posix;
 const sourcePrefix='backend/src/';
@@ -80,12 +81,10 @@ export function auditSource(sources,registry,knownFiles=new Set(sources.keys()))
     }
     if(/\/\d{13}-[^/]+\.ts$/.test(file)){
       const sql=source.replaceAll('\\"','"');const names=expression=>[...sql.matchAll(expression)].map(m=>m[1]);
-      const creates=names(/CREATE TABLE\s+(?:public\.)?"?([a-z_][a-z_0-9]*)"?/gi),alters=names(/ALTER TABLE\s+(?:public\.)?"?([a-z_][a-z_0-9]*)"?/gi),refs=names(/REFERENCES\s+(?:public\.)?"?([a-z_][a-z_0-9]*)"?/gi);
-      const indexTargets=names(/CREATE\s+(?:UNIQUE\s+)?INDEX\s+"?[A-Za-z0-9_]+"?\s+ON\s+(?:public\.)?"?([a-z_][a-z_0-9]*)"?/gi);
-      const drops=names(/DROP TABLE\s+(?:IF EXISTS\s+)?(?:public\.)?"?([a-z_][a-z_0-9]*)"?/gi);
+      const {creates,alters,refs,indexTargets,drops}=migrationTargets(source);
       const touched=[...new Set([...creates,...alters,...indexTargets,...drops])];const dbs=new Set(touched.map(t=>phys.get(t)?.db));
       for(const t of touched){const row=phys.get(t);if(!row||ownerOf(row.entity)!==ownerOf(file))issue('MIGRATION_OWNER_MISMATCH',file,t);}
-      for(const t of creates){if(created.has(t))issue('DUPLICATE_CREATE_TABLE',file,t);created.set(t,file);}
+      for(const t of creates){const owner=phys.get(t);if(owner&&conditionals.has(owner.className)&&owner.migration&&owner.migration!==file)issue('CONDITIONAL_MIGRATION_PATH_MISMATCH',file,t);if(created.has(t))issue('DUPLICATE_CREATE_TABLE',file,t);created.set(t,file);}
       for(const ref of refs)if(!phys.has(ref)||dbs.size!==1||!dbs.has(phys.get(ref).db))issue('MIGRATION_FK_BOUNDARY',file,ref);
       for(const n of names(/["']((?:PK|FK|CHK|IDX|UQ)_[A-Za-z0-9_]+)["']/g))if(Buffer.byteLength(n)>63)issue('CONSTRAINT_NAME_TOO_LONG',file,n);
     }

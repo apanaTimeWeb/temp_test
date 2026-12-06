@@ -46,7 +46,9 @@
     "audit:wet-source": "node src/core/database/tests/platform-wet-source-audit.mjs",
     "test:phase8r-audit-tool": "node --test src/core/database/tests/platform-wet-source-audit.test.mjs",
     "test:phase8r-pool-boundary": "node --experimental-transform-types --test src/core/database/tests/phase8r-pool-boundary.test.ts",
-    "test:phase8r-ledger-post-boundary": "node --test src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-tests/unit/superadmin-accounting-financial-ledger-post-boundary.test.mjs"
+    "test:phase8r-ledger-post-boundary": "node --test src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-tests/unit/superadmin-accounting-financial-ledger-post-boundary.test.mjs",
+    "test:phase8r-migration-targets": "node --test src/core/database/tests/phase8r-migration-targets.test.mjs",
+    "verify:phase8r": "npm run test:phase8r-migration-targets && npm run test:phase8r-audit-tool && npm run test:phase8r-feature-flags && npm run test:phase8r-conditional-migrations && npm run test:phase8r-tenant-registry && npm run test:phase8r-pool-boundary && npm run test:phase8r-ledger-post-boundary && npm run test:phase7-scoped-adapters && npm run test:phase7-plan-limit-read && npm run test:phase7-candidate-snapshot-read && npm run test:phase8-security-schema && npm run audit:wet-source && npm run typecheck"
   },
   "dependencies": {
     "typeorm": "1.1.3",

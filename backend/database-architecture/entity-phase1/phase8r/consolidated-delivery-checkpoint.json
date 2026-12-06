@@ -1,0 +1,88 @@
+{
+  "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "e7e685aff78b3923bc2ee353523586d8c0c6ec17",
+  "scope": "Consolidated Phase 8 / 8R bounded source checkpoint; do not repeat completed scoped repairs without a new defect or evidence",
+  "phase9": "NOT_STARTED",
+  "sourceInventory": {
+    "sourceFilesAtBaseline": 2171,
+    "registeredEntitySources": 27,
+    "conditionalEntitySources": 12,
+    "migrationSources": 27,
+    "remainingWithoutEntitySource": 36,
+    "frontendTreeSha": "ed45c98147b0c465eb0216aae3a8f6bfe25a33d0"
+  },
+  "currentStaticChecks": {
+    "entityFilesRead": 39,
+    "entityClassAndTableMappingsMatched": 39,
+    "nonSecurityLiteralRelationsInspected": 44,
+    "nonSecurityRelationTargetMismatches": 0,
+    "migrationsRead": 27,
+    "migrationTreeBlobMatches": 27,
+    "securityEntityMigrationAndRegistryFiles": 13,
+    "securityBlobMatches": 13,
+    "securityConditionalPairs": 5,
+    "securityPairsTransactionLockAndWriteTruncateGuardMatched": 5,
+    "securityCandidatesRegistered": 0,
+    "conditionalMissingMigrationPointersRepaired": 3,
+    "notes": "Targeted literal source checks, not full TypeORM metadata parity or whole-source AST audit. Prior regex false positives for quoted schemas corrected; other schema targets retained as qualified names."
+  },
+  "repairs": {
+    "migrationTargetsParser": "backend/src/core/database/tests/phase8r-migration-targets.mjs",
+    "auditTool": "backend/src/core/database/tests/platform-wet-source-audit.mjs",
+    "conditionalMigrationMapping": {
+      "superadmin_billing_payment_receipts": [
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796476800001-SuperadminBillingInvoices-CreateConditionalFinancialEvidence.ts",
+        "9e9c182697b51c4651dfded418d20f26827037ba"
+      ],
+      "superadmin_billing_credit_notes": [
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796476800001-SuperadminBillingInvoices-CreateConditionalFinancialEvidence.ts",
+        "9e9c182697b51c4651dfded418d20f26827037ba"
+      ],
+      "superadmin_usage_quota_requests": [
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-migrations/1796477000001-SuperadminUsageQuotaRequests-CreateConditionalQuotaRequests.ts",
+        "d862ea65bc746e1d1ad35985e1f0e0c15cf356bd"
+      ]
+    },
+    "hostGate": "npm run verify:phase8r"
+  },
+  "localVerification": {
+    "command": "node --test /tmp/phase8r/phase8r-migration-targets.test.mjs",
+    "passed": 3,
+    "failed": 0,
+    "logSha256": "92dad24830d4df0d3272edc89309dd3acac7767438dbae0c496d6a6583c5e824",
+    "localExpectedBlobs": {
+      "phase8r-migration-targets.mjs": "4234603d174180ef1bb6ad40b7970175fc2a0376",
+      "phase8r-migration-targets.test.mjs": "56b44455126979514df152090741ba3712cbe6a4"
+    },
+    "remoteBlobVerification": "PENDING_COMMIT_READBACK",
+    "previousTestRecords": "Historical tracker claims retained as historical records; not independently rerun in this session.",
+    "fullCheckout": "DNS_RESOLUTION_FAILED",
+    "fullRepositoryAudit": "DEFERRED_TO_HOST_RUNTIME",
+    "fullBuild": "DEFERRED_TO_HOST_RUNTIME",
+    "postgres": "DEFERRED_TO_HOST_RUNTIME"
+  },
+  "remainingGates": [
+    {
+      "id": "HOST_SOURCE_GATE",
+      "command": "cd backend && npm run verify:phase8r",
+      "status": "NOT_RUN_FULL_CHECKOUT_UNAVAILABLE"
+    },
+    {
+      "id": "SECURITY_AUTHORITY",
+      "status": "BLOCKED",
+      "reason": "Verified enforcement, RBAC, audit/outbox, policy baseline, provider/actor and approval contracts remain unresolved; no candidate activation."
+    },
+    {
+      "id": "RULE67_77",
+      "status": "OPEN",
+      "reason": "Mutually frozen client/host contracts and dependency evidence remain outstanding."
+    },
+    {
+      "id": "RELEASE",
+      "status": "NOT_VERIFIED",
+      "reason": "No live PostgreSQL or NestJS verification, no full source audit. Do not represent as production-ready."
+    }
+  ],
+  "nextPhasePolicy": "Do not redo scoped repairs merely to change test counts. Phase 9 remains NOT_STARTED; dependency-independent Phase 9 requires explicit scope reconciliation against unresolved blockers. No formal Phase 8R closure claimed."
+}

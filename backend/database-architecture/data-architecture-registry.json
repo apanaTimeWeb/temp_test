@@ -13174,7 +13174,9 @@
         "owner": "superadmin/billing-invoices",
         "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-payment-receipt.entity.ts",
         "className": "SuperadminBillingInvoicesPaymentReceiptEntity",
-        "activation": "BLOCKED"
+        "activation": "BLOCKED",
+        "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796476800001-SuperadminBillingInvoices-CreateConditionalFinancialEvidence.ts",
+        "migrationCurrentBlob": "9e9c182697b51c4651dfded418d20f26827037ba"
       },
       {
         "logical": "credit_notes",
@@ -13183,7 +13185,9 @@
         "owner": "superadmin/billing-invoices",
         "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-credit-note.entity.ts",
         "className": "SuperadminBillingInvoicesCreditNoteEntity",
-        "activation": "BLOCKED"
+        "activation": "BLOCKED",
+        "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796476800001-SuperadminBillingInvoices-CreateConditionalFinancialEvidence.ts",
+        "migrationCurrentBlob": "9e9c182697b51c4651dfded418d20f26827037ba"
       },
       {
         "logical": "quota_requests",
@@ -13193,7 +13197,9 @@
         "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-quota-request.entity.ts",
         "className": "SuperadminUsageQuotaRequestsQuotaRequestEntity",
         "activation": "BLOCKED",
-        "sourceCommit": "af714d3ce9c7340d815206b3b48cc2e29c16469b"
+        "sourceCommit": "af714d3ce9c7340d815206b3b48cc2e29c16469b",
+        "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-migrations/1796477000001-SuperadminUsageQuotaRequests-CreateConditionalQuotaRequests.ts",
+        "migrationCurrentBlob": "d862ea65bc746e1d1ad35985e1f0e0c15cf356bd"
       },
       {
         "logical": "feature_definitions",

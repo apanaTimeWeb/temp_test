@@ -2317,6 +2317,19 @@
       "newTestsPassed": 7,
       "isolatedStrictTypecheck": "PASS",
       "gitBlobMatches": 6
+    },
+    "consolidatedDeliveryCheckpoint": {
+      "status": "PARTIALLY_DELIVERED_BLOCKED",
+      "closure": "NOT_VERIFIED",
+      "evidence": "backend/database-architecture/entity-phase1/phase8r/consolidated-delivery-checkpoint.json",
+      "baselineCommit": "e7e685aff78b3923bc2ee353523586d8c0c6ec17",
+      "sourceInventoryReconciled": true,
+      "entityFilesRead": 39,
+      "migrationsRead": 27,
+      "securityCandidates": 5,
+      "conditionalMigrationMappingsRepaired": 3,
+      "hostCommand": "npm run verify:phase8r",
+      "phase9": "NOT_STARTED"
     }
   }
 }
