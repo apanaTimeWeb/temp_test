@@ -31,5 +31,14 @@
     "evidence": "backend/database-architecture/entity-phase1/phase13/plans-postgres-read-harness-verification.json",
     "testsExecuted": 0,
     "closure": "NOT_VERIFIED"
+  },
+  "draftValidation": {
+    "status": "INTERNAL_DRAFT_VALIDATION_SOURCE_DELIVERED",
+    "sourceCommit": "ee853c614f802b630ef71413dd77d4e6a741fe06",
+    "evidence": "backend/database-architecture/entity-phase1/phase13/plans-draft-validation-verification.json",
+    "localTestsPassed": 24,
+    "newTests": 4,
+    "strictTypecheck": "PASS_ISOLATED",
+    "closure": "NOT_VERIFIED"
   }
 }
