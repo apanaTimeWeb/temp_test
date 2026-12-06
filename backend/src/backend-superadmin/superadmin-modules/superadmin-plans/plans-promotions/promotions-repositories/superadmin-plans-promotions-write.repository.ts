@@ -1,4 +1,58 @@
-// RESPONSIBILITY: Reserve the proposed conditional implementation artifact path superadmin-plans-promotions-write.repository.ts.
-// FLOW: No runtime execution or registration. Implement only after applicability, ownership and contracts are verified.
-// STRUCTURAL_RESERVATION_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Rule 67: PENDING. Do not infer an API, table, provider, permission or migration from this filename.
+// RESPONSIBILITY: Conditional owner-local persistence primitives for the registered MASTER_DB table.
+// NOT REGISTERED: caller must first supply approved authorization, idempotency, audit/outbox and lifecycle policy.
+// This repository does not authorize a mutation, decide pricing/redemption behavior or expose a route.
+import { randomUUID } from 'node:crypto';
+import { own, uuid, validatePromotionDraft, type PromotionSnapshot } from '../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
+
+export interface WriteTransaction {
+  readonly queryRunner?: { readonly isTransactionActive: boolean } | null;
+  query(sql: string, parameters?: unknown[]): Promise<unknown>;
+}
+export interface WriteReceipt { readonly id: string; readonly revision: number; }
+const fields = ['code', 'description', 'active', 'discount_kind', 'discount_amount_minor', 'currency', 'discount_percent', 'expires_at', 'max_uses'] as const;
+const insertTypes = ['text', 'text', 'boolean', 'text', 'bigint', 'char(3)', 'numeric(7,4)', 'timestamptz', 'integer'] as const;
+const placeholders = insertTypes.map((type, i) => `$${i + 2}::${type}`).join(', ');
+const assignments = fields.map((field, i) => `${field}=$${i + 3}`).join(', ');
+const values = (candidate: PromotionSnapshot): unknown[] => [candidate.code, candidate.description, candidate.active, candidate.discountKind, candidate.discountAmountMinor, candidate.currency, candidate.discountPercent, candidate.expiresAt, candidate.maxUses];
+
+export class SuperadminPlansPromotionsWriteRepository {
+  constructor(private readonly masterDatabase: string) {
+    if (!/^[a-z][a-z0-9_]{0,62}$/.test(masterDatabase)) throw Error('PROMOTIONS.DATABASE.CONFIG_INVALID');
+  }
+
+  private async verify(transaction: WriteTransaction): Promise<void> {
+    if (transaction.queryRunner?.isTransactionActive !== true) throw Error('PROMOTIONS.WRITE.TRANSACTION_REQUIRED');
+    const rows = await transaction.query("SELECT current_database() AS database_name,current_setting('transaction_read_only',true) AS read_only");
+    const error = 'PROMOTIONS.WRITE.DATABASE_MISMATCH';
+    if (!Array.isArray(rows) || rows.length !== 1 || own(rows[0], 'database_name', error) !== this.masterDatabase || own(rows[0], 'read_only', error) !== 'off') throw Error(error);
+    if (transaction.queryRunner?.isTransactionActive !== true) throw Error('PROMOTIONS.WRITE.TRANSACTION_REQUIRED');
+  }
+
+  private receipt(rows: unknown, id: string, revision: number, conflict: boolean): WriteReceipt {
+    const error = 'PROMOTIONS.WRITE.RESULT_INVALID';
+    if (Array.isArray(rows) && rows.length === 0 && conflict) throw Error('PROMOTIONS.REVISION.CONFLICT');
+    if (!Array.isArray(rows) || rows.length !== 1 || own(rows[0], 'id', error) !== id || own(rows[0], 'revision', error) !== revision) throw Error(error);
+    return Object.freeze({ id, revision });
+  }
+
+  // Caller owns the transaction and all business decisions; only the row is inserted here.
+  async insert(transaction: WriteTransaction, draft: unknown): Promise<WriteReceipt> {
+    const id = randomUUID();
+    const candidate = validatePromotionDraft(id, 0, draft);
+    const parameters = [id, ...values(candidate), this.masterDatabase];
+    await this.verify(transaction);
+    const sql = `WITH inserted AS (INSERT INTO public.superadmin_saas_promotions (id, ${fields.join(', ')}, revision) SELECT $1::uuid, ${placeholders}, 0 WHERE current_database()=$${fields.length + 2} AND current_setting('transaction_read_only',true)='off' RETURNING id, revision) SELECT id::text AS id, revision FROM inserted`;
+    return this.receipt(await transaction.query(sql, parameters), id, 0, false);
+  }
+
+  // Atomic compare-and-swap; no implicit overwrite, deletion, or dependent financial operation.
+  async replace(transaction: WriteTransaction, id: unknown, expectedRevision: unknown, draft: unknown): Promise<WriteReceipt> {
+    if (!uuid(id) || typeof expectedRevision !== 'number' || !Number.isInteger(expectedRevision) || expectedRevision < 0 || expectedRevision > 2147483647) throw Error('PROMOTIONS.WRITE.INPUT_INVALID');
+    if (expectedRevision === 2147483647) throw Error('PROMOTIONS.REVISION.EXHAUSTED');
+    const candidate = validatePromotionDraft(id, expectedRevision, draft);
+    const parameters = [id, expectedRevision, ...values(candidate), this.masterDatabase];
+    await this.verify(transaction);
+    const sql = `WITH changed AS (UPDATE public.superadmin_saas_promotions SET ${assignments}, revision=revision+1, updated_at=CURRENT_TIMESTAMP WHERE id=$1::uuid AND revision=$2 AND deleted_at IS NULL AND current_database()=$${fields.length + 3} AND current_setting('transaction_read_only',true)='off' RETURNING id, revision) SELECT id::text AS id, revision FROM changed`;
+    return this.receipt(await transaction.query(sql, parameters), id, expectedRevision + 1, true);
+  }
+}
