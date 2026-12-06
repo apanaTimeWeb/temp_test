@@ -2274,7 +2274,7 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview",
           "status": "PARTIAL_INTERNAL_DRAFT_CONFIGURED_CREATION_ENRICHED_DIRECTORY_PENDING_ACCOUNT_AND_INVITATION_SOURCE",
-          "implementation": "PARTIAL_HOST_UNBOUND",
+          "implementation": "PARTIAL_INTERNAL_DRAFT_CONFIGURATION_DIRECTORY_PENDING_ACCOUNT_INVITATION_AND_PROOF_SOURCE",
           "verification": "ISOLATED_129_TESTS_PASS_NOT_RUNTIME",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_libraries/libraries_overview/page.tsx",
@@ -4231,7 +4231,7 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts",
           "status": "STRUCTURAL_RESERVATION_ONLY",
-          "implementation": "PARTIAL_INTERNAL_AUTHORIZED_READ_SOURCE_HOST_UNBOUND",
+          "implementation": "PARTIAL_INTERNAL_SECURITY_METADATA_AND_CONDITIONAL_SESSION_REVOKE_SOURCE",
           "verification": "NOT_RUN",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx",

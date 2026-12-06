@@ -40,7 +40,7 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview",
           "baselineImplementation": "NOT_STARTED",
-          "status": "PARTIAL_INTERNAL_DRAFT_CONFIGURED_CREATION_ENRICHED_DIRECTORY_PENDING_ACCOUNT_AND_INVITATION_SOURCE"
+          "status": "PARTIAL_INTERNAL_DRAFT_CONFIGURATION_DIRECTORY_PENDING_ACCOUNT_INVITATION_AND_PROOF_SOURCE"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration",
@@ -60,7 +60,7 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts",
           "baselineImplementation": "NOT_STARTED",
-          "status": "PARTIAL_INTERNAL_AUTHORIZED_READ_SOURCE_HOST_UNBOUND"
+          "status": "PARTIAL_INTERNAL_SECURITY_METADATA_AND_CONDITIONAL_SESSION_REVOKE_SOURCE"
         }
       ],
       "activeDomain": "superadmin-libraries"

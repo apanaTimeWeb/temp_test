@@ -300,6 +300,8 @@
     "src/core/identity/repositories/core-identity-admin-profile-write.repository.ts",
     "src/core/authorization/repositories/core-authorization-role-description-write.repository.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-user-update.service.ts",
-    "src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-services/superadmin-users-roles-permissions-role-update.service.ts"
+    "src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-services/superadmin-users-roles-permissions-role-update.service.ts",
+    "src/core/identity/repositories/core-identity-invitation-proof.repository.ts",
+    "src/core/identity/repositories/core-identity-session-revoke.repository.ts"
   ]
 }

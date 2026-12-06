@@ -3501,6 +3501,17 @@
       "evidence": "backend/database-architecture/remaining-functional-completion/phase1/users-metadata-write-verification.json",
       "closure": "NOT_VERIFIED",
       "testsWritten": 5,
+      "testsExecuted": 5,
+      "sourceCommit": "cc0d58bca25245eac0781159d3a63f341810d55c",
+      "testsPassed": 5,
+      "testsFailed": 0
+    },
+    "invitationProofAndSessionRevoke": {
+      "status": "CONDITIONAL_OWNER_PRIMITIVES_SOURCE_DELIVERED_NOT_BOUND",
+      "baselineCommit": "cc0d58bca25245eac0781159d3a63f341810d55c",
+      "evidence": "backend/database-architecture/remaining-functional-completion/phase1/invitation-proof-session-revoke-verification.json",
+      "closure": "NOT_VERIFIED",
+      "testsWritten": 5,
       "testsExecuted": 0
     }
   }

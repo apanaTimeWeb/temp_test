@@ -120,7 +120,8 @@
     "test:remaining-phase1-library-account-runtime": "node --test src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-tests/unit/superadmin-libraries-overview-account-create.test.mjs",
     "test:remaining-phase1-users-read": "node --experimental-transform-types --test src/core/identity/tests/core-identity-account-read.test.ts",
     "test:remaining-phase1-role-grants": "node --experimental-transform-types --test src/core/authorization/tests/core-authorization-grant-read.test.ts",
-    "test:remaining-phase1-metadata-writes": "node --experimental-transform-types --test src/core/authorization/tests/core-phase1-metadata-write.test.ts"
+    "test:remaining-phase1-metadata-writes": "node --experimental-transform-types --test src/core/authorization/tests/core-phase1-metadata-write.test.ts",
+    "test:remaining-phase1-invitation-session": "node --experimental-transform-types --test src/core/identity/tests/core-phase1-invitation-session.test.ts"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

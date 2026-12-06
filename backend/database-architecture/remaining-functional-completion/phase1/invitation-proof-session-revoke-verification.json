@@ -1,0 +1,23 @@
+{
+  "baselineCommit": "cc0d58bca25245eac0781159d3a63f341810d55c",
+  "sourcePaths": [
+    "backend/src/core/identity/repositories/core-identity-invitation-proof.repository.ts",
+    "backend/src/core/identity/repositories/core-identity-session-revoke.repository.ts",
+    "backend/src/core/identity/tests/core-phase1-invitation-session.test.ts"
+  ],
+  "scope": "Shared identity prerequisite: invite digest eligibility and target-bound session revocation primitives only; caller must own verified transaction, authorization, rate limiting, audit/outbox, credential policy and response handling",
+  "testsWritten": 5,
+  "testsExecuted": 0,
+  "livePostgres": "NOT_RUN",
+  "liveRedis": "NOT_RUN",
+  "fullBuild": "NOT_RUN",
+  "productionBinding": "NOT_REGISTERED",
+  "closure": "NOT_VERIFIED",
+  "frontendWrites": 0,
+  "newDependencies": 0,
+  "limitations": [
+    "Proof result is not reusable authorization; no invitation consumption, password write, MFA, login, token delivery or activation.",
+    "Exclusive assignment evidence requires cooperating owner lock discipline; live concurrency not verified.",
+    "Session revocation primitive not exposed through a service; revocation audit/event/host invalidation contract required."
+  ]
+}
