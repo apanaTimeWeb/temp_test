@@ -237,3 +237,8 @@ No frontend edits. Before activation, freeze exact backup request/response and s
 ## Phase 9 import/export contract gaps
 
 Verify actual uploaded file reference, MIME/content and upload ownership; request metadata alone is insufficient. Branch authorization and exact bigint transport require frozen contracts. No plaintext encryption password or internal artifact reference is returned. Cancellation lifecycle, snapshot ownership and safe error redaction require approved contracts. Frontend unchanged.
+
+
+## Phase 10.1 integration providers
+
+Frontend source recovered from matching archive. Gateway PATCH accepts credentials and lacks a verified host custody/response contract; fallback code merges submitted credentials into credentialsMasked and synthesizes a successful ping when network requests fail. Production must not do either. Specify masked-only responses, real ping evidence, provider/environment identity, nullable last ping representation, signed actor, concurrency/idempotency and secure credential submission before activation. No frontend changes authorized by this checkpoint.

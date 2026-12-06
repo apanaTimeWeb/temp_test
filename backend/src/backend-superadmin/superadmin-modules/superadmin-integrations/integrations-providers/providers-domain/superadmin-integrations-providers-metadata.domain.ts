@@ -1,0 +1,10 @@
+// Pure candidate vocabulary validation, not a public DTO or provider authorization.
+const categories = ['payment','messaging','email','storage','hardware','biometric'] as const;
+const environments = ['Production','Sandbox'] as const;
+const statuses = ['connected','disconnected','test_mode','degraded'] as const;
+export function validateProviderMetadata(key: unknown, category: unknown, environment: unknown, status: unknown): void {
+  if (typeof key !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(key)) throw Error('PROVIDER_KEY_INVALID');
+  if (!categories.some(v => v === category)) throw Error('PROVIDER_CATEGORY_INVALID');
+  if (!environments.some(v => v === environment)) throw Error('PROVIDER_ENVIRONMENT_INVALID');
+  if (!statuses.some(v => v === status)) throw Error('PROVIDER_STATUS_INVALID');
+}
