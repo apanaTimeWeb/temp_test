@@ -302,3 +302,8 @@ Canonical `superadmin_plans_pricing_catalog_features.md` still marks durable API
 ## Phase 13 Promotions and Plans transport freeze
 
 Promotions canonical feature specification says BLOCKED_BY_SUPPLIED_SCOPE but adapter advertises GET/POST/PUT with only code/description/active. Freeze authoritative full fields, fixed vs percent amounts/currency, expiry, maxUses, usage/reversal semantics, revision, pagination and access policy. Preserve exact bigint/numeric and null semantics; do not replace unknown usage with fixture count. Catalog changes require subscription side effect and retirement contracts. Original frontend remains unchanged.
+
+
+## Consolidated Phase 13 command-service handoff
+
+Both Plans command services and isolated unit suites are implemented conditionally. 56/56 local tests passed; 14/14 tested source hashes verified. No public route, production provider, authorization adapter or audit/outbox binding is activated. See backend/database-architecture/entity-phase1/phase13/plans-consolidated-command-verification.json and backend/database-architecture/entity-phase1/phase13/plans-activation-decision-package.md for the one consolidated activation checkpoint, proposed transport corrections and remaining Phase 12 decisions. Do not repeat internal primitive work. Full build and live PostgreSQL remain unverified.
