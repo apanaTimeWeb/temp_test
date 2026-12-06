@@ -9,7 +9,7 @@ export class SuperadminPlansPricingCatalogReadService {
  private async read<T>(operation:'READ_CATALOG'|'READ_PLAN',id:string|undefined,work:(q:CatalogQuery)=>Promise<T>):Promise<T>{
   const authorize=async()=>{const grant=await this.authority.authorize(operation,id),e='PLANS.READ.FORBIDDEN';const actor=own(grant,'actorId',e);if(!uuid(actor)||own(grant,'allowed',e)!==true||(id!==undefined&&own(grant,'planId',e)!==id))throw Error(e);return actor;};
   const actor=await authorize();if(!this.source.isInitialized||this.source.options.type!=='postgres'||this.source.options.database!==this.masterDatabase)throw Error('PLANS.DATABASE.SOURCE_INVALID');
-  const result=await this.source.transaction('REPEATABLE READ',async q=>{await q.query('SET TRANSACTION READ ONLY');const value=await work(q);if(await authorize()!==actor)throw Error('PLANS.READ.FORBIDDEN');return value;});
+  const result=await this.source.transaction('REPEATABLE READ',async q=>{await q.query('SET TRANSACTION READ ONLY');return work(q);});
   if(await authorize()!==actor)throw Error('PLANS.READ.FORBIDDEN');return result;
  }
  async list(input:unknown={}):Promise<CatalogResult>{const f=page(input);return this.read('READ_CATALOG',undefined,q=>this.repository.list(q,f));}
