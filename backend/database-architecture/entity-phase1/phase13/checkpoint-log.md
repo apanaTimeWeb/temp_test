@@ -14,3 +14,8 @@
 ## Consolidated Phase 13 command-service handoff
 
 Both Plans command services and isolated unit suites are implemented conditionally. 56/56 local tests passed; 14/14 tested source hashes verified. No public route, production provider, authorization adapter or audit/outbox binding is activated. See backend/database-architecture/entity-phase1/phase13/plans-consolidated-command-verification.json and backend/database-architecture/entity-phase1/phase13/plans-activation-decision-package.md for the one consolidated activation checkpoint, proposed transport corrections and remaining Phase 12 decisions. Do not repeat internal primitive work. Full build and live PostgreSQL remain unverified.
+
+
+## Command composition verification and remaining foundation defects
+
+Both conditional command services now fail before policy/effects if the transaction ends during lock/write, and verify the locked revision. 62 unit tests plus 6 composed tests passed using real core retry, service and owner repository code with SQL doubles; 18 local blobs matched GitHub. Disposable PostgreSQL command retry/rollback harnesses extended but not executed. Rule 30: registered audit schema lacks actor_role, old_value, new_value, ip_address; Rule 50: expected central event registry path returned 404. Shared-owner compatibility and schema/registry repair design are required, with no invented historical data or event types. backend/database-architecture/entity-phase1/phase13/plans-command-composition-verification.json. No production adapter binding or phase closure. Stop repeating completed internal layers; resolve the outstanding approved contract gates as one batch.
