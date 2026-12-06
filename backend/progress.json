@@ -768,11 +768,35 @@
         "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-migrations/1796477600002-SuperadminExportManagement-CreateConditionalTransfer.ts",
         "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-tests/unit/superadmin-export-management-conditional-transfer.test.ts"
       ],
-      "verification": "SOURCE_TEST_WRITTEN_NOT_RUN",
+      "verification": "NATIVE_ISOLATED_TESTS_AND_COMMITTED_SOURCE_READBACK",
       "postgres": "DEFERRED_TO_HOST_RUNTIME",
       "activation": "BLOCKED_BY_EXISTING_HOST_CONTRACTS",
       "closure": "NOT_VERIFIED",
-      "evidence": "backend/database-architecture/entity-phase1/phase9/export-schema-repair-verification.json"
+      "evidence": "backend/database-architecture/entity-phase1/phase9/export-schema-repair-verification.json",
+      "sourceCommit": "cf2cbfc52816faaaf3321a5a50e203d7d41bd5b3",
+      "nativeTestsPassed": 8,
+      "nativeTestsFailed": 0,
+      "migrationMockTestsPassed": 5,
+      "domainTestsPassed": 3,
+      "localRemoteBlobMatches": 4,
+      "localRemoteBlobHashes": {
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-domain/superadmin-export-management-metadata.domain.ts": "9f63f006b4acbdcfa7558dd958a7034944eb6d8a",
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-tests/unit/superadmin-export-management-conditional-transfer.test.ts": "534648336945642c5f05e34fc137b5b761221751",
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-tests/unit/superadmin-export-management-metadata.test.ts": "6ac6787931af5d1786c2b95275e4517b51a489b5",
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-migrations/1796477600002-SuperadminExportManagement-CreateConditionalTransfer.ts": "79d1bd91581aca338ead24cf21b5d317518ced42"
+      },
+      "strictDomainTypecheck": "PASS",
+      "nodeVersion": "22.16.0",
+      "typescriptVersion": "5.8.3",
+      "commands": [
+        "node --experimental-transform-types --test management-tests/unit/*.ts",
+        "tsc --strict --target es2022 --noEmit management-domain/*.ts"
+      ],
+      "fullBuild": "NOT_RUN",
+      "checkoutProbe": "git ls-remote failed: Could not resolve host: github.com",
+      "verificationLimits": "Tests were executed on reconstructed GitHub blob-identical isolated sources; migration tests use a mock QueryRunner, not PostgreSQL. Entity decorators were read back, not full TypeORM build. No runtime or closure claim.",
+      "frontendChanged": false,
+      "delivery": "PARTIALLY_DELIVERED_BLOCKED"
     }
   }
 }
