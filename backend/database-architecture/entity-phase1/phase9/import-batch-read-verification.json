@@ -1,0 +1,39 @@
+{
+  "status": "CONDITIONAL_READ_SOURCE_IMPLEMENTED_HOST_UNBOUND",
+  "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+  "baselineCommit": "057cbc067834b9f269d58e4cb1d069ed7fe40df2",
+  "scope": "import-migration batch metadata only",
+  "sourcePaths": [
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-tenant-batch-read.repository.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-tests/unit/superadmin-import-migration-tenant-batch-read.test.ts"
+  ],
+  "recovery": {
+    "lastDurableState": "057cbc067834b9f269d58e4cb1d069ed7fe40df2",
+    "previousEntities": "READ_BACK_NOT_RUNTIME_VERIFIED",
+    "newRepository": "EXPECTED_BUT_NOT_PRESENT_AT_BASELINE",
+    "newTest": "EXPECTED_BUT_NOT_PRESENT_AT_BASELINE"
+  },
+  "nativeMockTestsPassed": 7,
+  "nativeMockTestsFailed": 0,
+  "strictIsolatedRepositoryTypecheck": "PASS",
+  "localTestedBlobHashes": {
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-tenant-batch-read.repository.ts": "a4d214f420a73f8ecda7fc38ab526f955cbae33a",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-tests/unit/superadmin-import-migration-tenant-batch-read.test.ts": "152045211bfad654f7230529a2d3f4f820a73ece"
+  },
+  "nodeVersion": "22.16.0",
+  "typescriptVersion": "5.8.3",
+  "testCommand": "npm run test:phase9-import-batch-read",
+  "localTestCommand": "node --experimental-transform-types --test migration-tests/unit/*.ts",
+  "localTypecheck": "tsc --strict --target es2022 --noEmit migration-repositories/*.ts",
+  "verificationLimits": "Executed on isolated new sources with mocked SQL and authorization ports; no live DB or verified host RBAC. Prior historical test counts not re-executed.",
+  "postgres": "DEFERRED_TO_HOST_RUNTIME",
+  "fullBuild": "NOT_RUN",
+  "checkout": "git ls-remote failed: Could not resolve host: github.com",
+  "frontendWrites": 0,
+  "registeredEntitiesUnchanged": 27,
+  "totalEntitySourcesUnchanged": 51,
+  "totalMigrationSourcesUnchanged": 32,
+  "activation": "UNREGISTERED; Rule 67/77 host authority, database identity, actor binding, error envelope mapping and privacy/retention review required",
+  "closure": "NOT_VERIFIED",
+  "phase10": "NOT_STARTED"
+}
