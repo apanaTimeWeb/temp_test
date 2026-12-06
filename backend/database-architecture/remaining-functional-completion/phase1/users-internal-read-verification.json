@@ -14,7 +14,7 @@
   "newDependencies": 0,
   "entityOrMigrationChanges": 0,
   "testsWritten": 6,
-  "testsExecuted": 0,
+  "testsExecuted": 6,
   "fullBuild": "NOT_RUN",
   "livePostgres": "NOT_RUN",
   "liveRedis": "NOT_RUN",
@@ -27,5 +27,17 @@
     "User mutations",
     "MFA semantics and activation",
     "Full production verification"
-  ]
+  ],
+  "sourceCommit": "fcea5ae6e427188eca655e721a376b4ab5e6dc5d",
+  "testsPassed": 6,
+  "testsFailed": 0,
+  "testScope": "Node 22.16.0, isolated SQL doubles; both read repositories, test source and runtime database-policy dependency matched committed Git blob hashes. Service wrappers, real DB and host not executed.",
+  "matchedGitBlobs": {
+    "backend/src/core/authorization/repositories/core-authorization-role-read.repository.ts": "4f05ef9c0359675f9f3f7ab4c5518696a44b81af",
+    "backend/src/core/database/database-policy.ts": "e679d31baec5d678e86c388480e581d7d962f104",
+    "backend/src/core/identity/repositories/core-identity-account-read.repository.ts": "906cbf449cb6f9753b00516d33b8710307ae8607",
+    "backend/src/core/identity/tests/core-identity-account-read.test.ts": "8499b97cdc8dcd63a455597781b31bb976c340df"
+  },
+  "checkout": "BLOCKED_DNS",
+  "ciPushRuns": 0
 }
