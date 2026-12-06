@@ -15,7 +15,8 @@ import {SuperadminLibrariesOverviewReadRepository,type LibraryPage,type LibraryS
 type Action='LIST'|'DETAIL'|'CREATE'|'REPLACE';
 export interface LibraryRuntimeConfig {readonly masterDatabase:string;readonly scopeKey:string;readonly platform:PlatformPolicyConfiguration;readonly permissions:Readonly<Record<Action,string>>;readonly redis:{namespace:string;ttlMs:number}}
 export interface LibraryRequest {readonly token:string;readonly requestId:string;readonly ipAddress:string|null}
-export interface LibraryOperations {list(page:number,limit:number):Promise<Readonly<LibraryPage>>;detail(id:string):Promise<Readonly<LibrarySummary>|null>;create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>}
+import {normalizeLibraryDirectoryFilter} from '../overview-domain/superadmin-libraries-overview-directory-filter.domain.ts';
+export interface LibraryOperations {listFiltered(page:number,limit:number,input:unknown):Promise<Readonly<LibraryPage>>;list(page:number,limit:number):Promise<Readonly<LibraryPage>>;detail(id:string):Promise<Readonly<LibrarySummary>|null>;create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>}
 export interface LibraryRuntime {forRequest(input:LibraryRequest):Promise<LibraryOperations>}
 export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlatformIdentityPort,redis:RedisLeaseCommandPort,c:LibraryRuntimeConfig,report:(code:'RELEASE_FAILED'|'LEASE_EXPIRED')=>void):Promise<LibraryRuntime>{
  const permissions=Object.freeze({...c.permissions}),keys=[permissions.LIST,permissions.DETAIL,permissions.CREATE,permissions.REPLACE],db=c.masterDatabase,scopeKey=c.scopeKey;
@@ -36,6 +37,6 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
     await outbox.append(tx,{eventType:type,aggregateId:result.id,revision:result.revision,requestId,libraryId:result.id});return result;
    }))).value;
   }
-  return Object.freeze({async list(page:number,limit:number):Promise<Readonly<LibraryPage>>{return read('LIST',tx=>reads.list(tx,page,limit));},async detail(id:string):Promise<Readonly<LibrarySummary>|null>{return read('DETAIL',tx=>reads.detail(tx,id));},async create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{return mutate(null,null,key,input);},async replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{invariant(uuid(id)&&Number.isInteger(expected)&&expected>=0&&expected<2147483647,'LIBRARY.DRAFT.INVALID');return mutate(id.toLowerCase(),expected,key,input);}});
+  return Object.freeze({async listFiltered(page:number,limit:number,input:unknown):Promise<Readonly<LibraryPage>>{const filter=normalizeLibraryDirectoryFilter(input);return read('LIST',tx=>reads.listFiltered(tx,page,limit,filter));},async list(page:number,limit:number):Promise<Readonly<LibraryPage>>{return read('LIST',tx=>reads.list(tx,page,limit));},async detail(id:string):Promise<Readonly<LibrarySummary>|null>{return read('DETAIL',tx=>reads.detail(tx,id));},async create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{return mutate(null,null,key,input);},async replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{invariant(uuid(id)&&Number.isInteger(expected)&&expected>=0&&expected<2147483647,'LIBRARY.DRAFT.INVALID');return mutate(id.toLowerCase(),expected,key,input);}});
  }});
 }
