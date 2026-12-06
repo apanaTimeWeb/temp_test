@@ -1,7 +1,12 @@
 // RESPONSIBILITY: The sole host event registry; no implicit or runtime registration.
-// No approved event names were verified in the active Plans contracts. Fail closed until frozen.
+// Approved greenfield Plans metadata producer contract v1. No consumers or publisher are activated.
 import { invariant } from './database/database-policy.ts';
-export const EVENT_REGISTRY: Readonly<Record<string, readonly number[]>> = Object.freeze(Object.create(null));
+export const RESOURCE_CHANGE_EVENT_TYPES = Object.freeze(['PLANS.PRICING_PLAN.CREATED','PLANS.PRICING_PLAN.UPDATED','PLANS.PROMOTION.CREATED','PLANS.PROMOTION.UPDATED'] as const);
+export type ResourceChangeEventType = typeof RESOURCE_CHANGE_EVENT_TYPES[number];
+export const EVENT_REGISTRY: Readonly<Record<string, readonly number[]>> = Object.freeze(Object.assign(Object.create(null),Object.fromEntries(RESOURCE_CHANGE_EVENT_TYPES.map(name=>[name,Object.freeze([1])]))));
+export function isResourceChangeEvent(value:unknown):value is ResourceChangeEventType {
+ return typeof value==='string' && RESOURCE_CHANGE_EVENT_TYPES.some(name=>name===value);
+}
 export function isCanonicalEventName(value: unknown): value is string {
   return typeof value === 'string' && /^[A-Z][A-Z0-9_]{0,63}\.[A-Z][A-Z0-9_]{0,63}\.[A-Z][A-Z0-9_]{0,63}$/.test(value);
 }

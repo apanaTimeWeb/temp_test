@@ -1,0 +1,36 @@
+// RESPONSIBILITY: Bind existing read service to verified platform permission evidence.
+// Two authorization checks use separate short transactions; never nest a pool lease during business reads.
+import type {CorePlatformCommandPolicyService} from '../../../../../core/authorization/services/core-platform-command-policy.service.ts';
+import {uuid,own,type PlanSnapshot} from '../pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts';
+import type {CatalogResult} from '../pricing-catalog-repositories/superadmin-plans-pricing-catalog-read.repository.ts';
+import {SuperadminPlansPricingCatalogReadService,type CatalogAuthority,type MasterCatalogSource} from './superadmin-plans-pricing-catalog-read.service.ts';
+import type {WriteTransaction} from '../pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.ts';
+interface VerifiedReadSource extends MasterCatalogSource {
+ transaction<T>(isolation:'REPEATABLE READ',work:(tx:WriteTransaction)=>Promise<T>):Promise<T>;
+}
+interface ReadRequest {readonly actorId:string;readonly accessToken:string;}
+export class SuperadminPlansPricingCatalogQueryActivationService {
+ private readonly listPermission:string;private readonly detailPermission:string;
+ constructor(private readonly source:VerifiedReadSource,private readonly masterDatabase:string,private readonly policy:Pick<CorePlatformCommandPolicyService,'authorize'>,config:{readonly listPermission:string;readonly detailPermission:string}){
+  const valid=(x:unknown):x is string=>typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(x);
+  if(!valid(config.listPermission)||!valid(config.detailPermission))throw Error('PLANS.QUERY.CONFIG_INVALID');
+  this.listPermission=config.listPermission;this.detailPermission=config.detailPermission;
+ }
+ private bind(request:ReadRequest):SuperadminPlansPricingCatalogReadService {
+  const actorId=own(request,'actorId','PLANS.QUERY.FORBIDDEN'),token=own(request,'accessToken','PLANS.QUERY.FORBIDDEN');
+  if(!uuid(actorId)||typeof token!=='string'||token.length===0||token.length>16384||!this.source.isInitialized||this.source.options.type!=='postgres'||this.source.options.database!==this.masterDatabase)throw Error('PLANS.QUERY.FORBIDDEN');
+  const authority:CatalogAuthority={authorize:async(operation,id)=>{
+   const result=await this.source.transaction('REPEATABLE READ',async tx=>{
+    if(tx.queryRunner?.isTransactionActive!==true)throw Error('PLANS.QUERY.TRANSACTION_REQUIRED');
+    await tx.query('SET TRANSACTION READ ONLY');
+    const grant=await this.policy.authorize(tx,token,operation==='READ_CATALOG'?this.listPermission:this.detailPermission,false);
+    if(tx.queryRunner?.isTransactionActive!==true||grant.actorId!==actorId)throw Error('PLANS.QUERY.FORBIDDEN');
+    return Object.freeze({actorId,allowed:true,planId:id});
+   });
+   return result;
+  }};
+  return new SuperadminPlansPricingCatalogReadService(this.source,this.masterDatabase,authority);
+ }
+ async list(request:ReadRequest,input:unknown={}):Promise<CatalogResult>{return this.bind(request).list(input);}
+ async detail(request:ReadRequest,id:unknown):Promise<PlanSnapshot|null>{return this.bind(request).detail(id);}
+}
