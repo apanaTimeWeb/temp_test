@@ -3006,6 +3006,16 @@
       "newTests": 18,
       "strictTypecheck": "PASS_ISOLATED_14_FILES",
       "closure": "NOT_VERIFIED"
+    },
+    "commandComposition": {
+      "status": "CONDITIONAL_COMMAND_COMPOSITION_VERIFIED_WITH_SQL_DOUBLE",
+      "sourceCommit": "c89b8cd01af9171a8deb8280b6d796136316939f",
+      "evidence": "backend/database-architecture/entity-phase1/phase13/plans-command-composition-verification.json",
+      "unitTestsPassed": 62,
+      "compositionTestsPassed": 6,
+      "strictTypecheck": "PASS_ISOLATED_14_PLANS_TS_FILES",
+      "livePostgres": "NOT_RUN",
+      "closure": "NOT_VERIFIED"
     }
   }
 }
