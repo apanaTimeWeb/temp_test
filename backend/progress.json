@@ -2977,6 +2977,15 @@
       "newTests": 4,
       "strictTypecheck": "PASS_ISOLATED",
       "closure": "NOT_VERIFIED"
+    },
+    "conditionalWriteRepository": {
+      "status": "CONDITIONAL_WRITE_REPOSITORY_SOURCE_DELIVERED_NOT_REGISTERED",
+      "sourceCommit": "94b8536d4264c6b214273c1cd00cfae74d26977b",
+      "evidence": "backend/database-architecture/entity-phase1/phase13/plans-conditional-write-repository-verification.json",
+      "localTestsPassed": 32,
+      "newTests": 8,
+      "strictTypecheck": "PASS_ISOLATED_10_FILES",
+      "closure": "NOT_VERIFIED"
     }
   }
 }
