@@ -11,6 +11,19 @@ export class CoreAuditLogsEntity extends ImmutableBaseEntity {
   @Column({"name":"actor_id","type":"uuid","nullable":true})
   declare actorId: string | null;
 
+  // Nullable for immutable legacy records and non-HTTP contexts; sensitive evidence is opt-in on reads.
+  @Column({"name":"actor_role","type":"text","nullable":true})
+  declare actorRole: string | null;
+
+  @Column({"name":"old_value","type":"jsonb","nullable":true,"select":false})
+  declare oldValue: unknown | null;
+
+  @Column({"name":"new_value","type":"jsonb","nullable":true,"select":false})
+  declare newValue: unknown | null;
+
+  @Column({"name":"ip_address","type":"inet","nullable":true,"select":false})
+  declare ipAddress: string | null;
+
   @Column({"name":"operation","type":"text","nullable":false})
   declare operation: string;
 

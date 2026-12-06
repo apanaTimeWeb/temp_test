@@ -14,7 +14,7 @@ test('conditional receipt and credit tables reject every insert; explicit revers
   await ds.initialize();
   assert.equal((await ds.query('SELECT current_database() AS n'))[0].n,database);
   assert.equal((await ds.query("SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f','S')"))[0].n,0);
-  assert.equal((await ds.runMigrations({transaction:'all'})).length,14);
+  assert.equal((await ds.runMigrations({transaction:'all'})).length,15);
   for(const t of tables)assert.equal((await ds.query('SELECT to_regclass($1) AS name',['public.'+t]))[0].name,null);
   const migration=new SuperadminBillingInvoicesCreateConditionalFinancialEvidence1796476800001();
   await ds.transaction(async m=>{assert.ok(m.queryRunner?.isTransactionActive);await migration.up(m.queryRunner)});

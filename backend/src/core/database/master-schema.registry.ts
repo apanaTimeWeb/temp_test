@@ -23,6 +23,8 @@ import { CoreAuditCreateAuditRecords1796474027898 } from '../audit/migrations/ma
 import { CoreEventInfrastructureCreateEventsAndOutbox1796474027905 } from '../event-infrastructure/migrations/master/1796474027905-CoreEventInfrastructure-CreateEventsAndOutbox.js';
 import { CoreIdempotencyCreateDurableIdempotency1796474027911 } from '../idempotency/migrations/master/1796474027911-CoreIdempotency-CreateDurableIdempotency.js';
 
+import { CoreAuditAddChangeEvidence1796478000000 } from '../audit/migrations/master/1796478000000-CoreAudit-AddChangeEvidence.js';
+
 export const MASTER_CORE_ENTITIES = [
   CoreUsersEntity,
   CoreLibrariesEntity,
@@ -49,4 +51,5 @@ export const MASTER_CORE_MIGRATIONS = [
   CoreAuditCreateAuditRecords1796474027898,
   CoreEventInfrastructureCreateEventsAndOutbox1796474027905,
   CoreIdempotencyCreateDurableIdempotency1796474027911,
+  CoreAuditAddChangeEvidence1796478000000,
 ];

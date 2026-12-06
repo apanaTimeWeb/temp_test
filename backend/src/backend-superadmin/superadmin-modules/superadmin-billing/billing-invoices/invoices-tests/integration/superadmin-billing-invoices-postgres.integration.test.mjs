@@ -13,7 +13,7 @@ test('invoice draft and line scope, currency and financial guards',async()=>{
     await s.initialize();
     assert.equal((await s.query('SELECT current_database() AS n'))[0].n,database);
     assert.equal((await s.query("SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f','S')"))[0].n,0);
-    assert.equal((await s.runMigrations({transaction:'all'})).length,14);
+    assert.equal((await s.runMigrations({transaction:'all'})).length,15);
     const lib=randomUUID(),other=randomUUID(),plan=randomUUID(),sub=randomUUID(),invoice=randomUUID(),item=randomUUID();
     for(const [id,code] of [[lib,'INV1'],[other,'INV2']])await s.query("INSERT INTO public.libraries(id,code,name,city,status,revision) VALUES ($1,$2,'Draft library','Patna','DRAFT',0)",[id,code]);
     await s.query("INSERT INTO public.superadmin_saas_plans(id,name,currency,monthly_minor,is_popular,active,revision) VALUES ($1,'Plan','INR',10000,false,true,0)",[plan]);
@@ -29,6 +29,7 @@ test('invoice draft and line scope, currency and financial guards',async()=>{
     await assert.rejects(s.query(line,[randomUUID(),invoice,lib,10000,'USD']),e=>e.code==='23503');
     await assert.rejects(s.query(line,[randomUUID(),invoice,lib,9999,'INR']),e=>e.code==='23514');
     await assert.rejects(s.query("DELETE FROM public.superadmin_billing_invoices WHERE id=$1",[invoice]),e=>e.code==='23503');
+    await s.undoLastMigration({transaction:'all'}); // empty additive audit evidence columns
     await s.undoLastMigration({transaction:'all'}); // empty platform accounting ledger
     await assert.rejects(s.undoLastMigration({transaction:'all'}),/Refusing to drop nonempty/);
   }finally{if(s.isInitialized)await s.destroy();}

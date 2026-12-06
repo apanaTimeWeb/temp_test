@@ -14,7 +14,7 @@ test("onboarding draft constraints",async()=>{
     await source.initialize();
     assert.equal((await source.query('SELECT current_database() AS n'))[0].n,database);
     assert.equal((await source.query("SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f','S')"))[0].n,0,'test database public schema must be empty');
-    assert.equal((await source.runMigrations({transaction:'all'})).length,14);
+    assert.equal((await source.runMigrations({transaction:'all'})).length,15);
     const library=randomUUID();
     await source.query("INSERT INTO public.libraries(id,code,name,city,status,revision) VALUES ($1,'WET1','Test library','Test city','DRAFT',0)",[library]);
     const actor=randomUUID();

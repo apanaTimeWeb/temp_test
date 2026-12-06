@@ -14,7 +14,7 @@ test('balanced immutable platform journal, scope, sealing and reversal',async()=
   await ds.initialize();
   assert.equal((await ds.query('SELECT current_database() AS n'))[0].n,database);
   assert.equal((await ds.query("SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f','S')"))[0].n,0);
-  assert.equal((await ds.runMigrations({transaction:'all'})).length,14);
+  assert.equal((await ds.runMigrations({transaction:'all'})).length,15);
   const gym=randomUUID(),other=randomUUID(),a=randomUUID(),b=randomUUID(),foreign=randomUUID(),usd=randomUUID(),original=randomUUID(),reversal=randomUUID();
   for(const [id,code] of [[gym,'LGR1'],[other,'LGR2']])await ds.query("INSERT INTO public.libraries(id,code,name,city,status,revision) VALUES ($1,$2,'Fixture library','Patna','DRAFT',0)",[id,code]);
   for(const [id,g,currency,code] of [[a,gym,'INR','A'],[b,gym,'INR','B'],[foreign,other,'INR','A'],[usd,gym,'USD','A']])await ds.query('INSERT INTO '+A+"(id,gym_id,account_code,account_type,currency,status) VALUES ($1,$2,$3,'ASSET',$4,'ACTIVE')",[id,g,code,currency]);
@@ -39,6 +39,7 @@ test('balanced immutable platform journal, scope, sealing and reversal',async()=
   await ds.transaction(async m=>{await journal(m,reversal,original);await line(m,reversal,a,'CREDIT','9007199254740993');await line(m,reversal,b,'DEBIT','9007199254740993')});
   await rejects(ds.transaction(async m=>{await journal(m,randomUUID(),original)}));
   assert.equal((await ds.query('SELECT count(*)::int AS n FROM '+E+' WHERE gym_id=$1',[gym]))[0].n,4);
+  await ds.undoLastMigration({transaction:'all'}); // empty additive audit evidence columns
   await assert.rejects(ds.undoLastMigration({transaction:'all'}),/Refusing to drop nonempty/);
  }finally{if(ds.isInitialized)await ds.destroy()}
 });

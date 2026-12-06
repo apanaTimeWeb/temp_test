@@ -13029,7 +13029,43 @@
         "scope": "MASTER_GLOBAL",
         "owner": "src/core/audit",
         "entity": "backend/src/core/audit/repositories/core-audit-logs.entity.ts",
-        "className": "CoreAuditLogsEntity"
+        "className": "CoreAuditLogsEntity",
+        "additiveMigrations": [
+          "backend/src/core/audit/migrations/master/1796478000000-CoreAudit-AddChangeEvidence.ts"
+        ],
+        "schemaAmendment": {
+          "rule": "30",
+          "columns": [
+            {
+              "name": "actor_role",
+              "type": "text",
+              "nullable": true
+            },
+            {
+              "name": "old_value",
+              "type": "jsonb",
+              "nullable": true
+            },
+            {
+              "name": "new_value",
+              "type": "jsonb",
+              "nullable": true
+            },
+            {
+              "name": "ip_address",
+              "type": "inet",
+              "nullable": true
+            }
+          ],
+          "legacyBackfill": false,
+          "sourceRegistration": "REGISTERED_NOT_EXECUTED",
+          "canonicalMapping": {
+            "action": "operation",
+            "entity_type": "resource_type",
+            "entity_id": "resource_id",
+            "timestamp": "occurred_at"
+          }
+        }
       },
       {
         "logical": "events_log",

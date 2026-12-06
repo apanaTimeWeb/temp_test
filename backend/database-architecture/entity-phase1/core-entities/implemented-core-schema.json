@@ -4,8 +4,8 @@
   "approval": "User explicitly approved enterprise design decisions and requested integration guide for frontend corrections. Does not certify runtime or full mutual UI contract.",
   "stats": {
     "entities": 16,
-    "migrations": 7,
-    "columns": 171,
+    "migrations": 8,
+    "columns": 175,
     "foreignKeys": 16,
     "logicalReferences": 1,
     "uniqueConstraints": 12,
@@ -2041,6 +2041,38 @@
           "nullable": false,
           "default": "database clock proposed",
           "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "actor_role",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "RULE_30_ADDITIVE_SOURCE_REPAIR",
+          "qualification": "No legacy backfill; current writer requires reviewed context."
+        },
+        {
+          "name": "old_value",
+          "type": "jsonb",
+          "nullable": true,
+          "default": null,
+          "origin": "RULE_30_ADDITIVE_SOURCE_REPAIR",
+          "qualification": "No legacy backfill; current writer requires reviewed context."
+        },
+        {
+          "name": "new_value",
+          "type": "jsonb",
+          "nullable": true,
+          "default": null,
+          "origin": "RULE_30_ADDITIVE_SOURCE_REPAIR",
+          "qualification": "No legacy backfill; current writer requires reviewed context."
+        },
+        {
+          "name": "ip_address",
+          "type": "inet",
+          "nullable": true,
+          "default": null,
+          "origin": "RULE_30_ADDITIVE_SOURCE_REPAIR",
+          "qualification": "No legacy backfill; current writer requires reviewed context."
         }
       ],
       "pk": "PK_audit_logs",
@@ -2677,6 +2709,18 @@
       "owner": "idempotency",
       "stream": "MASTER_DB",
       "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    },
+    {
+      "path": "backend/src/core/audit/migrations/master/1796478000000-CoreAudit-AddChangeEvidence.ts",
+      "className": "CoreAuditAddChangeEvidence1796478000000",
+      "timestamp": 1796478000000,
+      "tables": [
+        "audit_logs"
+      ],
+      "owner": "audit",
+      "stream": "MASTER_DB",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE",
+      "qualification": "Source registered; live execution not verified; existing rows preserved."
     }
   ],
   "decisions": [
