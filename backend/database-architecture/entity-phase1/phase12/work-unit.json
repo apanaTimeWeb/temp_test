@@ -31,8 +31,8 @@
     }
   ],
   "closure": "NOT_VERIFIED",
-  "latestSourceRepair": "Registered Branches directory read",
-  "latestSourceCommit": "b647f7d160299be9facafa18f18c3e4091c51446",
-  "latestEvidence": "backend/database-architecture/entity-phase1/phase12/branch-directory-read-verification.json",
-  "next": "Resolve four external candidate decisions; verify real Branches directory authorization, cross-tenant listing and owner projections; bind read source and then complete branch detail/write/manager flows with approved contracts."
+  "latestSourceRepair": "Branch detail and conditional mutation source",
+  "latestSourceCommit": "3a2390fca62491f01bbd4ed4bfb4e96153103d5e",
+  "latestEvidence": "backend/database-architecture/entity-phase1/phase12/branch-detail-mutation-verification.json",
+  "next": "Verify and bind shared tenant transaction/authority/audit/idempotency infrastructure; finish Branches operational contracts and APIs before claiming complete. Four prior entity applicability decisions remain open."
 }

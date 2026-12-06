@@ -287,3 +287,8 @@ General PATCH/reset sends all domains and a scrubbed bypass field; freeze owner-
 ## Phase 12 Branches directory contract
 
 Current list/detail API omits authoritative library binding; adapter fabricates default library ID/name, manager/admin/contact, plan and metrics when metadata is absent. Freeze global directory versus explicitly tenant-scoped query, signed scope and complete response with real owner-derived fields. Preserve unknown/null capacity, no fixture metrics or names, canonical manager identity rather than arbitrary name/email/phone, and verified revision/If-Match semantics. Frontend unchanged.
+
+
+## Phase 12 Branch mutation contract
+
+Freeze trusted library scope and canonical manager user identity instead of resolving from arbitrary contact fields. Create/edit input must distinguish branch-owned profile, quota/capacity reservation, shifts and allowed-module ownership; do not silently drop features. Require revision/CAS and durable idempotency/audit. Lifecycle and branch closure require authoritative dependency checks; the client-supplied `memberDues` is not evidence of settlement. No frontend changes.
