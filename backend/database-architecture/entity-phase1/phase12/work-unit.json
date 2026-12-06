@@ -31,8 +31,8 @@
     }
   ],
   "closure": "NOT_VERIFIED",
-  "latestSourceRepair": "Branch detail and conditional mutation source",
-  "latestSourceCommit": "3a2390fca62491f01bbd4ed4bfb4e96153103d5e",
-  "latestEvidence": "backend/database-architecture/entity-phase1/phase12/branch-detail-mutation-verification.json",
-  "next": "Verify and bind shared tenant transaction/authority/audit/idempotency infrastructure; finish Branches operational contracts and APIs before claiming complete. Four prior entity applicability decisions remain open."
+  "latestSourceRepair": "Branch read-only transaction composition",
+  "latestSourceCommit": "939c8cc0ea8b1ce255eb4171ffaf9137e1177e72",
+  "latestEvidence": "backend/database-architecture/entity-phase1/phase12/branch-read-binding-verification.json",
+  "next": "Resolve shared host authentication/permission and tenant-local durable command transaction contracts; verify read composition against installed TypeORM/PostgreSQL before public activation."
 }
