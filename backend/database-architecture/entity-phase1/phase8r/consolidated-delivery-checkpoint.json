@@ -55,12 +55,14 @@
       "phase8r-migration-targets.mjs": "4234603d174180ef1bb6ad40b7970175fc2a0376",
       "phase8r-migration-targets.test.mjs": "56b44455126979514df152090741ba3712cbe6a4"
     },
-    "remoteBlobVerification": "PENDING_COMMIT_READBACK",
+    "remoteBlobVerification": "2_OF_2_EXACT_MATCH",
     "previousTestRecords": "Historical tracker claims retained as historical records; not independently rerun in this session.",
     "fullCheckout": "DNS_RESOLUTION_FAILED",
     "fullRepositoryAudit": "DEFERRED_TO_HOST_RUNTIME",
     "fullBuild": "DEFERRED_TO_HOST_RUNTIME",
-    "postgres": "DEFERRED_TO_HOST_RUNTIME"
+    "postgres": "DEFERRED_TO_HOST_RUNTIME",
+    "auditToolCommittedBlob": "4d0095f678aadcfe8e3e5cfea8dc42723c5094bb",
+    "auditToolFullIntegration": "DEFERRED_TO_HOST_RUNTIME"
   },
   "remainingGates": [
     {
@@ -84,5 +86,6 @@
       "reason": "No live PostgreSQL or NestJS verification, no full source audit. Do not represent as production-ready."
     }
   ],
-  "nextPhasePolicy": "Do not redo scoped repairs merely to change test counts. Phase 9 remains NOT_STARTED; dependency-independent Phase 9 requires explicit scope reconciliation against unresolved blockers. No formal Phase 8R closure claimed."
+  "nextPhasePolicy": "Do not redo scoped repairs merely to change test counts. Phase 9 remains NOT_STARTED; dependency-independent Phase 9 requires explicit scope reconciliation against unresolved blockers. No formal Phase 8R closure claimed.",
+  "sourceCommit": "7d42223cfa654598fe0c7c9ee4ff06ef88fd8bfd"
 }
