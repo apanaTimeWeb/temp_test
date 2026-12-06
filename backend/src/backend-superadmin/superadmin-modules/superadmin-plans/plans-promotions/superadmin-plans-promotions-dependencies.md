@@ -8,3 +8,10 @@ Status: NOT_VERIFIED. No sibling imports or external dependencies approved by th
   - Contract status: SOURCE_ROUTE_VERIFIED; BACKEND_DESIGN_PROPOSED
 
 Owner contracts, event registry, tenant scope and data ownership require verification before implementation.
+
+
+## Approved metadata candidate dependency map
+- Owns registered MASTER_DB superadmin_saas_promotions. Conditional superadmin_plans_promotion_redemptions candidate remains unregistered and write-blocked. Reference evidence checks authoritative table when available, never converts missing schema into zero usage.
+- Shared infrastructure: platform permission evidence/verified identity, durable idempotency, Redis lease, audit append, event log/outbox. Requires real host configuration. No sibling-owned billing/redemption workflow is activated.
+- Producer contracts in existing central registry: PLANS.PROMOTION.CREATED / UPDATED v1, {aggregateId, revision, requestId}, global scope, transactional pending outbox; no verified consumers or publisher. No undeclared subscriptions. Dependency/consumer activation and registry/graph reconciliation remain host verification tasks.
+- Forbidden: unapproved consumption, discount application, reversal, payment mutation, fabricated usage, tenant DB writes or frontend change.

@@ -92,7 +92,7 @@
     "test:core-idempotency-response": "node --test src/core/idempotency/tests/core-idempotency-response.test.mjs",
     "test:core-idempotency-response-postgres": "node --test src/core/idempotency/tests/core-idempotency-response-postgres.integration.test.mjs",
     "test:core-idempotency-command": "node --test src/core/idempotency/tests/core-idempotency-command.test.mjs",
-    "test:phase13-plans-activation": "node --test src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-activation.test.mjs src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-activation.test.mjs"
+    "test:phase13-plans-activation": "node --test src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-activation.test.mjs src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-activation.test.mjs src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-runtime-binding.test.mjs src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-runtime-binding.test.mjs"
   },
   "dependencies": {
     "typeorm": "1.1.3",
