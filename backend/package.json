@@ -116,7 +116,8 @@
     "test:remaining-phase1-provisioning-processor": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-tests/unit/superadmin-libraries-onboarding-setup-tenant-provisioning.processor.spec.ts src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-tests/unit/superadmin-branches-overview-tenant-integrity.test.ts",
     "test:remaining-phase1-shared-pool-budget": "node --experimental-transform-types --test src/core/database/tests/tenant-pool-budget.test.ts src/core/database/tests/phase8r-pool-boundary.test.ts src/core/database/tests/migration-orchestrator-recovery.test.ts",
     "test:remaining-phase1-enriched-library-directory": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-tests/unit/superadmin-libraries-overview-enriched-directory.test.ts",
-    "test:remaining-phase1-library-invitation": "node --experimental-transform-types --test src/core/identity/tests/core-identity-library-invitation.repository.test.ts src/core/identity/tests/core-pending-library-account.test.ts"
+    "test:remaining-phase1-library-invitation": "node --experimental-transform-types --test src/core/identity/tests/core-identity-library-invitation.repository.test.ts src/core/identity/tests/core-pending-library-account.test.ts",
+    "test:remaining-phase1-library-account-runtime": "node --test src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-tests/unit/superadmin-libraries-overview-account-create.test.mjs"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

@@ -3,9 +3,18 @@
   "domain": "superadmin-libraries",
   "submodule": "libraries-overview",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
-  "contractStatus": "NOT_VERIFIED",
+  "consumedHostContracts": [
+    "PlatformIdentityAndAuthorization",
+    "MasterDatabaseTransaction",
+    "DurableIdempotencyAndRedisLease",
+    "CanonicalTenantRegistry",
+    "CanonicalIdentityOwner",
+    "AuditProjection",
+    "ResourceChangeOutbox"
+  ],
+  "contractStatus": "PUBLIC_AND_PRODUCTION_HOST_NOT_VERIFIED",
   "mockCatalogImplemented": false,
   "offlineTestable": false,
-  "implementationStatus": "STRUCTURAL_SCAFFOLD_ONLY"
+  "implementationStatus": "PARTIAL_INTERNAL_SOURCE",
+  "notes": "Grouped canonical infrastructure contracts only; not a verified complete standalone harness. Pending identity/role/invitation require explicit configuration and production binding."
 }

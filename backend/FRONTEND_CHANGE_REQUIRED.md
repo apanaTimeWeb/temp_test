@@ -376,3 +376,8 @@ No frontend/API change. Temporary backend pool contention is an internal provisi
 ## Remaining functional Phase 1 — library creation wizard and directory
 
 The current `SuperadminLibrariesCreateAccountUtils.ts` fabricates tenant IDs, invitation tokens/URL, counts, revenue, GST and status using preview data; `SuperadminLibrariesCreateAccountModal.tsx` uses a timer, not a network request. These values must never be authoritative. Replace preview execution only after verified API, identity/invitation delivery, branch bootstrap, plan and activation contracts. Map UI Pro label to canonical PROFESSIONAL only in frozen transport, and allow null plan association/retired indicator. Owner search requires separate permission; no owner contact data returned by enriched projection. Configured DRAFT receipt does not mean provisioned. Original frontend unchanged.
+
+
+## Remaining functional Phase 1 — pending account invitation
+
+The Create Account preview cannot generate a trusted tenant ID or invitation token/URL. The backend now has internal pending identity, exact scoped role assignment and digest-only invitation creation, not public delivery or activation. Frontend must not display activation success, login credentials, invitation URL or MFA enforcement as verified from the creation receipt. Login ID, password setup/redemption, secure delivery, role configuration and transport contracts remain unresolved. Original frontend unchanged.
