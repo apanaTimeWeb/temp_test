@@ -98,7 +98,8 @@
     "test:phase13-host-lifecycle": "node --test src/core/host/tests/core-host-lifecycle.test.mjs",
     "start:plans-host": "node dist/main.js",
     "test:phase13-promotions-quote": "node --test src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-quote.test.mjs",
-    "test:phase13-invoice-quote": "node --test src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/unit/superadmin-billing-invoices-promotion-basis.test.mjs src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-invoice-quote.test.mjs"
+    "test:phase13-invoice-quote": "node --test src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/unit/superadmin-billing-invoices-promotion-basis.test.mjs src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-invoice-quote.test.mjs",
+    "test:phase12-notices-persistence": "node --test src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-tests/unit/superadmin-communication-notices-persistence.test.mjs"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",
