@@ -22,8 +22,8 @@
       "backend/src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-tests/unit/superadmin-data-archival-retention-policy-conditional-resilience.test.ts"
     ],
     "testsAdded": 24,
-    "execution": "NOT_RUN",
-    "semanticTypecheck": "DEFERRED_TO_HOST_RUNTIME",
+    "execution": "SCOPED_REPOSITORY_NATIVE_TESTS_PASS; MIGRATION_MOCK_CASES_PASS_IN_CONNECTOR_RUNTIME",
+    "semanticTypecheck": "ISOLATED_READ_REPOSITORIES_PASS_FULL_BUILD_DEFERRED_TO_HOST_RUNTIME",
     "postgres": "DEFERRED_TO_HOST_RUNTIME",
     "fullCheckout": "DNS_RESOLUTION_FAILED",
     "migrationMockCases": {
@@ -31,7 +31,32 @@
       "failed": 0,
       "method": "Connector JavaScript execution of exact committed migration method bodies and test case functions with TypeScript syntax removed and minimal assertion implementation; not native Node runner or database execution."
     },
-    "readRepositoryTests": "NOT_RUN"
+    "readRepositoryTests": {
+      "node": "22.16.0",
+      "typescript": "5.8.3",
+      "initialRun": {
+        "passed": 8,
+        "failedTestFile": 1,
+        "reason": "Duplicate block-scoped scope variable in backup repository; TypeScript diagnostic TS2451 and TS2367."
+      },
+      "repair": "Rename authorization result to grant, preserve captured scope field.",
+      "finalRun": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "nodeExit": 0,
+        "strictTypecheckExit": 0,
+        "stdoutSha256": "daf8bbd657d7e831dd027dc5348bf8f6abe13d28513ddc2888dbf9981647334e"
+      },
+      "commands": [
+        "node --experimental-transform-types --test <three exact reconstructed repository test files>",
+        "tsc --strict --noEmit --target es2022 --module nodenext --allowImportingTsExtensions <three exact reconstructed repository source files>"
+      ],
+      "expectedCorrectedBlob": "3305c2d1557b7926cd8b55619c7466ea811c5314",
+      "localBlobMatchesBeforeCorrection": 6,
+      "correctedBlobReadback": "PENDING"
+    },
+    "nativeNodeMigrationTests": "DEFERRED_TO_HOST_RUNTIME"
   },
   "phase8RClosure": "NOT_VERIFIED_CARRIED_FORWARD",
   "sourceRows": [

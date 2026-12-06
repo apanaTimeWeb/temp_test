@@ -32,8 +32,8 @@ export class SuperadminBackupOperationsTenantSnapshotReadRepository {
   /** Authorize exact tenant and record before SQL; return only validated metadata. */
   async read(libraryId:string,recordId:string):Promise<CandidateMetadata|null>{
     if(!uuid(libraryId)||!uuid(recordId))throw Error('RESILIENCE_SCOPE_INVALID');
-    const scope=await this.authority.authorize(libraryId,recordId);
-    if(!uuid(field(scope,'actorId','RESILIENCE_READ_FORBIDDEN'))||field(scope,'libraryId','RESILIENCE_READ_FORBIDDEN')!==libraryId||field(scope,'recordId','RESILIENCE_READ_FORBIDDEN')!==recordId)throw Error('RESILIENCE_READ_FORBIDDEN');
+    const grant=await this.authority.authorize(libraryId,recordId);
+    if(!uuid(field(grant,'actorId','RESILIENCE_READ_FORBIDDEN'))||field(grant,'libraryId','RESILIENCE_READ_FORBIDDEN')!==libraryId||field(grant,'recordId','RESILIENCE_READ_FORBIDDEN')!==recordId)throw Error('RESILIENCE_READ_FORBIDDEN');
     const rows=await this.source.query(sql,[recordId,libraryId,this.database]);
     if(!Array.isArray(rows)||rows.length>1)throw Error('RESILIENCE_ROW_AMBIGUOUS');
     if(!rows.length)return null;

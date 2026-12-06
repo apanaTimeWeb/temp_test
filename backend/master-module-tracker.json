@@ -2351,6 +2351,12 @@
     "verification": "backend/database-architecture/entity-phase1/phase9/resilience-source-verification.json",
     "phase8RClosure": "NOT_VERIFIED_CARRIED_FORWARD",
     "addedReadRepositorySources": 3,
-    "readRepositoryStatus": "CONDITIONAL_UNREGISTERED_HOST_UNBOUND"
+    "readRepositoryStatus": "CONDITIONAL_UNREGISTERED_HOST_UNBOUND",
+    "nativeRepositoryTestsPassed": 12,
+    "nativeRepositoryTestsFailed": 0,
+    "migrationConnectorMockCasesPassed": 12,
+    "migrationConnectorMockCasesFailed": 0,
+    "isolatedReadRepositoryTypecheck": "PASS",
+    "fullRuntime": "DEFERRED_TO_HOST_RUNTIME"
   }
 }
