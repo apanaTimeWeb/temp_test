@@ -105,8 +105,9 @@
     "test:core-outbox-dlq": "node --test src/core/event-infrastructure/tests/core-resource-change-dead-letter.test.mjs src/core/event-infrastructure/tests/core-outbox-dispatch.test.mjs",
     "test:phase13-subscriptions-runtime": "node --test src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-tests/unit/superadmin-subscriptions-overview-runtime.test.mjs",
     "test:remaining-phase1-libraries": "node --test src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-tests/unit/superadmin-libraries-overview-runtime.test.mjs",
-    "verify:remaining-phase1-source": "npm run typecheck && npm run build:persistence && npm run test:remaining-phase1-libraries && npm run test:remaining-phase1-onboarding-profile",
-    "test:remaining-phase1-onboarding-profile": "node --test src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-tests/unit/superadmin-libraries-onboarding-setup-runtime.test.mjs src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-tests/unit/superadmin-libraries-profile-configuration-runtime.test.mjs"
+    "verify:remaining-phase1-source": "npm run typecheck && npm run build:persistence && npm run test:remaining-phase1-libraries && npm run test:remaining-phase1-onboarding-profile && npm run test:remaining-phase1-handoff-provisioning",
+    "test:remaining-phase1-onboarding-profile": "node --test src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-tests/unit/superadmin-libraries-onboarding-setup-runtime.test.mjs src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-tests/unit/superadmin-libraries-profile-configuration-runtime.test.mjs",
+    "test:remaining-phase1-handoff-provisioning": "node --test src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-tests/unit/superadmin-libraries-onboarding-setup-handoff.test.mjs src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-tests/unit/superadmin-libraries-onboarding-setup-provisioning-request.test.mjs"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

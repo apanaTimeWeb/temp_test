@@ -59,6 +59,42 @@ export class TypeOrmMasterRegistryStore implements MasterRegistryStore {
     await manager.query('INSERT INTO public.tenant_provisioning_attempts (id,library_id,attempt_id,stage,status,occurred_at) VALUES ($1,$2,$3,$4,$5,CURRENT_TIMESTAMP)',[randomUUID(),record.libraryId,record.attemptId,record.status,record.status]);
     await manager.query('INSERT INTO public.audit_logs (id,actor_id,library_id,operation,occurred_at,outcome,resource_type,resource_id,reason) VALUES ($1,$2,$3,$4,CURRENT_TIMESTAMP,$5,$6,$7,$8)',[randomUUID(),actorId,record.libraryId,operation,'SUCCESS','TENANT_REGISTRY',record.libraryId,record.status]);
   }
+  private async insertRequested(manager:EntityManager,libraryId:string,databaseIdentifier:string,attemptId:string):Promise<TenantRecord>{
+      const result=rows(await manager.query('WITH inserted AS (INSERT INTO public.tenant_database_registries (id,library_id,database_identifier,status,provisioning_attempt_id,revision) VALUES ($1,$2,$3,$4,$5,0) RETURNING '+SELECT+') SELECT * FROM inserted',[randomUUID(),libraryId,databaseIdentifier,'REQUESTED',attemptId]));
+      invariant(result.length===1,'TENANT.REGISTRY.CREATE_FAILED');
+      const record=readRecord(result[0]);
+      invariant(sameRecord(record,{libraryId,databaseIdentifier,attemptId,status:'REQUESTED',revision:0,schemaVersion:null,verifiedAt:null}),'TENANT.REGISTRY.CREATE_FAILED');
+      return record;
+  }
+  private async assertTransaction(manager:EntityManager,write:boolean):Promise<void>{
+    invariant(manager.queryRunner?.isTransactionActive===true,'TENANT.REGISTRY.TRANSACTION_REQUIRED');
+    const evidence=rows(await manager.query("SELECT current_database() AS name,current_setting('transaction_isolation',true) AS isolation,current_setting('transaction_read_only',true) AS read_only"));
+    invariant(manager.queryRunner?.isTransactionActive===true&&evidence.length===1&&evidence[0].name===this.masterDatabase&&evidence[0].isolation===(write?'read committed':'repeatable read')&&(!write||evidence[0].read_only==='off'),'DATABASE.SOURCE.IDENTITY_MISMATCH');
+  }
+  // Explicit internal intent only. Caller owns authorization, idempotency, audit and outbox in this transaction.
+  // A request never establishes that a PostgreSQL database exists or is safe to adopt.
+  public async requestDraftInTransaction(manager:EntityManager,libraryId:string,expected:number):Promise<Readonly<TenantRecord>>{
+    invariant(uuid(libraryId)&&libraryId===libraryId.toLowerCase()&&isRegistryRevision(expected),'TENANT.REGISTRY.INVALID');
+    const databaseIdentifier='tenant_'+libraryId.replace(/-/g,'');invariant(databaseName(databaseIdentifier)&&databaseIdentifier!==this.masterDatabase,'TENANT.REGISTRY.INVALID');
+    await this.assertTransaction(manager,true);
+    const libraries=rows(await manager.query("SELECT id::text AS id,revision FROM public.libraries WHERE id=$1::uuid AND status='DRAFT' AND deleted_at IS NULL FOR UPDATE",[libraryId]));
+    invariant(manager.queryRunner?.isTransactionActive===true&&libraries.length===1&&libraries[0].id===libraryId&&libraries[0].revision===expected,'TENANT.REGISTRY.LIBRARY_CONFLICT');
+    const existing=rows(await manager.query('SELECT id FROM public.tenant_database_registries WHERE library_id=$1::uuid OR database_identifier=$2',[libraryId,databaseIdentifier]));
+    invariant(manager.queryRunner?.isTransactionActive===true&&existing.length===0,'TENANT.REGISTRY.BINDING_EXISTS');
+    const record=await this.insertRequested(manager,libraryId,databaseIdentifier,randomUUID());
+    invariant(manager.queryRunner?.isTransactionActive===true,'TENANT.REGISTRY.TRANSACTION_REQUIRED');
+    const attemptRecordId=randomUUID();
+    const written=rows(await manager.query("INSERT INTO public.tenant_provisioning_attempts (id,library_id,attempt_id,stage,status,occurred_at) VALUES ($1,$2,$3,'REQUESTED','REQUESTED',CURRENT_TIMESTAMP) RETURNING id::text AS id",[attemptRecordId,record.libraryId,record.attemptId]));
+    invariant(manager.queryRunner?.isTransactionActive===true&&written.length===1&&written[0].id===attemptRecordId,'TENANT.REGISTRY.ATTEMPT_WRITE_FAILED');
+    return Object.freeze(record);
+  }
+  // Status only: database identifier and attempt ID are never exposed at the operator projection boundary.
+  public async inspectInTransaction(manager:EntityManager,libraryId:string):Promise<Readonly<{libraryId:string;status:TenantRecord['status'];revision:number}>|null>{
+    invariant(uuid(libraryId),'TENANT.REGISTRY.INVALID');await this.assertTransaction(manager,false);
+    const result=rows(await manager.query('SELECT r.library_id::text AS library_id,r.status,r.revision FROM public.tenant_database_registries r JOIN public.libraries l ON l.id=r.library_id AND l.deleted_at IS NULL WHERE r.library_id=$1::uuid',[libraryId]));
+    invariant(manager.queryRunner?.isTransactionActive===true&&result.length<=1,'TENANT.REGISTRY.ROW_INVALID');if(!result.length)return null;const r=result[0];
+    invariant(r.library_id===libraryId&&isTenantStatus(r.status)&&isRegistryRevision(r.revision),'TENANT.REGISTRY.ROW_INVALID');return Object.freeze({libraryId,status:r.status,revision:r.revision});
+  }
   // Internal trusted owner call only: caller authorizes actor and resource before invoking.
   // No database is created and no ACTIVE state is assigned here.
   public async registerRequested(libraryId:string,databaseIdentifier:string,attemptId:string,actorId:string):Promise<TenantRecord> {
@@ -68,10 +104,7 @@ export class TypeOrmMasterRegistryStore implements MasterRegistryStore {
       // FK alone allows soft-deleted identities. Check and lock both rows within the registration transaction.
       invariant(rows(await manager.query('SELECT id FROM public.libraries WHERE id=$1 AND deleted_at IS NULL FOR SHARE',[libraryId])).length===1,'TENANT.REGISTRY.LIBRARY_NOT_AVAILABLE');
       invariant(rows(await manager.query('SELECT id FROM public.users WHERE id=$1 AND deleted_at IS NULL FOR SHARE',[actorId])).length===1,'TENANT.REGISTRY.ACTOR_NOT_AVAILABLE');
-      const result=rows(await manager.query('WITH inserted AS (INSERT INTO public.tenant_database_registries (id,library_id,database_identifier,status,provisioning_attempt_id,revision) VALUES ($1,$2,$3,$4,$5,0) RETURNING '+SELECT+') SELECT * FROM inserted',[randomUUID(),libraryId,databaseIdentifier,'REQUESTED',attemptId]));
-      invariant(result.length===1,'TENANT.REGISTRY.CREATE_FAILED');
-      const record=readRecord(result[0]);
-      invariant(sameRecord(record,{libraryId,databaseIdentifier,attemptId,status:'REQUESTED',revision:0,schemaVersion:null,verifiedAt:null}),'TENANT.REGISTRY.CREATE_FAILED');
+      const record=await this.insertRequested(manager,libraryId,databaseIdentifier,attemptId);
       await this.recordTransition(manager,record,'TENANT.REGISTRY.REQUESTED',actorId);
       return record;
     });
