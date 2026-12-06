@@ -74,3 +74,22 @@ test('candidate is captured before asynchronous query and invalid receipts are r
  await f.repository.replace(f.transaction,id,row.revision,draft);assert.equal(f.calls[1].params?.[2],original);
  for(const result of [[{id,revision:0}],[{id:next,revision:row.revision+1}],null,{id,revision:row.revision+1}]){const g=writeFixture({result});await assert.rejects(g.repository.replace(g.transaction,id,row.revision,writeDraft()),/RESULT_INVALID/);}
 });
+
+test('locked current snapshot is exact, revision-scoped and acquired inside the write transaction',async()=>{
+ const f=writeFixture({result:[row]});const current=await f.repository.lockCurrent(f.transaction,id,row.revision);
+ assert.deepEqual(current,mapPromotion(row));assert.ok(Object.isFrozen(current));
+ assert.match(f.calls[1].sql,/FOR UPDATE$/);assert.match(f.calls[1].sql,/revision=\$2 AND deleted_at IS NULL/);
+ assert.deepEqual(f.calls[1].params,[id,row.revision,'master_db']);
+});
+test('locked current snapshot rejects stale, malformed and mismatched rows',async()=>{
+ const stale=writeFixture({result:[]});await assert.rejects(stale.repository.lockCurrent(stale.transaction,id,row.revision),/REVISION.CONFLICT/);
+ for(const result of [[{...row,id:next}],[{...row,revision:row.revision+1}],[row,row],new Array(1)]){
+  const f=writeFixture({result});await assert.rejects(f.repository.lockCurrent(f.transaction,id,row.revision),/RESULT_INVALID/);
+ }
+ const invalid=writeFixture();await assert.rejects(invalid.repository.lockCurrent(invalid.transaction,id,-1),/INPUT_INVALID/);assert.equal(invalid.calls.length,0);
+});
+test('locked snapshot fails closed when transaction ends during row query',async()=>{
+ const runner={isTransactionActive:true};const repository=new WriteRepository('master_db');
+ const tx:WriteTransaction={queryRunner:runner,async query(sql){if(sql.startsWith('SELECT current_database'))return [{database_name:'master_db',read_only:'off'}];runner.isTransactionActive=false;return [row];}};
+ await assert.rejects(repository.lockCurrent(tx,id,row.revision),/TRANSACTION_REQUIRED/);
+});
