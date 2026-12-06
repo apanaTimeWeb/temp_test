@@ -4,8 +4,8 @@
   "owner": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/",
   "evidence": "backend/database-architecture/entity-phase1/phase13/plans-consolidated-source-verification.json",
   "closure": "NOT_VERIFIED",
-  "scope": "Plans domain internal reads only",
-  "latestSourceCommit": "d8aa0080f924fcb6dc45e286e6418ab40c266998",
+  "scope": "Plans internal read and conditional mutation orchestration only; no public activation",
+  "latestSourceCommit": "1c492b2263cde6dd0b6759c9dd76af192eaf4d7c",
   "remaining": [
     {
       "decision": "Canonical transport contract",
@@ -58,6 +58,16 @@
     "newTests": 6,
     "strictTypecheck": "PASS_ISOLATED_10_FILES",
     "livePostgres": "NOT_RUN",
+    "closure": "NOT_VERIFIED"
+  },
+  "consolidatedCommandService": {
+    "status": "CONDITIONAL_COMMAND_ORCHESTRATION_DELIVERED_NOT_ACTIVATED",
+    "sourceCommit": "1c492b2263cde6dd0b6759c9dd76af192eaf4d7c",
+    "evidence": "backend/database-architecture/entity-phase1/phase13/plans-consolidated-command-verification.json",
+    "activationDecisionPackage": "backend/database-architecture/entity-phase1/phase13/plans-activation-decision-package.md",
+    "localTestsPassed": 56,
+    "newTests": 18,
+    "strictTypecheck": "PASS_ISOLATED_14_FILES",
     "closure": "NOT_VERIFIED"
   }
 }
