@@ -1,0 +1,14 @@
+{
+  "active": "notices",
+  "state": "CONDITIONAL_SOURCE_IMPLEMENTED",
+  "baseline": "fc01d4ce31d21b3b2fd57b640ddc9f2f12391215",
+  "sourcePaths": [
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-notice.entity.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/1796477800001-SuperadminCommunicationNotices-CreateConditionalNotices.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-metadata.domain.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-tests/unit/superadmin-communication-notices-conditional.test.ts"
+  ],
+  "evidence": "backend/database-architecture/entity-phase1/phase11/notice-source-verification.json",
+  "nextUnverified": "Shared notice owner and audience applicability; resolve before activation",
+  "closure": "NOT_VERIFIED"
+}

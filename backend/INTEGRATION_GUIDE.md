@@ -170,3 +170,8 @@ Three conditional entities, two ordered owner-local migrations. Endpoint inactiv
 ## Phase 10.8 diagnostics and consolidated verification
 
 Owner-local diagnostics metadata projector rejects invalid values and omits payloads, route URLs, free text and headers. It is not a log repository or a public DTO. No duplicate core diagnostic entity. Run `npm run verify:phase10` on a dependency-installed checkout; full WET audit and TypeORM typecheck remain unexecuted here. 38 isolated tests passed this session; six new tested-source blobs and sixteen preceding source blobs have local hash evidence (diagnostics hashes checked before branch move). No live service or activation claim. See backend/database-architecture/entity-phase1/phase10/consolidated-source-handoff.json.
+
+
+## Phase 11.1 Notices candidate persistence
+
+Owner-local conditional MASTER_DB notice entity, actual users FK and revision. Form uses a calendar date; preserve date-only rather than invent a timezone or store a redundant derived status. Shared cross-role endpoint `/api/v1/communication/notices` still needs a single authoritative owner, actor/RBAC, tenant visibility, expiry/absence semantics, CAS/idempotency and audit verification. Notice broadcast delegates to separate notification dispatch; no audience or recipient mutation inferred. Run `npm run test:phase11-notices` and `npm run typecheck`. No live DDL. Evidence: backend/database-architecture/entity-phase1/phase11/notice-source-verification.json.

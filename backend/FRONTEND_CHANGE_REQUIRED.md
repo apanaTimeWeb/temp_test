@@ -267,3 +267,8 @@ Original client fabricates registration, ping 200 and retry success on network f
 ## Phase 10.8 diagnostic projection
 
 Existing frontend logs request raw request/response payloads and free-form endpoint labels. Do not expose secrets or payload snippets. Resolve an approved redacted DTO, route template allowlist, provider identity and nullable status/latency without fabricating success. Frontend unchanged.
+
+
+## Phase 11.1 Notices contract
+
+Superadmin response adapter hardcodes postedBy and derives Active/Expired via local midnight; it ignores actual actor and marks missing expiry Expired. Form requires a calendar date while API allows omission, and update lacks an explicit revision. Confirm timezone, null/omitted semantics, true posting identity, revision/idempotency and shared role-specific visibility; do not assume ALL_ROLES broadcast authority. Original frontend unchanged.
