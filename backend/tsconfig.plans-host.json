@@ -282,6 +282,8 @@
     "src/core/database/tenant-pool-budget.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-enriched-directory.repository.ts",
     "src/core/identity/repositories/core-identity-library-invitation.repository.ts",
-    "src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-account-create.service.ts"
+    "src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-account-create.service.ts",
+    "src/core/identity/repositories/core-identity-pending-user.repository.ts",
+    "src/core/authorization/repositories/core-library-pending-role-assignment.repository.ts"
   ]
 }
