@@ -1,0 +1,17 @@
+// RESPONSIBILITY: Internal plan catalog reads, not a public HTTP authorization contract.
+import {page,uuid,own,type PlanSnapshot} from '../pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts';
+import {SuperadminPlansPricingCatalogReadRepository,type CatalogQuery,type CatalogResult} from '../pricing-catalog-repositories/superadmin-plans-pricing-catalog-read.repository.ts';
+export interface CatalogAuthority {authorize(operation:'READ_CATALOG'|'READ_PLAN',planId?:string):Promise<unknown>;}
+export interface MasterCatalogSource {readonly isInitialized:boolean;readonly options:{readonly type:string;readonly database?:unknown};transaction<T>(isolation:'REPEATABLE READ',work:(q:CatalogQuery)=>Promise<T>):Promise<T>;}
+export class SuperadminPlansPricingCatalogReadService {
+ private readonly repository:SuperadminPlansPricingCatalogReadRepository;
+ constructor(private readonly source:MasterCatalogSource,private readonly masterDatabase:string,private readonly authority:CatalogAuthority){this.repository=new SuperadminPlansPricingCatalogReadRepository(masterDatabase);}
+ private async read<T>(operation:'READ_CATALOG'|'READ_PLAN',id:string|undefined,work:(q:CatalogQuery)=>Promise<T>):Promise<T>{
+  const authorize=async()=>{const grant=await this.authority.authorize(operation,id),e='PLANS.READ.FORBIDDEN';const actor=own(grant,'actorId',e);if(!uuid(actor)||own(grant,'allowed',e)!==true||(id!==undefined&&own(grant,'planId',e)!==id))throw Error(e);return actor;};
+  const actor=await authorize();if(!this.source.isInitialized||this.source.options.type!=='postgres'||this.source.options.database!==this.masterDatabase)throw Error('PLANS.DATABASE.SOURCE_INVALID');
+  const result=await this.source.transaction('REPEATABLE READ',async q=>{await q.query('SET TRANSACTION READ ONLY');const value=await work(q);if(await authorize()!==actor)throw Error('PLANS.READ.FORBIDDEN');return value;});
+  if(await authorize()!==actor)throw Error('PLANS.READ.FORBIDDEN');return result;
+ }
+ async list(input:unknown={}):Promise<CatalogResult>{const f=page(input);return this.read('READ_CATALOG',undefined,q=>this.repository.list(q,f));}
+ async detail(id:unknown):Promise<PlanSnapshot|null>{if(!uuid(id))throw Error('PLANS.ID.INVALID');return this.read('READ_PLAN',id,q=>this.repository.find(q,id));}
+}
