@@ -6,6 +6,8 @@ import {randomUUID} from 'node:crypto';
 import {createMasterDataSource} from '../../../../../../../dist/core/database/typeorm-master-data-source.js';
 import {SuperadminPlansPromotionsReadService as ReadService} from '../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-read.service.js';
 import {SuperadminPlansPromotionsWriteRepository as WriteRepository} from '../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-write.repository.js';
+import {CoreIdempotencyTransactionRepository} from '../../../../../../../dist/core/idempotency/repositories/core-idempotency-transaction.repository.js';
+import {SuperadminPlansPromotionsWriteService as WriteService} from '../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-write.service.js';
 test("promotion bounded percentage and canonical uniqueness",async()=>{
   const database=process.env.LIBRARY_PROMOTIONS_TEST_DB;
   assert.equal(process.env.LIBRARY_TEST_ALLOW_DDL,'YES_I_CREATED_A_DISPOSABLE_DB');
@@ -73,5 +75,40 @@ test("promotion bounded percentage and canonical uniqueness",async()=>{
       throw Error('TEST_INTENTIONAL_ROLLBACK');
     }),/TEST_INTENTIONAL_ROLLBACK/);
     assert.equal(await reads.detail(rolledBackId),null);
+    // Actual retry/repository/command composition; authority, policy and audit effect are TEST FIXTURES ONLY.
+    // A random scope exists solely to exercise the existing retry UUID contract, not to define a platform scope.
+    const commandActor=randomUUID(),commandScope=randomUUID(),commandRequest=randomUUID();
+    await source.query("INSERT INTO public.users(id,display_name,email,status,revision) VALUES ($1,'Command test actor',$2,'ACTIVE',0)",[commandActor,commandActor+'@example.invalid']);
+    const retry=await CoreIdempotencyTransactionRepository.bind(source,database);
+    let rejectEffects=false,lastEffectId;
+    const auth={async authorize(target){return {actorId:commandActor,scopeKey:commandScope,requestId:commandRequest,allowed:true,operation:target.operation,resourceId:target.id};}};
+    const policy={async check(tx){assert.equal(tx.queryRunner.isTransactionActive,true);return true;}};
+    const effects={async record(tx,{receipt}){
+      assert.equal(tx.queryRunner.isTransactionActive,true);
+      lastEffectId=randomUUID();
+      await tx.query("INSERT INTO public.audit_logs(id,actor_id,operation,occurred_at,outcome,resource_type,resource_id,request_id) VALUES ($1,$2,'TEST_ONLY_COMMAND',CURRENT_TIMESTAMP,'TEST_FIXTURE',$3,$4,$5)",[lastEffectId,commandActor,'TEST_ONLY_PROMOTIONS',receipt.id,commandRequest]);
+      return !rejectEffects;
+    }};
+    const commands=new WriteService(writes,auth,retry,policy,effects);
+    const commandDraft={code:'COMMAND1',description:null,active:true,discount_kind:'FIXED',discount_amount_minor:'9223372036854775807',currency:'INR',discount_percent:null,expires_at:new Date('2030-01-01T00:00:00Z'),max_uses:0},commandKey=randomUUID();
+    const [commandA,commandB]=await Promise.all([commands.create(commandKey,commandDraft),commands.create(commandKey,commandDraft)]);
+    assert.deepEqual(commandA,commandB);
+    assert.equal((await source.query("SELECT count(*)::int AS n FROM public.superadmin_saas_promotions WHERE id=$1",[commandA.id]))[0].n,1);
+    assert.equal((await source.query("SELECT count(*)::int AS n FROM public.audit_logs WHERE actor_id=$1 AND resource_id=$2",[commandActor,commandA.id]))[0].n,1);
+    await assert.rejects(commands.create(commandKey,{...commandDraft,description:'Changed command promotion'}),/FINGERPRINT_CONFLICT/);
+    const replacementKey=randomUUID(),replacement={...commandDraft,description:'Changed command promotion'};
+    const replaced=await commands.replace(commandA.id,0,replacementKey,replacement);
+    assert.equal(replaced.revision,1);
+    assert.deepEqual(await commands.replace(commandA.id,0,replacementKey,replacement),replaced);
+    await assert.rejects(commands.replace(commandA.id,0,randomUUID(),replacement),/REVISION_CONFLICT/);
+    const rollbackKey=randomUUID(),rollbackDraft={...commandDraft,code:'COMMANDROLLBACK'};
+    const beforeCount=(await source.query("SELECT count(*)::int AS n FROM public.superadmin_saas_promotions"))[0].n;
+    rejectEffects=true;
+    await assert.rejects(commands.create(rollbackKey,rollbackDraft),/EFFECTS_REQUIRED/);
+    assert.equal((await source.query("SELECT count(*)::int AS n FROM public.superadmin_saas_promotions"))[0].n,beforeCount);
+    assert.equal((await source.query("SELECT count(*)::int AS n FROM public.audit_logs WHERE id=$1",[lastEffectId]))[0].n,0);
+    assert.equal((await source.query("SELECT count(*)::int AS n FROM public.idempotency_keys WHERE actor_id=$1 AND tenant_scope_key=$2 AND idempotency_key=$3",[commandActor,commandScope,rollbackKey]))[0].n,0);
+    rejectEffects=false;
+    assert.equal((await commands.create(rollbackKey,rollbackDraft)).revision,0);
   } finally {if(source.isInitialized)await source.destroy();}
 });
