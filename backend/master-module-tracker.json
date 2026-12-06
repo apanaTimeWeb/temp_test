@@ -2357,6 +2357,12 @@
     "migrationConnectorMockCasesPassed": 12,
     "migrationConnectorMockCasesFailed": 0,
     "isolatedReadRepositoryTypecheck": "PASS",
-    "fullRuntime": "DEFERRED_TO_HOST_RUNTIME"
+    "fullRuntime": "DEFERRED_TO_HOST_RUNTIME",
+    "sourceCommit": "94792dcf1d2b755f3777497b081486d09df9b622",
+    "sourceManifestFiles": 20,
+    "nativeReadTestBlobMatches": 6,
+    "conditionalRegistryRowsRegistered": 0,
+    "frontendChanged": false,
+    "phase10": "NOT_STARTED"
   }
 }
