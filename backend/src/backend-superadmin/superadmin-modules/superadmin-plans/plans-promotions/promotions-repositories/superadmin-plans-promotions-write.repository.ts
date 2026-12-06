@@ -2,7 +2,7 @@
 // NOT REGISTERED: caller must first supply approved authorization, idempotency, audit/outbox and lifecycle policy.
 // This repository does not authorize a mutation, decide pricing/redemption behavior or expose a route.
 import { randomUUID } from 'node:crypto';
-import { own, uuid, validatePromotionDraft, type PromotionSnapshot } from '../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
+import { own, uuid, mapPromotion, validatePromotionDraft, type PromotionSnapshot } from '../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
 
 export interface WriteTransaction {
   readonly queryRunner?: { readonly isTransactionActive: boolean } | null;
@@ -33,6 +33,23 @@ export class SuperadminPlansPromotionsWriteRepository {
     if (Array.isArray(rows) && rows.length === 0 && conflict) throw Error('PROMOTIONS.REVISION.CONFLICT');
     if (!Array.isArray(rows) || rows.length !== 1 || own(rows[0], 'id', error) !== id || own(rows[0], 'revision', error) !== revision) throw Error(error);
     return Object.freeze({ id, revision });
+  }
+
+  // Lock the authoritative current snapshot for caller-owned lifecycle checks in this same transaction.
+  // The lock is not a permission grant; the caller must retain the transaction until commit/rollback.
+  async lockCurrent(transaction: WriteTransaction, id: unknown, expectedRevision: unknown): Promise<PromotionSnapshot> {
+    if (!uuid(id) || typeof expectedRevision !== 'number' || !Number.isInteger(expectedRevision) || expectedRevision < 0 || expectedRevision > 2147483647) throw Error('PROMOTIONS.WRITE.INPUT_INVALID');
+    await this.verify(transaction);
+    const rows = await transaction.query("SELECT id::text AS id,code,description,active,discount_kind,discount_amount_minor::text AS discount_amount_minor,currency,discount_percent::text AS discount_percent,expires_at,max_uses,revision FROM public.superadmin_saas_promotions WHERE id=$1::uuid AND revision=$2 AND deleted_at IS NULL AND current_database()=$3 AND current_setting('transaction_read_only',true)='off' FOR UPDATE", [id, expectedRevision, this.masterDatabase]);
+    if (transaction.queryRunner?.isTransactionActive !== true) throw Error('PROMOTIONS.WRITE.TRANSACTION_REQUIRED');
+    if (Array.isArray(rows) && rows.length === 0) throw Error('PROMOTIONS.REVISION.CONFLICT');
+    const error = 'PROMOTIONS.WRITE.RESULT_INVALID';
+    if (!Array.isArray(rows) || rows.length !== 1) throw Error(error);
+    const descriptor = Object.getOwnPropertyDescriptor(rows, '0');
+    if (!descriptor || !('value' in descriptor)) throw Error(error);
+    const snapshot = mapPromotion(descriptor.value);
+    if (snapshot.id !== id || snapshot.revision !== expectedRevision) throw Error(error);
+    return snapshot;
   }
 
   // Caller owns the transaction and all business decisions; only the row is inserted here.
