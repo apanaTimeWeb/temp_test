@@ -2,15 +2,15 @@
   "state": "PARTIALLY_DELIVERED_BLOCKED",
   "activeFormalPhase": "12_BLOCKED",
   "owner": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/",
-  "evidence": "backend/database-architecture/entity-phase1/phase13/plans-host-lifecycle-quote-verification.json",
+  "evidence": "backend/database-architecture/entity-phase1/phase13/plans-invoice-basis-retry-security-verification.json",
   "closure": "NOT_VERIFIED",
-  "scope": "Plans metadata host and advisory promotion quote source; no production activation",
-  "latestSourceCommit": "690dc0cd2ac54e4562e942646d7a643d8c50d3c0",
+  "scope": "Internal invoice quote and retry security; production activation unverified",
+  "latestSourceCommit": "754b3230c0c3356fa92dd4ecf975b19787bcc4f3",
   "remaining": [
-    "Dependency registry resolution and lockfile, real Nest/TypeORM build, host boot, verified JWT issuer/session and platform role/permission provisioning, real PostgreSQL/Redis and HTTP acceptance. npm view @nestjs/typeorm@12.0.3 peerDependencies failed with EAI_AGAIN; no installed-dependency compatibility claim.",
-    "Canonical frontend contract and selectors unavailable at branch; no verified Rule 67 mutual freeze or Selenium acceptance. Full repository audit/build and cumulative ZIP unavailable.",
-    "Operational redemption requires authoritative billing/subscription owner eligibility and subtotal/currency, atomic financial and usage persistence, historical usage reconciliation, idempotency, reversal and audit/event contracts. Advisory quote is not a consumption or financial authority; conditional schema remains unregistered and write-blocked.",
-    "Prior Phase 12 notice audience, notification recipient, diagnostics, support grants, branches/settings source gates remain open. Outbox consumer deduplication and full DLQ replay/alerting/retention gates not completed. Do not claim closure or transition to unrelated domain."
+    "Invoice schema remains draft-only; issuance, financial posting, redemption/reversal, authoritative eligibility and tax policy and historical usage are not activated. Conditional redemption schema remains unregistered and write-blocked.",
+    "Bind resource-specific verified authorization and actual billing owner repository through host composition; no new public route.",
+    "Dependency registry and checkout DNS failed; full build, live PG/Redis/Nest/JWT/HTTP/E2E and canonical frontend verification pending.",
+    "Prior Phase12 owner/source gates, outbox consumer/DLQ and Rule67 remain open. No formal closure."
   ],
   "postgresReadHarness": {
     "status": "INTEGRATION_TEST_SOURCE_DELIVERED_NOT_EXECUTED",
@@ -79,12 +79,12 @@
     "masterRegisteredMigrationSources": 15,
     "tenantRegisteredMigrationSources": 2,
     "conditionalMigrationSources": 31,
-    "explicitBuildEntries": 221,
+    "explicitBuildEntries": 223,
     "conditionalOwnerReconciliation": {
       "businessDomainEntities": 43,
       "coreFeatureDefinitions": 1
     },
-    "hostCandidateEntries": 234
+    "hostCandidateEntries": 236
   },
   "foundationAuditEventRepair": {
     "status": "AUDIT_ADDITIVE_SCHEMA_AND_APPEND_SOURCE_REGISTERED_EVENT_REGISTRY_CREATED",
@@ -253,6 +253,30 @@
     "entityOrMigrationChanges": 0,
     "productionHost": "LOOPBACK_CANDIDATE_SOURCE_NOT_EXECUTED",
     "packageVersionPins": "10_CANDIDATE_PINS_FROM_HOST_COMMIT; REGISTRY_AND_PEER_COMPATIBILITY_NOT_VERIFIED",
+    "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
+  },
+  "invoiceBasisRetrySecurity": {
+    "status": "INVOICE_BASIS_AND_RETRY_SECURITY_SOURCE_DELIVERED",
+    "baselineCommit": "c13027571191e2473fdb2d6ad783bd7e6528b603",
+    "sourceCommit": "754b3230c0c3356fa92dd4ecf975b19787bcc4f3",
+    "formalPhaseActivation": "BLOCKED_PENDING_PHASE12_CLOSURE",
+    "closure": "NOT_VERIFIED",
+    "evidence": "backend/database-architecture/entity-phase1/phase13/plans-invoice-basis-retry-security-verification.json",
+    "testsPassed": 72,
+    "testsFailed": 0,
+    "newTests": 9,
+    "regressionTests": 63,
+    "strictTypecheck": "PASS_MODIFIED_CLOSURE_LOCAL_TYPEORM_SHAPE",
+    "changedSourceAndTestBlobMatches": 8,
+    "explicitBuildEntries": 223,
+    "hostCandidateEntries": 236,
+    "frontendWrites": 0,
+    "entityOrMigrationChanges": 0,
+    "productionHost": "NOT_VERIFIED",
+    "financialPosting": "NOT_ACTIVATED",
+    "livePostgres": "NOT_RUN",
+    "liveRedis": "NOT_RUN",
+    "liveHttp": "NOT_RUN",
     "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
   }
 }
