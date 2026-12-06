@@ -2895,7 +2895,7 @@
       "newFiles": 4,
       "buildEntries": 175
     },
-    "status": "INVOICE_BASIS_AND_RETRY_SECURITY_SOURCE_DELIVERED",
+    "status": "PLANS_SCHEMA_READINESS_COLUMN_GATE_SOURCE_REPAIRED",
     "formalPhaseActivation": "BLOCKED_PENDING_PHASE12_CLOSURE",
     "closure": "NOT_VERIFIED",
     "scope": "Internal invoice-basis quote and retry authorization repair",
@@ -3078,7 +3078,7 @@
       "next": "Resolve consolidated contract decisions before operational Plans implementation; do not repeat verified read batches or start Subscriptions under a false completion status.",
       "evidence": "backend/database-architecture/entity-phase1/phase13/plans-consolidated-source-verification.json"
     },
-    "next": "Invoice schema remains draft-only; issuance, financial posting, redemption/reversal, authoritative eligibility and tax policy and historical usage are not activated. Conditional redemption schema remains unregistered and write-blocked. Bind resource-specific verified authorization and actual billing owner repository through host composition; no new public route. Dependency registry and checkout DNS failed; full build, live PG/Redis/Nest/JWT/HTTP/E2E and canonical frontend verification pending. Prior Phase12 owner/source gates, outbox consumer/DLQ and Rule67 remain open. No formal closure.",
+    "next": "All 75 entity candidate sources now exist, 48 conditional and 27 registered. Resolve applicability, owner contracts and activation prerequisites before registration; no production writes or privilege grants. Phase12/13 formal closure remains blocked by canonical frontend contract, resource authorization/audit/outbox integration, financial lifecycle and live verification. Full checkout unavailable.",
     "postgresReadHarness": {
       "status": "INTEGRATION_TEST_SOURCE_DELIVERED_NOT_EXECUTED",
       "testSourceCommit": "18f2361de9f53cdc02c70da160c75c4cff82c493",
@@ -3242,8 +3242,8 @@
       "frontendWrites": 0,
       "explicitBuildEntries": 203
     },
-    "latestSourceCommit": "754b3230c0c3356fa92dd4ecf975b19787bcc4f3",
-    "latestEvidence": "backend/database-architecture/entity-phase1/phase13/plans-invoice-basis-retry-security-verification.json",
+    "latestSourceCommit": "b6356aea9b2ea67631924fd0d9ef948ecc3cd127",
+    "latestEvidence": "backend/database-architecture/entity-phase1/phase13/plans-schema-readiness-verification.json",
     "httpOutboxSource": {
       "status": "PLANS_HTTP_AND_EVENT_DISPATCH_SOURCE_DELIVERED_HOST_UNVERIFIED",
       "baselineCommit": "d5bb9999335f6eb4e1cfc0420afe4b7646fe6e5f",
@@ -3327,6 +3327,29 @@
       "livePostgres": "NOT_RUN",
       "liveRedis": "NOT_RUN",
       "liveHttp": "NOT_RUN",
+      "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
+    },
+    "schemaReadinessColumnGate": {
+      "status": "PLANS_SCHEMA_READINESS_COLUMN_GATE_SOURCE_REPAIRED",
+      "baselineCommit": "dc874b3619fc52ac7e98a5ba0d83da24c02d5656",
+      "sourceCommit": "b6356aea9b2ea67631924fd0d9ef948ecc3cd127",
+      "evidence": "backend/database-architecture/entity-phase1/phase13/plans-schema-readiness-verification.json",
+      "formalPhaseActivation": "BLOCKED_PENDING_PHASE12_CLOSURE",
+      "closure": "NOT_VERIFIED",
+      "testsPassed": 74,
+      "testsFailed": 0,
+      "regressionTests": 72,
+      "newTests": 2,
+      "sourceTestBlobMatches": 2,
+      "baselineBlobMatches": 2,
+      "strictTypecheck": "PASS_MODIFIED_SOURCE_WITH_INSTALLED_NODE_TYPES",
+      "explicitBuildEntries": 237,
+      "hostCandidateEntries": 250,
+      "frontendWrites": 0,
+      "entityChanges": 0,
+      "migrationChanges": 0,
+      "livePostgres": "NOT_RUN",
+      "productionHost": "NOT_VERIFIED",
       "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
     }
   },

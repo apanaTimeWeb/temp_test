@@ -2,10 +2,10 @@
   "state": "PARTIALLY_DELIVERED_BLOCKED",
   "activeFormalPhase": "12_BLOCKED",
   "owner": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/",
-  "evidence": "backend/database-architecture/entity-phase1/phase13/plans-invoice-basis-retry-security-verification.json",
+  "evidence": "backend/database-architecture/entity-phase1/phase13/plans-schema-readiness-verification.json",
   "closure": "NOT_VERIFIED",
   "scope": "Internal invoice quote and retry security; production activation unverified",
-  "latestSourceCommit": "754b3230c0c3356fa92dd4ecf975b19787bcc4f3",
+  "latestSourceCommit": "b6356aea9b2ea67631924fd0d9ef948ecc3cd127",
   "remaining": [
     "Invoice schema remains draft-only; issuance, financial posting, redemption/reversal, authoritative eligibility and tax policy and historical usage are not activated. Conditional redemption schema remains unregistered and write-blocked.",
     "Bind resource-specific verified authorization and actual billing owner repository through host composition; no new public route.",
@@ -277,6 +277,29 @@
     "livePostgres": "NOT_RUN",
     "liveRedis": "NOT_RUN",
     "liveHttp": "NOT_RUN",
+    "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
+  },
+  "schemaReadinessColumnGate": {
+    "status": "PLANS_SCHEMA_READINESS_COLUMN_GATE_SOURCE_REPAIRED",
+    "baselineCommit": "dc874b3619fc52ac7e98a5ba0d83da24c02d5656",
+    "sourceCommit": "b6356aea9b2ea67631924fd0d9ef948ecc3cd127",
+    "evidence": "backend/database-architecture/entity-phase1/phase13/plans-schema-readiness-verification.json",
+    "formalPhaseActivation": "BLOCKED_PENDING_PHASE12_CLOSURE",
+    "closure": "NOT_VERIFIED",
+    "testsPassed": 74,
+    "testsFailed": 0,
+    "regressionTests": 72,
+    "newTests": 2,
+    "sourceTestBlobMatches": 2,
+    "baselineBlobMatches": 2,
+    "strictTypecheck": "PASS_MODIFIED_SOURCE_WITH_INSTALLED_NODE_TYPES",
+    "explicitBuildEntries": 237,
+    "hostCandidateEntries": 250,
+    "frontendWrites": 0,
+    "entityChanges": 0,
+    "migrationChanges": 0,
+    "livePostgres": "NOT_RUN",
+    "productionHost": "NOT_VERIFIED",
     "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
   }
 }
