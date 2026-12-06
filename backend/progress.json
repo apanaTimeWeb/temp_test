@@ -3048,6 +3048,27 @@
           "coreFeatureDefinitions": 1
         }
       }
+    },
+    "platformAuthorizationRepair": {
+      "status": "PLATFORM_AUTHORIZATION_POLICY_AND_EVIDENCE_SOURCE_IMPLEMENTED_HOST_UNBOUND",
+      "sourceCommit": "fe4a7f2243843f00fc1e5e58a2c8a27c4b1bb6f6",
+      "baselineCommit": "8936f8ea94a09df8e0956ae00f28618d78604dc1",
+      "closure": "NOT_VERIFIED",
+      "formalPhaseActivation": "BLOCKED_PENDING_PHASE12_CLOSURE",
+      "evidence": "backend/database-architecture/entity-phase1/phase13/platform-authorization-repair-verification.json",
+      "testsPassed": 90,
+      "testsFailed": 0,
+      "newTests": 10,
+      "strictTypecheck": "PASS_ISOLATED_4_FILES_INCLUDING_TEST_AND_DATABASE_POLICY",
+      "postgresHarnessSyntax": "PASS",
+      "livePostgres": "NOT_RUN",
+      "verifiedJWT": "TEST_DOUBLE_ONLY",
+      "productionBinding": "NOT_BOUND",
+      "registeredEntities": 27,
+      "conditionalEntities": 44,
+      "registeredMigrations": 17,
+      "conditionalMigrations": 31,
+      "explicitBuildEntries": 188
     }
   },
   "currentPersistenceCoverage": {
@@ -3062,7 +3083,7 @@
     "masterRegisteredMigrationSources": 15,
     "tenantRegisteredMigrationSources": 2,
     "conditionalMigrationSources": 31,
-    "explicitBuildEntries": 186,
+    "explicitBuildEntries": 188,
     "conditionalOwnerReconciliation": {
       "businessDomainEntities": 43,
       "coreFeatureDefinitions": 1
