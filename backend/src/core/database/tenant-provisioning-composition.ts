@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Compose the existing provisioning state machine and registered TypeORM tenant migrations.
 // No privileged database creator, exclusive lease, ownership proof, runtime binding or production activation is fabricated.
+import type {DataSource} from 'typeorm';
+import {TypeOrmMasterRegistryStore} from '../tenant-registry/repositories/core-master-tenant-registry.repository.ts';
+import {TenantProvisioningRecoveryWorker,type ProvisioningSignal} from './tenant-provisioning-recovery.worker.ts';
 import {validatePolicy,invariant,type DatabasePolicy} from './database-policy.ts';
 import {MigrationOrchestrator,type MigrationPort} from './migration-orchestrator.ts';
 import {TenantRegistry,type TenantRecord} from './tenant-registry.ts';
@@ -27,4 +30,15 @@ export function bindTenantProvisioningOrchestrator(registry:TenantRegistry,polic
  }};
  const runner=new TenantSchemaMigrationRunner(registry,access,policy.masterDatabase,createTenantMigrationManifest(policy.schemaVersion));
  return new MigrationOrchestrator(registry,{withExclusive:(key,work)=>host.withExclusive(key,work),createOrVerifyTenant:record=>host.createOrVerifyTenant(record),migrateTenant:(record,version)=>runner.migrateTenant(record,version),verifyTenant:(record,version)=>runner.verifyTenant(record,version),migrateMaster:(db,version)=>host.migrateMaster(db,version),verifyMaster:(db,version)=>host.verifyMaster(db,version)},policy);
+}
+
+// Explicit host factory: recovery reader and orchestration CAS share the same bound master registry.
+// The caller owns scheduling, distributed lease implementation, shutdown and privileged infrastructure.
+export async function bindTenantProvisioningRecoveryWorker(master:DataSource,policyInput:DatabasePolicy,connection:MasterConnectionSettings,host:TenantProvisioningHost,batchSize:number,report:(signal:ProvisioningSignal)=>void):Promise<TenantProvisioningRecoveryWorker>{
+ const policy=validatePolicy(policyInput);
+ invariant(Number.isInteger(batchSize)&&batchSize>=1&&batchSize<=100&&typeof report==='function','TENANT.RECOVERY.CONFIG_INVALID');
+ const store=await TypeOrmMasterRegistryStore.bind(master,policy.masterDatabase);
+ const registry=new TenantRegistry(store,policy);
+ const orchestrator=bindTenantProvisioningOrchestrator(registry,policy,connection,host);
+ return new TenantProvisioningRecoveryWorker(store,orchestrator,batchSize,report);
 }
