@@ -175,3 +175,8 @@ Owner-local diagnostics metadata projector rejects invalid values and omits payl
 ## Phase 11.1 Notices candidate persistence
 
 Owner-local conditional MASTER_DB notice entity, actual users FK and revision. Form uses a calendar date; preserve date-only rather than invent a timezone or store a redundant derived status. Shared cross-role endpoint `/api/v1/communication/notices` still needs a single authoritative owner, actor/RBAC, tenant visibility, expiry/absence semantics, CAS/idempotency and audit verification. Notice broadcast delegates to separate notification dispatch; no audience or recipient mutation inferred. Run `npm run test:phase11-notices` and `npm run typecheck`. No live DDL. Evidence: backend/database-architecture/entity-phase1/phase11/notice-source-verification.json.
+
+
+## Phase 11 consolidated conditional persistence cohort
+
+Eight additional entities (templates, channel variants, notifications, immutable delivery attempts, tickets, messages, attachments, immutable escalations), four migrations, four domain files, and eight unit test files are delivered. All candidate DML and TRUNCATE blocked; no registration or real notification/support operations. Same-ticket composite message FK for attachment; no storage reference permitted. Branch reference is logical. No recipient or support grant table activated. 30 isolated tests this session, 24 new file hashes and four Notices hashes matched. Full TypeORM metadata, migration execution, authorization, provider/cost, quota, recipient and support lifecycle integration unverified. Run `npm run verify:phase11` on dependency-installed host; only isolated suites run here. See backend/database-architecture/entity-phase1/phase11/consolidated-source-handoff.json.

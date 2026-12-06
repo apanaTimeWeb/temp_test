@@ -1291,6 +1291,23 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "phase11Source": {
+            "status": "CONDITIONAL_ENTITY_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+            "entitySources": 1,
+            "migrationSources": 1,
+            "domainFiles": 1,
+            "unitTestFiles": 2,
+            "isolatedTestsPassed": 5,
+            "sourcePaths": [
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-tests/unit/superadmin-notifications-delivery-logs-metadata.test.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-tests/unit/superadmin-notifications-delivery-logs-conditional.test.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-domain/superadmin-notifications-delivery-logs-metadata.domain.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-repositories/superadmin-notifications-delivery-logs-notification-delivery-attempt.entity.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-migrations/1796477800004-SuperadminNotificationsDeliveryLogs-CreateConditionalAttempts.ts"
+            ],
+            "evidence": "backend/database-architecture/entity-phase1/phase11/consolidated-source-handoff.json",
+            "closure": "NOT_VERIFIED"
           }
         },
         {
@@ -1317,6 +1334,23 @@
             "proposedNewTables": [
               "notification_recipients"
             ]
+          },
+          "phase11Source": {
+            "status": "CONDITIONAL_ENTITY_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+            "entitySources": 1,
+            "migrationSources": 1,
+            "domainFiles": 1,
+            "unitTestFiles": 2,
+            "isolatedTestsPassed": 6,
+            "sourcePaths": [
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-migrations/1796477800003-SuperadminNotificationsOverviewDispatch-CreateConditionalDispatch.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-domain/superadmin-notifications-overview-dispatch-metadata.domain.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-tests/unit/superadmin-notifications-overview-dispatch-conditional.test.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-repositories/superadmin-notifications-overview-dispatch-notification.entity.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-tests/unit/superadmin-notifications-overview-dispatch-metadata.test.ts"
+            ],
+            "evidence": "backend/database-architecture/entity-phase1/phase11/consolidated-source-handoff.json",
+            "closure": "NOT_VERIFIED"
           }
         },
         {
@@ -1341,6 +1375,24 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "phase11Source": {
+            "status": "CONDITIONAL_ENTITY_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+            "entitySources": 2,
+            "migrationSources": 1,
+            "domainFiles": 1,
+            "unitTestFiles": 2,
+            "isolatedTestsPassed": 6,
+            "sourcePaths": [
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-domain/superadmin-notifications-templates-metadata.domain.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-tests/unit/superadmin-notifications-templates-metadata.test.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-tests/unit/superadmin-notifications-templates-conditional.test.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-repositories/superadmin-notifications-templates-notification-template-channel.entity.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-migrations/1796477800002-SuperadminNotificationsTemplates-CreateConditionalTemplates.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-repositories/superadmin-notifications-templates-notification-template.entity.ts"
+            ],
+            "evidence": "backend/database-architecture/entity-phase1/phase11/consolidated-source-handoff.json",
+            "closure": "NOT_VERIFIED"
           }
         },
         {
@@ -1824,6 +1876,26 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "phase11Source": {
+            "status": "CONDITIONAL_ENTITY_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+            "entitySources": 4,
+            "migrationSources": 1,
+            "domainFiles": 1,
+            "unitTestFiles": 2,
+            "isolatedTestsPassed": 6,
+            "sourcePaths": [
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket.entity.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-tests/unit/superadmin-support-tickets-conditional.test.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-domain/superadmin-support-tickets-metadata.domain.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket-message.entity.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket-escalation.entity.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-migrations/1796477800005-SuperadminSupportTickets-CreateConditionalSupport.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket-attachment.entity.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-tests/unit/superadmin-support-tickets-metadata.test.ts"
+            ],
+            "evidence": "backend/database-architecture/entity-phase1/phase11/consolidated-source-handoff.json",
+            "closure": "NOT_VERIFIED"
           }
         }
       ]

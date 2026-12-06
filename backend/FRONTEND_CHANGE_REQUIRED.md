@@ -272,3 +272,8 @@ Existing frontend logs request raw request/response payloads and free-form endpo
 ## Phase 11.1 Notices contract
 
 Superadmin response adapter hardcodes postedBy and derives Active/Expired via local midnight; it ignores actual actor and marks missing expiry Expired. Form requires a calendar date while API allows omission, and update lacks an explicit revision. Confirm timezone, null/omitted semantics, true posting identity, revision/idempotency and shared role-specific visibility; do not assume ALL_ROLES broadcast authority. Original frontend unchanged.
+
+
+## Phase 11 notification and support contract gaps
+
+Notification client includes demo/test preview results; never use these as real delivery evidence. Freeze branch identifier and ownership, target recipients, role mapping, per-recipient read/delivery state, template variant provider IDs and approvals, request actor and idempotency scope, provider costs and analytics denominators. Support GET/POST adapter exposes only basic ticket fields while detail UI contains lifecycle actions, escalation, messages, attachments and privileged grants. Freeze authoritative tenant scope, signed actor, internal-note isolation, attachment custody and safe download, resolution/reopen transitions, SLA and access grants before implementing endpoints. Original frontend unchanged.
