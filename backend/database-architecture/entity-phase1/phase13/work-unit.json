@@ -24,5 +24,12 @@
       "decision": "Host activation",
       "required": "Verify real JWT/RBAC permissions, Nest host, production build and PostgreSQL execution; no unverified dependencies. Prior Phase12 source gates remain open."
     }
-  ]
+  ],
+  "postgresReadHarness": {
+    "status": "INTEGRATION_TEST_SOURCE_DELIVERED_NOT_EXECUTED",
+    "testSourceCommit": "18f2361de9f53cdc02c70da160c75c4cff82c493",
+    "evidence": "backend/database-architecture/entity-phase1/phase13/plans-postgres-read-harness-verification.json",
+    "testsExecuted": 0,
+    "closure": "NOT_VERIFIED"
+  }
 }
