@@ -1,0 +1,26 @@
+{
+  "status": "CONDITIONAL_SOURCE_REPAIRED_NOT_REGISTERED",
+  "baselineCommit": "93584cfabcdee90570d90fbece3d72af1b114b73",
+  "scope": "export-management only",
+  "findings": [
+    "PostgreSQL jsonb containment allowed repeated selections unlike domain validator",
+    "reason column was nullable in entity and DDL although check requires a value"
+  ],
+  "sourcePaths": [
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-repositories/superadmin-export-management-export-job.entity.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-migrations/1796477600002-SuperadminExportManagement-CreateConditionalTransfer.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-tests/unit/superadmin-export-management-conditional-transfer.test.ts"
+  ],
+  "verification": "SOURCE_TEST_WRITTEN_NOT_RUN",
+  "postgres": "DEFERRED_TO_HOST_RUNTIME",
+  "activation": "BLOCKED_BY_EXISTING_HOST_CONTRACTS",
+  "closure": "NOT_VERIFIED",
+  "evidence": "backend/database-architecture/entity-phase1/phase9/export-schema-repair-verification.json",
+  "countsUnchanged": {
+    "entitySources": 51,
+    "migrationSources": 32,
+    "registeredEntities": 27
+  },
+  "frontendWrites": 0,
+  "notes": "Candidate migrations remain unregistered; do not use modified migration to replace any already-applied host migration. SQL semantics not live verified."
+}

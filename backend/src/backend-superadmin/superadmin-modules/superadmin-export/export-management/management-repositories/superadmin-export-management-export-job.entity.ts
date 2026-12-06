@@ -6,7 +6,7 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Check("CHK_superadmin_export_jobs_number", "length(btrim(export_number)) BETWEEN 1 AND 128")
 @Check("CHK_superadmin_export_jobs_scope", "(scope = 'TENANT' AND branch_ref_id IS NULL) OR (scope = 'BRANCH' AND branch_ref_id IS NOT NULL)")
 @Check("CHK_superadmin_export_jobs_format", "format IN ('ENCRYPTED_ZIP','JSON','CSV_ARCHIVE','SQL_DUMP')")
-@Check("CHK_superadmin_export_jobs_entities", "CASE WHEN jsonb_typeof(entities) = 'array' THEN jsonb_array_length(entities) BETWEEN 1 AND 6 AND entities <@ '[\"catalogs\",\"patrons\",\"circulations\",\"financials\",\"configurations\",\"audit_logs\"]'::jsonb ELSE FALSE END")
+@Check("CHK_superadmin_export_jobs_entities", "CASE WHEN jsonb_typeof(entities) = 'array' THEN jsonb_array_length(entities) BETWEEN 1 AND 6 AND entities <@ '[\"catalogs\",\"patrons\",\"circulations\",\"financials\",\"configurations\",\"audit_logs\"]'::jsonb AND jsonb_array_length(entities) = ((entities ? 'catalogs')::integer + (entities ? 'patrons')::integer + (entities ? 'circulations')::integer + (entities ? 'financials')::integer + (entities ? 'configurations')::integer + (entities ? 'audit_logs')::integer) ELSE FALSE END")
 @Check("CHK_superadmin_export_jobs_size", "size_bytes IS NULL OR size_bytes >= 0")
 @Check("CHK_superadmin_export_jobs_checksum", "sha256_checksum IS NULL OR sha256_checksum ~ '^[0-9a-f]{64}$'")
 @Check("CHK_superadmin_export_jobs_artifact", "artifact_ref IS NULL OR length(btrim(artifact_ref)) BETWEEN 1 AND 512")
@@ -69,8 +69,8 @@ export class SuperadminExportManagementExportJobEntity extends BaseMasterEntity 
   @Column({"name":"error_code","type":"text","nullable":true,"comment":"Candidate error code; no live authority."})
   declare errorCode: string | null;
 
-  @Column({"name":"reason","type":"text","nullable":true,"comment":"Candidate reason; no live authority."})
-  declare reason: string | null;
+  @Column({"name":"reason","type":"text","nullable":false,"comment":"Candidate reason; no live authority."})
+  declare reason: string;
 
   @ManyToOne('CoreLibrariesEntity', {nullable:false,onDelete:'RESTRICT',cascade:false})
   @JoinColumn({"name":"library_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_superadmin_export_jobs_library"})
