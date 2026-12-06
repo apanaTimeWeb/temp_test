@@ -2339,7 +2339,7 @@
     "baselineCommit": "580f3a7733e5adfc212fd78677dfa8ba4df3eb9d",
     "addedEntitySources": 8,
     "addedMigrationSources": 3,
-    "addedUnitTestFiles": 3,
+    "addedUnitTestFiles": 6,
     "registeredEntitySources": 27,
     "conditionalEntitySources": 20,
     "totalEntitySources": 47,
@@ -2349,6 +2349,8 @@
     "conditionalMigrationSources": 14,
     "totalMigrationSources": 30,
     "verification": "backend/database-architecture/entity-phase1/phase9/resilience-source-verification.json",
-    "phase8RClosure": "NOT_VERIFIED_CARRIED_FORWARD"
+    "phase8RClosure": "NOT_VERIFIED_CARRIED_FORWARD",
+    "addedReadRepositorySources": 3,
+    "readRepositoryStatus": "CONDITIONAL_UNREGISTERED_HOST_UNBOUND"
   }
 }

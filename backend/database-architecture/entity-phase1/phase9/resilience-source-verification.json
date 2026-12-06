@@ -5,7 +5,7 @@
   "baselineCommit": "580f3a7733e5adfc212fd78677dfa8ba4df3eb9d",
   "addedEntitySources": 8,
   "addedMigrationSources": 3,
-  "addedUnitTestFiles": 3,
+  "addedUnitTestFiles": 6,
   "registeredEntitySources": 27,
   "conditionalEntitySources": 20,
   "totalEntitySources": 47,
@@ -21,11 +21,17 @@
       "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-tests/unit/superadmin-restore-operations-conditional-resilience.test.ts",
       "backend/src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-tests/unit/superadmin-data-archival-retention-policy-conditional-resilience.test.ts"
     ],
-    "testsAdded": 12,
+    "testsAdded": 24,
     "execution": "NOT_RUN",
     "semanticTypecheck": "DEFERRED_TO_HOST_RUNTIME",
     "postgres": "DEFERRED_TO_HOST_RUNTIME",
-    "fullCheckout": "DNS_RESOLUTION_FAILED"
+    "fullCheckout": "DNS_RESOLUTION_FAILED",
+    "migrationMockCases": {
+      "passed": 12,
+      "failed": 0,
+      "method": "Connector JavaScript execution of exact committed migration method bodies and test case functions with TypeScript syntax removed and minimal assertion implementation; not native Node runner or database execution."
+    },
+    "readRepositoryTests": "NOT_RUN"
   },
   "phase8RClosure": "NOT_VERIFIED_CARRIED_FORWARD",
   "sourceRows": [
@@ -198,8 +204,21 @@
     "Drill and legal hold append-only base; completed drill only, no in-flight job persistence.",
     "Retention rule one per entity type is proposed; legal hold event vocabulary HOLD/RELEASE proposed; no policy activation or legal decisions.",
     "Tenant reference consistency across snapshot, execution and restore target not yet frozen; candidate DDL blocks all writes.",
-    "Frontend numeric bytes/records require explicit exact bigint response policy; no conversion implemented."
+    "Frontend numeric bytes/records require explicit exact bigint response policy; no conversion implemented.",
+    "Three internal tenant-only read projections added; authorization ports proposed and unbound. No platform list endpoint, provider references, effective legal hold or live execution authority."
   ],
   "remaining": "Phase 9: conditional MASTER_DB candidates for backup schedules/executions/snapshots, restore executions/completed drills, retention rules/archive records/legal-hold events. Source type vocabulary from frontend declarations, not live contract freeze. Backup owns snapshot metadata; Restore references it by string TypeORM relation and restrictive same-DB FK, never imports its module. No activation, storage credentials, real execution, deletion or purge. Host must resolve scope/snapshot tenant binding, provider custody, key policy, RBAC/audit/outbox/idempotency, legal-hold precedence/atomicity, storage and bigint response conversions, retention policy precedence, restore approvals/sandbox verification and Rule 67/77. Import/export candidates deferred to separate bounded scope; no duplicate tables. Run `npm run test:phase9-resilience-schema` and `npm run typecheck`; live PostgreSQL only on disposable approved database. Existing Phase 8R closure remains open.",
-  "frontendChanged": false
+  "frontendChanged": false,
+  "addedReadRepositorySources": 3,
+  "readRepositoryPaths": [
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-tenant-snapshot-read.repository.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-repositories/superadmin-restore-operations-tenant-execution-read.repository.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-repositories/superadmin-data-archival-retention-policy-tenant-archive-read.repository.ts"
+  ],
+  "readRepositoryTestPaths": [
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-tests/unit/superadmin-backup-operations-tenant-snapshot-read.test.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-tests/unit/superadmin-restore-operations-tenant-execution-read.test.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-tests/unit/superadmin-data-archival-retention-policy-tenant-archive-read.test.ts"
+  ],
+  "sourceCommit": "68e51cf1291ef7426c9d7a22b41abaa217003576"
 }

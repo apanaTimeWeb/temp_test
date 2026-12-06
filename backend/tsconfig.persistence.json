@@ -116,6 +116,9 @@
     "src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-repositories/superadmin-data-archival-retention-policy-legal-hold.entity.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-migrations/1796477500001-SuperadminBackupOperations-CreateConditionalResilience.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-migrations/1796477500002-SuperadminRestoreOperations-CreateConditionalResilience.ts",
-    "src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-migrations/1796477500003-SuperadminDataArchivalRetentionPolicy-CreateConditionalResilience.ts"
+    "src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-migrations/1796477500003-SuperadminDataArchivalRetentionPolicy-CreateConditionalResilience.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-tenant-snapshot-read.repository.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-repositories/superadmin-restore-operations-tenant-execution-read.repository.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-repositories/superadmin-data-archival-retention-policy-tenant-archive-read.repository.ts"
   ]
 }
