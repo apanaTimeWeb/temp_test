@@ -103,7 +103,9 @@
     "test:phase12-remaining-entities": "node --test src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-tests/unit/superadmin-communication-notices-notice-audience-conditional.test.mjs src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-tests/unit/superadmin-notifications-overview-dispatch-notification-recipient-conditional.test.mjs src/core/observability/tests/core-observability-integration-diagnostic-event-conditional.test.mjs src/core/authorization/tests/core-authorization-support-access-grant-conditional.test.mjs",
     "test:phase12-notices-runtime": "node --test src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-tests/unit/superadmin-communication-notices-runtime.test.mjs",
     "test:core-outbox-dlq": "node --test src/core/event-infrastructure/tests/core-resource-change-dead-letter.test.mjs src/core/event-infrastructure/tests/core-outbox-dispatch.test.mjs",
-    "test:phase13-subscriptions-runtime": "node --test src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-tests/unit/superadmin-subscriptions-overview-runtime.test.mjs"
+    "test:phase13-subscriptions-runtime": "node --test src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-tests/unit/superadmin-subscriptions-overview-runtime.test.mjs",
+    "test:remaining-phase1-libraries": "node --test src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-tests/unit/superadmin-libraries-overview-runtime.test.mjs",
+    "verify:remaining-phase1-source": "npm run typecheck && npm run build:persistence && npm run test:remaining-phase1-libraries"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

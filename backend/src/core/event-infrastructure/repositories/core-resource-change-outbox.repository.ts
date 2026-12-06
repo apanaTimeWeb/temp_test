@@ -29,6 +29,7 @@ export class CoreResourceChangeOutboxRepository {
   invariant(eventType.endsWith('.CREATED')?revision===0:revision>0,err);
   // Only explicitly registered library-scoped metadata events carry a library UUID.
   invariant(isLibraryScopedResourceEvent(eventType)?uuid(libraryId):libraryId===null,err);
+  invariant(!eventType.startsWith('LIBRARIES.LIBRARY.')||libraryId===aggregateId,err);
   assertRegisteredEvent(eventType,1);
   const eventId=randomUUID(),logId=randomUUID(),outboxId=randomUUID(),aggregateType=eventType.split('.')[1];
   const payload=JSON.stringify(isLibraryScopedResourceEvent(eventType)?{aggregateId,revision,requestId,libraryId}:{aggregateId,revision,requestId});

@@ -1,0 +1,41 @@
+// RESPONSIBILITY: Compose shared-owner library draft commands and platform reads with verified platform permission and atomic audit/outbox.
+import type {DataSource} from 'typeorm';
+import {isIP} from 'node:net';
+import {invariant,uuid} from '../../../../../core/database/database-policy.ts';
+import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '../../../../../core/authorization/services/core-platform-command-policy.service.ts';
+import {CorePlatformPermissionEvidenceRepository} from '../../../../../core/authorization/repositories/core-platform-permission-evidence.repository.ts';
+import {CoreIdempotencyTransactionRepository} from '../../../../../core/idempotency/repositories/core-idempotency-transaction.repository.ts';
+import {prepareIdempotentCommand} from '../../../../../core/idempotency/domain/core-idempotency-request.domain.ts';
+import {withIdempotencyLease} from '../../../../../core/idempotency/services/core-idempotency-command.service.ts';
+import {CoreIdempotencyRedisLeaseService,type RedisLeaseCommandPort} from '../../../../../core/idempotency/services/core-idempotency-redis-lease.service.ts';
+import {CoreAuditAppendRepository} from '../../../../../core/audit/repositories/core-audit-append.repository.ts';
+import {CoreResourceChangeOutboxRepository} from '../../../../../core/event-infrastructure/repositories/core-resource-change-outbox.repository.ts';
+import {CoreLibraryDraftRepository,snapshotLibraryDraft,type LibraryTx,type LibraryReceipt} from '../../../../../core/tenant-registry/repositories/core-library-draft.repository.ts';
+import {SuperadminLibrariesOverviewReadRepository,type LibraryPage,type LibrarySummary} from '../overview-repositories/superadmin-libraries-overview-read.repository.ts';
+type Action='LIST'|'DETAIL'|'CREATE'|'REPLACE';
+export interface LibraryRuntimeConfig {readonly masterDatabase:string;readonly scopeKey:string;readonly platform:PlatformPolicyConfiguration;readonly permissions:Readonly<Record<Action,string>>;readonly redis:{namespace:string;ttlMs:number}}
+export interface LibraryRequest {readonly token:string;readonly requestId:string;readonly ipAddress:string|null}
+export interface LibraryOperations {list(page:number,limit:number):Promise<Readonly<LibraryPage>>;detail(id:string):Promise<Readonly<LibrarySummary>|null>;create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>}
+export interface LibraryRuntime {forRequest(input:LibraryRequest):Promise<LibraryOperations>}
+export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlatformIdentityPort,redis:RedisLeaseCommandPort,c:LibraryRuntimeConfig,report:(code:'RELEASE_FAILED'|'LEASE_EXPIRED')=>void):Promise<LibraryRuntime>{
+ const permissions=Object.freeze({...c.permissions}),keys=[permissions.LIST,permissions.DETAIL,permissions.CREATE,permissions.REPLACE],db=c.masterDatabase,scopeKey=c.scopeKey;
+ invariant(uuid(scopeKey)&&scopeKey===scopeKey.toLowerCase()&&new Set(keys).size===4&&keys.every(k=>typeof k==='string'&&c.platform.permissions.includes(k)),'LIBRARY.CONFIG.INVALID');
+ const policy=new CorePlatformCommandPolicyService(identity,new CorePlatformPermissionEvidenceRepository(db),c.platform),retry=await CoreIdempotencyTransactionRepository.bind(source,db),leases=new CoreIdempotencyRedisLeaseService(redis,c.redis);
+ const reads=new SuperadminLibrariesOverviewReadRepository(db),writes=new CoreLibraryDraftRepository(db),audit=new CoreAuditAppendRepository(db,{revision:'int32',status:['DRAFT']}),outbox=new CoreResourceChangeOutboxRepository(db);
+ return Object.freeze({async forRequest(input:LibraryRequest):Promise<LibraryOperations>{
+  const {token,requestId,ipAddress}=input;invariant(typeof token==='string'&&token.length>0&&token.length<=16384&&uuid(requestId)&&(ipAddress===null||typeof ipAddress==='string'&&isIP(ipAddress)!==0&&!ipAddress.includes('%')),'LIBRARY.REQUEST.INVALID');
+  const v=await identity.verifyAccessToken(token) as {actorId?:unknown;sessionId?:unknown;expiresAtMs?:unknown};invariant(v&&uuid(v.actorId)&&uuid(v.sessionId)&&typeof v.expiresAtMs==='number'&&Number.isSafeInteger(v.expiresAtMs)&&v.expiresAtMs>Date.now(),'LIBRARY.FORBIDDEN');const actor=v.actorId.toLowerCase(),session=v.sessionId.toLowerCase();
+  async function auth(tx:LibraryTx,action:Action,lock:boolean):Promise<Awaited<ReturnType<typeof policy.authorize>>>{const grant=await policy.authorize(tx,token,permissions[action],lock);invariant(grant.actorId.toLowerCase()===actor&&grant.sessionId.toLowerCase()===session,'LIBRARY.FORBIDDEN');return grant;}
+  async function read<T>(action:'LIST'|'DETAIL',work:(tx:LibraryTx)=>Promise<T>):Promise<T>{const result=await source.transaction('REPEATABLE READ',async tx=>{await auth(tx,action,false);return work(tx);});await source.transaction('REPEATABLE READ',tx=>auth(tx,action,false));return result;}
+  async function mutate(id:string|null,expected:number|null,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{
+   const draft=snapshotLibraryDraft(input),action=id===null?'CREATE':'REPLACE',type=id===null?'LIBRARIES.LIBRARY.CREATED':'LIBRARIES.LIBRARY.UPDATED';
+   const {identity:scope}=prepareIdempotentCommand({actorId:actor,scopeKey:id??scopeKey,operation:'libraries.draft.'+action.toLowerCase(),key},{id,expected,draft});
+   return (await withIdempotencyLease(leases,scope,report,()=>retry.runAuthorizedReceipt(scope,async tx=>{await auth(tx,action,true);return true;},async tx=>{
+    const result=id===null?await writes.create(tx,draft):await writes.replace(tx,id,expected!,draft);const grant=await auth(tx,action,true);
+    await audit.append(tx,{actorId:actor,actorRole:grant.evidence.roleId,operation:type,resourceType:'LIBRARY',resourceId:result.id,requestId,libraryId:result.id,ipAddress,oldValue:expected===null?null:{revision:expected,status:'DRAFT'},newValue:{revision:result.revision,status:'DRAFT'}});
+    await outbox.append(tx,{eventType:type,aggregateId:result.id,revision:result.revision,requestId,libraryId:result.id});return result;
+   }))).value;
+  }
+  return Object.freeze({async list(page:number,limit:number):Promise<Readonly<LibraryPage>>{return read('LIST',tx=>reads.list(tx,page,limit));},async detail(id:string):Promise<Readonly<LibrarySummary>|null>{return read('DETAIL',tx=>reads.detail(tx,id));},async create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{return mutate(null,null,key,input);},async replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{invariant(uuid(id)&&Number.isInteger(expected)&&expected>=0&&expected<2147483647,'LIBRARY.DRAFT.INVALID');return mutate(id.toLowerCase(),expected,key,input);}});
+ }});
+}
