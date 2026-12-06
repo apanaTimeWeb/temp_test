@@ -341,3 +341,8 @@ Source commit `8c61feb3d98f7e5d87d1732090c35cdf5605ecad`. Original frontend ZIP 
 ## Remaining functional Phase 1 — Libraries directory filter boundary
 
 The supplied API is explicitly preview-only. Internal name/city/code and status filtering exists, but no frontend transport is enabled. Do not map `Active`/`Maintenance` to a public API until mutual contract freeze; define filtered and unfiltered counts and canonical status mapping. Owner-name search requires an explicit privacy-aware authorization and projection decision; plan filtering requires the subscription owner contract. No frontend file modified.
+
+
+## Remaining functional Phase 1 — draft organization mapping
+
+The supplied create-account form declares organization fields, including `timeZone`. Internal canonical organization configuration persists legalBusinessName, ownerName, contactEmail, contactPhone, address, state, postalCode, countryCode, timezone, taxRegistrationNumber, websiteUrl. Public mapping, nullability, distinct permission and response contract require Rule 67 freeze; country label must not be treated as country code, and organization status must not drive activation. Library name/code/city remain under existing draft owner. Logo storage and account invitation require separate owner contracts. No frontend change was made.

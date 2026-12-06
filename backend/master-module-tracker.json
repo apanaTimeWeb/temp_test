@@ -2229,7 +2229,7 @@
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview",
-          "status": "PARTIAL_INTERNAL_DRAFT_READ_AND_FILTER_RUNTIME_SOURCE",
+          "status": "PARTIAL_INTERNAL_DRAFT_READ_FILTER_AND_ORGANIZATION_RUNTIME_SOURCE",
           "implementation": "PARTIAL_HOST_UNBOUND",
           "verification": "ISOLATED_129_TESTS_PASS_NOT_RUNTIME",
           "contractFreeze": "NOT_VERIFIED",
@@ -2328,6 +2328,16 @@
             "evidence": "backend/database-architecture/remaining-functional-completion/phase1/libraries-directory-filter-verification.json",
             "isolatedFilterTestsPassed": 5,
             "repositoryRuntimeTests": "NOT_RUN",
+            "closure": "NOT_VERIFIED"
+          },
+          "remainingPhase1Organization": {
+            "status": "PHASE_1_LIBRARIES_DRAFT_ORGANIZATION_SOURCE_DELIVERED",
+            "sourceCommit": "479f74009e7dab41a87a68e082f77bf34c31b777",
+            "evidence": "backend/database-architecture/remaining-functional-completion/phase1/libraries-organization-verification.json",
+            "isolatedRepositoryTestsPassed": 8,
+            "filterRegressionTestsPassed": 5,
+            "runtimeRegressionTestsAdded": 3,
+            "runtimeRegressionTests": "NOT_RUN",
             "closure": "NOT_VERIFIED"
           }
         },
@@ -7106,15 +7116,16 @@
     "roadmap": "backend/database-architecture/remaining-functional-completion/roadmap.json",
     "activePhase": 1,
     "totalPhases": 8,
-    "status": "PHASE_1_LIBRARIES_DIRECTORY_INTERNAL_FILTER_SOURCE_DELIVERED",
-    "latestSourceCommit": "50dad0b66268cf46e8b222f7f2496d73f929089a",
-    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/libraries-directory-filter-verification.json",
+    "status": "PHASE_1_LIBRARIES_DRAFT_ORGANIZATION_SOURCE_DELIVERED",
+    "latestSourceCommit": "479f74009e7dab41a87a68e082f77bf34c31b777",
+    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/libraries-organization-verification.json",
     "remaining": [
       "Libraries domain remains active: verified public contract/DTO/controller/host wiring and full directory/profile/account/branch orchestration pending. Prior recovered frontend specification/API conflict not resolved by inventing endpoints.",
       "Explicit handoff and registry REQUESTED metadata are implemented; actual isolated tenant database creation/migration/verification worker, activation authority, library timezone/configuration, tenant bootstrap data ownership, worker retry/recovery and deployment registration remain pending. No automatic seat/shift/fee-plan provisioning, database adoption, or activation.",
       "Phase 1 Branches Overview, Users Directory, Users Roles & Permissions and Users Security Accounts pending completion. No Phase 2 transition.",
       "Full checkout, installed framework dependencies and live runtime verification unavailable; do not claim full build or cumulative archive.",
-      "Internal name/city/code and canonical status filter implemented. Owner-name search requires explicit privacy-aware projection authorization; plan filter requires subscription owner contract. Filtered repository/runtime and full build not run."
+      "Internal name/city/code and canonical status filter implemented. Owner-name search requires explicit privacy-aware projection authorization; plan filter requires subscription owner contract. Filtered repository/runtime and full build not run.",
+      "Canonical organization configuration source delivered; explicit permission and runtime composition candidate, no public API. Real runtime, tenant database creation, migration worker, activation, invitation and cross-owner orchestration remain pending."
     ]
   }
 }

@@ -1,0 +1,55 @@
+{
+  "phase": 1,
+  "activeDomain": "superadmin-libraries",
+  "status": "PHASE_1_LIBRARIES_DRAFT_ORGANIZATION_SOURCE_DELIVERED",
+  "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "582f44c7feceb1aaa7b19b4ce12553ee750ee7a2",
+  "sourceCommit": "479f74009e7dab41a87a68e082f77bf34c31b777",
+  "sourcePaths": [
+    "backend/src/core/tenant-registry/repositories/core-library-organization.repository.ts",
+    "backend/src/core/tenant-registry/tests/core-library-organization.repository.test.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-runtime.factory.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-tests/unit/superadmin-libraries-overview-runtime.test.mjs",
+    "backend/package.json"
+  ],
+  "sourceBlobReadback": {
+    "repository": "e692903cf1d93353f342970f7778af85322cd9fd",
+    "test": "f3d136ce78cbd7c2a0f8be65c1058766aedbc5af",
+    "matchesLocalTestedSourceAfterImportPathRestoration": true
+  },
+  "verification": {
+    "node": "22.16.0",
+    "repositoryTestsPassed": 8,
+    "repositoryTestsFailed": 0,
+    "filterRegressionTestsPassed": 5,
+    "filterRegressionTestsFailed": 0,
+    "qualification": "Actual local Node test execution against reconstructed repository and type-only draft interface with database-policy helpers copied from committed source; SQL transaction doubles; only import paths adapted locally. Restored source/test Git blob SHA matches committed readback.",
+    "runtimeRegressionTestsAdded": 3,
+    "runtimeRegressionTests": "NOT_RUN",
+    "fullTypecheck": "NOT_RUN",
+    "livePostgres": "NOT_RUN",
+    "liveRedis": "NOT_RUN",
+    "realJWT": "NOT_RUN",
+    "fullCheckout": "UNAVAILABLE_DNS",
+    "frontendWrites": 0,
+    "newEntities": 0,
+    "newMigrations": 0,
+    "newDependencies": 0,
+    "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
+  },
+  "decisions": [
+    "Canonical shared owner uses existing libraries columns; no new entity or table.",
+    "Internal configureOrganization requires distinct explicitly configured permission; absence denies operation. Revision-only audit/outbox/receipt, no organization contact values in these records.",
+    "DRAFT metadata can be configured before provisioning, including untouched REQUESTED registry revision zero with no schema or verification evidence under row lock; after provisioning begins, fail closed.",
+    "Input requires explicit timezone, checked against PostgreSQL timezone catalog; optional non-timezone values are explicit null; HTTPS URL only. No public API, user invitation, database adoption or business activation."
+  ],
+  "remaining": [
+    "Libraries domain remains active: verified public contract/DTO/controller/host wiring and full directory/profile/account/branch orchestration pending. Prior recovered frontend specification/API conflict not resolved by inventing endpoints.",
+    "Explicit handoff and registry REQUESTED metadata are implemented; actual isolated tenant database creation/migration/verification worker, activation authority, library timezone/configuration, tenant bootstrap data ownership, worker retry/recovery and deployment registration remain pending. No automatic seat/shift/fee-plan provisioning, database adoption, or activation.",
+    "Phase 1 Branches Overview, Users Directory, Users Roles & Permissions and Users Security Accounts pending completion. No Phase 2 transition.",
+    "Full checkout, installed framework dependencies and live runtime verification unavailable; do not claim full build or cumulative archive.",
+    "Internal name/city/code and canonical status filter implemented. Owner-name search requires explicit privacy-aware projection authorization; plan filter requires subscription owner contract. Filtered repository/runtime and full build not run.",
+    "Canonical organization configuration source delivered; explicit permission and runtime composition candidate, no public API. Real runtime, tenant database creation, migration worker, activation, invitation and cross-owner orchestration remain pending."
+  ]
+}
