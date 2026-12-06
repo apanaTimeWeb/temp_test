@@ -6190,10 +6190,10 @@
       "newFiles": 4,
       "buildEntries": 175
     },
-    "status": "PLANS_METADATA_RUNTIME_CANDIDATES_IMPLEMENTED_HOST_UNBOUND",
+    "status": "PLANS_HTTP_AND_EVENT_DISPATCH_SOURCE_DELIVERED_HOST_UNVERIFIED",
     "formalPhaseActivation": "BLOCKED_PENDING_PHASE12_CLOSURE",
     "closure": "NOT_VERIFIED",
-    "scope": "Registered Plans Pricing Catalog owner; internal reads only",
+    "scope": "Plans metadata HTTP and event dispatch candidate source; production host unverified",
     "sourcePaths": [
       "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
       "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-read.repository.ts",
@@ -6373,7 +6373,7 @@
       "next": "Resolve consolidated contract decisions before operational Plans implementation; do not repeat verified read batches or start Subscriptions under a false completion status.",
       "evidence": "backend/database-architecture/entity-phase1/phase13/plans-consolidated-source-verification.json"
     },
-    "next": "Production host and canonical frontend reconciliation, prior Phase12 source/owner gates, remaining lifecycle and live verification; approved design is no longer waiting for repeated approval.",
+    "next": "Complete production root bootstrap and version-compatible dependency manifest/lock, actual JWT issuer/verifier and revocation, platform permission provisioning, trusted proxy and pre-auth throttling, raw duplicate-header handling, field-level DTO validation/error mapping, logging and global integration. Actual Nest/TypeORM dependency installation and full checkout unavailable; no fabricated host binding. Complete real PostgreSQL/Redis and HTTP/E2E/Selenium verification, full repository regression and audit, outbox scheduling, consumer deduplication and poison-record/DLQ handling. Dispatcher is at-least-once with stable event IDs and terminal DB state, not a fully activated queue pipeline. Reconcile canonical frontend/API transport, derived fields, earlier Phase 12 owner/source gates, subscription price lifecycle and promotion redemption/reversal rules. No operational financial lifecycle or unverified conditional migration enabled.",
     "postgresReadHarness": {
       "status": "INTEGRATION_TEST_SOURCE_DELIVERED_NOT_EXECUTED",
       "testSourceCommit": "18f2361de9f53cdc02c70da160c75c4cff82c493",
@@ -6536,6 +6536,36 @@
       "productionBinding": "NOT_BOUND",
       "frontendWrites": 0,
       "explicitBuildEntries": 203
+    },
+    "latestSourceCommit": "538307ae9025f5d0a77099d3db130a20771455c7",
+    "latestEvidence": "backend/database-architecture/entity-phase1/phase13/plans-http-outbox-verification.json",
+    "httpOutboxSource": {
+      "status": "PLANS_HTTP_AND_EVENT_DISPATCH_SOURCE_DELIVERED_HOST_UNVERIFIED",
+      "baselineCommit": "d5bb9999335f6eb4e1cfc0420afe4b7646fe6e5f",
+      "sourceCommit": "538307ae9025f5d0a77099d3db130a20771455c7",
+      "approval": "Existing user-approved metadata design; canonical numbered pagination repaired to Rule 94",
+      "formalPhaseActivation": "BLOCKED_PENDING_PHASE12_CLOSURE",
+      "closure": "NOT_VERIFIED",
+      "evidence": "backend/database-architecture/entity-phase1/phase13/plans-http-outbox-verification.json",
+      "testsPassed": 46,
+      "testsFailed": 0,
+      "newTests": 16,
+      "regressionTests": 30,
+      "testScope": "Isolated HTTP boundary, pagination, identity/JWT verifier port, Redis adapter, outbox and previous Plans activation/idempotency suites with SQL/Redis/identity doubles",
+      "strictTypecheck": "PASS_ISOLATED_53_TS_FILES_LOCAL_TYPEORM_NEST_SHAPES_NOT_INSTALLED_DEPENDENCIES",
+      "changedSourceAndTestBlobsMatched": 33,
+      "explicitBuildEntries": 215,
+      "hostCandidateEntries": 224,
+      "publicRoutesSource": 8,
+      "productionBootstrap": "NOT_IMPLEMENTED",
+      "fullBuild": "NOT_RUN",
+      "livePostgres": "NOT_RUN",
+      "liveRedis": "NOT_RUN",
+      "realJwtSignature": "NOT_RUN",
+      "liveHttp": "NOT_RUN",
+      "frontendWrites": 0,
+      "migrationChanges": 0,
+      "newDependencies": 0
     }
   },
   "currentPersistenceCoverage": {
@@ -6550,11 +6580,12 @@
     "masterRegisteredMigrationSources": 15,
     "tenantRegisteredMigrationSources": 2,
     "conditionalMigrationSources": 31,
-    "explicitBuildEntries": 203,
+    "explicitBuildEntries": 215,
     "conditionalOwnerReconciliation": {
       "businessDomainEntities": 43,
       "coreFeatureDefinitions": 1
-    }
+    },
+    "hostCandidateEntries": 224
   },
   "sharedConditionalEntityOwners": [
     {

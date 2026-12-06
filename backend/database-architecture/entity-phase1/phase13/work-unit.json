@@ -2,28 +2,14 @@
   "state": "PARTIALLY_DELIVERED_BLOCKED",
   "activeFormalPhase": "12_BLOCKED",
   "owner": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/",
-  "evidence": "backend/database-architecture/entity-phase1/phase13/plans-approved-metadata-activation-verification.json",
+  "evidence": "backend/database-architecture/entity-phase1/phase13/plans-http-outbox-verification.json",
   "closure": "NOT_VERIFIED",
-  "scope": "Plans internal read and conditional mutation orchestration only; no public activation",
-  "latestSourceCommit": "86d680a3a4b9b489e8885155f4ce3949db1a4fc9",
+  "scope": "Plans metadata HTTP boundaries and outbox dispatcher source; no public host activation",
+  "latestSourceCommit": "538307ae9025f5d0a77099d3db130a20771455c7",
   "remaining": [
-    {
-      "decision": "Canonical transport contract",
-      "evidence": "Both Plans canonical *_features.md specify BLOCKED_BY_SUPPLIED_SCOPE. Both newer API adapters advertise GET/POST/PUT but require approved endpoint, request, response and authorization inputs.",
-      "required": "Freeze authoritative endpoint and full read/write schema incl. rich pricing and promotion fields, nullable/exact monetary transport, pagination, revision/If-Match, error semantics and permission IDs. Do not silently discard fields."
-    },
-    {
-      "decision": "Plan changes",
-      "required": "Approve existing subscription price snapshot and upgrade/downgrade/proration/retirement semantics; durable idempotency, audit/outbox, dependency checks and actual authorization."
-    },
-    {
-      "decision": "Promotion lifecycle",
-      "required": "Approve fixed vs percent fields, currency and rounding, expiry timezone, max-use/null/zero meaning, atomic redemption/cancel/reversal and counting. Conditional redemption migration stays blocked."
-    },
-    {
-      "decision": "Host activation",
-      "required": "Verify real JWT/RBAC permissions, Nest host, production build and PostgreSQL execution; no unverified dependencies. Prior Phase12 source gates remain open."
-    }
+    "Complete production root bootstrap and version-compatible dependency manifest/lock, actual JWT issuer/verifier and revocation, platform permission provisioning, trusted proxy and pre-auth throttling, raw duplicate-header handling, field-level DTO validation/error mapping, logging and global integration. Actual Nest/TypeORM dependency installation and full checkout unavailable; no fabricated host binding.",
+    "Complete real PostgreSQL/Redis and HTTP/E2E/Selenium verification, full repository regression and audit, outbox scheduling, consumer deduplication and poison-record/DLQ handling. Dispatcher is at-least-once with stable event IDs and terminal DB state, not a fully activated queue pipeline.",
+    "Reconcile canonical frontend/API transport, derived fields, earlier Phase 12 owner/source gates, subscription price lifecycle and promotion redemption/reversal rules. No operational financial lifecycle or unverified conditional migration enabled."
   ],
   "postgresReadHarness": {
     "status": "INTEGRATION_TEST_SOURCE_DELIVERED_NOT_EXECUTED",
@@ -92,11 +78,12 @@
     "masterRegisteredMigrationSources": 15,
     "tenantRegisteredMigrationSources": 2,
     "conditionalMigrationSources": 31,
-    "explicitBuildEntries": 203,
+    "explicitBuildEntries": 215,
     "conditionalOwnerReconciliation": {
       "businessDomainEntities": 43,
       "coreFeatureDefinitions": 1
-    }
+    },
+    "hostCandidateEntries": 224
   },
   "foundationAuditEventRepair": {
     "status": "AUDIT_ADDITIVE_SCHEMA_AND_APPEND_SOURCE_REGISTERED_EVENT_REGISTRY_CREATED",
@@ -205,5 +192,33 @@
     "productionBinding": "NOT_BOUND",
     "frontendWrites": 0,
     "explicitBuildEntries": 203
+  },
+  "httpOutboxSource": {
+    "status": "PLANS_HTTP_AND_EVENT_DISPATCH_SOURCE_DELIVERED_HOST_UNVERIFIED",
+    "baselineCommit": "d5bb9999335f6eb4e1cfc0420afe4b7646fe6e5f",
+    "sourceCommit": "538307ae9025f5d0a77099d3db130a20771455c7",
+    "approval": "Existing user-approved metadata design; canonical numbered pagination repaired to Rule 94",
+    "formalPhaseActivation": "BLOCKED_PENDING_PHASE12_CLOSURE",
+    "closure": "NOT_VERIFIED",
+    "evidence": "backend/database-architecture/entity-phase1/phase13/plans-http-outbox-verification.json",
+    "testsPassed": 46,
+    "testsFailed": 0,
+    "newTests": 16,
+    "regressionTests": 30,
+    "testScope": "Isolated HTTP boundary, pagination, identity/JWT verifier port, Redis adapter, outbox and previous Plans activation/idempotency suites with SQL/Redis/identity doubles",
+    "strictTypecheck": "PASS_ISOLATED_53_TS_FILES_LOCAL_TYPEORM_NEST_SHAPES_NOT_INSTALLED_DEPENDENCIES",
+    "changedSourceAndTestBlobsMatched": 33,
+    "explicitBuildEntries": 215,
+    "hostCandidateEntries": 224,
+    "publicRoutesSource": 8,
+    "productionBootstrap": "NOT_IMPLEMENTED",
+    "fullBuild": "NOT_RUN",
+    "livePostgres": "NOT_RUN",
+    "liveRedis": "NOT_RUN",
+    "realJwtSignature": "NOT_RUN",
+    "liveHttp": "NOT_RUN",
+    "frontendWrites": 0,
+    "migrationChanges": 0,
+    "newDependencies": 0
   }
 }
