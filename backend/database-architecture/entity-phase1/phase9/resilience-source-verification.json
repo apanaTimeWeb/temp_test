@@ -72,7 +72,8 @@
       "typescriptAdded": 1099,
       "typescriptRemoved": 28
     },
-    "fullRuntime": "DEFERRED_TO_HOST_RUNTIME"
+    "fullRuntime": "DEFERRED_TO_HOST_RUNTIME",
+    "currentSessionEvidenceCaveat": "Historical recorded Node execution, strict check and hash matching claims were not independently substantiated in this continuation; do not treat as current verified runtime. Current transfer tests separately evidenced by terminal."
   },
   "phase8RClosure": "NOT_VERIFIED_CARRIED_FORWARD",
   "sourceRows": [

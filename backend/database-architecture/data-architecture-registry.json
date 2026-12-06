@@ -13471,6 +13471,74 @@
         "checks": 2,
         "indexes": 2,
         "unique": 0
+      },
+      {
+        "logical": "import_preflights",
+        "physical": "superadmin_import_preflights",
+        "db": "MASTER_DB",
+        "scope": "PLATFORM_SCOPED",
+        "owner": "superadmin/import-migration",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-preflight.entity.ts",
+        "className": "SuperadminImportMigrationImportPreflightEntity",
+        "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-migrations/1796477600001-SuperadminImportMigration-CreateConditionalTransfer.ts",
+        "activation": "BLOCKED",
+        "phase": 9,
+        "columns": 15,
+        "foreignKeys": 1,
+        "checks": 6,
+        "indexes": 2,
+        "unique": 1
+      },
+      {
+        "logical": "import_batches",
+        "physical": "superadmin_import_batches",
+        "db": "MASTER_DB",
+        "scope": "PLATFORM_SCOPED",
+        "owner": "superadmin/import-migration",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-batch.entity.ts",
+        "className": "SuperadminImportMigrationImportBatchEntity",
+        "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-migrations/1796477600001-SuperadminImportMigration-CreateConditionalTransfer.ts",
+        "activation": "BLOCKED",
+        "phase": 9,
+        "columns": 18,
+        "foreignKeys": 3,
+        "checks": 8,
+        "indexes": 3,
+        "unique": 2
+      },
+      {
+        "logical": "import_validation_issues",
+        "physical": "superadmin_import_validation_issues",
+        "db": "MASTER_DB",
+        "scope": "PLATFORM_SCOPED",
+        "owner": "superadmin/import-migration",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-validation-issue.entity.ts",
+        "className": "SuperadminImportMigrationImportValidationIssueEntity",
+        "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-migrations/1796477600001-SuperadminImportMigration-CreateConditionalTransfer.ts",
+        "activation": "BLOCKED",
+        "phase": 9,
+        "columns": 12,
+        "foreignKeys": 3,
+        "checks": 7,
+        "indexes": 3,
+        "unique": 0
+      },
+      {
+        "logical": "export_jobs",
+        "physical": "superadmin_export_jobs",
+        "db": "MASTER_DB",
+        "scope": "PLATFORM_SCOPED",
+        "owner": "superadmin/export-management",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-repositories/superadmin-export-management-export-job.entity.ts",
+        "className": "SuperadminExportManagementExportJobEntity",
+        "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-migrations/1796477600002-SuperadminExportManagement-CreateConditionalTransfer.ts",
+        "activation": "BLOCKED",
+        "phase": 9,
+        "columns": 19,
+        "foreignKeys": 2,
+        "checks": 13,
+        "indexes": 4,
+        "unique": 1
       }
     ],
     "scope": "Cumulative conditional source rows; per-row sourceCommit where present; no active registration."
@@ -13497,5 +13565,16 @@
       "legal_holds"
     ],
     "scope": "Backup/restore/archival metadata; no destructive or provider operation authorization."
+  },
+  "phase9Transfer": {
+    "status": "CONDITIONAL_ENTITY_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+    "baselineCommit": "08b86e8ab47cb4115c340c50927e1b571acf44a3",
+    "rows": [
+      "import_preflights",
+      "import_batches",
+      "import_validation_issues",
+      "export_jobs"
+    ],
+    "scope": "Conditional import/export metadata only"
   }
 }

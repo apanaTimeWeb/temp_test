@@ -232,3 +232,8 @@ Receipt and full-credit-note candidates now have source entities, but remain unr
 ## Phase 9 resilience contract reconciliation
 
 No frontend edits. Before activation, freeze exact backup request/response and scope semantics, tenant identity, restore status and sandbox proof, exact bigint transport, nullable scheduling metadata and legal hold actions. Do not expose internal storage references or provider credentials; use verified projection contracts. No mock fallback may be treated as production evidence.
+
+
+## Phase 9 import/export contract gaps
+
+Verify actual uploaded file reference, MIME/content and upload ownership; request metadata alone is insufficient. Branch authorization and exact bigint transport require frozen contracts. No plaintext encryption password or internal artifact reference is returned. Cancellation lifecycle, snapshot ownership and safe error redaction require approved contracts. Frontend unchanged.
