@@ -9,7 +9,7 @@
   ],
   "scope": "Internal session, login and enrollment history and conditional target-bound revocation orchestration; no live host registration",
   "testsWritten": 11,
-  "testsExecuted": 0,
+  "testsExecuted": 11,
   "fullBuild": "NOT_RUN",
   "livePostgres": "NOT_RUN",
   "liveRedis": "NOT_RUN",
@@ -23,5 +23,26 @@
     "Redis revocation reconciliation and verified durable event registration",
     "MFA enforcement, password/reset, account lifecycle and other active Phase 1 features",
     "Full static and integration verification"
+  ],
+  "sourceCommit": "b2bc188c1387c691cc998b8175b04b3a0b98340b",
+  "testsPassed": 11,
+  "testsFailed": 0,
+  "testScope": "Actual Node 22.16.0 local execution: 6 repository SQL double tests and 5 service orchestration double tests, real idempotency fingerprint and lease wrapper. No PostgreSQL, Redis, JWT, TypeORM transaction, actual event or HTTP execution.",
+  "matchedGitBlobs": {
+    "backend/src/core/identity/repositories/core-identity-security-history.repository.ts": "321445cefbf04ee3eeb1bec9c454c6395820158b",
+    "backend/src/core/identity/tests/core-identity-security-history.test.ts": "75adff6034e6d3aefd296fecafd2f77ab4a15157",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-services/superadmin-users-security-accounts-history-query.service.ts": "9adeae24c2536b89b4358b4c2d124c2617d91e9b",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-services/superadmin-users-security-accounts-session-revoke.service.ts": "09c4a20d926fffa45c9529e59885498c7ed00897",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-tests/unit/superadmin-users-security-accounts-runtime.test.ts": "fa10a90d624cf9ec81aa10e999cc7bd26d714b28",
+    "backend/src/core/database/database-policy.ts": "e679d31baec5d678e86c388480e581d7d962f104",
+    "backend/src/core/idempotency/domain/core-idempotency-request.domain.ts": "1e641004cd2338299a22b1af3db17636ffb7c64a",
+    "backend/src/core/idempotency/services/core-idempotency-command.service.ts": "dbc11ced00258ee3cd076ae9631bee2c32b9ca83"
+  },
+  "checkout": "BLOCKED_DNS",
+  "limitations": [
+    "Public DTO and endpoint are not frozen; no production route registration.",
+    "Session revocation requires a verified event/outbox producer and Redis reconciliation owner, not the test event port. Current-session logout is deliberately rejected; must use canonical logout flow.",
+    "Login history deliberately omits IP address, browser, free-form failure reason and MFA secrets; approval is required for expanded access/projection.",
+    "All local tests used injected doubles for live authorization and persistence; no full typecheck or architecture closure."
   ]
 }

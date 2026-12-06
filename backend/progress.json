@@ -3463,12 +3463,12 @@
     "activePhase": 1,
     "totalPhases": 8,
     "status": "PHASE_1_PARTIALLY_DELIVERED_SOURCE_AND_HOST_GATES_OPEN",
-    "latestSourceCommit": "25e3cc7664161874e987dc7269df3334b8e784e3",
-    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/invitation-proof-session-revoke-verification.json",
+    "latestSourceCommit": "b2bc188c1387c691cc998b8175b04b3a0b98340b",
+    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/users-security-workflows-verification.json",
     "remaining": [
       "Libraries: existing draft/configuration, pending identity, invitation issue and proof source delivered; credential setup, single-use consumption, secure delivery/key rotation, MFA, activation and lifecycle/projection completion remain open.",
       "Branches: existing conditional owner-local write/read primitives remain unbound; complete orchestration including quota reservations, manager eligibility, cross-database consistency, lifecycle and public contracts remains open.",
-      "Users: account/role/grant reads, bounded metadata writes and session revocation primitive delivered; general user creation, role/permission mutation, lifecycle, security control orchestration, event binding and public contract work remain open.",
+      "Users: account/role/grant reads, bounded metadata writes, security histories and conditional session revocation orchestration delivered; general user creation, role/permission mutation, lifecycle, MFA/password controls, production revocation event/cache reconciliation and public contract work remain open.",
       "Full rule sweep, build, live PostgreSQL/Redis/JWT/HTTP, E2E and Selenium verification remain unverified; checkout DNS failure prevents cumulative ZIP delivery. No Phase 2 transition."
     ],
     "usersInternalRead": {
@@ -3523,7 +3523,10 @@
       "evidence": "backend/database-architecture/remaining-functional-completion/phase1/users-security-workflows-verification.json",
       "closure": "NOT_VERIFIED",
       "testsWritten": 11,
-      "testsExecuted": 0
+      "testsExecuted": 11,
+      "sourceCommit": "b2bc188c1387c691cc998b8175b04b3a0b98340b",
+      "testsPassed": 11,
+      "testsFailed": 0
     }
   }
 }
