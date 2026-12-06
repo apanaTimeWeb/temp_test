@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Resume tenant provisioning and verify migrations before activation; no live DDL here.
 import {invariant,uuid,type DatabasePolicy} from './database-policy.ts';
 import type {TenantRegistry,TenantRecord} from './tenant-registry.ts';
+import {TenantPoolContentionError} from './tenant-pool-budget.ts';
 // Production adapters MUST provide distributed exclusivity, idempotent creation and separate migration manifests.
 export interface MigrationPort {
   withExclusive<T>(key:string,work:()=>Promise<T>):Promise<T>;
@@ -31,6 +32,8 @@ export class MigrationOrchestrator {
         const v=await this.port.verifyTenant(r,this.policy.schemaVersion);
         return await this.registry.transition(r,'ACTIVE',v);
       } catch(error) {
+        // Typed local reservation contention occurs before pool initialization; leave the durable state recoverable.
+        if(error instanceof TenantPoolContentionError)throw error;
         // CAS failures must not overwrite a newer state; any failure is propagated to the caller.
         const latest=await this.registry.get(libraryId);
         if(latest.revision===r.revision&&latest.attemptId===attemptId&&['PROVISIONING','MIGRATING','VERIFYING'].includes(latest.status))await this.registry.transition(latest,latest.status==='PROVISIONING'?'PROVISIONING_FAILED':'MIGRATION_FAILED');

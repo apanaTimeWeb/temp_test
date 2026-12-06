@@ -1,6 +1,9 @@
 // RESPONSIBILITY: Count cached and provisioning tenant pools against one explicit process allocation.
 // Host must allocate cluster capacity across processes and bind the same ledger to every local pool owner.
-import {databaseName,invariant,validatePolicy,type DatabasePolicy} from './database-policy.ts';
+import {DatabaseBoundaryError,databaseName,invariant,validatePolicy,type DatabasePolicy} from './database-policy.ts';
+export class TenantPoolContentionError extends DatabaseBoundaryError {
+ constructor(code:'DATABASE.POOL.CAPACITY'|'DATABASE.POOL.RESERVATION_EXISTS'){super(code);this.name='TenantPoolContentionError';}
+}
 export type TenantPoolKind='ROUTED'|'PROVISIONING';
 export interface TenantPoolReservation {readonly databaseIdentifier:string;readonly kind:TenantPoolKind;releaseAfterClose():void}
 export class TenantPoolBudget {
@@ -14,8 +17,8 @@ export class TenantPoolBudget {
  get available():number{return this.policy.maxTenantPools-this.reservations.size;}
  reserve(databaseIdentifier:string,kind:TenantPoolKind):TenantPoolReservation{
   invariant(databaseName(databaseIdentifier)&&databaseIdentifier!==this.policy.masterDatabase&&(kind==='ROUTED'||kind==='PROVISIONING'),'DATABASE.POOL.RESERVATION_INVALID');
-  invariant(!this.reservations.has(databaseIdentifier),'DATABASE.POOL.RESERVATION_EXISTS');
-  invariant(this.available>0,'DATABASE.POOL.CAPACITY');
+  if(this.reservations.has(databaseIdentifier))throw new TenantPoolContentionError('DATABASE.POOL.RESERVATION_EXISTS');
+  if(this.available<=0)throw new TenantPoolContentionError('DATABASE.POOL.CAPACITY');
   const token={};this.reservations.set(databaseIdentifier,token);
   return Object.freeze({databaseIdentifier,kind,releaseAfterClose:()=>{
    invariant(this.reservations.get(databaseIdentifier)===token,'DATABASE.POOL.RESERVATION_STALE');
