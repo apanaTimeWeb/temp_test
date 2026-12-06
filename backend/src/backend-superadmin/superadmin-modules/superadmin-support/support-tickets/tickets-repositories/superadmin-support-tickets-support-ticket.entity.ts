@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Conditional owner-local persistence; no registration or operational authority.
-import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 @Entity("superadmin_support_tickets")
+// Added by unregistered support grant candidate migration; never activate independently.
+@Unique("UQ_sa_support_ticket_id_library_grant",["id","libraryId"])
 @Index("IDX_sa_st_ticket_0",["libraryId","status"])
 @Index("IDX_sa_st_ticket_1",["assigneeId"])
 @Index("IDX_sa_st_ticket_2",["contactUserId"])

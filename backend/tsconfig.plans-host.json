@@ -242,6 +242,14 @@
     "src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-transaction.repository.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-write.repository.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-services/superadmin-communication-notices-command.service.ts",
-    "src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-services/superadmin-communication-notices-query.service.ts"
+    "src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-services/superadmin-communication-notices-query.service.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-notice-audience.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/1796479500001-SuperadminCommunicationNoticesNoticeAudience-CreateConditional.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-repositories/superadmin-notifications-overview-dispatch-notification-recipient.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-migrations/1796479500002-SuperadminNotificationsOverviewDispatchNotificationRecipient-CreateConditional.ts",
+    "src/core/observability/repositories/core-observability-integration-diagnostic-event.entity.ts",
+    "src/core/observability/migrations/1796479500003-CoreObservabilityIntegrationDiagnosticEvent-CreateConditional.ts",
+    "src/core/authorization/repositories/core-authorization-support-access-grant.entity.ts",
+    "src/core/authorization/migrations/1796479500004-CoreAuthorizationSupportAccessGrant-CreateConditional.ts"
   ]
 }
