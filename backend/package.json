@@ -109,7 +109,8 @@
     "test:remaining-phase1-onboarding-profile": "node --test src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-tests/unit/superadmin-libraries-onboarding-setup-runtime.test.mjs src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-tests/unit/superadmin-libraries-profile-configuration-runtime.test.mjs",
     "test:remaining-phase1-handoff-provisioning": "node --test src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-tests/unit/superadmin-libraries-onboarding-setup-handoff.test.mjs src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-tests/unit/superadmin-libraries-onboarding-setup-provisioning-request.test.mjs",
     "test:remaining-phase1-library-directory-filter": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-tests/unit/superadmin-libraries-overview-directory-filter.test.ts",
-    "test:remaining-phase1-library-organization": "node --experimental-transform-types --test src/core/tenant-registry/tests/core-library-organization.repository.test.ts"
+    "test:remaining-phase1-library-organization": "node --experimental-transform-types --test src/core/tenant-registry/tests/core-library-organization.repository.test.ts",
+    "test:remaining-phase1-tenant-migration-runner": "node --experimental-transform-types --test src/core/database/tests/tenant-schema-migration-runner.test.ts"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",
