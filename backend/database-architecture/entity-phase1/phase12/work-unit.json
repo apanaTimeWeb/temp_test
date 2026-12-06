@@ -6,21 +6,33 @@
   "evidence": "backend/database-architecture/entity-phase1/phase12/settings-promotions-verification.json",
   "remaining": [
     {
-      "logical": "integration_diagnostic_events",
-      "reason": "Existing redacted diagnostics projection; canonical observability store and SQL applicability not frozen."
-    },
-    {
       "logical": "notice_audiences",
-      "reason": "Shared notice route and dispatch do not link notice ID to an authoritative recipient set."
-    },
-    {
-      "logical": "support_access_grants",
-      "reason": "No verified privileged support authority, tenant scope, human approval and revocation contract. Never create active grants from UI."
+      "classification": "EXTERNAL_PRODUCT_DECISION_BLOCKED",
+      "evidence": "superadmin_communication_notices_read.api.ts: broadcastSuperadminCommunicationNotice submits category/title/message/targetScope ROLE_SPECIFIC/targetRole ALL_ROLES/channels/priority to separate dispatch endpoint; no notice ID or recipient set. Notices CRUD shared path.",
+      "remaining": "Canonical shared owner, notice linkage, scope/role mapping, audience applicability. No audience SQL or dispatch authorization inferred."
     },
     {
       "logical": "notification_recipients",
-      "reason": "Recipient identity and per-recipient delivery/read semantics not frozen; no raw recipient contacts or fanout implied."
+      "classification": "EXTERNAL_PRODUCT_DECISION_BLOCKED",
+      "evidence": "SuperadminCommunicationNotificationCenterNotificationTypes.ts: NotificationRecord.targetRecipient contains display name/email/phone/role; read is record-level boolean. DispatchNotificationDto has targetAccountId/targetRole/testRecipient, no authoritative recipient IDs. Rule 111 requires persistent notifications and outbox before WebSockets, not invented per-user identity.",
+      "remaining": "Freeze fanout and recovery recipient IDs, uniqueness, read/delivery granularity, consent and authorization. No raw contact data stored."
+    },
+    {
+      "logical": "integration_diagnostic_events",
+      "classification": "EXTERNAL_PRODUCT_DECISION_BLOCKED",
+      "evidence": "superadmin_integrations_overview.types.ts: IntegrationLogItem requests endpoint, status, latency, requestId and raw payload text. Existing Phase 10.8 redacted metadata projector; architecture Rule 14 shared logger. No verified SQL observability-store contract.",
+      "remaining": "Verify canonical observability owner, store applicability, redaction, retention, request correlation and authorized read boundary. No duplicate SQL table."
+    },
+    {
+      "logical": "support_access_grants",
+      "classification": "EXTERNAL_PRODUCT_DECISION_BLOCKED",
+      "evidence": "superadmin_support_tickets_overview.api.ts exposes only list and create subject/description/priority. Registry marks time-limited access UI-only; existing support ticket table is conditional.",
+      "remaining": "Canonical security ownership, human approval, authenticated scope, ticket/library binding, expiry, revocation and audit. No grant issued or authorization path activated."
     }
   ],
-  "closure": "NOT_VERIFIED"
+  "closure": "NOT_VERIFIED",
+  "latestSourceRepair": "Registered Branches directory read",
+  "latestSourceCommit": "b647f7d160299be9facafa18f18c3e4091c51446",
+  "latestEvidence": "backend/database-architecture/entity-phase1/phase12/branch-directory-read-verification.json",
+  "next": "Resolve four external candidate decisions; verify real Branches directory authorization, cross-tenant listing and owner projections; bind read source and then complete branch detail/write/manager flows with approved contracts."
 }

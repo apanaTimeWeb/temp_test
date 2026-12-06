@@ -282,3 +282,8 @@ Notification client includes demo/test preview results; never use these as real 
 ## Phase 12 Settings / promotions contract reconciliation
 
 General PATCH/reset sends all domains and a scrubbed bypass field; freeze owner-specific DTOs and reset orchestration without storing the bypass key. General settings and Branding display names/assets must not compete for canonical ownership. Branding form tagline/accent exceeds adapter displayName/primaryColor. Library configuration list/ID PUT has no libraryId; freeze platform defaults versus tenant operational settings, normalize color tokens, ISO currency codes, timezone labels, penalty units, UPI custody, revision and actual authorization. Promotions usage count and coupon code UI cannot prove a redemption event; freeze apply/cancel/reversal, atomic max-use and subscription identity. No frontend changes.
+
+
+## Phase 12 Branches directory contract
+
+Current list/detail API omits authoritative library binding; adapter fabricates default library ID/name, manager/admin/contact, plan and metrics when metadata is absent. Freeze global directory versus explicitly tenant-scoped query, signed scope and complete response with real owner-derived fields. Preserve unknown/null capacity, no fixture metrics or names, canonical manager identity rather than arbitrary name/email/phone, and verified revision/If-Match semantics. Frontend unchanged.
