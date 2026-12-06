@@ -38,9 +38,16 @@ export class TypeOrmMasterRegistryStore implements MasterRegistryStore {
     const result=rows(await manager.query('SELECT current_database() AS database_name'));
     invariant(result.length===1&&result[0].database_name===this.masterDatabase,'DATABASE.SOURCE.IDENTITY_MISMATCH');
   }
+  // Trusted recovery scheduler only. Failed states need explicit retry authority.
+  public async listProvisioningCandidates(after:string|null,limit:number):Promise<readonly Readonly<{libraryId:string;attemptId:string}>[]> {
+    invariant((after===null||uuid(after)&&after===after.toLowerCase())&&Number.isInteger(limit)&&limit>=1&&limit<=100,'TENANT.RECOVERY.CONFIG_INVALID');
+    const result=rows(await this.ds.query("SELECT r.library_id::text AS library_id,r.provisioning_attempt_id::text AS attempt_id FROM public.tenant_database_registries r JOIN public.libraries l ON l.id=r.library_id WHERE current_database()=$1 AND r.deleted_at IS NULL AND l.deleted_at IS NULL AND l.status='DRAFT' AND EXISTS(SELECT 1 FROM pg_catalog.pg_timezone_names z WHERE z.name=l.timezone) AND r.database_identifier='tenant_'||replace(r.library_id::text,'-','') AND r.status IN ('REQUESTED','PROVISIONING','MIGRATING','VERIFYING') AND ($2::uuid IS NULL OR r.library_id>$2::uuid) ORDER BY r.library_id LIMIT $3",[this.masterDatabase,after,limit]));
+    invariant(result.length<=limit,'TENANT.RECOVERY.CANDIDATES_INVALID');let previous=after;
+    return Object.freeze(result.map(r=>{invariant(uuid(r.library_id)&&r.library_id===r.library_id.toLowerCase()&&uuid(r.attempt_id)&&r.attempt_id===r.attempt_id.toLowerCase()&&(previous===null||r.library_id>previous),'TENANT.RECOVERY.CANDIDATES_INVALID');previous=r.library_id;return Object.freeze({libraryId:r.library_id,attemptId:r.attempt_id});}));
+  }
   public async get(libraryId:string):Promise<TenantRecord|null> {
     invariant(uuid(libraryId),'TENANT.IDENTITY.INVALID');
-    const result=rows(await this.ds.query('SELECT '+SELECT+' FROM public.tenant_database_registries WHERE library_id=$1 AND current_database()=$2',[libraryId,this.masterDatabase]));
+    const result=rows(await this.ds.query('SELECT '+SELECT+' FROM public.tenant_database_registries WHERE library_id=$1 AND current_database()=$2 AND deleted_at IS NULL AND EXISTS(SELECT 1 FROM public.libraries l WHERE l.id=library_id AND l.deleted_at IS NULL)',[libraryId,this.masterDatabase]));
     invariant(result.length<=1,'TENANT.REGISTRY.DATABASE_COLLISION');
     if(!result[0])return null;
     const record=readRecord(result[0]);
@@ -49,7 +56,7 @@ export class TypeOrmMasterRegistryStore implements MasterRegistryStore {
   }
   public async ownerOfDatabase(databaseIdentifier:string):Promise<string|null> {
     invariant(databaseName(databaseIdentifier)&&databaseIdentifier!==this.masterDatabase,'DATABASE.SOURCE.IDENTITY_MISMATCH');
-    const result=rows(await this.ds.query('SELECT library_id, database_identifier FROM public.tenant_database_registries WHERE database_identifier=$1 AND current_database()=$2',[databaseIdentifier,this.masterDatabase]));
+    const result=rows(await this.ds.query('SELECT library_id, database_identifier FROM public.tenant_database_registries WHERE database_identifier=$1 AND current_database()=$2 AND deleted_at IS NULL AND EXISTS(SELECT 1 FROM public.libraries l WHERE l.id=library_id AND l.deleted_at IS NULL)',[databaseIdentifier,this.masterDatabase]));
     invariant(result.length<=1,'TENANT.REGISTRY.DATABASE_COLLISION');
     if(!result[0])return null;
     invariant(uuid(result[0].library_id)&&result[0].database_identifier===databaseIdentifier,'DATABASE.REGISTRY.ROW_INVALID');
@@ -91,7 +98,7 @@ export class TypeOrmMasterRegistryStore implements MasterRegistryStore {
   // Status only: database identifier and attempt ID are never exposed at the operator projection boundary.
   public async inspectInTransaction(manager:EntityManager,libraryId:string):Promise<Readonly<{libraryId:string;status:TenantRecord['status'];revision:number}>|null>{
     invariant(uuid(libraryId),'TENANT.REGISTRY.INVALID');await this.assertTransaction(manager,false);
-    const result=rows(await manager.query('SELECT r.library_id::text AS library_id,r.status,r.revision FROM public.tenant_database_registries r JOIN public.libraries l ON l.id=r.library_id AND l.deleted_at IS NULL WHERE r.library_id=$1::uuid',[libraryId]));
+    const result=rows(await manager.query('SELECT r.library_id::text AS library_id,r.status,r.revision FROM public.tenant_database_registries r JOIN public.libraries l ON l.id=r.library_id AND l.deleted_at IS NULL WHERE r.library_id=$1::uuid AND r.deleted_at IS NULL',[libraryId]));
     invariant(manager.queryRunner?.isTransactionActive===true&&result.length<=1,'TENANT.REGISTRY.ROW_INVALID');if(!result.length)return null;const r=result[0];
     invariant(r.library_id===libraryId&&isTenantStatus(r.status)&&isRegistryRevision(r.revision),'TENANT.REGISTRY.ROW_INVALID');return Object.freeze({libraryId,status:r.status,revision:r.revision});
   }
@@ -115,7 +122,12 @@ export class TypeOrmMasterRegistryStore implements MasterRegistryStore {
     invariant(prior.databaseIdentifier!==this.masterDatabase,'TENANT.REGISTRY.INVALID');
     return this.ds.transaction(async manager=>{
       await this.assertMaster(manager);
-      const result=rows(await manager.query('WITH changed AS (UPDATE public.tenant_database_registries SET status=$1,schema_version=$2,verified_at=$3,revision=$4,updated_at=CURRENT_TIMESTAMP WHERE library_id=$5 AND database_identifier=$6 AND provisioning_attempt_id=$7 AND revision=$8 AND status=$9 AND schema_version IS NOT DISTINCT FROM $10 AND verified_at IS NOT DISTINCT FROM $11 RETURNING '+SELECT+') SELECT * FROM changed',[target.status,target.schemaVersion,target.verifiedAt,target.revision,prior.libraryId,prior.databaseIdentifier,prior.attemptId,prior.revision,prior.status,prior.schemaVersion,prior.verifiedAt]));
+      // New deterministic provisioning flow: serialize with organization configuration using the parent-first lock order.
+      if(prior.databaseIdentifier==='tenant_'+prior.libraryId.replace(/-/g,'')&&['PROVISIONING','MIGRATING','VERIFYING','ACTIVE'].includes(target.status)){
+        const ready=rows(await manager.query("SELECT l.id::text AS id FROM public.libraries l WHERE l.id=$1::uuid AND l.deleted_at IS NULL AND l.status='DRAFT' AND current_database()=$2 AND EXISTS(SELECT 1 FROM pg_catalog.pg_timezone_names z WHERE z.name=l.timezone) FOR SHARE OF l",[prior.libraryId,this.masterDatabase]));
+        invariant(ready.length===1&&ready[0].id===prior.libraryId,'TENANT.PROVISIONING.LIBRARY_NOT_READY');
+      }
+      const result=rows(await manager.query('WITH changed AS (UPDATE public.tenant_database_registries SET status=$1,schema_version=$2,verified_at=$3,revision=$4,updated_at=CURRENT_TIMESTAMP WHERE deleted_at IS NULL AND current_database()=$12 AND library_id=$5 AND database_identifier=$6 AND provisioning_attempt_id=$7 AND revision=$8 AND status=$9 AND schema_version IS NOT DISTINCT FROM $10 AND verified_at IS NOT DISTINCT FROM $11 RETURNING '+SELECT+') SELECT * FROM changed',[target.status,target.schemaVersion,target.verifiedAt,target.revision,prior.libraryId,prior.databaseIdentifier,prior.attemptId,prior.revision,prior.status,prior.schemaVersion,prior.verifiedAt,this.masterDatabase]));
       invariant(result.length<=1,'TENANT.REGISTRY.CONFLICT');
       if(!result[0])return false;
       const changed=readRecord(result[0]);
