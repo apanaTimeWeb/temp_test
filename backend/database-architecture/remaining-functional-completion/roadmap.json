@@ -40,7 +40,7 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview",
           "baselineImplementation": "NOT_STARTED",
-          "status": "PARTIAL_INTERNAL_DRAFT_READ_FILTER_ORGANIZATION_AND_AUDITED_DETAIL_SOURCE"
+          "status": "PARTIAL_INTERNAL_DRAFT_CONFIGURED_CREATION_AND_ENRICHED_DIRECTORY_RUNTIME_SOURCE"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration",

@@ -3462,14 +3462,14 @@
     "roadmap": "backend/database-architecture/remaining-functional-completion/roadmap.json",
     "activePhase": 1,
     "totalPhases": 8,
-    "status": "PHASE_1_LIBRARIES_SHARED_PROCESS_POOL_BUDGET_AND_CONTENTION_RECOVERY_SOURCE_DELIVERED",
-    "latestSourceCommit": "ff55a4088d860109c280067877bd69351f0fd37a",
-    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/shared-pool-budget-verification.json",
+    "status": "PHASE_1_LIBRARIES_ENRICHED_DIRECTORY_AND_CONFIGURED_CREATION_SOURCE_DELIVERED",
+    "latestSourceCommit": "f78cc19cc41a7496c199ad7e462256da8aae7c23",
+    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/enriched-directory-configured-creation-verification.json",
     "remaining": [
-      "Libraries domain remains active: verified public contract/DTO/controller/production host wiring, plan and owner-search projection, account/invitation and branch orchestration pending.",
-      "Provisioning request, configuration, migration runner, recovery, explicit retry, processor lifecycle and shared process tenant pool ledger source implemented. Production privileged database creation, independent ownership proof, distributed exclusivity, cluster-wide allocation including the single master pool per process, actual same-ledger host binding, remaining semantic verification, scheduler registration, tenant bootstrap and business activation remain pending. No physical database created or activated.",
-      "Branches Overview, Users Directory, Users Roles & Permissions and Users Security Accounts remain pending completion. No Phase 2 transition.",
-      "Full repository checkout attempted and failed due to DNS. Full framework typecheck/build, TypeORM composition integration, real PostgreSQL, Redis and JWT verification not run. Cumulative ZIP not delivered."
+      "Libraries domain remains active. Redacted current-plan projection, canonical tier filter, separately authorized owner-name search and atomic configured DRAFT creation source now delivered. Public API/DTO/controller/production host registration, remaining owner contact and branch/student/revenue projections, lifecycle mutation and full account/invitation/branch orchestration pending. Frontend preview API and generated fake IDs/tokens are not authority.",
+      "Provisioning request, configuration, migration runner, recovery, explicit retry, processor lifecycle and process-shared pool accounting source delivered. Production privileged database creation, independent ownership proof, distributed exclusivity, cluster-wide budget, actual host bindings, tenant bootstrap and business activation remain pending. No physical database created or activated.",
+      "Branches Overview, Users Directory, Users Roles & Permissions and Users Security Accounts pending completion. No Phase 2 transition.",
+      "Full git checkout attempted and failed due to DNS. Full framework typecheck/build, runtime factory tests, live PostgreSQL, Redis and JWT verification not run. Cumulative ZIP not delivered."
     ]
   }
 }

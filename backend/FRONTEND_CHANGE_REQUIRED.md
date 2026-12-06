@@ -371,3 +371,8 @@ Internal recovery lifecycle does not add frontend transport, progress events or 
 ## Remaining functional Phase 1 — pool budget
 
 No frontend/API change. Temporary backend pool contention is an internal provisioning recovery condition, not evidence of library activation or a new public error contract. Production transport/status mapping remains pending.
+
+
+## Remaining functional Phase 1 — library creation wizard and directory
+
+The current `SuperadminLibrariesCreateAccountUtils.ts` fabricates tenant IDs, invitation tokens/URL, counts, revenue, GST and status using preview data; `SuperadminLibrariesCreateAccountModal.tsx` uses a timer, not a network request. These values must never be authoritative. Replace preview execution only after verified API, identity/invitation delivery, branch bootstrap, plan and activation contracts. Map UI Pro label to canonical PROFESSIONAL only in frozen transport, and allow null plan association/retired indicator. Owner search requires separate permission; no owner contact data returned by enriched projection. Configured DRAFT receipt does not mean provisioned. Original frontend unchanged.
