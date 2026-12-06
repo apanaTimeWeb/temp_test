@@ -1,3 +1,14 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-users-directory-user-detail-query.service.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// Internal candidate only; trusted host must bind the approved platform permission key.
+import {invariant} from '../../../../../core/database/database-policy.ts';
+import type {PermissionTransaction} from '../../../../../core/authorization/repositories/core-platform-permission-evidence.repository.ts';
+import type {CorePlatformCommandPolicyService} from '../../../../../core/authorization/services/core-platform-command-policy.service.ts';
+import type {CoreIdentityAccountReadRepository} from '../../../../../core/identity/repositories/core-identity-account-read.repository.ts';
+export class SuperadminUsersDirectoryDetailQueryService{
+ constructor(private readonly policy:CorePlatformCommandPolicyService,private readonly repository:CoreIdentityAccountReadRepository,private readonly permissionKey:string){}
+ async detail(tx:PermissionTransaction,token:unknown,id:string){
+  const grant=await this.policy.authorize(tx,token,this.permissionKey,false);
+  const result=await this.repository.detail(tx,id);
+  invariant(tx.queryRunner?.isTransactionActive===true&&grant.expiresAtMs>Date.now(),'AUTH.PLATFORM.SESSION_INVALID');
+  return result;
+ }
+}

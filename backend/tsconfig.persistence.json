@@ -287,6 +287,12 @@
     "src/core/identity/repositories/core-identity-library-invitation.repository.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-account-create.service.ts",
     "src/core/identity/repositories/core-identity-pending-user.repository.ts",
-    "src/core/authorization/repositories/core-library-pending-role-assignment.repository.ts"
+    "src/core/authorization/repositories/core-library-pending-role-assignment.repository.ts",
+    "src/core/identity/repositories/core-identity-account-read.repository.ts",
+    "src/core/authorization/repositories/core-authorization-role-read.repository.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-user-directory-query.service.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-user-detail-query.service.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-services/superadmin-users-roles-permissions-role-list-query.service.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-services/superadmin-users-security-accounts-query.service.ts"
   ]
 }

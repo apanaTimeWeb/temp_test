@@ -50,17 +50,17 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-directory",
           "baselineImplementation": "NOT_STARTED",
-          "status": "PENDING_COMPLETION"
+          "status": "PARTIAL_INTERNAL_AUTHORIZED_READ_SOURCE_HOST_UNBOUND"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions",
           "baselineImplementation": "NOT_STARTED",
-          "status": "PENDING_COMPLETION"
+          "status": "PARTIAL_INTERNAL_AUTHORIZED_READ_SOURCE_HOST_UNBOUND"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts",
           "baselineImplementation": "NOT_STARTED",
-          "status": "PENDING_COMPLETION"
+          "status": "PARTIAL_INTERNAL_AUTHORIZED_READ_SOURCE_HOST_UNBOUND"
         }
       ],
       "activeDomain": "superadmin-libraries"

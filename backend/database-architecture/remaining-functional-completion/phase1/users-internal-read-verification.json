@@ -1,0 +1,31 @@
+{
+  "baselineCommit": "80dabcf7efb1844ffc5d6370ef22630b816ade44",
+  "scope": "Three Users submodules: internal read candidates only",
+  "sourcePaths": [
+    "backend/src/core/identity/repositories/core-identity-account-read.repository.ts",
+    "backend/src/core/authorization/repositories/core-authorization-role-read.repository.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-user-directory-query.service.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-user-detail-query.service.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-services/superadmin-users-roles-permissions-role-list-query.service.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-services/superadmin-users-security-accounts-query.service.ts",
+    "backend/src/core/identity/tests/core-identity-account-read.test.ts"
+  ],
+  "frontendWrites": 0,
+  "newDependencies": 0,
+  "entityOrMigrationChanges": 0,
+  "testsWritten": 6,
+  "testsExecuted": 0,
+  "fullBuild": "NOT_RUN",
+  "livePostgres": "NOT_RUN",
+  "liveRedis": "NOT_RUN",
+  "realJWT": "NOT_RUN",
+  "rule67": "NOT_VERIFIED",
+  "closure": "NOT_VERIFIED",
+  "remaining": [
+    "Public contract and host binding",
+    "Role assignment and permission matrix",
+    "User mutations",
+    "MFA semantics and activation",
+    "Full production verification"
+  ]
+}
