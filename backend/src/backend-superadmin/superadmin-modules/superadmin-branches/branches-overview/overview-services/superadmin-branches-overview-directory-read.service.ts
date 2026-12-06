@@ -1,0 +1,29 @@
+// RESPONSIBILITY: Internal authorized tenant-directory orchestration. No controller or unverified host binding.
+import {isUuid,isDatabaseName,own,normalizeDirectoryFilter,type BranchDirectoryEntry} from '../overview-domain/superadmin-branches-overview-directory-read.domain.ts';
+import {SuperadminBranchesOverviewDirectoryReadRepository,type BranchReadQuery} from '../overview-repositories/superadmin-branches-overview-directory-read.repository.ts';
+// Proposed narrow host ports. The registry port is structurally compatible with TenantRegistry.active.
+export interface ActiveBranchTenant {readonly libraryId:string;readonly databaseIdentifier:string;readonly status:string;readonly revision:number;readonly schemaVersion:string|null;readonly attemptId:string;readonly verifiedAt:string|null;}
+export interface BranchDirectoryAuthority {authorize(libraryId:string,operation:'READ_DIRECTORY'):Promise<unknown>;}
+export interface BranchTenantRegistry {active(libraryId:string):Promise<Readonly<ActiveBranchTenant>>;}
+export interface BranchTenantReadLease {withReadTransaction<T>(tenant:Readonly<ActiveBranchTenant>,work:(source:BranchReadQuery)=>Promise<T>):Promise<T>;}
+function snapshot(value:unknown,libraryId:string,masterDatabase:string):Readonly<ActiveBranchTenant> {
+  const e='BRANCH.READ.REGISTRY_INVALID';
+  const library=own(value,'libraryId',e),databaseIdentifier=own(value,'databaseIdentifier',e),status=own(value,'status',e),revision=own(value,'revision',e),schemaVersion=own(value,'schemaVersion',e),attemptId=own(value,'attemptId',e),verifiedAt=own(value,'verifiedAt',e);
+  if(library!==libraryId||!isDatabaseName(databaseIdentifier)||databaseIdentifier===masterDatabase||status!=='ACTIVE'||typeof revision!=='number'||!Number.isInteger(revision)||revision<0||revision>2147483647||typeof schemaVersion!=='string'||!schemaVersion.trim()||!isUuid(attemptId)||typeof verifiedAt!=='string'||!Number.isFinite(Date.parse(verifiedAt)))throw Error(e);
+  return Object.freeze({libraryId,databaseIdentifier,status,revision,schemaVersion,attemptId,verifiedAt});
+}
+export class SuperadminBranchesOverviewDirectoryReadService {
+  constructor(private readonly authority:BranchDirectoryAuthority,private readonly registry:BranchTenantRegistry,private readonly lease:BranchTenantReadLease,private readonly masterDatabase:string,private readonly repository=new SuperadminBranchesOverviewDirectoryReadRepository()){}
+  async list(libraryId:unknown,input:unknown):Promise<readonly BranchDirectoryEntry[]> {
+    if(!isUuid(libraryId)||!isDatabaseName(this.masterDatabase))throw Error('BRANCH.READ.BOUNDARY_INVALID');
+    const filter=normalizeDirectoryFilter(input);
+    const grant=await this.authority.authorize(libraryId,'READ_DIRECTORY'),e='BRANCH.READ.FORBIDDEN';
+    if(!isUuid(own(grant,'actorId',e))||own(grant,'libraryId',e)!==libraryId)throw Error(e);
+    const tenant=snapshot(await this.registry.active(libraryId),libraryId,this.masterDatabase);
+    const result=await this.lease.withReadTransaction(tenant,source=>this.repository.list(source,{libraryId,databaseIdentifier:tenant.databaseIdentifier,masterDatabase:this.masterDatabase},filter));
+    // Reject stale registry results if the binding changed while reading. Host must still enforce lease/revocation semantics.
+    const current=snapshot(await this.registry.active(libraryId),libraryId,this.masterDatabase);
+    if(Object.keys(tenant).some(k=>tenant[k as keyof ActiveBranchTenant]!==current[k as keyof ActiveBranchTenant]))throw Error('BRANCH.READ.REGISTRY_CHANGED');
+    return result;
+  }
+}
