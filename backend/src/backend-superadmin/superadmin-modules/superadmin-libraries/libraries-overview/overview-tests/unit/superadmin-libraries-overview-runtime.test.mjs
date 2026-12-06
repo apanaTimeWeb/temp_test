@@ -7,9 +7,9 @@ import {CoreResourceChangeOutboxDispatchService} from '../../../../../../../dist
 const u=n=>`${n}0000000-0000-4000-8000-000000000000`;
 const actor=u(1),session=u(2),library=u(3),other=u(4),plan=u(5),key=u(6),requestId=u(7),role=u(8),permission=u(9);
 const draft={code:'LIB-001',name:'Library',city:'Patna'};
-const permissions={LIST:'libraries.list',DETAIL:'libraries.detail',CREATE:'libraries.draft.create',REPLACE:'libraries.draft.replace'};
+const permissions={LIST:'libraries.list',DETAIL:'libraries.detail',CREATE:'libraries.draft.create',REPLACE:'libraries.draft.replace',CONFIGURE_ORGANIZATION:'libraries.organization.configure'};
 const config={masterDatabase:'library_master',scopeKey:other,platform:{activeUserStatus:'ACTIVE',activeSessionStatus:'ACTIVE',platformRoleScope:'PLATFORM',permissions:Object.values(permissions)},permissions,redis:{namespace:'test',ttlMs:3000}};
-async function fixture(){
+async function fixture(enableOrganization=true){
  let state={receipts:{},rows:[],audit:[],outbox:[]},denied=false,denyAfter=Infinity,checks=0,failed=false,provisioned=false,mode='off',db=config.masterDatabase;const calls=[],leases=new Map();
  const identity={async verifyAccessToken(){return {actorId:actor,sessionId:session,expiresAtMs:Date.now()+30000};}};
  const source={isInitialized:true,options:{type:'postgres'},async query(){return [{name:config.masterDatabase}];},async transaction(isolation,work){const next=structuredClone(state),runner={isTransactionActive:true};let selected;
@@ -22,7 +22,10 @@ async function fixture(){
    if(sql.startsWith('WITH done')){next.receipts[selected].status='COMPLETED';next.receipts[selected].response_payload=JSON.parse(p[0]);return [{id:p[1]}];}
    if(sql.startsWith('INSERT INTO public.libraries')){assert.match(sql,/'DRAFT'/);const row={id:p[0],code:p[1],name:p[2],city:p[3],status:'DRAFT',revision:0};if(next.rows.some(r=>r.code===row.code))throw Error('duplicate code');next.rows.push(row);return [{id:row.id,revision:0}];}
    if(sql.includes('FROM public.libraries WHERE')&&sql.includes('FOR UPDATE'))return next.rows.filter(r=>r.id===p[0]&&r.status==='DRAFT');
+   if(sql.includes('FROM public.tenant_database_registries')&&sql.includes('FOR UPDATE'))return provisioned?[{status:'PROVISIONING',revision:1,schema_version:null,verified_at:null}]:[];
    if(sql.includes('FROM public.tenant_database_registries'))return [{provisioned}];
+   if(sql.includes('pg_catalog.pg_timezone_names'))return [{valid:p[0]==='Asia/Kolkata'}];
+   if(sql.includes('UPDATE public.libraries SET legal_business_name')){const r=next.rows.find(r=>r.id===p[0]&&r.revision===p[1]&&r.status==='DRAFT');if(!r)return [];r.organization=p.slice(3);r.revision++;return [{id:r.id,revision:r.revision}];}
    if(sql.includes('UPDATE public.libraries')){const r=next.rows.find(r=>r.id===p[0]&&r.revision===p[3]&&r.status==='DRAFT');if(!r)return [];Object.assign(r,{name:p[1],city:p[2],revision:r.revision+1});return [{id:r.id,revision:r.revision}];}
    if(sql.includes('INSERT INTO public.audit_logs')){next.audit.push(p);return [{id:p[0]}];}
    if(sql.includes('INSERT INTO public.events_log')){if(failed)throw Error('outbox failed');next.outbox.push(p);return [{event_id:p[1]}];}
@@ -30,7 +33,7 @@ async function fixture(){
    throw Error('Unexpected SQL: '+sql);
   }};try{const result=await work(tx);state=next;return result;}finally{runner.isTransactionActive=false;}}};
  const redis={async sendCommand(p){if(p[0]==='SET'){if(leases.has(p[1]))return null;leases.set(p[1],p[2]);return 'OK';}assert.equal(p[0],'EVAL');if(leases.get(p[3])!==p[4])return 0;leases.delete(p[3]);return 1;}};
- const runtime=await bindLibraryRuntime(source,identity,redis,config,()=>{}),request=await runtime.forRequest({token:'verified',requestId,ipAddress:'127.0.0.1'});
+ const runtime=await bindLibraryRuntime(source,identity,redis,enableOrganization?config:{...config,permissions:{...permissions,CONFIGURE_ORGANIZATION:undefined}},()=>{}),request=await runtime.forRequest({token:'verified',requestId,ipAddress:'127.0.0.1'});
  return {request,calls,leases,get state(){return state;},deny(){denied=true;},denyAfter(n){denyAfter=n;},fail(){failed=true;},provision(){provisioned=true;},readOnly(){mode='on';},wrongDb(){db='tenant_db';}};
 }
 test('draft rejects status or provisioning injection, getters and invalid code',()=>{assert.deepEqual(snapshotLibraryDraft(draft),draft);assert.throws(()=>snapshotLibraryDraft({...draft,status:'ACTIVE'}),/DRAFT.INVALID/);assert.throws(()=>snapshotLibraryDraft({...draft,code:'bad code'}),/DRAFT.INVALID/);assert.throws(()=>snapshotLibraryDraft({...draft,get name(){throw Error('getter ran');}}),/DRAFT.INVALID/);});
@@ -41,3 +44,8 @@ test('revoked permission and changed fingerprint deny replay',async()=>{const f=
 test('outbox failure or authorization loss rolls back library and receipt',async()=>{for(const change of [f=>f.fail(),f=>f.denyAfter(3)]){const f=await fixture();change(f);await assert.rejects(f.request.create(key,draft),/outbox failed|FORBIDDEN/);assert.deepEqual(f.state,{receipts:{},rows:[],audit:[],outbox:[]});}});
 test('wrong database or read-only transaction denies mutation',async()=>{for(const change of [f=>f.wrongDb(),f=>f.readOnly()]){const f=await fixture();change(f);await assert.rejects(f.request.create(key,draft),/MISMATCH|WRITE_TRANSACTION_REQUIRED/);assert.equal(f.state.rows.length,0);}});
 test('library event rejects scope not equal to aggregate',()=>{const p={aggregateId:library,revision:0,requestId,libraryId:library};const row={event_id:actor,event_type:'LIBRARIES.LIBRARY.CREATED',aggregate_id:library,schema_version:1,payload:p,log_payload:{...p},log_type:'LIBRARIES.LIBRARY.CREATED',log_aggregate:library,log_aggregate_type:'LIBRARY',log_version:1,library_id:library};assert.equal(readResourceChangeEvidence(row).libraryId,library);row.library_id=row.payload.libraryId=row.log_payload.libraryId=other;assert.equal(readResourceChangeEvidence(row),null);});
+
+const organization={legalBusinessName:'Example Ltd',ownerName:'Owner',contactEmail:'owner@example.com',contactPhone:'+919876543210',address:'Main Road',state:'Bihar',postalCode:'800001',countryCode:'IN',timezone:'Asia/Kolkata',taxRegistrationNumber:null,websiteUrl:null};
+test('organization configure requires explicit permission and never reuses generic replace authority',async()=>{const f=await fixture(false),a=await f.request.create(key,draft);await assert.rejects(f.request.configureOrganization(a.id,0,key,organization),/FORBIDDEN/);assert.equal(f.state.rows[0].revision,0);});
+test('organization write is scoped, idempotent, revisioned and redacted',async()=>{const f=await fixture(),a=await f.request.create(key,draft),r=await f.request.configureOrganization(a.id,0,key,organization);assert.deepEqual(r,{id:a.id,revision:1});assert.deepEqual(await f.request.configureOrganization(a.id,0,key,organization),r);assert.equal(f.state.rows[0].revision,1);assert.equal(f.state.audit.length,2);assert.equal(f.state.outbox.length,2);assert.ok(f.calls.some(c=>c.sql.includes('FROM public.users u')&&c.p[2]===permissions.CONFIGURE_ORGANIZATION));assert.ok(!JSON.stringify([f.state.audit,f.state.outbox,f.state.receipts]).includes(organization.contactEmail));await assert.rejects(f.request.configureOrganization(a.id,0,key,{...organization,ownerName:'Different'}),/FINGERPRINT_CONFLICT/);f.deny();await assert.rejects(f.request.configureOrganization(a.id,0,key,organization),/FORBIDDEN/);});
+test('organization outbox failure rolls back owner write and receipt',async()=>{const f=await fixture(),a=await f.request.create(key,draft),before=structuredClone(f.state);f.fail();await assert.rejects(f.request.configureOrganization(a.id,0,key,organization),/outbox failed/);assert.deepEqual(f.state,before);});
