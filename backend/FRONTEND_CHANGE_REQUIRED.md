@@ -346,3 +346,8 @@ The supplied API is explicitly preview-only. Internal name/city/code and status 
 ## Remaining functional Phase 1 — draft organization mapping
 
 The supplied create-account form declares organization fields, including `timeZone`. Internal canonical organization configuration persists legalBusinessName, ownerName, contactEmail, contactPhone, address, state, postalCode, countryCode, timezone, taxRegistrationNumber, websiteUrl. Public mapping, nullability, distinct permission and response contract require Rule 67 freeze; country label must not be treated as country code, and organization status must not drive activation. Library name/code/city remain under existing draft owner. Logo storage and account invitation require separate owner contracts. No frontend change was made.
+
+
+## Remaining functional Phase 1 — provisioning completion boundary
+
+Controlled migration source is internal. Do not display `provisioned`, invitation credentials, branch counts or business activation from REQUESTED metadata or from source-only verification. Actual worker and business activation/identity/bootstrap owner contracts are pending. No public API or frontend change was made.

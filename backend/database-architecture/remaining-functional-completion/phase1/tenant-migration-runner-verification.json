@@ -1,0 +1,61 @@
+{
+  "phase": 1,
+  "activeDomain": "superadmin-libraries",
+  "status": "PHASE_1_LIBRARIES_TENANT_MIGRATION_RUNNER_COMPOSITION_SOURCE_DELIVERED",
+  "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "fbb2ed1c4e2b4b1f0ea944dde41e016773217f99",
+  "sourceCommit": "5592abf32f9529b3015e28324af2a9a1fadc896a",
+  "runnerCommit": "153566b88c94da081f1d1f66cce3ab57e231f686",
+  "sourcePaths": [
+    "backend/src/core/database/tenant-schema-migration-runner.ts",
+    "backend/src/core/database/tests/tenant-schema-migration-runner.test.ts",
+    "backend/src/core/database/tenant-provisioning-composition.ts",
+    "backend/src/core/database/tenant-schema.registry.ts",
+    "backend/src/core/database/typeorm-tenant-data-source.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/superadmin-branches-overview-schema-evidence.ts",
+    "backend/tsconfig.persistence.json",
+    "backend/tsconfig.plans-host.json",
+    "backend/package.json"
+  ],
+  "verification": {
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "isolatedMigrationRunnerTestsPassed": 7,
+    "isolatedMigrationRunnerTestsFailed": 0,
+    "isolatedOrganizationRepositoryTestsPassed": 8,
+    "isolatedFilterRegressionTestsPassed": 5,
+    "strictTypecheck": "PASS_ISOLATED_MIGRATION_RUNNER_AND_ORGANIZATION_REPOSITORY_WITH_COPIED_POLICY_AND_TYPE_ONLY_INTERFACES",
+    "sourceBlobReadback": {
+      "runner": "7500ee8db7d11435c0025216439f00f61af194a9",
+      "test": "9a9a54a407cab040dd9b1ed456f0e4d3853a0f8a",
+      "matchesLocalTestedSourceAfterImportPathRestoration": true
+    },
+    "manifestNamedReferences": 28,
+    "uniqueManifestNames": 24,
+    "missingManifestNames": [],
+    "qualification": "Actual Node tests against reconstructed isolated source with SQL and host access doubles. Static readback checks named evidence against two existing migration source files; not definition-level or live catalog verification. Strict TypeScript check for runner and organization repository subset only. Composition and three organization runtime tests not executed.",
+    "fullTypecheck": "NOT_RUN",
+    "compositionTests": "NOT_RUN",
+    "livePostgres": "NOT_RUN",
+    "liveRedis": "NOT_RUN",
+    "realJWT": "NOT_RUN",
+    "productionHostBinding": "NOT_REGISTERED",
+    "frontendWrites": 0,
+    "entityChanges": 0,
+    "migrationDDLChanges": 0,
+    "newDependencies": 0,
+    "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
+  },
+  "decisions": [
+    "Controlled TypeORM runMigrations({transaction:'all'}) on exact approved manifest, registry state and ownership-budget lease; no untracked schema adoption.",
+    "Named catalog evidence for existing branch owner schema is a prerequisite only; independent definition/data/tenant semantic verification required by explicit host port before registry ACTIVE.",
+    "No privileged database creation implementation, actual production registration, or library business activation inferred."
+  ],
+  "remaining": [
+    "Libraries domain remains active: verified public contract/DTO/controller/host wiring and full directory/profile/account/branch orchestration pending. Prior frontend API conflict remains; no endpoint invented.",
+    "Handoff, registry REQUESTED metadata, canonical organization configuration and controlled tenant migration runner/composition source delivered. Production privileged database creator, ownership proof, global pool-budget reservation, distributed lease, definition/data verification, worker registration/recovery, tenant bootstrap data ownership and business activation remain pending; no database adoption or activation.",
+    "Phase 1 Branches Overview, Users Directory, Users Roles & Permissions and Users Security Accounts pending completion. Branch named evidence is a prerequisite only, not branch feature completion. No Phase 2 transition.",
+    "Full checkout unavailable due to DNS; full installed-framework build and live PostgreSQL, Redis and JWT verification not run; cumulative archive not delivered."
+  ]
+}

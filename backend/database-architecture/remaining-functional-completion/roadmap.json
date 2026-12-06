@@ -35,7 +35,7 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup",
           "baselineImplementation": "NOT_STARTED",
-          "status": "PARTIAL_INTERNAL_DRAFT_HANDOFF_AND_PROVISIONING_REQUEST_SOURCE"
+          "status": "PARTIAL_INTERNAL_DRAFT_HANDOFF_PROVISIONING_REQUEST_AND_MIGRATION_COMPOSITION_SOURCE"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview",
