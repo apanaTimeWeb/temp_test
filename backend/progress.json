@@ -3489,7 +3489,11 @@
       "evidence": "backend/database-architecture/remaining-functional-completion/phase1/users-role-grant-read-verification.json",
       "closure": "NOT_VERIFIED",
       "testsWritten": 7,
-      "testsExecuted": 0
+      "testsExecuted": 7,
+      "sourceCommit": "aa29972ed1339a1dcb72cd2f50fc22bec6e9a8a7",
+      "testsPassed": 7,
+      "testsFailed": 0,
+      "verification": "ISOLATED_REPOSITORY_TESTS_PASS_HOST_NOT_VERIFIED"
     }
   }
 }
