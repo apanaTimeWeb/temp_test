@@ -3462,14 +3462,14 @@
     "roadmap": "backend/database-architecture/remaining-functional-completion/roadmap.json",
     "activePhase": 1,
     "totalPhases": 8,
-    "status": "PHASE_1_LIBRARIES_PROVISIONING_PROCESSOR_AND_TENANT_INTEGRITY_SOURCE_DELIVERED",
-    "latestSourceCommit": "bb5c8ae44ae922f5be01580dc67f8c4a1b541918",
-    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/provisioning-processor-integrity-verification.json",
+    "status": "PHASE_1_LIBRARIES_SHARED_PROCESS_POOL_BUDGET_AND_CONTENTION_RECOVERY_SOURCE_DELIVERED",
+    "latestSourceCommit": "ff55a4088d860109c280067877bd69351f0fd37a",
+    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/shared-pool-budget-verification.json",
     "remaining": [
       "Libraries domain remains active: verified public contract/DTO/controller/production host wiring, plan and owner-search projection, account/invitation and branch orchestration pending.",
-      "Provisioning request, configuration, migration runner, recovery, explicit retry and module-local processor lifecycle/binding implemented as internal source. Branch tenant-binding/history catalog and data probes now precede host semantic verification. Production privileged database creation, independently established database ownership, distributed exclusivity, global pool reservation, remaining semantic verification, actual scheduler registration and deployment lifecycle, tenant bootstrap data and business activation remain pending. No database created or activated.",
-      "Branches Overview, Users Directory, Users Roles & Permissions and Users Security Accounts pending completion. Branch integrity probes are a provisioning dependency, not Branches module closure. No Phase 2 transition.",
-      "Full checkout failed due to DNS. Full installed-framework typecheck/build, composition tests, real PostgreSQL catalog probes, Redis and JWT verification not run. Cumulative archive not delivered."
+      "Provisioning request, configuration, migration runner, recovery, explicit retry, processor lifecycle and shared process tenant pool ledger source implemented. Production privileged database creation, independent ownership proof, distributed exclusivity, cluster-wide allocation including the single master pool per process, actual same-ledger host binding, remaining semantic verification, scheduler registration, tenant bootstrap and business activation remain pending. No physical database created or activated.",
+      "Branches Overview, Users Directory, Users Roles & Permissions and Users Security Accounts remain pending completion. No Phase 2 transition.",
+      "Full repository checkout attempted and failed due to DNS. Full framework typecheck/build, TypeORM composition integration, real PostgreSQL, Redis and JWT verification not run. Cumulative ZIP not delivered."
     ]
   }
 }

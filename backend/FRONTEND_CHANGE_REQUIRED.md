@@ -366,3 +366,8 @@ Retry is an internal operation only; public endpoint and frontend request/respon
 ## Remaining functional Phase 1 — provisioning processor and integrity checks
 
 Internal recovery lifecycle does not add frontend transport, progress events or activation authority. Existing frontend remains unchanged. A verified public provisioning status and error contract is still required before network integration.
+
+
+## Remaining functional Phase 1 — pool budget
+
+No frontend/API change. Temporary backend pool contention is an internal provisioning recovery condition, not evidence of library activation or a new public error contract. Production transport/status mapping remains pending.
