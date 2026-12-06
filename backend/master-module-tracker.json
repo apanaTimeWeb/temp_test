@@ -2172,9 +2172,9 @@
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview",
-          "status": "STRUCTURAL_RESERVATION_ONLY",
-          "implementation": "NOT_STARTED",
-          "verification": "NOT_RUN",
+          "status": "PARTIAL_INTERNAL_DRAFT_AND_READ_RUNTIME_SOURCE",
+          "implementation": "PARTIAL_HOST_UNBOUND",
+          "verification": "ISOLATED_129_TESTS_PASS_NOT_RUNTIME",
           "contractFreeze": "NOT_VERIFIED",
           "frontend": "app/frontend_superadmin/superadmin_libraries/libraries_overview/page.tsx",
           "databaseArchitecture": {
@@ -2234,8 +2234,36 @@
               }
             ],
             "noSeparateTable": [],
-            "fullBusinessImplementation": "NOT_STARTED",
+            "fullBusinessImplementation": "PARTIAL_HOST_UNBOUND",
             "qualification": "Ownership and persistence source coverage only; no change to general implementation/runtime status."
+          },
+          "remainingPhase1LibraryRuntime": {
+            "status": "PHASE_1_LIBRARIES_OVERVIEW_INTERNAL_DRAFT_AND_READ_SOURCE_DELIVERED",
+            "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+            "closure": "NOT_VERIFIED",
+            "baselineCommit": "af0cec8ab7142bc479aed93baf9875fd1e2bd7b5",
+            "sourceCommit": "eb45eb560bc3dbac28859be83a92816d91991236",
+            "evidence": "backend/database-architecture/remaining-functional-completion/phase1/libraries-overview-verification.json",
+            "phase": 1,
+            "scope": "Libraries Overview, canonical shared library draft write owner and scoped resource metadata events",
+            "testsPassed": 129,
+            "testsFailed": 0,
+            "regressionTests": 121,
+            "newTests": 8,
+            "sourceTestBlobMatches": 7,
+            "strictTypecheck": "PASS_MODIFIED_CLOSURE_WITH_LOCAL_TYPEORM_SHAPE_AND_INSTALLED_NODE_TYPES",
+            "explicitBuildEntries": 249,
+            "hostCandidateEntries": 262,
+            "frontendWrites": 0,
+            "entityChanges": 0,
+            "migrationChanges": 0,
+            "newDependencies": 0,
+            "livePostgres": "NOT_RUN",
+            "liveRedis": "NOT_RUN",
+            "realJwtSignature": "NOT_RUN",
+            "fullBuild": "NOT_RUN",
+            "productionHostBinding": "NOT_REGISTERED",
+            "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
           }
         },
         {
@@ -6949,7 +6977,7 @@
     "masterRegisteredMigrationSources": 15,
     "tenantRegisteredMigrationSources": 2,
     "conditionalMigrationSources": 35,
-    "explicitBuildEntries": 246,
+    "explicitBuildEntries": 249,
     "conditionalOwnerReconciliation": {
       "businessDomainEntities": 45,
       "sharedCoreEntities": 3,
@@ -6957,7 +6985,7 @@
       "coreObservability": 1,
       "coreAuthorization": 1
     },
-    "hostCandidateEntries": 259
+    "hostCandidateEntries": 262
   },
   "sharedConditionalEntityOwners": [
     {
@@ -6980,5 +7008,18 @@
       "entity": "backend/src/core/authorization/repositories/core-authorization-support-access-grant.entity.ts",
       "qualification": "Human approval and verified scope/permission semantics, maximum expiry policy, current ticket/library/actor evidence, revocation and audit policy; no privilege issuance."
     }
-  ]
+  ],
+  "remainingFunctionalCompletion": {
+    "roadmap": "backend/database-architecture/remaining-functional-completion/roadmap.json",
+    "activePhase": 1,
+    "totalPhases": 8,
+    "status": "PHASE_1_LIBRARIES_OVERVIEW_INTERNAL_DRAFT_AND_READ_SOURCE_DELIVERED",
+    "latestSourceCommit": "eb45eb560bc3dbac28859be83a92816d91991236",
+    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/libraries-overview-verification.json",
+    "remaining": [
+      "Libraries Overview full frontend API, profile fields, provisioning/activation, branch/account orchestration and verified host wiring remain pending; draft metadata only.",
+      "Libraries profile/configuration, onboarding setup, branches, users directory, roles/permissions and security accounts must each complete applicable source, contract, migration, host and verification gates in Phase 1.",
+      "Canonical frontend contract and full live PostgreSQL, Redis, JWT, NestJS build are not available/verified in this execution. Existing phase 12/13 unresolved gates carried forward; no formal closure or unrelated phase transition."
+    ]
+  }
 }

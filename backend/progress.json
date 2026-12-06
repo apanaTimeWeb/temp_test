@@ -3457,5 +3457,18 @@
       "coreAuthorization": 1
     },
     "hostCandidateEntries": 259
+  },
+  "remainingFunctionalCompletion": {
+    "roadmap": "backend/database-architecture/remaining-functional-completion/roadmap.json",
+    "activePhase": 1,
+    "totalPhases": 8,
+    "status": "PHASE_1_LIBRARIES_OVERVIEW_INTERNAL_DRAFT_AND_READ_SOURCE_DELIVERED",
+    "latestSourceCommit": "eb45eb560bc3dbac28859be83a92816d91991236",
+    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/libraries-overview-verification.json",
+    "remaining": [
+      "Libraries Overview full frontend API, profile fields, provisioning/activation, branch/account orchestration and verified host wiring remain pending; draft metadata only.",
+      "Libraries profile/configuration, onboarding setup, branches, users directory, roles/permissions and security accounts must each complete applicable source, contract, migration, host and verification gates in Phase 1.",
+      "Canonical frontend contract and full live PostgreSQL, Redis, JWT, NestJS build are not available/verified in this execution. Existing phase 12/13 unresolved gates carried forward; no formal closure or unrelated phase transition."
+    ]
   }
 }
