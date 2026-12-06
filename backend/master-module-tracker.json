@@ -1948,6 +1948,53 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "phase10WebhookDeliveryAttempts": {
+            "status": "CONDITIONAL_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+            "scope": "Phase 10.5–10.7",
+            "baselineCommit": "9b426feedbfc215f5a9d6eb9fb3c16a9fe6dfd35",
+            "sourcePaths": [
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-repositories/superadmin-webhooks-endpoints-webhook-endpoint.entity.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries-webhook-delivery.entity.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries-webhook-delivery-attempt.entity.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-migrations/1796477700005-SuperadminWebhooksEndpoints-CreateConditionalEndpoints.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-migrations/1796477700006-SuperadminWebhookDeliveriesRetries-CreateConditionalDeliveries.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-domain/superadmin-webhooks-endpoints-metadata.domain.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-tests/unit/superadmin-webhooks-endpoints-conditional.test.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-tests/unit/superadmin-webhook-deliveries-retries-conditional.test.ts"
+            ],
+            "frontendArchiveSha256": "9ad8462c3761465147a17ca87a25fca6ee449ffc85c43e7b72bf7d1f98d5c01d",
+            "frontendArchiveCrc": "PASS",
+            "priorPhase10LocalRegression": {
+              "testsPassed": 27,
+              "testsFailed": 0,
+              "recordedBlobMatches": 16
+            },
+            "newTests": "WRITTEN_NOT_YET_RUN",
+            "newEntitySources": 3,
+            "newMigrationSources": 2,
+            "newDomainSources": 1,
+            "newTestFiles": 2,
+            "physicalForeignKeys": 2,
+            "registeredEntitySources": 27,
+            "conditionalEntitySources": 31,
+            "totalEntitySources": 58,
+            "remainingWithoutEntitySource": 17,
+            "registeredMigrationSources": 16,
+            "conditionalMigrationSources": 22,
+            "totalMigrationSources": 38,
+            "decisions": [
+              "Endpoint inactive and secret_ref NULL until custody verified; URL syntax is not complete SSRF protection",
+              "Event ID logical only pending producer scope and identity verification; no duplicate event table",
+              "Attempt entity immutable; all three tables block DML and truncate",
+              "No payloads, snippets, signing or network execution"
+            ],
+            "activation": "BLOCKED: Rule 67/77 event and tenant binding, signing custody, DNS/redirect/egress controls, retry atomicity, queue/DLQ, human security review Rule 93",
+            "closure": "NOT_VERIFIED",
+            "fullBuild": "NOT_RUN",
+            "postgres": "DEFERRED_TO_HOST_RUNTIME",
+            "frontendWrites": 0,
+            "evidence": "backend/database-architecture/entity-phase1/phase10/webhook-source-verification.json"
           }
         }
       ]
@@ -1974,6 +2021,53 @@
             "status": "PENDING_ACTIVE_MODULE_SEMANTIC_FREEZE",
             "reconciliation": "backend/database-architecture/entity-phase1/route-persistence-reconciliation.json",
             "proposedNewTables": []
+          },
+          "phase10WebhookEndpoints": {
+            "status": "CONDITIONAL_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+            "scope": "Phase 10.5–10.7",
+            "baselineCommit": "9b426feedbfc215f5a9d6eb9fb3c16a9fe6dfd35",
+            "sourcePaths": [
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-repositories/superadmin-webhooks-endpoints-webhook-endpoint.entity.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries-webhook-delivery.entity.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries-webhook-delivery-attempt.entity.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-migrations/1796477700005-SuperadminWebhooksEndpoints-CreateConditionalEndpoints.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-migrations/1796477700006-SuperadminWebhookDeliveriesRetries-CreateConditionalDeliveries.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-domain/superadmin-webhooks-endpoints-metadata.domain.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-tests/unit/superadmin-webhooks-endpoints-conditional.test.ts",
+              "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-tests/unit/superadmin-webhook-deliveries-retries-conditional.test.ts"
+            ],
+            "frontendArchiveSha256": "9ad8462c3761465147a17ca87a25fca6ee449ffc85c43e7b72bf7d1f98d5c01d",
+            "frontendArchiveCrc": "PASS",
+            "priorPhase10LocalRegression": {
+              "testsPassed": 27,
+              "testsFailed": 0,
+              "recordedBlobMatches": 16
+            },
+            "newTests": "WRITTEN_NOT_YET_RUN",
+            "newEntitySources": 3,
+            "newMigrationSources": 2,
+            "newDomainSources": 1,
+            "newTestFiles": 2,
+            "physicalForeignKeys": 2,
+            "registeredEntitySources": 27,
+            "conditionalEntitySources": 31,
+            "totalEntitySources": 58,
+            "remainingWithoutEntitySource": 17,
+            "registeredMigrationSources": 16,
+            "conditionalMigrationSources": 22,
+            "totalMigrationSources": 38,
+            "decisions": [
+              "Endpoint inactive and secret_ref NULL until custody verified; URL syntax is not complete SSRF protection",
+              "Event ID logical only pending producer scope and identity verification; no duplicate event table",
+              "Attempt entity immutable; all three tables block DML and truncate",
+              "No payloads, snippets, signing or network execution"
+            ],
+            "activation": "BLOCKED: Rule 67/77 event and tenant binding, signing custody, DNS/redirect/egress controls, retry atomicity, queue/DLQ, human security review Rule 93",
+            "closure": "NOT_VERIFIED",
+            "fullBuild": "NOT_RUN",
+            "postgres": "DEFERRED_TO_HOST_RUNTIME",
+            "frontendWrites": 0,
+            "evidence": "backend/database-architecture/entity-phase1/phase10/webhook-source-verification.json"
           }
         }
       ]

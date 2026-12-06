@@ -257,3 +257,8 @@ Original frontend uses Math.random and local success fallbacks after failed issu
 ## Phase 10.4 rate-limit policy contract
 
 Original GET/PUT interface exposes five fields but PUT fallback reports success after API failure. Do not report unpersisted policy changes as successful. Verify numeric bounds, zero quota, empty allowlist meaning, exact CIDR normalization, revision/idempotency and authoritative propagation state. No frontend changes.
+
+
+## Phase 10.5–10.7 webhooks
+
+Original client fabricates registration, ping 200 and retry success on network failure. Production must report actual outcomes. Verify event catalog mapping, tenant/actor authorization, secret masking, derived success rate, nullable timestamps, redacted error codes, no raw payload/response snippets, and idempotency. Frontend unchanged.

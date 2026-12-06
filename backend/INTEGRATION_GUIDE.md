@@ -160,3 +160,8 @@ Owner-local conditional MASTER_DB key schema and cryptographic material helper. 
 ## Phase 10.4 API rate-limit policy metadata
 
 Owner-local conditional MASTER_DB singleton configuration, not request enforcement. Rule 44 centralized rate tiers and Redis enforcement must remain authoritative. No default policy seeded or active protections changed. The daily quota uses bigint storage with a safe frontend numeric boundary, and CIDR arrays have basic syntax validation. Verify network alignment, canonical CIDR duplicates, zero quota and empty allowlist semantics, trusted proxy, protected minimum limits, policy precedence, authorization, CAS/audit and Redis propagation before activation. Run `npm run test:phase10-rate-policy-metadata` and `npm run typecheck`. Evidence: backend/database-architecture/entity-phase1/phase10/rate-policy-metadata-verification.json.
+
+
+## Phase 10.5–10.7 webhook persistence
+
+Three conditional entities, two ordered owner-local migrations. Endpoint inactive; no secret custody or network requests. URL syntax checks are not SSRF protection: verify DNS resolution, all addresses, redirects, egress, signing and event/tenant scope before enabling anything. Event ID logical pending producer contract. Delivery and attempt rows do not grant retry authority; atomic attempt numbering, queue idempotency, DLQ and human security review required. No payload or response snippets. Run `npm run test:phase10-webhook-endpoints`, `npm run test:phase10-webhook-deliveries`, and `npm run typecheck`. backend/database-architecture/entity-phase1/phase10/webhook-source-verification.json.

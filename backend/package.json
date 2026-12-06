@@ -57,7 +57,9 @@
     "verify:phase9": "npm run test:phase9-resilience-schema && npm run test:phase9-resilience-read && npm run test:phase9-transfer && npm run test:phase9-import-batch-read && npm run typecheck",
     "test:phase10-plan-provider-entitlements": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-tests/unit/superadmin-integration-entitlements-plan-access-conditional.test.ts",
     "test:phase10-api-key-metadata": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-tests/unit/superadmin-api-access-keys-conditional.test.ts",
-    "test:phase10-rate-policy-metadata": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-tests/unit/superadmin-api-rate-limits-policy-conditional.test.ts"
+    "test:phase10-rate-policy-metadata": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-tests/unit/superadmin-api-rate-limits-policy-conditional.test.ts",
+    "test:phase10-webhook-endpoints": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-tests/unit/superadmin-webhooks-endpoints-conditional.test.ts",
+    "test:phase10-webhook-deliveries": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-tests/unit/superadmin-webhook-deliveries-retries-conditional.test.ts"
   },
   "dependencies": {
     "typeorm": "1.1.3",
