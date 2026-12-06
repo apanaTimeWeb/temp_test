@@ -105,6 +105,17 @@
     "src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-repositories/superadmin-security-threats-threat-record.entity.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-migrations/1796477400005-SuperadminSecurityThreats-CreateConditionalSchema.ts",
     "src/core/database/tenant-registry-transition.policy.ts",
-    "src/core/database/migration-orchestrator.ts"
+    "src/core/database/migration-orchestrator.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-schedule.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-execution.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-snapshot.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-repositories/superadmin-restore-operations-restore-execution.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-repositories/superadmin-restore-operations-restore-drill.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-repositories/superadmin-data-archival-retention-policy-retention-rule.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-repositories/superadmin-data-archival-retention-policy-archive-record.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-repositories/superadmin-data-archival-retention-policy-legal-hold.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-migrations/1796477500001-SuperadminBackupOperations-CreateConditionalResilience.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-migrations/1796477500002-SuperadminRestoreOperations-CreateConditionalResilience.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-migrations/1796477500003-SuperadminDataArchivalRetentionPolicy-CreateConditionalResilience.ts"
   ]
 }

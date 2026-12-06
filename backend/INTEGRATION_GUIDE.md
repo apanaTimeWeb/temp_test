@@ -128,3 +128,8 @@ Three applicable entities and two migrations created; library_profiles no separa
 ## Phase 8 / 8R consolidated continuation gate
 
 Run `cd backend && npm run verify:phase8r` on a dependency-installed checkout of `gpt-superadmin-backend-review`. This runs the migration-target parser, fixture and scoped regression tests, whole-tree static WET audit and persistence typecheck; it stops at the first failed command. It does not activate conditional migrations or prove live integration. Resolve remaining authority and Rule 67/77 gates in `database-architecture/entity-phase1/phase8r/consolidated-delivery-checkpoint.json`. Do not reopen completed scoped repairs without new evidence. Full source/host verification and Phase 8R closure remain outstanding.
+
+
+## Phase 9 resilience candidates
+
+Phase 9: conditional MASTER_DB candidates for backup schedules/executions/snapshots, restore executions/completed drills, retention rules/archive records/legal-hold events. Source type vocabulary from frontend declarations, not live contract freeze. Backup owns snapshot metadata; Restore references it by string TypeORM relation and restrictive same-DB FK, never imports its module. No activation, storage credentials, real execution, deletion or purge. Host must resolve scope/snapshot tenant binding, provider custody, key policy, RBAC/audit/outbox/idempotency, legal-hold precedence/atomicity, storage and bigint response conversions, retention policy precedence, restore approvals/sandbox verification and Rule 67/77. Import/export candidates deferred to separate bounded scope; no duplicate tables. Run `npm run test:phase9-resilience-schema` and `npm run typecheck`; live PostgreSQL only on disposable approved database. Existing Phase 8R closure remains open.
