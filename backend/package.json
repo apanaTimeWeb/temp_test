@@ -81,14 +81,16 @@
     "test:phase12-branch-read-composition": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-tests/unit/superadmin-branches-overview-read-composition.test.ts",
     "test:phase12-pool-quarantine": "node --experimental-transform-types --test src/core/database/tests/phase12-quarantine-recovery.test.ts",
     "test:phase13-pricing-catalog-read": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-read.test.ts",
-    "verify:phase13-source": "npm run test:core-platform-policy && npm run test:core-audit-change-evidence && npm run test:phase13-pricing-catalog-read && npm run test:phase13-promotions-read && npm run test:phase13-write-services && npm run audit:wet-source && npm run typecheck && npm run build:persistence && npm run test:phase13-command-composition",
+    "verify:phase13-source": "npm run test:core-platform-policy && npm run test:core-audit-change-evidence && npm run test:phase13-pricing-catalog-read && npm run test:phase13-promotions-read && npm run test:phase13-write-services && npm run audit:wet-source && npm run typecheck && npm run build:persistence && npm run test:phase13-command-composition && npm run test:core-idempotency-transaction && npm run test:core-idempotency-response",
     "test:phase13-promotions-read": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-read.test.ts",
     "test:phase13-write-services": "node --experimental-transform-types --test src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-write.test.ts src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-write.test.ts",
     "test:phase13-command-composition": "node --test src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-command-composition.test.mjs src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-command-composition.test.mjs",
     "test:core-audit-change-evidence": "node --experimental-transform-types --test src/core/audit/tests/core-audit-change-evidence.test.ts",
     "test:core-audit-change-postgres": "node --test src/core/audit/tests/core-audit-change-evidence-postgres.integration.test.mjs",
     "test:core-platform-policy": "node --experimental-transform-types --test src/core/authorization/tests/core-platform-command-policy.test.ts",
-    "test:core-platform-policy-postgres": "node --test src/core/authorization/tests/core-platform-command-policy-postgres.integration.test.mjs"
+    "test:core-platform-policy-postgres": "node --test src/core/authorization/tests/core-platform-command-policy-postgres.integration.test.mjs",
+    "test:core-idempotency-response": "node --test src/core/idempotency/tests/core-idempotency-response.test.mjs",
+    "test:core-idempotency-response-postgres": "node --test src/core/idempotency/tests/core-idempotency-response-postgres.integration.test.mjs"
   },
   "dependencies": {
     "typeorm": "1.1.3",

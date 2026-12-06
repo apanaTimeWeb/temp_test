@@ -204,6 +204,7 @@
     "src/core/audit/repositories/core-audit-append.repository.ts",
     "src/core/event-registry.constants.ts",
     "src/core/authorization/repositories/core-platform-permission-evidence.repository.ts",
-    "src/core/authorization/services/core-platform-command-policy.service.ts"
+    "src/core/authorization/services/core-platform-command-policy.service.ts",
+    "src/core/idempotency/domain/core-idempotency-response.domain.ts"
   ]
 }

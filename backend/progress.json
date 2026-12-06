@@ -3069,6 +3069,23 @@
       "registeredMigrations": 17,
       "conditionalMigrations": 31,
       "explicitBuildEntries": 188
+    },
+    "durableResponseReplay": {
+      "status": "APPROVED_SUCCESS_RESPONSE_REPLAY_SOURCE_IMPLEMENTED_HOST_UNBOUND",
+      "sourceCommit": "24dc3b3daf2277378ed42f02871e318ef16d3f1f",
+      "baselineCommit": "fffd585d74fba5183e015f697e2cb03b7c09bc15",
+      "closure": "NOT_VERIFIED",
+      "formalPhaseActivation": "BLOCKED_PENDING_PHASE12_CLOSURE",
+      "evidence": "backend/database-architecture/entity-phase1/phase13/durable-response-replay-verification.json",
+      "testsPassed": 110,
+      "testsFailed": 0,
+      "newTests": 10,
+      "strictTypecheck": "PASS_ISOLATED_RESPONSE_DOMAIN_AND_DATABASE_POLICY",
+      "repositoryEmit": "NO_CHECK_TYPEORM_DEPENDENCY_ABSENT",
+      "postgresHarnessSyntax": "PASS",
+      "livePostgres": "NOT_RUN",
+      "publicResponseBinding": "NOT_BOUND",
+      "explicitBuildEntries": 189
     }
   },
   "currentPersistenceCoverage": {
@@ -3083,7 +3100,7 @@
     "masterRegisteredMigrationSources": 15,
     "tenantRegisteredMigrationSources": 2,
     "conditionalMigrationSources": 31,
-    "explicitBuildEntries": 188,
+    "explicitBuildEntries": 189,
     "conditionalOwnerReconciliation": {
       "businessDomainEntities": 43,
       "coreFeatureDefinitions": 1
