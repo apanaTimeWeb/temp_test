@@ -231,6 +231,9 @@
     "src/core/host/controllers/core-host-health.controller.ts",
     "src/core/host/services/core-host-readiness.service.ts",
     "src/core/http/middleware/core-platform-ingress.middleware.ts",
-    "src/main.ts"
+    "src/main.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-discount-quote.domain.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-quote-evidence.repository.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-quote.service.ts"
   ]
 }

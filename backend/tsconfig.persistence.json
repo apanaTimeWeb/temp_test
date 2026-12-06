@@ -234,6 +234,9 @@
     "src/core/utils/pagination.utils.ts",
     "src/core/event-infrastructure/services/core-resource-change-outbox-worker.service.ts",
     "src/core/host/services/core-host-readiness.service.ts",
-    "src/core/http/middleware/core-platform-ingress.middleware.ts"
+    "src/core/http/middleware/core-platform-ingress.middleware.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-discount-quote.domain.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-quote-evidence.repository.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-quote.service.ts"
   ]
 }
