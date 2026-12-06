@@ -15,3 +15,8 @@ Owner contracts, event registry, tenant scope and data ownership require verific
 - Shared infrastructure: platform permission evidence/verified identity, durable idempotency, Redis lease, audit append, event log/outbox. Requires real host configuration. No sibling-owned billing/redemption workflow is activated.
 - Producer contracts in existing central registry: PLANS.PROMOTION.CREATED / UPDATED v1, {aggregateId, revision, requestId}, global scope, transactional pending outbox; no verified consumers or publisher. No undeclared subscriptions. Dependency/consumer activation and registry/graph reconciliation remain host verification tasks.
 - Forbidden: unapproved consumption, discount application, reversal, payment mutation, fabricated usage, tenant DB writes or frontend change.
+
+
+## Advisory quote evidence
+
+Owner-local quote service reads the registered promotion under revision lock and conditional redemption count using READ COMMITTED MASTER_DB. No direct sibling access or redemption write. Authoritative eligible subtotal and currency must be supplied by future billing owner; advisory output is not a durable financial decision. Missing table fails closed. Conditional schema remains unregistered. See backend/database-architecture/entity-phase1/phase13/plans-host-lifecycle-quote-verification.json.

@@ -316,3 +316,8 @@ The approved backend design uses the candidate catalog and promotions GET/POST/P
 ## Superseding Plans list transport (Rule 94)
 
 The proposed public afterId/limit contract above is superseded by numbered page/limit (positive page, limit 1–100) and canonical pagination meta with actual database total. Internal keyset API remains internal. Existing full metadata, If-Match, UUIDv4 idempotency and exact monetary semantics retained. The canonical frontend files were unavailable for mutual verification; no frontend changes made. See backend/database-architecture/entity-phase1/phase13/plans-http-outbox-verification.json.
+
+
+## Plans host/quote checkpoint
+
+No new public quote or redemption route. The internal quote must not be used as a billing authority or exposed as fabricated usage. Both external API acceptance test sources have been added; real frontend contracts/selectors and mutual compatibility remain unverified. No frontend edits. See backend/database-architecture/entity-phase1/phase13/plans-host-lifecycle-quote-verification.json.
