@@ -1,0 +1,26 @@
+{
+  "state": "PARTIALLY_DELIVERED_BLOCKED",
+  "scope": "Phase 12 Settings and Promotions candidate source batch",
+  "baseline": "7bd316af5906ca9d2aebf1f6cfd37c7ce480bf1f",
+  "sourceCommit": "8c40b3a3b82ac561d7a989029c54bd0b480c19ef",
+  "evidence": "backend/database-architecture/entity-phase1/phase12/settings-promotions-verification.json",
+  "remaining": [
+    {
+      "logical": "integration_diagnostic_events",
+      "reason": "Existing redacted diagnostics projection; canonical observability store and SQL applicability not frozen."
+    },
+    {
+      "logical": "notice_audiences",
+      "reason": "Shared notice route and dispatch do not link notice ID to an authoritative recipient set."
+    },
+    {
+      "logical": "support_access_grants",
+      "reason": "No verified privileged support authority, tenant scope, human approval and revocation contract. Never create active grants from UI."
+    },
+    {
+      "logical": "notification_recipients",
+      "reason": "Recipient identity and per-recipient delivery/read semantics not frozen; no raw recipient contacts or fanout implied."
+    }
+  ],
+  "closure": "NOT_VERIFIED"
+}

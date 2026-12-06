@@ -1,0 +1,129 @@
+{
+  "status": "CONDITIONAL_SOURCE_BATCH_IMPLEMENTED",
+  "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "7bd316af5906ca9d2aebf1f6cfd37c7ce480bf1f",
+  "sourceCommit": "8c40b3a3b82ac561d7a989029c54bd0b480c19ef",
+  "sourcePaths": [
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-promotion-redemption-metadata.domain.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/1796477900004-SuperadminPlansPromotions-CreateConditionalRedemptions.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-promotion-redemption.entity.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-promotion-redemption-conditional.test.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-domain/superadmin-settings-branding-branding-settings-metadata.domain.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-migrations/1796477900002-SuperadminSettingsBranding-CreateConditionalBranding.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-repositories/superadmin-settings-branding-branding-settings.entity.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-tests/unit/superadmin-settings-branding-branding-settings-conditional.test.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-domain/superadmin-settings-general-platform-settings-metadata.domain.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-migrations/1796477900001-SuperadminSettingsGeneral-CreateConditionalSettings.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-repositories/superadmin-settings-general-platform-settings.entity.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-tests/unit/superadmin-settings-general-platform-settings-conditional.test.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-domain/superadmin-settings-library-configuration-library-configuration-default-metadata.domain.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-migrations/1796477900003-SuperadminSettingsLibraryConfiguration-CreateConditionalDefaults.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-repositories/superadmin-settings-library-configuration-library-configuration-default.entity.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-tests/unit/superadmin-settings-library-configuration-library-configuration-default-conditional.test.ts"
+  ],
+  "localTestedBlobHashes": {
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-promotion-redemption-metadata.domain.ts": "9bd2d5101b83041e7fd55b96f85f28457bd24b5a",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/1796477900004-SuperadminPlansPromotions-CreateConditionalRedemptions.ts": "e4819f190ae62694c0dbebee78e108d757eda029",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-promotion-redemption.entity.ts": "6ce77e384736f532addee89b4f9a2ad8e2d764eb",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-promotion-redemption-conditional.test.ts": "87970602497855b1f881c439877930d6309cc459",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-domain/superadmin-settings-branding-branding-settings-metadata.domain.ts": "e1e3e29134c7143fc64cb58b9f1f498494cd530c",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-migrations/1796477900002-SuperadminSettingsBranding-CreateConditionalBranding.ts": "e19283957a4b0a1f23ea5a3078763b11c8adee6f",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-repositories/superadmin-settings-branding-branding-settings.entity.ts": "06fc8b5fd6a6f8520cbe1b802b0e825003bb4738",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-tests/unit/superadmin-settings-branding-branding-settings-conditional.test.ts": "11913b712d2082d4ae029132b2936574e18c823a",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-domain/superadmin-settings-general-platform-settings-metadata.domain.ts": "eb65f4c2ba5e5fe115081a1d5774387c72b1405e",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-migrations/1796477900001-SuperadminSettingsGeneral-CreateConditionalSettings.ts": "d8e5da47ac098d6eb3f537e17308ef49d9ec4e8e",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-repositories/superadmin-settings-general-platform-settings.entity.ts": "b358f9a21d75adb48c75f4145c46e7e7fa1f4ae8",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-tests/unit/superadmin-settings-general-platform-settings-conditional.test.ts": "25644a3981dd8b22aeb9e3fade5d96777a431444",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-domain/superadmin-settings-library-configuration-library-configuration-default-metadata.domain.ts": "4cc67dd7d424ce0fd1ea314e14d284b71ef73ace",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-migrations/1796477900003-SuperadminSettingsLibraryConfiguration-CreateConditionalDefaults.ts": "8b2d899735e3bde92c7c78af73ab0f5c3fe58191",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-repositories/superadmin-settings-library-configuration-library-configuration-default.entity.ts": "547f3b0147f2a5aef5c139f408a20cdfd99e3d94",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-tests/unit/superadmin-settings-library-configuration-library-configuration-default-conditional.test.ts": "d72194c233da4c463be96d5fff05005656737d63"
+  },
+  "stats": {
+    "newEntities": 4,
+    "newMigrations": 4,
+    "newDomains": 4,
+    "newUnitTestFiles": 4,
+    "typescriptLines": 373,
+    "checkConstraints": 32,
+    "physicalForeignKeys": 3,
+    "uniqueConstraints": 2,
+    "indexes": 2
+  },
+  "counts": {
+    "candidateDenominator": 75,
+    "totalEntitySources": 71,
+    "registeredEntitySources": 27,
+    "conditionalEntitySources": 44,
+    "remainingWithoutEntitySource": 4,
+    "noSeparateTable": 1,
+    "totalMigrationSources": 47,
+    "registeredMigrationSources": 16,
+    "conditionalMigrationSources": 31,
+    "explicitBuildEntries": 162
+  },
+  "verification": {
+    "nativeTestsPassed": 20,
+    "nativeTestsFailed": 0,
+    "strictDomainTypecheck": "PASS",
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "testLogSha256": "aa10d30b7811bfc9b739ec2bebec70f414e96c3e3c3ead3a8238180afda52b3e",
+    "commands": [
+      "node --experimental-transform-types --test <four Phase 12 test files>",
+      "tsc --strict --target es2022 --noEmit <four Phase 12 domain files>"
+    ],
+    "scope": "Executed isolated validation and mock QueryRunner migration tests; 16 exact local/GitHub source blob matches. No live PostgreSQL, ORM semantic build or APIs tested."
+  },
+  "frontend": {
+    "sha256": "9ad8462c3761465147a17ca87a25fca6ee449ffc85c43e7b72bf7d1f98d5c01d",
+    "crc": "PASS",
+    "writes": 0,
+    "evidence": [
+      "settings_general API + SuperadminSettingsGeneralSchema.ts",
+      "settings_branding API + SuperadminSettingsBrandingSchema.ts",
+      "settings_library_configuration API + schema + page client + preview defaults",
+      "promotion_redemptions candidate registry and registered promotions/subscriptions entity dependencies"
+    ]
+  },
+  "decisions": [
+    "Platform settings singleton candidate covers general identity/contact/currency/timezone/language and branch defaults; no security, retention, backup or maintenance bypass fields; upload restrictions, maintenance, subscription grace, provider preferences and asset references still require canonical contract freeze.",
+    "Branding matches only verified displayName/primaryColor adapter; tagline/accent and cross-owner display/asset precedence unresolved. No assumed singleton for list/ID routes.",
+    "Library configuration candidate platform defaults, not tenant authority. Canonical code/timezone and hex colors proposed; UI label/token conversion unresolved. Penalty and UPI reference must stay NULL until currency-unit and custody authority is verified. No operational fees, suspension, payments or restoration.",
+    "Immutable promotion redemption candidate with promotion and library FKs, composite subscription/library FK and library-scoped idempotency uniqueness. Nullable subscription only conditional metadata; no claim of coupon application, counting, pricing, reversal, max-use atomicity or canonical idempotency binding.",
+    "All four migrations remain unregistered and block all writes and truncate; no approval or runtime claimed."
+  ],
+  "deferredCandidates": [
+    {
+      "logical": "integration_diagnostic_events",
+      "reason": "Existing redacted diagnostics projection; canonical observability store and SQL applicability not frozen."
+    },
+    {
+      "logical": "notice_audiences",
+      "reason": "Shared notice route and dispatch do not link notice ID to an authoritative recipient set."
+    },
+    {
+      "logical": "support_access_grants",
+      "reason": "No verified privileged support authority, tenant scope, human approval and revocation contract. Never create active grants from UI."
+    },
+    {
+      "logical": "notification_recipients",
+      "reason": "Recipient identity and per-recipient delivery/read semantics not frozen; no raw recipient contacts or fanout implied."
+    }
+  ],
+  "activationGates": [
+    "Rule 39A shared ownership and Rule 67/77 approved contracts",
+    "Real actor/RBAC, revision CAS/idempotency/audit/outbox",
+    "Canonical defaults/reset and config side effects",
+    "Promotion usage/discount atomicity and lifecycle",
+    "Full TypeORM/SQL and runtime verification"
+  ],
+  "runtime": {
+    "fullBuild": "NOT_RUN",
+    "livePostgres": "NOT_RUN",
+    "wholeTreeAudit": "NOT_RUN",
+    "activeRegistriesChanged": false
+  },
+  "next": "Resolve four remaining candidate applicability/authority gates; do not mark Phase 12 formal closure. Proceed to dependency-ordered actual module APIs only with verified contracts."
+}

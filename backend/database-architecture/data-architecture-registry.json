@@ -12911,7 +12911,7 @@
   "implementedOwnershipOverlay": {
     "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
     "sourceCommit": "66bf494a13c63fa8fd445b98b45770b7633583d0",
-    "scope": "27 registered source entities; 40 additional gated conditional entity source rows",
+    "scope": "27 registered entity sources; 44 conditional entity sources",
     "ledger": "backend/database-architecture/entity-phase1/wet-correction/ownership-and-boundary-ledger.json",
     "tables": [
       {
@@ -13160,8 +13160,8 @@
     ],
     "unresolvedR3": 48,
     "architectureDecision": "Platform ledger candidate names resolved to explicit superadmin Accounting MASTER_DB physical names; operational TENANT_DB ledger not claimed.",
-    "conditionalSourceCandidates": 40,
-    "remainingWithoutEntitySource": 8
+    "conditionalSourceCandidates": 44,
+    "remainingWithoutEntitySource": 4
   },
   "conditionalOwnershipOverlay": {
     "status": "CONDITIONAL_SOURCE_IMPLEMENTED_NOT_REGISTERED",
@@ -13779,9 +13779,69 @@
         "sourceReadbackCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
         "entityCurrentBlob": "611be016ef15f3415a130b2d3258e8626e91892a",
         "migrationCurrentBlob": "7bd9dc4a4f3f56cd0c92a62111361e606f476417"
+      },
+      {
+        "logical": "promotion_redemptions",
+        "physical": "superadmin_plans_promotion_redemptions",
+        "db": "MASTER_DB",
+        "scope": "PLATFORM_SCOPED",
+        "owner": "superadmin/plans-promotions",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-promotion-redemption.entity.ts",
+        "className": "SuperadminPlansPromotionsPromotionRedemptionEntity",
+        "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/1796477900004-SuperadminPlansPromotions-CreateConditionalRedemptions.ts",
+        "activation": "BLOCKED",
+        "phase": 12,
+        "sourceReadbackCommit": "8c40b3a3b82ac561d7a989029c54bd0b480c19ef",
+        "entityCurrentBlob": "6ce77e384736f532addee89b4f9a2ad8e2d764eb",
+        "migrationCurrentBlob": "e4819f190ae62694c0dbebee78e108d757eda029"
+      },
+      {
+        "logical": "branding_settings",
+        "physical": "superadmin_settings_branding_settings",
+        "db": "MASTER_DB",
+        "scope": "PLATFORM_SCOPED",
+        "owner": "superadmin/settings-branding",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-repositories/superadmin-settings-branding-branding-settings.entity.ts",
+        "className": "SuperadminSettingsBrandingBrandingSettingsEntity",
+        "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-migrations/1796477900002-SuperadminSettingsBranding-CreateConditionalBranding.ts",
+        "activation": "BLOCKED",
+        "phase": 12,
+        "sourceReadbackCommit": "8c40b3a3b82ac561d7a989029c54bd0b480c19ef",
+        "entityCurrentBlob": "06fc8b5fd6a6f8520cbe1b802b0e825003bb4738",
+        "migrationCurrentBlob": "e19283957a4b0a1f23ea5a3078763b11c8adee6f"
+      },
+      {
+        "logical": "platform_settings",
+        "physical": "superadmin_settings_platform_settings",
+        "db": "MASTER_DB",
+        "scope": "PLATFORM_SCOPED",
+        "owner": "superadmin/settings-general",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-repositories/superadmin-settings-general-platform-settings.entity.ts",
+        "className": "SuperadminSettingsGeneralPlatformSettingsEntity",
+        "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-migrations/1796477900001-SuperadminSettingsGeneral-CreateConditionalSettings.ts",
+        "activation": "BLOCKED",
+        "phase": 12,
+        "sourceReadbackCommit": "8c40b3a3b82ac561d7a989029c54bd0b480c19ef",
+        "entityCurrentBlob": "b358f9a21d75adb48c75f4145c46e7e7fa1f4ae8",
+        "migrationCurrentBlob": "d8e5da47ac098d6eb3f537e17308ef49d9ec4e8e"
+      },
+      {
+        "logical": "library_configuration_defaults",
+        "physical": "superadmin_settings_library_configuration_defaults",
+        "db": "MASTER_DB",
+        "scope": "PLATFORM_SCOPED",
+        "owner": "superadmin/settings-library-configuration",
+        "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-repositories/superadmin-settings-library-configuration-library-configuration-default.entity.ts",
+        "className": "SuperadminSettingsLibraryConfigurationLibraryConfigurationDefaultEntity",
+        "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-migrations/1796477900003-SuperadminSettingsLibraryConfiguration-CreateConditionalDefaults.ts",
+        "activation": "BLOCKED",
+        "phase": 12,
+        "sourceReadbackCommit": "8c40b3a3b82ac561d7a989029c54bd0b480c19ef",
+        "entityCurrentBlob": "547f3b0147f2a5aef5c139f408a20cdfd99e3d94",
+        "migrationCurrentBlob": "8b2d899735e3bde92c7c78af73ab0f5c3fe58191"
       }
     ],
-    "scope": "Cumulative 40 conditional entity source rows; not registered in active DataSource arrays. Phase 10–11 source coverage reconciled; prior rows preserved.",
+    "scope": "Cumulative conditional source ownership through Phase 12 batch; no active registration.",
     "reconciledAtBaseline": "c88710fc1879892b8f6346f60d3be23c293763ab"
   },
   "wetSourceRepairPhase8R": {
@@ -13822,21 +13882,18 @@
     "baselineCommit": "c88710fc1879892b8f6346f60d3be23c293763ab",
     "candidateRegistry": "backend/database-architecture/entity-phase1/entity-candidate-registry-r3.json",
     "registeredSources": 27,
-    "conditionalSources": 40,
+    "conditionalSources": 44,
     "noSeparateTable": [
       "library_profiles"
     ],
     "pendingWithoutEntitySource": [
       "integration_diagnostic_events",
       "notice_audiences",
-      "platform_settings",
-      "branding_settings",
-      "library_configuration_defaults",
-      "promotion_redemptions",
       "support_access_grants",
       "notification_recipients"
     ],
     "qualification": "Pending means applicability or source contract unverified; not automatically a required SQL table. This is source coverage, not module completion or actual schema activation.",
-    "physicalSourceManifest": "backend/database-architecture/entity-phase1/entity-coverage-repair/physical-source-manifest.json"
+    "physicalSourceManifest": "backend/database-architecture/entity-phase1/phase12/physical-source-manifest.json",
+    "sourceReadbackCommit": "8c40b3a3b82ac561d7a989029c54bd0b480c19ef"
   }
 }

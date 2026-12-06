@@ -166,6 +166,18 @@
     "src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-domain/superadmin-webhooks-endpoints-metadata.domain.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-migrations/1796477700005-SuperadminWebhooksEndpoints-CreateConditionalEndpoints.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-repositories/superadmin-webhooks-endpoints-webhook-endpoint.entity.ts",
-    "src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-tenant-batch-read.repository.ts"
+    "src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-tenant-batch-read.repository.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-promotion-redemption-metadata.domain.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/1796477900004-SuperadminPlansPromotions-CreateConditionalRedemptions.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-promotion-redemption.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-domain/superadmin-settings-branding-branding-settings-metadata.domain.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-migrations/1796477900002-SuperadminSettingsBranding-CreateConditionalBranding.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-repositories/superadmin-settings-branding-branding-settings.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-domain/superadmin-settings-general-platform-settings-metadata.domain.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-migrations/1796477900001-SuperadminSettingsGeneral-CreateConditionalSettings.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-repositories/superadmin-settings-general-platform-settings.entity.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-domain/superadmin-settings-library-configuration-library-configuration-default-metadata.domain.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-migrations/1796477900003-SuperadminSettingsLibraryConfiguration-CreateConditionalDefaults.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-repositories/superadmin-settings-library-configuration-library-configuration-default.entity.ts"
   ]
 }

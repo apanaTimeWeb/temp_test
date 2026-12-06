@@ -277,3 +277,8 @@ Superadmin response adapter hardcodes postedBy and derives Active/Expired via lo
 ## Phase 11 notification and support contract gaps
 
 Notification client includes demo/test preview results; never use these as real delivery evidence. Freeze branch identifier and ownership, target recipients, role mapping, per-recipient read/delivery state, template variant provider IDs and approvals, request actor and idempotency scope, provider costs and analytics denominators. Support GET/POST adapter exposes only basic ticket fields while detail UI contains lifecycle actions, escalation, messages, attachments and privileged grants. Freeze authoritative tenant scope, signed actor, internal-note isolation, attachment custody and safe download, resolution/reopen transitions, SLA and access grants before implementing endpoints. Original frontend unchanged.
+
+
+## Phase 12 Settings / promotions contract reconciliation
+
+General PATCH/reset sends all domains and a scrubbed bypass field; freeze owner-specific DTOs and reset orchestration without storing the bypass key. General settings and Branding display names/assets must not compete for canonical ownership. Branding form tagline/accent exceeds adapter displayName/primaryColor. Library configuration list/ID PUT has no libraryId; freeze platform defaults versus tenant operational settings, normalize color tokens, ISO currency codes, timezone labels, penalty units, UPI custody, revision and actual authorization. Promotions usage count and coupon code UI cannot prove a redemption event; freeze apply/cancel/reversal, atomic max-use and subscription identity. No frontend changes.
