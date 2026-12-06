@@ -5,7 +5,7 @@
   "evidence": "backend/database-architecture/entity-phase1/phase13/plans-consolidated-source-verification.json",
   "closure": "NOT_VERIFIED",
   "scope": "Plans internal read and conditional mutation orchestration only; no public activation",
-  "latestSourceCommit": "24dc3b3daf2277378ed42f02871e318ef16d3f1f",
+  "latestSourceCommit": "63f402211048889057c20ba592012a73f6c9037f",
   "remaining": [
     {
       "decision": "Canonical transport contract",
@@ -92,7 +92,7 @@
     "masterRegisteredMigrationSources": 15,
     "tenantRegisteredMigrationSources": 2,
     "conditionalMigrationSources": 31,
-    "explicitBuildEntries": 189,
+    "explicitBuildEntries": 192,
     "conditionalOwnerReconciliation": {
       "businessDomainEntities": 43,
       "coreFeatureDefinitions": 1
@@ -167,5 +167,22 @@
     "livePostgres": "NOT_RUN",
     "publicResponseBinding": "NOT_BOUND",
     "explicitBuildEntries": 189
+  },
+  "authorizedRetryComposition": {
+    "status": "AUTHORIZED_RETRY_COMPOSITION_SOURCE_DELIVERED_HOST_UNBOUND",
+    "baselineCommit": "a05df25dbade1dcf829664a621769e4704df66be",
+    "sourceCommit": "63f402211048889057c20ba592012a73f6c9037f",
+    "closure": "NOT_VERIFIED",
+    "formalPhaseActivation": "BLOCKED_PENDING_PHASE12_CLOSURE",
+    "evidence": "backend/database-architecture/entity-phase1/phase13/authorized-retry-composition-verification.json",
+    "newTests": 12,
+    "testsPassed": 12,
+    "testsFailed": 0,
+    "testScope": "Current isolated composition suite; previous 110-test evidence not rerun this turn",
+    "strictTypecheck": "PASS_ISOLATED_WITH_LOCAL_TYPEORM_SHAPE_DECLARATION_AND_DATABASE_POLICY_SUBSET; NOT_REAL_DEPENDENCY_TYPECHECK",
+    "liveRedis": "NOT_RUN",
+    "livePostgres": "NOT_RUN",
+    "productionBinding": "NOT_BOUND",
+    "explicitBuildEntries": 192
   }
 }
