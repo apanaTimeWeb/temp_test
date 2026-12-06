@@ -2924,7 +2924,7 @@
       "newFiles": 4,
       "buildEntries": 175
     },
-    "status": "PLANS_SCHEMA_READINESS_COLUMN_GATE_SOURCE_REPAIRED",
+    "status": "INTERNAL_AUTHORIZED_OUTBOX_DLQ_INSPECTION_AND_RETRY_SOURCE_IMPLEMENTED",
     "formalPhaseActivation": "BLOCKED_PENDING_PHASE12_CLOSURE",
     "closure": "NOT_VERIFIED",
     "scope": "Internal invoice-basis quote and retry authorization repair",
@@ -3107,7 +3107,7 @@
       "next": "Resolve consolidated contract decisions before operational Plans implementation; do not repeat verified read batches or start Subscriptions under a false completion status.",
       "evidence": "backend/database-architecture/entity-phase1/phase13/plans-consolidated-source-verification.json"
     },
-    "next": "All 75 entity candidate sources now exist, 48 conditional and 27 registered. Resolve applicability, owner contracts and activation prerequisites before registration; no production writes or privilege grants. Phase12/13 formal closure remains blocked by canonical frontend contract, resource authorization/audit/outbox integration, financial lifecycle and live verification. Full checkout unavailable.",
+    "next": "No production or public DLQ API/permission seeding or host registration; operator binding must supply real verified identity, distinct provisioned inspect/retry permission keys and trusted request context. Historical failure reason is not stored in existing schema. Inspection reports current immutable evidence (VALID or QUARANTINED), not cause of failure. Failure-reason persistence, alerting sink, consumer dedup and BullMQ DLQ remain open. At-least-once retries may redeliver same event ID; do not claim exactly-once. No Notice schema registration, audience resolution, canonical frontend contract or broadcast activation. Prior Phase12/13 source and owner gates remain open, including financial lifecycle and live integration. Full checkout and dependency installation unavailable previously; no whole-repository build or runtime verification performed in this batch.",
     "postgresReadHarness": {
       "status": "INTEGRATION_TEST_SOURCE_DELIVERED_NOT_EXECUTED",
       "testSourceCommit": "18f2361de9f53cdc02c70da160c75c4cff82c493",
@@ -3271,8 +3271,8 @@
       "frontendWrites": 0,
       "explicitBuildEntries": 203
     },
-    "latestSourceCommit": "b6356aea9b2ea67631924fd0d9ef948ecc3cd127",
-    "latestEvidence": "backend/database-architecture/entity-phase1/phase13/plans-schema-readiness-verification.json",
+    "latestSourceCommit": "271e2b6323199cd2e48f7df098ced7f0f13c18d6",
+    "latestEvidence": "backend/database-architecture/entity-phase1/phase13/core-outbox-dead-letter-verification.json",
     "httpOutboxSource": {
       "status": "PLANS_HTTP_AND_EVENT_DISPATCH_SOURCE_DELIVERED_HOST_UNVERIFIED",
       "baselineCommit": "d5bb9999335f6eb4e1cfc0420afe4b7646fe6e5f",
@@ -3380,6 +3380,33 @@
       "livePostgres": "NOT_RUN",
       "productionHost": "NOT_VERIFIED",
       "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
+    },
+    "outboxDeadLetterOperations": {
+      "status": "INTERNAL_AUTHORIZED_OUTBOX_DLQ_INSPECTION_AND_RETRY_SOURCE_IMPLEMENTED",
+      "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+      "closure": "NOT_VERIFIED",
+      "baselineCommit": "429de7465475bca66b87d70603966da1a400026c",
+      "sourceCommit": "271e2b6323199cd2e48f7df098ced7f0f13c18d6",
+      "evidence": "backend/database-architecture/entity-phase1/phase13/core-outbox-dead-letter-verification.json",
+      "scope": "Approved shared event infrastructure prerequisite for Plans and Notices; no notice activation or transition to unrelated business domain",
+      "testsPassed": 110,
+      "testsFailed": 0,
+      "regressionTests": 101,
+      "newTests": 9,
+      "sourceTestBlobMatches": 7,
+      "strictTypecheck": "PASS_MODIFIED_CLOSURE_LOCAL_TYPEORM_SHAPE_AND_INSTALLED_NODE_TYPES",
+      "explicitBuildEntries": 241,
+      "hostCandidateEntries": 254,
+      "frontendWrites": 0,
+      "entityChanges": 0,
+      "migrationChanges": 0,
+      "newDependencies": 0,
+      "livePostgres": "NOT_RUN",
+      "liveRedis": "NOT_RUN",
+      "realJwtSignature": "NOT_RUN",
+      "fullBuild": "NOT_RUN",
+      "productionHostBinding": "NOT_REGISTERED",
+      "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
     }
   },
   "currentPersistenceCoverage": {
@@ -3394,7 +3421,7 @@
     "masterRegisteredMigrationSources": 15,
     "tenantRegisteredMigrationSources": 2,
     "conditionalMigrationSources": 35,
-    "explicitBuildEntries": 238,
+    "explicitBuildEntries": 241,
     "conditionalOwnerReconciliation": {
       "businessDomainEntities": 45,
       "sharedCoreEntities": 3,
@@ -3402,6 +3429,6 @@
       "coreObservability": 1,
       "coreAuthorization": 1
     },
-    "hostCandidateEntries": 251
+    "hostCandidateEntries": 254
   }
 }

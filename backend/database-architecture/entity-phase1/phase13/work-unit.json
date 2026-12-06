@@ -2,10 +2,10 @@
   "state": "PARTIALLY_DELIVERED_BLOCKED",
   "activeFormalPhase": "12_BLOCKED",
   "owner": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/",
-  "evidence": "backend/database-architecture/entity-phase1/phase13/plans-schema-readiness-verification.json",
+  "evidence": "backend/database-architecture/entity-phase1/phase13/core-outbox-dead-letter-verification.json",
   "closure": "NOT_VERIFIED",
   "scope": "Internal invoice quote and retry security; production activation unverified",
-  "latestSourceCommit": "b6356aea9b2ea67631924fd0d9ef948ecc3cd127",
+  "latestSourceCommit": "271e2b6323199cd2e48f7df098ced7f0f13c18d6",
   "remaining": [
     "Invoice schema remains draft-only; issuance, financial posting, redemption/reversal, authoritative eligibility and tax policy and historical usage are not activated. Conditional redemption schema remains unregistered and write-blocked.",
     "Bind resource-specific verified authorization and actual billing owner repository through host composition; no new public route.",
@@ -79,12 +79,12 @@
     "masterRegisteredMigrationSources": 15,
     "tenantRegisteredMigrationSources": 2,
     "conditionalMigrationSources": 31,
-    "explicitBuildEntries": 223,
+    "explicitBuildEntries": 241,
     "conditionalOwnerReconciliation": {
       "businessDomainEntities": 43,
       "coreFeatureDefinitions": 1
     },
-    "hostCandidateEntries": 236
+    "hostCandidateEntries": 254
   },
   "foundationAuditEventRepair": {
     "status": "AUDIT_ADDITIVE_SCHEMA_AND_APPEND_SOURCE_REGISTERED_EVENT_REGISTRY_CREATED",
@@ -300,6 +300,33 @@
     "migrationChanges": 0,
     "livePostgres": "NOT_RUN",
     "productionHost": "NOT_VERIFIED",
+    "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
+  },
+  "outboxDeadLetterOperations": {
+    "status": "INTERNAL_AUTHORIZED_OUTBOX_DLQ_INSPECTION_AND_RETRY_SOURCE_IMPLEMENTED",
+    "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+    "closure": "NOT_VERIFIED",
+    "baselineCommit": "429de7465475bca66b87d70603966da1a400026c",
+    "sourceCommit": "271e2b6323199cd2e48f7df098ced7f0f13c18d6",
+    "evidence": "backend/database-architecture/entity-phase1/phase13/core-outbox-dead-letter-verification.json",
+    "scope": "Approved shared event infrastructure prerequisite for Plans and Notices; no notice activation or transition to unrelated business domain",
+    "testsPassed": 110,
+    "testsFailed": 0,
+    "regressionTests": 101,
+    "newTests": 9,
+    "sourceTestBlobMatches": 7,
+    "strictTypecheck": "PASS_MODIFIED_CLOSURE_LOCAL_TYPEORM_SHAPE_AND_INSTALLED_NODE_TYPES",
+    "explicitBuildEntries": 241,
+    "hostCandidateEntries": 254,
+    "frontendWrites": 0,
+    "entityChanges": 0,
+    "migrationChanges": 0,
+    "newDependencies": 0,
+    "livePostgres": "NOT_RUN",
+    "liveRedis": "NOT_RUN",
+    "realJwtSignature": "NOT_RUN",
+    "fullBuild": "NOT_RUN",
+    "productionHostBinding": "NOT_REGISTERED",
     "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
   }
 }
