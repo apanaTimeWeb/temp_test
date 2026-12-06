@@ -36,3 +36,41 @@ test('replacement preparation preserves identity, detects changes and refuses st
  assert.throws(()=>preparePromotionReplacement(current,String(revision),replacement),/REVISION.CONFLICT/);
  assert.throws(()=>preparePromotionReplacement(mapPromotion({...row,revision:2147483647}),2147483647,replacement),/REVISION.EXHAUSTED/);
 });
+
+// Conditional persistence tests use a query double; they never perform a live write.
+import { SuperadminPlansPromotionsWriteRepository as WriteRepository, type WriteTransaction } from '../../promotions-repositories/superadmin-plans-promotions-write.repository.ts';
+function writeFixture(options: { active?: boolean; database?: string; readOnly?: string; result?: unknown; afterIdentity?: () => void } = {}) {
+ const calls: {sql:string;params?:unknown[]}[]=[];
+ const transaction: WriteTransaction={queryRunner:{isTransactionActive:options.active??true},async query(sql,params){
+  calls.push({sql,params});
+  if(sql.startsWith('SELECT current_database')){options.afterIdentity?.();return [{database_name:options.database??'master_db',read_only:options.readOnly??'off'}];}
+  if(options.result!==undefined)return options.result;
+  return [{id:params?.[0],revision:sql.includes('INSERT INTO')?0:Number(params?.[1])+1}];
+ }};
+ return {transaction,calls,repository:new WriteRepository('master_db')};
+}
+const writeDraft=()=>{const {id:ignored,revision,...draft}=row;return draft;};
+test('conditional insert uses generated identity, exact parameters and master transaction',async()=>{
+ const f=writeFixture(),draft=writeDraft();const result=await f.repository.insert(f.transaction,draft);
+ assert.match(result.id,/^[0-9a-f-]{36}$/);assert.equal(result.revision,0);assert.equal(f.calls.length,2);
+ assert.match(f.calls[1].sql,/INSERT INTO public\.superadmin_saas_promotions/);assert.match(f.calls[1].sql,/current_database\(\)/);
+ assert.equal(f.calls[1].params?.at(-1),'master_db');assert.ok(f.calls[1].params?.includes('9223372036854775807'));assert.ok(Object.isFrozen(result));
+});
+test('conditional replacement performs atomic revision compare and excludes deleted rows',async()=>{
+ const f=writeFixture(),result=await f.repository.replace(f.transaction,id,row.revision,writeDraft());
+ assert.deepEqual(result,{id,revision:row.revision+1});assert.match(f.calls[1].sql,/revision=revision\+1/);
+ assert.match(f.calls[1].sql,/WHERE id=\$1::uuid AND revision=\$2 AND deleted_at IS NULL/);
+ assert.deepEqual(f.calls[1].params?.slice(0,2),[id,row.revision]);
+ const stale=writeFixture({result:[]});await assert.rejects(stale.repository.replace(stale.transaction,id,row.revision,writeDraft()),/REVISION.CONFLICT/);
+});
+test('invalid draft, missing transaction, wrong database and read-only session prevent mutation',async()=>{
+ const noTx=writeFixture({active:false});await assert.rejects(noTx.repository.insert(noTx.transaction,writeDraft()),/TRANSACTION_REQUIRED/);assert.equal(noTx.calls.length,0);
+ for(const options of [{database:'tenant_db'},{readOnly:'on'}]){const f=writeFixture(options);await assert.rejects(f.repository.insert(f.transaction,writeDraft()),/DATABASE_MISMATCH/);assert.equal(f.calls.length,1);}
+ const invalid=writeFixture();await assert.rejects(invalid.repository.insert(invalid.transaction,{...writeDraft(),unapproved:true}),/INVALID/);assert.equal(invalid.calls.length,0);
+ await assert.rejects(invalid.repository.replace(invalid.transaction,id,2147483647,writeDraft()),/REVISION.EXHAUSTED/);assert.equal(invalid.calls.length,0);
+});
+test('candidate is captured before asynchronous query and invalid receipts are rejected',async()=>{
+ const draft=writeDraft();const original=draft.code;const f=writeFixture({afterIdentity:()=>{draft.code='CHANGED';}});
+ await f.repository.replace(f.transaction,id,row.revision,draft);assert.equal(f.calls[1].params?.[2],original);
+ for(const result of [[{id,revision:0}],[{id:next,revision:row.revision+1}],null,{id,revision:row.revision+1}]){const g=writeFixture({result});await assert.rejects(g.repository.replace(g.transaction,id,row.revision,writeDraft()),/RESULT_INVALID/);}
+});
