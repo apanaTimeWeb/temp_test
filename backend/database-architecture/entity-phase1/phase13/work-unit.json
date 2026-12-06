@@ -1,7 +1,28 @@
 {
-  "state": "INDEPENDENT_SOURCE_PREPARATION_STARTED",
+  "state": "PARTIALLY_DELIVERED_BLOCKED",
   "activeFormalPhase": "12_BLOCKED",
   "owner": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/",
-  "evidence": "backend/database-architecture/entity-phase1/phase13/pricing-catalog-read-verification.json",
-  "closure": "NOT_VERIFIED"
+  "evidence": "backend/database-architecture/entity-phase1/phase13/plans-consolidated-source-verification.json",
+  "closure": "NOT_VERIFIED",
+  "scope": "Plans domain internal reads only",
+  "latestSourceCommit": "d8aa0080f924fcb6dc45e286e6418ab40c266998",
+  "remaining": [
+    {
+      "decision": "Canonical transport contract",
+      "evidence": "Both Plans canonical *_features.md specify BLOCKED_BY_SUPPLIED_SCOPE. Both newer API adapters advertise GET/POST/PUT but require approved endpoint, request, response and authorization inputs.",
+      "required": "Freeze authoritative endpoint and full read/write schema incl. rich pricing and promotion fields, nullable/exact monetary transport, pagination, revision/If-Match, error semantics and permission IDs. Do not silently discard fields."
+    },
+    {
+      "decision": "Plan changes",
+      "required": "Approve existing subscription price snapshot and upgrade/downgrade/proration/retirement semantics; durable idempotency, audit/outbox, dependency checks and actual authorization."
+    },
+    {
+      "decision": "Promotion lifecycle",
+      "required": "Approve fixed vs percent fields, currency and rounding, expiry timezone, max-use/null/zero meaning, atomic redemption/cancel/reversal and counting. Conditional redemption migration stays blocked."
+    },
+    {
+      "decision": "Host activation",
+      "required": "Verify real JWT/RBAC permissions, Nest host, production build and PostgreSQL execution; no unverified dependencies. Prior Phase12 source gates remain open."
+    }
+  ]
 }

@@ -297,3 +297,8 @@ Freeze trusted library scope and canonical manager user identity instead of reso
 ## Phase 13 Plans Pricing Catalog contract conflict
 
 Canonical `superadmin_plans_pricing_catalog_features.md` still marks durable API contract blocked; newer API adapter calls GET/POST/PUT with narrow numeric price payload and If-Match. Freeze exact response/request and permissions, bigint/number bounds and yearly null behavior, rich pricing/options/limits, lifecycle and existing subscription side effects before public APIs. Do not silently drop form fields or turn local preview into real pricing changes. Original frontend unchanged.
+
+
+## Phase 13 Promotions and Plans transport freeze
+
+Promotions canonical feature specification says BLOCKED_BY_SUPPLIED_SCOPE but adapter advertises GET/POST/PUT with only code/description/active. Freeze authoritative full fields, fixed vs percent amounts/currency, expiry, maxUses, usage/reversal semantics, revision, pagination and access policy. Preserve exact bigint/numeric and null semantics; do not replace unknown usage with fixture count. Catalog changes require subscription side effect and retirement contracts. Original frontend remains unchanged.
