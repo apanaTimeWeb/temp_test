@@ -351,3 +351,8 @@ The supplied create-account form declares organization fields, including `timeZo
 ## Remaining functional Phase 1 — provisioning completion boundary
 
 Controlled migration source is internal. Do not display `provisioned`, invitation credentials, branch counts or business activation from REQUESTED metadata or from source-only verification. Actual worker and business activation/identity/bootstrap owner contracts are pending. No public API or frontend change was made.
+
+
+## Remaining functional Phase 1 — organization detail and provisioning recovery
+
+The internal organization detail operation now has a separately configured sensitive-read permission and redacted audit, but no public route or response DTO is frozen. Define explicit nullable field handling, permission contract and UI failure behavior before network wiring. Provisioning recovery is internal only; do not present registry ACTIVE as business activation. Original frontend remains unchanged.

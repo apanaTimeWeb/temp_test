@@ -3462,14 +3462,14 @@
     "roadmap": "backend/database-architecture/remaining-functional-completion/roadmap.json",
     "activePhase": 1,
     "totalPhases": 8,
-    "status": "PHASE_1_LIBRARIES_TENANT_MIGRATION_RUNNER_COMPOSITION_SOURCE_DELIVERED",
-    "latestSourceCommit": "5592abf32f9529b3015e28324af2a9a1fadc896a",
-    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/tenant-migration-runner-verification.json",
+    "status": "PHASE_1_LIBRARIES_RECOVERY_AND_AUDITED_ORGANIZATION_READ_SOURCE_DELIVERED",
+    "latestSourceCommit": "0f6db7d3b970ccd8fb3cd640731f15f1cf44b2fc",
+    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/recovery-organization-read-verification.json",
     "remaining": [
-      "Libraries domain remains active: verified public contract/DTO/controller/host wiring and full directory/profile/account/branch orchestration pending. Prior frontend API conflict remains; no endpoint invented.",
-      "Handoff, registry REQUESTED metadata, canonical organization configuration and controlled tenant migration runner/composition source delivered. Production privileged database creator, ownership proof, global pool-budget reservation, distributed lease, definition/data verification, worker registration/recovery, tenant bootstrap data ownership and business activation remain pending; no database adoption or activation.",
-      "Phase 1 Branches Overview, Users Directory, Users Roles & Permissions and Users Security Accounts pending completion. Branch named evidence is a prerequisite only, not branch feature completion. No Phase 2 transition.",
-      "Full checkout unavailable due to DNS; full installed-framework build and live PostgreSQL, Redis and JWT verification not run; cumulative archive not delivered."
+      "Libraries domain remains active. Public API mutual freeze, DTO/controller/production host wiring, plan and owner-search projection, account/invitation and branch orchestration pending. Frontend remains preview-only; no endpoint or deployed permission seed invented.",
+      "Provisioning request, organization configuration, migration manifest runner, bounded recovery candidate repository/worker and composition exist as internal source. Production privileged database creation, independent ownership proof, distributed exclusivity, global pool reservation, physical definition/data verification, scheduler registration, explicit failed-attempt retry authority, tenant bootstrap data and business activation remain pending. No database created, adopted or activated in this execution.",
+      "Branches Overview, Users Directory, Users Roles & Permissions and Users Security Accounts remain pending completion. No Phase 2 transition.",
+      "Full checkout attempt failed due to DNS. Full installed-framework build/typecheck, registry SQL integration, runtime factory tests, PostgreSQL, Redis and JWT verification not run. No cumulative archive or formal release."
     ]
   }
 }

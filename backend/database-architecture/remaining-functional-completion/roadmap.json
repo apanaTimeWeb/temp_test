@@ -35,12 +35,12 @@
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup",
           "baselineImplementation": "NOT_STARTED",
-          "status": "PARTIAL_INTERNAL_DRAFT_HANDOFF_PROVISIONING_REQUEST_AND_MIGRATION_COMPOSITION_SOURCE"
+          "status": "PARTIAL_INTERNAL_DRAFT_HANDOFF_PROVISIONING_MIGRATION_AND_RECOVERY_SOURCE"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview",
           "baselineImplementation": "NOT_STARTED",
-          "status": "PARTIAL_INTERNAL_DRAFT_READ_FILTER_AND_ORGANIZATION_SOURCE"
+          "status": "PARTIAL_INTERNAL_DRAFT_READ_FILTER_ORGANIZATION_AND_AUDITED_DETAIL_SOURCE"
         },
         {
           "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration",
