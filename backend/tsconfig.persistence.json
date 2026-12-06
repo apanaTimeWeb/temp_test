@@ -202,6 +202,8 @@
     "src/core/audit/migrations/master/1796478000000-CoreAudit-AddChangeEvidence.ts",
     "src/core/audit/domain/core-audit-projection.domain.ts",
     "src/core/audit/repositories/core-audit-append.repository.ts",
-    "src/core/event-registry.constants.ts"
+    "src/core/event-registry.constants.ts",
+    "src/core/authorization/repositories/core-platform-permission-evidence.repository.ts",
+    "src/core/authorization/services/core-platform-command-policy.service.ts"
   ]
 }
