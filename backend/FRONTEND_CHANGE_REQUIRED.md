@@ -356,3 +356,8 @@ Controlled migration source is internal. Do not display `provisioned`, invitatio
 ## Remaining functional Phase 1 — organization detail and provisioning recovery
 
 The internal organization detail operation now has a separately configured sensitive-read permission and redacted audit, but no public route or response DTO is frozen. Define explicit nullable field handling, permission contract and UI failure behavior before network wiring. Provisioning recovery is internal only; do not present registry ACTIVE as business activation. Original frontend remains unchanged.
+
+
+## Remaining functional Phase 1 — provisioning retry boundary
+
+Retry is an internal operation only; public endpoint and frontend request/response contract remain unfrozen. Expected revision refers to the registry revision, not the library revision. An accepted retry is not proof of successful provisioning or library activation. No frontend changes.

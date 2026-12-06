@@ -3462,14 +3462,14 @@
     "roadmap": "backend/database-architecture/remaining-functional-completion/roadmap.json",
     "activePhase": 1,
     "totalPhases": 8,
-    "status": "PHASE_1_LIBRARIES_RECOVERY_AND_AUDITED_ORGANIZATION_READ_SOURCE_DELIVERED",
-    "latestSourceCommit": "0f6db7d3b970ccd8fb3cd640731f15f1cf44b2fc",
-    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/recovery-organization-read-verification.json",
+    "status": "PHASE_1_LIBRARIES_AUTHORIZED_PROVISIONING_RETRY_AND_REGISTRY_REPAIR_SOURCE_DELIVERED",
+    "latestSourceCommit": "af7d8af4817c2bbb099b78de960c8a6ea779c1af",
+    "latestEvidence": "backend/database-architecture/remaining-functional-completion/phase1/provisioning-retry-verification.json",
     "remaining": [
-      "Libraries domain remains active. Public API mutual freeze, DTO/controller/production host wiring, plan and owner-search projection, account/invitation and branch orchestration pending. Frontend remains preview-only; no endpoint or deployed permission seed invented.",
-      "Provisioning request, organization configuration, migration manifest runner, bounded recovery candidate repository/worker and composition exist as internal source. Production privileged database creation, independent ownership proof, distributed exclusivity, global pool reservation, physical definition/data verification, scheduler registration, explicit failed-attempt retry authority, tenant bootstrap data and business activation remain pending. No database created, adopted or activated in this execution.",
+      "Libraries domain remains active. Public API mutual freeze, DTO/controller/production host wiring, plan and owner-search projection, account/invitation and branch orchestration remain pending.",
+      "Provisioning request, organization configuration, migration manifest runner, bounded recovery and explicit authorized failed-attempt retry internal source exist. Production privileged database creation, independent ownership proof, distributed exclusivity, global pool reservation, physical definition/data verification, scheduler registration, tenant bootstrap data and business activation remain pending. No database created, adopted or activated in this execution.",
       "Branches Overview, Users Directory, Users Roles & Permissions and Users Security Accounts remain pending completion. No Phase 2 transition.",
-      "Full checkout attempt failed due to DNS. Full installed-framework build/typecheck, registry SQL integration, runtime factory tests, PostgreSQL, Redis and JWT verification not run. No cumulative archive or formal release."
+      "Full git checkout attempted and failed due to DNS. Full installed-framework typecheck/build, registry SQL integration, runtime factory tests, PostgreSQL, Redis and JWT verification not run. No cumulative archive or formal release."
     ]
   }
 }

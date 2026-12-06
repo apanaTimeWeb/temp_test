@@ -1,0 +1,52 @@
+{
+  "phase": 1,
+  "activeDomain": "superadmin-libraries",
+  "status": "PHASE_1_LIBRARIES_AUTHORIZED_PROVISIONING_RETRY_AND_REGISTRY_REPAIR_SOURCE_DELIVERED",
+  "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "305cb27e1b01e77a7778e1d25882ee58055d0425",
+  "sourceCommits": [
+    "b56225a86384d24f8e3f65df789279cd86a5c220",
+    "af7d8af4817c2bbb099b78de960c8a6ea779c1af"
+  ],
+  "verification": {
+    "node": "22.16.0",
+    "isolatedTestsPassed": 8,
+    "isolatedTestsFailed": 0,
+    "newTestsPassed": 8,
+    "sourceBlobReadback": {
+      "retryPolicy": "f4f751c33727788a6985ec2ea15d4e25df92d9ab",
+      "retryPolicyTest": "c2b91a0d5c8e5c2783e52e2cc793331c127f787f",
+      "migrationOrchestrator": "33a83b580c60d5b6fc860351538a6fd670634fec",
+      "orchestratorTest": "2ff271aca97fd8cd44c29587950b11f411ca8b03",
+      "allFourMatchLocallyTestedSources": true
+    },
+    "qualification": "Actual Node --experimental-transform-types --test on reconstructed isolated source with copied database-policy helpers, type-only record stubs and registry/host doubles. Five retry policy tests and three orchestrator recovery tests. Three additional runtime tests authored but not run. Static SQL readback checked retained registry DDL lacks deleted_at; no real SQL execution.",
+    "runtimeFactoryTests": "NOT_RUN",
+    "registryTests": "NOT_RUN",
+    "fullTypecheck": "NOT_RUN",
+    "fullBuild": "NOT_RUN",
+    "livePostgres": "NOT_RUN",
+    "liveRedis": "NOT_RUN",
+    "realJWT": "NOT_RUN",
+    "productionHostBinding": "NOT_REGISTERED",
+    "frontendWrites": 0,
+    "frontendTree": "ed45c98147b0c465eb0216aae3a8f6bfe25a33d0",
+    "entityChanges": 0,
+    "migrationChanges": 0,
+    "newDependencies": 0,
+    "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
+  },
+  "implemented": [
+    "Distinct explicitly configured RETRY permission, fresh authorization on replay and mutation, scoped idempotency, parent-first readiness lock, registry row lock and expected revision CAS. Only failed deterministic pre-activation attempts can transition; attempt identity retained and immutable attempt evidence appended.",
+    "Scoped revision-only audit and registered LIBRARIES.PROVISIONING.UPDATED outbox event in same transaction as retry and receipt; event evidence rejects library/aggregate mismatch.",
+    "Schema reconciliation: remove nonexistent deleted_at predicate from retained tenant_database_registries; keep actual libraries.deleted_at filter. Existing DDL and entities unchanged.",
+    "Recovery composition calls resumePendingTenant and rejects failed states under exclusive lease; legacy trusted direct explicit resume retained."
+  ],
+  "remaining": [
+    "Libraries domain remains active. Public API mutual freeze, DTO/controller/production host wiring, plan and owner-search projection, account/invitation and branch orchestration remain pending.",
+    "Provisioning request, organization configuration, migration manifest runner, bounded recovery and explicit authorized failed-attempt retry internal source exist. Production privileged database creation, independent ownership proof, distributed exclusivity, global pool reservation, physical definition/data verification, scheduler registration, tenant bootstrap data and business activation remain pending. No database created, adopted or activated in this execution.",
+    "Branches Overview, Users Directory, Users Roles & Permissions and Users Security Accounts remain pending completion. No Phase 2 transition.",
+    "Full git checkout attempted and failed due to DNS. Full installed-framework typecheck/build, registry SQL integration, runtime factory tests, PostgreSQL, Redis and JWT verification not run. No cumulative archive or formal release."
+  ]
+}
