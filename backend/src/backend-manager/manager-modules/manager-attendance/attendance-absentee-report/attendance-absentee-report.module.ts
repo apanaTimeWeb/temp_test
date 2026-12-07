@@ -1,6 +1,16 @@
 // RESPONSIBILITY: Autonomous sub-module NestJS registration for attendance-absentee-report (Rule 0A.2).
 // FLOW: AttendanceAbsenteeReportModule -> ManagerAttendanceModule
 import { Module } from '@nestjs/common';
+import {
+  ManagerAttendanceAbsenteeReportCommandController,
+  ManagerAttendanceAbsenteeReportQueryController,
+} from './absentee-report-controllers/manager-attendance-absentee-report.controller.ts';
+import { ManagerAttendanceAbsenteeReportRepository } from './absentee-report-repositories/manager-attendance-absentee-report.repository.ts';
+import { ManagerAttendanceAbsenteeReportService } from './absentee-report-services/manager-attendance-absentee-report.service.ts';
 
-@Module({})
+@Module({
+  controllers: [ManagerAttendanceAbsenteeReportQueryController, ManagerAttendanceAbsenteeReportCommandController],
+  providers: [ManagerAttendanceAbsenteeReportRepository, ManagerAttendanceAbsenteeReportService],
+  exports: [ManagerAttendanceAbsenteeReportService],
+})
 export class AttendanceAbsenteeReportModule {}

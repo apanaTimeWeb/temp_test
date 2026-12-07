@@ -1,0 +1,72 @@
+// RESPONSIBILITY: Service orchestrating manager dashboard reports with tenant/branch/range validation.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { MANAGER_DASHBOARD_REPORT_RANGES } from '../reports-constants/manager-dashboard-reports.constants.ts';
+import type {
+  ManagerDashboardReportRange,
+  ManagerDashboardReportsDomain,
+} from '../reports-domain/manager-dashboard-reports.domain.ts';
+import {
+  ManagerDashboardReportsDatabaseUnavailableException,
+  ManagerDashboardReportsTransactionFailedException,
+  ManagerDashboardReportsValidationException,
+} from '../reports-exceptions/manager-dashboard-reports.exceptions.ts';
+import { ManagerDashboardReportsRepository } from '../reports-repositories/manager-dashboard-reports.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class ManagerDashboardReportsService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: ManagerDashboardReportsRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const trimmed = val?.trim().toLowerCase();
+    if (!trimmed || !UUID_RE.test(trimmed)) {
+      throw new ManagerDashboardReportsValidationException(`Valid ${field} UUID is required`);
+    }
+    return trimmed;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new ManagerDashboardReportsDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async getReports(
+    gymId?: string,
+    branchId?: string,
+    range?: string,
+  ): Promise<ApiSuccess<ManagerDashboardReportsDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const normRange = (range?.trim() || 'This Month') as ManagerDashboardReportRange;
+    if (!(MANAGER_DASHBOARD_REPORT_RANGES as readonly string[]).includes(normRange)) {
+      throw new ManagerDashboardReportsValidationException('range must be This Week, This Month, or Last 30 Days');
+    }
+
+    const ds = this.assertDb();
+    try {
+      const data = await this.repository.getReports(ds.manager, validGymId, normRange, validBranchId);
+      return {
+        success: true,
+        message: 'MANAGER.DASHBOARD_REPORTS_GENERATED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerDashboardReportsTransactionFailedException();
+    }
+  }
+}

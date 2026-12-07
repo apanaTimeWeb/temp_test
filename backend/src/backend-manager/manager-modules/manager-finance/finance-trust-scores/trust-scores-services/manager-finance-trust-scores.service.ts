@@ -1,0 +1,128 @@
+// RESPONSIBILITY: Service orchestrating manager member trust score reads and CSV export.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ManagerFinanceTrustScoreDomain } from '../trust-scores-domain/manager-finance-trust-scores.domain.ts';
+import type { ManagerTrustScoresQueryDto } from '../trust-scores-dto/manager-finance-trust-scores.dto.ts';
+import {
+  ManagerFinanceTrustScoresDatabaseUnavailableException,
+  ManagerFinanceTrustScoresTransactionFailedException,
+  ManagerFinanceTrustScoresValidationException,
+} from '../trust-scores-exceptions/manager-finance-trust-scores.exceptions.ts';
+import { ManagerFinanceTrustScoresRepository } from '../trust-scores-repositories/manager-finance-trust-scores.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class ManagerFinanceTrustScoresService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: ManagerFinanceTrustScoresRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const trimmed = val?.trim().toLowerCase();
+    if (!trimmed || !UUID_RE.test(trimmed)) {
+      throw new ManagerFinanceTrustScoresValidationException(`Valid ${field} UUID is required`);
+    }
+    return trimmed;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new ManagerFinanceTrustScoresDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async listTrustScores(
+    gymId: string | undefined,
+    query: ManagerTrustScoresQueryDto,
+  ): Promise<ApiSuccess<ManagerFinanceTrustScoreDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listTrustScores(ds.manager, validGymId, query);
+      return {
+        success: true,
+        message: 'MANAGER.TRUST_SCORES_LISTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceTrustScoresTransactionFailedException();
+    }
+  }
+
+  async exportCsv(
+    gymId: string | undefined,
+    query: ManagerTrustScoresQueryDto,
+  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const rows = await this.repository.listTrustScores(ds.manager, validGymId, query);
+      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+      const header = ['Smart ID', 'Name', 'Phone', 'Trust Score', 'Total Promises', 'Times Changed', 'Fulfilled', 'Badge'].join(',');
+      const lines = rows.map((r) =>
+        [
+          escape(r.smartId),
+          escape(r.studentName),
+          escape(r.phone),
+          String(r.trustScore),
+          String(r.totalPromises),
+          String(r.timesChanged),
+          String(r.fulfilledCount),
+          escape(r.badge),
+        ].join(','),
+      );
+      return {
+        success: true,
+        message: 'MANAGER.TRUST_SCORES_EXPORTED',
+        data: {
+          filename: `manager-trust-scores-${new Date().toISOString().slice(0, 10)}.csv`,
+          csv: [header, ...lines].join('\n'),
+          count: rows.length,
+        },
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceTrustScoresTransactionFailedException();
+    }
+  }
+
+  async getBySmartId(
+    gymId: string | undefined,
+    smartId: string,
+  ): Promise<ApiSuccess<ManagerFinanceTrustScoreDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    if (!smartId?.trim()) {
+      throw new ManagerFinanceTrustScoresValidationException('smartId is required');
+    }
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.getBySmartIdOrMemberId(ds.manager, validGymId, smartId);
+      return {
+        success: true,
+        message: 'MANAGER.TRUST_SCORE_LOADED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceTrustScoresTransactionFailedException();
+    }
+  }
+}

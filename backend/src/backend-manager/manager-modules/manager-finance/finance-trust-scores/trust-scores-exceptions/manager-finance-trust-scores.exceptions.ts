@@ -1,0 +1,63 @@
+// RESPONSIBILITY: Typed exceptions for manager member trust scores.
+import { HttpException, HttpStatus } from '@nestjs/common';
+import { MANAGER_TRUST_SCORES_ERRORS } from '../trust-scores-constants/manager-finance-trust-scores.constants.ts';
+
+export class ManagerFinanceTrustScoresValidationException extends HttpException {
+  readonly errorCode = MANAGER_TRUST_SCORES_ERRORS.VALIDATION_FAILED.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_TRUST_SCORES_ERRORS.VALIDATION_FAILED.error,
+        errorCode: MANAGER_TRUST_SCORES_ERRORS.VALIDATION_FAILED.errorCode,
+        message: detail ?? MANAGER_TRUST_SCORES_ERRORS.VALIDATION_FAILED.messageKey,
+      },
+      HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerFinanceTrustScoresNotFoundException extends HttpException {
+  readonly errorCode = MANAGER_TRUST_SCORES_ERRORS.NOT_FOUND.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_TRUST_SCORES_ERRORS.NOT_FOUND.error,
+        errorCode: MANAGER_TRUST_SCORES_ERRORS.NOT_FOUND.errorCode,
+        message: detail ?? MANAGER_TRUST_SCORES_ERRORS.NOT_FOUND.messageKey,
+      },
+      HttpStatus.NOT_FOUND,
+    );
+  }
+}
+
+export class ManagerFinanceTrustScoresDatabaseUnavailableException extends HttpException {
+  readonly errorCode = MANAGER_TRUST_SCORES_ERRORS.DATABASE_UNAVAILABLE.errorCode;
+
+  constructor() {
+    super(
+      {
+        error: MANAGER_TRUST_SCORES_ERRORS.DATABASE_UNAVAILABLE.error,
+        errorCode: MANAGER_TRUST_SCORES_ERRORS.DATABASE_UNAVAILABLE.errorCode,
+        message: MANAGER_TRUST_SCORES_ERRORS.DATABASE_UNAVAILABLE.messageKey,
+      },
+      HttpStatus.SERVICE_UNAVAILABLE,
+    );
+  }
+}
+
+export class ManagerFinanceTrustScoresTransactionFailedException extends HttpException {
+  readonly errorCode = MANAGER_TRUST_SCORES_ERRORS.TRANSACTION_FAILED.errorCode;
+
+  constructor() {
+    super(
+      {
+        error: MANAGER_TRUST_SCORES_ERRORS.TRANSACTION_FAILED.error,
+        errorCode: MANAGER_TRUST_SCORES_ERRORS.TRANSACTION_FAILED.errorCode,
+        message: MANAGER_TRUST_SCORES_ERRORS.TRANSACTION_FAILED.messageKey,
+      },
+      HttpStatus.INTERNAL_SERVER_ERROR,
+    );
+  }
+}

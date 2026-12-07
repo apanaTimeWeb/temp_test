@@ -1,0 +1,101 @@
+// RESPONSIBILITY: Parameterized SQL repository for manager member subscriptions (manager_member_subscriptions).
+import { Injectable } from '@nestjs/common';
+import type { EntityManager } from 'typeorm';
+import type { ManagerFinanceSubscriptionDomain } from '../subscriptions-domain/manager-finance-subscriptions.domain.ts';
+import type { ManagerFinanceSubscriptionsQueryDto } from '../subscriptions-dto/manager-finance-subscriptions.dto.ts';
+import { ManagerFinanceSubscriptionsNotFoundException } from '../subscriptions-exceptions/manager-finance-subscriptions.exceptions.ts';
+
+@Injectable()
+export class ManagerFinanceSubscriptionsRepository {
+  async listSubscriptions(
+    manager: EntityManager,
+    gymId: string,
+    query: ManagerFinanceSubscriptionsQueryDto,
+  ): Promise<ManagerFinanceSubscriptionDomain[]> {
+    const params: unknown[] = [gymId];
+    let where = `sub.gym_id = $1::uuid AND sub.deleted_at IS NULL`;
+    if (query.branchId) {
+      params.push(query.branchId);
+      where += ` AND sub.branch_id = $${params.length}::uuid`;
+    }
+    if (query.memberId) {
+      params.push(query.memberId);
+      where += ` AND sub.member_id = $${params.length}::uuid`;
+    }
+    if (query.status?.trim()) {
+      params.push(query.status.trim().toUpperCase());
+      where += ` AND sub.status = $${params.length}`;
+    }
+
+    const rows = (await manager.query(
+      `SELECT
+        sub.id, sub.branch_id AS "branchId", sub.member_id AS "memberId",
+        m.member_code AS "smartId", m.name AS "studentName",
+        sub.plan_id AS "planId", COALESCE(p.name, 'Standard') AS "planName",
+        COALESCE(sh.name, 'Full Day') AS "shiftName",
+        sub.start_date::text AS "startDate", sub.end_date::text AS "endDate",
+        sub.base_amount_minor::int AS "baseAmountMinor",
+        sub.discount_minor::int AS "discountMinor",
+        sub.total_amount_minor::int AS "totalAmountMinor",
+        sub.paid_amount_minor::int AS "paidAmountMinor",
+        sub.due_amount_minor::int AS "dueAmountMinor",
+        sub.currency, sub.status
+       FROM public.manager_member_subscriptions sub
+       JOIN public.admin_members m ON m.id = sub.member_id AND m.deleted_at IS NULL
+       LEFT JOIN public.admin_membership_plans p ON p.id = sub.plan_id AND p.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts sh ON sh.id = sub.shift_id AND sh.deleted_at IS NULL
+      WHERE ${where}
+      ORDER BY sub.start_date DESC, sub.created_at DESC`,
+      params,
+    )) as ManagerFinanceSubscriptionDomain[];
+
+    return rows;
+  }
+
+  async getSubscriptionById(
+    manager: EntityManager,
+    gymId: string,
+    id: string,
+  ): Promise<ManagerFinanceSubscriptionDomain> {
+    const rows = (await manager.query(
+      `SELECT
+        sub.id, sub.branch_id AS "branchId", sub.member_id AS "memberId",
+        m.member_code AS "smartId", m.name AS "studentName",
+        sub.plan_id AS "planId", COALESCE(p.name, 'Standard') AS "planName",
+        COALESCE(sh.name, 'Full Day') AS "shiftName",
+        sub.start_date::text AS "startDate", sub.end_date::text AS "endDate",
+        sub.base_amount_minor::int AS "baseAmountMinor",
+        sub.discount_minor::int AS "discountMinor",
+        sub.total_amount_minor::int AS "totalAmountMinor",
+        sub.paid_amount_minor::int AS "paidAmountMinor",
+        sub.due_amount_minor::int AS "dueAmountMinor",
+        sub.currency, sub.status
+       FROM public.manager_member_subscriptions sub
+       JOIN public.admin_members m ON m.id = sub.member_id AND m.deleted_at IS NULL
+       LEFT JOIN public.admin_membership_plans p ON p.id = sub.plan_id AND p.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts sh ON sh.id = sub.shift_id AND sh.deleted_at IS NULL
+      WHERE sub.gym_id = $1::uuid AND sub.id = $2::uuid AND sub.deleted_at IS NULL`,
+      [gymId, id],
+    )) as ManagerFinanceSubscriptionDomain[];
+
+    if (!rows[0]) throw new ManagerFinanceSubscriptionsNotFoundException('Subscription not found');
+    return rows[0];
+  }
+
+  async cancelSubscription(
+    manager: EntityManager,
+    gymId: string,
+    id: string,
+  ): Promise<ManagerFinanceSubscriptionDomain> {
+    const updated = (await manager.query(
+      `UPDATE public.manager_member_subscriptions
+          SET status = 'CANCELLED', updated_at = NOW()
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        RETURNING id`,
+      [gymId, id],
+    )) as Array<{ id: string }>;
+
+    if (!updated[0]) throw new ManagerFinanceSubscriptionsNotFoundException('Subscription not found');
+    return this.getSubscriptionById(manager, gymId, id);
+  }
+}

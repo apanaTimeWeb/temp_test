@@ -1,0 +1,171 @@
+// RESPONSIBILITY: Parameterized SQL repository for manager security deposits (admin_security_deposits).
+import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import type { EntityManager } from 'typeorm';
+import type { ManagerFinanceSecurityDepositDomain } from '../security-deposits-domain/manager-finance-security-deposits.domain.ts';
+import type {
+  DeductManagerSecurityDepositDto,
+  ManagerSecurityDepositsQueryDto,
+  RefundManagerSecurityDepositDto,
+} from '../security-deposits-dto/manager-finance-security-deposits.dto.ts';
+import {
+  ManagerFinanceSecurityDepositsConflictException,
+  ManagerFinanceSecurityDepositsNotFoundException,
+  ManagerFinanceSecurityDepositsValidationException,
+} from '../security-deposits-exceptions/manager-finance-security-deposits.exceptions.ts';
+
+@Injectable()
+export class ManagerFinanceSecurityDepositsRepository {
+  async listDeposits(
+    manager: EntityManager,
+    gymId: string,
+    query: ManagerSecurityDepositsQueryDto,
+  ): Promise<ManagerFinanceSecurityDepositDomain[]> {
+    const params: unknown[] = [gymId];
+    let where = `d.gym_id = $1::uuid AND d.deleted_at IS NULL`;
+    if (query.branchId) {
+      params.push(query.branchId);
+      where += ` AND d.branch_id = $${params.length}::uuid`;
+    }
+    if (query.status?.trim()) {
+      params.push(query.status.trim().toUpperCase());
+      where += ` AND d.status = $${params.length}`;
+    }
+
+    const rows = (await manager.query(
+      `SELECT
+        d.id, d.branch_id AS "branchId", d.member_id AS "memberId",
+        m.member_code AS "smartId", m.name AS "studentName",
+        d.deposit_amount_minor::int AS "depositAmountMinor",
+        d.deduction_amount_minor::int AS "deductionAmountMinor",
+        GREATEST(0, d.deposit_amount_minor - d.deduction_amount_minor)::int AS "refundableMinor",
+        d.currency, d.deduction_reason AS "deductionReason",
+        d.collected_date::text AS "collectedDate",
+        d.refunded_date::text AS "refundedDate",
+        d.seat_code AS "seatCode", d.status
+       FROM public.admin_security_deposits d
+       JOIN public.admin_members m ON m.id = d.member_id AND m.deleted_at IS NULL
+      WHERE ${where}
+      ORDER BY d.created_at DESC`,
+      params,
+    )) as ManagerFinanceSecurityDepositDomain[];
+
+    return rows;
+  }
+
+  private async getById(
+    manager: EntityManager,
+    gymId: string,
+    id: string,
+  ): Promise<ManagerFinanceSecurityDepositDomain> {
+    const list = await this.listDeposits(manager, gymId, {});
+    const found = list.find((d) => d.id === id);
+    if (!found) throw new ManagerFinanceSecurityDepositsNotFoundException('Security deposit record not found');
+    return found;
+  }
+
+  async deductDeposit(
+    manager: EntityManager,
+    gymId: string,
+    id: string,
+    dto: DeductManagerSecurityDepositDto,
+  ): Promise<ManagerFinanceSecurityDepositDomain> {
+    const rows = (await manager.query(
+      `SELECT id, deposit_amount_minor::text, deduction_amount_minor::text, status
+         FROM public.admin_security_deposits
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        FOR UPDATE`,
+      [gymId, id],
+    )) as Array<{ id: string; deposit_amount_minor: string; deduction_amount_minor: string; status: string }>;
+
+    const dep = rows[0];
+    if (!dep) throw new ManagerFinanceSecurityDepositsNotFoundException('Security deposit record not found');
+    if (dep.status === 'REFUNDED' || dep.status === 'FORFEITED') {
+      throw new ManagerFinanceSecurityDepositsConflictException(`Deposit is already ${dep.status}`);
+    }
+
+    const totalDeduction = Number(dep.deduction_amount_minor) + dto.deductionAmountMinor;
+    const depositAmount = Number(dep.deposit_amount_minor);
+    if (totalDeduction > depositAmount) {
+      throw new ManagerFinanceSecurityDepositsValidationException('Deduction exceeds deposit amount');
+    }
+
+    const nextStatus = totalDeduction === depositAmount ? 'FORFEITED' : 'PARTIAL_DEDUCTED';
+    await manager.query(
+      `UPDATE public.admin_security_deposits
+          SET deduction_amount_minor = $3::bigint,
+              deduction_reason = $4,
+              status = $5,
+              updated_at = NOW()
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [gymId, id, totalDeduction, dto.reason.trim(), nextStatus],
+    );
+
+    return this.getById(manager, gymId, id);
+  }
+
+  async refundDeposit(
+    manager: EntityManager,
+    gymId: string,
+    id: string,
+    dto: RefundManagerSecurityDepositDto,
+  ): Promise<ManagerFinanceSecurityDepositDomain> {
+    const rows = (await manager.query(
+      `SELECT id, branch_id, member_id, deposit_amount_minor::text, deduction_amount_minor::text, currency, status
+         FROM public.admin_security_deposits
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        FOR UPDATE`,
+      [gymId, id],
+    )) as Array<{
+      id: string;
+      branch_id: string;
+      member_id: string;
+      deposit_amount_minor: string;
+      deduction_amount_minor: string;
+      currency: string;
+      status: string;
+    }>;
+
+    const dep = rows[0];
+    if (!dep) throw new ManagerFinanceSecurityDepositsNotFoundException('Security deposit record not found');
+    if (dep.status === 'REFUNDED' || dep.status === 'FORFEITED') {
+      throw new ManagerFinanceSecurityDepositsConflictException(`Deposit is already ${dep.status}`);
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    const refundable = Math.max(0, Number(dep.deposit_amount_minor) - Number(dep.deduction_amount_minor));
+
+    await manager.query(
+      `UPDATE public.admin_security_deposits
+          SET status = 'REFUNDED',
+              refunded_date = $3::date,
+              updated_at = NOW()
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [gymId, id, today],
+    );
+
+    if (refundable > 0) {
+      await manager.query(
+        `INSERT INTO public.admin_refunds (
+          id, gym_id, branch_id, refund_number, member_id, security_deposit_id,
+          amount_minor, currency, mode, refund_date, reason, approved_by, status
+        ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::uuid, $7::bigint, $8, $9, $10::date, $11, 'Manager', 'PROCESSED')`,
+        [
+          randomUUID(),
+          gymId,
+          dep.branch_id,
+          `RFD-DEP-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+          dep.member_id,
+          dep.id,
+          refundable,
+          dep.currency || 'INR',
+          dto.mode?.trim() || 'CASH',
+          today,
+          dto.reason?.trim() || 'Security deposit refund',
+        ],
+      );
+    }
+
+    return this.getById(manager, gymId, id);
+  }
+}

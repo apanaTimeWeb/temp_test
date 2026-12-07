@@ -1,0 +1,98 @@
+// RESPONSIBILITY: Domain contracts for manager dashboard reports matching frontend_manager/manager_dashboard/dashboard_reports.
+export type ManagerDashboardReportRange = 'This Week' | 'This Month' | 'Last 30 Days';
+export type ManagerDashboardReportsKpiIcon = 'Users' | 'CalendarCheck' | 'UserPlus' | 'Phone';
+
+export interface ManagerDashboardReportsKpiCard {
+  title: string;
+  value: string;
+  icon: ManagerDashboardReportsKpiIcon;
+  trend?: string;
+}
+
+export interface ManagerDashboardReportsSeriesPoint {
+  name?: string;
+  date?: string;
+  day?: string;
+  value: number;
+}
+
+export interface ManagerDashboardReportsGrowthPoint {
+  date: string;
+  joined: number;
+  exited: number;
+}
+
+export interface ManagerDashboardReportsAttendancePoint {
+  day: string;
+  avg: number;
+}
+
+export interface ManagerDashboardReportsAbsenteeChartPoint {
+  name: string;
+  absences: number;
+}
+
+export interface ManagerDashboardReportsComplaintPoint {
+  name: string;
+  value: number;
+}
+
+export interface ManagerDashboardReportsTableAbsenteeRow {
+  name: string;
+  smartId: string;
+  shift: string;
+  daysAbsent: number;
+  lastPresent: string;
+}
+
+export interface ManagerDashboardReportsConversionRow {
+  month: string;
+  newEnq: number;
+  converted: number;
+  rate: string;
+}
+
+export interface ManagerDashboardReportsSeatRow {
+  shift: string;
+  occupancy: string;
+  avgDuration: string;
+}
+
+export interface ManagerDashboardReportsLockerRow {
+  type: string;
+  occupied: number;
+  total: number;
+  pct: string;
+}
+
+export interface ManagerDashboardReportsMaintenanceRow {
+  item: string;
+  location: string;
+  reported: string;
+  priority: 'High' | 'Medium' | 'Low';
+}
+
+export interface ManagerDashboardReportsShiftProfitabilityRow {
+  shift: string;
+  timing: string;
+  studentsCount: number;
+  monthlyRate: number;
+  grossRevenue: number;
+  collectionRate: string;
+  marginRating: 'High' | 'Good' | 'Moderate';
+}
+
+export interface ManagerDashboardReportsDomain {
+  kpiCards: ManagerDashboardReportsKpiCard[];
+  occupancyData: ManagerDashboardReportsSeriesPoint[];
+  growthData: ManagerDashboardReportsGrowthPoint[];
+  attendanceData: ManagerDashboardReportsAttendancePoint[];
+  absenteesChartData: ManagerDashboardReportsAbsenteeChartPoint[];
+  complaintsData: ManagerDashboardReportsComplaintPoint[];
+  absenteeRows: ManagerDashboardReportsTableAbsenteeRow[];
+  conversionRows: ManagerDashboardReportsConversionRow[];
+  seatRows: ManagerDashboardReportsSeatRow[];
+  lockerRows: ManagerDashboardReportsLockerRow[];
+  maintenanceRows: ManagerDashboardReportsMaintenanceRow[];
+  shiftProfitabilityRows: ManagerDashboardReportsShiftProfitabilityRow[];
+}

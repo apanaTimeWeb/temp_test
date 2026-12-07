@@ -1,0 +1,157 @@
+// RESPONSIBILITY: Service orchestrating manager membership renewals, CSV export, and reminders.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type {
+  ManagerFinanceRenewalResultDomain,
+  ManagerFinanceRenewalRowDomain,
+} from '../renewals-domain/manager-finance-renewals.domain.ts';
+import type {
+  ManagerFinanceRenewalsListQueryDto,
+  RenewManagerMemberDto,
+} from '../renewals-dto/manager-finance-renewals.dto.ts';
+import {
+  ManagerFinanceRenewalsDatabaseUnavailableException,
+  ManagerFinanceRenewalsTransactionFailedException,
+  ManagerFinanceRenewalsValidationException,
+} from '../renewals-exceptions/manager-finance-renewals.exceptions.ts';
+import { ManagerFinanceRenewalsRepository } from '../renewals-repositories/manager-finance-renewals.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class ManagerFinanceRenewalsService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: ManagerFinanceRenewalsRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const trimmed = val?.trim().toLowerCase();
+    if (!trimmed || !UUID_RE.test(trimmed)) {
+      throw new ManagerFinanceRenewalsValidationException(`Valid ${field} UUID is required`);
+    }
+    return trimmed;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new ManagerFinanceRenewalsDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async listRenewals(
+    gymId: string | undefined,
+    query: ManagerFinanceRenewalsListQueryDto,
+  ): Promise<ApiSuccess<ManagerFinanceRenewalRowDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listRenewals(ds.manager, validGymId, query);
+      return {
+        success: true,
+        message: 'MANAGER.RENEWALS_LISTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceRenewalsTransactionFailedException();
+    }
+  }
+
+  async exportCsv(
+    gymId: string | undefined,
+    query: ManagerFinanceRenewalsListQueryDto,
+  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const rows = await this.repository.listRenewals(ds.manager, validGymId, query);
+      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+      const header = ['Smart ID', 'Name', 'Phone', 'Plan', 'Shift', 'Seat', 'Expiry Date', 'Days Left', 'Status'].join(',');
+      const lines = rows.map((r) =>
+        [
+          escape(r.smartId),
+          escape(r.name),
+          escape(r.phone),
+          escape(r.planName),
+          escape(r.shiftName),
+          escape(r.seatCode),
+          escape(r.expiryDate),
+          String(r.daysLeft),
+          escape(r.status),
+        ].join(','),
+      );
+      return {
+        success: true,
+        message: 'MANAGER.RENEWALS_EXPORTED',
+        data: {
+          filename: `manager-renewals-${new Date().toISOString().slice(0, 10)}.csv`,
+          csv: [header, ...lines].join('\n'),
+          count: rows.length,
+        },
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceRenewalsTransactionFailedException();
+    }
+  }
+
+  async renewMember(
+    gymId: string | undefined,
+    id: string,
+    dto: RenewManagerMemberDto,
+  ): Promise<ApiSuccess<ManagerFinanceRenewalResultDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.renewMember(em, validGymId, validId, dto));
+      return {
+        success: true,
+        message: 'MANAGER.MEMBER_RENEWED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceRenewalsTransactionFailedException();
+    }
+  }
+
+  async sendReminder(
+    gymId: string | undefined,
+    id: string,
+  ): Promise<ApiSuccess<{ memberId: string; sent: boolean }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.sendReminder(em, validGymId, validId));
+      return {
+        success: true,
+        message: 'MANAGER.RENEWAL_REMINDER_SENT',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceRenewalsTransactionFailedException();
+    }
+  }
+}

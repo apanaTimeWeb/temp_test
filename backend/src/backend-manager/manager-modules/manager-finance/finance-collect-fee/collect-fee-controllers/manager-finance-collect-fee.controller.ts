@@ -1,0 +1,72 @@
+// RESPONSIBILITY: Query & Command controllers for manager fee collection (Rule 48).
+import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { MANAGER_COLLECT_FEE_RATE_TIERS } from '../collect-fee-constants/manager-finance-collect-fee.constants.ts';
+import type {
+  ManagerCollectFeeLookupItemDomain,
+  ManagerCollectFeeReceiptDomain,
+  ManagerCollectFeeStudentPlanDomain,
+} from '../collect-fee-domain/manager-finance-collect-fee.domain.ts';
+import {
+  CreateManagerCollectFeeDto,
+  ManagerCollectFeeLookupQueryDto,
+} from '../collect-fee-dto/manager-finance-collect-fee.dto.ts';
+import { ManagerFinanceCollectFeeService } from '../collect-fee-services/manager-finance-collect-fee.service.ts';
+
+@ApiTags('Manager Finance - Collect Fee')
+@Controller('api/v1/manager/finance/collect-fee')
+export class ManagerFinanceCollectFeeQueryController {
+  constructor(private readonly service: ManagerFinanceCollectFeeService) {}
+
+  @Get('lookup')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_COLLECT_FEE_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Lookup students by name, phone, or smartId for fee collection' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  lookupStudents(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Query() query: ManagerCollectFeeLookupQueryDto,
+  ): Promise<ApiSuccess<ManagerCollectFeeLookupItemDomain[]>> {
+    return this.service.lookupStudents(gymId, query);
+  }
+
+  @Get('student/:studentId/plan')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_COLLECT_FEE_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Get active plan and pending due fee for a student' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  getStudentPlan(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Param('studentId') studentId: string,
+  ): Promise<ApiSuccess<ManagerCollectFeeStudentPlanDomain>> {
+    return this.service.getStudentPlan(gymId, studentId);
+  }
+
+  @Get('payment-modes')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_COLLECT_FEE_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List supported fee collection payment modes' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  getPaymentModes(@Headers('x-gym-id') gymId: string | undefined): ApiSuccess<readonly string[]> {
+    return this.service.getPaymentModes(gymId);
+  }
+}
+
+@ApiTags('Manager Finance - Collect Fee')
+@Controller('api/v1/manager/finance/collect-fee')
+export class ManagerFinanceCollectFeeCommandController {
+  constructor(private readonly service: ManagerFinanceCollectFeeService) {}
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @SetMetadata('rateLimitTier', MANAGER_COLLECT_FEE_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Collect fee payment, issue receipt, and update member & subscription balances' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  collectFee(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Body() dto: CreateManagerCollectFeeDto,
+  ): Promise<ApiSuccess<ManagerCollectFeeReceiptDomain>> {
+    return this.service.collectFee(gymId, dto);
+  }
+}

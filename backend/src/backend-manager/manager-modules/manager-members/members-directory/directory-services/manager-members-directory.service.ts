@@ -1,0 +1,175 @@
+// RESPONSIBILITY: Service orchestrating manager members directory reads, CSV export, and updates.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ManagerMembersDirectoryDomain } from '../directory-domain/manager-members-directory.domain.ts';
+import type {
+  ManagerMembersDirectoryListQueryDto,
+  UpdateManagerMemberProfileDto,
+} from '../directory-dto/manager-members-directory.dto.ts';
+import {
+  ManagerMembersDirectoryDatabaseUnavailableException,
+  ManagerMembersDirectoryTransactionFailedException,
+  ManagerMembersDirectoryValidationException,
+} from '../directory-exceptions/manager-members-directory.exceptions.ts';
+import { ManagerMembersDirectoryRepository } from '../directory-repositories/manager-members-directory.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class ManagerMembersDirectoryService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: ManagerMembersDirectoryRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const trimmed = val?.trim().toLowerCase();
+    if (!trimmed || !UUID_RE.test(trimmed)) {
+      throw new ManagerMembersDirectoryValidationException(`Valid ${field} UUID is required`);
+    }
+    return trimmed;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new ManagerMembersDirectoryDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async listMembers(
+    gymId: string | undefined,
+    query: ManagerMembersDirectoryListQueryDto,
+  ): Promise<ApiSuccess<ManagerMembersDirectoryDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listMembers(ds.manager, validGymId, query);
+      return {
+        success: true,
+        message: 'MANAGER.MEMBERS_DIRECTORY_LISTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersDirectoryTransactionFailedException();
+    }
+  }
+
+  async exportCsv(
+    gymId: string | undefined,
+    query: ManagerMembersDirectoryListQueryDto,
+  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const rows = await this.repository.listMembers(ds.manager, validGymId, query);
+      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+      const header = ['Smart ID', 'Name', 'Phone', 'Email', 'Status', 'Seat', 'Shift', 'Join Date', 'Expiry Date'].join(',');
+      const lines = rows.map((r) =>
+        [
+          escape(r.smartId),
+          escape(r.name),
+          escape(r.phone),
+          escape(r.email),
+          escape(r.status),
+          escape(r.seat ?? ''),
+          escape(r.shift ?? ''),
+          escape(r.joinDate),
+          escape(r.expiryDate),
+        ].join(','),
+      );
+      return {
+        success: true,
+        message: 'MANAGER.MEMBERS_DIRECTORY_EXPORTED',
+        data: {
+          filename: `manager-members-${new Date().toISOString().slice(0, 10)}.csv`,
+          csv: [header, ...lines].join('\n'),
+          count: rows.length,
+        },
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersDirectoryTransactionFailedException();
+    }
+  }
+
+  async getMemberById(gymId: string | undefined, id: string): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.getMemberById(ds.manager, validGymId, validId);
+      return {
+        success: true,
+        message: 'MANAGER.MEMBER_DETAIL_LOADED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersDirectoryTransactionFailedException();
+    }
+  }
+
+  async updateMemberStatus(
+    gymId: string | undefined,
+    id: string,
+    status: string,
+  ): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.updateMemberStatus(em, validGymId, validId, status));
+      return {
+        success: true,
+        message: 'MANAGER.MEMBER_STATUS_UPDATED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersDirectoryTransactionFailedException();
+    }
+  }
+
+  async updateMemberProfile(
+    gymId: string | undefined,
+    id: string,
+    dto: UpdateManagerMemberProfileDto,
+  ): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.updateMemberProfile(em, validGymId, validId, dto));
+      return {
+        success: true,
+        message: 'MANAGER.MEMBER_PROFILE_UPDATED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersDirectoryTransactionFailedException();
+    }
+  }
+}

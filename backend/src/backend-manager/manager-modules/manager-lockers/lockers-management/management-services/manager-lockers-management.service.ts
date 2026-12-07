@@ -1,0 +1,135 @@
+// RESPONSIBILITY: Service orchestrating manager lockers listing, allotment, release, and lost-key reporting.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ManagerLockerItemDomain } from '../management-domain/manager-lockers-management.domain.ts';
+import type {
+  AllotManagerLockerDto,
+  ManagerLockersListQueryDto,
+  ReportLostLockerKeyDto,
+} from '../management-dto/manager-lockers-management.dto.ts';
+import {
+  ManagerLockersManagementDatabaseUnavailableException,
+  ManagerLockersManagementTransactionFailedException,
+  ManagerLockersManagementValidationException,
+} from '../management-exceptions/manager-lockers-management.exceptions.ts';
+import { ManagerLockersManagementRepository } from '../management-repositories/manager-lockers-management.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class ManagerLockersManagementService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: ManagerLockersManagementRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const trimmed = val?.trim().toLowerCase();
+    if (!trimmed || !UUID_RE.test(trimmed)) {
+      throw new ManagerLockersManagementValidationException(`Valid ${field} UUID is required`);
+    }
+    return trimmed;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new ManagerLockersManagementDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async listLockers(
+    gymId: string | undefined,
+    query: ManagerLockersListQueryDto,
+  ): Promise<ApiSuccess<ManagerLockerItemDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listLockers(ds.manager, validGymId, query);
+      return {
+        success: true,
+        message: 'MANAGER.LOCKERS_LISTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerLockersManagementTransactionFailedException();
+    }
+  }
+
+  async allotLocker(
+    gymId: string | undefined,
+    lockerId: string,
+    dto: AllotManagerLockerDto,
+  ): Promise<ApiSuccess<ManagerLockerItemDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLockerId = this.assertUuid(lockerId, 'lockerId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.allotLocker(em, validGymId, validLockerId, dto));
+      return {
+        success: true,
+        message: 'MANAGER.LOCKER_ALLOTTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerLockersManagementTransactionFailedException();
+    }
+  }
+
+  async releaseLocker(gymId: string | undefined, lockerId: string): Promise<ApiSuccess<ManagerLockerItemDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLockerId = this.assertUuid(lockerId, 'lockerId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.releaseLocker(em, validGymId, validLockerId));
+      return {
+        success: true,
+        message: 'MANAGER.LOCKER_RELEASED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerLockersManagementTransactionFailedException();
+    }
+  }
+
+  async reportLostKey(
+    gymId: string | undefined,
+    lockerId: string,
+    dto: ReportLostLockerKeyDto,
+  ): Promise<ApiSuccess<ManagerLockerItemDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLockerId = this.assertUuid(lockerId, 'lockerId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.reportLostKey(em, validGymId, validLockerId, dto));
+      return {
+        success: true,
+        message: 'MANAGER.LOCKER_LOST_KEY_REPORTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerLockersManagementTransactionFailedException();
+    }
+  }
+}

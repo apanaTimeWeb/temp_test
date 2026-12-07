@@ -1,0 +1,59 @@
+// RESPONSIBILITY: Query & Command controllers for manager member ID cards (Rule 48).
+import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { MANAGER_ID_CARD_RATE_TIERS } from '../id-card-generator-constants/manager-members-id-card-generator.constants.ts';
+import type { ManagerMemberIdCardDomain } from '../id-card-generator-domain/manager-members-id-card-generator.domain.ts';
+import {
+  GenerateManagerIdCardDto,
+  ManagerIdCardListQueryDto,
+} from '../id-card-generator-dto/manager-members-id-card-generator.dto.ts';
+import { ManagerMembersIdCardGeneratorService } from '../id-card-generator-services/manager-members-id-card-generator.service.ts';
+
+@ApiTags('Manager Members - ID Card Generator')
+@Controller('api/v1/manager/members/id-cards')
+export class ManagerMembersIdCardGeneratorQueryController {
+  constructor(private readonly service: ManagerMembersIdCardGeneratorService) {}
+
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_ID_CARD_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List issued member ID cards with QR payload and print counts' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  listIdCards(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Query() query: ManagerIdCardListQueryDto,
+  ): Promise<ApiSuccess<ManagerMemberIdCardDomain[]>> {
+    return this.service.listIdCards(gymId, query);
+  }
+}
+
+@ApiTags('Manager Members - ID Card Generator')
+@Controller('api/v1/manager/members/id-cards')
+export class ManagerMembersIdCardGeneratorCommandController {
+  constructor(private readonly service: ManagerMembersIdCardGeneratorService) {}
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @SetMetadata('rateLimitTier', MANAGER_ID_CARD_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Generate a digital/printable ID card for a member' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  generateCard(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Body() dto: GenerateManagerIdCardDto,
+  ): Promise<ApiSuccess<ManagerMemberIdCardDomain>> {
+    return this.service.generateCard(gymId, dto);
+  }
+
+  @Patch(':id/print')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_ID_CARD_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Increment print count for an issued ID card' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  recordPrint(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Param('id') id: string,
+  ): Promise<ApiSuccess<ManagerMemberIdCardDomain>> {
+    return this.service.recordPrint(gymId, id);
+  }
+}

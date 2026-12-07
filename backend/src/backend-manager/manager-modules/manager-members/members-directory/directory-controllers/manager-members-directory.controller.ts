@@ -1,0 +1,86 @@
+// RESPONSIBILITY: Query & Command controllers for manager members directory (Rule 48).
+import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Query, SetMetadata } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { MANAGER_MEMBERS_DIRECTORY_RATE_TIERS } from '../directory-constants/manager-members-directory.constants.ts';
+import type { ManagerMembersDirectoryDomain } from '../directory-domain/manager-members-directory.domain.ts';
+import {
+  ManagerMembersDirectoryListQueryDto,
+  UpdateManagerMemberProfileDto,
+  UpdateManagerMemberStatusDto,
+} from '../directory-dto/manager-members-directory.dto.ts';
+import { ManagerMembersDirectoryService } from '../directory-services/manager-members-directory.service.ts';
+
+@ApiTags('Manager Members - Directory')
+@Controller('api/v1/manager/members/directory')
+export class ManagerMembersDirectoryQueryController {
+  constructor(private readonly service: ManagerMembersDirectoryService) {}
+
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MEMBERS_DIRECTORY_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List members in branch directory with optional filters' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  listMembers(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Query() query: ManagerMembersDirectoryListQueryDto,
+  ): Promise<ApiSuccess<ManagerMembersDirectoryDomain[]>> {
+    return this.service.listMembers(gymId, query);
+  }
+
+  @Get('export-csv')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MEMBERS_DIRECTORY_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Export filtered members directory as CSV' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  exportCsv(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Query() query: ManagerMembersDirectoryListQueryDto,
+  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
+    return this.service.exportCsv(gymId, query);
+  }
+
+  @Get(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MEMBERS_DIRECTORY_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Get member profile detail including seat, shift, locker, and KYC documents' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  getMemberById(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Param('id') id: string,
+  ): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
+    return this.service.getMemberById(gymId, id);
+  }
+}
+
+@ApiTags('Manager Members - Directory')
+@Controller('api/v1/manager/members/directory')
+export class ManagerMembersDirectoryCommandController {
+  constructor(private readonly service: ManagerMembersDirectoryService) {}
+
+  @Patch(':id/status')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MEMBERS_DIRECTORY_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Update member status (ACTIVE, EXPIRED, SUSPENDED, BLOCKED, PENDING)' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  updateStatus(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Param('id') id: string,
+    @Body() dto: UpdateManagerMemberStatusDto,
+  ): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
+    return this.service.updateMemberStatus(gymId, id, dto.status);
+  }
+
+  @Patch(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MEMBERS_DIRECTORY_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Update member profile details' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  updateProfile(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Param('id') id: string,
+    @Body() dto: UpdateManagerMemberProfileDto,
+  ): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
+    return this.service.updateMemberProfile(gymId, id, dto);
+  }
+}

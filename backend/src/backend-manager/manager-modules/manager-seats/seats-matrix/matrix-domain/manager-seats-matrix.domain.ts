@@ -1,0 +1,29 @@
+// RESPONSIBILITY: Domain contracts for manager seats matrix matching ManagerSeatsMatrixTypes.
+export type ManagerSeatMatrixStatus = 'free' | 'occupied' | 'expiring' | 'maintenance';
+export type ManagerAllocationStatus = 'Active' | 'Expired' | 'Suspended';
+
+export interface ManagerSeatMatrixItemDomain {
+  uuid: string;
+  id: string;
+  status: ManagerSeatMatrixStatus;
+  student?: string;
+  studentGender?: 'Male' | 'Female';
+  smartId?: string;
+  shift?: string;
+  expiry?: string;
+  wing?: string;
+}
+
+export interface ManagerSeatsAllocationRowDomain {
+  id: string;
+  studentName: string;
+  smartId: string;
+  seatNo: string;
+  shift: string;
+  customSlots: string;
+  lockerNo: string;
+  validFrom: string;
+  validTill: string;
+  daysLeft: number;
+  status: ManagerAllocationStatus;
+}

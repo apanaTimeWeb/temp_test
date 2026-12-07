@@ -1,0 +1,42 @@
+// RESPONSIBILITY: Validated DTOs for manager referral bonus.
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import { IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+
+export class ManagerReferralBonusListQueryDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID('4')
+  branchId?: string;
+}
+
+export class CreateManagerReferralBonusDto {
+  @ApiProperty()
+  @IsUUID('4')
+  referrerMemberId!: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  referredMemberName!: string;
+
+  @ApiProperty({ minimum: 1 })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  bonusMinor!: number;
+}
+
+export class ApproveManagerReferralBonusDto {
+  @ApiPropertyOptional({ minimum: 1 })
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  redeemAmountMinor?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  method?: string;
+}

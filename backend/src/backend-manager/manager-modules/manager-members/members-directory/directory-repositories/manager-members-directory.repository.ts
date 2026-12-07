@@ -1,0 +1,193 @@
+// RESPONSIBILITY: Parameterized SQL repository for manager members directory queries, CSV export, and updates.
+import { Injectable } from '@nestjs/common';
+import type { EntityManager } from 'typeorm';
+import type {
+  ManagerMembersDirectoryDocumentDomain,
+  ManagerMembersDirectoryDomain,
+  ManagerMembersDirectoryUiStatus,
+} from '../directory-domain/manager-members-directory.domain.ts';
+import type { UpdateManagerMemberProfileDto } from '../directory-dto/manager-members-directory.dto.ts';
+import { ManagerMembersDirectoryNotFoundException } from '../directory-exceptions/manager-members-directory.exceptions.ts';
+
+interface MemberRow {
+  id: string;
+  member_code: string;
+  name: string;
+  phone: string;
+  email: string;
+  category: string | null;
+  status: string;
+  join_date: string | null;
+  expiry_date: string | null;
+  seat_code: string | null;
+  shift_name: string | null;
+  locker_code: string | null;
+  address: string | null;
+  dob: string | null;
+  gender: string | null;
+  department: string | null;
+  parent_phone: string | null;
+  parent_email: string | null;
+  referral_points: number;
+  referred_by_name: string | null;
+  documents: ManagerMembersDirectoryDocumentDomain[] | null;
+}
+
+@Injectable()
+export class ManagerMembersDirectoryRepository {
+  private mapStatus(raw: string): ManagerMembersDirectoryUiStatus {
+    switch (raw.toUpperCase()) {
+      case 'EXPIRED':
+        return 'Expired';
+      case 'SUSPENDED':
+        return 'Suspended';
+      case 'BLOCKED':
+        return 'Blocked';
+      default:
+        return 'Active';
+    }
+  }
+
+  private mapRow(row: MemberRow): ManagerMembersDirectoryDomain {
+    return {
+      id: row.id,
+      smartId: row.member_code,
+      name: row.name,
+      phone: row.phone,
+      email: row.email,
+      type: row.category ?? 'General',
+      status: this.mapStatus(row.status),
+      joinDate: row.join_date ?? '',
+      expiryDate: row.expiry_date ?? '',
+      seat: row.seat_code ?? undefined,
+      shift: row.shift_name ?? undefined,
+      locker: row.locker_code ?? undefined,
+      address: row.address ?? undefined,
+      dob: row.dob ?? undefined,
+      gender: row.gender ?? undefined,
+      department: row.department ?? undefined,
+      emergencyContact: row.parent_phone ?? undefined,
+      guardian: row.parent_email ?? undefined,
+      referralPoints: row.referral_points ?? 0,
+      referredBy: row.referred_by_name ?? undefined,
+      documents: Array.isArray(row.documents) ? row.documents : [],
+    };
+  }
+
+  async listMembers(
+    manager: EntityManager,
+    gymId: string,
+    filters: { branchId?: string; status?: string; search?: string },
+  ): Promise<ManagerMembersDirectoryDomain[]> {
+    const params: unknown[] = [gymId];
+    let where = `m.gym_id = $1::uuid AND m.deleted_at IS NULL`;
+
+    if (filters.branchId) {
+      params.push(filters.branchId);
+      where += ` AND m.branch_id = $${params.length}::uuid`;
+    }
+    if (filters.status) {
+      params.push(filters.status);
+      where += ` AND m.status = $${params.length}`;
+    }
+    if (filters.search?.trim()) {
+      params.push(`%${filters.search.trim()}%`);
+      where += ` AND (m.name ILIKE $${params.length} OR m.phone ILIKE $${params.length} OR m.member_code ILIKE $${params.length})`;
+    }
+
+    const rows = (await manager.query(
+      `SELECT
+        m.id, m.member_code, m.name, m.phone, m.email, m.category, m.status,
+        m.join_date::text, m.expiry_date::text,
+        s.seat_code, sh.name AS shift_name, lk.locker_code,
+        m.address, m.dob::text, m.gender, m.department,
+        m.parent_phone, m.parent_email, COALESCE(m.referral_points, 0)::int AS referral_points,
+        ref.name AS referred_by_name, m.documents
+       FROM public.admin_members m
+       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
+       LEFT JOIN public.admin_lockers lk ON lk.id = m.locker_id AND lk.deleted_at IS NULL
+       LEFT JOIN public.admin_members ref ON ref.id = m.referred_by_member_id AND ref.deleted_at IS NULL
+      WHERE ${where}
+      ORDER BY m.created_at DESC`,
+      params,
+    )) as MemberRow[];
+
+    return rows.map((r) => this.mapRow(r));
+  }
+
+  async getMemberById(
+    manager: EntityManager,
+    gymId: string,
+    memberId: string,
+  ): Promise<ManagerMembersDirectoryDomain> {
+    const rows = (await manager.query(
+      `SELECT
+        m.id, m.member_code, m.name, m.phone, m.email, m.category, m.status,
+        m.join_date::text, m.expiry_date::text,
+        s.seat_code, sh.name AS shift_name, lk.locker_code,
+        m.address, m.dob::text, m.gender, m.department,
+        m.parent_phone, m.parent_email, COALESCE(m.referral_points, 0)::int AS referral_points,
+        ref.name AS referred_by_name, m.documents
+       FROM public.admin_members m
+       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
+       LEFT JOIN public.admin_lockers lk ON lk.id = m.locker_id AND lk.deleted_at IS NULL
+       LEFT JOIN public.admin_members ref ON ref.id = m.referred_by_member_id AND ref.deleted_at IS NULL
+      WHERE m.gym_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL`,
+      [gymId, memberId],
+    )) as MemberRow[];
+
+    if (!rows[0]) throw new ManagerMembersDirectoryNotFoundException('Member not found');
+    return this.mapRow(rows[0]);
+  }
+
+  async updateMemberStatus(
+    manager: EntityManager,
+    gymId: string,
+    memberId: string,
+    status: string,
+  ): Promise<ManagerMembersDirectoryDomain> {
+    const updated = (await manager.query(
+      `UPDATE public.admin_members
+          SET status = $3, updated_at = NOW()
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        RETURNING id`,
+      [gymId, memberId, status],
+    )) as Array<{ id: string }>;
+
+    if (!updated[0]) throw new ManagerMembersDirectoryNotFoundException('Member not found');
+    return this.getMemberById(manager, gymId, memberId);
+  }
+
+  async updateMemberProfile(
+    manager: EntityManager,
+    gymId: string,
+    memberId: string,
+    dto: UpdateManagerMemberProfileDto,
+  ): Promise<ManagerMembersDirectoryDomain> {
+    const updated = (await manager.query(
+      `UPDATE public.admin_members
+          SET name = COALESCE($3, name),
+              phone = COALESCE($4, phone),
+              email = COALESCE($5, email),
+              address = COALESCE($6, address),
+              department = COALESCE($7, department),
+              updated_at = NOW()
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        RETURNING id`,
+      [
+        gymId,
+        memberId,
+        dto.name?.trim() ?? null,
+        dto.phone?.trim() ?? null,
+        dto.email?.trim() ?? null,
+        dto.address?.trim() ?? null,
+        dto.department?.trim() ?? null,
+      ],
+    )) as Array<{ id: string }>;
+
+    if (!updated[0]) throw new ManagerMembersDirectoryNotFoundException('Member not found');
+    return this.getMemberById(manager, gymId, memberId);
+  }
+}

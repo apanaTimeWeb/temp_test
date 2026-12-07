@@ -1,0 +1,151 @@
+// RESPONSIBILITY: Service orchestrating manager member subscriptions reads, CSV export, and cancellation.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ManagerFinanceSubscriptionDomain } from '../subscriptions-domain/manager-finance-subscriptions.domain.ts';
+import type { ManagerFinanceSubscriptionsQueryDto } from '../subscriptions-dto/manager-finance-subscriptions.dto.ts';
+import {
+  ManagerFinanceSubscriptionsDatabaseUnavailableException,
+  ManagerFinanceSubscriptionsTransactionFailedException,
+  ManagerFinanceSubscriptionsValidationException,
+} from '../subscriptions-exceptions/manager-finance-subscriptions.exceptions.ts';
+import { ManagerFinanceSubscriptionsRepository } from '../subscriptions-repositories/manager-finance-subscriptions.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class ManagerFinanceSubscriptionsService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: ManagerFinanceSubscriptionsRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const trimmed = val?.trim().toLowerCase();
+    if (!trimmed || !UUID_RE.test(trimmed)) {
+      throw new ManagerFinanceSubscriptionsValidationException(`Valid ${field} UUID is required`);
+    }
+    return trimmed;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new ManagerFinanceSubscriptionsDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async listSubscriptions(
+    gymId: string | undefined,
+    query: ManagerFinanceSubscriptionsQueryDto,
+  ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listSubscriptions(ds.manager, validGymId, query);
+      return {
+        success: true,
+        message: 'MANAGER.SUBSCRIPTIONS_LISTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceSubscriptionsTransactionFailedException();
+    }
+  }
+
+  async exportCsv(
+    gymId: string | undefined,
+    query: ManagerFinanceSubscriptionsQueryDto,
+  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const rows = await this.repository.listSubscriptions(ds.manager, validGymId, query);
+      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+      const header = ['Smart ID', 'Name', 'Plan', 'Shift', 'Start Date', 'End Date', 'Total', 'Paid', 'Due', 'Status'].join(',');
+      const lines = rows.map((r) =>
+        [
+          escape(r.smartId),
+          escape(r.studentName),
+          escape(r.planName),
+          escape(r.shiftName),
+          escape(r.startDate),
+          escape(r.endDate),
+          String(r.totalAmountMinor),
+          String(r.paidAmountMinor),
+          String(r.dueAmountMinor),
+          escape(r.status),
+        ].join(','),
+      );
+      return {
+        success: true,
+        message: 'MANAGER.SUBSCRIPTIONS_EXPORTED',
+        data: {
+          filename: `manager-subscriptions-${new Date().toISOString().slice(0, 10)}.csv`,
+          csv: [header, ...lines].join('\n'),
+          count: rows.length,
+        },
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceSubscriptionsTransactionFailedException();
+    }
+  }
+
+  async getSubscriptionById(
+    gymId: string | undefined,
+    id: string,
+  ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.getSubscriptionById(ds.manager, validGymId, validId);
+      return {
+        success: true,
+        message: 'MANAGER.SUBSCRIPTION_LOADED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceSubscriptionsTransactionFailedException();
+    }
+  }
+
+  async cancelSubscription(
+    gymId: string | undefined,
+    id: string,
+  ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.cancelSubscription(em, validGymId, validId));
+      return {
+        success: true,
+        message: 'MANAGER.SUBSCRIPTION_CANCELLED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceSubscriptionsTransactionFailedException();
+    }
+  }
+}

@@ -1,0 +1,149 @@
+// RESPONSIBILITY: Service orchestrating manager auto-suspend queue reads, CSV export, suspend, and reinstate.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ManagerFinanceAutoSuspendItemDomain } from '../auto-suspend-domain/manager-finance-auto-suspend.domain.ts';
+import type { ManagerAutoSuspendQueryDto } from '../auto-suspend-dto/manager-finance-auto-suspend.dto.ts';
+import {
+  ManagerFinanceAutoSuspendDatabaseUnavailableException,
+  ManagerFinanceAutoSuspendTransactionFailedException,
+  ManagerFinanceAutoSuspendValidationException,
+} from '../auto-suspend-exceptions/manager-finance-auto-suspend.exceptions.ts';
+import { ManagerFinanceAutoSuspendRepository } from '../auto-suspend-repositories/manager-finance-auto-suspend.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class ManagerFinanceAutoSuspendService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: ManagerFinanceAutoSuspendRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const trimmed = val?.trim().toLowerCase();
+    if (!trimmed || !UUID_RE.test(trimmed)) {
+      throw new ManagerFinanceAutoSuspendValidationException(`Valid ${field} UUID is required`);
+    }
+    return trimmed;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new ManagerFinanceAutoSuspendDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async listQueue(
+    gymId: string | undefined,
+    query: ManagerAutoSuspendQueryDto,
+  ): Promise<ApiSuccess<ManagerFinanceAutoSuspendItemDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listQueue(ds.manager, validGymId, query);
+      return {
+        success: true,
+        message: 'MANAGER.AUTO_SUSPEND_LISTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceAutoSuspendTransactionFailedException();
+    }
+  }
+
+  async exportCsv(
+    gymId: string | undefined,
+    query: ManagerAutoSuspendQueryDto,
+  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const rows = await this.repository.listQueue(ds.manager, validGymId, query);
+      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+      const header = ['Smart ID', 'Name', 'Phone', 'Seat', 'Status', 'Due Fee', 'Absent Days', 'Reason'].join(',');
+      const lines = rows.map((r) =>
+        [
+          escape(r.smartId),
+          escape(r.studentName),
+          escape(r.phone),
+          escape(r.seatCode ?? ''),
+          escape(r.status),
+          String(r.dueFeeMinor),
+          String(r.consecutiveAbsentDays),
+          escape(r.reason),
+        ].join(','),
+      );
+      return {
+        success: true,
+        message: 'MANAGER.AUTO_SUSPEND_EXPORTED',
+        data: {
+          filename: `manager-auto-suspend-${new Date().toISOString().slice(0, 10)}.csv`,
+          csv: [header, ...lines].join('\n'),
+          count: rows.length,
+        },
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceAutoSuspendTransactionFailedException();
+    }
+  }
+
+  async suspendMember(
+    gymId: string | undefined,
+    id: string,
+  ): Promise<ApiSuccess<ManagerFinanceAutoSuspendItemDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.suspendMember(em, validGymId, validId));
+      return {
+        success: true,
+        message: 'MANAGER.MEMBER_SUSPENDED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceAutoSuspendTransactionFailedException();
+    }
+  }
+
+  async reinstateMember(
+    gymId: string | undefined,
+    id: string,
+  ): Promise<ApiSuccess<ManagerFinanceAutoSuspendItemDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.reinstateMember(em, validGymId, validId));
+      return {
+        success: true,
+        message: 'MANAGER.MEMBER_REINSTATED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceAutoSuspendTransactionFailedException();
+    }
+  }
+}

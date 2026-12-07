@@ -1,0 +1,103 @@
+// RESPONSIBILITY: Service orchestrating group admissions inside a database transaction.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ManagerGroupAdmissionDomain } from '../group-admission-domain/manager-members-group-admission.domain.ts';
+import type { CreateManagerGroupAdmissionDto } from '../group-admission-dto/manager-members-group-admission.dto.ts';
+import {
+  ManagerGroupAdmissionDatabaseUnavailableException,
+  ManagerGroupAdmissionTransactionFailedException,
+  ManagerGroupAdmissionValidationException,
+} from '../group-admission-exceptions/manager-members-group-admission.exceptions.ts';
+import { ManagerMembersGroupAdmissionRepository } from '../group-admission-repositories/manager-members-group-admission.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class ManagerMembersGroupAdmissionService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: ManagerMembersGroupAdmissionRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const trimmed = val?.trim().toLowerCase();
+    if (!trimmed || !UUID_RE.test(trimmed)) {
+      throw new ManagerGroupAdmissionValidationException(`Valid ${field} UUID is required`);
+    }
+    return trimmed;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new ManagerGroupAdmissionDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async listGroups(gymId?: string, branchId?: string): Promise<ApiSuccess<ManagerGroupAdmissionDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listGroups(ds.manager, validGymId, validBranchId);
+      return {
+        success: true,
+        message: 'MANAGER.GROUP_ADMISSIONS_LISTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerGroupAdmissionTransactionFailedException();
+    }
+  }
+
+  async getGroupById(gymId: string | undefined, id: string): Promise<ApiSuccess<ManagerGroupAdmissionDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.getGroupById(ds.manager, validGymId, validId);
+      return {
+        success: true,
+        message: 'MANAGER.GROUP_ADMISSION_FETCHED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerGroupAdmissionTransactionFailedException();
+    }
+  }
+
+  async createGroupAdmission(
+    gymId: string | undefined,
+    dto: CreateManagerGroupAdmissionDto,
+  ): Promise<ApiSuccess<ManagerGroupAdmissionDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.createGroupAdmission(em, validGymId, dto));
+      return {
+        success: true,
+        message: 'MANAGER.GROUP_ADMISSION_CREATED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.CREATED,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerGroupAdmissionTransactionFailedException();
+    }
+  }
+}
