@@ -13192,6 +13192,24 @@
         "owner": "superadmin/accounting-financial-ledger",
         "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-entry.entity.ts",
         "className": "SuperadminAccountingFinancialLedgerEntryEntity"
+      },
+      {
+        "logical": "password_reset_otps",
+        "physical": "password_reset_otps",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/identity",
+        "entity": "backend/src/core/identity/repositories/core-password-reset-otps.entity.ts",
+        "className": "CorePasswordResetOtpEntity"
+      },
+      {
+        "logical": "public_auth_registrations",
+        "physical": "public_auth_registrations",
+        "db": "MASTER_DB",
+        "scope": "MASTER_GLOBAL",
+        "owner": "src/core/identity",
+        "entity": "backend/src/core/identity/repositories/core-public-auth-registrations.entity.ts",
+        "className": "CorePublicAuthRegistrationEntity"
       }
     ],
     "unresolvedR3": 48,

@@ -25,7 +25,7 @@ export class SuperadminPlansPricingCatalogHttpBoundary {
   if(projection.format==='rag')return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,'Content-Type':'text/markdown; charset=utf-8'},body:mapPricingPlansToRagMarkdown(page.items.map(mapPlanSnapshotToDomain))};
   return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId},body:{success:true,message:'OK',data:page.items,meta:page.meta,requestId:context.requestId,statusCode:200}};
  });}
- async detail(headers:Headers,id:unknown,query:unknown={}):Promise<HttpResult>{return this.handle(headers,'read',async context=>{
+ async detail(headers:Headers,id:unknown,query:unknown={}):Promise<HttpResult>{return this.handle(headers,'read',async (context):Promise<HttpResult>=>{
   const projection=parsePlanReadProjection(query,false);
   if(!uuid(id))throw Error('VALIDATION.DTO.FAILED');const row=await this.queries.detail(context,id);if(row===null)throw Error('PLANS.RESOURCE.NOT_FOUND');
   if(projection.format==='rag')return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,ETag:'"'+row.revision+'"','Content-Type':'text/markdown; charset=utf-8'},body:mapPricingPlansToRagMarkdown([mapPlanSnapshotToDomain(row)])};

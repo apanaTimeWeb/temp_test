@@ -14852,6 +14852,28 @@
           "rationale": "Proposed query/scope/logical-reference index; verify workload and redundant indexes"
         }
       ]
+    },
+    {
+      "table": "password_reset_otps",
+      "logicalTableId": "password_reset_otps",
+      "database": "MASTER_DB",
+      "scope": "PLATFORM_SCOPED",
+      "candidateOwner": "core:identity",
+      "ownerPath": "src/core/identity",
+      "ownerStatus": "IMPLEMENTED",
+      "physicalTableName": "password_reset_otps",
+      "migrationStream": "MASTER_DB_ONLY"
+    },
+    {
+      "table": "public_auth_registrations",
+      "logicalTableId": "public_auth_registrations",
+      "database": "MASTER_DB",
+      "scope": "PLATFORM_SCOPED",
+      "candidateOwner": "core:identity",
+      "ownerPath": "src/core/identity",
+      "ownerStatus": "IMPLEMENTED",
+      "physicalTableName": "public_auth_registrations",
+      "migrationStream": "MASTER_DB_ONLY"
     }
   ],
   "conditionalAdditions": [

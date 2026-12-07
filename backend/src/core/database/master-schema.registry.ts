@@ -15,6 +15,8 @@ import { CoreAuditLogsEntity } from '../audit/repositories/core-audit-logs.entit
 import { CoreEventsLogEntity } from '../event-infrastructure/repositories/core-events-log.entity.js';
 import { CoreOutboxEventsEntity } from '../event-infrastructure/repositories/core-outbox-events.entity.js';
 import { CoreIdempotencyKeysEntity } from '../idempotency/repositories/core-idempotency-keys.entity.js';
+import { CorePasswordResetOtpEntity } from '../identity/repositories/core-password-reset-otps.entity.js';
+import { CorePublicAuthRegistrationEntity } from '../identity/repositories/core-public-auth-registrations.entity.js';
 import { CoreIdentityCreateGlobalUsers1796474027874 } from '../identity/migrations/master/1796474027874-CoreIdentity-CreateGlobalUsers.js';
 import { CoreTenantRegistryCreateLibraryRegistry1796474027880 } from '../tenant-registry/migrations/master/1796474027880-CoreTenantRegistry-CreateLibraryRegistry.js';
 import { CoreAuthorizationCreateRolePermissionAssignments1796474027886 } from '../authorization/migrations/master/1796474027886-CoreAuthorization-CreateRolePermissionAssignments.js';
@@ -31,6 +33,7 @@ import { CoreIdentityAddUserLockAndSessionIndex1796479600011 } from '../identity
 import { CoreAuditAddQueryIndexes1796479600012 } from '../audit/migrations/master/1796479600012-CoreAudit-AddQueryIndexes.js';
 import { CoreEventInfrastructureAddOutboxPollIndex1796479600013 } from '../event-infrastructure/migrations/master/1796479600013-CoreEventInfrastructure-AddOutboxPollIndex.js';
 import { CoreIdempotencyAddExpiryIndex1796479600014 } from '../idempotency/migrations/master/1796479600014-CoreIdempotency-AddExpiryIndex.js';
+import { CoreIdentityCreatePasswordResetOtpsAndRegistrations1796479700001 } from '../identity/migrations/master/1796479700001-CoreIdentity-CreatePasswordResetOtpsAndRegistrations.js';
 
 export const MASTER_CORE_ENTITIES = [
   CoreUsersEntity,
@@ -49,6 +52,8 @@ export const MASTER_CORE_ENTITIES = [
   CoreEventsLogEntity,
   CoreOutboxEventsEntity,
   CoreIdempotencyKeysEntity,
+  CorePasswordResetOtpEntity,
+  CorePublicAuthRegistrationEntity,
 ];
 export const MASTER_CORE_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -66,4 +71,5 @@ export const MASTER_CORE_MIGRATIONS = [
   CoreAuditAddQueryIndexes1796479600012,
   CoreEventInfrastructureAddOutboxPollIndex1796479600013,
   CoreIdempotencyAddExpiryIndex1796479600014,
+  CoreIdentityCreatePasswordResetOtpsAndRegistrations1796479700001,
 ];
