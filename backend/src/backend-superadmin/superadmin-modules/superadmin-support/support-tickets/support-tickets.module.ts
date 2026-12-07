@@ -1,3 +1,10 @@
-// RESPONSIBILITY: Reserved structural path for support-tickets.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { SuperadminSupportTicketsController } from './tickets-controllers/superadmin-support-tickets.controller.ts';
+import { SuperadminSupportTicketsService } from './tickets-services/superadmin-support-tickets.service.ts';
+
+@Module({
+  controllers: [SuperadminSupportTicketsController],
+  providers: [SuperadminSupportTicketsService],
+  exports: [SuperadminSupportTicketsService],
+})
+export class SupportTicketsModule {}

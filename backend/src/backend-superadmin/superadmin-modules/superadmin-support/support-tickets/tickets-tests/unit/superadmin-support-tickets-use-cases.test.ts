@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { SuperadminSupportTicketsService } from '../../tickets-services/superadmin-support-tickets.service.ts';
+
+test('support-tickets creates, transitions, escalates, and emits RAG queue', () => {
+  const service = new SuperadminSupportTicketsService();
+  const actor = {
+    actorId: 'superadmin-1',
+    roleId: 'SUPERADMIN',
+    permissions: [
+      'superadmin.support.tickets.view',
+      'superadmin.support.tickets.create',
+      'superadmin.support.tickets.update',
+    ],
+  };
+
+  const ticket = service.create(actor, {
+    libraryId: 'lib-1',
+    tenantName: 'Takshila Central Library',
+    category: 'Billing issue',
+    priority: 'Urgent',
+    subject: 'Razorpay webhook signature mismatch',
+  });
+  assert.equal(ticket.status, 'Open');
+
+  const escalated = service.transition(actor, ticket.id, {
+    status: 'Escalated',
+    escalatedTo: 'Billing Operations Lead',
+    resolutionNotes: 'Assigned to billing ops',
+  });
+  assert.equal(escalated.status, 'Escalated');
+
+  const rag = service.list(actor, undefined, 'rag');
+  assert.ok('format' in rag && rag.format === 'rag');
+  assert.match(rag.document, /Razorpay webhook signature mismatch/);
+});

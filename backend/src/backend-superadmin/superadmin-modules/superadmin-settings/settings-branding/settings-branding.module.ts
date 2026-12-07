@@ -1,3 +1,10 @@
-// RESPONSIBILITY: Reserved structural path for settings-branding.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { SuperadminSettingsBrandingController } from './branding-controllers/superadmin-settings-branding.controller.ts';
+import { SuperadminSettingsBrandingService } from './branding-services/superadmin-settings-branding.service.ts';
+
+@Module({
+  controllers: [SuperadminSettingsBrandingController],
+  providers: [SuperadminSettingsBrandingService],
+  exports: [SuperadminSettingsBrandingService],
+})
+export class SettingsBrandingModule {}

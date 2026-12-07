@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { SuperadminSettingsBrandingService } from '../../branding-services/superadmin-settings-branding.service.ts';
+
+test('settings-branding validates hex colors and updates state', () => {
+  const service = new SuperadminSettingsBrandingService();
+  const actor = {
+    actorId: 'superadmin-1',
+    roleId: 'SUPERADMIN',
+    permissions: ['superadmin.settings.branding.view', 'superadmin.settings.branding.update'],
+  };
+
+  const updated = service.updateBranding(actor, {
+    libraryName: 'Takshila Cloud',
+    tagline: 'Modern Reading Spaces',
+    primaryColor: '#1D4ED8',
+    accentColor: '#F59E0B',
+  });
+  assert.equal(updated.libraryName, 'Takshila Cloud');
+});

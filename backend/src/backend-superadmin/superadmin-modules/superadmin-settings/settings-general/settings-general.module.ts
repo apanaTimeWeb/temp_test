@@ -1,3 +1,10 @@
-// RESPONSIBILITY: Reserved structural path for settings-general.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { SuperadminSettingsGeneralController } from './general-controllers/superadmin-settings-general.controller.ts';
+import { SuperadminSettingsGeneralService } from './general-services/superadmin-settings-general.service.ts';
+
+@Module({
+  controllers: [SuperadminSettingsGeneralController],
+  providers: [SuperadminSettingsGeneralService],
+  exports: [SuperadminSettingsGeneralService],
+})
+export class SettingsGeneralModule {}
