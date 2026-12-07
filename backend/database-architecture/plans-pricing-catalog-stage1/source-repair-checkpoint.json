@@ -1,0 +1,369 @@
+{
+  "date": "2026-12-07",
+  "active_module": "plans-pricing-catalog",
+  "branch": "gpt-superadmin-backend-review",
+  "starting_commit": "da0c017fa6affcb493e45aef82fbb1b208b836af",
+  "repair_commits": [
+    "95bb69964756d5870625e3d7af054075300ed078",
+    "0ad18612c4285cb98c0660507050f7d96877e392"
+  ],
+  "status": "PARTIAL_SOURCE_REPAIR_DELIVERED_FULL_AUDIT_AND_FORMAL_FREEZE_OPEN",
+  "gate": {
+    "active_module_baseline_frozen": false,
+    "rule67": "NOT_VERIFIED",
+    "formalStage2": "NOT_CLOSED",
+    "reason": "User explicitly requested existing source audit and fixes. Bounded repair of demonstrable defects under existing approved metadata design and V1 Rule 117/17/92; this is not a claim that V6.4 Stage 1 hard gate was cleared. No new business/public frontend contract or privilege approved. Earlier review before freeze remains recorded."
+  },
+  "scope": {
+    "frontendWrites": 0,
+    "siblingBusinessWrites": 0,
+    "coreWrites": 0,
+    "migrationWrites": 0,
+    "dependenciesAdded": 0,
+    "sourceFilesModified": 5,
+    "testsModified": 2,
+    "newTests": 2,
+    "qualification": "No full repo checkout; selected production source inspected, all-file exhaustive semantic audit not completed. One attempted all-file retrieval exceeded connector call limit."
+  },
+  "repairs": [
+    {
+      "id": "PC-R001",
+      "rules": [
+        "117",
+        "28"
+      ],
+      "file": "pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+      "finding": "format rag was passed into strict pagination parser as extra key; json format also rejected; detail did not accept format; RAG returned JSON wrapper",
+      "repair": "Strict projection extraction, raw Markdown media type and detail support; JSON list/detail envelope, mutation and auth unchanged",
+      "verification": "parser/mapper regression executed; HTTP boundary test added but not executed with actual host"
+    },
+    {
+      "id": "PC-R002",
+      "rules": [
+        "82A",
+        "109",
+        "117"
+      ],
+      "file": "pricing-catalog-mappers/superadmin-plans-pricing-catalog-rag.mapper.ts",
+      "finding": "null storage/price/limits/features were misrepresented by auto/unlimited/false/default labels; messaging and trial metadata omitted",
+      "repair": "Preserve exact persisted amounts, null/false/zero and policy fields; escape name Markdown line breaks",
+      "verification": "6 isolated regression tests including existing mutation wire validator and exact int64 boundary"
+    },
+    {
+      "id": "PC-R003",
+      "rules": [
+        "17",
+        "92",
+        "94"
+      ],
+      "file": "pricing-catalog-repositories/superadmin-plans-pricing-catalog-search.repository.ts",
+      "finding": "absent page and limit became own undefined keys, tier display alias did not match uppercase stored enum, sort map accepted inherited properties, result counts/cardinality not checked",
+      "repair": "Strict input allowlist and parameterized SQL, absent defaults, explicit filter enum translation, safe count/cardinality/duplicate checks",
+      "verification": "4 exact-source SQL-double tests passed; repository remains unbound in actual public query path"
+    }
+  ],
+  "databaseSourceAudit": {
+    "table": "public.superadmin_saas_plans",
+    "placement": "MASTER_DB PLATFORM_SCOPED",
+    "entityColumns": 23,
+    "inheritedColumns": 4,
+    "totalColumns": 27,
+    "primaryKey": "PK_superadmin_saas_plans(id)",
+    "columns": [
+      {
+        "column": "id",
+        "type": "uuid",
+        "nullable": false,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "created_at",
+        "type": "timestamptz",
+        "nullable": false,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "updated_at",
+        "type": "timestamptz",
+        "nullable": false,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "deleted_at",
+        "type": "timestamptz",
+        "nullable": true,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "name",
+        "type": "text",
+        "nullable": false,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "currency",
+        "type": "char(3)",
+        "nullable": false,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "monthly_minor",
+        "type": "bigint",
+        "nullable": false,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "yearly_minor",
+        "type": "bigint",
+        "nullable": true,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "half_yearly_minor",
+        "type": "bigint",
+        "nullable": true,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "branch_limit",
+        "type": "integer",
+        "nullable": true,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "member_limit",
+        "type": "integer",
+        "nullable": true,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "admin_limit",
+        "type": "integer",
+        "nullable": true,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "staff_limit",
+        "type": "integer",
+        "nullable": true,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "sms_credits",
+        "type": "integer",
+        "nullable": true,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "whatsapp_credits",
+        "type": "integer",
+        "nullable": true,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "trial_days",
+        "type": "integer",
+        "nullable": true,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "storage_limit_bytes",
+        "type": "bigint",
+        "nullable": true,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "api_access",
+        "type": "boolean",
+        "nullable": true,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "export_access",
+        "type": "boolean",
+        "nullable": true,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "advanced_reports",
+        "type": "boolean",
+        "nullable": true,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "free_trial",
+        "type": "boolean",
+        "nullable": true,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "backup_policy",
+        "type": "text",
+        "nullable": true,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "support_level",
+        "type": "text",
+        "nullable": true,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "tier_type",
+        "type": "text",
+        "nullable": true,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "is_popular",
+        "type": "boolean",
+        "nullable": false,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "active",
+        "type": "boolean",
+        "nullable": false,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      },
+      {
+        "column": "revision",
+        "type": "integer",
+        "nullable": false,
+        "source": "entity+base classes and create migration",
+        "status": "SOURCE_MATCH_NOT_RUNTIME_VERIFIED"
+      }
+    ],
+    "checkConstraints": [
+      "CHK_superadmin_saas_plans_name",
+      "CHK_superadmin_saas_plans_currency",
+      "CHK_superadmin_saas_plans_money",
+      "CHK_superadmin_saas_plans_limits",
+      "CHK_superadmin_saas_plans_trial",
+      "CHK_superadmin_saas_plans_backup",
+      "CHK_superadmin_saas_plans_support",
+      "CHK_superadmin_saas_plans_tier",
+      "CHK_superadmin_saas_plans_revision",
+      "CHK_superadmin_saas_plans_retire"
+    ],
+    "indexes": [
+      "IDX_superadmin_saas_plans_active",
+      "IDX_superadmin_saas_plans_created_at",
+      "IDX_sa_plans_tier_active",
+      "IDX_sa_plans_popular_active"
+    ],
+    "registeredMigrations": [
+      "1796476200001-SuperadminPlansPricingCatalog-CreatePlans.ts",
+      "1796479600006-SuperadminPlansPricingCatalog-AddCatalogIndexes.ts"
+    ],
+    "outboundFk": 0,
+    "verifiedInboundSource": [
+      {
+        "from": "superadmin_saas_subscriptions.plan_id",
+        "to": "superadmin_saas_plans.id",
+        "onDelete": "RESTRICT",
+        "sameDatabase": true,
+        "entityAndMigrationMatch": true
+      }
+    ],
+    "qualification": "Source cross-check only; not physical DB introspection, not exhaustive platform-wide inbound-reference audit. No DDL run."
+  },
+  "remainingFindings": [
+    {
+      "id": "PC-OPEN-01",
+      "priority": "P1",
+      "finding": "Create/update DTO Zod uses title-case enums, fixed currency list, member non-null and different bounds vs approved active transport uppercase enums, nullable members and configured currency. Reconcile canonical client contract before changing business ranges or payload."
+    },
+    {
+      "id": "PC-OPEN-02",
+      "priority": "P1",
+      "finding": "Read/list route uses existing read repository, not search repository. Filter/sort integration and API filter contract remain to freeze; current RAG patch does not activate search."
+    },
+    {
+      "id": "PC-OPEN-03",
+      "priority": "P1",
+      "finding": "Frontend needs authoritative summary KPI coverage; current read-model computes count of passed items, active/popular/trial counts, not frontend min price, max capacity or configured popular name. Aggregate scope/empty semantics pending."
+    },
+    {
+      "id": "PC-OPEN-04",
+      "priority": "P1",
+      "finding": "Unbound standalone domain/type/fixture paths differ from active uppercase wire enum and canonical policy; local authorization helper permits non-finite/missing expiry under malformed JS context, does not substitute for verified central policy. Do not register these wrappers as production authority."
+    },
+    {
+      "id": "PC-OPEN-05",
+      "priority": "P1",
+      "finding": "Local event constants/required-core manifest disagree with registered PLANS.PRICING_PLAN.CREATED/UPDATED and physical owner table; archive/activate names unapproved. Need dependency/manifest reconciliation, no new event activation."
+    },
+    {
+      "id": "PC-OPEN-06",
+      "priority": "P1",
+      "finding": "OpenAPI decorators, field-specific validation mapping, canonical response integration and complete per-rule audit not verified."
+    },
+    {
+      "id": "PC-OPEN-07",
+      "priority": "P1",
+      "finding": "Existing scaffold-only query/response/seed/module paths and empty locale files remain; tests marked structural placeholders are not verified behavior. Do not generate sample production seeds."
+    },
+    {
+      "id": "PC-OPEN-08",
+      "priority": "P1",
+      "finding": "Existing plan metadata and lifecycle policy retained; pending C03/C04/C05/C07/C08 public business decisions, frontend network adapter and host permissions approval. No plan price fallback or live subscription changes made."
+    }
+  ],
+  "verification": {
+    "node": "22.16.0",
+    "typescript": "5.8.3 available, full typecheck NOT_RUN",
+    "localCheckout": "FAILED_DNS: Could not resolve host github.com",
+    "databaseTools": "psql/postgres/redis-server/docker not found in local environment",
+    "testCommand": "node --experimental-transform-types --test <pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-projection-regression.test.mjs> <pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-search.repository.test.mjs>",
+    "testsPassed": 10,
+    "testsFailed": 0,
+    "combinedLogSha256": "c4d0ce3c233f5bb285be4337304c31177c32feaa8c9b15a6afa710111e95c83c",
+    "initialSearchRun": "strip-only loader rejected TypeScript constructor parameter property; rerun with --experimental-transform-types passed 4/4; final combined run passed 10/10",
+    "matchedGitBlobs": {
+      "transport.domain.ts": "dac6472dd8d60fe5a8272647daddb2f7897bd47e",
+      "rag.mapper.ts": "584d360d3ce61a818ba97ea2b37ae9c65ba45c72",
+      "snapshot.domain.ts": "3ac56b9c41053ca33ac9d150465ccd4cf22be2bd",
+      "core/utils/pagination.utils.ts": "fb3c265f3eeacc70f5706349b818ad90452b94ec",
+      "search.repository.ts": "1cae56c24f89884f337febd4cf453bcb8b7a718d",
+      "search.repository.test.mjs": "27a38aff2cdfc8753c3a00bbfdb5ba602fe8da30",
+      "projection-regression.test.mjs": "1018204f81953d511f6ece1251069fd7bfb8e721"
+    },
+    "fullBuild": "NOT_RUN",
+    "livePostgres": "NOT_RUN",
+    "liveRedis": "NOT_RUN",
+    "liveNestHttp": "NOT_RUN",
+    "realJwt": "NOT_RUN",
+    "migrationsExecuted": 0,
+    "selenium": "NOT_RUN",
+    "completeRuleAudit": "NOT_DONE"
+  },
+  "next_module_started": false,
+  "closure": "NOT_VERIFIED"
+}
