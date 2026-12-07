@@ -1,4 +1,10 @@
-// RESPONSIBILITY: Reserved structural artifact webhooks-endpoints.module.ts.
-// FLOW: No NestJS module registration until source implementation is authorized and verified.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Module } from '@nestjs/common';
+import { SuperadminWebhooksEndpointsController } from './endpoints-controllers/superadmin-webhooks-endpoints.controller.ts';
+import { SuperadminWebhooksEndpointsService } from './endpoints-services/superadmin-webhooks-endpoints.service.ts';
+
+@Module({
+  controllers: [SuperadminWebhooksEndpointsController],
+  providers: [SuperadminWebhooksEndpointsService],
+  exports: [SuperadminWebhooksEndpointsService],
+})
+export class WebhooksEndpointsModule {}

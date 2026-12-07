@@ -1,3 +1,10 @@
-// RESPONSIBILITY: Reserved structural path for integrations-overview.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { SuperadminIntegrationsOverviewController } from './overview-controllers/superadmin-integrations-overview.controller.ts';
+import { SuperadminIntegrationsOverviewService } from './overview-services/superadmin-integrations-overview.service.ts';
+
+@Module({
+  controllers: [SuperadminIntegrationsOverviewController],
+  providers: [SuperadminIntegrationsOverviewService],
+  exports: [SuperadminIntegrationsOverviewService],
+})
+export class IntegrationsOverviewModule {}

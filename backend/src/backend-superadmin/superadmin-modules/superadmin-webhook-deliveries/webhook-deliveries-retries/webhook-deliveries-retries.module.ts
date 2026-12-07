@@ -1,4 +1,10 @@
-// RESPONSIBILITY: Reserved structural artifact webhook-deliveries-retries.module.ts.
-// FLOW: No NestJS module registration until source implementation is authorized and verified.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Module } from '@nestjs/common';
+import { SuperadminWebhookDeliveriesRetriesController } from './retries-controllers/superadmin-webhook-deliveries-retries.controller.ts';
+import { SuperadminWebhookDeliveriesRetriesService } from './retries-services/superadmin-webhook-deliveries-retries.service.ts';
+
+@Module({
+  controllers: [SuperadminWebhookDeliveriesRetriesController],
+  providers: [SuperadminWebhookDeliveriesRetriesService],
+  exports: [SuperadminWebhookDeliveriesRetriesService],
+})
+export class WebhookDeliveriesRetriesModule {}

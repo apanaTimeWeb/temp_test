@@ -1,4 +1,8 @@
-// RESPONSIBILITY: Reserved structural artifact superadmin-webhook-deliveries.module.ts.
-// FLOW: Pure aggregator registration pending; no runtime wiring.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Module } from '@nestjs/common';
+import { WebhookDeliveriesRetriesModule } from './webhook-deliveries-retries/webhook-deliveries-retries.module.ts';
+
+@Module({
+  imports: [WebhookDeliveriesRetriesModule],
+  exports: [WebhookDeliveriesRetriesModule],
+})
+export class SuperadminWebhookDeliveriesModule {}

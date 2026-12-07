@@ -1,4 +1,8 @@
-// RESPONSIBILITY: Reserved structural artifact superadmin-api-rate-limits.module.ts.
-// FLOW: Pure aggregator registration pending; no runtime wiring.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Module } from '@nestjs/common';
+import { ApiRateLimitsPolicyModule } from './api-rate-limits-policy/api-rate-limits-policy.module.ts';
+
+@Module({
+  imports: [ApiRateLimitsPolicyModule],
+  exports: [ApiRateLimitsPolicyModule],
+})
+export class SuperadminApiRateLimitsModule {}

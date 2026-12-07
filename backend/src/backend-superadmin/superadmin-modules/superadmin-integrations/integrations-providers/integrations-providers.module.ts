@@ -1,3 +1,10 @@
-// RESPONSIBILITY: Reserved structural path for integrations-providers.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { SuperadminIntegrationsProvidersController } from './providers-controllers/superadmin-integrations-providers.controller.ts';
+import { SuperadminIntegrationsProvidersService } from './providers-services/superadmin-integrations-providers.service.ts';
+
+@Module({
+  controllers: [SuperadminIntegrationsProvidersController],
+  providers: [SuperadminIntegrationsProvidersService],
+  exports: [SuperadminIntegrationsProvidersService],
+})
+export class IntegrationsProvidersModule {}

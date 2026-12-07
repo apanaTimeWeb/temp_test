@@ -1,3 +1,10 @@
-// RESPONSIBILITY: Reserved structural path for integrations-logs.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { SuperadminIntegrationsLogsController } from './logs-controllers/superadmin-integrations-logs.controller.ts';
+import { SuperadminIntegrationsLogsService } from './logs-services/superadmin-integrations-logs.service.ts';
+
+@Module({
+  controllers: [SuperadminIntegrationsLogsController],
+  providers: [SuperadminIntegrationsLogsService],
+  exports: [SuperadminIntegrationsLogsService],
+})
+export class IntegrationsLogsModule {}

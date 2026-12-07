@@ -1,3 +1,10 @@
-// RESPONSIBILITY: Reserved structural path for integration-entitlements-plan-access.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { SuperadminIntegrationEntitlementsPlanAccessController } from './plan-access-controllers/superadmin-integration-entitlements-plan-access.controller.ts';
+import { SuperadminIntegrationEntitlementsPlanAccessService } from './plan-access-services/superadmin-integration-entitlements-plan-access.service.ts';
+
+@Module({
+  controllers: [SuperadminIntegrationEntitlementsPlanAccessController],
+  providers: [SuperadminIntegrationEntitlementsPlanAccessService],
+  exports: [SuperadminIntegrationEntitlementsPlanAccessService],
+})
+export class IntegrationEntitlementsPlanAccessModule {}

@@ -1,4 +1,10 @@
-// RESPONSIBILITY: Reserved structural artifact api-rate-limits-policy.module.ts.
-// FLOW: No NestJS module registration until source implementation is authorized and verified.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Module } from '@nestjs/common';
+import { SuperadminApiRateLimitsPolicyController } from './policy-controllers/superadmin-api-rate-limits-policy.controller.ts';
+import { SuperadminApiRateLimitsPolicyService } from './policy-services/superadmin-api-rate-limits-policy.service.ts';
+
+@Module({
+  controllers: [SuperadminApiRateLimitsPolicyController],
+  providers: [SuperadminApiRateLimitsPolicyService],
+  exports: [SuperadminApiRateLimitsPolicyService],
+})
+export class ApiRateLimitsPolicyModule {}

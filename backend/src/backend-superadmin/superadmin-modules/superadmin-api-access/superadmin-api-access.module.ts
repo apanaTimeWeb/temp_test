@@ -1,3 +1,8 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-api-access.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { ApiAccessKeysModule } from './api-access-keys/api-access-keys.module.ts';
+
+@Module({
+  imports: [ApiAccessKeysModule],
+  exports: [ApiAccessKeysModule],
+})
+export class SuperadminApiAccessModule {}

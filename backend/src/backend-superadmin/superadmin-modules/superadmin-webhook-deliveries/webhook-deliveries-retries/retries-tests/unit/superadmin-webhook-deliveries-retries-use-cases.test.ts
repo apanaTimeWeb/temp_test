@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { SuperadminWebhookDeliveriesRetriesService } from '../../retries-services/superadmin-webhook-deliveries-retries.service.ts';
+
+test('webhook-deliveries-retries increments attemptCount on retry', () => {
+  const service = new SuperadminWebhookDeliveriesRetriesService();
+  service.seed([
+    {
+      id: 'del-1',
+      endpointId: 'ep-1',
+      eventType: 'INVOICE.PAID',
+      status: 'FAILED',
+      attemptCount: 1,
+      lastAttemptAt: '2026-06-01T00:00:00.000Z',
+    },
+  ]);
+  const actor = {
+    actorId: 'superadmin-1',
+    roleId: 'SUPERADMIN',
+    permissions: ['superadmin.webhook_deliveries.view', 'superadmin.webhook_deliveries.retry'],
+  };
+  const retried = service.retry(actor, 'del-1');
+  assert.equal(retried.status, 'RETRYING');
+  assert.equal(retried.attemptCount, 2);
+});
