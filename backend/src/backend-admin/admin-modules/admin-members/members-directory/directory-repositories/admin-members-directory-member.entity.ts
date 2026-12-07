@@ -2,6 +2,7 @@
 // FLOW: AdminMembersDirectoryRepository -> AdminMembersDirectoryMemberEntity -> PostgreSQL (admin_members).
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
 import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { AdminLockersMatrixLockerEntity } from '../../../admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix-locker.entity.js';
 import { AdminSeatsManagementSeatEntity } from '../../../admin-seats/seats-management/management-repositories/admin-seats-management-seat.entity.js';
 import { AdminShiftsManagementShiftEntity } from '../../../admin-shifts/shifts-management/management-repositories/admin-shifts-management-shift.entity.js';
@@ -26,8 +27,15 @@ export enum AdminMemberFeeStatus {
 @Entity('admin_members')
 @Unique('UQ_adm_members_gym_email', ['gymId', 'email'])
 @Index('IDX_adm_members_gym_branch_status', ['gymId', 'branchId', 'status'])
+@Index('IDX_adm_members_master_user', ['masterUserId'])
 @Check('CHK_adm_members_paid_nonneg', 'total_paid_minor >= 0 AND due_fee_minor >= 0')
 export class AdminMembersDirectoryMemberEntity extends BaseBranchScopedEntity {
+  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_members_branch_id' })
+  declare branch?: SuperadminBranchesOverviewBranchEntity;
+
+  @Column({ name: 'master_user_id', type: 'uuid', nullable: true, comment: 'Logical cross-DB reference to MASTER_DB.users.id (Rule 39B).' })
+  declare masterUserId: string | null;
   @Column({ name: 'name', type: 'varchar', length: 120, comment: 'Member full name.' })
   declare name: string;
 

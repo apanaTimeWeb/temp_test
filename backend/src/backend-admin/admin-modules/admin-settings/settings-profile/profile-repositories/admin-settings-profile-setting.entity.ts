@@ -1,6 +1,6 @@
 // RESPONSIBILITY: TENANT_DB entity for admin library profile settings.
 // FLOW: AdminSettingsProfileRepository -> AdminSettingsProfileSettingEntity -> PostgreSQL (admin_profile_settings).
-import { Check, Column, Entity, Unique } from 'typeorm';
+import { Check, Column, Entity, Index, Unique } from 'typeorm';
 import { BaseTenantEntity } from '../../../../../core/entities/base-tenant.entity.js';
 
 /**
@@ -8,8 +8,17 @@ import { BaseTenantEntity } from '../../../../../core/entities/base-tenant.entit
  */
 @Entity('admin_profile_settings')
 @Unique('UQ_adm_prof_set_gym_id', ['gymId'])
+@Index('IDX_adm_prof_set_saas_plan', ['saasPlanId'])
 @Check('CHK_adm_prof_set_tz', 'length(btrim(business_timezone)) >= 3')
 export class AdminSettingsProfileSettingEntity extends BaseTenantEntity {
+  @Column({ name: 'saas_plan_id', type: 'uuid', nullable: true, comment: 'Logical cross-DB reference to MASTER_DB.superadmin_saas_plans.id (Rule 39B).' })
+  declare saasPlanId: string | null;
+
+  @Column({ name: 'saas_subscription_id', type: 'uuid', nullable: true, comment: 'Logical cross-DB reference to MASTER_DB.superadmin_saas_subscriptions.id (Rule 39B).' })
+  declare saasSubscriptionId: string | null;
+
+  @Column({ name: 'platform_config_default_id', type: 'uuid', nullable: true, comment: 'Logical cross-DB reference to MASTER_DB.superadmin_settings_library_configuration_defaults.id (Rule 39B).' })
+  declare platformConfigDefaultId: string | null;
   @Column({ name: 'library_name', type: 'varchar', length: 160, comment: 'Display name of the library tenant.' })
   declare libraryName: string;
 

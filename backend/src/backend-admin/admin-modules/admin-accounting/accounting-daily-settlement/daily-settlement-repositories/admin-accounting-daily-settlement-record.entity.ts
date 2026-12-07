@@ -1,7 +1,9 @@
 // RESPONSIBILITY: TENANT_DB entity for end-of-day branch cash settlement & handover verification.
 // FLOW: AdminAccountingDailySettlementRepository -> AdminAccountingDailySettlementRecordEntity -> PostgreSQL (admin_daily_settlements).
-import { Check, Column, Entity, Index, Unique } from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
 import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
+import { AdminStaffDirectoryStaffEntity } from '../../../admin-staff/staff-directory/directory-repositories/admin-staff-directory-staff.entity.js';
 
 export enum AdminDailySettlementStatus {
   PENDING_APPROVAL = 'PENDING_APPROVAL',
@@ -24,14 +26,22 @@ export enum AdminSettlementDiscrepancyResolution {
 @Index('IDX_adm_settle_gym_status', ['gymId', 'status'])
 @Check('CHK_adm_settle_cash_nonneg', 'opening_cash_minor >= 0 AND cash_collected_minor >= 0 AND upi_collected_minor >= 0')
 export class AdminAccountingDailySettlementRecordEntity extends BaseBranchScopedEntity {
+  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_settle_branch_id' })
+  declare branch?: SuperadminBranchesOverviewBranchEntity;
+
   @Column({ name: 'settlement_date', type: 'date', comment: 'YYYY-MM-DD settlement business date (Rule 71).' })
   declare settlementDate: string;
 
   @Column({ name: 'shift_name', type: 'varchar', length: 80, comment: 'Shift name covered by settlement.' })
   declare shiftName: string;
 
-  @Column({ name: 'manager_id', type: 'uuid', comment: 'Submitting manager user ID.' })
+  @Column({ name: 'manager_id', type: 'uuid', comment: 'Submitting manager staff FK.' })
   declare managerId: string;
+
+  @ManyToOne(() => AdminStaffDirectoryStaffEntity, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'manager_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_settle_manager_id' })
+  declare manager?: AdminStaffDirectoryStaffEntity;
 
   @Column({ name: 'opening_cash_minor', type: 'bigint', default: '0', comment: 'Opening drawer cash in minor units.' })
   declare openingCashMinor: string;
