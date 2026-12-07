@@ -2734,7 +2734,42 @@
             },
             "qualification": "Classification describes the nature of each finding, not permission to repair. A10 has a separate missing static host mapping and dependency reproducibility concern (B1-G05); only live verification is deferred to host runtime. A12 new dependency requires separate Rule 77 approval if no existing approved mechanism. A02/A04/A08/A14 public contract bindings require Rule 67. A03 public search/filter requirements not evidenced; existing repository source is not authorization. No source repair in Batch 1. No repeated product approval, no whole-module percentage invented.",
             "restartTrigger": "New owner-controlled canonical frontend and host evidence commit or formal owner scope/ordering reconciliation. Recheck only changed evidence and applicable gates; do not rerun unchanged inventory/requirement extraction.",
-            "formalBatchComplete": false
+            "formalBatchComplete": false,
+            "latestDeltaRecheck": {
+              "date": "2026-12-07",
+              "checkedAtRevision": "a4ff42b94311abff329a65eea03ec2768c219d97",
+              "previousCheckpoint": "1c964dbfb0f35c8c06758a94d62756a8783e1d47",
+              "compare": "https://github.com/apanaTimeWeb/temp_test/compare/1c964dbfb0f35c8c06758a94d62756a8783e1d47...a4ff42b94311abff329a65eea03ec2768c219d97",
+              "changedPaths": 24,
+              "frontendChanges": 0,
+              "gateBlobsUnchanged": [
+                {
+                  "id": "B1-G01",
+                  "blob": "43125760d7c015b6832a44b285db7aaea6dd7ed5"
+                },
+                {
+                  "id": "B1-G02",
+                  "blob": "777159767fd1fadeb3e8a93121eda15158e53a1d"
+                },
+                {
+                  "id": "B1-G03",
+                  "blob": "d885bb88eee378e6818553eda8395ddbd706ffbb"
+                },
+                {
+                  "id": "B1-G04",
+                  "blob": "0b797dc4ac6bf6ffd98208e8dd01e6558b9774d9"
+                }
+              ],
+              "gateChanges": 0,
+              "hostAndOwnershipEvidence": "No changed host configuration or ownership evidence in compared revisions; B1-G05 and B1-G06 remain NOT_VERIFIED.",
+              "catalogDelta": "Existing branch commit 9206d848392c07e1d6c4f3bde762721fa39673db describes an explicit Promise<HttpResult> detail-handler return annotation; one addition and one deletion in catalog HTTP boundary. Not a verified functional fix or contract approval. Prior source audit hash counts apply to its recorded revision, not current HEAD.",
+              "outOfScopeDelta": "22 test files outside active catalog were removed and one compiled Python cache file modified in the branch comparison. No edits or restoration of those paths undertaken; no assertion about their replacement or test coverage.",
+              "governingGate": "Execution V6.4 Stage 1 Freeze Gate, lines 4253–4273; no new implementation file audit or repair permitted before gate clearance and consolidated RBG approval.",
+              "decision": "Retain Batch 1 deliverables complete / formal exit blocked; no new product approval requested; Batch 2 untouched.",
+              "newBusinessWrites": 0,
+              "newFrontendWrites": 0,
+              "newTestsExecuted": 0
+            }
           }
         }
       },
