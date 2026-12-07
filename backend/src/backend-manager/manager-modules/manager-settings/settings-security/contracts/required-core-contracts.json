@@ -1,0 +1,11 @@
+{
+  "submodule": "settings-security",
+  "role": "manager",
+  "domain": "manager-settings",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": false,
+  "offlineTestable": true
+}

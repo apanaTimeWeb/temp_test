@@ -1,0 +1,11 @@
+{
+  "submodule": "attendance-monthly-history",
+  "role": "manager",
+  "domain": "manager-attendance",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": false,
+  "offlineTestable": true
+}

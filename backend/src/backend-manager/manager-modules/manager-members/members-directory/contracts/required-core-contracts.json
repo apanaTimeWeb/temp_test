@@ -1,0 +1,11 @@
+{
+  "submodule": "members-directory",
+  "role": "manager",
+  "domain": "manager-members",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": false,
+  "offlineTestable": true
+}

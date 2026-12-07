@@ -1,0 +1,10 @@
+// RESPONSIBILITY: Pure aggregator NestJS module for manager-lockers (Rule 0A.2 Domain Quarantine).
+// FLOW: ManagerLockersModule -> BackendManagerModule
+import { Module } from '@nestjs/common';
+import { LockersManagementModule } from './lockers-management/lockers-management.module.ts';
+
+@Module({
+  imports: [LockersManagementModule],
+  exports: [LockersManagementModule],
+})
+export class ManagerLockersModule {}

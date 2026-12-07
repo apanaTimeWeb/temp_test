@@ -1,0 +1,11 @@
+{
+  "submodule": "lockers-management",
+  "role": "manager",
+  "domain": "manager-lockers",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": false,
+  "offlineTestable": true
+}

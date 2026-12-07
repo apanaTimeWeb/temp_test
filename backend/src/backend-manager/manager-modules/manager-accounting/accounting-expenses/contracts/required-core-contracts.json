@@ -1,0 +1,11 @@
+{
+  "submodule": "accounting-expenses",
+  "role": "manager",
+  "domain": "manager-accounting",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": false,
+  "offlineTestable": true
+}
