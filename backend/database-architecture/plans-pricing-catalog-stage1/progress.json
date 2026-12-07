@@ -4,7 +4,7 @@
   "source_revision": "02c94c16b76c5f6ed0c7d7fdc2200ad98ad0dba3",
   "baseline_evidence_commit": "02c94c16b76c5f6ed0c7d7fdc2200ad98ad0dba3",
   "global_discovery_commit": "8c912425d15fefd76f7bb291ec04766ccabb1921",
-  "status": "BATCH1_PERMITTED_WORK_DONE_EXTERNAL_GATE_OPEN",
+  "status": "BATCH1_DELIVERABLES_COMPLETE_FORMAL_GATE_BLOCKED",
   "evidence_snapshot": {
     "immutable_by_git_commit": true,
     "frontend_files_retrieved": 48,
@@ -721,7 +721,7 @@
     "newDecisions": [],
     "crossLayerGate": "Product policy approval is complete. Canonical frontend-owner commit/PR and mirror, exact aggregate envelope, verified host permission mapping/currency configuration and contract source remain missing. Section 2A read-only frontend.",
     "globalGate": "Reconcile current global ownership approval and unmapped internal leaves without expanding active business scope.",
-    "next": "Do not repeat discovery or product approval. Obtain exact owner evidence; verify formal gate, finalize consolidated RBG approval, then await user-requested Batch 2. No Batch 2 execution in this turn.",
+    "next": "Await missing owner-controlled source evidence listed in Batch 1 formalExit. Do not repeat approved decisions or unchanged audit. Do not open further implementation files while Stage 1 hard stop remains; no Batch 2 start or false closure.",
     "productPolicyApproval": {
       "status": "APPROVED",
       "date": "2026-12-07",
@@ -2619,7 +2619,7 @@
       {
         "id": "M1-B01",
         "name": "Remaining audit and contract gate",
-        "status": "PERMITTED_WORK_DONE_EXTERNAL_GATE_OPEN",
+        "status": "DELIVERABLES_COMPLETE_FORMAL_GATE_BLOCKED",
         "findings": [
           "M1-A06"
         ],
@@ -2647,7 +2647,95 @@
           ],
           "businessCodeWrites": 0,
           "frontendWrites": 0,
-          "testsExecuted": 0
+          "testsExecuted": 0,
+          "deliverables": {
+            "requirementsTraceability": "COMPLETE_59_OF_59_DISPOSITION_MAP",
+            "auditAreaMap": "COMPLETE_26_OF_26_DISPOSITIONS",
+            "conditionalRepairPlan": "COMPLETE_14_FINDINGS_4_GROUPS",
+            "formalStage2": "NOT_COMPLETE",
+            "ownerHandoff": "COMPLETE_IN_FRONTEND_CHANGE_REQUIRED_MD",
+            "productDecisions": "APPROVED_NO_REPEAT"
+          },
+          "formalExit": {
+            "checkedAtRevision": "e5a8877017b6657381bbe13d7d2ef3a99a721425",
+            "gateStatus": "BLOCKED_BY_SUPPLIED_SCOPE",
+            "gates": [
+              {
+                "id": "B1-G01",
+                "kind": "OWNER_CONTROLLED_SOURCE",
+                "status": "BLOCKED_BY_SUPPLIED_SCOPE",
+                "path": "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/superadmin_plans_pricing_catalog_features.md",
+                "blob": "43125760d7c015b6832a44b285db7aaea6dd7ed5",
+                "observed": "BLOCKED_BY_SUPPLIED_SCOPE",
+                "acceptance": "Owner-published exact methods, paths, field schema, nullability, errors, auth, scope and full-catalog summary placement; canonical frontend commit provided."
+              },
+              {
+                "id": "B1-G02",
+                "kind": "OWNER_CONTROLLED_SOURCE",
+                "status": "BLOCKED_BY_SUPPLIED_SCOPE",
+                "path": "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/api/superadmin_plans_pricing_catalog.api.ts",
+                "blob": "777159767fd1fadeb3e8a93121eda15158e53a1d",
+                "observed": "CONTRACT_MISSING; networkCallsEnabled:false",
+                "acceptance": "Coordinated API client/types/schema and fail-closed host transport contract matching canonical document; runtime enabling not required merely to establish static agreement."
+              },
+              {
+                "id": "B1-G03",
+                "kind": "OWNER_CONTROLLED_SOURCE",
+                "status": "BLOCKED_BY_SUPPLIED_SCOPE",
+                "path": "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/config/superadmin_plans_pricing_catalog.url_config.ts",
+                "blob": "d885bb88eee378e6818553eda8395ddbd706ffbb",
+                "observed": "Empty API endpoint registry",
+                "acceptance": "Exact owner-approved endpoint constants consistent with frontend contract."
+              },
+              {
+                "id": "B1-G04",
+                "kind": "OWNER_CONTROLLED_SOURCE",
+                "status": "BLOCKED_BY_SUPPLIED_SCOPE",
+                "path": "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/mocks/handlers/SuperadminPlansPricingCatalogMockHandlers.ts",
+                "blob": "0b797dc4ac6bf6ffd98208e8dd01e6558b9774d9",
+                "observed": "Empty mock handler array",
+                "acceptance": "Coordinated mock handlers and contract tests matching owner-approved wire shapes; mock execution separate from production verification."
+              },
+              {
+                "id": "B1-G05",
+                "kind": "HOST_CONTRACT_SOURCE",
+                "status": "NOT_VERIFIED",
+                "observed": "Prior source audit confirms explicit host config input fields only; actual permission/currency mapping not supplied. Current name-based tree discovery found config source and historical verification, not an approved mapping artifact.",
+                "acceptance": "Non-secret owner-approved actual permission keys for list/detail/create/replace, verified host transport/header capabilities and configured currencies with minor-unit policy; no secrets requested."
+              },
+              {
+                "id": "B1-G06",
+                "kind": "FORMAL_ORDERING_AND_OWNERSHIP",
+                "status": "NOT_VERIFIED",
+                "observed": "Global lightweight documentary inventory exists, active owner approved; remaining scope/authority classifications and historical premature source reads retained. Prior bounded comparison is forensic evidence, not a formal Stage 2 pass.",
+                "acceptance": "Reconcile applicable ownership and restart sequencing under Stage 1 gate before further formal implementation audit. Preserve existing evidence; do not pretend earlier out-of-order work was compliant."
+              }
+            ],
+            "sourceLevelDisposition": {
+              "M1-A01": "SOURCE_LEVEL_FIX",
+              "M1-A02": "SOURCE_LEVEL_FIX",
+              "M1-A03": "BLOCKED_BY_SUPPLIED_SCOPE",
+              "M1-A04": "SOURCE_LEVEL_FIX",
+              "M1-A05": "SOURCE_LEVEL_FIX",
+              "M1-A06": "BLOCKED_BY_SUPPLIED_SCOPE",
+              "M1-A07": "SOURCE_LEVEL_FIX",
+              "M1-A08": "SOURCE_LEVEL_FIX",
+              "M1-A09": "SOURCE_LEVEL_FIX",
+              "M1-A10": "DEFERRED_TO_HOST_RUNTIME",
+              "M1-A11": "SOURCE_LEVEL_FIX",
+              "M1-A12": "SOURCE_LEVEL_FIX",
+              "M1-A13": "SOURCE_LEVEL_FIX",
+              "M1-A14": "SOURCE_LEVEL_FIX"
+            },
+            "dispositionCounts": {
+              "SOURCE_LEVEL_FIX": 11,
+              "BLOCKED_BY_SUPPLIED_SCOPE": 2,
+              "DEFERRED_TO_HOST_RUNTIME": 1
+            },
+            "qualification": "Classification describes the nature of each finding, not permission to repair. A10 has a separate missing static host mapping and dependency reproducibility concern (B1-G05); only live verification is deferred to host runtime. A12 new dependency requires separate Rule 77 approval if no existing approved mechanism. A02/A04/A08/A14 public contract bindings require Rule 67. A03 public search/filter requirements not evidenced; existing repository source is not authorization. No source repair in Batch 1. No repeated product approval, no whole-module percentage invented.",
+            "restartTrigger": "New owner-controlled canonical frontend and host evidence commit or formal owner scope/ordering reconciliation. Recheck only changed evidence and applicable gates; do not rerun unchanged inventory/requirement extraction.",
+            "formalBatchComplete": false
+          }
         }
       },
       {
