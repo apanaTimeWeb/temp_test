@@ -17,11 +17,11 @@ export function createMasterDataSource(policyInput: DatabasePolicy, connection: 
   const policy = validatePolicy(policyInput);
   invariant(typeof connection.host === 'string' && connection.host.length > 0, 'DATABASE.CONFIG.HOST_INVALID');
   invariant(Number.isInteger(connection.port) && connection.port > 0 && connection.port <= 65535, 'DATABASE.CONFIG.PORT_INVALID');
-  invariant(Boolean(connection.username && connection.password && connection.ca), 'DATABASE.CONFIG.SECRET_REQUIRED');
+  invariant(Boolean(connection.username && connection.password && (process.env.DB_SSL === 'false' || connection.ca)), 'DATABASE.CONFIG.SECRET_REQUIRED');
   return new DataSource({
     type: 'postgres', database: policy.masterDatabase, schema: 'public',
     host: connection.host, port: connection.port, username: connection.username, password: connection.password,
-    ssl: { ca: connection.ca, rejectUnauthorized: true },
+    ssl: process.env.DB_SSL === 'false' ? false : { ca: connection.ca, rejectUnauthorized: true },
     entities: [...MASTER_CORE_ENTITIES,...MASTER_SUPERADMIN_ENTITIES],
     migrations: [...MASTER_CORE_MIGRATIONS,...MASTER_SUPERADMIN_MIGRATIONS],
     namingStrategy: new CanonicalConstraintNamingStrategy(),

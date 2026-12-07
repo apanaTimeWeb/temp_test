@@ -19,7 +19,7 @@ import { createMasterDataSource } from './core/database/typeorm-master-data-sour
 import { CoreHostReadinessService } from './core/host/services/core-host-readiness.service.ts';
 import { CorePlatformIngressMiddleware, type IngressRequest, type IngressResponse } from './core/http/middleware/core-platform-ingress.middleware.ts';
 import { CoreApiExceptionFilter } from './core/http/filters/core-api-exception.filter.ts';
-import { CoreIoredisCommandAdapter } from './core/redis/adapters/core-ioredis-command.adapter.ts';
+import { CoreIoredisCommandAdapter, type IoredisCommandClient } from './core/redis/adapters/core-ioredis-command.adapter.ts';
 import { CoreNoopRedisCommandAdapter } from './core/redis/adapters/core-noop-command.adapter.ts';
 import type { RedisLeaseCommandPort } from './core/idempotency/services/core-idempotency-redis-lease.service.ts';
 import { CoreResourceChangeOutboxDispatchService } from './core/event-infrastructure/services/core-resource-change-outbox-dispatch.service.ts';
@@ -52,7 +52,12 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
         if (!(await readiness.check()).ready) throw Error('HOST.READINESS.FAILED');
         const command: RedisLeaseCommandPort = activeRedis ? new CoreIoredisCommandAdapter(activeRedis) : new CoreNoopRedisCommandAdapter();
         const gate = new CorePlatformIngressMiddleware(command, c.ingress); ingress = gate;
-        const plans = await SuperadminPlansModule.register(source, new JwtService(), activeRedis, c.plans, new SuperadminSubscriptionsOverviewPlanReferenceRepository(c.database.masterDatabase), code => logger.warn(code));
+        const plansRedisClient: IoredisCommandClient = activeRedis ?? {
+            status: 'ready',
+            options: { commandTimeout: 1000, enableOfflineQueue: false, autoResendUnfulfilledCommands: false, maxRetriesPerRequest: 0 },
+            call: (cmd: string, ...args: string[]) => command.sendCommand([cmd, ...args]),
+        };
+        const plans = await SuperadminPlansModule.register(source, new JwtService(), plansRedisClient, c.plans, new SuperadminSubscriptionsOverviewPlanReferenceRepository(c.database.masterDatabase), code => logger.warn(code));
         let libraries;
         if (c.libraries) {
             const identity = new CorePlatformAccessTokenService(new JwtService(), c.plans.identity);
