@@ -33,3 +33,18 @@ export function matchesPlanWireSnapshot(value:unknown,candidate:Readonly<Omit<Pl
   return fields.every(([wire])=>normalized[wire]===candidate[wire]);
  }catch{return false;}
 }
+
+/** Extract the optional Rule 117 projection without passing format into the page parser. */
+export function parsePlanReadProjection(input: unknown, paginated: boolean): Readonly<{format:'json'|'rag';query:Readonly<Record<string,unknown>>}> {
+ const invalid='VALIDATION.DTO.FAILED';
+ if(!input||typeof input!=='object'||Array.isArray(input)||![Object.prototype,null].includes(Object.getPrototypeOf(input)))throw Error(invalid);
+ const query:Record<string,unknown>={};
+ let format:'json'|'rag'='json';
+ for(const key of Reflect.ownKeys(input)){
+  if(key==='format'){
+   const value=own(input,key,invalid);if(value!=='json'&&value!=='rag')throw Error(invalid);format=value;
+  }else if(paginated&&(key==='page'||key==='limit'))query[key]=own(input,key,invalid);
+  else throw Error(invalid);
+ }
+ return Object.freeze({format,query:Object.freeze(query)});
+}

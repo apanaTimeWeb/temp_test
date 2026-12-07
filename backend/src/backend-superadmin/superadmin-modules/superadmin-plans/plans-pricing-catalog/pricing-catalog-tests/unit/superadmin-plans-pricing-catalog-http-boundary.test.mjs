@@ -11,3 +11,24 @@ function fixture(){let calls=0,fail=null;const auth=new CorePlatformRequestServi
 test('list, detail, create and replacement map exact status, pagination and durable replay headers',async()=>{const f=fixture(),list=await f.boundary.list(headers,{page:'2',limit:'1'});assert.equal(list.statusCode,200);assert.equal(list.body.meta.total,2);assert.deepEqual(list.body.data,[row]);const detail=await f.boundary.detail(headers,id);assert.equal(detail.headers.ETag,'"0"');const created=await f.boundary.create(headers,draft);assert.equal(created.statusCode,201);assert.equal(created.headers['X-Cache'],'IDEMPOTENCY_HIT');assert.equal(created.headers['X-Request-Id'],originalRequestId);assert.equal(created.body.requestId,originalRequestId);const replaced=await f.boundary.replace({...headers,ifMatch:'"0"'},id,draft);assert.equal(replaced.statusCode,200);assert.equal(replaced.headers.ETag,'"1"');assert.equal(replaced.headers['X-Cache'],undefined);assert.equal(f.calls,4);});
 test('invalid auth/headers/body and unsupported cursor fail before business work; 404 and conflict canonical',async()=>{const f=fixture();for(const [result,status] of [[await f.boundary.create({...headers,authorization:'invalid'},draft),401],[await f.boundary.create({...headers,idempotencyKey:undefined},draft),400],[await f.boundary.replace({...headers,ifMatch:'*'},id,draft),400],[await f.boundary.create(headers,{...draft,actorId}),400],[await f.boundary.list(headers,{afterId:id}),400]]){assert.equal(result.statusCode,status);assert.equal(result.body.data,null);}assert.equal(f.calls,0);assert.equal((await f.boundary.detail(headers,randomUUID())).statusCode,404);f.fail('IDEMPOTENCY.KEY.PAYLOAD_MISMATCH');const conflict=await f.boundary.create(headers,draft);assert.equal(conflict.statusCode,409);assert.equal(conflict.body.errorCode,'IDEMPOTENCY.KEY.PAYLOAD_MISMATCH');});
 test('numbered repository uses actual count and stable UUID order in same verified read transaction',async()=>{const r=new SuperadminPlansPricingCatalogReadRepository(database),sql=[];let total='3',rows=[{id,revision:0,...parsePlanWireDraft(draft).draft}];const q={async query(text,args){sql.push([text,args]);if(text.startsWith('SELECT current_database'))return [{database_name:database,read_only:'on',isolation:'repeatable read'}];if(text.startsWith('SELECT count(*)'))return [{total}];return rows;}};const p=await r.listPage(q,{page:'3',limit:'1'});assert.equal(p.meta.total,3);assert.equal(p.meta.hasNextPage,false);assert.equal(p.items[0].id,id);assert.match(sql[1][0],/deleted_at IS NULL/);assert.match(sql[2][0],/ORDER BY id ASC LIMIT \$2 OFFSET \$3/);assert.deepEqual(sql[2][1],[database,1,2]);total='0';rows=[];assert.equal((await r.listPage(q,{page:1,limit:1})).meta.total,0);total='9007199254740992';await assert.rejects(r.listPage(q,{}),/ROWS.INVALID/);});
+
+test('Rule 117 list and detail emit raw markdown, preserve nulls, and keep JSON and auth behavior',async()=>{
+ const f=fixture();
+ const rag=await f.boundary.list(headers,{page:'2',limit:'1',format:'rag'});
+ assert.equal(rag.statusCode,200);assert.equal(rag.headers['Content-Type'],'text/markdown; charset=utf-8');
+ assert.equal(typeof rag.body,'string');assert.match(rag.body,/9223372036854775807/);
+ assert.match(rag.body,/Branches=Not configured, Members=0/);assert.match(rag.body,/API=Not configured/);
+ assert.doesNotMatch(rag.body,/Unlimited|auto|\[Standard\]/);
+ const detail=await f.boundary.detail(headers,id,{format:'rag'});
+ assert.equal(detail.statusCode,200);assert.equal(typeof detail.body,'string');assert.equal(detail.headers.ETag,'"0"');
+ const json=await f.boundary.list(headers,{page:'2',limit:'1',format:'json'});
+ assert.deepEqual(json.body.data,[row]);assert.equal(json.body.meta.total,2);
+ const calls=f.calls;
+ for(const invalid of [{format:'xml'},{format:['rag']},{format:'rag',afterId:id}]){
+  const result=await f.boundary.list(headers,invalid);assert.equal(result.statusCode,400);assert.equal(result.body.data,null);
+ }
+ assert.equal((await f.boundary.detail(headers,id,{page:'1',format:'rag'})).statusCode,400);
+ assert.equal((await f.boundary.list({...headers,authorization:'invalid'},{format:'rag'})).statusCode,401);
+ assert.equal(f.calls,calls);
+ assert.equal((await f.boundary.detail(headers,randomUUID(),{format:'rag'})).statusCode,404);
+});

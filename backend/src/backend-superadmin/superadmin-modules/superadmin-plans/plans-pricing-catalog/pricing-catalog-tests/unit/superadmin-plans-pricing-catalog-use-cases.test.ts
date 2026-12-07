@@ -86,7 +86,7 @@ test('list query service supports canonical JSON envelope, RAG markdown projecti
   assert.match(rag, /# Pricing Catalog Plans/);
   assert.match(rag, /Starter/);
   assert.match(rag, /Professional \(Popular\)/);
-  assert.equal(mapPricingPlansToRagMarkdown([]).includes('No active pricing plans'), true);
+  assert.equal(mapPricingPlansToRagMarkdown([]).includes('No pricing plans'), true);
 
   await assert.rejects(
     harness.listQueryService.listJson({ ...harness.actor, expiresAtMs: Date.now() - 1000 }, {}),

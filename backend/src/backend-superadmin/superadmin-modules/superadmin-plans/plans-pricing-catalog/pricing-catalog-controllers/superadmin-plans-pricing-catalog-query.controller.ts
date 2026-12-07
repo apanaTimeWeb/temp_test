@@ -4,12 +4,12 @@ import {CorePlatformJwtGuard} from '../../../../../core/identity/guards/core-pla
 import {CoreApiExceptionFilter} from '../../../../../core/http/filters/core-api-exception.filter.ts';
 import {SuperadminPlansPricingCatalogHttpBoundary} from './superadmin-plans-pricing-catalog-http.boundary.ts';
 type Request={headers:Record<string,unknown>;socket:{remoteAddress?:string}};
-type Response={setHeader(name:string,value:string):void;status(code:number):{json(body:unknown):void}};
+type Response={setHeader(name:string,value:string):void;status(code:number):{json(body:unknown):void;send(body:string):void}};
 @Controller('api/v1/superadmin/plans/catalog')
 @UseGuards(CorePlatformJwtGuard)
 @UseFilters(CoreApiExceptionFilter)
 export class SuperadminPlansPricingCatalogQueryController {
  constructor(@Inject(SuperadminPlansPricingCatalogHttpBoundary) private readonly boundary:SuperadminPlansPricingCatalogHttpBoundary){}
- @Get() async list(@Req() req:Request,@Query() query:unknown,@Res() res:Response):Promise<void>{const result=await this.boundary.list({authorization:req.headers.authorization,peerIp:req.socket.remoteAddress},query);for(const [name,value] of Object.entries(result.headers))res.setHeader(name,value);res.status(result.statusCode).json(result.body);}
- @Get(':id') async detail(@Req() req:Request,@Param('id') id:string,@Res() res:Response):Promise<void>{const result=await this.boundary.detail({authorization:req.headers.authorization,peerIp:req.socket.remoteAddress},id);for(const [name,value] of Object.entries(result.headers))res.setHeader(name,value);res.status(result.statusCode).json(result.body);}
+ @Get() async list(@Req() req:Request,@Query() query:unknown,@Res() res:Response):Promise<void>{const result=await this.boundary.list({authorization:req.headers.authorization,peerIp:req.socket.remoteAddress},query);for(const [name,value] of Object.entries(result.headers))res.setHeader(name,value);const response=res.status(result.statusCode);if(typeof result.body==='string')response.send(result.body);else response.json(result.body);}
+ @Get(':id') async detail(@Req() req:Request,@Param('id') id:string,@Query() query:unknown,@Res() res:Response):Promise<void>{const result=await this.boundary.detail({authorization:req.headers.authorization,peerIp:req.socket.remoteAddress},id,query);for(const [name,value] of Object.entries(result.headers))res.setHeader(name,value);const response=res.status(result.statusCode);if(typeof result.body==='string')response.send(result.body);else response.json(result.body);}
 }

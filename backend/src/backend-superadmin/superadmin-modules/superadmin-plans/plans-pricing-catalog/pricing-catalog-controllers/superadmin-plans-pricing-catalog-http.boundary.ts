@@ -6,13 +6,13 @@ import {newRequestId,CorePlatformRequestService} from '../../../../../core/http/
 import type {SuperadminPlansPricingCatalogActivationService} from '../pricing-catalog-services/superadmin-plans-pricing-catalog-activation.service.ts';
 import type {SuperadminPlansPricingCatalogQueryActivationService} from '../pricing-catalog-services/superadmin-plans-pricing-catalog-query-activation.service.ts';
 import type {PlanSnapshot} from '../pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts';
-import {parsePlanWireDraft,parsePlanIfMatch} from '../pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts';
+import {parsePlanWireDraft,parsePlanIfMatch,parsePlanReadProjection} from '../pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts';
 import {mapPlanSnapshotToDomain} from '../pricing-catalog-mappers/superadmin-plans-pricing-catalog-pricing-plan.mapper.ts';
 import {mapPricingPlansToRagMarkdown} from '../pricing-catalog-mappers/superadmin-plans-pricing-catalog-rag.mapper.ts';
 import {uuid} from '../pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts';
 import {parseNumberedPage} from '../../../../../core/utils/pagination.utils.ts';
 interface Headers {readonly authorization:unknown;readonly peerIp:unknown;readonly idempotencyKey?:unknown;readonly ifMatch?:unknown}
-interface HttpResult {readonly statusCode:number;readonly headers:Readonly<Record<string,string>>;readonly body:ApiResponse<unknown>}
+interface HttpResult {readonly statusCode:number;readonly headers:Readonly<Record<string,string>>;readonly body:ApiResponse<unknown>|string}
 const headerKey=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export class SuperadminPlansPricingCatalogHttpBoundary {
  constructor(private readonly request:CorePlatformRequestService,private readonly queries:Pick<SuperadminPlansPricingCatalogQueryActivationService,'listPage'|'detail'>,private readonly commands:Pick<SuperadminPlansPricingCatalogActivationService,'create'|'replace'>){}
@@ -20,14 +20,15 @@ export class SuperadminPlansPricingCatalogHttpBoundary {
   const requestId=newRequestId();try{const context=await this.request.authenticate(headers.authorization,headers.peerIp,requestId,tier);return await work(context);}catch(error){const body=apiFailure(error,requestId);return Object.freeze({statusCode:body.statusCode,headers:Object.freeze({'Cache-Control':'no-store','X-Request-Id':requestId}),body});}
  }
  async list(headers:Headers,query:unknown={}):Promise<HttpResult>{return this.handle(headers,'read',async (context):Promise<HttpResult>=>{
-  const isRag=Boolean(query&&typeof query==='object'&&!Array.isArray(query)&&(query as Record<string,unknown>).format==='rag');
-  const pageInput=isRag?{...(query as Record<string,unknown>),format:undefined}:query;
-  const f=parseNumberedPage(pageInput),page=await this.queries.listPage(context,{page:f.page,limit:f.limit});
-  if(isRag){const markdown=mapPricingPlansToRagMarkdown(page.items.map(mapPlanSnapshotToDomain));return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,'X-Content-Format':'rag-markdown'},body:{success:true,message:'OK',data:markdown,meta:page.meta,requestId:context.requestId,statusCode:200}};}
+  const projection=parsePlanReadProjection(query,true);
+  const f=parseNumberedPage(projection.query),page=await this.queries.listPage(context,{page:f.page,limit:f.limit});
+  if(projection.format==='rag')return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,'Content-Type':'text/markdown; charset=utf-8'},body:mapPricingPlansToRagMarkdown(page.items.map(mapPlanSnapshotToDomain))};
   return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId},body:{success:true,message:'OK',data:page.items,meta:page.meta,requestId:context.requestId,statusCode:200}};
  });}
- async detail(headers:Headers,id:unknown):Promise<HttpResult>{return this.handle(headers,'read',async context=>{
+ async detail(headers:Headers,id:unknown,query:unknown={}):Promise<HttpResult>{return this.handle(headers,'read',async context=>{
+  const projection=parsePlanReadProjection(query,false);
   if(!uuid(id))throw Error('VALIDATION.DTO.FAILED');const row=await this.queries.detail(context,id);if(row===null)throw Error('PLANS.RESOURCE.NOT_FOUND');
+  if(projection.format==='rag')return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,ETag:'"'+row.revision+'"','Content-Type':'text/markdown; charset=utf-8'},body:mapPricingPlansToRagMarkdown([mapPlanSnapshotToDomain(row)])};
   return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,ETag:'"'+row.revision+'"'},body:{success:true,message:'OK',data:row,requestId:context.requestId,statusCode:200}};
  });}
  async create(headers:Headers,input:unknown):Promise<HttpResult>{return this.mutation(headers,null,input);}
