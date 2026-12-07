@@ -2607,5 +2607,119 @@
     "businessCodeWrites": 0,
     "nextModuleStarted": false,
     "qualification": "Inventory includes all 74 leaf tree blobs; source inspection performed across main layer files, tests and documentation, plus specific dependency files. This is not exhaustive line-by-line architecture sweep or approved formal RBG plan; no formal Stage 2/Stage 3 closure. Rule 67 frontend agreement remains open."
+  },
+  "moduleBatchExecution": {
+    "version": 1,
+    "sourceRevision": "2f13b67d23db3325cee13732a0dcbcdbf787332a",
+    "mode": "MANUAL_ONE_BATCH_PER_TURN_USER_REQUESTED",
+    "total": 6,
+    "completed": 0,
+    "active": "M1-B01",
+    "batches": [
+      {
+        "id": "M1-B01",
+        "name": "Remaining audit and contract gate",
+        "status": "PARTIALLY_DONE_BLOCKED",
+        "findings": [
+          "M1-A06"
+        ],
+        "work": [
+          "Reuse locked 59 requirements and approved policies; do not repeat discovery",
+          "Complete remaining detailed source and dependency audit where permitted; reconcile historical/global gate evidence",
+          "Verify owner-controlled canonical frontend revision, exact response envelope, permission/currency binding",
+          "Publish consolidated formal RBG plan, including all newly verified findings"
+        ],
+        "completion": "Required gate evidence and complete audit/RBG plan published; owner-dependent missing evidence explicitly recorded; no false closure"
+      },
+      {
+        "id": "M1-B02",
+        "name": "Security, core integration and database",
+        "status": "PENDING",
+        "dependsOn": [
+          "M1-B01"
+        ],
+        "findings": [
+          "M1-A05",
+          "M1-A10"
+        ],
+        "work": [
+          "JWT/RBAC/platform scope, permissions, idempotency and transactional audit/outbox",
+          "Entity columns, constraints, indexes, FK and migration ordering",
+          "Repair event registry drift; verify master DB registration and host interfaces within approved scope"
+        ],
+        "completion": "Applicable approved source fixes and tests complete; static DB and security verification recorded; live checks run or explicitly deferred"
+      },
+      {
+        "id": "M1-B03",
+        "name": "Pricing and mutation validation",
+        "status": "PENDING",
+        "dependsOn": [
+          "M1-B02"
+        ],
+        "findings": [
+          "M1-A01",
+          "M1-A04"
+        ],
+        "work": [
+          "Exact prices and null optional cycles, approved quota/trial/currency policy",
+          "Unify request DTO, active transport and domain validation",
+          "Create/update, concurrency, historical subscription protection and regression tests"
+        ],
+        "completion": "Approved write behavior implemented; focused tests pass or precise execution limitation recorded"
+      },
+      {
+        "id": "M1-B04",
+        "name": "Read APIs, search and KPI",
+        "status": "PENDING",
+        "dependsOn": [
+          "M1-B03"
+        ],
+        "findings": [
+          "M1-A02",
+          "M1-A03"
+        ],
+        "work": [
+          "Authoritative full active catalog KPI, currency grouping and empty states",
+          "List/detail pagination and only approved filtering/sorting/search",
+          "Canonical response, RAG and mapper parity; query tests"
+        ],
+        "completion": "Approved query behavior implemented; full-scope KPI and query regression evidence"
+      },
+      {
+        "id": "M1-B05",
+        "name": "Automated tests and integration documentation",
+        "status": "PENDING",
+        "dependsOn": [
+          "M1-B04"
+        ],
+        "findings": [
+          "M1-A07",
+          "M1-A08",
+          "M1-A09"
+        ],
+        "work": [
+          "Resolve eight scaffold test paths with meaningful coverage or evidenced duplication disposition",
+          "Align mocks, fixtures, enums, requestId, errors; harness and applicable Postman/locales",
+          "Run available unit, integration, security and E2E/Selenium checks; complete feature docs and integration guide"
+        ],
+        "completion": "No unresolved source-level test scaffolds required for scope; actual results and explicit deferred runtime evidence"
+      },
+      {
+        "id": "M1-B06",
+        "name": "Final re-audit and closure",
+        "status": "PENDING",
+        "dependsOn": [
+          "M1-B05"
+        ],
+        "findings": [],
+        "work": [
+          "Re-run applicable 118-item/dynamic checklist, requirement traceability and physical verification ledgers",
+          "Run available full build, DB migrations, Redis, HTTP and regression verification",
+          "Reconcile all findings and deliver closure evidence on same branch"
+        ],
+        "completion": "All source-level fixes resolved and mandatory closure gates satisfied; host-only exceptions accurately labeled; no false complete status"
+      }
+    ],
+    "qualification": "Operational batch schedule, not formal RBG plan approval or mutual API freeze. Preserve 59 locked IDs and approved product/ownership decisions. Follow governing RBG dependency, approval and max 25 findings/18 touched files per execution turn; subdivide a batch only when required by safe scope. One batch per user-requested execution turn; complete its permitted work, record blockers honestly, commit evidence, do not start next batch until user asks. Module 2 remains out of scope."
   }
 }
