@@ -1,4 +1,20 @@
-// RESPONSIBILITY: Reserve the proposed conditional implementation artifact path superadmin-branches-overview-branch-close-request.dto.ts.
-// FLOW: No runtime execution or registration. Implement only after applicability, ownership and contracts are verified.
-// STRUCTURAL_RESERVATION_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Rule 67: PENDING. Do not infer an API, table, provider, permission or migration from this filename.
+// RESPONSIBILITY: Request DTO and Zod schema for safe branch closure (Rule 3 & Rule 116).
+// FLOW: CommandController -> superadmin-branches-overview-branch-close-request.dto.ts -> BranchCloseService.
+
+import { z } from 'zod';
+
+export const BranchCloseRequestSchema = z
+  .object({
+    branchId: z.string().uuid(),
+    outstandingBooks: z.number().int().max(0),
+    memberDuesMinor: z.number().int().max(0),
+    closureNotes: z.string().trim().min(5).max(1000),
+  })
+  .strict();
+
+export class SuperadminBranchesOverviewBranchCloseRequestDto {
+  declare branchId: string;
+  declare outstandingBooks: number;
+  declare memberDuesMinor: number;
+  declare closureNotes: string;
+}

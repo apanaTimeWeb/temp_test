@@ -1,8 +1,29 @@
 {
   "info": {
-    "name": "superadmin-branches",
-    "description": "Structural reservation only. No routes or runnable requests until Rule 67 contract freeze.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "name": "superadmin-branches — Multi-Branch Management API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Module-level API collection for superadmin-branches."
   },
-  "item": []
+  "item": [
+    {
+      "name": "Branches — List Directory (JSON)",
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{superadmin_jwt}}" }], "url": "{{base_url}}/api/v1/superadmin/branches?page=1&limit=20" }
+    },
+    {
+      "name": "Branches — List Directory (RAG Markdown)",
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{superadmin_jwt}}" }], "url": "{{base_url}}/api/v1/superadmin/branches?page=1&limit=20&format=rag" }
+    },
+    {
+      "name": "Branches — Create Branch",
+      "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{superadmin_jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{base_url}}/api/v1/superadmin/branches" }
+    },
+    {
+      "name": "Branches — Safe Close Branch",
+      "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{superadmin_jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{base_url}}/api/v1/superadmin/branches/close" }
+    },
+    {
+      "name": "Branches — Transfer Manager",
+      "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{superadmin_jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{base_url}}/api/v1/superadmin/branches/transfer-manager" }
+    }
+  ]
 }

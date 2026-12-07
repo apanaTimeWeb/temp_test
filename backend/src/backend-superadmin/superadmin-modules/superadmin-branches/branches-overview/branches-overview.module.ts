@@ -1,3 +1,20 @@
-// RESPONSIBILITY: Reserved structural path for branches-overview.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Autonomous NestJS sub-module definition for branches-overview (Rule 0A.2).
+// FLOW: SuperadminBranchesModule -> branches-overview.module.ts -> Controllers & Services.
+
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { SuperadminBranchesOverviewBranchEntity } from './overview-repositories/superadmin-branches-overview-branch.entity.ts';
+import { SuperadminBranchesOverviewManagerAssignmentEntity } from './overview-repositories/superadmin-branches-overview-manager-assignment.entity.ts';
+import { SuperadminBranchesOverviewAuthorizationService } from './overview-services/superadmin-branches-overview-authorization.service.ts';
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([
+      SuperadminBranchesOverviewBranchEntity,
+      SuperadminBranchesOverviewManagerAssignmentEntity,
+    ]),
+  ],
+  providers: [SuperadminBranchesOverviewAuthorizationService],
+  exports: [SuperadminBranchesOverviewAuthorizationService],
+})
+export class BranchesOverviewModule {}

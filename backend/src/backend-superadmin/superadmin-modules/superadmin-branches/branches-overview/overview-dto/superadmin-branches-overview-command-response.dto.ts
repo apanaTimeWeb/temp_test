@@ -1,3 +1,12 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-branches-overview-command-response.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Command response DTO for branch lifecycle mutations (Rule 28 & Rule 116).
+// FLOW: CommandController -> superadmin-branches-overview-command-response.dto.ts -> ApiSuccess envelope.
+
+import type { BranchOverviewDomainRecord } from '../overview-types/superadmin-branches-overview-types.ts';
+
+export class SuperadminBranchesOverviewCommandResponseDto {
+  declare success: true;
+  declare message: string;
+  declare data: BranchOverviewDomainRecord;
+  declare requestId: string;
+  declare statusCode: number;
+}

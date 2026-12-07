@@ -1,3 +1,23 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-branches-overview-rag.mapper.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Maps BranchOverviewDomainRecord collections to token-optimized RAG markdown (Rule 117).
+// FLOW: QueryController (?format=rag) -> superadmin-branches-overview-rag.mapper.ts -> sanitized Markdown string.
+
+import type { BranchOverviewDomainRecord } from '../overview-types/superadmin-branches-overview-types.ts';
+
+/**
+ * Renders branch records into flattened Markdown for `?format=rag` queries while masking manager PII.
+ */
+export function mapBranchesOverviewToRagMarkdown(branches: readonly BranchOverviewDomainRecord[]): string {
+  if (branches.length === 0) {
+    return '# Branches Directory\n\nNo branches matched the current filter.';
+  }
+  const lines: string[] = ['# Superadmin Branches Directory', ''];
+  for (const b of branches) {
+    lines.push(
+      `## ${b.name} (${b.code}) — ${b.status}`,
+      `- City: ${b.city} | Capacity: ${b.capacity} seats | Shifts: ${b.shiftsCount}`,
+      `- Safety Check: OutstandingBooks=${b.outstandingBooks}, MemberDuesMinor=${b.memberDuesMinor}`,
+      '',
+    );
+  }
+  return lines.join('\n').trim();
+}
