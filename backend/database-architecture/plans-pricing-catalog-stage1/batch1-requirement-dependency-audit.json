@@ -1,0 +1,1874 @@
+{
+  "document": "Module 1 Batch 1 — bounded requirement and dependency audit",
+  "sourceRevision": "eafe415844545e53b9887f83b463da50d29f932d",
+  "previousAudit": "backend/database-architecture/plans-pricing-catalog-stage1/bounded-source-audit.json",
+  "immutableRequirementCount": 59,
+  "rows": [
+    {
+      "id": "REQ-001",
+      "title": "List plan cards",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:29–33",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:24–158"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+          "lines": "22–26"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-query-activation.service.ts",
+          "lines": "35–37"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-read.repository.ts",
+          "lines": "13–22"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Existing backend source candidate; frontend contract and execution not verified.",
+      "findings": [
+        "M1-A02",
+        "M1-A03",
+        "M1-A06"
+      ],
+      "testEvidence": "Prior isolated policy probes recorded in bounded-source-audit.json; not a new run."
+    },
+    {
+      "id": "REQ-002",
+      "title": "Create plan",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:39–42,54–101",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:203–289",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:5–25"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+          "lines": "34–45"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-activation.service.ts",
+          "lines": "52–115"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.ts",
+          "lines": "40–74"
+        },
+        {
+          "path": "backend/src/core/authorization/repositories/core-platform-permission-evidence.repository.ts",
+          "lines": "22–48",
+          "blob": "f080d2d94d1960dafa4075bb054cd4eb09e0b5d0"
+        },
+        {
+          "path": "backend/src/core/idempotency/services/core-idempotency-command.service.ts",
+          "lines": "32–45",
+          "blob": "dbc11ced00258ee3cd076ae9631bee2c32b9ca83"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Existing backend source candidate; frontend contract and execution not verified.",
+      "findings": [
+        "M1-A04",
+        "M1-A06",
+        "M1-A10"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-003",
+      "title": "Edit selected plan",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:44–47,54–101",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:56–79",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:147–155"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+          "lines": "34–45"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-activation.service.ts",
+          "lines": "52–115"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.ts",
+          "lines": "40–74"
+        },
+        {
+          "path": "backend/src/core/authorization/repositories/core-platform-permission-evidence.repository.ts",
+          "lines": "22–48",
+          "blob": "f080d2d94d1960dafa4075bb054cd4eb09e0b5d0"
+        },
+        {
+          "path": "backend/src/core/idempotency/services/core-idempotency-command.service.ts",
+          "lines": "32–45",
+          "blob": "dbc11ced00258ee3cd076ae9631bee2c32b9ca83"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Existing backend source candidate; frontend contract and execution not verified.",
+      "findings": [
+        "M1-A04",
+        "M1-A06",
+        "M1-A10"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-009",
+      "title": "Detail lookup candidate",
+      "classification": "UNCERTAIN_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/page.tsx:14–21",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogScreen.tsx:9–11",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/api/superadmin_plans_pricing_catalog.query_keys.ts:15–17"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+          "lines": "28–32"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "37–49"
+        }
+      ],
+      "status": "BLOCKED",
+      "qualification": "Backend candidate exists; frontend requirement is uncertain, no new public endpoint or search key authorized.",
+      "findings": [
+        "M1-A03",
+        "M1-A06"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-012",
+      "title": "Bounded query and RAG architectural support",
+      "classification": "UNCERTAIN_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/api/superadmin_plans_pricing_catalog.query_keys.ts:7–17",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/constants/superadmin_plans_pricing_catalog.constants.ts:3–8"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+          "lines": "22–32"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "37–49"
+        }
+      ],
+      "status": "BLOCKED",
+      "qualification": "Backend candidate exists; frontend requirement is uncertain, no new public endpoint or search key authorized.",
+      "findings": [
+        "M1-A03",
+        "M1-A06"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-013",
+      "title": "Plan field — id",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:34",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:64",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:50,151"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        }
+      ],
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "qualification": "Candidate wire field id exists in owner snapshot; persistence source is not live DB evidence.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-014",
+      "title": "Plan field — name",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:35",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:65",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:208–218; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:70",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:6"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate wire field name exists in owner snapshot; persistence source is not live DB evidence. Approved public write policy is not unified.",
+      "findings": [
+        "M1-A04"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-015",
+      "title": "Plan field — price",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:36",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:66",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:222–233; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:26,80",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:7"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate wire field monthlyMinor exists in owner snapshot; persistence source is not live DB evidence. Approved public write policy is not unified.",
+      "findings": [
+        "M1-A04"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-016",
+      "title": "Plan field — priceHalfYearly",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:37",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:67",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:240–250; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:27,42–43",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:8"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate wire field halfYearlyMinor exists in owner snapshot; persistence source is not live DB evidence. Approved public write policy is not unified.",
+      "findings": [
+        "M1-A04",
+        "M1-A01"
+      ],
+      "testEvidence": "Prior isolated policy probes recorded in bounded-source-audit.json; not a new run."
+    },
+    {
+      "id": "REQ-017",
+      "title": "Plan field — priceAnnual",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:38",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:68",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:254–264; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:28,44–45",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:9"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate wire field yearlyMinor exists in owner snapshot; persistence source is not live DB evidence. Approved public write policy is not unified.",
+      "findings": [
+        "M1-A04",
+        "M1-A01"
+      ],
+      "testEvidence": "Prior isolated policy probes recorded in bounded-source-audit.json; not a new run."
+    },
+    {
+      "id": "REQ-018",
+      "title": "Plan field — branches",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:39",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:69",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalLimits.tsx:23–32; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:104",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:10"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate wire field branchLimit exists in owner snapshot; persistence source is not live DB evidence. Approved public write policy is not unified.",
+      "findings": [
+        "M1-A04"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-019",
+      "title": "Plan field — members",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:40",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:70",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalLimits.tsx:54–63; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:112",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:11"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate wire field memberLimit exists in owner snapshot; persistence source is not live DB evidence. Approved public write policy is not unified.",
+      "findings": [
+        "M1-A04"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-020",
+      "title": "Plan field — storage",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:41",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:71",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalLimits.tsx:72–77; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:66",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:12"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate wire field storageLimitBytes exists in owner snapshot; persistence source is not live DB evidence. Approved public write policy is not unified.",
+      "findings": [
+        "M1-A04"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-021",
+      "title": "Plan field — isPopular",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:42",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:72",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:25,57–60; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogHeaderKpis.tsx:24,99"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate wire field isPopular exists in owner snapshot; persistence source is not live DB evidence. Configured flag exists, authoritative popularity summary absent.",
+      "findings": [
+        "M1-A02"
+      ],
+      "testEvidence": "Prior isolated policy probes recorded in bounded-source-audit.json; not a new run."
+    },
+    {
+      "id": "REQ-022",
+      "title": "Plan field — adminUsers",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:43",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:73",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalLimits.tsx:35–41; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:119",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:13"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate wire field adminLimit exists in owner snapshot; persistence source is not live DB evidence. Approved public write policy is not unified.",
+      "findings": [
+        "M1-A04"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-023",
+      "title": "Plan field — staffUsers",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:44",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:74",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalLimits.tsx:44–50; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:119",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:14"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate wire field staffLimit exists in owner snapshot; persistence source is not live DB evidence. Approved public write policy is not unified.",
+      "findings": [
+        "M1-A04"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-024",
+      "title": "Plan field — smsCredits",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:45",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:75",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalLimits.tsx:80–86; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:126",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:15"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate wire field smsCredits exists in owner snapshot; persistence source is not live DB evidence. Approved public write policy is not unified.",
+      "findings": [
+        "M1-A04"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-025",
+      "title": "Plan field — whatsappCredits",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:46",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:76",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalLimits.tsx:89–95; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:126",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:16"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate wire field whatsappCredits exists in owner snapshot; persistence source is not live DB evidence. Approved public write policy is not unified.",
+      "findings": [
+        "M1-A04"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-026",
+      "title": "Plan field — apiAccess",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:47",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:77",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalFeatures.tsx:36–39; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:132–133",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:17"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        }
+      ],
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "qualification": "Candidate wire field apiAccess exists in owner snapshot; persistence source is not live DB evidence.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-027",
+      "title": "Plan field — exportAccess",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:48",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:78",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalFeatures.tsx:40–43; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:135–136",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:18"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        }
+      ],
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "qualification": "Candidate wire field exportAccess exists in owner snapshot; persistence source is not live DB evidence.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-028",
+      "title": "Plan field — advancedReports",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:49",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:79",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalFeatures.tsx:44–47; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:138–139",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:19"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        }
+      ],
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "qualification": "Candidate wire field advancedReports exists in owner snapshot; persistence source is not live DB evidence.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-029",
+      "title": "Plan field — backupPolicy",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:50",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:80",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalFeatures.tsx:19–23; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:74",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:20"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-mappers/superadmin-plans-pricing-catalog-pricing-plan.mapper.ts",
+          "lines": "40–42"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-list-response.dto.ts",
+          "lines": "33–35"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate wire field backupPolicy exists in owner snapshot; persistence source is not live DB evidence.",
+      "findings": [
+        "M1-A08"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-030",
+      "title": "Plan field — supportLevel",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:51",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:81",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalFeatures.tsx:27–31; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:142",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:21"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-mappers/superadmin-plans-pricing-catalog-pricing-plan.mapper.ts",
+          "lines": "40–42"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-list-response.dto.ts",
+          "lines": "33–35"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate wire field supportLevel exists in owner snapshot; persistence source is not live DB evidence.",
+      "findings": [
+        "M1-A08"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-031",
+      "title": "Plan field — freeTrial",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:52",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:82",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalFeatures.tsx:48–51; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:89",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:22"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate wire field freeTrial exists in owner snapshot; persistence source is not live DB evidence. Approved public write policy is not unified.",
+      "findings": [
+        "M1-A04"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-032",
+      "title": "Plan field — trialDays",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:53",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:83",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:51,77,99; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:89–91",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:23"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate wire field trialDays exists in owner snapshot; persistence source is not live DB evidence. Approved public write policy is not unified.",
+      "findings": [
+        "M1-A04"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-033",
+      "title": "Plan field — tierType",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts:54",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:84",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:52,78,100,122,138,154; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:72",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:24"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "2–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–93"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "3–18"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-mappers/superadmin-plans-pricing-catalog-pricing-plan.mapper.ts",
+          "lines": "40–42"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-list-response.dto.ts",
+          "lines": "33–35"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate wire field tierType exists in owner snapshot; persistence source is not live DB evidence.",
+      "findings": [
+        "M1-A08"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-034",
+      "title": "Total plans",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogHeaderKpis.tsx:52,74–88",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:105–112"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-read-model.domain.ts",
+          "lines": "9–38"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+          "lines": "22–26"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Approved KPI semantics missing from authoritative full-scope public response.",
+      "findings": [
+        "M1-A02"
+      ],
+      "testEvidence": "Prior isolated policy probes recorded in bounded-source-audit.json; not a new run."
+    },
+    {
+      "id": "REQ-035",
+      "title": "Configured popular plan",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogHeaderKpis.tsx:24,91–105",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:105–112"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-read-model.domain.ts",
+          "lines": "9–38"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+          "lines": "22–26"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Approved KPI semantics missing from authoritative full-scope public response.",
+      "findings": [
+        "M1-A02"
+      ],
+      "testEvidence": "Prior isolated policy probes recorded in bounded-source-audit.json; not a new run."
+    },
+    {
+      "id": "REQ-036",
+      "title": "Minimum monthly price",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogHeaderKpis.tsx:25,108–125",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:105–112"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-read-model.domain.ts",
+          "lines": "9–38"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+          "lines": "22–26"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Approved KPI semantics missing from authoritative full-scope public response.",
+      "findings": [
+        "M1-A02"
+      ],
+      "testEvidence": "Prior isolated policy probes recorded in bounded-source-audit.json; not a new run."
+    },
+    {
+      "id": "REQ-037",
+      "title": "Maximum member capacity",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogHeaderKpis.tsx:26,127–140",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:105–112"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-read-model.domain.ts",
+          "lines": "9–38"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+          "lines": "22–26"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Approved KPI semantics missing from authoritative full-scope public response.",
+      "findings": [
+        "M1-A02"
+      ],
+      "testEvidence": "Prior isolated policy probes recorded in bounded-source-audit.json; not a new run."
+    },
+    {
+      "id": "REQ-038",
+      "title": "Display billing cycle monthly",
+      "classification": "NOT_A_BACKEND_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogHeaderKpis.tsx:162–173",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:30,107–108",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:26–46"
+      ],
+      "backendEvidence": [],
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "qualification": "Retain frontend-observed classification; no new endpoint.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-039",
+      "title": "Display billing cycle half_yearly",
+      "classification": "NOT_A_BACKEND_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogHeaderKpis.tsx:174–188",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:30,107–108",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:26–46"
+      ],
+      "backendEvidence": [],
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "qualification": "Retain frontend-observed classification; no new endpoint.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-040",
+      "title": "Display billing cycle annual",
+      "classification": "NOT_A_BACKEND_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogHeaderKpis.tsx:189–203",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:30,107–108",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:26–46"
+      ],
+      "backendEvidence": [],
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "qualification": "Retain frontend-observed classification; no new endpoint.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-041",
+      "title": "Quick preset starter",
+      "classification": "NOT_A_BACKEND_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:108–122,192–194"
+      ],
+      "backendEvidence": [],
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "qualification": "Retain frontend-observed classification; no new endpoint.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-042",
+      "title": "Quick preset pro",
+      "classification": "NOT_A_BACKEND_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:124–138,195–197"
+      ],
+      "backendEvidence": [],
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "qualification": "Retain frontend-observed classification; no new endpoint.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-043",
+      "title": "Quick preset enterprise",
+      "classification": "NOT_A_BACKEND_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:140–154,198–200"
+      ],
+      "backendEvidence": [],
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "qualification": "Retain frontend-observed classification; no new endpoint.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-044",
+      "title": "Dialog close icon",
+      "classification": "NOT_A_BACKEND_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:178–186",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:49–52"
+      ],
+      "backendEvidence": [],
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "qualification": "Retain frontend-observed classification; no new endpoint.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-045",
+      "title": "Backdrop close",
+      "classification": "NOT_A_BACKEND_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:161–169",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:49–52"
+      ],
+      "backendEvidence": [],
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "qualification": "Retain frontend-observed classification; no new endpoint.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-046",
+      "title": "Cancel button",
+      "classification": "NOT_A_BACKEND_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:275–282",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:49–52"
+      ],
+      "backendEvidence": [],
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "qualification": "Retain frontend-observed classification; no new endpoint.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-047",
+      "title": "State ACTIVE",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/mocks/scenarios/SuperadminPlansPricingCatalogMockScenarios.ts:11",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:29–33,87–101"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+          "lines": "19–45"
+        },
+        {
+          "path": "backend/src/core/http/services/core-api-error.service.ts",
+          "lines": "3–18",
+          "blob": "b23cfeaaa22b50e5d95cc7396d10deeb2cfe31bf"
+        },
+        {
+          "path": "backend/src/core/http/services/core-platform-request.service.ts",
+          "lines": "8–22",
+          "blob": "5b2ad041faeb124f0d6deb9f19502f2713232ca7"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate behavior evidenced in backend source, but live frontend mapping or actual end-to-end scenario not verified.",
+      "findings": [
+        "M1-A06",
+        "M1-A07",
+        "M1-A10"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-048",
+      "title": "State EMPTY",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/mocks/scenarios/SuperadminPlansPricingCatalogMockScenarios.ts:12",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:29–33,87–101"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+          "lines": "19–45"
+        },
+        {
+          "path": "backend/src/core/http/services/core-api-error.service.ts",
+          "lines": "3–18",
+          "blob": "b23cfeaaa22b50e5d95cc7396d10deeb2cfe31bf"
+        },
+        {
+          "path": "backend/src/core/http/services/core-platform-request.service.ts",
+          "lines": "8–22",
+          "blob": "5b2ad041faeb124f0d6deb9f19502f2713232ca7"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate behavior evidenced in backend source, but live frontend mapping or actual end-to-end scenario not verified.",
+      "findings": [
+        "M1-A06",
+        "M1-A07",
+        "M1-A10"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-049",
+      "title": "State SERVER_500",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/mocks/scenarios/SuperadminPlansPricingCatalogMockScenarios.ts:13",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:29–33,87–101"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+          "lines": "19–45"
+        },
+        {
+          "path": "backend/src/core/http/services/core-api-error.service.ts",
+          "lines": "3–18",
+          "blob": "b23cfeaaa22b50e5d95cc7396d10deeb2cfe31bf"
+        },
+        {
+          "path": "backend/src/core/http/services/core-platform-request.service.ts",
+          "lines": "8–22",
+          "blob": "5b2ad041faeb124f0d6deb9f19502f2713232ca7"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate behavior evidenced in backend source, but live frontend mapping or actual end-to-end scenario not verified.",
+      "findings": [
+        "M1-A06",
+        "M1-A07",
+        "M1-A10"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-050",
+      "title": "State TIMEOUT",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/mocks/scenarios/SuperadminPlansPricingCatalogMockScenarios.ts:14",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:29–33,87–101"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+          "lines": "19–45"
+        },
+        {
+          "path": "backend/src/core/http/services/core-api-error.service.ts",
+          "lines": "3–18",
+          "blob": "b23cfeaaa22b50e5d95cc7396d10deeb2cfe31bf"
+        },
+        {
+          "path": "backend/src/core/http/services/core-platform-request.service.ts",
+          "lines": "8–22",
+          "blob": "5b2ad041faeb124f0d6deb9f19502f2713232ca7"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate behavior evidenced in backend source, but live frontend mapping or actual end-to-end scenario not verified.",
+      "findings": [
+        "M1-A06",
+        "M1-A07",
+        "M1-A10"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-051",
+      "title": "State UNAUTHORIZED",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/mocks/scenarios/SuperadminPlansPricingCatalogMockScenarios.ts:15",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:29–33,87–101"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+          "lines": "19–45"
+        },
+        {
+          "path": "backend/src/core/http/services/core-api-error.service.ts",
+          "lines": "3–18",
+          "blob": "b23cfeaaa22b50e5d95cc7396d10deeb2cfe31bf"
+        },
+        {
+          "path": "backend/src/core/http/services/core-platform-request.service.ts",
+          "lines": "8–22",
+          "blob": "5b2ad041faeb124f0d6deb9f19502f2713232ca7"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate behavior evidenced in backend source, but live frontend mapping or actual end-to-end scenario not verified.",
+      "findings": [
+        "M1-A06",
+        "M1-A07",
+        "M1-A10"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-052",
+      "title": "State LOADING",
+      "classification": "NOT_A_BACKEND_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/mocks/scenarios/SuperadminPlansPricingCatalogMockScenarios.ts:16",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:29–33,87–101"
+      ],
+      "backendEvidence": [],
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "qualification": "Retain frontend-observed classification; no new endpoint.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-053",
+      "title": "State MUTATION_FAILURE",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/mocks/scenarios/SuperadminPlansPricingCatalogMockScenarios.ts:17",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:29–33,87–101"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+          "lines": "19–45"
+        },
+        {
+          "path": "backend/src/core/http/services/core-api-error.service.ts",
+          "lines": "3–18",
+          "blob": "b23cfeaaa22b50e5d95cc7396d10deeb2cfe31bf"
+        },
+        {
+          "path": "backend/src/core/http/services/core-platform-request.service.ts",
+          "lines": "8–22",
+          "blob": "5b2ad041faeb124f0d6deb9f19502f2713232ca7"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate behavior evidenced in backend source, but live frontend mapping or actual end-to-end scenario not verified.",
+      "findings": [
+        "M1-A06",
+        "M1-A07",
+        "M1-A10"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-054",
+      "title": "State UNAVAILABLE_MUTATION",
+      "classification": "NOT_A_BACKEND_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/mocks/scenarios/SuperadminPlansPricingCatalogMockScenarios.ts:18",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:29–33,87–101"
+      ],
+      "backendEvidence": [],
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "qualification": "Retain frontend-observed classification; no new endpoint.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-055",
+      "title": "State FORBIDDEN_403",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/mocks/scenarios/superadmin_plans_pricing_catalog.scenarios.ts:10–17",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:29–33,87–101"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+          "lines": "19–45"
+        },
+        {
+          "path": "backend/src/core/http/services/core-api-error.service.ts",
+          "lines": "3–18",
+          "blob": "b23cfeaaa22b50e5d95cc7396d10deeb2cfe31bf"
+        },
+        {
+          "path": "backend/src/core/http/services/core-platform-request.service.ts",
+          "lines": "8–22",
+          "blob": "5b2ad041faeb124f0d6deb9f19502f2713232ca7"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate behavior evidenced in backend source, but live frontend mapping or actual end-to-end scenario not verified.",
+      "findings": [
+        "M1-A06",
+        "M1-A07",
+        "M1-A10"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-056",
+      "title": "State RESOURCE_NOT_FOUND",
+      "classification": "NOT_A_BACKEND_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/not-found.tsx:11–30",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:29–33,87–101"
+      ],
+      "backendEvidence": [],
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "qualification": "Retain frontend-observed classification; no new endpoint.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-057",
+      "title": "Six-month fallback formula",
+      "classification": "UNCERTAIN_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:55–58",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:62",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:27"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-pricing-plan.domain.ts",
+          "lines": "24–34"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Approved C03: automatic fallback must not be an authoritative sellable price.",
+      "findings": [
+        "M1-A01"
+      ],
+      "testEvidence": "Prior isolated policy probes recorded in bounded-source-audit.json; not a new run."
+    },
+    {
+      "id": "REQ-058",
+      "title": "Annual fallback formula",
+      "classification": "UNCERTAIN_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:59–61",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:63",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:28"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-pricing-plan.domain.ts",
+          "lines": "24–34"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Approved C03: automatic fallback must not be an authoritative sellable price.",
+      "findings": [
+        "M1-A01"
+      ],
+      "testEvidence": "Prior isolated policy probes recorded in bounded-source-audit.json; not a new run."
+    },
+    {
+      "id": "REQ-059",
+      "title": "Effective monthly display",
+      "classification": "NOT_A_BACKEND_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:42–46,84–88"
+      ],
+      "backendEvidence": [],
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "qualification": "Retain frontend-observed classification; no new endpoint.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-060",
+      "title": "Tier fallback display",
+      "classification": "NOT_A_BACKEND_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:72"
+      ],
+      "backendEvidence": [],
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "qualification": "Retain frontend-observed classification; no new endpoint.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-061",
+      "title": "Save pending/validation",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:31–32,203,218,233,283–290",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:5–25"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+          "lines": "19–45"
+        },
+        {
+          "path": "backend/src/core/http/services/core-api-error.service.ts",
+          "lines": "3–18",
+          "blob": "b23cfeaaa22b50e5d95cc7396d10deeb2cfe31bf"
+        },
+        {
+          "path": "backend/src/core/http/services/core-platform-request.service.ts",
+          "lines": "8–22",
+          "blob": "5b2ad041faeb124f0d6deb9f19502f2713232ca7"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate behavior evidenced in backend source, but live frontend mapping or actual end-to-end scenario not verified.",
+      "findings": [
+        "M1-A06",
+        "M1-A07",
+        "M1-A10"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-062",
+      "title": "Preview feedback",
+      "classification": "NOT_A_BACKEND_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:35–37,87–100"
+      ],
+      "backendEvidence": [],
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "qualification": "Retain frontend-observed classification; no new endpoint.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-063",
+      "title": "Retry route boundary",
+      "classification": "NOT_A_BACKEND_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogErrorFallback.tsx:20–39",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/error.tsx:14–16"
+      ],
+      "backendEvidence": [],
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "qualification": "Retain frontend-observed classification; no new endpoint.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-064",
+      "title": "Return to dashboard",
+      "classification": "NOT_A_BACKEND_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/not-found.tsx:22–29"
+      ],
+      "backendEvidence": [],
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "qualification": "Retain frontend-observed classification; no new endpoint.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-065",
+      "title": "Currency formatting",
+      "classification": "BACKEND_REQUIREMENT_CANDIDATE",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/utils/SuperadminPlansPricingCatalogFormatters.ts:4–39",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:80",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogHeaderKpis.tsx:117"
+      ],
+      "backendEvidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "16–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+          "lines": "12–18"
+        }
+      ],
+      "status": "PARTIALLY_IMPLEMENTED",
+      "qualification": "Candidate behavior evidenced in backend source, but live frontend mapping or actual end-to-end scenario not verified.",
+      "findings": [
+        "M1-A04",
+        "M1-A06"
+      ],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    },
+    {
+      "id": "REQ-066",
+      "title": "Unused confirmation hook",
+      "classification": "NOT_A_BACKEND_REQUIREMENT",
+      "sourceEvidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:19,39–101",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/hooks/useSuperadminPlansPricingCatalogConfirm.ts:24–142"
+      ],
+      "backendEvidence": [],
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "qualification": "Retain frontend-observed classification; no new endpoint.",
+      "findings": [],
+      "testEvidence": "NOT_RUN_IN_BATCH1"
+    }
+  ],
+  "statusCounts": {
+    "PARTIALLY_IMPLEMENTED": 35,
+    "BLOCKED": 2,
+    "IMPLEMENTED_NOT_VERIFIED": 4,
+    "NOT_A_BACKEND_REQUIREMENT": 18
+  },
+  "areas": [
+    {
+      "id": "A",
+      "area": "Topology",
+      "status": "SOURCE_INVENTORY_COMPLETE",
+      "reason": "74 paths hash-matched; prior source review reused"
+    },
+    {
+      "id": "B",
+      "area": "Dependencies",
+      "status": "PARTIAL",
+      "reason": "Core and subscription source chain verified; actual provisioning and Rule 77 unresolved"
+    },
+    {
+      "id": "C",
+      "area": "Endpoints",
+      "status": "PARTIAL",
+      "reason": "Four route candidates; frontend disabled"
+    },
+    {
+      "id": "D",
+      "area": "HTTP",
+      "status": "PARTIAL",
+      "reason": "Headers and status source; canonical cross-layer agreement absent"
+    },
+    {
+      "id": "E",
+      "area": "Request",
+      "status": "NON_COMPLIANT",
+      "reason": "A04/A14"
+    },
+    {
+      "id": "F",
+      "area": "Response",
+      "status": "NON_COMPLIANT",
+      "reason": "A02/A08/A12/A14"
+    },
+    {
+      "id": "G",
+      "area": "Provenance",
+      "status": "PARTIAL",
+      "reason": "MASTER_DB snapshots; KPI not authoritative"
+    },
+    {
+      "id": "H",
+      "area": "Enums/lookups",
+      "status": "NON_COMPLIANT",
+      "reason": "A08/A14"
+    },
+    {
+      "id": "I",
+      "area": "CRUD",
+      "status": "PARTIAL",
+      "reason": "Create/replace source; approved policies incomplete"
+    },
+    {
+      "id": "J",
+      "area": "Search/filter/sort/pagination",
+      "status": "PARTIAL",
+      "reason": "Numbered list; search not bound or approved"
+    },
+    {
+      "id": "K",
+      "area": "Authentication",
+      "status": "SOURCE_EVIDENCE_ONLY",
+      "reason": "RS256 verifier and guards"
+    },
+    {
+      "id": "L",
+      "area": "Authorization",
+      "status": "SOURCE_EVIDENCE_ONLY",
+      "reason": "Permission evidence query + configured keys"
+    },
+    {
+      "id": "M",
+      "area": "Tenant isolation",
+      "status": "SOURCE_EVIDENCE_ONLY",
+      "reason": "Platform role scope and MASTER_DB checks"
+    },
+    {
+      "id": "N",
+      "area": "Resource/IDOR",
+      "status": "SOURCE_EVIDENCE_ONLY",
+      "reason": "Detail policy and UUID guard; test pending"
+    },
+    {
+      "id": "O",
+      "area": "Idempotency",
+      "status": "SOURCE_EVIDENCE_ONLY",
+      "reason": "Redis lease + authorized durable response transaction"
+    },
+    {
+      "id": "P",
+      "area": "Concurrency",
+      "status": "SOURCE_EVIDENCE_ONLY",
+      "reason": "Revision and FOR UPDATE"
+    },
+    {
+      "id": "Q",
+      "area": "Transactions",
+      "status": "SOURCE_EVIDENCE_ONLY",
+      "reason": "Audit/outbox mutation and read-only repeatable-read"
+    },
+    {
+      "id": "R",
+      "area": "Events",
+      "status": "NON_COMPLIANT",
+      "reason": "A05 registry drift"
+    },
+    {
+      "id": "S",
+      "area": "Jobs",
+      "status": "NOT_VERIFIED",
+      "reason": "Outbox host source; actual scheduling/consumer not verified"
+    },
+    {
+      "id": "T",
+      "area": "Webhooks",
+      "status": "NOT_APPLICABLE_TO_OBSERVED_LEAF",
+      "reason": "No observed plan catalog webhook workflow"
+    },
+    {
+      "id": "U",
+      "area": "Files/import/export",
+      "status": "NOT_APPLICABLE_TO_OBSERVED_LEAF",
+      "reason": "Export metadata is not an export action"
+    },
+    {
+      "id": "V",
+      "area": "Realtime",
+      "status": "NOT_APPLICABLE_TO_OBSERVED_LEAF",
+      "reason": "No observed polling or realtime flow"
+    },
+    {
+      "id": "W",
+      "area": "Database",
+      "status": "PARTIAL",
+      "reason": "27 DDL columns, 23 direct matches, 14 names, incoming FK; A11"
+    },
+    {
+      "id": "X",
+      "area": "Architecture",
+      "status": "PARTIAL",
+      "reason": "Rules 39A/39B,67,77,116; formal 118-item final sweep not done"
+    },
+    {
+      "id": "Y",
+      "area": "Tests",
+      "status": "NON_COMPLIANT",
+      "reason": "A07/A13; prior 4 pass/5 fail focused probes, no new runtime run"
+    },
+    {
+      "id": "Z",
+      "area": "Documentation",
+      "status": "NON_COMPLIANT",
+      "reason": "A06/A09/A11/A12"
+    }
+  ],
+  "additionalFindings": [
+    {
+      "id": "M1-A11",
+      "severity": "P1",
+      "rule": "39A/39B",
+      "evidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/required-core-contracts.json",
+          "lines": "4–6"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–25"
+        }
+      ],
+      "finding": "Required-core manifest claims ownedTable=superadmin_plans while the approved physical owner is superadmin_saas_plans. Do not create a second table.",
+      "repair": "Correct manifest and reconcile registered dependencies; no DDL change merely for metadata.",
+      "status": "SOURCE_GAP_RBG_APPROVAL_PENDING"
+    },
+    {
+      "id": "M1-A12",
+      "severity": "P1",
+      "rule": "67/116/77",
+      "evidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-plan-create-request.dto.ts",
+          "lines": "41–68"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-list-response.dto.ts",
+          "lines": "14–50"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-command.controller.ts",
+          "lines": "9–15"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-query.controller.ts",
+          "lines": "8–14"
+        }
+      ],
+      "finding": "DTO classes and routes present but no owner-local OpenAPI decorators/schema binding shown in inspected files. Package manifest lacks @nestjs/swagger; generated contract not evidenced.",
+      "repair": "Verify existing approved OpenAPI mechanism and publish exact contract after Rule 67. New dependency, if necessary, requires explicit Rule 77 approval; no package installation now.",
+      "status": "SOURCE_GAP_RBG_APPROVAL_PENDING"
+    },
+    {
+      "id": "M1-A13",
+      "severity": "P1",
+      "rule": "81/67/109",
+      "evidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-use-cases.test.ts",
+          "lines": "30–95"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-pricing-plan.domain.ts",
+          "lines": "24–34"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-mappers/superadmin-plans-pricing-catalog-rag.mapper.ts",
+          "lines": "15–16"
+        }
+      ],
+      "finding": "Existing use-case test asserts computed null-cycle prices, contradicting approved C03, and expects old RAG heading '# Pricing Catalog Plans' while current mapper starts '# Pricing Catalog'. Source comparison only, no new test run.",
+      "repair": "Update tests to approved policy and actual agreed RAG projection; execute regression, do not weaken assertions to pass.",
+      "status": "SOURCE_GAP_RBG_APPROVAL_PENDING"
+    },
+    {
+      "id": "M1-A14",
+      "severity": "P1",
+      "rule": "67/28/82A/109",
+      "evidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.ts",
+          "lines": "16–19"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-plan-create-request.dto.ts",
+          "lines": "14–35"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "19–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-mappers/superadmin-plans-pricing-catalog-pricing-plan.mapper.ts",
+          "lines": "40–42"
+        },
+        {
+          "path": "backend/src/core/host/config/core-plans-host.config.ts",
+          "lines": "14–43",
+          "blob": "f198221eea6d7a92a1725cdcc74087e550ab0973"
+        },
+        {
+          "path": "backend/src/core/http/services/core-api-error.service.ts",
+          "lines": "3–18",
+          "blob": "b23cfeaaa22b50e5d95cc7396d10deeb2cfe31bf"
+        }
+      ],
+      "finding": "Legacy DTO has hardcoded currency list and display-case enums, active owner wire uses uppercase and host currency policy; mapper uses casts rather than conversion. Core errors return generic request validation, not verified field-specific mapping.",
+      "repair": "Single exact approved wire enums and host currency source; separate display mapping, preserve historical values, validate error field contract.",
+      "status": "SOURCE_GAP_RBG_APPROVAL_PENDING"
+    }
+  ],
+  "findingsTotal": 14,
+  "dependencyEvidence": {
+    "identity": {
+      "path": "backend/src/core/identity/services/core-platform-access-token.service.ts",
+      "lines": "10–22",
+      "blob": "2d8f89b5eb5a68755db33fb35ea3dc227fe382b6"
+    },
+    "permission": {
+      "path": "backend/src/core/authorization/repositories/core-platform-permission-evidence.repository.ts",
+      "lines": "22–48",
+      "blob": "f080d2d94d1960dafa4075bb054cd4eb09e0b5d0"
+    },
+    "policy": {
+      "path": "backend/src/core/authorization/services/core-platform-command-policy.service.ts",
+      "lines": "20–39",
+      "blob": "bc224ca96e1ccd0ccccd94d09cec2ed6a1ffc480"
+    },
+    "request": {
+      "path": "backend/src/core/http/services/core-platform-request.service.ts",
+      "lines": "8–22",
+      "blob": "5b2ad041faeb124f0d6deb9f19502f2713232ca7"
+    },
+    "host": {
+      "path": "backend/src/core/host/config/core-plans-host.config.ts",
+      "lines": "14–43",
+      "blob": "f198221eea6d7a92a1725cdcc74087e550ab0973"
+    },
+    "readiness": {
+      "path": "backend/src/core/host/services/core-host-readiness.service.ts",
+      "lines": "35–50",
+      "blob": "1fff89f0e2aca0c36a40e708971a73d1cbbfabb7"
+    },
+    "parent": {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/superadmin-plans.module.ts",
+      "lines": "18–23",
+      "blob": "2a89104e8d493b46d0b9bb842d4a63cd6a32851f"
+    },
+    "subscription": {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-plan-reference.repository.ts",
+      "lines": "11–19",
+      "blob": "0b6123d2ea7b179f6a2af14852de40aaf88b7724"
+    },
+    "retry": {
+      "path": "backend/src/core/idempotency/services/core-idempotency-command.service.ts",
+      "lines": "32–45",
+      "blob": "dbc11ced00258ee3cd076ae9631bee2c32b9ca83"
+    },
+    "outbox": {
+      "path": "backend/src/core/event-infrastructure/repositories/core-resource-change-outbox.repository.ts",
+      "lines": "24–43",
+      "blob": "4c22b11bf72ad9298fe0aea9f9be261763621e78"
+    },
+    "events": {
+      "path": "backend/src/core/event-registry.constants.ts",
+      "lines": "4",
+      "blob": "a345409a2f0752cbe98bb515f2186ff67d21eb91"
+    },
+    "errors": {
+      "path": "backend/src/core/http/services/core-api-error.service.ts",
+      "lines": "3–18",
+      "blob": "b23cfeaaa22b50e5d95cc7396d10deeb2cfe31bf"
+    }
+  },
+  "gate": {
+    "frontendCanonical": "BLOCKED_BY_SUPPLIED_SCOPE",
+    "apiNetworkCalls": false,
+    "mswHandlers": 0,
+    "approvedPolicies": 5,
+    "activeOwnershipApproved": true,
+    "exactPublicSummaryEnvelope": "NOT_VERIFIED",
+    "hostPermissionActualKeys": "NOT_VERIFIED; config names only",
+    "currencyActualAllowlist": "NOT_VERIFIED",
+    "globalFormalAuthority": "OPEN",
+    "mutualRule67": "NOT_VERIFIED",
+    "formalStage2Complete": false
+  },
+  "qualification": "Reused immutable evidence; 74 backend and 48 frontend hashes matched. Coverage of 59 IDs and 26 audit areas is a disposition map, not proof of full source/runtime or 118-rule verification. Prior tests retained, no new test execution.",
+  "frontendWrites": 0,
+  "businessWrites": 0,
+  "batch2Started": false
+}

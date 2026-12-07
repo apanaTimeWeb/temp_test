@@ -4,7 +4,7 @@
   "source_revision": "02c94c16b76c5f6ed0c7d7fdc2200ad98ad0dba3",
   "baseline_evidence_commit": "02c94c16b76c5f6ed0c7d7fdc2200ad98ad0dba3",
   "global_discovery_commit": "8c912425d15fefd76f7bb291ec04766ccabb1921",
-  "status": "SOURCE_FINDINGS_REPRODUCED_REPAIR_GATE_OPEN",
+  "status": "BATCH1_PERMITTED_WORK_DONE_EXTERNAL_GATE_OPEN",
   "evidence_snapshot": {
     "immutable_by_git_commit": true,
     "frontend_files_retrieved": 48,
@@ -721,7 +721,7 @@
     "newDecisions": [],
     "crossLayerGate": "Product policy approval is complete. Canonical frontend-owner commit/PR and mirror, exact aggregate envelope, verified host permission mapping/currency configuration and contract source remain missing. Section 2A read-only frontend.",
     "globalGate": "Reconcile current global ownership approval and unmapped internal leaves without expanding active business scope.",
-    "next": "Do not repeat product approvals or frontend discovery. Exact frontend-owner contract amendment remains required under Section 2A and Rule 67; finish applicable formal source audit, publish consolidated RBG plan, execute authorized repairs and tests.",
+    "next": "Do not repeat discovery or product approval. Obtain exact owner evidence; verify formal gate, finalize consolidated RBG approval, then await user-requested Batch 2. No Batch 2 execution in this turn.",
     "productPolicyApproval": {
       "status": "APPROVED",
       "date": "2026-12-07",
@@ -777,7 +777,7 @@
     "migrations": 0,
     "dependencies": 0
   },
-  "stage2": "BOUNDED_SOURCE_COMPARISON_FINDINGS_REPRODUCED_FORMAL_AUDIT_OPEN",
+  "stage2": "BATCH1_BOUNDED_REQUIREMENT_AND_DEPENDENCY_AUDIT_COMPLETE_FORMAL_GATE_OPEN",
   "runtime": "NOT_RUN",
   "notes": "Stage 1 does not require live services to read source; open gate is contract/owner evidence, not environment.",
   "recovery": {
@@ -2619,7 +2619,7 @@
       {
         "id": "M1-B01",
         "name": "Remaining audit and contract gate",
-        "status": "PARTIALLY_DONE_BLOCKED",
+        "status": "PERMITTED_WORK_DONE_EXTERNAL_GATE_OPEN",
         "findings": [
           "M1-A06"
         ],
@@ -2629,7 +2629,26 @@
           "Verify owner-controlled canonical frontend revision, exact response envelope, permission/currency binding",
           "Publish consolidated formal RBG plan, including all newly verified findings"
         ],
-        "completion": "Required gate evidence and complete audit/RBG plan published; owner-dependent missing evidence explicitly recorded; no false closure"
+        "completion": "Required gate evidence and complete audit/RBG plan published; owner-dependent missing evidence explicitly recorded; no false closure",
+        "result": {
+          "trace": "backend/database-architecture/plans-pricing-catalog-stage1/batch1-requirement-dependency-audit.json",
+          "plan": "backend/database-architecture/plans-pricing-catalog-stage1/RBG_PLAN.json",
+          "requirementsMapped": 59,
+          "auditAreasMapped": 26,
+          "findings": 14,
+          "newFindings": 4,
+          "frontendHashesMatched": 48,
+          "backendHashesMatched": 74,
+          "formalClosure": false,
+          "rule67": "NOT_VERIFIED",
+          "remaining": [
+            "Owner-controlled canonical frontend contract revision + exact aggregate envelope and host permission/currency configuration evidence",
+            "Formal global Stage 1/historical reconciliation and exhaustive Stage 2 verification before final executable repair plan approval"
+          ],
+          "businessCodeWrites": 0,
+          "frontendWrites": 0,
+          "testsExecuted": 0
+        }
       },
       {
         "id": "M1-B02",
