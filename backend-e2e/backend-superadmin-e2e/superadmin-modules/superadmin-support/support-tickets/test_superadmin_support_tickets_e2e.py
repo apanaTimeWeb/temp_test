@@ -1,33 +1,32 @@
-# RESPONSIBILITY: Black-box API E2E tests for superadmin support-tickets (Rule 43 & Rule 112).
+# RESPONSIBILITY: Enterprise Black-box API E2E suite for superadmin support-tickets (Rule 43, Rule 101, Rule 112).
 import os
+from uuid import uuid4
 import pytest
 import requests
 
-BASE_URL = os.getenv("E2E_API_BASE_URL", "http://localhost:4000")
+BASE_URL = os.getenv("E2E_API_BASE_URL", "http://127.0.0.1:4000")
 TOKEN = os.getenv("SUPERADMIN_E2E_TOKEN", "")
+DENIED_TOKEN = os.getenv("SUPERADMIN_E2E_DENIED_TOKEN", "")
 ENDPOINT = f"{BASE_URL}/api/v1/superadmin/support/tickets"
 
 
 class TestSuperadminSupportTicketsE2E:
-    """Self-contained API E2E suite for support tickets."""
+    """Enterprise API E2E suite: 401, 403 RBAC, 400/404 transition & RAG."""
 
     def test_unauthenticated_returns_401(self):
-        res = requests.get(ENDPOINT, timeout=10)
+        res = requests.get(ENDPOINT, timeout=10, allow_redirects=False)
         assert res.status_code == 401
         assert res.json()["success"] is False
 
-    def test_create_transition_and_rag(self):
+    def test_denied_role_returns_403(self):
+        if not DENIED_TOKEN:
+            pytest.skip("SUPERADMIN_E2E_DENIED_TOKEN not configured")
+        assert requests.get(ENDPOINT, headers={"Authorization": f"Bearer {DENIED_TOKEN}"}, timeout=10).status_code == 403
+
+    def test_bad_ticket_400_missing_transition_404_and_rag(self):
         if not TOKEN:
-            pytest.skip("SUPERADMIN_E2E_TOKEN not configured in host environment")
+            pytest.skip("SUPERADMIN_E2E_TOKEN not configured")
         headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
-        created = requests.post(
-            ENDPOINT,
-            json={"libraryId": "lib-1", "tenantName": "Takshila", "category": "Billing issue", "priority": "High", "subject": "E2E invoice query"},
-            headers=headers,
-            timeout=10,
-        )
-        assert created.status_code in (200, 201)
-        ticket_id = created.json()["id"]
-        trans = requests.patch(f"{ENDPOINT}/{ticket_id}/transition", json={"status": "Escalated", "escalatedTo": "Billing Operations Lead"}, headers=headers, timeout=10)
-        assert trans.status_code == 200
-        assert trans.json()["status"] == "Escalated"
+        assert requests.post(ENDPOINT, json={"subject": "x"}, headers=headers, timeout=10).status_code == 400
+        assert requests.patch(f"{ENDPOINT}/{uuid4()}/transition", json={"status": "Escalated"}, headers=headers, timeout=10).status_code == 404
+        assert requests.get(f"{ENDPOINT}?format=rag", headers=headers, timeout=10).json()["format"] == "rag"

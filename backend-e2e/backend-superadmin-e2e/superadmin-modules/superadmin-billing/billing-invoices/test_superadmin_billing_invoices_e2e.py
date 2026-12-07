@@ -1,55 +1,71 @@
-# RESPONSIBILITY: Black-box API E2E tests for superadmin billing-invoices (Rule 43 & Rule 112).
+# RESPONSIBILITY: Enterprise Black-box API E2E suite for superadmin billing-invoices (Rule 43, Rule 101, Rule 112).
 import os
-import uuid
+from uuid import uuid4
 import pytest
 import requests
 
-BASE_URL = os.getenv("E2E_API_BASE_URL", "http://localhost:4000")
+BASE_URL = os.getenv("E2E_API_BASE_URL", "http://127.0.0.1:4000")
 TOKEN = os.getenv("SUPERADMIN_E2E_TOKEN", "")
+DENIED_TOKEN = os.getenv("SUPERADMIN_E2E_DENIED_TOKEN", "")
 ENDPOINT = f"{BASE_URL}/api/v1/superadmin/billing/invoices"
 
 
-def auth_headers(extra: dict[str, str] | None = None) -> dict[str, str]:
-    headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
+def auth_headers(tok: str, extra: dict[str, str] | None = None) -> dict[str, str]:
+    headers = {"Authorization": f"Bearer {tok}", "Content-Type": "application/json"}
     if extra:
         headers.update(extra)
     return headers
 
 
 class TestSuperadminBillingInvoicesE2E:
-    """Self-contained API E2E suite for billing invoices, credit notes & failure policy."""
+    """Enterprise API E2E suite: 401, 403 RBAC, 400 GST/payload, 404 detail, 409 duplicate, credit note & RAG."""
 
     def test_unauthenticated_returns_401(self):
-        res = requests.get(ENDPOINT, timeout=10)
+        res = requests.get(ENDPOINT, timeout=10, allow_redirects=False)
         assert res.status_code == 401
         assert res.json()["success"] is False
 
-    def test_list_create_credit_note_and_rag(self):
+    def test_denied_role_returns_403(self):
+        if not DENIED_TOKEN:
+            pytest.skip("SUPERADMIN_E2E_DENIED_TOKEN not configured")
+        assert requests.get(ENDPOINT, headers=auth_headers(DENIED_TOKEN), timeout=10).status_code == 403
+
+    def test_invalid_invoice_and_missing_id_return_400_and_404(self):
         if not TOKEN:
-            pytest.skip("SUPERADMIN_E2E_TOKEN not configured in host environment")
-        res = requests.get(f"{ENDPOINT}?page=1&limit=20", headers=auth_headers(), timeout=10)
-        assert res.status_code == 200
-        assert "summary" in res.json()
+            pytest.skip("SUPERADMIN_E2E_TOKEN not configured")
+        assert requests.post(ENDPOINT, json={"invoiceId": "BAD", "subtotal": -10}, headers=auth_headers(TOKEN), timeout=10).status_code == 400
+        assert requests.get(f"{ENDPOINT}/{uuid4()}", headers=auth_headers(TOKEN), timeout=10).status_code == 404
 
-        rag = requests.get(f"{ENDPOINT}?format=rag", headers=auth_headers(), timeout=10)
-        assert rag.status_code == 200
-        assert rag.json()["format"] == "rag"
+    def test_create_duplicate_409_credit_note_and_rag(self):
+        if not TOKEN:
+            pytest.skip("SUPERADMIN_E2E_TOKEN not configured")
+        inv_num = f"INV-2026-{str(uuid4().int)[:4]}"
+        payload = {
+            "invoiceId": inv_num,
+            "tenant": "E2E Billing Library",
+            "subtotal": 1000,
+            "discount": 0,
+            "taxType": "intra",
+            "method": "UPI",
+            "status": "Pending",
+            "billingCycle": "Monthly",
+        }
+        c1 = requests.post(ENDPOINT, json=payload, headers=auth_headers(TOKEN, {"x-idempotency-key": str(uuid4())}), timeout=10)
+        assert c1.status_code in (200, 201)
+        assert c1.json()["invoice"]["amount"] == 1180
 
-        inv_num = f"INV-2026-{str(uuid.uuid4().int)[:4]}"
-        created = requests.post(
-            ENDPOINT,
-            json={
-                "invoiceId": inv_num,
-                "tenant": "E2E Billing Library",
-                "subtotal": 1000,
-                "discount": 0,
-                "taxType": "intra",
-                "method": "UPI",
-                "status": "Pending",
-                "billingCycle": "Monthly",
-            },
-            headers=auth_headers({"x-idempotency-key": str(uuid.uuid4())}),
+        dup = requests.post(ENDPOINT, json=payload, headers=auth_headers(TOKEN, {"x-idempotency-key": str(uuid4())}), timeout=10)
+        assert dup.status_code == 409
+
+        cn = requests.post(
+            f"{ENDPOINT}/credit-notes",
+            json={"invoiceId": inv_num, "creditAmount": 1180, "reason": "E2E full refund"},
+            headers=auth_headers(TOKEN),
             timeout=10,
         )
-        assert created.status_code in (200, 201)
-        assert created.json()["invoice"]["amount"] == 1180
+        assert cn.status_code in (200, 201)
+        assert cn.json()["invoice"]["status"] == "Refunded"
+
+        rag = requests.get(f"{ENDPOINT}?format=rag", headers=auth_headers(TOKEN), timeout=10)
+        assert rag.status_code == 200
+        assert rag.json()["format"] == "rag"

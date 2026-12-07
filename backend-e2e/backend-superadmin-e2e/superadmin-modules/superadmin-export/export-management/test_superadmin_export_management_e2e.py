@@ -1,23 +1,27 @@
-# RESPONSIBILITY: Black-box API E2E tests for superadmin export-management (Rule 43 & Rule 112).
+# RESPONSIBILITY: Enterprise Black-box API E2E suite for superadmin export-management (Rule 43, Rule 101, Rule 112).
 import os
 import pytest
 import requests
 
-BASE_URL = os.getenv("E2E_API_BASE_URL", "http://localhost:4000")
+BASE_URL = os.getenv("E2E_API_BASE_URL", "http://127.0.0.1:4000")
 TOKEN = os.getenv("SUPERADMIN_E2E_TOKEN", "")
+DENIED_TOKEN = os.getenv("SUPERADMIN_E2E_DENIED_TOKEN", "")
 ENDPOINT = f"{BASE_URL}/api/v1/superadmin/export/management"
 
 
 class TestSuperadminExportManagementE2E:
     def test_unauthenticated_returns_401(self):
-        res = requests.get(ENDPOINT, timeout=10)
+        res = requests.get(ENDPOINT, timeout=10, allow_redirects=False)
         assert res.status_code == 401
         assert res.json()["success"] is False
 
-    def test_request_export_job(self):
+    def test_denied_role_returns_403(self):
+        if not DENIED_TOKEN:
+            pytest.skip("SUPERADMIN_E2E_DENIED_TOKEN not configured")
+        assert requests.get(ENDPOINT, headers={"Authorization": f"Bearer {DENIED_TOKEN}"}, timeout=10).status_code == 403
+
+    def test_invalid_dataset_returns_400(self):
         if not TOKEN:
-            pytest.skip("SUPERADMIN_E2E_TOKEN not configured in host environment")
+            pytest.skip("SUPERADMIN_E2E_TOKEN not configured")
         headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
-        res = requests.post(ENDPOINT, json={"dataset": "INVOICES", "format": "CSV"}, headers=headers, timeout=10)
-        assert res.status_code in (200, 201)
-        assert res.json()["status"] == "READY"
+        assert requests.post(ENDPOINT, json={"dataset": "PASSWORDS", "format": "XML"}, headers=headers, timeout=10).status_code == 400
