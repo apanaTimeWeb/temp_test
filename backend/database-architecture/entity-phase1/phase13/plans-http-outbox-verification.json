@@ -1,0 +1,50 @@
+{
+  "status": "PLANS_HTTP_AND_EVENT_DISPATCH_SOURCE_DELIVERED_HOST_UNVERIFIED",
+  "baselineCommit": "d5bb9999335f6eb4e1cfc0420afe4b7646fe6e5f",
+  "sourceCommit": "538307ae9025f5d0a77099d3db130a20771455c7",
+  "approval": "Existing user-approved metadata design; canonical numbered pagination repaired to Rule 94",
+  "formalPhaseActivation": "BLOCKED_PENDING_PHASE12_CLOSURE",
+  "closure": "NOT_VERIFIED",
+  "evidence": "backend/database-architecture/entity-phase1/phase13/plans-http-outbox-verification.json",
+  "testsPassed": 46,
+  "testsFailed": 0,
+  "newTests": 16,
+  "regressionTests": 30,
+  "testScope": "Isolated HTTP boundary, pagination, identity/JWT verifier port, Redis adapter, outbox and previous Plans activation/idempotency suites with SQL/Redis/identity doubles",
+  "strictTypecheck": "PASS_ISOLATED_53_TS_FILES_LOCAL_TYPEORM_NEST_SHAPES_NOT_INSTALLED_DEPENDENCIES",
+  "changedSourceAndTestBlobsMatched": 33,
+  "explicitBuildEntries": 215,
+  "hostCandidateEntries": 224,
+  "publicRoutesSource": 8,
+  "productionBootstrap": "NOT_IMPLEMENTED",
+  "fullBuild": "NOT_RUN",
+  "livePostgres": "NOT_RUN",
+  "liveRedis": "NOT_RUN",
+  "realJwtSignature": "NOT_RUN",
+  "liveHttp": "NOT_RUN",
+  "frontendWrites": 0,
+  "migrationChanges": 0,
+  "newDependencies": 0,
+  "environment": {
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "checkout": "FAILED_DNS",
+    "dependencyTypeDeclarations": "Temporary local test-only TypeORM and Nest shape declarations; not installed packages",
+    "testLogSha256": "b96e4502c027e4bcef880eecb984773a208d1ff97ea0b3e336556ddb46721c93",
+    "testCommand": "node --test $(find src -name '*.test.mjs' | sort) in isolated exact-source subset",
+    "typecheckCommand": "tsc --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --experimentalDecorators --emitDecoratorMetadata --rewriteRelativeImportExtensions --rootDir src --outDir dist --typeRoots <global node typings> --types node <temporary TypeORM/Nest shapes> <53 TS files>",
+    "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
+  },
+  "implemented": [
+    "Canonical numbered page/limit and actual count in same repeatable-read transaction, shared pagination type/utility, existing internal cursor compatibility retained.",
+    "Eight Plans HTTP route definitions, four executable command/query controllers replacing placeholders, leaf modules and parent dynamic registration source; strict boundary schemas, revision ETag, original response replay, no-store, X-Cache and safe canonical errors.",
+    "Platform verified-token adapter with constrained RS256 claims, guard, request correlation and peer IP; actor/IP atomic Redis limits; ioredis command adapter checks bounded options and disallows implicit resend.",
+    "Registered resource-change dispatcher locks pending outbox row with SKIP LOCKED and verifies event log; Redis XADD, bounded retry, terminal DEAD_LETTER database state. Delivery at least once; stable event ID for consumer deduplication.",
+    "Separate candidate Nest host TypeScript manifest to avoid treating absent framework packages as installed; source verification test script extended."
+  ],
+  "remaining": [
+    "Complete production root bootstrap and version-compatible dependency manifest/lock, actual JWT issuer/verifier and revocation, platform permission provisioning, trusted proxy and pre-auth throttling, raw duplicate-header handling, field-level DTO validation/error mapping, logging and global integration. Actual Nest/TypeORM dependency installation and full checkout unavailable; no fabricated host binding.",
+    "Complete real PostgreSQL/Redis and HTTP/E2E/Selenium verification, full repository regression and audit, outbox scheduling, consumer deduplication and poison-record/DLQ handling. Dispatcher is at-least-once with stable event IDs and terminal DB state, not a fully activated queue pipeline.",
+    "Reconcile canonical frontend/API transport, derived fields, earlier Phase 12 owner/source gates, subscription price lifecycle and promotion redemption/reversal rules. No operational financial lifecycle or unverified conditional migration enabled."
+  ]
+}

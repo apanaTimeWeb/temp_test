@@ -1,0 +1,76 @@
+{
+  "status": "SUBSCRIPTIONS_INTERNAL_DRAFT_AND_READ_RUNTIME_SOURCE_DELIVERED",
+  "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "324afcd0bc6450d468d838b10414a99ffa2937dc",
+  "sourceCommit": "3420c72f5aaa404307d32bb68873b79ba3278eac",
+  "evidence": "backend/database-architecture/entity-phase1/phase13/subscriptions-draft-runtime-verification.json",
+  "scope": "Approved registered-owner dependency for Plans and Billing financial lifecycle; no claim of Notice or formal Phase12/13 closure",
+  "testsPassed": 121,
+  "testsFailed": 0,
+  "regressionTests": 110,
+  "newTests": 11,
+  "sourceTestBlobMatches": 11,
+  "strictTypecheck": "PASS_MODIFIED_CLOSURE_LOCAL_TYPEORM_SHAPE_AND_INSTALLED_NODE_TYPES",
+  "explicitBuildEntries": 246,
+  "hostCandidateEntries": 259,
+  "frontendWrites": 0,
+  "entityChanges": 0,
+  "migrationChanges": 0,
+  "newDependencies": 0,
+  "livePostgres": "NOT_RUN",
+  "liveRedis": "NOT_RUN",
+  "realJwtSignature": "NOT_RUN",
+  "fullBuild": "NOT_RUN",
+  "productionHostBinding": "NOT_REGISTERED",
+  "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE",
+  "verification": {
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "testLogSha256": "8baef1eae8a8c2576d9225e64298528776ad87ebdb762a025020258e188cd96d",
+    "testCommand": "node --test $(find src -name '*.test.mjs' | sort) in locally reconstructed emitted subset",
+    "compileCommand": "tsc --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --rewriteRelativeImportExtensions --rootDir src --outDir dist --typeRoots <global Node types> --types node /tmp/phase13-typeorm-shape.d.ts <10 modified TS files and import closure>",
+    "qualification": "121 pass, 110 regression and 11 new tests. Initial new test caught synchronous validation errors at Promise-returning factory methods; corrected async signatures, reran strict compile and all tests. Actual source with SQL/Redis/identity doubles, not installed TypeORM or live database. Eleven changed source/test Git blobs exactly match local."
+  },
+  "implemented": [
+    "Replace previously empty subscription domain, read and write repository files; create owner-local transaction guard, request-scoped runtime factory, new unit/composition tests.",
+    "Library-scoped list/detail with fixed parameterized SQL, joined library and plan names, consistent repeatable-read count and page, bounded offset, stored-status/date/money validation, bigint minor amount retained as decimal string.",
+    "Draft create and CAS replacement on registered superadmin_saas_subscriptions only: lock active plan by requested revision and selected billing-cycle price before library and subscription, reject missing price and invalid amounts, reject non-DRAFT or modified lifecycle fields, never accept client recurring amount. No operational state change or financial side effect.",
+    "Central verified actor/session and platform permission checks for read and command; explicit four distinct permissions; library-scoped receipt key and fingerprint, shared Redis lease, audit and event outbox append in same transaction. Permission loss or evidence write failure rolls back.",
+    "Extend registered event metadata contract for two explicit subscription draft events, validate UUID scope equality across immutable log and both payloads, retain scope through dispatcher, quarantine mismatches; existing global event contracts unchanged."
+  ],
+  "rules": [
+    {
+      "rule": "67/82A",
+      "result": "PUBLIC_CONTRACT_UNFROZEN",
+      "evidence": "Existing inventory only; no public DTO or route inferred."
+    },
+    {
+      "rule": "39/39A/39B/63/94",
+      "result": "TARGETED_INTERNAL_SOURCE",
+      "evidence": "Registered master schema, explicit library scope and fixed predicates, consistent bounded reads, no cross-DB join. Host pool not live verified."
+    },
+    {
+      "rule": "30/50/103",
+      "result": "SOURCE_COMPOSED_RUNTIME_PENDING",
+      "evidence": "Authorized receipt/replay, scope-bound event registry, audit and outbox transaction. No consumer."
+    },
+    {
+      "rule": "77/WET/38/76",
+      "result": "TARGETED_SOURCE",
+      "evidence": "No new package, no sibling service or DTO imports; shared infrastructure changes only."
+    },
+    {
+      "rule": "101",
+      "result": "PASS_ISOLATED",
+      "evidence": "121 tests, 11 exact blob matches."
+    }
+  ],
+  "remaining": [
+    "Public frontend contract, full UI parity, registered controller and host permission provisioning unresolved; no lifecycle activation, renewal, cancellation, upgrade/downgrade, history or payment posting implemented. No frontend changes.",
+    "Draft-only design requires current active plan and exact expected plan revision, explicit UTC start and optional expiry, exact catalog price snapshot; no automatic expiry, prorating, tax, discount, entitlement, activation or invoice. Replaces only unmodified draft lifecycle fields; multiple DRAFT rows permitted by existing partial unique index. Plan price is not a committed payment.",
+    "Runtime permission is explicitly global platform permission for each operation; libraryId scopes every read/write/retry, not tenant-user authorization. Per-library delegated grant rules are not asserted. Live PostgreSQL, Redis, JWT and full TypeORM/NestJS build not verified.",
+    "Previous Notice audience ownership and Phase12 gates remain open; transition to another independent domain not formally authorized by completion gate. This work is direct registered subscription dependency for existing Plans/Billing.",
+    "Event registry now includes scoped subscription draft events v1, library UUID in immutable log/outbox payload and stream. Existing global Plans/Notices v1 payloads unchanged. No consumer or delivery activation; live transport and consumer dedup pending."
+  ]
+}

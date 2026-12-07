@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Renders the 6-digit OTP verification and password reset form.
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';

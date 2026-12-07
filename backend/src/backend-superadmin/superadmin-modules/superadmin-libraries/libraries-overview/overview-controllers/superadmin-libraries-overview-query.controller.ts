@@ -1,0 +1,47 @@
+// Serve a bounded library directory page through the platform authentication and error contracts.
+import { Controller, Get, Header, Inject, Param, Query, Req, Res, UseFilters, UseGuards } from '@nestjs/common';
+import { CoreApiExceptionFilter } from '../../../../../core/http/filters/core-api-exception.filter.ts';
+import { newRequestId } from '../../../../../core/http/services/core-platform-request.service.ts';
+import { CorePlatformJwtGuard } from '../../../../../core/identity/guards/core-platform-jwt.guard.ts';
+import { LibraryDirectoryQueryService } from '../overview-services/superadmin-libraries-overview-library-directory-query.service.ts';
+
+type DirectoryRequest = { headers: { authorization?: string }; socket: { remoteAddress?: string } };
+type DirectoryResponse = { setHeader(key: string, value: string): void };
+
+@Controller('api/v1/superadmin/libraries/directory')
+@UseGuards(CorePlatformJwtGuard)
+@UseFilters(CoreApiExceptionFilter)
+export class LibraryDirectoryQueryController {
+  constructor(@Inject(LibraryDirectoryQueryService) private readonly directory: LibraryDirectoryQueryService) {}
+
+  @Get('plans')
+  @Header('Cache-Control', 'no-store')
+  async plans(@Req() request: DirectoryRequest, @Query() query: unknown, @Res({ passthrough: true }) response: DirectoryResponse) {
+    const id = newRequestId();
+    const result = await this.directory.plans(request.headers.authorization, request.socket.remoteAddress, id, query);
+    response.setHeader('X-Request-Id', id);
+    return result;
+  }
+
+  @Get(':libraryId/organization')
+  @Header('Cache-Control', 'no-store')
+  async organization(@Req() request: DirectoryRequest, @Param('libraryId') libraryId: string, @Res({ passthrough: true }) response: DirectoryResponse) {
+    const id = newRequestId();
+    const result = await this.directory.organization(request.headers.authorization, request.socket.remoteAddress, id, libraryId);
+    response.setHeader('X-Request-Id', id);
+    return result;
+  }
+
+  @Get()
+  @Header('Cache-Control', 'no-store')
+  async list(
+    @Req() request: DirectoryRequest,
+    @Query() query: unknown,
+    @Res({ passthrough: true }) response: DirectoryResponse,
+  ) {
+    const requestId = newRequestId();
+    const result = await this.directory.list(request.headers.authorization, request.socket.remoteAddress, requestId, query);
+    response.setHeader('X-Request-Id', requestId);
+    return result;
+  }
+}

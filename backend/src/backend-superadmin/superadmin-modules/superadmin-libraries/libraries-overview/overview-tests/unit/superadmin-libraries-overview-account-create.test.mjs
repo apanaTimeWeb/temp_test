@@ -1,0 +1,43 @@
+// RESPONSIBILITY: Exercise account workflow transaction, authorization and redacted receipts with explicit doubles.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {bindLibraryAccountInvitationRuntime} from '../../../../../../../dist/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-account-create.service.js';
+import {readResourceChangeEvidence} from '../../../../../../../dist/core/event-infrastructure/domain/core-resource-change-evidence.domain.js';
+const u=n=>n+'0000000-0000-4000-8000-000000000000';
+const actor=u(1),session=u(2),library=u(3),other=u(4),role=u(5),key=u(6),requestId=u(7),platformRole=u(8),permissionId=u(9);
+const input={displayName:'New Admin',email:'ADMIN@example.com',phone:'+919876543210'};
+const permission='libraries.invitation.issue',createPermissions={CREATE_ACCOUNT:'libraries.account.create-pending',ASSIGN_ROLE:'libraries.account.assign-role'};
+const config={masterDatabase:'master_db',permission,createPermissions,invitation:{roleId:role,roleScope:'LIBRARY',userStatus:'INVITED',ttlMinutes:60},platform:{activeUserStatus:'ACTIVE',activeSessionStatus:'ACTIVE',platformRoleScope:'PLATFORM',permissions:[permission,...Object.values(createPermissions)]},redis:{namespace:'test',ttlMs:3000}};
+async function fixture(options={}){
+ let state={receipts:{},users:[],assignments:[],invitations:[],audit:[],outbox:[]};const calls=[],leases=new Map(),denied=new Set();let failEvent=null;
+ const identity={async verifyAccessToken(){return {actorId:actor,sessionId:session,expiresAtMs:Date.now()+30000};}};
+ const source={isInitialized:true,options:{type:'postgres'},async query(){return [{name:'master_db'}];},async transaction(isolation,work){
+  const next=structuredClone(state),runner={isTransactionActive:true};let receipt;
+  const tx={queryRunner:runner,async query(sql,p=[]){calls.push({sql,p});
+   if(sql.startsWith('SELECT current_database'))return [{name:'master_db',isolation:isolation.toLowerCase(),read_only:'off'}];
+   if(sql.startsWith('SELECT current_setting'))return [{read_only:'off'}];
+   if(sql.includes('JOIN public.user_sessions s')){assert.equal(p[0],actor);assert.equal(p[1],session);assert.equal(p[5],'PLATFORM');return denied.has(p[2])?[]:[{role_id:platformRole,assignment_id:other,permission_id:permissionId}];}
+   if(sql.startsWith('INSERT INTO public.idempotency_keys')){receipt=JSON.stringify(p.slice(1,5));if(next.receipts[receipt])return [];next.receipts[receipt]={id:p[0],request_fingerprint:p[5],status:'PENDING',response_payload:null,response_status:null};return [{id:p[0]}];}
+   if(sql.startsWith('SELECT id,request_fingerprint')){receipt=JSON.stringify(p);return [next.receipts[receipt]];}
+   if(sql.startsWith('WITH done')){next.receipts[receipt].status='COMPLETED';next.receipts[receipt].response_payload=JSON.parse(p[0]);return [{id:p[1]}];}
+   if(sql.includes('FROM public.libraries WHERE'))return p[0]===library?[{id:library}]:[];
+   if(sql.includes('INSERT INTO public.users(')){assert.match(sql,/0,NULL,NULL/);if(next.users.some(x=>x.email===p[2]))return [];const row={id:p[0],display_name:p[1],email:p[2],phone:p[3],status:p[4],revision:0,no_password:true};next.users.push(row);return [row];}
+   if(sql.includes('CROSS JOIN public.roles'))return next.users.some(x=>x.id===p[0]&&x.status===p[1]&&x.no_password)&&p[2]===role&&p[3]==='LIBRARY'?[{user_id:p[0],role_id:role}]:[];
+   if(sql.includes('INSERT INTO public.role_user_assignments')){if(next.assignments.some(x=>x.user_id===p[2]))return [];const row={id:p[0],role_id:p[1],user_id:p[2],library_id:p[3],branch_ref_id:null};next.assignments.push(row);return [row];}
+   if(sql.startsWith('SELECT u.id::text AS id,u.email'))return next.users.filter(x=>x.id===p[0]&&x.status===p[4]&&x.no_password&&next.assignments.some(a=>a.user_id===x.id&&a.library_id===p[1]&&a.role_id===p[2])).map(x=>({id:x.id,email:x.email}));
+   if(sql.includes('INSERT INTO public.user_invitations')){if(next.invitations.some(x=>x.user_id===p[0]&&x.library_id===p[1]))return [];assert.match(p[7],/^[a-f0-9]{64}$/);const row={id:p[6],library_id:p[1],user_id:p[0],digest:p[7]};next.invitations.push(row);return [row];}
+   if(sql.includes('INSERT INTO public.audit_logs')){next.audit.push(p);return [{id:p[0]}];}
+   if(sql.includes('INSERT INTO public.events_log')){if(p[2]===failEvent)throw Error('outbox failed');next.outbox.push(p);return [{event_id:p[1]}];}
+   throw Error('Unexpected SQL: '+sql);
+  }};try{const result=await work(tx);state=next;return result;}finally{runner.isTransactionActive=false;}
+ }};
+ const redis={async sendCommand(p){if(p[0]==='SET'){if(leases.has(p[1]))return null;leases.set(p[1],p[2]);return 'OK';}assert.equal(p[0],'EVAL');if(leases.get(p[3])!==p[4])return 0;leases.delete(p[3]);return 1;}};
+ const runtime=await bindLibraryAccountInvitationRuntime(source,identity,redis,{...config,...options},new Uint8Array(32).fill(19),()=>{});
+ const request=await runtime.forRequest({token:'verified',requestId,ipAddress:null});
+ return {request,calls,leases,get state(){return state;},deny(p){denied.add(p);},failEvent(p){failEvent=p;}};
+}
+test('pending creation commits one user, role, invite, audit and metadata event each and replays receipt',async()=>{const f=await fixture(),a=await f.request.createPending(library,input,key);assert.deepEqual(await f.request.createPending(library,input,key),a);assert.deepEqual(a,{id:f.state.invitations[0].id,revision:0});assert.equal(f.state.users.length,1);assert.equal(f.state.users[0].status,'INVITED');assert.equal(f.state.users[0].no_password,true);assert.equal(f.state.assignments.length,1);assert.equal(f.state.assignments[0].library_id,library);assert.equal(f.state.invitations.length,1);assert.equal(f.state.audit.length,3);assert.deepEqual(f.state.outbox.map(x=>x[2]),['IDENTITY.USER.CREATED','AUTHORIZATION.ASSIGNMENT.CREATED','IDENTITY.INVITATION.CREATED']);assert.equal(f.state.outbox[0][5],null);assert.equal(f.state.outbox[1][5],library);assert.ok(!JSON.stringify([f.state.audit,f.state.outbox,f.state.receipts]).includes('admin@example.com'));assert.ok(!JSON.stringify([f.state.audit,f.state.outbox,f.state.receipts]).includes(f.state.invitations[0].digest));assert.equal(f.leases.size,0);});
+test('all three separate grants required before creation and replay',async()=>{for(const p of config.platform.permissions){const f=await fixture();f.deny(p);await assert.rejects(f.request.createPending(library,input,key),/FORBIDDEN/);assert.equal(f.state.users.length,0);const g=await fixture();await g.request.createPending(library,input,key);g.deny(p);await assert.rejects(g.request.createPending(library,input,key),/FORBIDDEN/);assert.equal(g.state.users.length,1);}const f=await fixture({createPermissions:undefined});await assert.rejects(f.request.createPending(library,input,key),/FORBIDDEN/);});
+test('wrong library, duplicate email and final outbox failure do not leave partial state',async()=>{const f=await fixture();await assert.rejects(f.request.createPending(other,input,key),/LIBRARY_UNAVAILABLE/);assert.equal(f.state.users.length,0);f.failEvent('IDENTITY.INVITATION.CREATED');await assert.rejects(f.request.createPending(library,input,key),/outbox failed/);assert.deepEqual(f.state,{receipts:{},users:[],assignments:[],invitations:[],audit:[],outbox:[]});f.failEvent(null);await f.request.createPending(library,input,key);await assert.rejects(f.request.createPending(library,input,other),/CONFLICT/);assert.equal(f.state.users.length,1);});
+test('existing invitation command cannot create another live invite or bind cross-library user',async()=>{const f=await fixture();await f.request.createPending(library,input,key);const id=f.state.users[0].id;await assert.rejects(f.request.issue(library,id,other),/CONFLICT/);await assert.rejects(f.request.issue(other,id,other),/NOT_ELIGIBLE/);assert.equal(f.state.invitations.length,1);});
+test('new events carry metadata only and enforce registered scopes',()=>{for(const [type,aggregateType,lib] of [['IDENTITY.USER.CREATED','USER',null],['IDENTITY.INVITATION.CREATED','INVITATION',library],['AUTHORIZATION.ASSIGNMENT.CREATED','ASSIGNMENT',library]]){const p={aggregateId:other,revision:0,requestId,...(lib===null?{}:{libraryId:lib})};const row={event_id:actor,event_type:type,aggregate_id:other,schema_version:1,payload:p,log_payload:{...p},log_type:type,log_aggregate:other,log_aggregate_type:aggregateType,log_version:1,library_id:lib};assert.ok(readResourceChangeEvidence(row));row.library_id=lib===null?library:null;assert.equal(readResourceChangeEvidence(row),null);}});

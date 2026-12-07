@@ -13,5 +13,8 @@ export const SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_ROUTES = {
   SUPERADMIN_SYSTEM_PROFILE_URLS: SUPERADMIN_SYSTEM_PROFILE_URLS
 } as const;
 
-/** No verified API endpoint constants were supplied in this URL config. */
-export const SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API = {} as const;
+/** Verified backend API endpoints for `SuperadminLibrariesProfileConfigurationQueryController` & `CommandController`. */
+export const SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API = {
+  getProfile: '/api/v1/superadmin/libraries/profile',
+  updateProfile: '/api/v1/superadmin/libraries/profile',
+} as const;

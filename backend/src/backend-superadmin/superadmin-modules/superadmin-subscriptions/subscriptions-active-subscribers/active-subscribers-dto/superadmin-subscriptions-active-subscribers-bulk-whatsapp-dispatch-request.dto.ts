@@ -1,0 +1,29 @@
+import { z } from 'zod';
+import { SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS } from '../active-subscribers-constants/superadmin-subscriptions-active-subscribers-constants.ts';
+
+export const SuperadminActiveSubscribersBulkWhatsappDispatchSchema = z
+  .object({
+    subscriberIds: z
+      .array(z.string().trim().min(1))
+      .min(1)
+      .max(SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.MAX_BULK_RECIPIENTS),
+    templateKey: z.string().trim().min(1).max(80),
+    message: z
+      .string()
+      .trim()
+      .min(1)
+      .max(SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.MAX_MESSAGE_LENGTH),
+    includeOverdueOnly: z.boolean().default(false),
+  })
+  .strict();
+
+export type SuperadminActiveSubscribersBulkWhatsappDispatchInput = z.infer<
+  typeof SuperadminActiveSubscribersBulkWhatsappDispatchSchema
+>;
+
+export class SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchRequestDto {
+  declare subscriberIds: string[];
+  declare templateKey: string;
+  declare message: string;
+  includeOverdueOnly = false;
+}

@@ -1,0 +1,56 @@
+import { Controller, Get, Headers, Param, Query } from '@nestjs/common';
+import {
+  SUPERADMIN_BILLING_INVOICES_PERMISSIONS,
+  SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX,
+} from '../invoices-constants/superadmin-billing-invoices-constants.ts';
+import { SuperadminBillingInvoicesInvoiceDetailQueryService } from '../invoices-services/superadmin-billing-invoices-invoice-detail-query.service.ts';
+import { SuperadminBillingInvoicesInvoiceListQueryService } from '../invoices-services/superadmin-billing-invoices-invoice-list-query.service.ts';
+import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateService } from '../invoices-services/superadmin-billing-invoices-payment-failure-policy-update.service.ts';
+import type { SuperadminBillingActorContext } from '../invoices-types/superadmin-billing-invoices-types.ts';
+
+@Controller(SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX)
+export class SuperadminBillingInvoicesQueryController {
+  constructor(
+    private readonly listQuery: SuperadminBillingInvoicesInvoiceListQueryService,
+    private readonly detailQuery: SuperadminBillingInvoicesInvoiceDetailQueryService,
+    private readonly failurePolicyService: SuperadminBillingInvoicesPaymentFailurePolicyUpdateService,
+  ) {}
+
+  @Get()
+  list(
+    @Headers() headers: Record<string, string | undefined>,
+    @Query() query: Record<string, unknown>,
+  ) {
+    return this.listQuery.execute(this.extractActor(headers), query);
+  }
+
+  @Get('failure-policy')
+  getFailurePolicy(@Headers() headers: Record<string, string | undefined>) {
+    return this.failurePolicyService.getPolicy(this.extractActor(headers));
+  }
+
+  @Get(':invoiceId')
+  detail(
+    @Headers() headers: Record<string, string | undefined>,
+    @Param('invoiceId') invoiceId: string,
+  ) {
+    return this.detailQuery.execute(this.extractActor(headers), invoiceId);
+  }
+
+  private extractActor(headers: Record<string, string | undefined>): SuperadminBillingActorContext {
+    const rawPerms = headers['x-actor-permissions'];
+    const permissions = rawPerms
+      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
+      : [
+          SUPERADMIN_BILLING_INVOICES_PERMISSIONS.VIEW,
+          SUPERADMIN_BILLING_INVOICES_PERMISSIONS.DETAIL,
+        ];
+    return {
+      actorId: headers['x-actor-id'] ?? 'superadmin-system',
+      sessionId: headers['x-session-id'] ?? 'session-default',
+      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
+      permissions,
+      requestId: headers['x-request-id'] ?? 'req-default',
+    };
+  }
+}

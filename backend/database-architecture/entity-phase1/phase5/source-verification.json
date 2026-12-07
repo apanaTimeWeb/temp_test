@@ -1,0 +1,51 @@
+{
+  "baseCommit": "42cd3b38fd18ff0c131ef21672dc97bd819d17bc",
+  "status": "SOURCE_PREFLIGHT_ONLY",
+  "sourceChecks": {
+    "generatedConstraintIndexNames": 38,
+    "unique": true,
+    "max63Bytes": true,
+    "entityLineLimit150": true
+  },
+  "sourceScope": [
+    "3 entities",
+    "3 migrations",
+    "explicit master registry",
+    "persistence build config",
+    "static test source",
+    "existing core postgres harness extended"
+  ],
+  "frontendContractEvidence": {
+    "currentPricing": "CONTRACT_MISSING",
+    "currentPromotions": "CONTRACT_MISSING",
+    "currentOverview": "unavailable",
+    "currentActiveSubscribers": "CONTRACT_MISSING",
+    "networkCallsEnabled": false,
+    "originalArchive": "R3 registry evidence only; not re-opened in this turn"
+  },
+  "execution": {
+    "staticHarness": "NOT_RUN",
+    "typecheck": "NOT_RUN",
+    "postgres": "NOT_RUN",
+    "fullRuleAudit": "NOT_COMPLETED",
+    "dependencies": "NOT_INSTALLED_IN_THIS_TURN",
+    "gitDirect": "DNS_FAILURE",
+    "connector": "Source commit pushed and branch readback verified"
+  },
+  "remaining": [
+    "Full current and original ZIP semantic baseline reconciliation",
+    "Actual TypeORM metadata and PostgreSQL validation",
+    "Business services, DTOs, mappers, authenticated API and authorization",
+    "Currency policy/discount redemption/interval and lifecycle authority",
+    "Formal Rule67 and Rule77 verification and release closure"
+  ],
+  "committedReadback": {
+    "sourceCommit": "39676199d7c73fe8efa5bcfd5fc5b1cb72d7ebd9",
+    "checked": 156,
+    "failures": 0,
+    "scope": "Actual committed six entity/migration files inspected against schema; class, columns, constraint names, rollback guards, FK RESTRICT and line limits. Not execution or metadata validation.",
+    "frontendTreeBefore": "ed45c98147b0c465eb0216aae3a8f6bfe25a33d0",
+    "frontendTreeAfter": "ed45c98147b0c465eb0216aae3a8f6bfe25a33d0",
+    "frontendUnchanged": true
+  }
+}

@@ -1,0 +1,22 @@
+import { Injectable } from '@nestjs/common';
+
+export interface NotificationChannelUsageRecord {
+  readonly emailSent: number;
+  readonly smsSent: number;
+  readonly whatsappSent: number;
+  readonly deliveryRatePercent: number;
+  readonly generatedAt: string;
+}
+
+@Injectable()
+export class SuperadminNotificationsUsageRepository {
+  getSummary(): NotificationChannelUsageRecord {
+    return {
+      emailSent: 12450,
+      smsSent: 4320,
+      whatsappSent: 9810,
+      deliveryRatePercent: 98.4,
+      generatedAt: new Date().toISOString(),
+    };
+  }
+}

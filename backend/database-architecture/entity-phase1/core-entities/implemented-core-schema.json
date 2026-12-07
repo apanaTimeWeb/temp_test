@@ -1,0 +1,3084 @@
+{
+  "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
+  "scope": "16 selected platform core MASTER_DB entities; 76-table R3 proposal retained",
+  "approval": "User explicitly approved enterprise design decisions and requested integration guide for frontend corrections. Does not certify runtime or full mutual UI contract.",
+  "stats": {
+    "entities": 16,
+    "migrations": 8,
+    "columns": 175,
+    "foreignKeys": 16,
+    "logicalReferences": 1,
+    "uniqueConstraints": 12,
+    "partialUniqueIndexes": 3,
+    "checkConstraints": 28,
+    "indexes": 44,
+    "immutableTables": 4
+  },
+  "tables": [
+    {
+      "logicalId": "users",
+      "physicalName": "users",
+      "owner": "identity",
+      "placement": "MASTER_DB",
+      "entityPath": "backend/src/core/identity/repositories/core-users.entity.ts",
+      "className": "CoreUsersEntity",
+      "baseType": "BaseMasterEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "approved UUID generation pending",
+          "origin": "DERIVED_RULE_58"
+        },
+        {
+          "name": "display_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_users_directory.api.ts:12-17; types/SuperadminUsersDirectoryTypes.ts:19"
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_users_directory.api.ts:12-17; types/SuperadminUsersDirectoryTypes.ts:19"
+        },
+        {
+          "name": "username",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_users_directory.api.ts:12-17; types/SuperadminUsersDirectoryTypes.ts:19"
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_users_directory.api.ts:12-17; types/SuperadminUsersDirectoryTypes.ts:19"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_users_directory.api.ts:12-17; types/SuperadminUsersDirectoryTypes.ts:19"
+        },
+        {
+          "name": "revision",
+          "type": "int",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_users_directory.api.ts:12-17; types/SuperadminUsersDirectoryTypes.ts:19"
+        },
+        {
+          "name": "password_hash",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_users_directory.api.ts:12-17; types/SuperadminUsersDirectoryTypes.ts:19"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "DERIVED_RULE_29_58; lifecycle approval pending"
+        }
+      ],
+      "pk": "PK_users",
+      "unique": [
+        {
+          "name": "UQ_users_email",
+          "columns": [
+            "email"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "name": "CHK_users_rule_1",
+          "expression": "revision>=0"
+        },
+        {
+          "name": "CHK_users_rule_2",
+          "expression": "length(btrim(email)) > 0"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "IDX_users_status",
+          "columns": [
+            "status"
+          ]
+        },
+        {
+          "name": "IDX_users_created_at",
+          "columns": [
+            "created_at"
+          ]
+        }
+      ],
+      "partialUniqueIndexes": [],
+      "physicalForeignKeys": [],
+      "logicalReferences": [],
+      "immutable": false,
+      "source": {
+        "route": "app/frontend_superadmin/superadmin_users/users_directory/page.tsx",
+        "apiSources": "app/frontend_superadmin/superadmin_users/users_directory/api/superadmin_users_directory.api.ts",
+        "requirementEvidence": "api/superadmin_users_directory.api.ts:12-17; types/SuperadminUsersDirectoryTypes.ts:19",
+        "clientFunctions": "fetchSuperadminUsersDirectory, createSuperadminUserDirectory, updateSuperadminUserDirectory",
+        "evidenceClass": "VERIFIED_FRONTEND_REQUIREMENT_NOT_PHYSICAL_SCHEMA"
+      },
+      "verification": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "logicalId": "libraries",
+      "physicalName": "libraries",
+      "owner": "tenant-registry",
+      "placement": "MASTER_DB",
+      "entityPath": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts",
+      "className": "CoreLibrariesEntity",
+      "baseType": "BaseMasterEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "approved UUID generation pending",
+          "origin": "DERIVED_RULE_58"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_libraries_overview.api.ts:13-19; types/SuperadminLibrariesCreateAccountTypes.ts:4"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_libraries_overview.api.ts:13-19; types/SuperadminLibrariesCreateAccountTypes.ts:4"
+        },
+        {
+          "name": "city",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_libraries_overview.api.ts:13-19; types/SuperadminLibrariesCreateAccountTypes.ts:4"
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_libraries_overview.api.ts:13-19; types/SuperadminLibrariesCreateAccountTypes.ts:4"
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_libraries_overview.api.ts:13-19; types/SuperadminLibrariesCreateAccountTypes.ts:4"
+        },
+        {
+          "name": "postal_code",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_libraries_overview.api.ts:13-19; types/SuperadminLibrariesCreateAccountTypes.ts:4"
+        },
+        {
+          "name": "country_code",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_libraries_overview.api.ts:13-19; types/SuperadminLibrariesCreateAccountTypes.ts:4"
+        },
+        {
+          "name": "legal_business_name",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_libraries_overview.api.ts:13-19; types/SuperadminLibrariesCreateAccountTypes.ts:4"
+        },
+        {
+          "name": "owner_name",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_libraries_overview.api.ts:13-19; types/SuperadminLibrariesCreateAccountTypes.ts:4"
+        },
+        {
+          "name": "contact_email",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_libraries_overview.api.ts:13-19; types/SuperadminLibrariesCreateAccountTypes.ts:4"
+        },
+        {
+          "name": "contact_phone",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_libraries_overview.api.ts:13-19; types/SuperadminLibrariesCreateAccountTypes.ts:4"
+        },
+        {
+          "name": "tax_registration_number",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_libraries_overview.api.ts:13-19; types/SuperadminLibrariesCreateAccountTypes.ts:4"
+        },
+        {
+          "name": "timezone",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_libraries_overview.api.ts:13-19; types/SuperadminLibrariesCreateAccountTypes.ts:4"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_libraries_overview.api.ts:13-19; types/SuperadminLibrariesCreateAccountTypes.ts:4"
+        },
+        {
+          "name": "revision",
+          "type": "int",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_libraries_overview.api.ts:13-19; types/SuperadminLibrariesCreateAccountTypes.ts:4"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "DERIVED_RULE_29_58; lifecycle approval pending"
+        },
+        {
+          "name": "website_url",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "OWNER_APPROVED_ENTERPRISE_DESIGN"
+        }
+      ],
+      "pk": "PK_libraries",
+      "unique": [
+        {
+          "name": "UQ_libraries_code",
+          "columns": [
+            "code"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "name": "CHK_libraries_rule_1",
+          "expression": "revision>=0"
+        },
+        {
+          "name": "CHK_libraries_rule_2",
+          "expression": "status IN ('DRAFT','ACTIVE','TRIAL','MAINTENANCE','SUSPENDED')"
+        },
+        {
+          "name": "CHK_libraries_rule_3",
+          "expression": "status = 'DRAFT' OR (timezone IS NOT NULL AND length(btrim(timezone)) > 0)"
+        },
+        {
+          "name": "CHK_libraries_rule_4",
+          "expression": "length(btrim(code)) > 0"
+        },
+        {
+          "name": "CHK_libraries_rule_5",
+          "expression": "length(btrim(name)) > 0"
+        },
+        {
+          "name": "CHK_libraries_rule_6",
+          "expression": "length(btrim(city)) > 0"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "IDX_libraries_status",
+          "columns": [
+            "status"
+          ]
+        },
+        {
+          "name": "IDX_libraries_created_at",
+          "columns": [
+            "created_at"
+          ]
+        }
+      ],
+      "partialUniqueIndexes": [],
+      "physicalForeignKeys": [],
+      "logicalReferences": [],
+      "immutable": false,
+      "source": {
+        "route": "app/frontend_superadmin/superadmin_libraries/libraries_overview/page.tsx",
+        "apiSources": "app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api.ts",
+        "requirementEvidence": "api/superadmin_libraries_overview.api.ts:13-19; types/SuperadminLibrariesCreateAccountTypes.ts:4",
+        "clientFunctions": "fetchSuperadminLibrariesDirectory, createSuperadminLibraryDirectory, updateSuperadminLibraryDirectory",
+        "evidenceClass": "VERIFIED_FRONTEND_REQUIREMENT_NOT_PHYSICAL_SCHEMA"
+      },
+      "verification": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "logicalId": "tenant_database_registries",
+      "physicalName": "tenant_database_registries",
+      "owner": "tenant-registry",
+      "placement": "MASTER_DB",
+      "entityPath": "backend/src/core/tenant-registry/repositories/core-tenant-database-registries.entity.ts",
+      "className": "CoreTenantDatabaseRegistriesEntity",
+      "baseType": "BaseMutableEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "approved UUID generation pending",
+          "origin": "DERIVED_RULE_58"
+        },
+        {
+          "name": "library_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 39 lifecycle and provisioning"
+        },
+        {
+          "name": "database_identifier",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 39 lifecycle and provisioning"
+        },
+        {
+          "name": "schema_version",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 39 lifecycle and provisioning"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 39 lifecycle and provisioning"
+        },
+        {
+          "name": "provisioning_attempt_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 39 lifecycle and provisioning"
+        },
+        {
+          "name": "backup_policy_ref",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 39 lifecycle and provisioning"
+        },
+        {
+          "name": "verified_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 39 lifecycle and provisioning"
+        },
+        {
+          "name": "revision",
+          "type": "int",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 39 lifecycle and provisioning"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        }
+      ],
+      "pk": "PK_tenant_database_registries",
+      "unique": [
+        {
+          "name": "UQ_tenant_database_registries_library_id",
+          "columns": [
+            "library_id"
+          ]
+        },
+        {
+          "name": "UQ_tenant_database_registries_database_identifier",
+          "columns": [
+            "database_identifier"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "name": "CHK_tenant_database_registries_rule_1",
+          "expression": "revision>=0"
+        },
+        {
+          "name": "CHK_tenant_database_registries_rule_2",
+          "expression": "database_identifier ~ '^[a-z][a-z0-9_]{0,62}$'"
+        },
+        {
+          "name": "CHK_tenant_database_registries_rule_3",
+          "expression": "status IN ('REQUESTED','PROVISIONING','MIGRATING','VERIFYING','ACTIVE','PROVISIONING_FAILED','MIGRATION_FAILED','SUSPENDED','DELETION_PENDING')"
+        },
+        {
+          "name": "CHK_tenant_database_registries_rule_4",
+          "expression": "status <> 'ACTIVE' OR (schema_version IS NOT NULL AND verified_at IS NOT NULL)"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "IDX_tenant_database_registries_status",
+          "columns": [
+            "status"
+          ]
+        },
+        {
+          "name": "IDX_tenant_database_registries_created_at",
+          "columns": [
+            "created_at"
+          ]
+        }
+      ],
+      "partialUniqueIndexes": [],
+      "physicalForeignKeys": [
+        {
+          "from": "tenant_database_registries",
+          "column": "library_id",
+          "to": "libraries",
+          "nullable": false,
+          "sourceDatabase": "MASTER_DB",
+          "targetDatabase": "MASTER_DB",
+          "targetColumn": "id",
+          "relationType": "PROPOSED_PHYSICAL_FK",
+          "cardinality": "ONE_TO_ONE",
+          "parentOptional": false,
+          "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+          "constraintName": "FK_tenant_database_registries_libraries_library_id",
+          "status": "NOT_VERIFIED",
+          "additionalGuard": null,
+          "fromPhysicalTable": "tenant_database_registries",
+          "toPhysicalTable": "libraries",
+          "name": "FK_tenant_database_registries_libraries_library_id"
+        }
+      ],
+      "logicalReferences": [],
+      "immutable": false,
+      "source": {
+        "route": "app/frontend_superadmin/superadmin_libraries/libraries_overview/page.tsx",
+        "apiSources": "app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api.ts",
+        "requirementEvidence": "Rule 39 lifecycle and provisioning",
+        "clientFunctions": "fetchSuperadminLibrariesDirectory, createSuperadminLibraryDirectory, updateSuperadminLibraryDirectory",
+        "evidenceClass": "VERIFIED_FRONTEND_REQUIREMENT_NOT_PHYSICAL_SCHEMA"
+      },
+      "verification": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "logicalId": "tenant_provisioning_attempts",
+      "physicalName": "tenant_provisioning_attempts",
+      "owner": "tenant-registry",
+      "placement": "MASTER_DB",
+      "entityPath": "backend/src/core/tenant-registry/repositories/core-tenant-provisioning-attempts.entity.ts",
+      "className": "CoreTenantProvisioningAttemptsEntity",
+      "baseType": "ImmutableBaseEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "approved UUID generation pending",
+          "origin": "DERIVED_RULE_58"
+        },
+        {
+          "name": "library_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 39 lifecycle; types/SuperadminLibrariesCreateAccountTypes.ts:66"
+        },
+        {
+          "name": "attempt_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 39 lifecycle; types/SuperadminLibrariesCreateAccountTypes.ts:66"
+        },
+        {
+          "name": "stage",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 39 lifecycle; types/SuperadminLibrariesCreateAccountTypes.ts:66"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 39 lifecycle; types/SuperadminLibrariesCreateAccountTypes.ts:66"
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 39 lifecycle; types/SuperadminLibrariesCreateAccountTypes.ts:66"
+        },
+        {
+          "name": "error_code",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 39 lifecycle; types/SuperadminLibrariesCreateAccountTypes.ts:66"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        }
+      ],
+      "pk": "PK_tenant_provisioning_attempts",
+      "unique": [
+        {
+          "name": "UQ_tenant_provisioning_attempts_attempt_id_stage_occurred_at",
+          "columns": [
+            "attempt_id",
+            "stage",
+            "occurred_at"
+          ]
+        }
+      ],
+      "checks": [],
+      "indexes": [
+        {
+          "name": "IDX_tenant_provisioning_attempts_library_id",
+          "columns": [
+            "library_id"
+          ]
+        },
+        {
+          "name": "IDX_tenant_provisioning_attempts_status",
+          "columns": [
+            "status"
+          ]
+        },
+        {
+          "name": "IDX_tenant_provisioning_attempts_occurred_at",
+          "columns": [
+            "occurred_at"
+          ]
+        },
+        {
+          "name": "IDX_tenant_provisioning_attempts_created_at",
+          "columns": [
+            "created_at"
+          ]
+        }
+      ],
+      "partialUniqueIndexes": [],
+      "physicalForeignKeys": [
+        {
+          "from": "tenant_provisioning_attempts",
+          "column": "library_id",
+          "to": "libraries",
+          "nullable": false,
+          "sourceDatabase": "MASTER_DB",
+          "targetDatabase": "MASTER_DB",
+          "targetColumn": "id",
+          "relationType": "PROPOSED_PHYSICAL_FK",
+          "cardinality": "MANY_TO_ONE",
+          "parentOptional": false,
+          "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+          "constraintName": "FK_tenant_provisioning_attempts_libraries_library_id",
+          "status": "NOT_VERIFIED",
+          "additionalGuard": null,
+          "fromPhysicalTable": "tenant_provisioning_attempts",
+          "toPhysicalTable": "libraries",
+          "name": "FK_tenant_provisioning_attempts_libraries_library_id"
+        }
+      ],
+      "logicalReferences": [],
+      "immutable": true,
+      "source": {
+        "route": "app/frontend_superadmin/superadmin_libraries/libraries_overview/page.tsx",
+        "apiSources": "app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api.ts",
+        "requirementEvidence": "Rule 39 lifecycle; types/SuperadminLibrariesCreateAccountTypes.ts:66",
+        "clientFunctions": "fetchSuperadminLibrariesDirectory, createSuperadminLibraryDirectory, updateSuperadminLibraryDirectory",
+        "evidenceClass": "VERIFIED_FRONTEND_REQUIREMENT_NOT_PHYSICAL_SCHEMA"
+      },
+      "verification": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "logicalId": "roles",
+      "physicalName": "roles",
+      "owner": "authorization",
+      "placement": "MASTER_DB",
+      "entityPath": "backend/src/core/authorization/repositories/core-roles.entity.ts",
+      "className": "CoreRolesEntity",
+      "baseType": "BaseMasterEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "approved UUID generation pending",
+          "origin": "DERIVED_RULE_58"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_users_roles_permissions.api.ts:12-16; types/SuperadminRolesPermissionsManagementTypes.ts:33"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_users_roles_permissions.api.ts:12-16; types/SuperadminRolesPermissionsManagementTypes.ts:33"
+        },
+        {
+          "name": "role_category",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_users_roles_permissions.api.ts:12-16; types/SuperadminRolesPermissionsManagementTypes.ts:33"
+        },
+        {
+          "name": "scope",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_users_roles_permissions.api.ts:12-16; types/SuperadminRolesPermissionsManagementTypes.ts:33"
+        },
+        {
+          "name": "is_system_role",
+          "type": "bool",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_users_roles_permissions.api.ts:12-16; types/SuperadminRolesPermissionsManagementTypes.ts:33"
+        },
+        {
+          "name": "temporary_expiry_allowed",
+          "type": "bool",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_users_roles_permissions.api.ts:12-16; types/SuperadminRolesPermissionsManagementTypes.ts:33"
+        },
+        {
+          "name": "revision",
+          "type": "int",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_users_roles_permissions.api.ts:12-16; types/SuperadminRolesPermissionsManagementTypes.ts:33"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "DERIVED_RULE_29_58; lifecycle approval pending"
+        }
+      ],
+      "pk": "PK_roles",
+      "unique": [],
+      "checks": [
+        {
+          "name": "CHK_roles_rule_1",
+          "expression": "revision>=0"
+        },
+        {
+          "name": "CHK_roles_rule_2",
+          "expression": "length(btrim(name)) > 0"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "IDX_roles_created_at",
+          "columns": [
+            "created_at"
+          ]
+        }
+      ],
+      "partialUniqueIndexes": [],
+      "physicalForeignKeys": [],
+      "logicalReferences": [],
+      "immutable": false,
+      "source": {
+        "route": "app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx",
+        "apiSources": "app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api.ts",
+        "requirementEvidence": "api/superadmin_users_roles_permissions.api.ts:12-16; types/SuperadminRolesPermissionsManagementTypes.ts:33",
+        "clientFunctions": "fetchSuperadminUsersRoles, createSuperadminUserRole, updateSuperadminUserRole",
+        "evidenceClass": "VERIFIED_FRONTEND_REQUIREMENT_NOT_PHYSICAL_SCHEMA"
+      },
+      "verification": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "logicalId": "permissions",
+      "physicalName": "permissions",
+      "owner": "authorization",
+      "placement": "MASTER_DB",
+      "entityPath": "backend/src/core/authorization/repositories/core-permissions.entity.ts",
+      "className": "CorePermissionsEntity",
+      "baseType": "BaseMasterEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "approved UUID generation pending",
+          "origin": "DERIVED_RULE_58"
+        },
+        {
+          "name": "permission_key",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminRolesPermissionsManagementTypes.ts:88-99; Rule 83"
+        },
+        {
+          "name": "module_key",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminRolesPermissionsManagementTypes.ts:88-99; Rule 83"
+        },
+        {
+          "name": "action_key",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminRolesPermissionsManagementTypes.ts:88-99; Rule 83"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminRolesPermissionsManagementTypes.ts:88-99; Rule 83"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "DERIVED_RULE_29_58; lifecycle approval pending"
+        }
+      ],
+      "pk": "PK_permissions",
+      "unique": [
+        {
+          "name": "UQ_permissions_permission_key",
+          "columns": [
+            "permission_key"
+          ]
+        }
+      ],
+      "checks": [],
+      "indexes": [
+        {
+          "name": "IDX_permissions_created_at",
+          "columns": [
+            "created_at"
+          ]
+        }
+      ],
+      "partialUniqueIndexes": [],
+      "physicalForeignKeys": [],
+      "logicalReferences": [],
+      "immutable": false,
+      "source": {
+        "route": "app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx",
+        "apiSources": "app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api.ts",
+        "requirementEvidence": "types/SuperadminRolesPermissionsManagementTypes.ts:88-99; Rule 83",
+        "clientFunctions": "fetchSuperadminUsersRoles, createSuperadminUserRole, updateSuperadminUserRole",
+        "evidenceClass": "VERIFIED_FRONTEND_REQUIREMENT_NOT_PHYSICAL_SCHEMA"
+      },
+      "verification": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "logicalId": "permission_role_assignments",
+      "physicalName": "permission_role_assignments",
+      "owner": "authorization",
+      "placement": "MASTER_DB",
+      "entityPath": "backend/src/core/authorization/repositories/core-permission-role-assignments.entity.ts",
+      "className": "CorePermissionRoleAssignmentsEntity",
+      "baseType": "BaseMasterEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "approved UUID generation pending",
+          "origin": "DERIVED_RULE_58"
+        },
+        {
+          "name": "role_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminRolesPermissionsManagementTypes.ts:33-44,88-99"
+        },
+        {
+          "name": "permission_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminRolesPermissionsManagementTypes.ts:33-44,88-99"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "DERIVED_RULE_29_58; lifecycle approval pending"
+        }
+      ],
+      "pk": "PK_permission_role_assignments",
+      "unique": [
+        {
+          "name": "UQ_permission_role_assignments_role_id_permission_id",
+          "columns": [
+            "role_id",
+            "permission_id"
+          ]
+        }
+      ],
+      "checks": [],
+      "indexes": [
+        {
+          "name": "IDX_permission_role_assignments_role_id",
+          "columns": [
+            "role_id"
+          ]
+        },
+        {
+          "name": "IDX_permission_role_assignments_permission_id",
+          "columns": [
+            "permission_id"
+          ]
+        },
+        {
+          "name": "IDX_permission_role_assignments_created_at",
+          "columns": [
+            "created_at"
+          ]
+        }
+      ],
+      "partialUniqueIndexes": [],
+      "physicalForeignKeys": [
+        {
+          "from": "permission_role_assignments",
+          "column": "role_id",
+          "to": "roles",
+          "nullable": false,
+          "sourceDatabase": "MASTER_DB",
+          "targetDatabase": "MASTER_DB",
+          "targetColumn": "id",
+          "relationType": "PROPOSED_PHYSICAL_FK",
+          "cardinality": "MANY_TO_ONE",
+          "parentOptional": false,
+          "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+          "constraintName": "FK_permission_role_assignments_roles_role_id",
+          "status": "NOT_VERIFIED",
+          "additionalGuard": null,
+          "fromPhysicalTable": "permission_role_assignments",
+          "toPhysicalTable": "roles",
+          "name": "FK_permission_role_assignments_roles_role_id"
+        },
+        {
+          "from": "permission_role_assignments",
+          "column": "permission_id",
+          "to": "permissions",
+          "nullable": false,
+          "sourceDatabase": "MASTER_DB",
+          "targetDatabase": "MASTER_DB",
+          "targetColumn": "id",
+          "relationType": "PROPOSED_PHYSICAL_FK",
+          "cardinality": "MANY_TO_ONE",
+          "parentOptional": false,
+          "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+          "constraintName": "FK_permission_role_assignments_permissions_permission_id",
+          "status": "NOT_VERIFIED",
+          "additionalGuard": null,
+          "fromPhysicalTable": "permission_role_assignments",
+          "toPhysicalTable": "permissions",
+          "name": "FK_permission_role_assignments_permissions_permission_id"
+        }
+      ],
+      "logicalReferences": [],
+      "immutable": false,
+      "source": {
+        "route": "app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx",
+        "apiSources": "app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api.ts",
+        "requirementEvidence": "types/SuperadminRolesPermissionsManagementTypes.ts:33-44,88-99",
+        "clientFunctions": "fetchSuperadminUsersRoles, createSuperadminUserRole, updateSuperadminUserRole",
+        "evidenceClass": "VERIFIED_FRONTEND_REQUIREMENT_NOT_PHYSICAL_SCHEMA"
+      },
+      "verification": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "logicalId": "role_user_assignments",
+      "physicalName": "role_user_assignments",
+      "owner": "authorization",
+      "placement": "MASTER_DB",
+      "entityPath": "backend/src/core/authorization/repositories/core-role-user-assignments.entity.ts",
+      "className": "CoreRoleUserAssignmentsEntity",
+      "baseType": "BaseMasterEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "approved UUID generation pending",
+          "origin": "DERIVED_RULE_58"
+        },
+        {
+          "name": "role_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminRolesPermissionsManagementTypes.ts:66-85; users_directory/types/SuperadminUsersDirectoryTypes.ts:19"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminRolesPermissionsManagementTypes.ts:66-85; users_directory/types/SuperadminUsersDirectoryTypes.ts:19"
+        },
+        {
+          "name": "library_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminRolesPermissionsManagementTypes.ts:66-85; users_directory/types/SuperadminUsersDirectoryTypes.ts:19"
+        },
+        {
+          "name": "branch_ref_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminRolesPermissionsManagementTypes.ts:66-85; users_directory/types/SuperadminUsersDirectoryTypes.ts:19"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminRolesPermissionsManagementTypes.ts:66-85; users_directory/types/SuperadminUsersDirectoryTypes.ts:19"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "DERIVED_RULE_29_58; lifecycle approval pending"
+        }
+      ],
+      "pk": "PK_role_user_assignments",
+      "unique": [],
+      "checks": [
+        {
+          "name": "CHK_role_user_assignments_rule_1",
+          "expression": "branch_ref_id IS NULL OR library_id IS NOT NULL"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "IDX_role_user_assignments_role_id",
+          "columns": [
+            "role_id"
+          ]
+        },
+        {
+          "name": "IDX_role_user_assignments_user_id",
+          "columns": [
+            "user_id"
+          ]
+        },
+        {
+          "name": "IDX_role_user_assignments_library_id",
+          "columns": [
+            "library_id"
+          ]
+        },
+        {
+          "name": "IDX_role_user_assignments_branch_ref_id",
+          "columns": [
+            "branch_ref_id"
+          ]
+        },
+        {
+          "name": "IDX_role_user_assignments_created_at",
+          "columns": [
+            "created_at"
+          ]
+        },
+        {
+          "name": "IDX_role_user_assignments_expires_at",
+          "columns": [
+            "expires_at"
+          ]
+        }
+      ],
+      "partialUniqueIndexes": [
+        {
+          "name": "UQ_role_user_assignments_platform_live",
+          "columns": [
+            "role_id",
+            "user_id"
+          ],
+          "where": "deleted_at IS NULL AND library_id IS NULL AND branch_ref_id IS NULL"
+        },
+        {
+          "name": "UQ_role_user_assignments_library_live",
+          "columns": [
+            "role_id",
+            "user_id",
+            "library_id"
+          ],
+          "where": "deleted_at IS NULL AND library_id IS NOT NULL AND branch_ref_id IS NULL"
+        },
+        {
+          "name": "UQ_role_user_assignments_branch_live",
+          "columns": [
+            "role_id",
+            "user_id",
+            "library_id",
+            "branch_ref_id"
+          ],
+          "where": "deleted_at IS NULL AND library_id IS NOT NULL AND branch_ref_id IS NOT NULL"
+        }
+      ],
+      "physicalForeignKeys": [
+        {
+          "from": "role_user_assignments",
+          "column": "role_id",
+          "to": "roles",
+          "nullable": false,
+          "sourceDatabase": "MASTER_DB",
+          "targetDatabase": "MASTER_DB",
+          "targetColumn": "id",
+          "relationType": "PROPOSED_PHYSICAL_FK",
+          "cardinality": "MANY_TO_ONE",
+          "parentOptional": false,
+          "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+          "constraintName": "FK_role_user_assignments_roles_role_id",
+          "status": "NOT_VERIFIED",
+          "additionalGuard": null,
+          "fromPhysicalTable": "role_user_assignments",
+          "toPhysicalTable": "roles",
+          "name": "FK_role_user_assignments_roles_role_id"
+        },
+        {
+          "from": "role_user_assignments",
+          "column": "user_id",
+          "to": "users",
+          "nullable": false,
+          "sourceDatabase": "MASTER_DB",
+          "targetDatabase": "MASTER_DB",
+          "targetColumn": "id",
+          "relationType": "PROPOSED_PHYSICAL_FK",
+          "cardinality": "MANY_TO_ONE",
+          "parentOptional": false,
+          "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+          "constraintName": "FK_role_user_assignments_users_user_id",
+          "status": "NOT_VERIFIED",
+          "additionalGuard": null,
+          "fromPhysicalTable": "role_user_assignments",
+          "toPhysicalTable": "users",
+          "name": "FK_role_user_assignments_users_user_id"
+        },
+        {
+          "from": "role_user_assignments",
+          "column": "library_id",
+          "to": "libraries",
+          "nullable": true,
+          "sourceDatabase": "MASTER_DB",
+          "targetDatabase": "MASTER_DB",
+          "targetColumn": "id",
+          "relationType": "PROPOSED_PHYSICAL_FK",
+          "cardinality": "MANY_TO_ONE",
+          "parentOptional": true,
+          "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+          "constraintName": "FK_role_user_assignments_libraries_library_id",
+          "status": "NOT_VERIFIED",
+          "additionalGuard": null,
+          "fromPhysicalTable": "role_user_assignments",
+          "toPhysicalTable": "libraries",
+          "name": "FK_role_user_assignments_libraries_library_id"
+        }
+      ],
+      "logicalReferences": [
+        {
+          "from": "role_user_assignments",
+          "column": "branch_ref_id",
+          "to": "branches",
+          "nullable": true,
+          "sourceDatabase": "MASTER_DB",
+          "targetDatabase": "TENANT_DB",
+          "targetColumn": "id",
+          "relationType": "INDEXED_LOGICAL_UUID",
+          "cardinality": "MANY_TO_ONE",
+          "parentOptional": true,
+          "deleteBehavior": "APPLICATION_VALIDATION_ONLY",
+          "constraintName": null,
+          "status": "NOT_VERIFIED",
+          "additionalGuard": null,
+          "fromPhysicalTable": "role_user_assignments",
+          "toPhysicalTable": "branches"
+        }
+      ],
+      "immutable": false,
+      "source": {
+        "route": "app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx",
+        "apiSources": "app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api.ts",
+        "requirementEvidence": "types/SuperadminRolesPermissionsManagementTypes.ts:66-85; users_directory/types/SuperadminUsersDirectoryTypes.ts:19",
+        "clientFunctions": "fetchSuperadminUsersRoles, createSuperadminUserRole, updateSuperadminUserRole",
+        "evidenceClass": "VERIFIED_FRONTEND_REQUIREMENT_NOT_PHYSICAL_SCHEMA"
+      },
+      "verification": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "logicalId": "user_sessions",
+      "physicalName": "user_sessions",
+      "owner": "identity",
+      "placement": "MASTER_DB",
+      "entityPath": "backend/src/core/identity/repositories/core-user-sessions.entity.ts",
+      "className": "CoreUserSessionsEntity",
+      "baseType": "BaseMasterEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "approved UUID generation pending",
+          "origin": "DERIVED_RULE_58"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_security_active_sessions.api.ts:12-18; users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes.ts:46-54"
+        },
+        {
+          "name": "device",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_security_active_sessions.api.ts:12-18; users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes.ts:46-54"
+        },
+        {
+          "name": "last_seen_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_security_active_sessions.api.ts:12-18; users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes.ts:46-54"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_security_active_sessions.api.ts:12-18; users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes.ts:46-54"
+        },
+        {
+          "name": "started_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_security_active_sessions.api.ts:12-18; users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes.ts:46-54"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_security_active_sessions.api.ts:12-18; users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes.ts:46-54"
+        },
+        {
+          "name": "revoked_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_security_active_sessions.api.ts:12-18; users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes.ts:46-54"
+        },
+        {
+          "name": "session_token_hash",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_security_active_sessions.api.ts:12-18; users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes.ts:46-54"
+        },
+        {
+          "name": "revision",
+          "type": "int",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_security_active_sessions.api.ts:12-18; users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes.ts:46-54"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "DERIVED_RULE_29_58; lifecycle approval pending"
+        }
+      ],
+      "pk": "PK_user_sessions",
+      "unique": [],
+      "checks": [
+        {
+          "name": "CHK_user_sessions_rule_1",
+          "expression": "revision>=0"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "IDX_user_sessions_user_id",
+          "columns": [
+            "user_id"
+          ]
+        },
+        {
+          "name": "IDX_user_sessions_status",
+          "columns": [
+            "status"
+          ]
+        },
+        {
+          "name": "IDX_user_sessions_created_at",
+          "columns": [
+            "created_at"
+          ]
+        },
+        {
+          "name": "IDX_user_sessions_expires_at",
+          "columns": [
+            "expires_at"
+          ]
+        }
+      ],
+      "partialUniqueIndexes": [],
+      "physicalForeignKeys": [
+        {
+          "from": "user_sessions",
+          "column": "user_id",
+          "to": "users",
+          "nullable": false,
+          "sourceDatabase": "MASTER_DB",
+          "targetDatabase": "MASTER_DB",
+          "targetColumn": "id",
+          "relationType": "PROPOSED_PHYSICAL_FK",
+          "cardinality": "MANY_TO_ONE",
+          "parentOptional": false,
+          "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+          "constraintName": "FK_user_sessions_users_user_id",
+          "status": "NOT_VERIFIED",
+          "additionalGuard": null,
+          "fromPhysicalTable": "user_sessions",
+          "toPhysicalTable": "users",
+          "name": "FK_user_sessions_users_user_id"
+        }
+      ],
+      "logicalReferences": [],
+      "immutable": false,
+      "source": {
+        "route": "app/frontend_superadmin/superadmin_security/security_active_sessions/page.tsx",
+        "apiSources": "app/frontend_superadmin/superadmin_security/security_active_sessions/api/superadmin_security_active_sessions.api.ts",
+        "requirementEvidence": "api/superadmin_security_active_sessions.api.ts:12-18; users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes.ts:46-54",
+        "clientFunctions": "fetchSuperadminSecuritySessions",
+        "evidenceClass": "VERIFIED_FRONTEND_REQUIREMENT_NOT_PHYSICAL_SCHEMA"
+      },
+      "verification": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "logicalId": "user_login_attempts",
+      "physicalName": "user_login_attempts",
+      "owner": "identity",
+      "placement": "MASTER_DB",
+      "entityPath": "backend/src/core/identity/repositories/core-user-login-attempts.entity.ts",
+      "className": "CoreUserLoginAttemptsEntity",
+      "baseType": "ImmutableBaseEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "approved UUID generation pending",
+          "origin": "DERIVED_RULE_58"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminRolesPermissionsManagementTypes.ts:56-64"
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminRolesPermissionsManagementTypes.ts:56-64"
+        },
+        {
+          "name": "ip_address",
+          "type": "inet",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminRolesPermissionsManagementTypes.ts:56-64"
+        },
+        {
+          "name": "device",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminRolesPermissionsManagementTypes.ts:56-64"
+        },
+        {
+          "name": "browser",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminRolesPermissionsManagementTypes.ts:56-64"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminRolesPermissionsManagementTypes.ts:56-64"
+        },
+        {
+          "name": "failure_reason",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminRolesPermissionsManagementTypes.ts:56-64"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        }
+      ],
+      "pk": "PK_user_login_attempts",
+      "unique": [],
+      "checks": [],
+      "indexes": [
+        {
+          "name": "IDX_user_login_attempts_user_id",
+          "columns": [
+            "user_id"
+          ]
+        },
+        {
+          "name": "IDX_user_login_attempts_status",
+          "columns": [
+            "status"
+          ]
+        },
+        {
+          "name": "IDX_user_login_attempts_occurred_at",
+          "columns": [
+            "occurred_at"
+          ]
+        },
+        {
+          "name": "IDX_user_login_attempts_created_at",
+          "columns": [
+            "created_at"
+          ]
+        }
+      ],
+      "partialUniqueIndexes": [],
+      "physicalForeignKeys": [
+        {
+          "from": "user_login_attempts",
+          "column": "user_id",
+          "to": "users",
+          "nullable": true,
+          "sourceDatabase": "MASTER_DB",
+          "targetDatabase": "MASTER_DB",
+          "targetColumn": "id",
+          "relationType": "PROPOSED_PHYSICAL_FK",
+          "cardinality": "MANY_TO_ONE",
+          "parentOptional": true,
+          "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+          "constraintName": "FK_user_login_attempts_users_user_id",
+          "status": "NOT_VERIFIED",
+          "additionalGuard": null,
+          "fromPhysicalTable": "user_login_attempts",
+          "toPhysicalTable": "users",
+          "name": "FK_user_login_attempts_users_user_id"
+        }
+      ],
+      "logicalReferences": [],
+      "immutable": true,
+      "source": {
+        "route": "app/frontend_superadmin/superadmin_users/users_roles_permissions/page.tsx",
+        "apiSources": "app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api.ts",
+        "requirementEvidence": "types/SuperadminRolesPermissionsManagementTypes.ts:56-64",
+        "clientFunctions": "fetchSuperadminUsersRoles, createSuperadminUserRole, updateSuperadminUserRole",
+        "evidenceClass": "VERIFIED_FRONTEND_REQUIREMENT_NOT_PHYSICAL_SCHEMA"
+      },
+      "verification": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "logicalId": "user_mfa_enrollments",
+      "physicalName": "user_mfa_enrollments",
+      "owner": "identity",
+      "placement": "MASTER_DB",
+      "entityPath": "backend/src/core/identity/repositories/core-user-mfa-enrollments.entity.ts",
+      "className": "CoreUserMfaEnrollmentsEntity",
+      "baseType": "BaseMasterEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "approved UUID generation pending",
+          "origin": "DERIVED_RULE_58"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminSecurityMfaPolicyPanelsComponentTypes.ts:7-17"
+        },
+        {
+          "name": "method",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminSecurityMfaPolicyPanelsComponentTypes.ts:7-17"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminSecurityMfaPolicyPanelsComponentTypes.ts:7-17"
+        },
+        {
+          "name": "enrolled_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminSecurityMfaPolicyPanelsComponentTypes.ts:7-17"
+        },
+        {
+          "name": "last_verified_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminSecurityMfaPolicyPanelsComponentTypes.ts:7-17"
+        },
+        {
+          "name": "secret_ref",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "types/SuperadminSecurityMfaPolicyPanelsComponentTypes.ts:7-17"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "DERIVED_RULE_29_58; lifecycle approval pending"
+        }
+      ],
+      "pk": "PK_user_mfa_enrollments",
+      "unique": [
+        {
+          "name": "UQ_user_mfa_enrollments_user_id_method",
+          "columns": [
+            "user_id",
+            "method"
+          ]
+        }
+      ],
+      "checks": [],
+      "indexes": [
+        {
+          "name": "IDX_user_mfa_enrollments_user_id",
+          "columns": [
+            "user_id"
+          ]
+        },
+        {
+          "name": "IDX_user_mfa_enrollments_status",
+          "columns": [
+            "status"
+          ]
+        },
+        {
+          "name": "IDX_user_mfa_enrollments_created_at",
+          "columns": [
+            "created_at"
+          ]
+        }
+      ],
+      "partialUniqueIndexes": [],
+      "physicalForeignKeys": [
+        {
+          "from": "user_mfa_enrollments",
+          "column": "user_id",
+          "to": "users",
+          "nullable": false,
+          "sourceDatabase": "MASTER_DB",
+          "targetDatabase": "MASTER_DB",
+          "targetColumn": "id",
+          "relationType": "PROPOSED_PHYSICAL_FK",
+          "cardinality": "MANY_TO_ONE",
+          "parentOptional": false,
+          "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+          "constraintName": "FK_user_mfa_enrollments_users_user_id",
+          "status": "NOT_VERIFIED",
+          "additionalGuard": null,
+          "fromPhysicalTable": "user_mfa_enrollments",
+          "toPhysicalTable": "users",
+          "name": "FK_user_mfa_enrollments_users_user_id"
+        }
+      ],
+      "logicalReferences": [],
+      "immutable": false,
+      "source": {
+        "route": "app/frontend_superadmin/superadmin_security/security_mfa/page.tsx",
+        "apiSources": "app/frontend_superadmin/superadmin_security/security_mfa/api/superadmin_security_mfa.api.ts",
+        "requirementEvidence": "types/SuperadminSecurityMfaPolicyPanelsComponentTypes.ts:7-17",
+        "clientFunctions": "fetchSuperadminSecurityMfa, updateSuperadminSecurityMfa",
+        "evidenceClass": "VERIFIED_FRONTEND_REQUIREMENT_NOT_PHYSICAL_SCHEMA"
+      },
+      "verification": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "logicalId": "user_invitations",
+      "physicalName": "user_invitations",
+      "owner": "identity",
+      "placement": "MASTER_DB",
+      "entityPath": "backend/src/core/identity/repositories/core-user-invitations.entity.ts",
+      "className": "CoreUserInvitationsEntity",
+      "baseType": "BaseMutableEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "library_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "recipient_email",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "token_digest",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "consumed_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "revoked_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        }
+      ],
+      "pk": "PK_user_invitations",
+      "unique": [
+        {
+          "name": "UQ_user_invitations_token_digest",
+          "columns": [
+            "token_digest"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "name": "CHK_user_invitations_rule_1",
+          "expression": "consumed_at IS NULL OR consumed_at <= expires_at"
+        },
+        {
+          "name": "CHK_user_invitations_rule_2",
+          "expression": "expires_at > created_at"
+        },
+        {
+          "name": "CHK_user_invitations_rule_3",
+          "expression": "consumed_at IS NULL OR consumed_at >= created_at"
+        },
+        {
+          "name": "CHK_user_invitations_rule_4",
+          "expression": "revoked_at IS NULL OR revoked_at >= created_at"
+        },
+        {
+          "name": "CHK_user_invitations_rule_5",
+          "expression": "NOT (consumed_at IS NOT NULL AND revoked_at IS NOT NULL)"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "IDX_user_invitations_library_id",
+          "columns": [
+            "library_id"
+          ]
+        },
+        {
+          "name": "IDX_user_invitations_user_id",
+          "columns": [
+            "user_id"
+          ]
+        }
+      ],
+      "partialUniqueIndexes": [],
+      "physicalForeignKeys": [
+        {
+          "from": "user_invitations",
+          "column": "library_id",
+          "to": "libraries",
+          "targetColumn": "id",
+          "nullable": false,
+          "sourceDatabase": "MASTER_DB",
+          "targetDatabase": "MASTER_DB",
+          "relationType": "PROPOSED_PHYSICAL_FK",
+          "cardinality": "MANY_TO_ONE",
+          "status": "NOT_VERIFIED",
+          "deleteBehavior": "RESTRICT candidate; review lifecycle",
+          "fromPhysicalTable": "user_invitations",
+          "toPhysicalTable": "libraries",
+          "constraintName": "FK_user_invitations_libraries_library_id",
+          "name": "FK_user_invitations_libraries_library_id"
+        },
+        {
+          "from": "user_invitations",
+          "column": "user_id",
+          "to": "users",
+          "targetColumn": "id",
+          "nullable": true,
+          "sourceDatabase": "MASTER_DB",
+          "targetDatabase": "MASTER_DB",
+          "relationType": "PROPOSED_PHYSICAL_FK",
+          "cardinality": "MANY_TO_ONE",
+          "status": "NOT_VERIFIED",
+          "deleteBehavior": "RESTRICT candidate; review lifecycle",
+          "fromPhysicalTable": "user_invitations",
+          "toPhysicalTable": "users",
+          "constraintName": "FK_user_invitations_users_user_id",
+          "name": "FK_user_invitations_users_user_id"
+        }
+      ],
+      "logicalReferences": [],
+      "immutable": false,
+      "source": {
+        "route": "app/frontend_superadmin/superadmin_libraries/libraries_overview/page.tsx",
+        "requirementEvidence": "types/SuperadminLibrariesCreateAccountTypes.ts:23-30,67-74; utils/SuperadminLibrariesCreateAccountUtils.ts:65-83",
+        "evidenceClass": "UI_REQUIREMENT_CONDITIONAL_SCHEMA"
+      },
+      "verification": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "logicalId": "audit_logs",
+      "physicalName": "audit_logs",
+      "owner": "audit",
+      "placement": "MASTER_DB",
+      "entityPath": "backend/src/core/audit/repositories/core-audit-logs.entity.ts",
+      "className": "CoreAuditLogsEntity",
+      "baseType": "ImmutableBaseEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "approved UUID generation pending",
+          "origin": "DERIVED_RULE_58"
+        },
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_audit_logs_overview.api.ts:13-19; types/SuperadminAuditLogsOverviewTypes.ts:9-25"
+        },
+        {
+          "name": "operation",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_audit_logs_overview.api.ts:13-19; types/SuperadminAuditLogsOverviewTypes.ts:9-25"
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_audit_logs_overview.api.ts:13-19; types/SuperadminAuditLogsOverviewTypes.ts:9-25"
+        },
+        {
+          "name": "outcome",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_audit_logs_overview.api.ts:13-19; types/SuperadminAuditLogsOverviewTypes.ts:9-25"
+        },
+        {
+          "name": "resource_type",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_audit_logs_overview.api.ts:13-19; types/SuperadminAuditLogsOverviewTypes.ts:9-25"
+        },
+        {
+          "name": "resource_id",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_audit_logs_overview.api.ts:13-19; types/SuperadminAuditLogsOverviewTypes.ts:9-25"
+        },
+        {
+          "name": "request_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_audit_logs_overview.api.ts:13-19; types/SuperadminAuditLogsOverviewTypes.ts:9-25"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_audit_logs_overview.api.ts:13-19; types/SuperadminAuditLogsOverviewTypes.ts:9-25"
+        },
+        {
+          "name": "library_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "api/superadmin_audit_logs_overview.api.ts:13-19; types/SuperadminAuditLogsOverviewTypes.ts:9-25"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "actor_role",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "origin": "RULE_30_ADDITIVE_SOURCE_REPAIR",
+          "qualification": "No legacy backfill; current writer requires reviewed context."
+        },
+        {
+          "name": "old_value",
+          "type": "jsonb",
+          "nullable": true,
+          "default": null,
+          "origin": "RULE_30_ADDITIVE_SOURCE_REPAIR",
+          "qualification": "No legacy backfill; current writer requires reviewed context."
+        },
+        {
+          "name": "new_value",
+          "type": "jsonb",
+          "nullable": true,
+          "default": null,
+          "origin": "RULE_30_ADDITIVE_SOURCE_REPAIR",
+          "qualification": "No legacy backfill; current writer requires reviewed context."
+        },
+        {
+          "name": "ip_address",
+          "type": "inet",
+          "nullable": true,
+          "default": null,
+          "origin": "RULE_30_ADDITIVE_SOURCE_REPAIR",
+          "qualification": "No legacy backfill; current writer requires reviewed context."
+        }
+      ],
+      "pk": "PK_audit_logs",
+      "unique": [],
+      "checks": [],
+      "indexes": [
+        {
+          "name": "IDX_audit_logs_actor_id",
+          "columns": [
+            "actor_id"
+          ]
+        },
+        {
+          "name": "IDX_audit_logs_library_id",
+          "columns": [
+            "library_id"
+          ]
+        },
+        {
+          "name": "IDX_audit_logs_occurred_at",
+          "columns": [
+            "occurred_at"
+          ]
+        },
+        {
+          "name": "IDX_audit_logs_created_at",
+          "columns": [
+            "created_at"
+          ]
+        }
+      ],
+      "partialUniqueIndexes": [],
+      "physicalForeignKeys": [
+        {
+          "from": "audit_logs",
+          "column": "actor_id",
+          "to": "users",
+          "nullable": true,
+          "sourceDatabase": "MASTER_DB",
+          "targetDatabase": "MASTER_DB",
+          "targetColumn": "id",
+          "relationType": "PROPOSED_PHYSICAL_FK",
+          "cardinality": "MANY_TO_ONE",
+          "parentOptional": true,
+          "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+          "constraintName": "FK_audit_logs_users_actor_id",
+          "status": "NOT_VERIFIED",
+          "additionalGuard": null,
+          "fromPhysicalTable": "audit_logs",
+          "toPhysicalTable": "users",
+          "name": "FK_audit_logs_users_actor_id"
+        },
+        {
+          "from": "audit_logs",
+          "column": "library_id",
+          "to": "libraries",
+          "nullable": true,
+          "sourceDatabase": "MASTER_DB",
+          "targetDatabase": "MASTER_DB",
+          "targetColumn": "id",
+          "relationType": "PROPOSED_PHYSICAL_FK",
+          "cardinality": "MANY_TO_ONE",
+          "parentOptional": true,
+          "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+          "constraintName": "FK_audit_logs_libraries_library_id",
+          "status": "NOT_VERIFIED",
+          "additionalGuard": null,
+          "fromPhysicalTable": "audit_logs",
+          "toPhysicalTable": "libraries",
+          "name": "FK_audit_logs_libraries_library_id"
+        }
+      ],
+      "logicalReferences": [],
+      "immutable": true,
+      "source": {
+        "route": "app/frontend_superadmin/superadmin_system/system_audit_logs/page.tsx",
+        "apiSources": "app/frontend_superadmin/superadmin_system/system_audit_logs/api/superadmin_audit_logs_overview.api.ts",
+        "requirementEvidence": "api/superadmin_audit_logs_overview.api.ts:13-19; types/SuperadminAuditLogsOverviewTypes.ts:9-25",
+        "clientFunctions": "fetchSuperadminSystemAuditLogs",
+        "evidenceClass": "VERIFIED_FRONTEND_REQUIREMENT_NOT_PHYSICAL_SCHEMA"
+      },
+      "verification": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "logicalId": "events_log",
+      "physicalName": "events_log",
+      "owner": "event-infrastructure",
+      "placement": "MASTER_DB",
+      "entityPath": "backend/src/core/event-infrastructure/repositories/core-events-log.entity.ts",
+      "className": "CoreEventsLogEntity",
+      "baseType": "ImmutableBaseEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "approved UUID generation pending",
+          "origin": "DERIVED_RULE_58"
+        },
+        {
+          "name": "event_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 118 immutable domain analytics"
+        },
+        {
+          "name": "event_type",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 118 immutable domain analytics"
+        },
+        {
+          "name": "aggregate_type",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 118 immutable domain analytics"
+        },
+        {
+          "name": "aggregate_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 118 immutable domain analytics"
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 118 immutable domain analytics"
+        },
+        {
+          "name": "library_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 118 immutable domain analytics"
+        },
+        {
+          "name": "schema_version",
+          "type": "int",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 118 immutable domain analytics"
+        },
+        {
+          "name": "payload",
+          "type": "jsonb",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rule 118 immutable domain analytics"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        }
+      ],
+      "pk": "PK_events_log",
+      "unique": [
+        {
+          "name": "UQ_events_log_event_id",
+          "columns": [
+            "event_id"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "name": "CHK_events_log_rule_1",
+          "expression": "schema_version>0"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "IDX_events_log_library_id",
+          "columns": [
+            "library_id"
+          ]
+        },
+        {
+          "name": "IDX_events_log_occurred_at",
+          "columns": [
+            "occurred_at"
+          ]
+        },
+        {
+          "name": "IDX_events_log_created_at",
+          "columns": [
+            "created_at"
+          ]
+        }
+      ],
+      "partialUniqueIndexes": [],
+      "physicalForeignKeys": [
+        {
+          "from": "events_log",
+          "column": "library_id",
+          "to": "libraries",
+          "nullable": true,
+          "sourceDatabase": "MASTER_DB",
+          "targetDatabase": "MASTER_DB",
+          "targetColumn": "id",
+          "relationType": "PROPOSED_PHYSICAL_FK",
+          "cardinality": "MANY_TO_ONE",
+          "parentOptional": true,
+          "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+          "constraintName": "FK_events_log_libraries_library_id",
+          "status": "NOT_VERIFIED",
+          "additionalGuard": null,
+          "fromPhysicalTable": "events_log",
+          "toPhysicalTable": "libraries",
+          "name": "FK_events_log_libraries_library_id"
+        }
+      ],
+      "logicalReferences": [],
+      "immutable": true,
+      "source": {
+        "route": "app/frontend_superadmin/superadmin_dashboard/dashboard_overview/page.tsx",
+        "apiSources": "app/frontend_superadmin/superadmin_dashboard/dashboard_overview/api/superadmin_dashboard_overview.api.ts",
+        "requirementEvidence": "Rule 118 immutable domain analytics",
+        "clientFunctions": "fetchSuperadminDashboardOverview, fetchSuperadminDashboardOverviewById",
+        "evidenceClass": "VERIFIED_FRONTEND_REQUIREMENT_NOT_PHYSICAL_SCHEMA"
+      },
+      "verification": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "logicalId": "outbox_events",
+      "physicalName": "outbox_events",
+      "owner": "event-infrastructure",
+      "placement": "MASTER_DB",
+      "entityPath": "backend/src/core/event-infrastructure/repositories/core-outbox-events.entity.ts",
+      "className": "CoreOutboxEventsEntity",
+      "baseType": "BaseMutableEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "approved UUID generation pending",
+          "origin": "DERIVED_RULE_58"
+        },
+        {
+          "name": "event_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rules 111,118 transactional outbox"
+        },
+        {
+          "name": "event_type",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rules 111,118 transactional outbox"
+        },
+        {
+          "name": "aggregate_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rules 111,118 transactional outbox"
+        },
+        {
+          "name": "payload",
+          "type": "jsonb",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rules 111,118 transactional outbox"
+        },
+        {
+          "name": "schema_version",
+          "type": "int",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rules 111,118 transactional outbox"
+        },
+        {
+          "name": "available_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rules 111,118 transactional outbox"
+        },
+        {
+          "name": "published_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rules 111,118 transactional outbox"
+        },
+        {
+          "name": "attempt_count",
+          "type": "int",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rules 111,118 transactional outbox"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_FIELD_MAPPING",
+          "frontendFieldOrRequirement": "Rules 111,118 transactional outbox"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "database clock proposed",
+          "origin": "DERIVED_RULE_58_71"
+        }
+      ],
+      "pk": "PK_outbox_events",
+      "unique": [
+        {
+          "name": "UQ_outbox_events_event_id",
+          "columns": [
+            "event_id"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "name": "CHK_outbox_events_rule_1",
+          "expression": "attempt_count>=0"
+        },
+        {
+          "name": "CHK_outbox_events_rule_2",
+          "expression": "schema_version>0"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "IDX_outbox_events_status",
+          "columns": [
+            "status"
+          ]
+        },
+        {
+          "name": "IDX_outbox_events_created_at",
+          "columns": [
+            "created_at"
+          ]
+        }
+      ],
+      "partialUniqueIndexes": [],
+      "physicalForeignKeys": [],
+      "logicalReferences": [],
+      "immutable": false,
+      "source": {
+        "route": "app/frontend_superadmin/superadmin_dashboard/dashboard_overview/page.tsx",
+        "apiSources": "app/frontend_superadmin/superadmin_dashboard/dashboard_overview/api/superadmin_dashboard_overview.api.ts",
+        "requirementEvidence": "Rules 111,118 transactional outbox",
+        "clientFunctions": "fetchSuperadminDashboardOverview, fetchSuperadminDashboardOverviewById",
+        "evidenceClass": "VERIFIED_FRONTEND_REQUIREMENT_NOT_PHYSICAL_SCHEMA"
+      },
+      "verification": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "logicalId": "idempotency_keys",
+      "physicalName": "idempotency_keys",
+      "owner": "idempotency",
+      "placement": "MASTER_DB",
+      "entityPath": "backend/src/core/idempotency/repositories/core-idempotency-keys.entity.ts",
+      "className": "CoreIdempotencyKeysEntity",
+      "baseType": "BaseMutableEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "tenant_scope_key",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "endpoint_key",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "idempotency_key",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "request_fingerprint",
+          "type": "char(64)",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "response_status",
+          "type": "int",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "response_payload",
+          "type": "jsonb",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": null,
+          "origin": "PROPOSED_REQUIREMENT_MAPPING"
+        }
+      ],
+      "pk": "PK_idempotency_keys",
+      "unique": [
+        {
+          "name": "UQ_idempotency_keys_actor_id_tenant_scope_key_endpoint_20d0c7d3",
+          "columns": [
+            "actor_id",
+            "tenant_scope_key",
+            "endpoint_key",
+            "idempotency_key"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "name": "CHK_idempotency_keys_rule_1",
+          "expression": "response_status IS NULL OR response_status BETWEEN 100 AND 599"
+        },
+        {
+          "name": "CHK_idempotency_keys_rule_2",
+          "expression": "request_fingerprint ~ '^[0-9a-f]{64}$'"
+        },
+        {
+          "name": "CHK_idempotency_keys_rule_3",
+          "expression": "length(btrim(tenant_scope_key)) > 0"
+        },
+        {
+          "name": "CHK_idempotency_keys_rule_4",
+          "expression": "length(btrim(endpoint_key)) > 0"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "IDX_idempotency_keys_actor_id",
+          "columns": [
+            "actor_id"
+          ]
+        }
+      ],
+      "partialUniqueIndexes": [],
+      "physicalForeignKeys": [
+        {
+          "from": "idempotency_keys",
+          "column": "actor_id",
+          "to": "users",
+          "targetColumn": "id",
+          "nullable": false,
+          "sourceDatabase": "MASTER_DB",
+          "targetDatabase": "MASTER_DB",
+          "relationType": "PROPOSED_PHYSICAL_FK",
+          "cardinality": "MANY_TO_ONE",
+          "status": "NOT_VERIFIED",
+          "deleteBehavior": "RESTRICT candidate; review lifecycle",
+          "fromPhysicalTable": "idempotency_keys",
+          "toPhysicalTable": "users",
+          "constraintName": "FK_idempotency_keys_users_actor_id",
+          "name": "FK_idempotency_keys_users_actor_id"
+        }
+      ],
+      "logicalReferences": [],
+      "immutable": false,
+      "source": {
+        "route": "app/frontend_superadmin/superadmin_libraries/libraries_overview/page.tsx",
+        "requirementEvidence": "Latest Architecture V1 Rule 103; libraries_overview/api/superadmin_libraries_overview.api.ts:33-53; analytics_billing_reports/api/superadmin_analytics_billing_reports.api.ts:36-53",
+        "evidenceClass": "MANDATORY_ARCHITECTURE_REQUIREMENT_PROPOSED_SCHEMA"
+      },
+      "verification": "SOURCE_CREATED_NOT_RUNTIME_VERIFIED"
+    }
+  ],
+  "migrations": [
+    {
+      "path": "backend/src/core/identity/migrations/master/1796474027874-CoreIdentity-CreateGlobalUsers.ts",
+      "className": "CoreIdentityCreateGlobalUsers1796474027874",
+      "timestamp": 1796474027874,
+      "tables": [
+        "users"
+      ],
+      "owner": "identity",
+      "stream": "MASTER_DB",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    },
+    {
+      "path": "backend/src/core/tenant-registry/migrations/master/1796474027880-CoreTenantRegistry-CreateLibraryRegistry.ts",
+      "className": "CoreTenantRegistryCreateLibraryRegistry1796474027880",
+      "timestamp": 1796474027880,
+      "tables": [
+        "libraries",
+        "tenant_database_registries",
+        "tenant_provisioning_attempts"
+      ],
+      "owner": "tenant-registry",
+      "stream": "MASTER_DB",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    },
+    {
+      "path": "backend/src/core/authorization/migrations/master/1796474027886-CoreAuthorization-CreateRolePermissionAssignments.ts",
+      "className": "CoreAuthorizationCreateRolePermissionAssignments1796474027886",
+      "timestamp": 1796474027886,
+      "tables": [
+        "roles",
+        "permissions",
+        "permission_role_assignments",
+        "role_user_assignments"
+      ],
+      "owner": "authorization",
+      "stream": "MASTER_DB",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    },
+    {
+      "path": "backend/src/core/identity/migrations/master/1796474027892-CoreIdentity-CreateIdentitySecurityRecords.ts",
+      "className": "CoreIdentityCreateIdentitySecurityRecords1796474027892",
+      "timestamp": 1796474027892,
+      "tables": [
+        "user_sessions",
+        "user_login_attempts",
+        "user_mfa_enrollments",
+        "user_invitations"
+      ],
+      "owner": "identity",
+      "stream": "MASTER_DB",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    },
+    {
+      "path": "backend/src/core/audit/migrations/master/1796474027898-CoreAudit-CreateAuditRecords.ts",
+      "className": "CoreAuditCreateAuditRecords1796474027898",
+      "timestamp": 1796474027898,
+      "tables": [
+        "audit_logs"
+      ],
+      "owner": "audit",
+      "stream": "MASTER_DB",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    },
+    {
+      "path": "backend/src/core/event-infrastructure/migrations/master/1796474027905-CoreEventInfrastructure-CreateEventsAndOutbox.ts",
+      "className": "CoreEventInfrastructureCreateEventsAndOutbox1796474027905",
+      "timestamp": 1796474027905,
+      "tables": [
+        "events_log",
+        "outbox_events"
+      ],
+      "owner": "event-infrastructure",
+      "stream": "MASTER_DB",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    },
+    {
+      "path": "backend/src/core/idempotency/migrations/master/1796474027911-CoreIdempotency-CreateDurableIdempotency.ts",
+      "className": "CoreIdempotencyCreateDurableIdempotency1796474027911",
+      "timestamp": 1796474027911,
+      "tables": [
+        "idempotency_keys"
+      ],
+      "owner": "idempotency",
+      "stream": "MASTER_DB",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    },
+    {
+      "path": "backend/src/core/audit/migrations/master/1796478000000-CoreAudit-AddChangeEvidence.ts",
+      "className": "CoreAuditAddChangeEvidence1796478000000",
+      "timestamp": 1796478000000,
+      "tables": [
+        "audit_logs"
+      ],
+      "owner": "audit",
+      "stream": "MASTER_DB",
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE",
+      "qualification": "Source registered; live execution not verified; existing rows preserved."
+    }
+  ],
+  "decisions": [
+    {
+      "table": "libraries",
+      "decision": "Allow incomplete DRAFT with nullable timezone; non-draft must have timezone. Canonical lifecycle DRAFT/ACTIVE/TRIAL/MAINTENANCE/SUSPENDED. Unique code is permanent; no default time zone. Website optional. Asset logo storage not inferred.",
+      "why": "Minimal directory input does not include timezone; full frontend wizard includes it. Existing UI values need explicit translation, not silent Active.",
+      "approval": "Owner broad approval in conversation; internal design implementation only; public API integration not certified"
+    },
+    {
+      "table": "tenant_database_registries",
+      "decision": "Durable non-soft-delete registry; immutable binding across normal updates; provisioning_attempt_id NOT NULL grouping UUID, not a FK to a nonunique history column.",
+      "why": "Existing executable TenantRegistry requires attemptId and state machine; no database identity reuse or unverifiable ACTIVE state.",
+      "approval": "Owner broad approval in conversation; internal design implementation only; public API integration not certified"
+    },
+    {
+      "table": "users",
+      "decision": "Retain exact email uniqueness and sensitive password_hash select:false; normalize email in approved identity service before persistence; no credentials generated or exposed.",
+      "why": "Case-folding identity rules and login/auth contract require host verification; no default admin.",
+      "approval": "Owner broad approval in conversation; internal design implementation only; public API integration not certified"
+    },
+    {
+      "table": "roles",
+      "decision": "Role labels do not grant privileges; no seed roles or inferred permission keys.",
+      "why": "Verified frontend is a consumer; permission catalog and policy are separate active contract.",
+      "approval": "Owner broad approval in conversation; internal design implementation only; public API integration not certified"
+    },
+    {
+      "table": "role_user_assignments",
+      "decision": "Partial unique live grants by platform, library or branch scope; expiry does not itself release uniqueness; renew/revoke existing row via trusted owner; logical branch reference.",
+      "why": "Nullable-scoped uniqueness is not enforceable with a single nullable composite unique; no cross-database FK.",
+      "approval": "Owner broad approval in conversation; internal design implementation only; public API integration not certified"
+    },
+    {
+      "table": "user_mfa_enrollments",
+      "decision": "Accept conditional candidate as secret-reference metadata only; no MFA implementation or actual secret custody. No plaintext secret.",
+      "why": "Owner approved enterprise direction; host must bind verified external encrypted custody.",
+      "approval": "Owner broad approval in conversation; internal design implementation only; public API integration not certified"
+    },
+    {
+      "table": "user_invitations",
+      "decision": "Accept secure single-use invitation metadata; token_digest select:false and unique; expiry/consume/revoke validated by owner. No token generation API or raw token stored.",
+      "why": "Wizard currently generates synthetic tokens; host needs secure approved provisioning workflow.",
+      "approval": "Owner broad approval in conversation; internal design implementation only; public API integration not certified"
+    },
+    {
+      "table": "outbox_events",
+      "decision": "Mutable durable outbox without ordinary soft-delete; publication/retry and cleanup require explicit lifecycle; no publisher implemented.",
+      "why": "Reliable outbox must not silently disappear before delivery.",
+      "approval": "Owner broad approval in conversation; internal design implementation only; public API integration not certified"
+    },
+    {
+      "table": "idempotency_keys",
+      "decision": "Non-null scope key including platform sentinel; explicit permanent uniqueness; payload select:false; no secret replay until encryption/redaction contract implemented.",
+      "why": "Rule 103 durable deduplication; no Redis-only storage.",
+      "approval": "Owner broad approval in conversation; internal design implementation only; public API integration not certified"
+    }
+  ],
+  "excluded": [
+    {
+      "logicalId": "library_profiles",
+      "owner": "libraries-profile-configuration",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "onboarding_setups",
+      "owner": "libraries-onboarding-setup",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "branches",
+      "owner": "external:tenant-branch-owner",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "branch_manager_assignments",
+      "owner": "external:tenant-identity-branch-owner",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "saas_plans",
+      "owner": "plans-pricing-catalog",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "saas_promotions",
+      "owner": "plans-promotions",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "saas_subscriptions",
+      "owner": "subscriptions-overview",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "platform_invoices",
+      "owner": "billing-invoices",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "platform_invoice_items",
+      "owner": "billing-invoices",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "ledger_accounts",
+      "owner": "core:platform-financial-ledger",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "ledger_journals",
+      "owner": "core:platform-financial-ledger",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "ledger_entries",
+      "owner": "core:platform-financial-ledger",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "payment_transaction_receipts",
+      "owner": "billing-invoices",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "feature_definitions",
+      "owner": "core:feature-governance",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "platform_feature_defaults",
+      "owner": "features-overview",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "tenant_feature_overrides",
+      "owner": "features-tenant-overrides",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "quota_requests",
+      "owner": "usage-quota-requests",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "security_ip_rules",
+      "owner": "security-ip-firewall",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "security_login_policies",
+      "owner": "security-login-security",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "security_password_policies",
+      "owner": "security-password-policy",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "security_mfa_policies",
+      "owner": "security-mfa",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "security_threat_records",
+      "owner": "security-threats",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "backup_schedules",
+      "owner": "backup-operations",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "backup_executions",
+      "owner": "backup-operations",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "backup_snapshots",
+      "owner": "backup-operations",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "restore_executions",
+      "owner": "restore-operations",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "restore_drills",
+      "owner": "restore-operations",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "import_preflights",
+      "owner": "import-migration",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "import_batches",
+      "owner": "import-migration",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "import_validation_issues",
+      "owner": "import-migration",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "export_jobs",
+      "owner": "export-management",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "retention_rules",
+      "owner": "data-archival-retention-policy",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "archive_records",
+      "owner": "data-archival-retention-policy",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "legal_holds",
+      "owner": "data-archival-retention-policy",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "integration_providers",
+      "owner": "integrations-providers",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "plan_provider_entitlements",
+      "owner": "integration-entitlements-plan-access",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "api_keys",
+      "owner": "api-access-keys",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "api_rate_limit_policies",
+      "owner": "api-rate-limits-policy",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "webhook_endpoints",
+      "owner": "webhooks-endpoints",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "webhook_deliveries",
+      "owner": "webhook-deliveries-retries",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "webhook_delivery_attempts",
+      "owner": "webhook-deliveries-retries",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "integration_diagnostic_events",
+      "owner": "core:observability",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "notices",
+      "owner": "communication-notices",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "notice_audiences",
+      "owner": "communication-notices",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "notifications",
+      "owner": "notifications-overview-dispatch",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "notification_templates",
+      "owner": "notifications-templates",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "notification_template_channels",
+      "owner": "notifications-templates",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "notification_delivery_attempts",
+      "owner": "notifications-delivery-logs",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "support_tickets",
+      "owner": "support-tickets",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "support_ticket_messages",
+      "owner": "support-tickets",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "support_ticket_attachments",
+      "owner": "support-tickets",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "support_ticket_escalations",
+      "owner": "support-tickets",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "platform_settings",
+      "owner": "settings-general",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "branding_settings",
+      "owner": "settings-branding",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "library_configuration_defaults",
+      "owner": "settings-library-configuration",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "credit_notes",
+      "owner": "billing-invoices",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "promotion_redemptions",
+      "owner": "plans-promotions",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "support_access_grants",
+      "owner": "core:authorization",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "notification_recipients",
+      "owner": "notifications-overview-dispatch",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    },
+    {
+      "logicalId": "plan_feature_entitlements",
+      "owner": "features-overview",
+      "reason": "Subsequent owner-specific entity cohort; active module semantics/conditional applicability or external authority not yet resolved"
+    }
+  ]
+}

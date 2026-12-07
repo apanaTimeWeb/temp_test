@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { SuperadminApiAccessKeysService } from '../../keys-services/superadmin-api-access-keys.service.ts';
+
+test('api-access-keys issues and revokes API keys', () => {
+  const service = new SuperadminApiAccessKeysService();
+  const actor = {
+    actorId: 'superadmin-1',
+    roleId: 'SUPERADMIN',
+    permissions: [
+      'superadmin.api_access.keys.view',
+      'superadmin.api_access.keys.create',
+      'superadmin.api_access.keys.revoke',
+    ],
+  };
+  const issued = service.issue(actor, {
+    libraryId: 'lib-1',
+    label: 'ERP Sync Key',
+    scopes: ['members:read'],
+  });
+  assert.equal(issued.status, 'ACTIVE');
+  const revoked = service.revoke(actor, issued.id);
+  assert.equal(revoked.status, 'REVOKED');
+});

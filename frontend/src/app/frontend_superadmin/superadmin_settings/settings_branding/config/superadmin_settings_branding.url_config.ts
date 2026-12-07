@@ -13,5 +13,7 @@ export const SUPERADMIN_SETTINGS_BRANDING_ROUTES = {
   SUPERADMIN_SYSTEM_BRANDING_URLS: SUPERADMIN_SYSTEM_BRANDING_URLS
 } as const;
 
-/** No verified API endpoint constants were supplied in this URL config. */
-export const SUPERADMIN_SETTINGS_BRANDING_API = {} as const;
+export const SUPERADMIN_SETTINGS_BRANDING_API = {
+  GET: '/api/v1/superadmin/settings/branding',
+  UPDATE: '/api/v1/superadmin/settings/branding',
+} as const;

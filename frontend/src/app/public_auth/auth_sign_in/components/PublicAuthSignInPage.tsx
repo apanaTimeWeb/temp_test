@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Renders the public sign-in page shell, role selector, and form submission flow without direct token storage.
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -6,7 +7,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { BookOpen, Lock } from 'lucide-react';
-import { writeBrowserStorageItem } from '@/lib/browserStorage';
 import PublicAuthSignInForm from '@/app/public_auth/auth_sign_in/components/PublicAuthSignInForm';
 import PublicAuthSignInHero from '@/app/public_auth/auth_sign_in/components/PublicAuthSignInHero';
 import PublicAuthSignInRoleSelector, {
@@ -132,26 +132,6 @@ export default function PublicAuthSignInPage() {
         idempotencyKey,
       });
       clearKey();
-
-      const matchedRole = ROLES.find((r) => r.id === data.role);
-      const mockToken = btoa(JSON.stringify({ role: data.role, email: data.email, exp: Date.now() + 900000 }));
-      const mockUser = {
-        id: `${data.role}-001`,
-        name: data.role === 'admin' ? 'John' : data.role === 'manager' ? 'Ram' : matchedRole?.label ?? data.role,
-        email: data.email,
-        role: data.role,
-        phone: '',
-      };
-
-      if (typeof window !== 'undefined') {
-        try {
-          writeBrowserStorageItem('access_token', mockToken);
-          writeBrowserStorageItem('user', JSON.stringify(mockUser));
-        } catch {
-          // Storage access resilience in restricted browser modes
-        }
-        document.cookie = `access_token=${mockToken}; path=/; SameSite=Strict; max-age=900`;
-      }
 
       setLoginSuccess(true);
       const target = PUBLIC_AUTH_ROLE_REDIRECTS[data.role] ?? '/admin';

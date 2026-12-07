@@ -1,0 +1,29 @@
+{
+  "phase": 1,
+  "status": "PARTIAL_INTERNAL_FILTER_SOURCE",
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "5470e223bf88fa9121b5fce34755e416590d1cd7",
+  "activeDomain": "superadmin-libraries",
+  "source": [
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-domain/superadmin-libraries-overview-directory-filter.domain.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-read.repository.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-runtime.factory.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-tests/unit/superadmin-libraries-overview-directory-filter.test.ts"
+  ],
+  "verification": {
+    "isolatedFilterTests": "5 passed in local reconstructed filter module; import adapted to local filename",
+    "repositoryAndRuntimeTests": "NOT_RUN",
+    "fullBuild": "NOT_RUN",
+    "livePostgres": "NOT_RUN",
+    "liveRedis": "NOT_RUN",
+    "publicApi": "NOT_REGISTERED"
+  },
+  "decisions": [
+    "Internal search over canonical name, city and code only; exact canonical persistence status. Existing unfiltered list unchanged.",
+    "Filtered total is count of matching rows; unfiltered list retains original total. Permission LIST reused; no public endpoint."
+  ],
+  "remaining": [
+    "Owner and plan filters require authoritative shared owner and projection contracts; no inferred joins.",
+    "Full runtime integration, onboarding provisioning worker and remaining phase 1 domains not closed."
+  ]
+}

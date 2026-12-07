@@ -1,0 +1,44 @@
+// RESPONSIBILITY: Request DTO and Zod schema for creating a library branch (Rule 3 & Rule 116).
+// FLOW: CommandController -> superadmin-branches-overview-branch-create-request.dto.ts -> BranchCreateService.
+
+import { z } from 'zod';
+import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '../overview-constants/superadmin-branches-overview-constants.ts';
+import type { BranchOperatingStatus } from '../overview-types/superadmin-branches-overview-types.ts';
+
+export const BranchCreateRequestSchema = z
+  .object({
+    name: z.string().trim().min(3).max(100),
+    code: z.string().trim().min(2).max(12).regex(/^[A-Z0-9_-]+$/),
+    libraryId: z.string().uuid(),
+    city: z.string().trim().min(2).max(80),
+    address: z.string().trim().min(5).max(300),
+    capacity: z.number().int().min(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MIN_CAPACITY_SEATS).max(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MAX_CAPACITY_SEATS),
+    shifts: z.number().int().min(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MIN_SHIFTS).max(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MAX_SHIFTS),
+    managerName: z.string().trim().min(2).max(120),
+    managerPhone: z.string().trim().min(10).max(24),
+    managerEmail: z.string().trim().email().max(254),
+    openingDate: z.string().trim().min(1).max(32),
+    workingHours: z.string().trim().min(1).max(80),
+    weeklyHolidays: z.string().trim().max(80).optional(),
+    status: z.enum(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.STATUSES).default('active'),
+    allowedModules: z.array(z.string().trim().min(1)).default(['catalog', 'circulation', 'seats', 'fees']),
+  })
+  .strict();
+
+export class SuperadminBranchesOverviewBranchCreateRequestDto {
+  declare name: string;
+  declare code: string;
+  declare libraryId: string;
+  declare city: string;
+  declare address: string;
+  declare capacity: number;
+  declare shifts: number;
+  declare managerName: string;
+  declare managerPhone: string;
+  declare managerEmail: string;
+  declare openingDate: string;
+  declare workingHours: string;
+  declare weeklyHolidays?: string;
+  declare status: BranchOperatingStatus;
+  declare allowedModules: readonly string[];
+}

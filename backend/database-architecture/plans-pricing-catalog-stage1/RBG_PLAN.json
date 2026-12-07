@@ -1,0 +1,369 @@
+{
+  "document": "Consolidated Module 1 repair plan (conditional approval checkpoint)",
+  "sourceRevision": "eafe415844545e53b9887f83b463da50d29f932d",
+  "status": "PREPARED_CONDITIONAL_NOT_FORMAL_STAGE2_CLOSURE",
+  "totalFindings": 14,
+  "findings": [
+    {
+      "id": "M1-A01",
+      "severity": "P1",
+      "rule": "67/109/89",
+      "evidence": "pricing-catalog-domain/superadmin-plans-pricing-catalog-pricing-plan.domain.ts:24–34",
+      "finding": "Null optional cycles are converted to computed prices by domain helper, conflicting with approved C03. Actual helper tests return 540005 and 1000010 instead of null.",
+      "repair": "Separate explicitly confirmed draft suggestions from authoritative cycle amounts; inspect all dependent callers and tests before changing return semantics.",
+      "status": "REPRODUCED_CONTRACT_REPAIR_BLOCKED"
+    },
+    {
+      "id": "M1-A02",
+      "severity": "P1",
+      "rule": "82A/67/109",
+      "evidence": [
+        "pricing-catalog-domain/superadmin-plans-pricing-catalog-read-model.domain.ts:9–38",
+        "pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts:22–26",
+        "pricing-catalog-services/superadmin-plans-pricing-catalog-read.service.ts:18"
+      ],
+      "finding": "Helper emits only four counts; missing configured popular plan, currency-grouped minimum and known maximum capacity. HTTP returns only page records and pagination metadata. Three direct helper probes fail; end-to-end response not executed.",
+      "repair": "Compute approved full active-scope aggregate in verified MASTER_DB read snapshot; bind exact frontend/host envelope only after approval.",
+      "status": "REPRODUCED_CONTRACT_REPAIR_BLOCKED"
+    },
+    {
+      "id": "M1-A03",
+      "severity": "P1",
+      "rule": "17/94/67",
+      "evidence": [
+        "pricing-catalog-repositories/superadmin-plans-pricing-catalog-search.repository.ts:61–117",
+        "pricing-catalog-services/superadmin-plans-pricing-catalog-read.service.ts:10–19",
+        "pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts:22–26"
+      ],
+      "finding": "Owner-local search repository exists; registered public read path uses numbered read repository only. Approved public search/filter keys not yet evidenced.",
+      "repair": "Audit required search/filter/sort behavior against canonical owner contract; wire existing repository where approved, no speculative fields.",
+      "status": "SOURCE_GAP_CONTRACT_DEPENDENT"
+    },
+    {
+      "id": "M1-A04",
+      "severity": "P1",
+      "rule": "37/67/98/109",
+      "evidence": [
+        "pricing-catalog-dto/superadmin-plans-pricing-catalog-plan-create-request.dto.ts:12–37",
+        "pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts:12–18",
+        "pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts:14–24",
+        "pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts:36–41"
+      ],
+      "finding": "Zod DTO accepts monthly zero and member zero, branch null; transport delegates broad persistence validation rather than approved positive public limits. Trial upper bound and exact currency-specific limits need unified public validation; do not coerce historical read records.",
+      "repair": "Single canonical write validation boundary; retain permissive valid historical read invariants; add field-level error tests.",
+      "status": "SOURCE_GAP_CONTRACT_REPAIR_BLOCKED"
+    },
+    {
+      "id": "M1-A05",
+      "severity": "P1",
+      "rule": "50/116",
+      "evidence": [
+        "pricing-catalog-constants/superadmin-plans-pricing-catalog-events.constants.ts:11–15",
+        "required-core-contracts.json:16–19",
+        "pricing-catalog-services/superadmin-plans-pricing-catalog-activation.service.ts:56"
+      ],
+      "finding": "Local event registry and required core manifest use PLANS.PLAN.* while activation actually emits approved PLANS.PRICING_PLAN.CREATED/UPDATED. No archive/activate public workflow established.",
+      "repair": "Reconcile owner metadata and comments against central event registry; do not add unapproved producer/consumer routes.",
+      "status": "SOURCE_GAP_RBG_APPROVAL_PENDING"
+    },
+    {
+      "id": "M1-A06",
+      "severity": "P1",
+      "rule": "67/82A",
+      "evidence": [
+        "plans-pricing-catalog-backend-contract.md:3–10",
+        "plans-pricing-catalog-backend-feature.md:91–144"
+      ],
+      "finding": "Canonical mirror not frozen; backend documentation remains largely NOT_VERIFIED. Existing implementation cannot establish frontend agreement by unilateral mirror update.",
+      "repair": "Owner-controlled canonical frontend revision plus backend mirror and source alignment.",
+      "status": "FRONTEND_CHANGE_REQUIRED"
+    },
+    {
+      "id": "M1-A07",
+      "severity": "P1",
+      "rule": "81/Section20",
+      "evidence": [
+        "pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-authorization.integration.spec.ts",
+        "pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-frontend-contract.integration.spec.ts",
+        "pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-idempotency.integration.spec.ts",
+        "pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-scope-isolation.integration.spec.ts",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-authorization.service.spec.ts",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-command-workflows.spec.ts",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-query-workflows.spec.ts",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-response.mapper.spec.ts"
+      ],
+      "finding": "Eight named unit/integration test paths contain only scaffold comments. Eleven other unit/integration test files contain real test definitions; this is source coverage, not execution.",
+      "repair": "Replace scaffold with meaningful missing behavior tests or reconcile duplication by evidence; retain existing executable coverage; run isolated and host checks.",
+      "status": "SOURCE_GAP_RBG_APPROVAL_PENDING"
+    },
+    {
+      "id": "M1-A08",
+      "severity": "P2",
+      "rule": "28/67/82A",
+      "evidence": [
+        "pricing-catalog-tests/fixtures/mock-scenarios.ts:8–55",
+        "pricing-catalog-types/superadmin-plans-pricing-catalog-types.ts:10–23",
+        "pricing-catalog-mappers/superadmin-plans-pricing-catalog-pricing-plan.mapper.ts:20–45"
+      ],
+      "finding": "Fixture/type display enums differ from uppercase owner wire enums; mock response parity and requestId need complete comparison. Fixtures are isolated, not production.",
+      "repair": "Separate UI/domain display mappings from exact wire enums and exercise canonical success/failure envelopes.",
+      "status": "SOURCE_GAP_CONTRACT_REPAIR_BLOCKED"
+    },
+    {
+      "id": "M1-A09",
+      "severity": "P2",
+      "rule": "documentation/portability",
+      "evidence": [
+        "AI_REPAIR_SCOPE.md:3–13",
+        "superadmin-plans-pricing-catalog-collection.json:2–8",
+        "pricing-catalog-locales/"
+      ],
+      "finding": "Scope doc remains structural-only despite present source; Postman collection empty; four locale JSON files empty. Assess locale applicability, no fake production content.",
+      "repair": "Reconcile docs, tests and applicable collection after frozen contract. No production seed inferred.",
+      "status": "SOURCE_GAP_RBG_APPROVAL_PENDING"
+    },
+    {
+      "id": "M1-A10",
+      "severity": "P1",
+      "rule": "39A/39B/83/77",
+      "evidence": [
+        "backend/src/main.ts:27–51",
+        "backend/src/core/host/config/core-plans-host.config.ts:14–43",
+        "backend/src/core/database/master-superadmin-schema.registry.ts:24–25"
+      ],
+      "finding": "Actual host bootstrap, required explicit permission/currency config and plan entity/migration registration exist in source. Runtime config, real permission provisioning and live execution not established. Backend lockfile absent; full checkout fails DNS.",
+      "repair": "Verify approved host configuration and dependency lock, run build, disposable migrations, JWT/RBAC, Redis and HTTP/E2E; runtime absence alone not a reason to block otherwise authorized source repairs.",
+      "status": "HOST_RUNTIME_NOT_VERIFIED"
+    },
+    {
+      "id": "M1-A11",
+      "severity": "P1",
+      "rule": "39A/39B",
+      "evidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/required-core-contracts.json",
+          "lines": "4–6"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+          "lines": "24–25"
+        }
+      ],
+      "finding": "Required-core manifest claims ownedTable=superadmin_plans while the approved physical owner is superadmin_saas_plans. Do not create a second table.",
+      "repair": "Correct manifest and reconcile registered dependencies; no DDL change merely for metadata.",
+      "status": "SOURCE_GAP_RBG_APPROVAL_PENDING"
+    },
+    {
+      "id": "M1-A12",
+      "severity": "P1",
+      "rule": "67/116/77",
+      "evidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-plan-create-request.dto.ts",
+          "lines": "41–68"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-list-response.dto.ts",
+          "lines": "14–50"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-command.controller.ts",
+          "lines": "9–15"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-query.controller.ts",
+          "lines": "8–14"
+        }
+      ],
+      "finding": "DTO classes and routes present but no owner-local OpenAPI decorators/schema binding shown in inspected files. Package manifest lacks @nestjs/swagger; generated contract not evidenced.",
+      "repair": "Verify existing approved OpenAPI mechanism and publish exact contract after Rule 67. New dependency, if necessary, requires explicit Rule 77 approval; no package installation now.",
+      "status": "SOURCE_GAP_RBG_APPROVAL_PENDING"
+    },
+    {
+      "id": "M1-A13",
+      "severity": "P1",
+      "rule": "81/67/109",
+      "evidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-use-cases.test.ts",
+          "lines": "30–95"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-pricing-plan.domain.ts",
+          "lines": "24–34"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-mappers/superadmin-plans-pricing-catalog-rag.mapper.ts",
+          "lines": "15–16"
+        }
+      ],
+      "finding": "Existing use-case test asserts computed null-cycle prices, contradicting approved C03, and expects old RAG heading '# Pricing Catalog Plans' while current mapper starts '# Pricing Catalog'. Source comparison only, no new test run.",
+      "repair": "Update tests to approved policy and actual agreed RAG projection; execute regression, do not weaken assertions to pass.",
+      "status": "SOURCE_GAP_RBG_APPROVAL_PENDING"
+    },
+    {
+      "id": "M1-A14",
+      "severity": "P1",
+      "rule": "67/28/82A/109",
+      "evidence": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.ts",
+          "lines": "16–19"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-plan-create-request.dto.ts",
+          "lines": "14–35"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+          "lines": "19–24"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-mappers/superadmin-plans-pricing-catalog-pricing-plan.mapper.ts",
+          "lines": "40–42"
+        },
+        {
+          "path": "backend/src/core/host/config/core-plans-host.config.ts",
+          "lines": "14–43",
+          "blob": "f198221eea6d7a92a1725cdcc74087e550ab0973"
+        },
+        {
+          "path": "backend/src/core/http/services/core-api-error.service.ts",
+          "lines": "3–18",
+          "blob": "b23cfeaaa22b50e5d95cc7396d10deeb2cfe31bf"
+        }
+      ],
+      "finding": "Legacy DTO has hardcoded currency list and display-case enums, active owner wire uses uppercase and host currency policy; mapper uses casts rather than conversion. Core errors return generic request validation, not verified field-specific mapping.",
+      "repair": "Single exact approved wire enums and host currency source; separate display mapping, preserve historical values, validate error field contract.",
+      "status": "SOURCE_GAP_RBG_APPROVAL_PENDING"
+    }
+  ],
+  "groups": [
+    {
+      "group": "RBG-M1-01",
+      "batch": "M1-B02",
+      "findings": [
+        "M1-A05",
+        "M1-A10",
+        "M1-A11"
+      ],
+      "focus": "Security, ownership and core dependency reconciliation",
+      "targets": [
+        "required-core-contracts.json",
+        "AI_REPAIR_SCOPE.md",
+        "superadmin-plans-pricing-catalog-dependencies.md",
+        "pricing-catalog-constants/superadmin-plans-pricing-catalog-events.constants.ts",
+        "pricing-catalog-services/superadmin-plans-pricing-catalog-activation.service.ts",
+        "pricing-catalog-services/superadmin-plans-pricing-catalog-runtime.factory.ts",
+        "pricing-catalog-services/superadmin-plans-pricing-catalog-query-activation.service.ts",
+        "pricing-catalog-services/superadmin-plans-pricing-catalog-plan-create.service.ts",
+        "pricing-catalog-services/superadmin-plans-pricing-catalog-plan-update.service.ts",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-runtime-binding.test.mjs",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-activation.test.mjs"
+      ],
+      "accept": "Verified owner table and event names; fail-closed configured identity/permission/tenant/transaction integration; no invented grants or DDL. Shared host changes only after separate scope evidence.",
+      "targetCount": 11,
+      "missingTargets": [],
+      "status": "PROPOSED_NOT_EXECUTABLE_UNTIL_GATES"
+    },
+    {
+      "group": "RBG-M1-02",
+      "batch": "M1-B03",
+      "findings": [
+        "M1-A01",
+        "M1-A04",
+        "M1-A14"
+      ],
+      "focus": "Approved pricing, quota, currency and mutation validation",
+      "targets": [
+        "pricing-catalog-domain/superadmin-plans-pricing-catalog-pricing-plan.domain.ts",
+        "pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+        "pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+        "pricing-catalog-dto/superadmin-plans-pricing-catalog-plan-create-request.dto.ts",
+        "pricing-catalog-dto/superadmin-plans-pricing-catalog-plan-update-request.dto.ts",
+        "pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.ts",
+        "pricing-catalog-types/superadmin-plans-pricing-catalog-types.ts",
+        "pricing-catalog-mappers/superadmin-plans-pricing-catalog-pricing-plan.mapper.ts",
+        "pricing-catalog-services/superadmin-plans-pricing-catalog-activation.service.ts",
+        "pricing-catalog-services/superadmin-plans-pricing-catalog-write.service.ts",
+        "pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-use-cases.test.ts",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-activation.test.mjs",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-projection-regression.test.mjs"
+      ],
+      "accept": "Null cycles unavailable, no fabricated sellable fallback; exact host currencies/money/storage and approved limits/trial/create policy; historical read values not coerced; preserve replay fingerprints and lock integrity.",
+      "targetCount": 14,
+      "missingTargets": [],
+      "status": "PROPOSED_NOT_EXECUTABLE_UNTIL_GATES"
+    },
+    {
+      "group": "RBG-M1-03",
+      "batch": "M1-B04",
+      "findings": [
+        "M1-A02",
+        "M1-A03",
+        "M1-A06",
+        "M1-A12"
+      ],
+      "focus": "Read contract, KPI, query and response parity",
+      "targets": [
+        "pricing-catalog-domain/superadmin-plans-pricing-catalog-read-model.domain.ts",
+        "pricing-catalog-repositories/superadmin-plans-pricing-catalog-read.repository.ts",
+        "pricing-catalog-repositories/superadmin-plans-pricing-catalog-search.repository.ts",
+        "pricing-catalog-services/superadmin-plans-pricing-catalog-read.service.ts",
+        "pricing-catalog-services/superadmin-plans-pricing-catalog-query-activation.service.ts",
+        "pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+        "pricing-catalog-dto/superadmin-plans-pricing-catalog-list-response.dto.ts",
+        "pricing-catalog-dto/superadmin-plans-pricing-catalog-filter.dto.ts",
+        "pricing-catalog-mappers/superadmin-plans-pricing-catalog-response.mapper.ts",
+        "pricing-catalog-mappers/superadmin-plans-pricing-catalog-rag.mapper.ts",
+        "plans-pricing-catalog-backend-contract.md",
+        "plans-pricing-catalog-backend-feature.md",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-http-boundary.test.mjs",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-read.test.ts",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-search.repository.test.mjs"
+      ],
+      "accept": "Authoritative approved full active summary, currency grouping and exact envelope; only agreed query fields; canonical RAG and OpenAPI evidence. Canonical frontend revision and host envelope before public repair; no unilateral mirror.",
+      "targetCount": 15,
+      "missingTargets": [],
+      "status": "PROPOSED_NOT_EXECUTABLE_UNTIL_GATES"
+    },
+    {
+      "group": "RBG-M1-04",
+      "batch": "M1-B05",
+      "findings": [
+        "M1-A07",
+        "M1-A08",
+        "M1-A09",
+        "M1-A13"
+      ],
+      "focus": "Test scaffold disposition, fixture parity and documentation",
+      "targets": [
+        "pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-authorization.integration.spec.ts",
+        "pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-frontend-contract.integration.spec.ts",
+        "pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-idempotency.integration.spec.ts",
+        "pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-scope-isolation.integration.spec.ts",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-authorization.service.spec.ts",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-command-workflows.spec.ts",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-query-workflows.spec.ts",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-response.mapper.spec.ts",
+        "pricing-catalog-tests/fixtures/mock-scenarios.ts",
+        "pricing-catalog-tests/harness/plans-pricing-catalog.harness.ts",
+        "pricing-catalog-tests/harness/plans-pricing-catalog.seed.ts",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-use-cases.test.ts",
+        "superadmin-plans-pricing-catalog-collection.json",
+        "plans-pricing-catalog-backend-feature.md",
+        "AI_REPAIR_SCOPE.md",
+        "pricing-catalog-locales/en/superadmin-plans-pricing-catalog-errors.json",
+        "pricing-catalog-locales/hi/superadmin-plans-pricing-catalog-errors.json"
+      ],
+      "accept": "Meaningful tests and explicit duplicate/nonapplicable decisions; correct fixture wire enums, error envelope and existing documentation. Remaining locale/messages, integration guide, Selenium/E2E and host evidence assessed in separate authorized work unit if necessary; no more than 18 touched files per execution turn.",
+      "targetCount": 17,
+      "missingTargets": [],
+      "status": "PROPOSED_NOT_EXECUTABLE_UNTIL_GATES"
+    }
+  ],
+  "finalReaudit": "M1-B06 after approved repairs; not numbered RBG",
+  "constraints": "One operational batch per user-requested turn. Candidate target lists are review/repair ceilings, not blanket permission; verify exact file counts before execution. Small dependency-cohesive groups are justified by manual one-batch cadence and 18-file safety ceiling; add newly discovered findings by documented amendment. No shared host/dependency/frontend modifications authorized by plan. Rule 67 and Stage 1 global/historical formal gates remain open; do not claim executable formal approval.",
+  "approval": "Pending formal consolidated RBG approval after gate and remaining audit evidence; user product policy approval already recorded and not repeated."
+}

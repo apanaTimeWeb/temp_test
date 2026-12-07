@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Verify all 16 library modules are defined with complete contract properties.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { ALL_16_LIBRARY_MODULES } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview.constants';
 import { fetchPlatformModuleStates, fetchTenantOverrides } from '../api/superadmin_features_overview.api';
 import { SUPERADMIN_FEATURES_URL_CONFIG } from '../config/superadmin_features_overview.url_config';
@@ -84,13 +84,28 @@ describe('Superadmin Features Overview - 16 Library Modules Registry', () => {
   });
 
   it('exposes features api service and endpoint url configurations', async () => {
-    const states = await fetchPlatformModuleStates();
-    expect(states.success).toBe(true);
-    expect(states.data.length).toBeGreaterThan(0);
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      const payload = url.includes('tenant-overrides')
+        ? { success: true, data: [], requestId: 'req-overrides' }
+        : { success: true, data: [{ moduleId: 'dashboard' }], requestId: 'req-modules' };
+      return new Response(JSON.stringify(payload), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
 
-    const overrides = await fetchTenantOverrides();
-    expect(overrides.success).toBe(true);
+    try {
+      const states = await fetchPlatformModuleStates();
+      expect(states.success).toBe(true);
+      expect(states.data.length).toBeGreaterThan(0);
 
-    expect(SUPERADMIN_FEATURES_URL_CONFIG.PAGE_ROUTE).toBe('/superadmin/superadmin_features/features_overview');
+      const overrides = await fetchTenantOverrides();
+      expect(overrides.success).toBe(true);
+
+      expect(SUPERADMIN_FEATURES_URL_CONFIG.PAGE_ROUTE).toBe('/superadmin/superadmin_features/features_overview');
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 });

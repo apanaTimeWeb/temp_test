@@ -1,0 +1,19 @@
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
+
+export class SuperadminUsageOverviewForbiddenException extends ForbiddenException {
+  constructor(message = 'USAGE.OVERVIEW.FORBIDDEN') {
+    super(message);
+  }
+}
+
+export class SuperadminUsageOverviewNotFoundException extends NotFoundException {
+  constructor(libraryId: string) {
+    super(`USAGE.OVERVIEW.NOT_FOUND:${libraryId}`);
+  }
+}
+
+export class SuperadminUsageOverviewValidationException extends BadRequestException {
+  constructor(message = 'USAGE.OVERVIEW.VALIDATION_FAILED') {
+    super(message);
+  }
+}

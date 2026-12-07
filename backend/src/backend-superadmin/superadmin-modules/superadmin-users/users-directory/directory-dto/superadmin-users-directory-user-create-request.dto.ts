@@ -1,0 +1,29 @@
+import { z } from 'zod';
+import { SUPERADMIN_USERS_ROLE_VALUES } from '../directory-constants/superadmin-users-directory-constants.ts';
+
+export const SuperadminUsersDirectoryUserCreateSchema = z
+  .object({
+    name: z.string().trim().min(1).max(120),
+    username: z
+      .string()
+      .trim()
+      .min(3)
+      .max(64)
+      .regex(/^[A-Za-z0-9._-]+$/),
+    email: z.string().trim().email().max(254),
+    phone: z.string().trim().max(30).optional(),
+    role: z.enum(SUPERADMIN_USERS_ROLE_VALUES),
+    branch: z.string().trim().min(1).max(120),
+    twoFactor: z.boolean(),
+  })
+  .strict();
+
+export class SuperadminUsersDirectoryUserCreateRequestDto {
+  declare name: string;
+  declare username: string;
+  declare email: string;
+  phone?: string;
+  declare role: (typeof SUPERADMIN_USERS_ROLE_VALUES)[number];
+  declare branch: string;
+  declare twoFactor: boolean;
+}

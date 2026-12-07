@@ -1,0 +1,1421 @@
+{
+  "scope": "Exact declared data contracts, edit schema and impersonation inputs; duplicates across contracts preserved",
+  "fieldCount": 101,
+  "fields": [
+    {
+      "fieldId": "LIB-FIELD-001",
+      "contract": "LibraryDirectoryRow",
+      "field": "id",
+      "frontendType": "string",
+      "authority": "libraries.id",
+      "persistence": "SERVER_ID",
+      "decision": "UUID proposed; frontend only string",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api.ts",
+        "lines": "13-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-002",
+      "contract": "LibraryDirectoryRow",
+      "field": "revision",
+      "frontendType": "number",
+      "authority": "libraries.revision",
+      "persistence": "CONCURRENCY",
+      "decision": "Nonnegative integer proposed; If-Match",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api.ts",
+        "lines": "13-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-003",
+      "contract": "LibraryDirectoryRow",
+      "field": "code",
+      "frontendType": "string",
+      "authority": "libraries.code",
+      "persistence": "PERSISTED",
+      "decision": "Scope and normalization require owner approval",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api.ts",
+        "lines": "13-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-004",
+      "contract": "LibraryDirectoryRow",
+      "field": "name",
+      "frontendType": "string",
+      "authority": "libraries.name",
+      "persistence": "PERSISTED",
+      "decision": "Directory write validation not supplied",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api.ts",
+        "lines": "13-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-005",
+      "contract": "LibraryDirectoryRow",
+      "field": "city",
+      "frontendType": "string",
+      "authority": "libraries.city",
+      "persistence": "PERSISTED",
+      "decision": "Directory write validation not supplied",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api.ts",
+        "lines": "13-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-006",
+      "contract": "LibraryDirectoryRow",
+      "field": "status",
+      "frontendType": "string",
+      "authority": "libraries.status",
+      "persistence": "PERSISTED",
+      "decision": "Do not collapse tenant suspension or trial into Active",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api.ts",
+        "lines": "13-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-007",
+      "contract": "SuperadminBranchRecord",
+      "field": "id",
+      "frontendType": "string",
+      "authority": "branches.id",
+      "persistence": "SERVER_ID",
+      "decision": "Tenant owner; fixture ID not authoritative",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "22-34"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-008",
+      "contract": "SuperadminBranchRecord",
+      "field": "name",
+      "frontendType": "string",
+      "authority": "branches.name",
+      "persistence": "PERSISTED",
+      "decision": "Tenant owner",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "22-34"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-009",
+      "contract": "SuperadminBranchRecord",
+      "field": "code",
+      "frontendType": "string",
+      "authority": "branches.code",
+      "persistence": "PERSISTED",
+      "decision": "Unique within gym proposed",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "22-34"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-010",
+      "contract": "SuperadminBranchRecord",
+      "field": "city",
+      "frontendType": "string",
+      "authority": "branches.city",
+      "persistence": "PERSISTED",
+      "decision": "Tenant owner",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "22-34"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-011",
+      "contract": "SuperadminBranchRecord",
+      "field": "address",
+      "frontendType": "string",
+      "authority": "branches.address",
+      "persistence": "PERSISTED",
+      "decision": "Tenant owner",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "22-34"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-012",
+      "contract": "SuperadminBranchRecord",
+      "field": "seats",
+      "frontendType": "number",
+      "authority": "branches.capacity",
+      "persistence": "PROJECTION_OR_PERSISTED",
+      "decision": "Distinguish configured capacity vs actual seat count",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "22-34"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-013",
+      "contract": "SuperadminBranchRecord",
+      "field": "shifts",
+      "frontendType": "number",
+      "authority": "tenant shift owner",
+      "persistence": "PROJECTION",
+      "decision": "No extra SA shifts table",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "22-34"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-014",
+      "contract": "SuperadminBranchRecord",
+      "field": "managerName",
+      "frontendType": "string?",
+      "authority": "users.display_name; branch_manager_assignments",
+      "persistence": "PROJECTION",
+      "decision": "Resolve authorized assigned manager",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "22-34"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-015",
+      "contract": "SuperadminBranchRecord",
+      "field": "managerPhone",
+      "frontendType": "string?",
+      "authority": "users.phone; branch_manager_assignments",
+      "persistence": "PROJECTION",
+      "decision": "Sensitive contact projection",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "22-34"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-016",
+      "contract": "SuperadminBranchRecord",
+      "field": "managerEmail",
+      "frontendType": "string?",
+      "authority": "users.email; branch_manager_assignments",
+      "persistence": "PROJECTION",
+      "decision": "Sensitive contact projection",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "22-34"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-017",
+      "contract": "SuperadminBranchRecord",
+      "field": "status",
+      "frontendType": "'Active' / 'Maintenance' / 'Opening Soon'",
+      "authority": "branches.status",
+      "persistence": "PERSISTED",
+      "decision": "Different wizard vocabulary; no silent mapping",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "22-34"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-018",
+      "contract": "SuperadminLibrariesLibrary",
+      "field": "id",
+      "frontendType": "string",
+      "authority": "libraries.id",
+      "persistence": "SERVER_ID",
+      "decision": "Never client-generated tenant code",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "36-54"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-019",
+      "contract": "SuperadminLibrariesLibrary",
+      "field": "name",
+      "frontendType": "string",
+      "authority": "libraries.name",
+      "persistence": "PERSISTED",
+      "decision": "Render code separately, do not persist display concatenation",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "36-54"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-020",
+      "contract": "SuperadminLibrariesLibrary",
+      "field": "location",
+      "frontendType": "string",
+      "authority": "libraries.city; libraries.state; libraries.address",
+      "persistence": "PROJECTION",
+      "decision": "City vs free-text location unresolved",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "36-54"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-021",
+      "contract": "SuperadminLibrariesLibrary",
+      "field": "branches",
+      "frontendType": "number",
+      "authority": "branches",
+      "persistence": "PROJECTION",
+      "decision": "Count authorized branch records",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "36-54"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-022",
+      "contract": "SuperadminLibrariesLibrary",
+      "field": "students",
+      "frontendType": "number",
+      "authority": "tenant member owner",
+      "persistence": "PROJECTION",
+      "decision": "Count definition pending; no fixture count",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "36-54"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-023",
+      "contract": "SuperadminLibrariesLibrary",
+      "field": "status",
+      "frontendType": "SuperadminLibrariesStatus",
+      "authority": "libraries.status",
+      "persistence": "PERSISTED",
+      "decision": "Active/Maintenance view, distinct provisioning and lifecycle states",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "36-54"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-024",
+      "contract": "SuperadminLibrariesLibrary",
+      "field": "plan",
+      "frontendType": "SuperadminLibrariesPlan",
+      "authority": "saas_subscriptions; saas_plans",
+      "persistence": "PROJECTION",
+      "decision": "Plan identity not free-text mutation",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "36-54"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-025",
+      "contract": "SuperadminLibrariesLibrary",
+      "field": "owner",
+      "frontendType": "string",
+      "authority": "libraries.owner_name",
+      "persistence": "PERSISTED",
+      "decision": "Ownership label not access grant",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "36-54"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-026",
+      "contract": "SuperadminLibrariesLibrary",
+      "field": "email",
+      "frontendType": "string",
+      "authority": "libraries.contact_email",
+      "persistence": "PERSISTED",
+      "decision": "Contact vs login identity distinct",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "36-54"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-027",
+      "contract": "SuperadminLibrariesLibrary",
+      "field": "phone",
+      "frontendType": "string",
+      "authority": "libraries.contact_phone",
+      "persistence": "PERSISTED",
+      "decision": "Contact vs login identity distinct",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "36-54"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-028",
+      "contract": "SuperadminLibrariesLibrary",
+      "field": "gstNumber",
+      "frontendType": "string",
+      "authority": "libraries.tax_registration_number",
+      "persistence": "PERSISTED",
+      "decision": "No fixture GST number",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "36-54"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-029",
+      "contract": "SuperadminLibrariesLibrary",
+      "field": "revenue",
+      "frontendType": "number",
+      "authority": "ledger_entries; platform_invoices",
+      "persistence": "PROJECTION",
+      "decision": "LTV calculation and currency/units pending",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "36-54"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-030",
+      "contract": "SuperadminLibrariesLibrary",
+      "field": "joinedAt",
+      "frontendType": "string",
+      "authority": "libraries.created_at",
+      "persistence": "PROJECTION",
+      "decision": "Registration vs provisioning time pending",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "36-54"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-031",
+      "contract": "SuperadminLibrariesLibrary",
+      "field": "nextRenewal",
+      "frontendType": "string",
+      "authority": "saas_subscriptions.renewal_date",
+      "persistence": "PROJECTION",
+      "decision": "No fabricated renewal date",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "36-54"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-032",
+      "contract": "SuperadminLibrariesLibrary",
+      "field": "adminPanelEnabled",
+      "frontendType": "boolean?",
+      "authority": "platform_feature_defaults; tenant_feature_overrides; core:authorization",
+      "persistence": "OWNER_DECISION",
+      "decision": "Server policy, not permission implied by switch",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "36-54"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-033",
+      "contract": "SuperadminLibrariesLibrary",
+      "field": "branchList",
+      "frontendType": "SuperadminBranchRecord[]?",
+      "authority": "branches; branch_manager_assignments",
+      "persistence": "PROJECTION",
+      "decision": "No embedded duplicate branch truth",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "36-54"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-034",
+      "contract": "SuperadminLibrariesLibrary",
+      "field": "managerModules",
+      "frontendType": "Record<string,boolean>?",
+      "authority": "tenant_feature_overrides; core:authorization",
+      "persistence": "OWNER_DECISION",
+      "decision": "Feature policy vs permission semantics",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes.ts",
+        "lines": "36-54"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-035",
+      "contract": "LibraryOrganizationDetails",
+      "field": "libraryName",
+      "frontendType": "string",
+      "authority": "libraries.name",
+      "persistence": "PERSISTED",
+      "decision": "Full wizard payload not sent",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "4-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-036",
+      "contract": "LibraryOrganizationDetails",
+      "field": "libraryCode",
+      "frontendType": "string",
+      "authority": "libraries.code",
+      "persistence": "PERSISTED",
+      "decision": "User-entered code vs generated tenant ID conflict",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "4-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-037",
+      "contract": "LibraryOrganizationDetails",
+      "field": "legalBusinessName",
+      "frontendType": "string",
+      "authority": "libraries.legal_business_name",
+      "persistence": "PERSISTED",
+      "decision": "Separate legal/display identity",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "4-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-038",
+      "contract": "LibraryOrganizationDetails",
+      "field": "ownerName",
+      "frontendType": "string",
+      "authority": "libraries.owner_name",
+      "persistence": "PERSISTED",
+      "decision": "No inferred user role",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "4-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-039",
+      "contract": "LibraryOrganizationDetails",
+      "field": "contactNumber",
+      "frontendType": "string",
+      "authority": "libraries.contact_phone",
+      "persistence": "PERSISTED",
+      "decision": "Contact not login identity",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "4-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-040",
+      "contract": "LibraryOrganizationDetails",
+      "field": "emailAddress",
+      "frontendType": "string",
+      "authority": "libraries.contact_email",
+      "persistence": "PERSISTED",
+      "decision": "Validate on approved contract",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "4-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-041",
+      "contract": "LibraryOrganizationDetails",
+      "field": "address",
+      "frontendType": "string",
+      "authority": "libraries.address",
+      "persistence": "PERSISTED",
+      "decision": "Protected contact details",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "4-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-042",
+      "contract": "LibraryOrganizationDetails",
+      "field": "city",
+      "frontendType": "string",
+      "authority": "libraries.city",
+      "persistence": "PERSISTED",
+      "decision": "Required for minimal POST",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "4-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-043",
+      "contract": "LibraryOrganizationDetails",
+      "field": "state",
+      "frontendType": "string",
+      "authority": "libraries.state",
+      "persistence": "PERSISTED",
+      "decision": "Directory POST omits",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "4-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-044",
+      "contract": "LibraryOrganizationDetails",
+      "field": "pincode",
+      "frontendType": "string",
+      "authority": "libraries.postal_code",
+      "persistence": "PERSISTED",
+      "decision": "Text preserves leading zeros",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "4-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-045",
+      "contract": "LibraryOrganizationDetails",
+      "field": "country",
+      "frontendType": "string",
+      "authority": "libraries.country_code",
+      "persistence": "OWNER_DECISION",
+      "decision": "Free-text country vs code needs translation",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "4-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-046",
+      "contract": "LibraryOrganizationDetails",
+      "field": "logoUrl",
+      "frontendType": "string?",
+      "authority": "approved asset reference",
+      "persistence": "OWNER_DECISION",
+      "decision": "No asset upload contract; do not trust arbitrary URL",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "4-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-047",
+      "contract": "LibraryOrganizationDetails",
+      "field": "website",
+      "frontendType": "string?",
+      "authority": "libraries.website_url (proposed amendment)",
+      "persistence": "OWNER_DECISION",
+      "decision": "No current column or live wizard payload; URL validation",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "4-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-048",
+      "contract": "LibraryOrganizationDetails",
+      "field": "timeZone",
+      "frontendType": "string",
+      "authority": "libraries.timezone",
+      "persistence": "PERSISTED",
+      "decision": "Directory POST lacks timezone; default must be approved",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "4-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-049",
+      "contract": "LibraryOrganizationDetails",
+      "field": "status",
+      "frontendType": "'Active' / 'Trial' / 'Suspended'",
+      "authority": "libraries.status",
+      "persistence": "OWNER_DECISION",
+      "decision": "Business lifecycle distinct from DB readiness",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "4-20"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-050",
+      "contract": "LibraryMainAdminAccount",
+      "field": "adminName",
+      "frontendType": "string",
+      "authority": "users.display_name",
+      "persistence": "PERSISTED",
+      "decision": "Core identity",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "22-31"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-051",
+      "contract": "LibraryMainAdminAccount",
+      "field": "adminEmail",
+      "frontendType": "string",
+      "authority": "users.email",
+      "persistence": "PERSISTED",
+      "decision": "Case/uniqueness policy pending",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "22-31"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-052",
+      "contract": "LibraryMainAdminAccount",
+      "field": "mobileNumber",
+      "frontendType": "string",
+      "authority": "users.phone",
+      "persistence": "PERSISTED",
+      "decision": "Protected contact",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "22-31"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-053",
+      "contract": "LibraryMainAdminAccount",
+      "field": "loginId",
+      "frontendType": "string",
+      "authority": "users.username",
+      "persistence": "OWNER_DECISION",
+      "decision": "Login identifier mapping and uniqueness pending",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "22-31"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-054",
+      "contract": "LibraryMainAdminAccount",
+      "field": "role",
+      "frontendType": "'Library Admin'",
+      "authority": "role_user_assignments; roles",
+      "persistence": "OWNER_DECISION",
+      "decision": "Server-authorized role mapping, not client-controlled privilege",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "22-31"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-055",
+      "contract": "LibraryMainAdminAccount",
+      "field": "passwordSetupMethod",
+      "frontendType": "'secure_invitation_link'",
+      "authority": "user_invitations",
+      "persistence": "REQUEST_ONLY",
+      "decision": "No password plaintext; actual invitation lifecycle pending",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "22-31"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-056",
+      "contract": "LibraryMainAdminAccount",
+      "field": "mfaEnforced",
+      "frontendType": "boolean",
+      "authority": "security_mfa_policies; core:authorization",
+      "persistence": "OWNER_DECISION",
+      "decision": "Policy not proof of MFA enrollment",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "22-31"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-057",
+      "contract": "LibraryMainAdminAccount",
+      "field": "status",
+      "frontendType": "'Invited' / 'Active' / 'Suspended'",
+      "authority": "users.status; user_invitations",
+      "persistence": "OWNER_DECISION",
+      "decision": "Separate invite and identity state",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "22-31"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-058",
+      "contract": "LibraryBranchCreationItem",
+      "field": "id",
+      "frontendType": "string",
+      "authority": "branches.id",
+      "persistence": "REQUEST_ONLY",
+      "decision": "Browser draft ID; server generates persisted ID",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-059",
+      "contract": "LibraryBranchCreationItem",
+      "field": "branchName",
+      "frontendType": "string",
+      "authority": "branches.name",
+      "persistence": "PERSISTED",
+      "decision": "Tenant owner",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-060",
+      "contract": "LibraryBranchCreationItem",
+      "field": "branchCode",
+      "frontendType": "string",
+      "authority": "branches.code",
+      "persistence": "PERSISTED",
+      "decision": "Owner code validation",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-061",
+      "contract": "LibraryBranchCreationItem",
+      "field": "branchAddress",
+      "frontendType": "string",
+      "authority": "branches.address",
+      "persistence": "PERSISTED",
+      "decision": "Tenant owner",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-062",
+      "contract": "LibraryBranchCreationItem",
+      "field": "contactNumber",
+      "frontendType": "string",
+      "authority": "branches.phone",
+      "persistence": "PERSISTED",
+      "decision": "Branch contact not manager phone",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-063",
+      "contract": "LibraryBranchCreationItem",
+      "field": "branchEmail",
+      "frontendType": "string",
+      "authority": "branches.email",
+      "persistence": "PERSISTED",
+      "decision": "Branch contact not manager email",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-064",
+      "contract": "LibraryBranchCreationItem",
+      "field": "branchManager",
+      "frontendType": "string",
+      "authority": "branch_manager_assignments; users",
+      "persistence": "OWNER_DECISION",
+      "decision": "Display name cannot authorize assignment",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-065",
+      "contract": "LibraryBranchCreationItem",
+      "field": "openingDate",
+      "frontendType": "string",
+      "authority": "branches.opening_date",
+      "persistence": "PERSISTED",
+      "decision": "Date parsing/semantics pending",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-066",
+      "contract": "LibraryBranchCreationItem",
+      "field": "workingHours",
+      "frontendType": "string",
+      "authority": "branches.working_hours",
+      "persistence": "OWNER_DECISION",
+      "decision": "Structured scheduling contract pending",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-067",
+      "contract": "LibraryBranchCreationItem",
+      "field": "weeklyHolidays",
+      "frontendType": "string",
+      "authority": "branches.weekly_holidays",
+      "persistence": "OWNER_DECISION",
+      "decision": "Structured calendar contract pending",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-068",
+      "contract": "LibraryBranchCreationItem",
+      "field": "logoUrl",
+      "frontendType": "string?",
+      "authority": "approved branch asset owner",
+      "persistence": "OWNER_DECISION",
+      "decision": "No supplied upload endpoint",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-069",
+      "contract": "LibraryBranchCreationItem",
+      "field": "status",
+      "frontendType": "'Active' / 'Setup' / 'Maintenance'",
+      "authority": "branches.status",
+      "persistence": "OWNER_DECISION",
+      "decision": "Reconcile branch status vocabulary",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-070",
+      "contract": "LibraryBranchCreationItem",
+      "field": "allowedModules.lockers",
+      "frontendType": "boolean",
+      "authority": "tenant_feature_overrides",
+      "persistence": "OWNER_DECISION",
+      "decision": "Server feature key and scope",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-071",
+      "contract": "LibraryBranchCreationItem",
+      "field": "allowedModules.members",
+      "frontendType": "boolean",
+      "authority": "tenant_feature_overrides",
+      "persistence": "OWNER_DECISION",
+      "decision": "Server feature key and scope",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-072",
+      "contract": "LibraryBranchCreationItem",
+      "field": "allowedModules.seats",
+      "frontendType": "boolean",
+      "authority": "tenant_feature_overrides",
+      "persistence": "OWNER_DECISION",
+      "decision": "Server feature key and scope",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-073",
+      "contract": "LibraryBranchCreationItem",
+      "field": "allowedModules.finance",
+      "frontendType": "boolean",
+      "authority": "tenant_feature_overrides",
+      "persistence": "OWNER_DECISION",
+      "decision": "Server feature key and scope",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-074",
+      "contract": "LibraryBranchCreationItem",
+      "field": "allowedModules.accounts",
+      "frontendType": "boolean",
+      "authority": "tenant_feature_overrides",
+      "persistence": "OWNER_DECISION",
+      "decision": "Server feature key and scope",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-075",
+      "contract": "LibraryBranchCreationItem",
+      "field": "allowedModules.communication",
+      "frontendType": "boolean",
+      "authority": "tenant_feature_overrides",
+      "persistence": "OWNER_DECISION",
+      "decision": "Server feature key and scope",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-076",
+      "contract": "LibraryBranchCreationItem",
+      "field": "capacitySeats",
+      "frontendType": "number",
+      "authority": "branches.capacity",
+      "persistence": "PERSISTED",
+      "decision": "Nonnegative capacity; not actual allocated seats",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-077",
+      "contract": "LibraryBranchCreationItem",
+      "field": "hasAirConditioning",
+      "frontendType": "boolean",
+      "authority": "tenant branch configuration owner",
+      "persistence": "OWNER_DECISION",
+      "decision": "Potential branch extension; no new table implied",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-078",
+      "contract": "LibraryBranchCreationItem",
+      "field": "hasLockers",
+      "frontendType": "boolean",
+      "authority": "tenant branch configuration owner",
+      "persistence": "OWNER_DECISION",
+      "decision": "Capability not locker inventory",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "33-57"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-079",
+      "contract": "LibraryProvisioningPlan",
+      "field": "planId",
+      "frontendType": "string",
+      "authority": "saas_plans.id",
+      "persistence": "PROJECTION",
+      "decision": "Default plan fixture is not authorized plan selection",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "59-64"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-080",
+      "contract": "LibraryProvisioningPlan",
+      "field": "planName",
+      "frontendType": "string",
+      "authority": "saas_plans.name",
+      "persistence": "PROJECTION",
+      "decision": "Read selected plan",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "59-64"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-081",
+      "contract": "LibraryProvisioningPlan",
+      "field": "maxBranches",
+      "frontendType": "number",
+      "authority": "saas_plans.branch_limit",
+      "persistence": "PROJECTION",
+      "decision": "Enforce by owner, not client",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "59-64"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-082",
+      "contract": "LibraryProvisioningPlan",
+      "field": "monthlyFee",
+      "frontendType": "number",
+      "authority": "saas_plans.monthly_minor; currency",
+      "persistence": "PROJECTION",
+      "decision": "No direct conversion without unit contract",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "59-64"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-083",
+      "contract": "LibraryProvisioningResult",
+      "field": "tenantId",
+      "frontendType": "string",
+      "authority": "libraries.id",
+      "persistence": "SERVER_ID",
+      "decision": "Server generated and canonical",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "66-75"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-084",
+      "contract": "LibraryProvisioningResult",
+      "field": "libraryCode",
+      "frontendType": "string",
+      "authority": "libraries.code",
+      "persistence": "PROJECTION",
+      "decision": "Return persisted code",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "66-75"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-085",
+      "contract": "LibraryProvisioningResult",
+      "field": "adminEmail",
+      "frontendType": "string",
+      "authority": "users.email; user_invitations.recipient_email",
+      "persistence": "PROJECTION",
+      "decision": "Authorized recipient only",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "66-75"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-086",
+      "contract": "LibraryProvisioningResult",
+      "field": "invitationUrl",
+      "frontendType": "string",
+      "authority": "user_invitations",
+      "persistence": "EPHEMERAL_SECRET",
+      "decision": "Construct server-side only; not logged or persisted raw",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "66-75"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-087",
+      "contract": "LibraryProvisioningResult",
+      "field": "invitationToken",
+      "frontendType": "string",
+      "authority": "user_invitations.token_digest",
+      "persistence": "EPHEMERAL_SECRET",
+      "decision": "Raw token not stored; response exposure requires contract",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "66-75"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-088",
+      "contract": "LibraryProvisioningResult",
+      "field": "provisionedAt",
+      "frontendType": "string",
+      "authority": "tenant_database_registries.verified_at; tenant_provisioning_attempts.occurred_at",
+      "persistence": "PROJECTION",
+      "decision": "Actual server time, define semantics",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "66-75"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-089",
+      "contract": "LibraryProvisioningResult",
+      "field": "branchesCreatedCount",
+      "frontendType": "number",
+      "authority": "branches; provisioning history",
+      "persistence": "PROJECTION",
+      "decision": "Actual successful operations, not requested count",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "66-75"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-090",
+      "contract": "LibraryProvisioningResult",
+      "field": "status",
+      "frontendType": "'provisioned' / 'activation_pending'",
+      "authority": "tenant_database_registries.status; user_invitations",
+      "persistence": "OWNER_DECISION",
+      "decision": "Do not conflate database readiness and invite activation",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes.ts",
+        "lines": "66-75"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-091",
+      "contract": "Preview edit schema",
+      "field": "name",
+      "frontendType": "string trimmed 1-120",
+      "authority": "libraries.name",
+      "persistence": "PREVIEW_VALIDATION",
+      "decision": "Not approved directory PUT",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/schemas/SuperadminLibrariesOverviewSchema.ts",
+        "lines": "7-15"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-092",
+      "contract": "Preview edit schema",
+      "field": "owner",
+      "frontendType": "string trimmed 1-120",
+      "authority": "libraries.owner_name",
+      "persistence": "PREVIEW_VALIDATION",
+      "decision": "Not approved directory PUT",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/schemas/SuperadminLibrariesOverviewSchema.ts",
+        "lines": "7-15"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-093",
+      "contract": "Preview edit schema",
+      "field": "email",
+      "frontendType": "string email max254",
+      "authority": "libraries.contact_email",
+      "persistence": "PREVIEW_VALIDATION",
+      "decision": "Not approved directory PUT",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/schemas/SuperadminLibrariesOverviewSchema.ts",
+        "lines": "7-15"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-094",
+      "contract": "Preview edit schema",
+      "field": "phone",
+      "frontendType": "string max32",
+      "authority": "libraries.contact_phone",
+      "persistence": "PREVIEW_VALIDATION",
+      "decision": "Not approved directory PUT",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/schemas/SuperadminLibrariesOverviewSchema.ts",
+        "lines": "7-15"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-095",
+      "contract": "Preview edit schema",
+      "field": "gstNumber",
+      "frontendType": "string max32",
+      "authority": "libraries.tax_registration_number",
+      "persistence": "PREVIEW_VALIDATION",
+      "decision": "Not approved directory PUT",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/schemas/SuperadminLibrariesOverviewSchema.ts",
+        "lines": "7-15"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-096",
+      "contract": "Preview edit schema",
+      "field": "location",
+      "frontendType": "string trimmed 1-120",
+      "authority": "libraries.city; libraries.state",
+      "persistence": "PREVIEW_VALIDATION",
+      "decision": "Not approved directory PUT",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/schemas/SuperadminLibrariesOverviewSchema.ts",
+        "lines": "7-15"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-097",
+      "contract": "Preview edit schema",
+      "field": "plan",
+      "frontendType": "Starter / Pro / Enterprise",
+      "authority": "saas_plans; saas_subscriptions",
+      "persistence": "OWNER_DECISION",
+      "decision": "Subscription change not authorized by profile editor",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/schemas/SuperadminLibrariesOverviewSchema.ts",
+        "lines": "7-15"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-098",
+      "contract": "Impersonation inputs",
+      "field": "reason",
+      "frontendType": "string",
+      "authority": "support_access_grants.justification; audit_logs.reason",
+      "persistence": "REQUEST_ONLY",
+      "decision": "Server must validate and authorize; UI value not sent",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesImpersonateModal.tsx",
+        "lines": "20-39"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-099",
+      "contract": "Impersonation inputs",
+      "field": "ticketRef",
+      "frontendType": "string",
+      "authority": "support_tickets.id / approved reference",
+      "persistence": "REQUEST_ONLY",
+      "decision": "Resolve ticket identity; no new ticket from preview",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesImpersonateModal.tsx",
+        "lines": "20-39"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-100",
+      "contract": "Impersonation inputs",
+      "field": "library.id",
+      "frontendType": "string",
+      "authority": "libraries.id",
+      "persistence": "REQUEST_ONLY",
+      "decision": "Target resource, never trusted tenant context",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesImpersonateModal.tsx",
+        "lines": "20-39"
+      },
+      "status": "NOT_FROZEN"
+    },
+    {
+      "fieldId": "LIB-FIELD-101",
+      "contract": "Impersonation inputs",
+      "field": "library.name",
+      "frontendType": "string",
+      "authority": "libraries.name",
+      "persistence": "PROJECTION",
+      "decision": "Display only, sessionStorage not authority",
+      "source": {
+        "file": "app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesImpersonateModal.tsx",
+        "lines": "20-39"
+      },
+      "status": "NOT_FROZEN"
+    }
+  ],
+  "limitations": "Selected field contracts only; no claim every UI control or test assertion classified. Candidate authority references are proposals, not verified schema."
+}

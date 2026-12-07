@@ -1,0 +1,49 @@
+// RESPONSIBILITY: Request DTO and Zod schema for creating a promotion campaign (Rule 3 & Rule 116).
+// FLOW: CommandController -> superadmin-plans-promotions-promotion-create-request.dto.ts -> HttpBoundary / CommandService.
+
+import { z } from 'zod';
+import { SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS } from '../promotions-constants/superadmin-plans-promotions-constants.ts';
+import type { PromotionDiscountKind } from '../promotions-types/superadmin-plans-promotions-types.ts';
+
+/**
+ * Runtime Zod validation schema for creating a promotion (`POST /api/v1/superadmin/plans/promotions`).
+ * Enforces mutual exclusivity between PERCENTAGE and FIXED_MINOR discount fields.
+ */
+export const PromotionCreateRequestSchema = z
+  .object({
+    code: z
+      .string()
+      .trim()
+      .min(3)
+      .max(32)
+      .transform((v) => v.toUpperCase())
+      .pipe(z.string().regex(/^[A-Z0-9][A-Z0-9_-]*$/)),
+    description: z.string().trim().max(500).nullable(),
+    active: z.boolean(),
+    discountKind: z.enum(SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS.DISCOUNT_KINDS),
+    discountAmountMinor: z.string().regex(/^(0|[1-9][0-9]{0,18})$/).nullable(),
+    currency: z.enum(SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS.SUPPORTED_CURRENCIES).nullable(),
+    discountPercent: z.number().int().min(1).max(100).nullable(),
+    expiresAt: z.string().datetime({ offset: false }).nullable(),
+    maxUses: z.number().int().min(1).max(1_000_000),
+  })
+  .strict();
+
+/**
+ * Strongly-typed create request DTO for `POST /api/v1/superadmin/plans/promotions`.
+ * Intent: Validate promo code formatting, discount kind invariants, and positive maxUses.
+ * Edge Cases: Unknown properties fail closed; `code` is canonicalized to uppercase.
+ * Side Effects: None.
+ * AI Notes: OpenAPI schema contract per Rule 116.
+ */
+export class SuperadminPlansPromotionsPromotionCreateRequestDto {
+  declare code: string;
+  declare description: string | null;
+  declare active: boolean;
+  declare discountKind: PromotionDiscountKind;
+  declare discountAmountMinor: string | null;
+  declare currency: string | null;
+  declare discountPercent: number | null;
+  declare expiresAt: string | null;
+  declare maxUses: number;
+}

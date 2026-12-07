@@ -21,8 +21,16 @@ export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTES = {
   SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_WORKFLOW_URLS: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_WORKFLOW_URLS,
 } as const;
 
-/** No verified API endpoint constants were supplied in this URL config. */
-export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API = {} as const;
+/** Verified backend API endpoints for `SuperadminSubscriptionsOverviewQueryController` & `CommandController`. */
+export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API = {
+  list: '/api/v1/superadmin/subscriptions/overview',
+  summary: '/api/v1/superadmin/subscriptions/overview/summary',
+  detail: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${subscriptionId}`,
+  history: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${subscriptionId}/history`,
+  create: '/api/v1/superadmin/subscriptions/overview',
+  update: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${subscriptionId}`,
+  actions: '/api/v1/superadmin/subscriptions/overview/actions',
+} as const;
 
 /** Leaf-local navigation route map copied verbatim from this page client. Route values are source-observed and must not imply backend behavior. */
 export const SUPERADMIN_NAVIGATION_ROUTES = {

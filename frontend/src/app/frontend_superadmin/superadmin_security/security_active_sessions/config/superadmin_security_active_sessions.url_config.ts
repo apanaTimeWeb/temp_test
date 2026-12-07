@@ -13,8 +13,10 @@ export const SUPERADMIN_SECURITY_ACTIVE_SESSIONS_ROUTES = {
   SUPERADMIN_SECURITY_ACTIVE_SESSIONS_URLS: SUPERADMIN_SECURITY_ACTIVE_SESSIONS_URLS
 } as const;
 
-/** No verified API endpoint constants were supplied in this URL config. */
-export const SUPERADMIN_SECURITY_ACTIVE_SESSIONS_API = {} as const;
+export const SUPERADMIN_SECURITY_ACTIVE_SESSIONS_API = {
+  LIST: '/api/v1/superadmin/security/active-sessions',
+  REVOKE: (sessionId: string) => `/api/v1/superadmin/security/active-sessions/${encodeURIComponent(sessionId)}`,
+} as const;
 
 /** Leaf-local navigation route map copied verbatim from this page client. Route values are source-observed and must not imply backend behavior. */
 export const SUPERADMIN_NAVIGATION_ROUTES = {

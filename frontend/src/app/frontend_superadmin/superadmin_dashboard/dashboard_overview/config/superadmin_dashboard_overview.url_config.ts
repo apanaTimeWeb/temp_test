@@ -43,5 +43,6 @@ export const SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES = {
   SUPERADMIN_DASHBOARD_OVERVIEW_URLS: SUPERADMIN_DASHBOARD_OVERVIEW_URLS
 } as const;
 
-/** No verified API endpoint constants were supplied in this URL config. */
-export const SUPERADMIN_DASHBOARD_OVERVIEW_API = {} as const;
+export const SUPERADMIN_DASHBOARD_OVERVIEW_API = {
+  GET: '/api/v1/superadmin/dashboard/overview',
+} as const;

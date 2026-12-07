@@ -1,13 +1,11 @@
 // RESPONSIBILITY: API abstraction layer for SuperAdmin Feature & Module Governance.
+import { apiFetch } from '@/lib/api';
 import type {
   PlatformModuleState,
   TenantModuleOverride,
   ApiDenialSimulationResult,
 } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
-import {
-  INITIAL_PLATFORM_MODULE_STATES,
-  INITIAL_TENANT_OVERRIDES,
-} from '@/app/frontend_superadmin/superadmin_features/features_overview/mocks/fixtures/superadmin_features_overview.fixtures';
+import { SUPERADMIN_FEATURES_URL_CONFIG } from '@/app/frontend_superadmin/superadmin_features/features_overview/config/superadmin_features_overview.url_config';
 
 export interface FeaturesApiResponse<T> {
   success: boolean;
@@ -16,17 +14,25 @@ export interface FeaturesApiResponse<T> {
 }
 
 export async function fetchPlatformModuleStates(): Promise<FeaturesApiResponse<PlatformModuleState[]>> {
+  const res = await apiFetch<PlatformModuleState[]>(SUPERADMIN_FEATURES_URL_CONFIG.API_ROUTES.PLATFORM_MODULES);
+  if (!res.success) {
+    return { success: false, data: [], message: res.error || 'Failed to load platform module states.' };
+  }
   return {
     success: true,
-    data: [...INITIAL_PLATFORM_MODULE_STATES],
+    data: Array.isArray(res.data) ? res.data : [],
     message: 'Platform module states loaded successfully.',
   };
 }
 
 export async function fetchTenantOverrides(): Promise<FeaturesApiResponse<TenantModuleOverride[]>> {
+  const res = await apiFetch<TenantModuleOverride[]>(SUPERADMIN_FEATURES_URL_CONFIG.API_ROUTES.TENANT_OVERRIDES);
+  if (!res.success) {
+    return { success: false, data: [], message: res.error || 'Failed to load tenant overrides.' };
+  }
   return {
     success: true,
-    data: [...INITIAL_TENANT_OVERRIDES],
+    data: Array.isArray(res.data) ? res.data : [],
     message: 'Tenant overrides loaded successfully.',
   };
 }
@@ -34,31 +40,80 @@ export async function fetchTenantOverrides(): Promise<FeaturesApiResponse<Tenant
 export async function updatePlatformToggle(
   moduleId: string,
   field: 'platformDefault' | 'starterPlanAllowed' | 'professionalPlanAllowed' | 'enterprisePlanAllowed',
-  value: boolean
+  value: boolean,
 ): Promise<FeaturesApiResponse<{ moduleId: string; field: string; value: boolean }>> {
+  const res = await apiFetch<{ moduleId: string; field: string; value: boolean }>(
+    SUPERADMIN_FEATURES_URL_CONFIG.API_ROUTES.TOGGLE_MODULE,
+    {
+      method: 'POST',
+      headers: { 'Idempotency-Key': crypto.randomUUID() },
+      body: JSON.stringify({ moduleId, field, value }),
+    },
+  );
+  if (!res.success) {
+    return { success: false, data: { moduleId, field, value }, message: res.error || 'Toggle failed.' };
+  }
   return {
     success: true,
-    data: { moduleId, field, value },
+    data: res.data ?? { moduleId, field, value },
     message: `Updated ${moduleId} - ${field} to ${value}.`,
   };
 }
 
 export async function saveTenantOverride(
-  override: TenantModuleOverride
+  override: TenantModuleOverride,
 ): Promise<FeaturesApiResponse<TenantModuleOverride>> {
+  const res = await apiFetch<TenantModuleOverride>(
+    SUPERADMIN_FEATURES_URL_CONFIG.API_ROUTES.TENANT_OVERRIDES,
+    {
+      method: 'POST',
+      headers: { 'Idempotency-Key': crypto.randomUUID() },
+      body: JSON.stringify(override),
+    },
+  );
+  if (!res.success) {
+    return { success: false, data: override, message: res.error || 'Override save failed.' };
+  }
   return {
     success: true,
-    data: override,
+    data: res.data ?? override,
     message: `Custom override saved for ${override.moduleName}.`,
   };
 }
 
 export async function deleteTenantOverride(
-  overrideId: string
+  overrideId: string,
 ): Promise<FeaturesApiResponse<{ id: string }>> {
+  const res = await apiFetch<{ id: string }>(
+    SUPERADMIN_FEATURES_URL_CONFIG.API_ROUTES.TENANT_OVERRIDE_DELETE(overrideId),
+    { method: 'DELETE' },
+  );
+  if (!res.success) {
+    return { success: false, data: { id: overrideId }, message: res.error || 'Delete failed.' };
+  }
   return {
     success: true,
-    data: { id: overrideId },
+    data: res.data ?? { id: overrideId },
     message: 'Override removed successfully.',
   };
+}
+
+export async function simulateApiGuard(
+  payload: Record<string, unknown>,
+): Promise<FeaturesApiResponse<ApiDenialSimulationResult>> {
+  const res = await apiFetch<ApiDenialSimulationResult>(
+    SUPERADMIN_FEATURES_URL_CONFIG.API_ROUTES.SIMULATE_API_GUARD,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    },
+  );
+  if (!res.success) {
+    return {
+      success: false,
+      data: {} as ApiDenialSimulationResult,
+      message: res.error || 'Simulation failed.',
+    };
+  }
+  return { success: true, data: res.data as ApiDenialSimulationResult };
 }

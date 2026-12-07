@@ -1,0 +1,33 @@
+// RESPONSIBILITY: Actor authorization guard helpers for libraries-onboarding-setup (Rule 83).
+// FLOW: Services -> superadmin-libraries-onboarding-setup-authorization.service.ts -> fail-closed actor check.
+
+import { Injectable, HttpStatus } from '@nestjs/common';
+import { SuperadminLibrariesOnboardingSetupException } from '../onboarding-setup-exceptions/superadmin-libraries-onboarding-setup-exceptions.ts';
+import { SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_CONSTANTS } from '../onboarding-setup-constants/superadmin-libraries-onboarding-setup-constants.ts';
+
+export interface OnboardingActorContext {
+  readonly actorId: string;
+  readonly sessionId: string;
+  readonly requestId: string;
+  readonly expiresAtMs: number;
+}
+
+@Injectable()
+export class SuperadminLibrariesOnboardingSetupAuthorizationService {
+  assertAuthorized(context: OnboardingActorContext, nowMs: number = Date.now()): void {
+    if (!context || !context.actorId || !context.sessionId) {
+      throw new SuperadminLibrariesOnboardingSetupException(
+        SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_CONSTANTS.ERROR_CODES.UNAUTHORIZED,
+        'Superadmin actor context is missing.',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+    if (context.expiresAtMs <= nowMs) {
+      throw new SuperadminLibrariesOnboardingSetupException(
+        SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_CONSTANTS.ERROR_CODES.FORBIDDEN,
+        'Superadmin session has expired.',
+        HttpStatus.FORBIDDEN,
+      );
+    }
+  }
+}

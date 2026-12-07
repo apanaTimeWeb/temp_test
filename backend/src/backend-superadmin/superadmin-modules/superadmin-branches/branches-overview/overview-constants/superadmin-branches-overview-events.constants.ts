@@ -1,0 +1,11 @@
+// RESPONSIBILITY: Local domain event names for branches-overview (Rule 50).
+// FLOW: Command services -> superadmin-branches-overview-events.constants.ts -> outbox metadata.
+
+export const SUPERADMIN_BRANCHES_OVERVIEW_EVENTS = Object.freeze({
+  BRANCH_CREATED: 'BRANCHES.BRANCH.CREATED',
+  BRANCH_UPDATED: 'BRANCHES.BRANCH.UPDATED',
+  BRANCH_STATUS_CHANGED: 'BRANCHES.BRANCH.STATUS_CHANGED',
+  BRANCH_CLOSED: 'BRANCHES.BRANCH.CLOSED',
+  BRANCH_RESTORED: 'BRANCHES.BRANCH.RESTORED',
+  MANAGER_TRANSFERRED: 'BRANCHES.MANAGER.TRANSFERRED',
+} as const);

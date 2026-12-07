@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SUPERADMIN_USERS_DIRECTORY_API_CONTRACT_STATUS as contractStatus0 } from '../api/superadmin_users_directory.api';
+import { SUPERADMIN_USERS_DIRECTORY_API } from '../config/superadmin_users_directory.url_config';
 import { describe, expect, it } from 'vitest';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -11,12 +12,11 @@ const __dirname = dirname(__filename);
 
 const pageClient = readFileSync(resolve(__dirname, '../components/SuperadminUsersDirectoryPageClient.tsx'), 'utf8');
 
-describe('superadmin_users/users_directory preview-only API contract', () => {
-  it('fails closed until an approved backend contract is supplied', () => {
-    expect(contractStatus0.status).toMatch(/^(unavailable|CONTRACT_MISSING)$/);
-    expect(contractStatus0.networkCallsEnabled).toBe(false);
-    expect(contractStatus0.source).toBe('SUPPLIED_FRONTEND_ARCHIVE');
-    expect(contractStatus0.requiredInputs).toEqual(['approved-endpoint', 'request-schema', 'response-schema', 'authorization-contract']);
+describe('superadmin_users/users_directory live API contract', () => {
+  it('exposes verified backend endpoints with live transport enabled', () => {
+    expect(contractStatus0.status).toBe('VERIFIED');
+    expect(contractStatus0.networkCallsEnabled).toBe(true);
+    expect(SUPERADMIN_USERS_DIRECTORY_API.LIST).toBe('/api/v1/superadmin/users/directory');
   });
   it('masks email values before local preview CSV serialization', () => {
     expect(pageClient).toContain("column === 'email' ? maskSensitiveData");

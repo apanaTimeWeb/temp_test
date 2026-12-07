@@ -1,0 +1,21 @@
+{
+  "scope": "libraries-overview, source-only discovery batch",
+  "globalDiscovery": "EXISTING_PROPOSAL_REUSED",
+  "activeModuleSource": "ORIGINAL_ZIP; direct types, API, hooks, schema, page, wizard, modals, docs and selected tests inspected",
+  "matrix": "25 capability records and explicit field occurrences; not certified exhaustive UI-element freeze",
+  "requirementsTotalLocked": false,
+  "activeModuleBaselineFrozen": false,
+  "baselineFrozen": false,
+  "rule67": "BLOCKED_BY_CONTRACT_CONFLICT",
+  "rule77": "PENDING_EXACT_DEPENDENCY_APPROVAL",
+  "physicalEntityCreation": "NOT_STARTED",
+  "runtime": "NOT_RUN",
+  "remaining": [
+    "Owner approval of narrow vs full directory contract",
+    "Complete per-element UI and test semantic inventory (including remaining widgets, locales, tests and all edge states) before lock",
+    "Authoritative permissions, status transitions, exact DTO/envelopes and backend host transport",
+    "Cross-role branch and core identity authority",
+    "Secure invitation and impersonation contract; financial metric provenance",
+    "Dependency approval and actual PostgreSQL/TypeORM runtime"
+  ]
+}

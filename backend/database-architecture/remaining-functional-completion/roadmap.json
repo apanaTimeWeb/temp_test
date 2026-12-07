@@ -1,0 +1,452 @@
+{
+  "name": "Remaining Superadmin Functional Completion Roadmap",
+  "version": "1.0",
+  "baselineCommit": "af0cec8ab7142bc479aed93baf9875fd1e2bd7b5",
+  "branch": "gpt-superadmin-backend-review",
+  "numbering": "New remaining-work sequence; preserve all historical phase 1-13 evidence. No reset or retrospective closure.",
+  "totalSubmodules": 57,
+  "baseline": {
+    "entityCandidateSources": 75,
+    "registeredEntities": 27,
+    "conditionalEntities": 48,
+    "migrationSources": 52,
+    "registeredMigrations": 17,
+    "partialSubmodules": 16,
+    "notStartedSubmodules": 41,
+    "fullyVerified": 0
+  },
+  "activePhase": 1,
+  "phases": [
+    {
+      "phase": 1,
+      "title": "Libraries, branches, users and identity",
+      "domains": [
+        "libraries",
+        "branches",
+        "users"
+      ],
+      "status": "ACTIVE_PARTIALLY_DELIVERED_BLOCKED",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview",
+          "baselineImplementation": "PARTIAL_HOST_UNBOUND",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PARTIAL_INTERNAL_DRAFT_HANDOFF_PROVISIONING_MIGRATION_RECOVERY_RETRY_PROCESSOR_AND_SHARED_POOL_BUDGET_SOURCE"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PARTIAL_INTERNAL_DRAFT_CONFIGURATION_DIRECTORY_PENDING_ACCOUNT_INVITATION_AND_PROOF_SOURCE"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PARTIAL_INTERNAL_SELF_PROFILE_RUNTIME_SOURCE"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-directory",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PARTIAL_INTERNAL_ACCOUNT_AND_SCOPED_ROLE_READ_AND_METADATA_WRITE_SOURCE_HOST_UNBOUND"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PARTIAL_INTERNAL_ROLE_CATALOG_MATRIX_AND_DESCRIPTION_WRITE_SOURCE_HOST_UNBOUND"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PARTIAL_INTERNAL_SECURITY_HISTORY_AND_CONDITIONAL_REVOCATION_SERVICE_SOURCE_HOST_UNBOUND"
+        }
+      ],
+      "activeDomain": "superadmin-libraries"
+    },
+    {
+      "phase": 2,
+      "title": "Plans, subscriptions, billing and accounting integration",
+      "domains": [
+        "plans",
+        "subscriptions",
+        "billing"
+      ],
+      "status": "QUEUED",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices",
+          "baselineImplementation": "PARTIAL_HOST_UNBOUND",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog",
+          "baselineImplementation": "PARTIAL_HOST_UNBOUND",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions",
+          "baselineImplementation": "PARTIAL_HOST_UNBOUND",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview",
+          "baselineImplementation": "PARTIAL_HOST_UNBOUND",
+          "status": "PENDING_COMPLETION"
+        }
+      ]
+    },
+    {
+      "phase": 3,
+      "title": "Features, usage, quotas and settings",
+      "domains": [
+        "features",
+        "usage",
+        "settings"
+      ],
+      "status": "QUEUED",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview",
+          "baselineImplementation": "PARTIAL_CONDITIONAL_READ_PERSISTENCE_HOST_UNBOUND",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides",
+          "baselineImplementation": "PARTIAL_NOT_REGISTERED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview",
+          "baselineImplementation": "PARTIAL_READ_REPOSITORY_HOST_UNBOUND",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests",
+          "baselineImplementation": "PARTIAL_CONDITIONAL_READ_PERSISTENCE_HOST_UNBOUND",
+          "status": "PENDING_COMPLETION"
+        }
+      ]
+    },
+    {
+      "phase": 4,
+      "title": "Communication, notifications, messaging wallets and support",
+      "domains": [
+        "communication",
+        "notifications",
+        "messaging-wallets",
+        "support"
+      ],
+      "status": "QUEUED",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices",
+          "baselineImplementation": "PARTIAL_HOST_UNBOUND",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-messaging-wallets/messaging-wallets-credit-overview",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch",
+          "baselineImplementation": "PARTIAL_NOT_REGISTERED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-usage",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        }
+      ]
+    },
+    {
+      "phase": 5,
+      "title": "Security, audit, sessions and system health",
+      "domains": [
+        "security",
+        "system"
+      ],
+      "status": "QUEUED",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall",
+          "baselineImplementation": "PARTIAL_NOT_REGISTERED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security",
+          "baselineImplementation": "PARTIAL_NOT_REGISTERED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa",
+          "baselineImplementation": "PARTIAL_NOT_REGISTERED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-overview",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy",
+          "baselineImplementation": "PARTIAL_NOT_REGISTERED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats",
+          "baselineImplementation": "PARTIAL_NOT_REGISTERED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        }
+      ]
+    },
+    {
+      "phase": 6,
+      "title": "Integrations, API access, rate limits and webhooks",
+      "domains": [
+        "integrations",
+        "integration-entitlements",
+        "api-access",
+        "api-rate-limits",
+        "webhooks",
+        "webhook-deliveries"
+      ],
+      "status": "QUEUED",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-logs",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        }
+      ]
+    },
+    {
+      "phase": 7,
+      "title": "Backup, restore, archival, import and export",
+      "domains": [
+        "backup",
+        "restore",
+        "data-archival",
+        "import",
+        "export"
+      ],
+      "status": "QUEUED",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        }
+      ]
+    },
+    {
+      "phase": 8,
+      "title": "Dashboard, analytics, resilience and final integrated verification",
+      "domains": [
+        "dashboard",
+        "analytics",
+        "data-resilience"
+      ],
+      "status": "QUEUED",
+      "submodules": [
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-billing-reports",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-security-reports",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        },
+        {
+          "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-overview",
+          "baselineImplementation": "NOT_STARTED",
+          "status": "PENDING_COMPLETION"
+        }
+      ]
+    }
+  ],
+  "additionalInternalOwner": "Accounting financial ledger is a direct Phase 2 dependency, not a separate counted frontend leaf. Shared core maintenance belongs to the phase that requires it.",
+  "completionGates": [
+    "Verify authoritative frontend contracts, ownership and directly approved dependencies; no fabricated contracts.",
+    "Reconcile conditional applicability and activate only valid migrations/entities, not blindly register all 48.",
+    "Executable repositories, domain, services, DTOs, controllers and integration for all applicable features; preserve WET and shared owner boundaries.",
+    "RBAC, tenant isolation, transaction safety, audit/outbox, idempotency, security and test evidence.",
+    "Real installed-dependency build, live PostgreSQL/Redis, authenticated integration and E2E, physical source verification and trackers. No false phase closure.",
+    "Keep branch gpt-superadmin-backend-review; frontend unchanged unless explicitly authorized; prior phase 12/13 open gates carried into appropriate phases."
+  ],
+  "latestCheckpoint": {
+    "status": "PHASE_1_ONBOARDING_HANDOFF_AND_PROVISIONING_REQUEST_INTERNAL_SOURCE_DELIVERED",
+    "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+    "closure": "NOT_VERIFIED",
+    "baselineCommit": "50db18c07e5d1491c808382ae85d5766a7ff6f7f",
+    "sourceCommit": "f16a500277288a3c5d89d4396bc7247e574f14d2",
+    "evidence": "backend/database-architecture/remaining-functional-completion/phase1/handoff-provisioning-verification.json",
+    "phase": 1,
+    "activeDomain": "superadmin-libraries",
+    "testsPassed": 155,
+    "testsFailed": 0,
+    "regressionTests": 142,
+    "newTests": 13,
+    "separateLegacyRegistryTestsPassed": 6,
+    "sourceTestBlobMatches": 9,
+    "strictTypecheck": "PASS_MODIFIED_CLOSURE_WITH_LOCAL_TYPEORM_SHAPE_AND_INSTALLED_NODE_TYPES",
+    "explicitBuildEntries": 258,
+    "hostCandidateEntries": 271,
+    "frontendWrites": 0,
+    "entityChanges": 0,
+    "migrationChanges": 0,
+    "newDependencies": 0,
+    "livePostgres": "NOT_RUN",
+    "liveRedis": "NOT_RUN",
+    "realJwtSignature": "NOT_RUN",
+    "fullBuild": "NOT_RUN",
+    "productionHostBinding": "NOT_REGISTERED",
+    "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE"
+  },
+  "remaining": [
+    "Libraries domain remains active: verified public contract/DTO/controller/host wiring and full directory/profile/account/branch orchestration pending. Prior recovered frontend specification/API conflict not resolved by inventing endpoints.",
+    "Explicit handoff and registry REQUESTED metadata are implemented; actual isolated tenant database creation/migration/verification worker, activation authority, library timezone/configuration, tenant bootstrap data ownership, worker retry/recovery and deployment registration remain pending. No automatic seat/shift/fee-plan provisioning, database adoption, or activation.",
+    "Phase 1 Branches Overview, Users Directory, Users Roles & Permissions and Users Security Accounts pending completion. No Phase 2 transition.",
+    "Full checkout, installed framework dependencies and live runtime verification unavailable; do not claim full build or cumulative archive."
+  ]
+}

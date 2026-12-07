@@ -1,0 +1,1914 @@
+[
+  {
+    "table": "users",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_users_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_users_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "libraries",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_libraries_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_libraries_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "tenant_database_registries",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_tenant_database_registries_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_tenant_database_registries_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_tenant_database_registries_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "tenant_provisioning_attempts",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_tenant_provisioning_attempts_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_tenant_provisioning_attempts_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_tenant_provisioning_attempts_occurred_at",
+        "columns": [
+          "occurred_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_tenant_provisioning_attempts_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "library_profiles",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_library_profiles_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_library_profiles_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "onboarding_setups",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_onboarding_setups_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_onboarding_setups_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "branches",
+    "database": "TENANT_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_branches_gym_id",
+        "columns": [
+          "gym_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_branches_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_branches_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "branch_manager_assignments",
+    "database": "TENANT_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_branch_manager_assignments_gym_id",
+        "columns": [
+          "gym_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_branch_manager_assignments_branch_id",
+        "columns": [
+          "branch_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_branch_manager_assignments_user_id",
+        "columns": [
+          "user_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_branch_manager_assignments_gym_id_branch_id",
+        "columns": [
+          "gym_id",
+          "branch_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_branch_manager_assignments_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "roles",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_roles_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "permissions",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_permissions_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "permission_role_assignments",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_permission_role_assignments_role_id",
+        "columns": [
+          "role_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_permission_role_assignments_permission_id",
+        "columns": [
+          "permission_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_permission_role_assignments_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "role_user_assignments",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_role_user_assignments_role_id",
+        "columns": [
+          "role_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_role_user_assignments_user_id",
+        "columns": [
+          "user_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_role_user_assignments_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_role_user_assignments_branch_ref_id",
+        "columns": [
+          "branch_ref_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_role_user_assignments_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_role_user_assignments_expires_at",
+        "columns": [
+          "expires_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "user_sessions",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_user_sessions_user_id",
+        "columns": [
+          "user_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_user_sessions_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_user_sessions_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_user_sessions_expires_at",
+        "columns": [
+          "expires_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "user_login_attempts",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_user_login_attempts_user_id",
+        "columns": [
+          "user_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_user_login_attempts_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_user_login_attempts_occurred_at",
+        "columns": [
+          "occurred_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_user_login_attempts_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "user_mfa_enrollments",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_user_mfa_enrollments_user_id",
+        "columns": [
+          "user_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_user_mfa_enrollments_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_user_mfa_enrollments_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "saas_plans",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_saas_plans_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "saas_promotions",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_saas_promotions_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_saas_promotions_expires_at",
+        "columns": [
+          "expires_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "saas_subscriptions",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_saas_subscriptions_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_saas_subscriptions_plan_id",
+        "columns": [
+          "plan_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_saas_subscriptions_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_saas_subscriptions_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_saas_subscriptions_expires_at",
+        "columns": [
+          "expires_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "platform_invoices",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_platform_invoices_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_platform_invoices_subscription_id",
+        "columns": [
+          "subscription_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_platform_invoices_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_platform_invoices_issued_at",
+        "columns": [
+          "issued_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "platform_invoice_items",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_platform_invoice_items_invoice_id",
+        "columns": [
+          "invoice_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_platform_invoice_items_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "ledger_accounts",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_ledger_accounts_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_ledger_accounts_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_ledger_accounts_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "ledger_journals",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_ledger_journals_reversal_of_id",
+        "columns": [
+          "reversal_of_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_ledger_journals_occurred_at",
+        "columns": [
+          "occurred_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_ledger_journals_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "ledger_entries",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_ledger_entries_journal_id",
+        "columns": [
+          "journal_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_ledger_entries_account_id",
+        "columns": [
+          "account_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_ledger_entries_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "payment_transaction_receipts",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_payment_transaction_receipts_invoice_id",
+        "columns": [
+          "invoice_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_payment_transaction_receipts_journal_id",
+        "columns": [
+          "journal_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_payment_transaction_receipts_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_payment_transaction_receipts_occurred_at",
+        "columns": [
+          "occurred_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_payment_transaction_receipts_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "feature_definitions",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_feature_definitions_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "platform_feature_defaults",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_platform_feature_defaults_feature_id",
+        "columns": [
+          "feature_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_platform_feature_defaults_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "tenant_feature_overrides",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_tenant_feature_overrides_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_tenant_feature_overrides_branch_ref_id",
+        "columns": [
+          "branch_ref_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_tenant_feature_overrides_feature_id",
+        "columns": [
+          "feature_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_tenant_feature_overrides_updated_by_id",
+        "columns": [
+          "updated_by_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_tenant_feature_overrides_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_tenant_feature_overrides_expires_at",
+        "columns": [
+          "expires_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "quota_requests",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_quota_requests_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_quota_requests_submitted_by_id",
+        "columns": [
+          "submitted_by_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_quota_requests_reviewed_by_id",
+        "columns": [
+          "reviewed_by_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_quota_requests_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_quota_requests_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "security_ip_rules",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_security_ip_rules_added_by_id",
+        "columns": [
+          "added_by_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_security_ip_rules_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "security_login_policies",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_security_login_policies_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "security_password_policies",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_security_password_policies_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "security_mfa_policies",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_security_mfa_policies_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "security_threat_records",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_security_threat_records_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_security_threat_records_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_security_threat_records_detected_at",
+        "columns": [
+          "detected_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "backup_schedules",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_backup_schedules_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_backup_schedules_next_run_at",
+        "columns": [
+          "next_run_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "backup_executions",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_backup_executions_schedule_id",
+        "columns": [
+          "schedule_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_backup_executions_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_backup_executions_requested_by_id",
+        "columns": [
+          "requested_by_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_backup_executions_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_backup_executions_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "backup_snapshots",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_backup_snapshots_execution_id",
+        "columns": [
+          "execution_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_backup_snapshots_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_backup_snapshots_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "restore_executions",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_restore_executions_snapshot_id",
+        "columns": [
+          "snapshot_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_restore_executions_target_library_id",
+        "columns": [
+          "target_library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_restore_executions_operator_id",
+        "columns": [
+          "operator_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_restore_executions_audit_log_id",
+        "columns": [
+          "audit_log_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_restore_executions_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_restore_executions_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "restore_drills",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_restore_drills_snapshot_id",
+        "columns": [
+          "snapshot_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_restore_drills_operator_id",
+        "columns": [
+          "operator_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_restore_drills_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_restore_drills_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "import_preflights",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_import_preflights_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_import_preflights_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_import_preflights_expires_at",
+        "columns": [
+          "expires_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "import_batches",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_import_batches_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_import_batches_preflight_id",
+        "columns": [
+          "preflight_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_import_batches_rollback_snapshot_id",
+        "columns": [
+          "rollback_snapshot_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_import_batches_operator_id",
+        "columns": [
+          "operator_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_import_batches_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_import_batches_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "import_validation_issues",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_import_validation_issues_preflight_id",
+        "columns": [
+          "preflight_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_import_validation_issues_batch_id",
+        "columns": [
+          "batch_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_import_validation_issues_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "export_jobs",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_export_jobs_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_export_jobs_branch_ref_id",
+        "columns": [
+          "branch_ref_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_export_jobs_requested_by_id",
+        "columns": [
+          "requested_by_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_export_jobs_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_export_jobs_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_export_jobs_expires_at",
+        "columns": [
+          "expires_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "retention_rules",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_retention_rules_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_retention_rules_next_run_at",
+        "columns": [
+          "next_run_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "archive_records",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_archive_records_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_archive_records_retention_rule_id",
+        "columns": [
+          "retention_rule_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_archive_records_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "legal_holds",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_legal_holds_archive_record_id",
+        "columns": [
+          "archive_record_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_legal_holds_actor_id",
+        "columns": [
+          "actor_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_legal_holds_occurred_at",
+        "columns": [
+          "occurred_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_legal_holds_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "integration_providers",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_integration_providers_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_integration_providers_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "plan_provider_entitlements",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_plan_provider_entitlements_plan_id",
+        "columns": [
+          "plan_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_plan_provider_entitlements_provider_id",
+        "columns": [
+          "provider_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_plan_provider_entitlements_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "api_keys",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_api_keys_rotated_from_id",
+        "columns": [
+          "rotated_from_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_api_keys_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_api_keys_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "api_rate_limit_policies",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_api_rate_limit_policies_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "webhook_endpoints",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_webhook_endpoints_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "webhook_deliveries",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_webhook_deliveries_webhook_id",
+        "columns": [
+          "webhook_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_webhook_deliveries_event_id",
+        "columns": [
+          "event_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_webhook_deliveries_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "webhook_delivery_attempts",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_webhook_delivery_attempts_delivery_id",
+        "columns": [
+          "delivery_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_webhook_delivery_attempts_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "integration_diagnostic_events",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_integration_diagnostic_events_provider_id",
+        "columns": [
+          "provider_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_integration_diagnostic_events_occurred_at",
+        "columns": [
+          "occurred_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_integration_diagnostic_events_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "notices",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_notices_posted_by_id",
+        "columns": [
+          "posted_by_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_notices_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_notices_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "notice_audiences",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_notice_audiences_notice_id",
+        "columns": [
+          "notice_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_notice_audiences_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_notice_audiences_branch_ref_id",
+        "columns": [
+          "branch_ref_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_notice_audiences_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "notifications",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_notifications_target_library_id",
+        "columns": [
+          "target_library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_notifications_target_user_id",
+        "columns": [
+          "target_user_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_notifications_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_notifications_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "notification_templates",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_notification_templates_modified_by_id",
+        "columns": [
+          "modified_by_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_notification_templates_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "notification_template_channels",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_notification_template_channels_template_id",
+        "columns": [
+          "template_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_notification_template_channels_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "notification_delivery_attempts",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_notification_delivery_attempts_notification_id",
+        "columns": [
+          "notification_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_notification_delivery_attempts_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_notification_delivery_attempts_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "support_tickets",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_support_tickets_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_support_tickets_assignee_id",
+        "columns": [
+          "assignee_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_support_tickets_contact_user_id",
+        "columns": [
+          "contact_user_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_support_tickets_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_support_tickets_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "support_ticket_messages",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_support_ticket_messages_ticket_id",
+        "columns": [
+          "ticket_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_support_ticket_messages_sender_id",
+        "columns": [
+          "sender_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_support_ticket_messages_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "support_ticket_attachments",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_support_ticket_attachments_ticket_id",
+        "columns": [
+          "ticket_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_support_ticket_attachments_message_id",
+        "columns": [
+          "message_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_support_ticket_attachments_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "support_ticket_escalations",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_support_ticket_escalations_ticket_id",
+        "columns": [
+          "ticket_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_support_ticket_escalations_actor_id",
+        "columns": [
+          "actor_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_support_ticket_escalations_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "audit_logs",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_audit_logs_actor_id",
+        "columns": [
+          "actor_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_audit_logs_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_audit_logs_occurred_at",
+        "columns": [
+          "occurred_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_audit_logs_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "events_log",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_events_log_library_id",
+        "columns": [
+          "library_id"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_events_log_occurred_at",
+        "columns": [
+          "occurred_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_events_log_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "outbox_events",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_outbox_events_status",
+        "columns": [
+          "status"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      },
+      {
+        "name": "IDX_outbox_events_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "platform_settings",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_platform_settings_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "branding_settings",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_branding_settings_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  },
+  {
+    "table": "library_configuration_defaults",
+    "database": "MASTER_DB",
+    "indexCandidates": [
+      {
+        "name": "IDX_library_configuration_defaults_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
+      }
+    ],
+    "status": "PROPOSED_NOT_APPROVED"
+  }
+]

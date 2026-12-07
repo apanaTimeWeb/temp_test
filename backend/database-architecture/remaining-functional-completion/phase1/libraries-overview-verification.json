@@ -1,0 +1,51 @@
+{
+  "status": "PHASE_1_LIBRARIES_OVERVIEW_INTERNAL_DRAFT_AND_READ_SOURCE_DELIVERED",
+  "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "af0cec8ab7142bc479aed93baf9875fd1e2bd7b5",
+  "sourceCommit": "eb45eb560bc3dbac28859be83a92816d91991236",
+  "evidence": "backend/database-architecture/remaining-functional-completion/phase1/libraries-overview-verification.json",
+  "phase": 1,
+  "scope": "Libraries Overview, canonical shared library draft write owner and scoped resource metadata events",
+  "testsPassed": 129,
+  "testsFailed": 0,
+  "regressionTests": 121,
+  "newTests": 8,
+  "sourceTestBlobMatches": 7,
+  "strictTypecheck": "PASS_MODIFIED_CLOSURE_WITH_LOCAL_TYPEORM_SHAPE_AND_INSTALLED_NODE_TYPES",
+  "explicitBuildEntries": 249,
+  "hostCandidateEntries": 262,
+  "frontendWrites": 0,
+  "entityChanges": 0,
+  "migrationChanges": 0,
+  "newDependencies": 0,
+  "livePostgres": "NOT_RUN",
+  "liveRedis": "NOT_RUN",
+  "realJwtSignature": "NOT_RUN",
+  "fullBuild": "NOT_RUN",
+  "productionHostBinding": "NOT_REGISTERED",
+  "cumulativeZip": "NOT_DELIVERED_FULL_CHECKOUT_UNAVAILABLE",
+  "verification": {
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "testLogSha256": "b408ac35483f134bfd414842b5ffc11e5968042c9b964a4875ac695d9a1b5a86",
+    "testCommand": "node --test $(find src -name '*.test.mjs' | sort) in reconstructed emitted local subset",
+    "compileCommand": "tsc --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --rewriteRelativeImportExtensions --rootDir src --outDir dist --typeRoots <global Node types> --types node /tmp/phase13-typeorm-shape.d.ts <6 modified source files and imports>",
+    "qualification": "129 tests pass, 121 prior +8 new. SQL/Redis/identity doubles, no actual installed TypeORM or PostgreSQL/Redis/JWT verification. Seven uploaded blobs match exact tested local content."
+  },
+  "implemented": [
+    "Core tenant-registry owner repository creates only DRAFT libraries, validates exact code/name/city, preserves immutable code, rejects revision exhaustion, locks DRAFT parent before checking existing tenant registry and CAS replaces name/city. No provisioning or activation.",
+    "Owner-local library directory read with explicit redacted columns, REPEATABLE READ count/page, bounded pagination, soft-delete filter and exact detail identity. No contact information or tenant database identifier.",
+    "Request-scoped composition with existing platform JWT identity port, four distinct configured platform permissions, fresh grant evidence, actor/session pinning, Redis lease, authorized durable receipt, audit and outbox in same transaction. New LIBRARIES.LIBRARY.CREATED/UPDATED events require library UUID equal to aggregate; prior event contracts unchanged."
+  ],
+  "decisions": [
+    "Core owns writes to shared libraries table; business module composes owner rather than duplicating table/entity.",
+    "Draft code is uppercase ASCII and immutable; minimal fields only, no automatic link to onboarding, no tenant DB creation. Multiple onboarding/identity workflows are not implicitly reconciled.",
+    "Scope is platform-wide operator permission, not delegated tenant access. No public API or permission seed inferred."
+  ],
+  "remaining": [
+    "Libraries Overview full frontend API, profile fields, provisioning/activation, branch/account orchestration and verified host wiring remain pending; draft metadata only.",
+    "Libraries profile/configuration, onboarding setup, branches, users directory, roles/permissions and security accounts must each complete applicable source, contract, migration, host and verification gates in Phase 1.",
+    "Canonical frontend contract and full live PostgreSQL, Redis, JWT, NestJS build are not available/verified in this execution. Existing phase 12/13 unresolved gates carried forward; no formal closure or unrelated phase transition."
+  ]
+}

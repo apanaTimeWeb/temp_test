@@ -1,0 +1,27 @@
+// RESPONSIBILITY: Request DTO and Zod schema for updating a branch (Rule 3 & Rule 116).
+// FLOW: CommandController -> superadmin-branches-overview-branch-update-request.dto.ts -> BranchUpdateService.
+
+import { z } from 'zod';
+import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '../overview-constants/superadmin-branches-overview-constants.ts';
+
+export const BranchUpdateRequestSchema = z
+  .object({
+    name: z.string().trim().min(3).max(100).optional(),
+    city: z.string().trim().min(2).max(80).optional(),
+    address: z.string().trim().min(5).max(300).optional(),
+    capacity: z.number().int().min(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MIN_CAPACITY_SEATS).max(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MAX_CAPACITY_SEATS).optional(),
+    shifts: z.number().int().min(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MIN_SHIFTS).max(SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.MAX_SHIFTS).optional(),
+    workingHours: z.string().trim().min(1).max(80).optional(),
+    weeklyHolidays: z.string().trim().max(80).optional(),
+  })
+  .strict();
+
+export class SuperadminBranchesOverviewBranchUpdateRequestDto {
+  declare name?: string;
+  declare city?: string;
+  declare address?: string;
+  declare capacity?: number;
+  declare shifts?: number;
+  declare workingHours?: string;
+  declare weeklyHolidays?: string;
+}

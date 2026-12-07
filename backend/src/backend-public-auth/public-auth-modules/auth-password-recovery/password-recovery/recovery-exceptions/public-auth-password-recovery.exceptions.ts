@@ -1,0 +1,34 @@
+// RESPONSIBILITY: Typed HTTP exceptions for password recovery (Rule 6, Rule 64).
+// FLOW: PublicAuthPasswordRecoveryService -> Exceptions -> ApiFailure
+import { HttpException, HttpStatus } from '@nestjs/common';
+import { PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS } from '../recovery-constants/public-auth-password-recovery.constants.ts';
+
+export class PublicAuthPasswordRecoveryValidationException extends HttpException {
+  readonly errorCode = PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS.VALIDATION_FAILED.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS.VALIDATION_FAILED.error,
+        errorCode: PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS.VALIDATION_FAILED.errorCode,
+        message: detail ?? PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS.VALIDATION_FAILED.messageKey,
+      },
+      HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class PublicAuthPasswordRecoveryDatabaseUnavailableException extends HttpException {
+  readonly errorCode = PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS.DATABASE_UNAVAILABLE.errorCode;
+
+  constructor() {
+    super(
+      {
+        error: PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS.DATABASE_UNAVAILABLE.error,
+        errorCode: PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS.DATABASE_UNAVAILABLE.errorCode,
+        message: 'AUTH.DATABASE_UNAVAILABLE',
+      },
+      HttpStatus.SERVICE_UNAVAILABLE,
+    );
+  }
+}

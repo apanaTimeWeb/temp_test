@@ -68,15 +68,16 @@ Every autonomous sub-module must maintain its own `[role]_[submodule]_theme_cont
 - **CTA Gradients (Restricted):** Aggressive gradients are **strictly restricted** to Landing Page hero CTAs. They must NEVER be used inside the authenticated ERP dashboard.
 - **External Brand / Integration Colors:** Official brand colors for social integrations (WhatsApp, Facebook, YouTube, Instagram) MUST be preserved in their native colors. Do not tint or re-color them to match the ERP theme. Do not make them part of the configurable ERP theme.
 
-### Semantic Token Naming Rules
-Ensure semantic token naming is internally consistent:
-- `bg-primary` → primary background token
-- `text-primary` → primary text token
-- `bg-success` → success background token
-- `text-success` → success text token
-- `bg-danger` → danger background token
-- `text-danger` → danger text token
-Document the mapping clearly so an AI cannot confuse `--primary` with `--text-primary`.
+### Semantic Token Naming Rules (Tailwind v4 `@theme inline` Exact Symmetry)
+Ensure semantic token naming matches `globals.css` `@theme inline` 1-to-1 with zero token collisions:
+- `bg-primary` / `border-primary` (brand accent fill/border) → `--primary` (`--color-primary`)
+- `text-primary-text` → `--primary-text` (`--color-primary-text`, WCAG AA accessible gold text for active tabs, links, and subtle badges: `#FACC15` Dark / `#854D0E` Light)
+- `text-text-primary` → `--text-primary` (`--color-text-primary` primary foreground/body copy — distinct from `--primary`)
+- `text-text-secondary` → `--text-secondary` (`--color-text-secondary` secondary labels/captions)
+- `bg-success` / `text-on-success` → solid success fill + contrasting foreground (`--success` / `--text-on-success`); `text-success-text` → accessible semantic success text (`--success-text`)
+- `bg-danger` / `text-on-danger` → solid danger fill + contrasting foreground (`--danger` / `--text-on-danger`); `text-danger-text` → accessible semantic danger text (`--danger-text`)
+- `ring-focus-ring` / `border-border-focus` → accessible high-contrast keyboard focus ring (`--focus-ring` / `--border-focus`)
+Document this exact mapping so no AI can confuse brand accent `--primary` (`text-primary`) with body foreground `--text-primary` (`text-text-primary`) or solid fills with accessible semantic text tokens.
 
 ---
 
@@ -123,7 +124,7 @@ Document the mapping clearly so an AI cannot confuse `--primary` with `--text-pr
 
 > ⛔ **WEB TAILWIND TOKEN CONSUMPTION INVARIANT:**
 > In Next.js / Tailwind CSS v4, all visual tokens are mapped via `@theme inline` in `globals.css`.
-> React JSX components MUST consume semantic Tailwind utility classes (`bg-card`, `text-primary`, `border-border`, `bg-success-bg`).
+> React JSX components MUST consume semantic Tailwind utility classes (`bg-card`, `text-text-primary`, `border-border`, `bg-success-bg`, `text-success-text`).
 > Components MUST NEVER use inline styles (`style={{ backgroundColor: ... }}`), hardcoded hex values (`#FACC15`), or arbitrary bracket expressions (`bg-[var(--bg-card)]`) when a semantic utility class exists.
 
 *Note: For v1, the system defaults to Dark Mode. Light mode values are provided below for future-proofing and consistency.*
@@ -131,7 +132,8 @@ Document the mapping clearly so an AI cannot confuse `--primary` with `--text-pr
 ### Core Surface Tokens (The "Luxury Premium Gold" Theme)
 | Token | Dark Mode (Default) | Light Mode | Usage |
 |---|---|---|---|
-| `--primary` | `#FACC15` (Premium Gold) | `#EAB308` | Primary buttons, active nav item, links |
+| `--primary` | `#FACC15` (Premium Gold) | `#EAB308` | Primary solid buttons (`text-on-primary`), active borders, icons on dark |
+| `--primary-text` | `#FACC15` (12.3:1 on dark) | `#854D0E` (6.76:1 on white) | WCAG AA accessible text links, active tabs, and subtle badge text |
 | `--primary-hover` | `#EAB308` (Yellow-500) | `#CA8A04` | Primary button hover state |
 | `--primary-subtle` | `rgba(250, 204, 21, 0.15)` | `#FEF9C3` | Soft badge backgrounds, selected row highlight |
 | `--bg-page` | `#050505` (Soft Black) | `#F4F4F5` | Main page background |
@@ -148,7 +150,8 @@ Document the mapping clearly so an AI cannot confuse `--primary` with `--text-pr
 | `--surface-zebra` | `#141414` | `#FAFAFA` | Alternating table rows |
 | `--overlay-backdrop` | `rgba(0,0,0,0.6)` | `rgba(0,0,0,0.6)` | Modal/drawer background dims |
 | `--focus-ring` | `#FACC15` | `#A16207` | Focus ring color |
-| `--border` | `#27272A` (Zinc-800) | `#E4E4E7` | Card borders, table dividers, input borders |
+| `--border` | `#27272A` (Zinc-800) | `#E4E4E7` | Subtle card borders, table dividers, decorative hairline separators |
+| `--border-input` | `#71717A` (Zinc-500, 3.59:1 on `#1A1A1A`) | `#71717A` (Zinc-500, 4.83:1 on `#FFFFFF`) | WCAG 2.2 1.4.11 compliant >=3:1 interactive input & control borders |
 | `--border-focus` | `#FACC15` | `#A16207` | Input border on focus |
 | `--text-primary` | `#FFFFFF` | `#000000` | All primary text, headings, table values |
 | `--text-secondary` | `#A1A1AA` | `#52525B` | Labels, captions, placeholder text |
@@ -158,8 +161,8 @@ Document the mapping clearly so an AI cannot confuse `--primary` with `--text-pr
 | `--text-on-warning` | `#111111` | `#111111` | Text on warning states |
 | `--text-on-success` | `#FFFFFF` | `#FFFFFF` | Text on success states |
 | `--text-on-info` | `#FFFFFF` | `#FFFFFF` | Text on info states |
-| `--skeleton-base` | `#111111` | `#E4E4E7` | Loading skeleton base color |
-| `--skeleton-highlight`| `#1A1A1A` | `#F4F4F5` | Loading skeleton shimmer highlight |
+| `--skeleton-base` | `#1A1A1A` | `#E4E4E7` | Loading skeleton base color (elevated above `#111111` cards) |
+| `--skeleton-highlight`| `#242424` | `#F4F4F5` | Loading skeleton shimmer highlight |
 
 ### Status Tokens (Separated Text & Background)
 | Token | Dark Mode (Default) | Light Mode |
@@ -195,6 +198,14 @@ Always pair solid background tokens with their corresponding text-on-* token (e.
 | `--pay-card-bg` | `#1E293B` | `#F1F5F9` |
 | `--pay-bank-text` | `#7DD3FC` (Sky) | `#0369A1` |
 | `--pay-bank-bg` | `#0C4A6E` | `#E0F2FE` |
+
+### Social Integration Brand Tokens (Rule 69)
+| Token | Dark Mode Value | Light Mode Value | Tailwind Utility |
+|---|---|---|---|
+| `--social-whatsapp` | `#25D366` | `#16A34A` | `bg-social-whatsapp` (always pair with `text-on-primary` `#111111` — yields 9.52:1 Dark / 5.73:1 Light AA contrast with zero Dark/Light branching; never use `text-white`) |
+| `--social-facebook` | `#1877F2` | `#1877F2` | `bg-social-facebook` (pair with `text-on-info` `#FFFFFF` — 4.23:1; use icon + bold/large >= 14px bold or >= 18px label to satisfy WCAG >= 3.0:1 graphical/large-text contrast) |
+| `--social-youtube` | `#FF0000` | `#DC2626` | `bg-social-youtube` (pair with `text-on-danger` `#FFFFFF` — 4.00:1 Dark / 4.83:1 Light; use icon + bold/large text in Dark mode) |
+| `--social-instagram` | `#E4405F` | `#DB2777` | `bg-social-instagram` (pair with `text-on-danger` `#FFFFFF` — 4.04:1 Dark / 4.64:1 Light; use icon + bold/large text in Dark mode) |
 
 ### Chart Semantic Tokens (GAP-10 Fix — Values Now Defined)
 | Token | Dark Mode Value | Light Mode Value | Usage |
@@ -236,39 +247,37 @@ The design document defines token meaning. The canonical global theme stylesheet
 
 The design document clearly establishes this architecture:
 
-Theme source of truth: `globals.css` (or the existing canonical global theme stylesheet)
 ```text
+Theme source of truth: globals.css (or the existing canonical global theme stylesheet)
       ↓
-```
-Tailwind semantic token mapping (e.g. `@theme inline`)
-```text
+Tailwind semantic token mapping (via @theme inline)
       ↓
-```
 Module JSX uses semantic Tailwind classes
+```
 
 ### Token Canonical Source & CI Validation
 
 The canonical machine-readable token source is `globals.css`. All tokens MUST flow through this exact chain:
 
-```
+```text
 globals.css (:root / .dark blocks)
-  → @theme inline in globals.css (Tailwind v4) or tailwind.config.ts (Tailwind v3)
-  → JSX semantic Tailwind classes (e.g. bg-card, text-primary)
+  → @theme inline in globals.css (Tailwind v4 — Technology Baseline locked)
+  → JSX semantic Tailwind classes (e.g. bg-card, text-text-primary)
 ```
 
 **Token Drift Prevention (CI Required):**
 CI MUST fail when any of the following drift conditions are detected:
 - A Tailwind class references a CSS variable not defined in `globals.css`.
-- A token exists in `globals.css` but is missing from the `@theme inline` (Tailwind v4) or `tailwind.config.ts` (v3) mapping.
-- A token has a light-mode value but no corresponding dark-mode override in `.dark {}`.
-- Any JSX file contains `bg-[var(--*)]`, `text-[var(--*)]`, or raw hex colors (enforced by ESLint `tailwindcss/no-arbitrary-value`).
-- A deprecated token name is used anywhere in the codebase.
+- A token exists in `globals.css` but is missing from the `@theme inline` (Tailwind v4) mapping.
+- A token has a light-mode value but no corresponding dark-mode override in `.dark {}` (including all 6 semantic `--chart-*` colors).
+- Any JSX file contains `bg-[var(--*)]`, `text-[var(--*)]`, or raw hex/RGB colors, or arbitrary motion durations (enforced by ESLint/CI per Architecture Rule 36 & Rule 61).
+- A deprecated or colliding token name is used anywhere in the codebase.
 
-**Validation tooling:** Add a token-sync check to the pre-commit hook and CI pipeline that mechanically verifies the `globals.css` → `@theme inline` / `tailwind.config.ts` mapping is complete and in-sync.
+**Validation tooling:** Add a token-sync check to the pre-commit hook and CI pipeline that mechanically verifies the `globals.css` → `@theme inline` mapping is complete and in-sync.
 
 **Examples of proper JSX styling:**
 - `bg-page`, `bg-card`, `bg-header`, `bg-primary`, `bg-overlay`
-- `text-primary`, `text-secondary`, `border-border`, `ring-primary`, `bg-success`
+- `text-text-primary`, `text-text-secondary`, `text-primary-text` (accessible WCAG AA accent text), `text-primary` (decorative/large accent >= 3:1), `border-border`, `ring-focus-ring`, `bg-success`, `text-success-text`
 
 **Forbidden usages in JSX (NEVER use these):**
 - `bg-[var(--bg-card)]`
@@ -296,61 +305,74 @@ Use CSS variable references directly only where they belong in the canonical glo
 ### Exact Semantic Token Mapping
 To remove ambiguity for AI generation, Tailwind classes MUST map to these underlying canonical CSS variables:
 
-| Tailwind Class | CSS Variable |
+| Tailwind Class | CSS Variable (`@theme inline` Key) |
 |---|---|
-| `bg-primary` | `--primary` |
-| `bg-primary-hover` | `--primary-hover` |
-| `bg-primary-subtle` | `--primary-subtle` |
-| `text-primary` | `--text-primary` |
-| `text-secondary` | `--text-secondary` |
-| `text-disabled` | `--text-disabled` |
-| `text-on-primary` | `--text-on-primary` |
-| `text-on-danger` | `--text-on-danger` |
-| `text-on-success` | `--text-on-success` |
-| `text-on-info` | `--text-on-info` |
-| `bg-success` | `--success` (Solid) |
-| `bg-success-bg` | `--success-bg` (Subtle) |
-| `text-success` | `--success-text` |
-| `bg-danger` | `--danger` (Solid) |
-| `bg-danger-bg` | `--danger-bg` (Subtle) |
-| `text-danger` | `--danger-text` |
-| `bg-warning` | `--warning` (Solid) |
-| `bg-warning-bg` | `--warning-bg` (Subtle) |
-| `text-warning` | `--warning-text` |
-| `bg-info` | `--info` (Solid) |
-| `bg-info-bg` | `--info-bg` (Subtle) |
-| `text-info` | `--info-text` |
-| `bg-page` | `--bg-page` |
-| `bg-card` | `--bg-card` |
-| `bg-header` | `--bg-header` |
-| `bg-header-translucent` | `--bg-header-translucent` |
-| `bg-sidebar` | `--bg-sidebar` |
-| `bg-input` | `--bg-input` |
-| `bg-floating` | `--bg-floating` |
-| `bg-overlay` | `--bg-overlay` |
-| `bg-popover` | `--bg-popover` |
-| `bg-skeleton-base` | `--skeleton-base` |
-| `bg-skeleton-highlight` | `--skeleton-highlight` |
-| `bg-surface-hover` | `--surface-hover` |
-| `bg-surface-highlight` | `--surface-highlight` |
-| `bg-surface-zebra` | `--surface-zebra` |
+| `bg-primary` / `border-primary` | `--primary` (`--color-primary`) |
+| `text-primary-text` | `--primary-text` (`--color-primary-text`) |
+| `bg-primary-hover` | `--primary-hover` (`--color-primary-hover`) |
+| `bg-primary-subtle` | `--primary-subtle` (`--color-primary-subtle`) |
+| `text-text-primary` | `--text-primary` (`--color-text-primary`) |
+| `text-text-secondary` | `--text-secondary` (`--color-text-secondary`) |
+| `text-text-disabled` | `--text-disabled` (`--color-text-disabled`) |
+| `text-on-primary` | `--text-on-primary` (`--color-on-primary`) |
+| `text-on-danger` | `--text-on-danger` (`--color-on-danger`) |
+| `text-on-warning` | `--text-on-warning` (`--color-on-warning`) |
+| `text-on-success` | `--text-on-success` (`--color-on-success`) |
+| `text-on-info` | `--text-on-info` (`--color-on-info`) |
+| `bg-success` | `--success` (Solid) (`--color-success`) |
+| `bg-success-bg` | `--success-bg` (Subtle) (`--color-success-bg`) |
+| `text-success-text` | `--success-text` (`--color-success-text`) |
+| `bg-danger` | `--danger` (Solid) (`--color-danger`) |
+| `bg-danger-bg` | `--danger-bg` (Subtle) (`--color-danger-bg`) |
+| `text-danger-text` | `--danger-text` (`--color-danger-text`) |
+| `bg-warning` | `--warning` (Solid) (`--color-warning`) |
+| `bg-warning-bg` | `--warning-bg` (Subtle) (`--color-warning-bg`) |
+| `text-warning-text` | `--warning-text` (`--color-warning-text`) |
+| `bg-info` | `--info` (Solid) (`--color-info`) |
+| `bg-info-bg` | `--info-bg` (Subtle) (`--color-info-bg`) |
+| `text-info-text` | `--info-text` (`--color-info-text`) |
+| `bg-page` | `--bg-page` (`--color-page`) |
+| `bg-card` | `--bg-card` (`--color-card`) |
+| `bg-header` | `--bg-header` (`--color-header`) |
+| `bg-header-translucent` | `--bg-header-translucent` (`--color-header-translucent`) |
+| `bg-sidebar` | `--bg-sidebar` (`--color-sidebar`) |
+| `bg-input` | `--bg-input` (`--color-input`) |
+| `bg-floating` | `--bg-floating` (`--color-floating`) |
+| `bg-overlay` | `--bg-overlay` (`--color-overlay`) |
+| `bg-popover` | `--bg-popover` (`--color-popover`) |
+| `bg-skeleton-base` | `--skeleton-base` (`--color-skeleton-base`) |
+| `bg-skeleton-highlight` | `--skeleton-highlight` (`--color-skeleton-highlight`) |
+| `bg-surface-hover` | `--surface-hover` (`--color-surface-hover`) |
+| `bg-surface-highlight` | `--surface-highlight` (`--color-surface-highlight`) |
+| `bg-surface-zebra` | `--surface-zebra` (`--color-surface-zebra`) |
 | `shadow-card` | `--shadow-card` |
 | `shadow-popover` | `--shadow-popover` |
 | `shadow-dialog` | `--shadow-dialog` |
 | `shadow-toast` | `--shadow-toast` |
-| `border-border` | `--border` |
-| `border-focus` | `--border-focus` |
-| `ring-primary` | `--focus-ring` |
-| `bg-purple-bg` | `--purple-bg` (Subtle purple) |
-| `text-purple` | `--purple-text` |
-| `bg-pay-cash-bg` | `--pay-cash-bg` (GAP-9 Fix) |
-| `text-pay-cash` | `--pay-cash-text` (GAP-9 Fix) |
-| `bg-pay-upi-bg` | `--pay-upi-bg` (GAP-9 Fix) |
-| `text-pay-upi` | `--pay-upi-text` (GAP-9 Fix) |
-| `bg-pay-card-bg` | `--pay-card-bg` (GAP-9 Fix) |
-| `text-pay-card` | `--pay-card-text` (GAP-9 Fix) |
-| `bg-pay-bank-bg` | `--pay-bank-bg` (GAP-9 Fix) |
-| `text-pay-bank` | `--pay-bank-text` (GAP-9 Fix) |
+| `border-border` | `--border` (`--color-border`) |
+| `border-border-input` | `--border-input` (`--color-border-input`) |
+| `border-border-focus` | `--border-focus` (`--color-border-focus`) |
+| `ring-focus-ring` | `--focus-ring` (`--color-focus-ring`) |
+| `bg-purple-bg` | `--purple-bg` (Subtle purple) (`--color-purple-bg`) |
+| `text-purple-text` | `--purple-text` (`--color-purple-text`) |
+| `bg-pay-cash-bg` | `--pay-cash-bg` (`--color-pay-cash-bg`) |
+| `text-pay-cash-text` | `--pay-cash-text` (`--color-pay-cash-text`) |
+| `bg-pay-upi-bg` | `--pay-upi-bg` (`--color-pay-upi-bg`) |
+| `text-pay-upi-text` | `--pay-upi-text` (`--color-pay-upi-text`) |
+| `bg-pay-card-bg` | `--pay-card-bg` (`--color-pay-card-bg`) |
+| `text-pay-card-text` | `--pay-card-text` (`--color-pay-card-text`) |
+| `bg-pay-bank-bg` | `--pay-bank-bg` (`--color-pay-bank-bg`) |
+| `text-pay-bank-text` | `--pay-bank-text` (`--color-pay-bank-text`) |
+| `bg-social-whatsapp` | `--social-whatsapp` (`--color-social-whatsapp`) |
+| `bg-social-facebook` | `--social-facebook` (`--color-social-facebook`) |
+| `bg-social-youtube` | `--social-youtube` (`--color-social-youtube`) |
+| `bg-social-instagram` | `--social-instagram` (`--color-social-instagram`) |
+| `bg-overlay-backdrop` | `--overlay-backdrop` (`--color-overlay-backdrop`) |
+| `--chart-*` (`text-chart-primary`, etc.) | `--chart-primary..secondary` (`--color-chart-*`) |
+| `rounded-sm` / `md` / `lg` / `xl` / `full` | `--radius-sm`..`--radius-full` |
+| `h-header-height`, `w-sidebar-width`, `p-content-padding` | `--spacing-*` (layout & geometry tokens) |
+| `text-page-title`, `text-section-title`, `text-badge`, `text-kpi`, `text-table-header`, `text-body`, `text-caption` | `--text-*` (`--font-size-*`) |
+| `duration-fast` / `base` / `slow` / `xslow` | `--transition-duration-*` (`--duration-*`) |
 
 ---
 
@@ -398,7 +420,7 @@ To remove ambiguity for AI generation, Tailwind classes MUST map to these underl
 | Stat Number | `var(--font-size-kpi)` | 700 Bold | `--text-primary` | Big KPI numbers on dashboard cards |
 | Table Header | `var(--font-size-table-header)` | 600 SemiBold | `--text-secondary` | UPPERCASED column headers |
 | Table Cell | `var(--font-size-body)` | 400 Normal | `--text-primary` | Row data values |
-| Button Text | `var(--font-size-body)` | 500 Medium | Varies | Primary button → `--text-on-primary`, Ghost button → `--text-primary`, Text link → `--primary` |
+| Button Text | `var(--font-size-body)` | 500 Medium | Varies | Primary button → `--text-on-primary`, Ghost button → `--text-primary`, Text link → `--primary-text` |
 | Input Text | `var(--font-size-body)` | 400 Normal | `--text-primary` | User-typed values |
 | Caption / Helper | `var(--font-size-caption)` | 400 Normal | `--text-secondary` | Below inputs, footnotes |
 | Error Message | `var(--font-size-caption)` | 400 Normal | `--danger-text` | Below invalid input fields |
@@ -443,24 +465,24 @@ Primary sidebar navigation MUST represent cohesive, high-level Business Domains 
 - **Sub-Module Flexibility:** Inside each domain, there is no restriction on the number of autonomous sub-modules (mounted via secondary tabs or accordion).
 
 #### Canonical Baseline Domain Matrix by Role (Illustrative & Extensible):
-1. **Manager Role (`frontend_manager`):**
-   - 📊 **Dashboard** (`/manager/dashboard`) — KPIs, Branch Snapshot, Quick Actions
-   - 👥 **Members** (`/manager/members`) — Directory, Subscriptions, Renewals
-   - 🎯 **CRM** (`/manager/crm`) — Enquiries, Leads, Sales Pipeline
-   - ⏱️ **Attendance** (`/manager/attendance`) — Daily Logs, Biometrics, History
-   - 💰 **Accounting** (`/manager/accounting`) — Assets, Ledgers, Maintenance
-   - 📦 **Inventory** (`/manager/inventory`) — Equipment, Supplements, Lockers
-   - 👔 **Staff** (`/manager/staff`) — Trainers, Roster, Payroll Summary
-   - ⚙️ **Settings** (`/manager/settings`) — Branch Profile, Operating Hours, Tax/GST
+1. **Manager Role (`frontend_manager` — 1:1 physical App Router domain roots):**
+   - 📊 **Dashboard** (`/frontend_manager/manager_dashboard`) — KPIs, Branch Snapshot, Quick Actions
+   - 👥 **Members** (`/frontend_manager/manager_members`) — Directory, Subscriptions, Renewals
+   - 🎯 **CRM** (`/frontend_manager/manager_crm`) — Enquiries, Leads, Sales Pipeline
+   - ⏱️ **Attendance** (`/frontend_manager/manager_attendance`) — Daily Logs, Biometrics, History
+   - 💰 **Accounting** (`/frontend_manager/manager_accounting`) — Assets, Ledgers, Maintenance
+   - 📦 **Inventory** (`/frontend_manager/manager_inventory`) — Equipment, Supplements, Lockers
+   - 👔 **Staff** (`/frontend_manager/manager_staff`) — Trainers, Roster, Payroll Summary
+   - ⚙️ **Settings** (`/frontend_manager/manager_settings`) — Branch Profile, Operating Hours, Tax/GST
 
-2. **Superadmin Role (`frontend_superadmin`):**
-   - 📊 **Dashboard** (`/superadmin/dashboard`) — Platform MRR, System Health
-   - 🏢 **Tenants** (`/superadmin/tenants`) — Gym Chains, Branch Onboarding
-   - 💳 **Plans** (`/superadmin/plans`) — SaaS Tiers, Feature Modules, Pricing
-   - 💵 **Billing** (`/superadmin/billing`) — Tenant Invoices, Payouts, Gateways
-   - 📈 **Analytics** (`/superadmin/analytics`) — Global Revenue, Churn, Retention
-   - 🛡️ **Audit Logs** (`/superadmin/audit`) — Security Trails, Admin Activity
-   - ⚙️ **Settings** (`/superadmin/settings`) — Platform Gateways, Master Admins
+2. **Superadmin Role (`frontend_superadmin` — 1:1 physical App Router domain roots):**
+   - 📊 **Dashboard** (`/frontend_superadmin/superadmin_dashboard`) — Platform MRR, System Health
+   - 🏢 **Tenants** (`/frontend_superadmin/superadmin_tenants`) — Gym Chains, Branch Onboarding
+   - 💳 **Plans** (`/frontend_superadmin/superadmin_plans`) — SaaS Tiers, Feature Modules, Pricing
+   - 💵 **Billing** (`/frontend_superadmin/superadmin_billing`) — Tenant Invoices, Payouts, Gateways
+   - 📈 **Analytics** (`/frontend_superadmin/superadmin_analytics`) — Global Revenue, Churn, Retention
+   - 🛡️ **Audit Logs** (`/frontend_superadmin/superadmin_audit`) — Security Trails, Admin Activity
+   - ⚙️ **Settings** (`/frontend_superadmin/superadmin_settings`) — Platform Gateways, Master Admins
 
 ---
 
@@ -472,18 +494,18 @@ When a user selects a Domain Container from the sidebar (e.g. `CRM`), its autono
 - **Mount Point:** Rendered by the domain container's `layout.tsx` across the top of the main content area, directly below the page title.
 - **Visual Design:**
   - Container: `flex items-center gap-2 border-b border-border pb-px mb-6`
-  - Inactive Tab: `text-secondary hover:text-primary font-medium text-sm px-3 py-2 transition-colors`
-  - Active Tab: `text-primary font-semibold text-sm px-3 py-2 border-b-2 border-primary relative`
-  - Badge Count: Pill with `bg-primary-subtle text-primary text-[11px] font-semibold px-2 py-0.5 rounded-full ml-1.5`
+  - Inactive Tab: `text-text-secondary hover:text-primary-text font-medium text-body px-3 py-2 motion-safe:transition-colors motion-safe:duration-base`
+  - Active Tab: `text-primary-text font-semibold text-body px-3 py-2 border-b-2 border-primary relative`
+  - Badge Count: Pill with `bg-primary-subtle text-primary-text text-badge font-semibold px-2 py-0.5 rounded-full ms-1.5`
 - **Benefit:** Keeps the sidebar ultra-clean while giving the user a persistent secondary workspace tab bar.
 
 #### Pattern B: The Collapsible Sidebar Accordion
 - **Mount Point:** Directly inside the sidebar beneath the parent domain item.
 - **Visual Design:**
-  - Parent Item: Shows a right-aligned chevron icon (`ChevronDown` from lucide-react, 14px) that rotates 180° when expanded (`motion-safe:transition-transform motion-safe:duration-fast`).
-  - Sub-Item Container: `pl-9 pr-3 py-1 flex flex-col gap-1 border-l border-border/40 ml-5 my-1`
-  - Sub-Item Link: `text-secondary hover:text-primary text-xs py-1.5 px-2 rounded-md hover:bg-surface-hover/50 flex items-center gap-2`
-  - Active Sub-Item: `text-primary font-medium bg-surface-hover border-l-2 border-primary`
+  - Parent Item: Shows a right-aligned chevron icon (`ChevronDown` from `lucide-react`, `size={18}`, `strokeWidth={2}`) that rotates 180° when expanded (`motion-safe:transition-transform motion-safe:duration-fast`).
+  - Sub-Item Container: `ps-9 pe-3 py-1 flex flex-col gap-1 border-s border-border ms-5 my-1`
+  - Sub-Item Link: `text-text-secondary hover:text-primary-text text-caption py-1.5 px-2 rounded-md hover:bg-surface-hover motion-safe:transition-colors flex items-center gap-2`
+  - Active Sub-Item: `text-primary-text font-medium bg-surface-hover border-s-2 border-primary`
 
 ---
 
@@ -494,14 +516,14 @@ To maintain the luxury premium aesthetic, sidebar elements adhere to these exact
 | Element State | Background | Left Border | Text Color | Icon Color | Visual Glow |
 |---|---|---|---|---|---|
 | **Default / Inactive** | `transparent` | `none` | `--text-secondary` (`#A1A1AA`) | `--text-secondary` (`#A1A1AA`) | `none` |
-| **Hover** | `rgba(255,255,255,0.03)` | `none` | `--text-primary` (`#FFFFFF`) | `--text-primary` (`#FFFFFF`) | `none` |
-| **Active / Selected** | `--surface-hover` (`rgba(250,204,21,0.08)`) | `3px solid var(--primary)` (`#FACC15`) | `--text-primary` (`#FFFFFF`) (Weight: 600) | `--primary` (`#FACC15`) | `box-shadow: 0 0 15px var(--surface-hover)` |
+| **Hover** | `--surface-hover` | `none` | `--text-primary` (`#FFFFFF` Dark / `#000000` Light) | `--text-primary` | `none` |
+| **Active / Selected** | `--surface-hover` | `3px solid var(--primary)` | `--primary-text` (Weight: 600) | `--primary-text` | `shadow-card` |
 
 #### Collapsed Icon-Only Mode (`60px` Width):
-- Toggled via the header hamburger `[☰ Collapse]` control.
-- Text labels, badges, and chevrons are cleanly hidden (`opacity-0 pointer-events-none`).
+- Toggled via the header hamburger `[☰ Collapse]` control (`aria-expanded`).
+- Text labels, badges, and chevrons are cleanly hidden (`sr-only` or visually collapsed without breaking screen-reader accessibility).
 - 18px Lucide icons center-aligned (`mx-auto`).
-- **Hover Popover Tooltip:** Hovering over any icon in collapsed mode triggers an elevated popover (`bg-popover border border-border shadow-popover z-30`) positioned immediately to the right of the sidebar, displaying the domain title and clickable sub-module links.
+- **Hover / Focus / Tap Popover Menu:** Hovering, focusing via keyboard (`onFocus`), or clicking/tapping on any icon in collapsed mode triggers an elevated popover (`bg-popover border border-border shadow-popover z-40`) positioned inline-end of the sidebar, displaying the domain title and keyboard-reachable sub-module links.
 
 ---
 
@@ -564,7 +586,7 @@ On mobile viewports (`<768px`), determine the table responsive strategy determin
 - **Complex form** (>6 fields): two-column grid inside a full-width card, grouped in labeled sections separated by a horizontal rule
 - Each field: Label above (14px, `--text-secondary`, bold) → Input below → Helper/error text below input (12px)
 - Required fields: Label has red asterisk `*`
-- Input styling: `background: var(--bg-input)`, `border: 1px solid var(--border)`, border-radius: var(--radius-md), padding: 10px 14px, focus: `border-color: var(--border-focus)` + subtle glow using `--focus-ring`
+- Input styling: `background: var(--bg-input)`, `border: 1px solid var(--border-input)`, border-radius: var(--radius-md), padding: 10px 14px, focus: `border-color: var(--border-focus)` + subtle glow using `--focus-ring`
 - Form footer: Buttons right-aligned — Cancel (ghost) | Save/Submit (primary)
 
 ### Form Interaction States
@@ -588,7 +610,7 @@ Accessibility requirements:
 - Error messages must be announced accessibly where appropriate.
 
 ### 5d. Modal / Dialog
-- Overlay: `background: var(--overlay-backdrop)`, centered, `z-40` (Tailwind class — see Section 12 Z-Index Scale)
+- Overlay: `background: var(--overlay-backdrop)`, centered, `z-30` (Tailwind class — see Section 12 & Section 30 Z-Index Scale; `z-40` is reserved for popovers/tooltips above modals)
 - Modal card: `background: var(--bg-overlay)`, border-radius: var(--radius-xl), padding: 28px. Desktop/tablet: `width: var(--modal-width)`, `max-width: var(--modal-width)`. Mobile: `width: min(calc(100vw - 24px), var(--modal-width))`. Prevent horizontal overflow, respect safe-area insets, ensure footer actions remain reachable above mobile browser UI. Shadow: `var(--shadow-dialog)`
 - Structure: Title (18px bold) + Description text + Content area + Footer buttons
 - **Confirmation/Destructive modal:** Icon = ⚠️ (amber) or 🗑️ (red) · Description explains what will happen · Buttons: "Cancel" (ghost, left) + "Confirm" (danger red, right)
@@ -680,7 +702,7 @@ Destructive and irreversible actions require an appropriate confirmation UI acco
 | **Ghost / Outlined** | Transparent bg, `--border` border, `--text-primary` text | Secondary actions (Cancel, Export, Back) |
 | **Ghost Danger** | Transparent bg, `--danger-text` border, `--danger-text` text | Soft destructive (Mark Lost, Deactivate) |
 | **Icon Button** | Visual `32px` (icon `18px`), minimum interactive hit area `var(--touch-target-min)` | Inline table row actions (Edit ✏️, Delete 🗑️) |
-| **Text Link** | No bg, no border, `--primary` text, underline on hover | Navigation links, "Forgot Password?", "Add Category" |
+| **Text Link** | No bg, no border, `--primary-text` text, underline on hover | Navigation links, "Forgot Password?", "Add Category" |
 | **Segmented Control** | Joined button group, selected = `--primary` bg | Payment mode selector (Cash/UPI/Card), view toggles |
 
 ### Button Placement Rules
@@ -725,7 +747,7 @@ Before a feature is considered complete, it MUST be verified at all 7 canonical 
 | **2. Standard Mobile** | `375px` | Card layouts readable, tables use card-stack, single-column forms |
 | **3. Large Mobile** | `425px` | KPI cards use 2-column grid, fluid text wrapping holds |
 | **4. Tablet** | `768px` | Sidebar collapses to icon-only (60px), multi-column forms adapt |
-| **5. Large Tablet / Laptop** | `1024px` | Full desktop navigation visible, dashboard cards render in 3-column row |
+| **5. Large Tablet / Laptop** | `1024px` | Collapsed icon-only sidebar (`60px`, toggleable per 768–1279px rule) + 3-column dashboard cards (full `240px` sidebar activates at `≥1280px`) |
 | **6. Standard Desktop** | `1440px` | Full 240px sidebar + content area, tables display all columns |
 | **7. Ultra-Wide / Full HD** | `1920px` | Content bounded with max-width or fluid flexbox, no awkward whitespace gaps |
 | **200% Browser Zoom** | Any device | Zero overlapping elements, no horizontal overflow |
@@ -758,7 +780,7 @@ To achieve Linear/Stripe-level premium feel, icons must be uniform:
 - **Weight:** `strokeWidth={2}` (Never mix 1.5 and 2).
 - **Default State:** `--text-secondary`
 - **Hover State:** `--text-primary`
-- **Active State:** `--primary`
+- **Active State:** `--primary-text`
 
 ---
 
@@ -783,7 +805,7 @@ This design system intrinsically supports both Dark and Light modes using CSS va
 When building modules or components, **ALWAYS follow these rules** to ensure seamless theme switching:
 
 1. **Never use hardcoded Tailwind colors** for backgrounds or text (e.g., `bg-white`, `bg-gray-900`, `text-black`, `text-white`). Primary button text must use the semantic `text-on-primary` token — never the hardcoded `text-white` class, as this prevents the theme from centralizing foreground color changes.
-2. **The One Canonical Pattern for CSS Variables:** Define the variable in `globals.css` → map it as a named token (via `@theme inline` in `globals.css` for Tailwind v4, or in `tailwind.config.ts` for v3) → use the Tailwind class name in JSX (e.g., `bg-card`, `text-primary`). **Never use `bg-[var(--bg-card)]` or raw hex `bg-[#1A1A2E]` directly in JSX.** This is the single source of truth that resolves any ambiguity between Rule 4 and Rule 36 of the Frontend Instructions.
+2. **The One Canonical Pattern for CSS Variables:** Define the variable in `globals.css` → map it as a named token via `@theme inline` in `globals.css` (Tailwind v4) → use the exact mapped Tailwind class name in JSX (e.g., `bg-card`, `text-text-primary`, `text-primary-text` for WCAG AA brand accent text, and `text-primary` for decorative/large accents). **Never use `bg-[var(--bg-card)]` or raw hex `bg-[#1A1A2E]` directly in JSX.** This is the single source of truth that resolves any ambiguity between Rule 4 and Rule 36 of the Frontend Instructions.
 3. **Theme Provider**: Ensure the app is wrapped in a `ThemeProvider` (like `next-themes`) that toggles a `.dark` class on the `<html>` or `<body>` tag.
 4. **CSS Setup**: In your global CSS file (e.g., `globals.css`), define the light mode variables inside `:root { ... }` and the dark mode variables inside `.dark { ... }`.
 5. **Gradients & Shadows**: For gradients and shadows, use variables like `var(--primary)` instead of hardcoded hex/rgba. Note that shadows like `shadow-dialog` handle dark/light transitions centrally via their semantic definitions.
@@ -811,8 +833,8 @@ To ensure the application feels like a world-class, premium SaaS, **every develo
    Never use random `z-50` or `z-999` classes. Strictly follow this scale to prevent UI collision:
    - `z-10`: Sticky Table Headers & Sticky Action Bars
    - `z-20`: Top App Header (Navbar)
-   - `z-30`: Popovers, Tooltips, & Dropdowns
-   - `z-40`: Modal Overlays & Dialogs
+   - `z-30`: Modal Overlays, Dialogs, & Drawers
+   - `z-40`: Popovers, Tooltips, & Dropdowns (stacks cleanly ABOVE open modals)
    - `z-50`: Toast Notifications & Critical Alerts
 
 ---
@@ -829,9 +851,9 @@ All UI produced for this application MUST meet **WCAG 2.2 AA** at minimum. This 
 |---|---|---|
 | Text contrast (normal, <18px / <14px bold) | ≥ 4.5:1 | Verified by token pairs in Section 1 |
 | Text contrast (large, ≥18px / ≥14px bold) | ≥ 3:1 | Verified by token pairs in Section 1 |
-| UI component contrast (focus ring, input border) | ≥ 3:1 against adjacent colors | `--focus-ring` and `--border` tokens |
+| UI component contrast (focus ring, input border) | ≥ 3:1 against adjacent colors | `--focus-ring` and `--border-input` tokens |
 | Keyboard navigation | All interactive elements reachable via Tab | No mouse-only interactions |
-| Visible focus indicator | Clearly visible on all interactive elements | `focus-visible:ring-2 focus-visible:ring-primary` |
+| Visible focus indicator | Clearly visible on all interactive elements | `focus-visible:ring-2 focus-visible:ring-focus-ring` |
 | Screen-reader labels | All icon-only controls have accessible names | `aria-label`, `aria-labelledby`, or visible text |
 | Error announcements | Form errors announced to assistive tech | `aria-describedby`, `aria-live` where needed |
 | Zoom support | Layout usable at 200% browser zoom | No horizontal scroll at 200% zoom except documented tables |
@@ -840,7 +862,7 @@ All UI produced for this application MUST meet **WCAG 2.2 AA** at minimum. This 
 | Touch target minimum | ≥ 44×44px for all interactive targets | `--touch-target-min: 44px` token |
 
 **WCAG 2.2 New Success Criteria (beyond 2.1):**
-- **2.5.3 Target Size (Minimum):** Interactive controls must be at least 24×24px; where smaller, sufficient spacing between targets is required.
+- **2.5.8 Target Size (Minimum):** Interactive controls must be at least 24×24px (this design system enforces `≥44×44px` via `--touch-target-min`); where compact targets are explicitly documented, sufficient spacing between targets is required.
 - **3.2.6 Consistent Help:** Help mechanisms (if present) must appear in consistent locations.
 - **2.4.11 Focus Not Obscured:** Keyboard focus indicator must not be entirely hidden by sticky headers or overlays.
 
@@ -873,11 +895,11 @@ All UI produced for this application MUST meet **WCAG 2.2 AA** at minimum. This 
 3. **Enterprise Accessibility (WCAG Focus Rings):**
    - **The Problem:** Default browser focus outlines (when users navigate via the `Tab` key) are often inconsistent or invisible in dark mode, failing WCAG accessibility standards.
    - **The Rule:** Never rely on default outlines. All interactive elements (Inputs, Buttons, Links, Dropdown Items) MUST explicitly define a `focus-visible` state that matches the design system.
-   - **Snippet:** `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page`
+   - **Snippet:** `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page`
 
 4. **Keyboard Navigation and Screen Reader Requirements:**
    - All interactive UI must be usable using keyboard only.
-   - Use correct ARIA labels for icon-only buttons (e.g., `<button aria-label="Delete">🗑️</button>`).
+   - Use localized ARIA labels and Lucide icons (`size={18}`, `strokeWidth={2}`, `aria-hidden="true"`) for icon-only buttons (e.g., `<button aria-label={t('actions.delete')}><Trash2 size={18} strokeWidth={2} aria-hidden="true" /></button>` — zero raw emojis or hardcoded English strings).
    - Logical Tab order must follow visual reading order.
    - Focus must be managed explicitly when modals/drawers open and close.
 5. **Mobile & Touch Guidelines:**
@@ -935,7 +957,7 @@ Unlike toasts (which auto-dismiss), alert banners are persistent inline messages
 Enterprise users have different preferences for how much data fits on a screen.
 - **Compact Mode:** `var(--table-row-height-compact)` row height, smaller font (`var(--font-size-caption)`). Zebra striping is preserved. For power users managing 500+ records.
 - **Comfortable Mode (Default):** `var(--table-row-height)` row height, standard `var(--font-size-body)` font.
-- **Implementation:** A toggle in settings/header switches between these modes. Save preference using the application's approved persistence utility (see Frontend Rule 61).
+- **Implementation:** A toggle in settings/header switches between these modes. Save non-sensitive UI density preference using the application's approved persistence utility (`useLocalStorage`, see Frontend Rule 58).
 
 ## 18. RIGHT-CLICK CONTEXT MENU PATTERN
 - **Usage:** On tables and Kanban cards, custom context menu for quick actions.
@@ -943,7 +965,7 @@ Enterprise users have different preferences for how much data fits on a screen.
   - Touch: accessible overflow menu (...) or optional long-press
   - Right-click must never be the only way to reach actions.
 - **Actions:** Must mirror the inline action column only: ✏️ Edit, 🗑️ Delete, 📋 Copy ID.
-- **Styling:** Small dropdown menu with `shadow-popover` matching the Glassmorphism rules (`z-30`).
+- **Styling:** Small dropdown menu with `shadow-popover` matching the Glassmorphism rules (`z-40` so context menus also clear modals cleanly).
 
 ## 19. TOOLTIP DESIGN SPECIFICATION
 - **Background:** `var(--bg-popover)` with `1px solid var(--border)`.
@@ -951,7 +973,7 @@ Enterprise users have different preferences for how much data fits on a screen.
 - **Layout:** `max-width: 240px`, word-wrap enabled.
 - **Arrow:** Small triangle pointing to the trigger element.
 - **Animation/Delay:** 300ms show delay, 100ms hide delay (prevents flicker on mouse-over).
-- **Z-index:** `z-30`.
+- **Z-index:** `z-40`.
 - **Accessibility:** Tooltips must be accessible via keyboard focus and provide appropriate touch/mobile alternatives, not just hover.
 
 ## 20. FORM FIELD DISABLED & READ-ONLY STATES
@@ -1013,7 +1035,7 @@ Every data-driven feature must define all of the following:
 - **Dragging Item State:** `opacity: 0.5`, `cursor: grabbing`, subtle scale up `motion-safe:scale-105`.
 - **Valid Drop Target:** `border: 2px dashed var(--primary)`, background `var(--surface-hover)`.
 - **Invalid Drop Target:** `border: 2px dashed var(--danger-text)`.
-- **Animation:** After drop, use a smooth snap animation (`motion-safe:transition-transform motion-safe:duration-base ease`).
+- **Animation:** After drop, use a smooth snap animation (`motion-safe:transition-transform motion-safe:duration-base ease-in-out`).
 
 ## 26. LOADING BUTTON STATE
 - **Behavior:** When a button triggers an async action, it must transition to a loading state.
@@ -1048,9 +1070,10 @@ Users with vestibular disorders, epilepsy, or motion sensitivity configure their
     Card
   </div>
 
-  <!-- ✅ CORRECT — Provide a static alternative for reduced-motion users -->
-  <div class="motion-safe:animate-spin motion-reduce:hidden">
-    <Loader2 />
+  <!-- ✅ CORRECT — Spin only when motion allowed; keep static visible fallback when reduced motion active -->
+  <div>
+    <Loader2 className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />
+    <span className="hidden motion-reduce:inline text-body text-text-secondary">{t('status.loading')}</span>
   </div>
   ```
 
@@ -1105,7 +1128,7 @@ Each layer of depth gets a slightly brighter background. The base page is the da
 
 ### Implementation Rules
 1. **Add `--bg-floating`, `--bg-overlay`, and `--bg-popover`** to your `globals.css` `:root` (light) and `.dark` blocks alongside the existing tokens.
-2. **Map them in `globals.css` (`@theme inline` for Tailwind v4) or `tailwind.config.ts` (for v3)** as `bg-floating`, `bg-overlay`, `bg-popover` tokens.
+2. **Map them in `globals.css` (`@theme inline` for Tailwind v4)** as `bg-floating`, `bg-overlay`, `bg-popover` tokens.
 3. **Modals and Dialogs** must use `bg-overlay` (not `bg-card`) so they visually lift above the card layer behind them.
 4. **Dropdowns and Tooltips** must use `bg-popover`.
 5. **Combine with subtle borders:** In dark mode, elevation alone is often not enough. Always add `border-border` to floating elements to provide a crisp edge definition, especially on lower-brightness monitors.
@@ -1115,10 +1138,10 @@ Each layer of depth gets a slightly brighter background. The base page is the da
 The elevation scale works together with the z-index scale from Section 12, but they are conceptually separate (Z-index controls stacking; elevation controls surface brightness):
 | Z-Index | Elevation Layer | Background Token |
 |---|---|---|
-| `z-10` | Sticky headers | `bg-card` (Layer 1) |
-| `z-20` | App header | `bg-card` (Layer 1) |
-| `z-30` | Dropdowns, Tooltips | `bg-popover` (Layer 4) |
-| `z-40` | Modals, Dialogs, Drawers | `bg-overlay` (Layer 3) |
+| `z-10` | Sticky table headers | `bg-header-translucent backdrop-blur-md` |
+| `z-20` | App header | `bg-header-translucent backdrop-blur-md` (or `bg-header`) |
+| `z-30` | Modals, Dialogs, Drawers | `bg-overlay` (Layer 3) |
+| `z-40` | Popovers, Dropdowns, Tooltips | `bg-popover` (Layer 4 — renders above modals) |
 | `z-50` | Toast notifications | `bg-overlay` (Layer 3) |
 
 ---
@@ -1127,7 +1150,7 @@ The elevation scale works together with the z-index scale from Section 12, but t
 
 Each feature module MUST contain a theme contract document describing its exact visual dependencies.
 
-`[moduleName]_theme_contract.md`
+`[role]_[submodule]_theme_contract.md`
 
 The file must list:
 1. Required semantic color tokens
@@ -1146,10 +1169,10 @@ The file must list:
 * The module may consume global semantic tokens.
 * If copied into another project, the receiving project must only need to satisfy this documented token contract plus approved zero-business UI infrastructure.
 
-**Canonical Example: `src/app/frontend_superadmin/superadmin_plans/superadmin_plans_theme_contract.md`**
+**Canonical Example: `src/app/frontend_superadmin/superadmin_plans/plans_list/superadmin_plans_list_theme_contract.md`** (and domain master `superadmin_plans/superadmin_plans_theme_contract.md`)
 
 Theme tokens required:
-* `--primary`, `--primary-hover`
+* `--primary`, `--primary-text`, `--primary-hover`, `--text-on-primary`
 * `--bg-page`, `--bg-card`, `--bg-input`
 * `--border`, `--border-focus`
 * `--text-primary`, `--text-secondary`
@@ -1158,9 +1181,7 @@ Theme tokens required:
 * `--radius-md`, `--radius-lg`
 * `--focus-ring`
 
----
 
-*END OF GLOBAL DESIGN SYSTEM — The complete document is required during the initial requirements baseline. After that baseline is frozen, a feature module may use its local theme contract as the focused implementation context, provided the contract references this document as the canonical visual source.*
 
 ---
 
@@ -1190,14 +1211,14 @@ English is typically the shortest language. Designs MUST accommodate translated 
 ### Locale-Aware Formatting
 - **Dates:** Always format via `date-fns` with locale parameter — never hardcode `DD/MM/YYYY` (Rule 24).
 - **Numbers:** Use `Intl.NumberFormat` with the app locale — Indian numbering system for INR (`₹1,23,456.00`).
-- **Currency:** Use `[module]FormatCurrency()` utility per Architecture Rule 80.
+- **Currency:** Use `[role][Submodule]FormatCurrency()` utility per Architecture Rule 80.
 - **Pluralization:** Use `next-intl` plural rules — never hardcode `"1 member"` / `"2 members"` logic in JSX.
 
 ### Right-to-Left Readiness
 Although RTL is not the current primary requirement, designs MUST NOT use hardcoded `margin-left`, `padding-left`, `text-align: left`, or `float: left` in reusable components. Use logical CSS properties (`margin-inline-start`, `padding-inline-start`) or Tailwind logical variants (`ms-*`, `ps-*`) in shared primitives.
 
 ### Localization File Location
-Per Architecture Rule 18: locale files MUST be co-located inside the autonomous sub-module at `locales/[role]_[submodule]_{lang}.json` (e.g., `src/app/frontend_admin/admin_members/members_directory/locales/admin_members_directory_en.json`). Never create a central `src/messages/` or `src/locales/` directory.
+Per Architecture Extended Rule 18: locale files MUST be co-located inside the autonomous sub-module at `locales/[role]_[submodule]_{lang}.json` (e.g., `src/app/frontend_admin/admin_members/members_directory/locales/admin_members_directory_en.json`). Never create a central `src/messages/` or `src/locales/` directory.
 
 ---
 
@@ -1205,20 +1226,20 @@ Per Architecture Rule 18: locale files MUST be co-located inside the autonomous 
 
 Motion duration tokens were previously named but never assigned values. They are now fully specified:
 
-| Token | CSS Variable | `@theme inline` Key | Value | Usage |
+| Token | CSS Variable | `@theme inline` Key (Tailwind v4) | Value | Usage |
 |---|---|---|---|---|
-| `duration-fast` | `--animate-duration-fast` | `--animate-duration-fast` | `150ms` | Quick micro-feedback (button press, toggle) |
-| `duration-base` | `--animate-duration-base` | `--animate-duration-base` | `200ms` | Standard transitions (hover, focus, card elevation) |
-| `duration-slow` | `--animate-duration-slow` | `--animate-duration-slow` | `300ms` | Tooltip/popover reveal, sidebar collapse |
-| `duration-xslow` | `--animate-duration-xslow` | `--animate-duration-xslow` | `500ms` | Page-level entry, skeleton reveal |
+| `duration-fast` | `--duration-fast` | `--transition-duration-fast` | `150ms` | Quick micro-feedback (button press, toggle) |
+| `duration-base` | `--duration-base` | `--transition-duration-base` | `200ms` | Standard transitions (hover, focus, card elevation) |
+| `duration-slow` | `--duration-slow` | `--transition-duration-slow` | `300ms` | Tooltip/popover reveal, sidebar collapse |
+| `duration-xslow` | `--duration-xslow` | `--transition-duration-xslow` | `500ms` | Page-level entry, skeleton reveal |
 
 ### Motion Token Usage Pattern
 ```tsx
-// ✅ CORRECT — semantic duration token via Tailwind
-className="transition-all duration-base ease-in-out"
-
-// ✅ CORRECT — motion-safe prefix (MANDATORY for all transitions)
+// ✅ CORRECT — motion-safe prefix + Tailwind v4 --transition-duration-* mapped utility (MANDATORY)
 className="motion-safe:transition-all motion-safe:duration-base ease-in-out"
+
+// ❌ FORBIDDEN — unguarded transition (ignores prefers-reduced-motion)
+// className="transition-all duration-base ease-in-out"
 
 // ❌ FORBIDDEN — hardcoded duration
 className="transition-all duration-200"
@@ -1234,23 +1255,19 @@ Skeleton loading states MUST use these token-based patterns:
 
 ```tsx
 // ✅ CORRECT — skeleton that respects design tokens and reduced motion
-className="bg-skeleton-base rounded-radius-md motion-safe:animate-pulse"
+className="bg-skeleton-base rounded-md motion-safe:animate-pulse"
 ```
 
-```css
-/* In globals.css — already defined */
-.animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
-}
+```tsx
+// Tailwind v4 provides built-in `animate-pulse`; ALWAYS pair with `motion-safe:`:
+// Custom @keyframes added to globals.css MUST be wrapped in `@media (prefers-reduced-motion: no-preference)`.
 ```
 
 ---
 
 ## PURPLE TOKEN SPECIFICATION (GAP-8 Fix — Values Now Defined)
 
-Purple tokens were listed in the payment section but never fully specified. They are used for premium plans, VIP members, and specialized status badges:
+Purple tokens are defined in Section 1 Status Tokens for premium plans, VIP members, and specialized status badges: They are used for premium plans, VIP members, and specialized status badges:
 
 | Token | Dark Mode Value | Light Mode Value | Usage |
 |---|---|---|---|
@@ -1258,15 +1275,15 @@ Purple tokens were listed in the payment section but never fully specified. They
 | `--purple-bg` | `#3B0764` | `#EDE9FE` | Purple subtle background (Premium badge) |
 
 ### Tailwind Classes
-| Tailwind Class | Maps to | Usage |
+| Tailwind Class | Maps to (`@theme inline`) | Usage |
 |---|---|---|
-| `text-purple` | `--purple-text` | Badge text, label |
-| `bg-purple-bg` | `--purple-bg` | Badge background |
+| `text-purple-text` | `--purple-text` (`--color-purple-text`) | Badge text, label |
+| `bg-purple-bg` | `--purple-bg` (`--color-purple-bg`) | Badge background |
 
 Usage pattern:
 ```tsx
 // ✅ CORRECT
-<span className="text-purple bg-purple-bg px-2 py-0.5 rounded-full text-xs font-medium">
+<span className="text-purple-text bg-purple-bg px-2 py-0.5 rounded-full text-badge font-semibold">
   Premium
 </span>
 ```
@@ -1278,7 +1295,7 @@ Usage pattern:
 The project uses `next-intl` for internationalization.
 
 ### Locale File Location
-Per Architecture Rule 18, locales MUST be co-located inside the autonomous sub-module at `locales/`, NEVER in a central `src/messages/` or `src/locales/` directory.
+Per Architecture Extended Rule 18, locales MUST be co-located inside the autonomous sub-module at `locales/`, NEVER in a central `src/messages/` or `src/locales/` directory.
 
 ```text
 src/app/frontend_admin/admin_members/members_directory/locales/
@@ -1287,42 +1304,40 @@ src/app/frontend_admin/admin_members/members_directory/locales/
     └── [role]_[submodule]_[lang].json     ← Pattern for future locales
 ```
 
-### Feature Translation Key Naming
-Translation keys MUST follow this pattern:
+### Feature Translation Key Naming (Sub-Module Isolation Aligned with Extended Rule 18)
+Each sub-module owns a single unique root namespace `{role}_{submodule}` so sibling sub-modules never collide when `merge-locales.ts` bundles translations:
 ```
-{role}.{module}.{section}.{key}
+{role}_{submodule}.{section}.{key}
 ```
 
-Example:
+Example (`useTranslations('manager_members_directory')` → `t('table.columns.name')`):
 ```json
 {
-  "manager": {
-    "members": {
-      "table": {
-        "columns": {
-          "name": "Name",
-          "status": "Status",
-          "joinDate": "Join Date"
-        }
-      },
-      "add": {
-        "title": "Add Member",
-        "submit": "Add Member"
+  "manager_members_directory": {
+    "table": {
+      "columns": {
+        "name": "Name",
+        "status": "Status",
+        "joinDate": "Join Date"
       }
+    },
+    "add": {
+      "title": "Add Member",
+      "submit": "Add Member"
+    },
+    "errors": {
+      "network": "Connection failed. Please check your internet.",
+      "unexpected": "An unexpected error occurred."
     }
   }
 }
 ```
 
 ### Rules
-1. NEVER hardcode UI text strings directly in JSX — use `t('key')` from `next-intl`.
+1. NEVER hardcode UI text strings directly in JSX — use `useTranslations('{role}_{submodule}')` and `t('{section}.{key}')` from `next-intl`.
 2. Backend `message` responses (Rule 14) are displayed as-is — do NOT pass them through the i18n system.
 3. Locale detection is done globally via `next-intl` middleware — do NOT implement per-module locale detection.
-4. The default locale is `en` (English) — all keys must exist in `en.json` before any other locale can add them.
-
----
-
-*END OF GLOBAL DESIGN SYSTEM — Feature modules reference this system through their theme contract; the complete document is not required as module repair context.*
+4. The default locale is `en` (English) — all keys must exist in `[role]_[submodule]_en.json` before any other locale can add them.
 
 ---
 
@@ -1334,14 +1349,14 @@ A feature screen or component is NOT considered release-ready until ALL applicab
 - [ ] All documented user flows work end-to-end (no placeholder `onClick` handlers)
 - [ ] All form validations work client-side and display server errors correctly
 - [ ] All mutations show correct success/error feedback via toast
-- [ ] All state-changing mutations (`POST`, `PUT`, `PATCH`, `DELETE`) attach `X-Idempotency-Key: UUIDv4` header
-- [ ] All toasts specify deterministic `toastId` (or `id`) to prevent duplicate toast cascades on rapid clicks
+- [ ] All state-changing mutations (`POST`, `PUT`, `PATCH`, `DELETE`) attach canonical `Idempotency-Key: UUIDv4` header (matching Architecture Rule 15F.1 & Rule 83)
+- [ ] All toasts specify deterministic `id` (via `@/lib/toast` / `sonner`) to prevent duplicate toast cascades on rapid clicks
 - [ ] All API-driven data renders from real MSW fixture or backend response
 
 ### State Coverage (Section 24 — Async UI State System)
 - [ ] **Loading state:** Layout-matching skeleton implemented (not a generic spinner)
-- [ ] **Loading stabilization:** Skeleton containers reserve explicit `min-w-[...]` and `min-h-[...]` dimensions matching final content to guarantee Cumulative Layout Shift (CLS) < 0.1
-- [ ] **Empty state:** Dedicated `[Module]EmptyState.tsx` with icon, message, and contextual CTA
+- [ ] **Loading stabilization:** Skeleton containers reserve explicit minimum dimensions matching final content (using standard Tailwind spacing classes first or documented CLS < 0.1 dimension exceptions per Architecture Rule 15F.4 & Rule 36) to guarantee Cumulative Layout Shift (CLS) < 0.1
+- [ ] **Empty state:** Dedicated `[Role][Submodule]EmptyState.tsx` with icon, message, and contextual CTA
 - [ ] **Error state:** Non-technical error message + Retry button
 - [ ] **Permission-denied state:** Clear restriction message + next-step guidance
 - [ ] **Offline state:** Non-blocking indicator (if feature declares offline support)
@@ -1409,3 +1424,7 @@ A feature screen or component is NOT considered release-ready until ALL applicab
 - [ ] Heavy components use `next/dynamic` (code-split)
 - [ ] Search/filter inputs debounced ≥ 300ms
 - [ ] Virtualization via `@tanstack/react-virtual` enabled for all tables, lists, or grids rendering > 50 items
+
+---
+
+*END OF GLOBAL DESIGN SYSTEM — Feature modules reference this system through their theme contract; the complete document is not required as module repair context.*

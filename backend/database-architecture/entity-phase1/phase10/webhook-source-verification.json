@@ -1,0 +1,57 @@
+{
+  "status": "CONDITIONAL_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+  "scope": "Phase 10.5–10.7",
+  "baselineCommit": "9b426feedbfc215f5a9d6eb9fb3c16a9fe6dfd35",
+  "sourcePaths": [
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-repositories/superadmin-webhooks-endpoints-webhook-endpoint.entity.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries-webhook-delivery.entity.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries-webhook-delivery-attempt.entity.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-migrations/1796477700005-SuperadminWebhooksEndpoints-CreateConditionalEndpoints.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-migrations/1796477700006-SuperadminWebhookDeliveriesRetries-CreateConditionalDeliveries.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-domain/superadmin-webhooks-endpoints-metadata.domain.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-tests/unit/superadmin-webhooks-endpoints-conditional.test.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-tests/unit/superadmin-webhook-deliveries-retries-conditional.test.ts"
+  ],
+  "frontendArchiveSha256": "9ad8462c3761465147a17ca87a25fca6ee449ffc85c43e7b72bf7d1f98d5c01d",
+  "frontendArchiveCrc": "PASS",
+  "priorPhase10LocalRegression": {
+    "testsPassed": 27,
+    "testsFailed": 0,
+    "recordedBlobMatches": 16
+  },
+  "newTests": "PASS_ISOLATED",
+  "newEntitySources": 3,
+  "newMigrationSources": 2,
+  "newDomainSources": 1,
+  "newTestFiles": 2,
+  "physicalForeignKeys": 2,
+  "registeredEntitySources": 27,
+  "conditionalEntitySources": 31,
+  "totalEntitySources": 58,
+  "remainingWithoutEntitySource": 17,
+  "registeredMigrationSources": 16,
+  "conditionalMigrationSources": 22,
+  "totalMigrationSources": 38,
+  "decisions": [
+    "Endpoint inactive and secret_ref NULL until custody verified; URL syntax is not complete SSRF protection",
+    "Event ID logical only pending producer scope and identity verification; no duplicate event table",
+    "Attempt entity immutable; all three tables block DML and truncate",
+    "No payloads, snippets, signing or network execution"
+  ],
+  "activation": "BLOCKED: Rule 67/77 event and tenant binding, signing custody, DNS/redirect/egress controls, retry atomicity, queue/DLQ, human security review Rule 93",
+  "closure": "NOT_VERIFIED",
+  "fullBuild": "NOT_RUN",
+  "postgres": "DEFERRED_TO_HOST_RUNTIME",
+  "frontendWrites": 0,
+  "sourceCommit": "aaa15d6a0711fb7572cc3380ae93a5ba28647d04",
+  "nativeTestsPassed": 7,
+  "nativeTestsFailed": 0,
+  "strictEndpointDomainTypecheck": "PASS",
+  "localTestedBlobHashes": {
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-migrations/1796477700006-SuperadminWebhookDeliveriesRetries-CreateConditionalDeliveries.ts": "9d1a55a3a9b0856f0ede6d2da064083449551c13",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-tests/unit/superadmin-webhooks-endpoints-conditional.test.ts": "77a5eebe0987129bd4b837985ac7ee85ec3c67e8",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-tests/unit/superadmin-webhook-deliveries-retries-conditional.test.ts": "862c4f359b05a55361db9b9eb133cfa4315f8e65",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-domain/superadmin-webhooks-endpoints-metadata.domain.ts": "d752eb2c1b1fb9bb4c236ef5b9bd94bea16a7e8d"
+  },
+  "verificationLimits": "Node 22.16.0 isolated endpoint syntax tests (3), delivery migration mocked QueryRunner tests (4); TypeScript 5.8.3 isolated domain check. 4 exact Git blob matches. Other 4 source files remotely read back, not tested by these commands. Endpoint DDL not executed; full PostgreSQL and TypeORM semantic build not run."
+}

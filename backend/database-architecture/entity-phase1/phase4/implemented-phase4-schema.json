@@ -1,0 +1,569 @@
+{
+  "status": "IMPLEMENTED_SOURCE_NOT_RUNTIME_VERIFIED",
+  "baseCommit": "aa0934d96ff9977102dd431d375540e717a3ef9e",
+  "stats": {
+    "entities": 3,
+    "migrations": 2,
+    "master": 1,
+    "tenant": 2,
+    "columns": 45,
+    "physicalForeignKeys": 3,
+    "logicalReferences": 3,
+    "uniqueConstraints": 2,
+    "partialUniqueIndexes": 1,
+    "checks": 17,
+    "indexes": 7
+  },
+  "ownershipDecisions": [
+    {
+      "logical": "library_profiles",
+      "disposition": "NOT_APPLICABLE_AS_SEPARATE_TABLE",
+      "reason": "My Profile edits authenticated person fullName/email; uses first result row, no tenant selector. Core users own identity; library contact/timezone stays canonical libraries. Phone and timezone semantics require aligned contract."
+    },
+    {
+      "logical": "branches",
+      "disposition": "OWNER_ASSIGNED",
+      "owner": "superadmin/branches-overview",
+      "reason": "Approved greenfield ownership decision based on SA branch create/update adapters; Admin and Manager consume same owner. No verified preexisting tenant authority or competing entity in base branch."
+    },
+    {
+      "logical": "branch_manager_assignments",
+      "disposition": "CONDITIONAL_ACCEPTED",
+      "owner": "superadmin/branches-overview",
+      "reason": "Manager transfer UI; one open assignment per branch, global user logical reference. No account creation or permission from display strings."
+    },
+    {
+      "logical": "onboarding_setups",
+      "disposition": "DRAFT_ONLY",
+      "owner": "superadmin/libraries-onboarding-setup",
+      "reason": "POST has no target ID/actor. Authenticated actor required, optional authorized library UUID. Draft snapshots only. INR minor string from verified locale Price (₹). No operational seat/shift/fee writes."
+    }
+  ],
+  "tables": [
+    {
+      "logical": "onboarding_setups",
+      "table": "superadmin_libraries_onboarding_setups",
+      "db": "MASTER_DB",
+      "scope": "PLATFORM_SCOPED",
+      "owner": "superadmin/libraries-onboarding-setup",
+      "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-repositories/superadmin-libraries-onboarding-setup-onboarding-state.entity.ts",
+      "cls": "SuperadminLibrariesOnboardingSetupOnboardingStateEntity",
+      "base": "BaseMasterEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "nullable": true
+        },
+        {
+          "name": "library_id",
+          "type": "uuid",
+          "nullable": true
+        },
+        {
+          "name": "created_by_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "library_name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "city",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "gst",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "seat_count",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "seat_prefix",
+          "type": "varchar(3)",
+          "nullable": false
+        },
+        {
+          "name": "shift_draft",
+          "type": "jsonb",
+          "nullable": false
+        },
+        {
+          "name": "plan_draft",
+          "type": "jsonb",
+          "nullable": false
+        },
+        {
+          "name": "workflow_view",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "int",
+          "nullable": false
+        }
+      ],
+      "unique": [],
+      "checks": [
+        {
+          "name": "CHK_superadmin_libraries_onboarding_setups_seats",
+          "expr": "seat_count BETWEEN 1 AND 9999"
+        },
+        {
+          "name": "CHK_superadmin_libraries_onboarding_setups_prefix",
+          "expr": "length(btrim(seat_prefix)) BETWEEN 1 AND 3"
+        },
+        {
+          "name": "CHK_superadmin_libraries_onboarding_setups_revision",
+          "expr": "revision >= 0"
+        },
+        {
+          "name": "CHK_superadmin_libraries_onboarding_setups_name",
+          "expr": "length(btrim(library_name)) BETWEEN 2 AND 120"
+        },
+        {
+          "name": "CHK_superadmin_libraries_onboarding_setups_address",
+          "expr": "length(btrim(address)) BETWEEN 5 AND 300"
+        },
+        {
+          "name": "CHK_superadmin_libraries_onboarding_setups_city",
+          "expr": "length(btrim(city)) BETWEEN 2 AND 120"
+        },
+        {
+          "name": "CHK_superadmin_libraries_onboarding_setups_shifts",
+          "expr": "CASE WHEN jsonb_typeof(shift_draft) = 'array' THEN jsonb_array_length(shift_draft) BETWEEN 1 AND 100 ELSE false END"
+        },
+        {
+          "name": "CHK_superadmin_libraries_onboarding_setups_plans",
+          "expr": "CASE WHEN jsonb_typeof(plan_draft) = 'array' THEN jsonb_array_length(plan_draft) BETWEEN 1 AND 100 ELSE false END"
+        },
+        {
+          "name": "CHK_superadmin_libraries_onboarding_setups_workflow",
+          "expr": "workflow_view = 'overview'"
+        }
+      ],
+      "indexes": [
+        {
+          "cols": [
+            "library_id"
+          ],
+          "name": "IDX_superadmin_libraries_onboarding_setups_library_id"
+        },
+        {
+          "cols": [
+            "created_by_id"
+          ],
+          "name": "IDX_superadmin_libraries_onboarding_setups_created_by_id"
+        }
+      ],
+      "partial": [],
+      "fks": [
+        {
+          "cols": [
+            "library_id"
+          ],
+          "target": "libraries",
+          "targetCols": [
+            "id"
+          ],
+          "targetClass": "CoreLibrariesEntity",
+          "nullable": true,
+          "prop": "libraryRelation",
+          "name": "FK_superadmin_libraries_onboarding_setups_libraries_library_id"
+        },
+        {
+          "cols": [
+            "created_by_id"
+          ],
+          "target": "users",
+          "targetCols": [
+            "id"
+          ],
+          "targetClass": "CoreUsersEntity",
+          "nullable": false,
+          "prop": "creatorRelation",
+          "name": "FK_superadmin_libraries_onboarding_setups_users_created_by_id"
+        }
+      ],
+      "logicalRefs": [],
+      "pk": "PK_superadmin_libraries_onboarding_setups"
+    },
+    {
+      "logical": "branches",
+      "table": "branches",
+      "db": "TENANT_DB",
+      "scope": "GYM_SCOPED",
+      "owner": "superadmin/branches-overview",
+      "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.ts",
+      "cls": "SuperadminBranchesOverviewBranchEntity",
+      "base": "BaseTenantEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "nullable": true
+        },
+        {
+          "name": "gym_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "city",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "postal_code",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "opening_date",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "working_hours",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "weekly_holidays",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "capacity",
+          "type": "int",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "int",
+          "nullable": false
+        }
+      ],
+      "unique": [
+        {
+          "cols": [
+            "gym_id",
+            "code"
+          ],
+          "name": "UQ_branches_gym_id_code"
+        },
+        {
+          "cols": [
+            "gym_id",
+            "id"
+          ],
+          "name": "UQ_branches_gym_id_id"
+        }
+      ],
+      "checks": [
+        {
+          "name": "CHK_branches_code",
+          "expr": "length(btrim(code)) BETWEEN 2 AND 40 AND code ~ '^[A-Z0-9_-]+$'"
+        },
+        {
+          "name": "CHK_branches_name",
+          "expr": "length(btrim(name)) BETWEEN 2 AND 120"
+        },
+        {
+          "name": "CHK_branches_city",
+          "expr": "length(btrim(city)) >= 2"
+        },
+        {
+          "name": "CHK_branches_capacity",
+          "expr": "capacity IS NULL OR capacity >= 0"
+        },
+        {
+          "name": "CHK_branches_status",
+          "expr": "status IN ('active','suspended','deactivated','closed')"
+        },
+        {
+          "name": "CHK_branches_revision",
+          "expr": "revision >= 0"
+        }
+      ],
+      "indexes": [
+        {
+          "cols": [
+            "gym_id",
+            "status"
+          ],
+          "name": "IDX_branches_gym_id_status"
+        },
+        {
+          "cols": [
+            "gym_id",
+            "created_at"
+          ],
+          "name": "IDX_branches_gym_id_created_at"
+        }
+      ],
+      "partial": [],
+      "fks": [],
+      "logicalRefs": [
+        {
+          "cols": [
+            "gym_id"
+          ],
+          "target": "libraries.id"
+        }
+      ],
+      "pk": "PK_branches"
+    },
+    {
+      "logical": "branch_manager_assignments",
+      "table": "branch_manager_assignments",
+      "db": "TENANT_DB",
+      "scope": "BRANCH_SCOPED",
+      "owner": "superadmin/branches-overview",
+      "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-manager-assignment.entity.ts",
+      "cls": "SuperadminBranchesOverviewManagerAssignmentEntity",
+      "base": "BaseBranchScopedEntity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "nullable": true
+        },
+        {
+          "name": "gym_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "branch_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "starts_at",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "ends_at",
+          "type": "timestamptz",
+          "nullable": true
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "unique": [],
+      "checks": [
+        {
+          "name": "CHK_branch_manager_assignments_interval",
+          "expr": "ends_at IS NULL OR ends_at > starts_at"
+        },
+        {
+          "name": "CHK_branch_manager_assignments_reason",
+          "expr": "reason IS NULL OR length(btrim(reason)) >= 5"
+        }
+      ],
+      "indexes": [
+        {
+          "cols": [
+            "gym_id",
+            "branch_id",
+            "starts_at"
+          ],
+          "name": "IDX_branch_manager_assignments_gym_id_branch_id_starts_at"
+        },
+        {
+          "cols": [
+            "user_id"
+          ],
+          "name": "IDX_branch_manager_assignments_user_id"
+        },
+        {
+          "cols": [
+            "gym_id",
+            "user_id"
+          ],
+          "name": "IDX_branch_manager_assignments_gym_id_user_id"
+        }
+      ],
+      "partial": [
+        {
+          "cols": [
+            "gym_id",
+            "branch_id"
+          ],
+          "name": "UQ_branch_manager_assignments_active",
+          "where": "ends_at IS NULL AND deleted_at IS NULL"
+        }
+      ],
+      "fks": [
+        {
+          "cols": [
+            "gym_id",
+            "branch_id"
+          ],
+          "target": "branches",
+          "targetCols": [
+            "gym_id",
+            "id"
+          ],
+          "targetClass": "SuperadminBranchesOverviewBranchEntity",
+          "nullable": false,
+          "prop": "branchRelation",
+          "name": "FK_branch_manager_assignments_branches_gym_id_branch_id"
+        }
+      ],
+      "logicalRefs": [
+        {
+          "cols": [
+            "gym_id"
+          ],
+          "target": "libraries.id"
+        },
+        {
+          "cols": [
+            "user_id"
+          ],
+          "target": "users.id"
+        }
+      ],
+      "pk": "PK_branch_manager_assignments"
+    }
+  ],
+  "migrations": [
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-migrations/1796475552644-SuperadminLibrariesOnboardingSetup-CreateDrafts.ts",
+      "className": "SuperadminLibrariesOnboardingSetupCreateDrafts1796475552644",
+      "db": "MASTER_DB",
+      "timestamp": 1796475552644,
+      "tables": [
+        "onboarding_setups"
+      ],
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796475552645-SuperadminBranchesOverview-CreateBranches.ts",
+      "className": "SuperadminBranchesOverviewCreateBranches1796475552645",
+      "db": "TENANT_DB",
+      "timestamp": 1796475552645,
+      "tables": [
+        "branches",
+        "branch_manager_assignments"
+      ],
+      "strategy": "ADDITIVE_GUARDED_REVERSIBLE"
+    }
+  ],
+  "rule67": "FRONTEND_CHANGE_REQUIRED",
+  "sourceEvidence": [
+    "ZIP SHA256 9ad8462c3761465147a17ca87a25fca6ee449ffc85c43e7b72bf7d1f98d5c01d CRC PASS",
+    "libraries_profile_configuration/PageClient:65–78,93–95,297–315; API:15–20,28–44",
+    "libraries_onboarding_setup/API:15–27,34–48; PageClient:49–95; schema:6–36; en/hi locale:39",
+    "branches_overview/API:6–30,73–137,194–262; schema:4–19,24–38",
+    "Admin settings_branches types; Manager settings_branch_info schema:3–25 local draft"
+  ],
+  "limitations": [
+    "Entity metadata and database constraints not runtime verified; no public APIs or real transfer/closure/provisioning executed.",
+    "Logical reference and role validation remain service/host integration requirement."
+  ]
+}

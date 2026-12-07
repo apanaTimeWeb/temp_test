@@ -13,8 +13,11 @@ export const SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_ROUTES = {
   SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_URLS: SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_URLS
 } as const;
 
-/** No verified API endpoint constants were supplied in this URL config. */
-export const SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_API = {} as const;
+/** Verified backend API endpoints for `SuperadminSubscriptionsActiveSubscribersQueryController`. */
+export const SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_API = {
+  list: '/api/v1/superadmin/subscriptions/active-subscribers',
+  whatsappDispatch: '/api/v1/superadmin/subscriptions/active-subscribers/whatsapp-dispatch',
+} as const;
 
 /** Leaf-local navigation route map copied verbatim from this page client. Route values are source-observed and must not imply backend behavior. */
 export const SUPERADMIN_NAVIGATION_ROUTES = {

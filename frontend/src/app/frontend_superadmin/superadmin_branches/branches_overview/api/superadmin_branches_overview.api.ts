@@ -1,71 +1,48 @@
-// RESPONSIBILITY: Typed API client methods for Superadmin Branch Management with canonical ApiResponse envelope.
+// RESPONSIBILITY: Typed API client methods for Superadmin Branch Management wired to backend /api/v1/superadmin/branches.
+import { apiFetch, createIdempotencyKey, type ApiResponse } from '@/lib/api';
 import type { SuperadminBranchRecord, SuperadminBranchAuditLog } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
-import { SUPERADMIN_BRANCHES_OVERVIEW_URLS } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/config/superadmin_branches_overview.url_config';
-
-export interface ApiResponseSuccess<T> {
-  success: true;
-  message: string;
-  data: T;
-  requestId: string;
-}
-
-export interface ApiResponseFailure {
-  success: false;
-  message: string;
-  data: null;
-  errorCode: string;
-  statusCode: number;
-  requestId: string;
-}
-
-export type ApiResponse<T> = ApiResponseSuccess<T> | ApiResponseFailure;
+import { SUPERADMIN_BRANCHES_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/config/superadmin_branches_overview.url_config';
 
 export async function fetchSuperadminBranchesApi(): Promise<ApiResponse<SuperadminBranchRecord[]>> {
-  return {
-    success: true,
-    message: 'Branches retrieved successfully',
-    data: [],
-    requestId: `req-br-${Date.now()}`,
-  };
+  return apiFetch<SuperadminBranchRecord[]>(SUPERADMIN_BRANCHES_OVERVIEW_API.list, { method: 'GET' });
 }
 
 export async function createSuperadminBranchApi(
   payload: Omit<SuperadminBranchRecord, 'id' | 'createdAt'>,
+  idempotencyKey = createIdempotencyKey(),
 ): Promise<ApiResponse<SuperadminBranchRecord>> {
-  return {
-    success: true,
-    message: `Branch ${payload.name} created successfully`,
-    data: {
-      ...payload,
-      id: `br-${Date.now().toString(36)}`,
-      createdAt: new Date().toISOString(),
-    },
-    requestId: `req-create-${Date.now()}`,
-  };
+  return apiFetch<SuperadminBranchRecord>(SUPERADMIN_BRANCHES_OVERVIEW_API.create, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+  });
 }
 
 export async function updateSuperadminBranchStatusApi(
   branchId: string,
   status: SuperadminBranchRecord['status'],
   reason?: string,
+  idempotencyKey = createIdempotencyKey(),
 ): Promise<ApiResponse<{ branchId: string; status: string; reason?: string }>> {
-  return {
-    success: true,
-    message: `Branch status updated to ${status}`,
-    data: { branchId, status, reason },
-    requestId: `req-status-${Date.now()}`,
-  };
+  return apiFetch<{ branchId: string; status: string; reason?: string }>(SUPERADMIN_BRANCHES_OVERVIEW_API.close, {
+    method: 'POST',
+    body: JSON.stringify({ branchId, status, reason }),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+  });
 }
 
 export async function transferSuperadminBranchManagerApi(
   branchId: string,
-  newManager: { name: string; email: string; phone: string },
-  reason: string,
-): Promise<ApiResponse<{ branchId: string; manager: typeof newManager; reason: string }>> {
-  return {
-    success: true,
-    message: `Manager transferred successfully to ${newManager.name}`,
-    data: { branchId, manager: newManager, reason },
-    requestId: `req-trans-${Date.now()}`,
-  };
+  managerName: string,
+  managerEmail: string,
+  idempotencyKey = createIdempotencyKey(),
+): Promise<ApiResponse<SuperadminBranchAuditLog>> {
+  return apiFetch<SuperadminBranchAuditLog>(SUPERADMIN_BRANCHES_OVERVIEW_API.transferManager, {
+    method: 'POST',
+    body: JSON.stringify({ branchId, managerName, managerEmail }),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+  });
 }

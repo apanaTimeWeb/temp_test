@@ -81,7 +81,7 @@ When a rule is repeated for convenience:
 > [ ] Read complete WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md (every currently defined numbered, lettered, extended, delivery-freeze, and Definition-of-Done rule; do not rely on a static rule count)
 > [ ] Confirmed TECHNOLOGY BASELINE — Next.js App Router, Tailwind v4, TanStack Query v5, Zustand, RHF v7, Zod
 > [ ] CRITICAL FRONTEND STRUCTURE GATE passed — folder tree verified before any deeper rule
-> [ ] Canonical module folder structure confirmed (src/app/frontend_{role}/{role}_{module}/)
+> [ ] Canonical domain & sub-module folder structure confirmed (src/app/frontend_{role}/{role}_{domain}/{domain}_{capability}/)
 > [ ] ROOT QUARANTINE verified — only permitted files in feature root
 > [ ] FRONTEND DELIVERY FREEZE GATE & DEFINITION OF DONE loaded into context
 > [ ] EXECUTIVE DIAMOND PROTOCOLS CONFIRMED (Anti-Deception ZIP Naming, 3-Table Cross-Check Gate, 1-Click Buttons, Clarification Modals, Roman Hinglish Telemetry, Workload Density)
@@ -95,7 +95,7 @@ When a rule is repeated for convenience:
 >
 > ⛔ **AI HALLUCINATION REDUCTION DISCIPLINE (TARGET < 5% HALLUCINATION RATE):**
 > AI coding models hallucinate when context is ambiguous, dependencies are hidden across deep trees, or contracts are assumed rather than explicitly declared. To reduce AI hallucination from the industry baseline (>80% in multi-file projects) to under 5%:
-> 1. The AI MUST NOT invent, guess, or assume API response fields, store actions, Next.js route paths, or UI props. Every contract MUST be verified against Zod schemas, TypeScript types, or `[moduleName]_features.md`.
+> 1. The AI MUST NOT invent, guess, or assume API response fields, store actions, Next.js route paths, or UI props. Every contract MUST be verified against Zod schemas, TypeScript types, or `[role]_[submodule]_features.md`.
 > 2. When creating or debugging a module, the AI MUST rely primarily on the module's documentation trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`) and mock fixtures (`mocks/fixtures/`), treating source code as the LAST resort.
 > 3. Every file and folder MUST satisfy the **5-Second Comprehension Invariant**—a newly initialized AI context or human developer must understand its exact responsibility, inputs, outputs, and boundaries within 5 seconds without inspecting parent or sibling files.
 >
@@ -152,17 +152,17 @@ Before generating, auditing, or repairing ANY frontend role module, verify ALL o
 | Verification Item | Requirement | Consequence of Failure |
 |---|---|---|
 | **Role Container** | Must be `src/app/frontend_{role}/` (e.g., `src/app/frontend_admin/`) | Unprefixed role container = ARCHITECTURE VIOLATION. In repair: move to canonical prefix in RBG 1. |
-| **Canonical Feature Module** | Must be `{role}_{module}/` inside role container (e.g., `admin_members/`) | Generic name (`members/`) = NON_COMPLIANT. In repair: rename to prefixed module in RBG 1. |
+| **Canonical Feature Domain Container** | Must be `{role}_{domain}/` inside role container (e.g., `admin_members/`) containing autonomous `{domain}_{capability}/` sub-modules | Generic name (`members/`) = NON_COMPLIANT. In repair: rename to prefixed domain container in RBG 1. |
 | **No Duplicate Route Tree** | Exactly ONE canonical directory represents the feature. No parallel route tree within supplied scope. | Sibling duplicate (e.g. `dashboard/` + `admin_dashboard/`) = ARCHITECTURE VIOLATION. In repair: consolidate into canonical directory in RBG 1. (Do not demand host route trees). |
-| **Root Quarantine** | Feature domain root (`src/app/frontend_{role}/{role}_{module}/`) contains ONLY `layout.tsx` (navigation wrapper/tab bar), `page.tsx` (submodule redirect), master documentation trio, and autonomous sub-module directories `{submodule}/`. 100% of feature business code lives inside autonomous sub-modules. Inside each autonomous sub-module, only route-entry files, `config/`, `contracts/`, and the Documentation Trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`) are allowed in its root. `contracts/host-stubs.d.ts` is the mandatory portability exception. | Any business code in domain root or non-quarantine file in sub-module root = NON_COMPLIANT. In repair: move to child sub-module in RBG 1. |
+| **Root Quarantine** | Feature domain root (`src/app/frontend_{role}/{role}_{domain}/`) contains ONLY `layout.tsx` (navigation wrapper/tab bar), `page.tsx` (submodule redirect), master domain documentation trio (`[role]_[domain]_features.md`, `[role]_[domain]_forbidden.md`, `[role]_[domain]_theme_contract.md`), and autonomous sub-module directories `{domain}_{capability}/`. 100% of feature business code lives inside autonomous sub-modules. Inside each autonomous sub-module, only route-entry files, `config/`, `contracts/`, and the Documentation Trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`) are allowed in its root. `contracts/host-stubs.d.ts` is the mandatory portability exception. | Any business code in domain root or non-quarantine file in sub-module root = NON_COMPLIANT. In repair: move to child sub-module in RBG 1. |
 | **Sub-Module Sub-Folders & File Prefixing** | Inside autonomous sub-modules (`{domain}_{capability}/`), canonical standard subfolder names are used: `components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `constants/`, `locales/`, `mocks/`, `utils/`, `tests/`, `contracts/`, and `config/`. All business files inside them MUST carry the full unique prefix: `[Role][Submodule][Name]` (e.g., `ManagerAttendanceDashboardMetricCard.tsx`, `useManagerAttendanceDashboardMetrics.ts`); framework-reserved route files and locale JSON files follow their documented naming exceptions. Next.js framework dynamic routing folders (`[id]`, `[member_id]`, `[...slug]`, `@modal`, `_private`) are approved routing exceptions and may contain route-entry files only. Route groups like `(group)` are STRICTLY FORBIDDEN to prevent route conflicts. | Unprefixed file names, loose files, or route groups = NON_COMPLIANT. In repair: normalize in RBG 1. |
-| **Sub-Module Nesting Depth & Qualification** | Maximum folder depth below `{role}_{module}/` is strictly 1 level (`{domain}_{capability}/`). Sub-submodules are STRICTLY FORBIDDEN. Submodules qualify strictly by secondary navigation tabs, distinct sub-routes, or independent lifecycle per the 5-Gate Matrix; internal modals, slide-overs, and wizard steps MUST live in `components/` (`[Submodule]Views/`, `[Submodule]Modals/`). Goldilocks file count: 5–20 files; zero nano-modules (< 3 files) and zero mega-modules (> 25 files). | Sub-submodules or nano-modules = ARCHITECTURE VIOLATION. In repair: flatten to depth = 1 in RBG 1. |
+| **Sub-Module Nesting Depth & Qualification** | Maximum folder depth below `{role}_{domain}/` is strictly 1 level (`{domain}_{capability}/`). Sub-submodules are STRICTLY FORBIDDEN. Submodules qualify strictly by secondary navigation tabs, distinct sub-routes, or independent lifecycle per the 5-Gate Matrix; internal modals, slide-overs, and wizard steps MUST live in `components/` (`components/views/`, `components/modals/` in `snake_case`). Goldilocks file count: 5–20 files; zero nano-modules (< 3 files) and zero mega-modules (> 25 files). | Sub-submodules or nano-modules = ARCHITECTURE VIOLATION. In repair: flatten to depth = 1 in RBG 1. |
 | **No Barrel Files** | NO `index.ts` or re-export facades. All imports must be direct absolute paths (`@/...`). | Barrel file = CIRCULAR DEPENDENCY RISK. In repair: remove barrel files and update imports in RBG 1. |
 | **Sub-Module Documentation Trio** | Every autonomous sub-module MUST contain `[role]_[submodule]_features.md` (with structured YAML frontmatter, all 22 canonical sections, Section 20 Standalone Harness, Section 21 Portability Guide), `[role]_[submodule]_forbidden.md`, and `[role]_[submodule]_theme_contract.md`. | Missing doc artifact = INCOMPLETE MODULE. In repair: generate missing docs from source in RBG 1. |
-| **Centralized URL Config** | `[role]_[submodule].url_config.ts` (or `config/[role]_[submodule].url_config.ts`) MUST exist and define all routes and API endpoints as `as const`. | Missing URL config = HARDCODED ROUTE RISK. In repair: generate centralized URL config in RBG 1. |
-| **Universal API Envelope Contract** | Every API response MUST conform to the discriminated union `ApiResponse<T> = ApiSuccess<T> | ApiFailure` with `requestId`, `success: boolean`, typed `data` on success, and `errorCode`, `statusCode`, `message` on failure. | Ad-hoc or untyped API response = ARCHITECTURE VIOLATION. In repair: align to canonical envelope in RBG 1. |
-| **Ambient Host Contract Stubs** | Every autonomous sub-module MUST declare or include `contracts/host-stubs.d.ts` (stubbing `@/lib/api`, `@/lib/logger`, `@/components/ui/*`, `@/lib/socket`, `@/lib/display_value`) guaranteeing 100% standalone TypeScript compilation (`tsc --noEmit`) and mock test execution when zipped. | Missing ambient stubs for external host contracts = PORTABILITY VIOLATION (P1). In repair: add `contracts/host-stubs.d.ts` in RBG 1. |
-| **Production Edge-Case Safety Invariants** | Sub-module code MUST enforce: (1) `Idempotency-Key: UUIDv4` on state-changing mutations, (2) `displayValue()` fallback for nullable data, (3) ≥300ms search debounce, (4) min-w/min-h loading stabilization (CLS < 0.1), (5) toast deduplication `toastId`, (6) `@tanstack/react-virtual` for lists > 50 items, (7) zero client secret exposure, (8) zero business entity persistence in `localStorage`. | Missing safety guards = NON_COMPLIANT. In repair: add required edge-case safety guards in RBG 1. |
+| **Centralized URL Config** | `config/[role]_[submodule].url_config.ts` MUST exist (inside `config/`) and define all routes and API endpoints as `as const`. | Missing URL config = HARDCODED ROUTE RISK. In repair: generate centralized URL config in RBG 1. |
+| **Universal API Envelope Contract** | Every API response MUST conform to the discriminated union `ApiResponse<T> = ApiSuccess<T> \| ApiFailure` with `requestId`, `success: boolean`, typed `data` on success, and `errorCode`, `statusCode`, `message` on failure. | Ad-hoc or untyped API response = ARCHITECTURE VIOLATION. In repair: align to canonical envelope in RBG 1. |
+| **Ambient Host Contract Stubs** | Every autonomous sub-module MUST declare or include `contracts/host-stubs.d.ts` (ambient declarations for consumed host contracts including `@/lib/api`, `@/lib/logger`, `@/components/ui/*`, `@/lib/socket`, `@/lib/display_value`, `@/lib/toast`, `@/lib/confirm`, `@/lib/auth/*`, `@/lib/permissions/*`, and `@/lib/feature-flags` / `@/lib/navigation/*`) guaranteeing 100% standalone TypeScript compilation (`tsc --noEmit`) and mock test execution when zipped. | Missing ambient stubs for external host contracts = PORTABILITY VIOLATION (P1). In repair: add `contracts/host-stubs.d.ts` in RBG 1. |
+| **Production Edge-Case Safety Invariants** | Sub-module code MUST enforce: (1) `Idempotency-Key: UUIDv4` on state-changing mutations, (2) `displayValue()` fallback for nullable data, (3) ≥300ms search debounce, (4) min-w/min-h loading stabilization (CLS < 0.1), (5) toast deduplication `id` (`sonner`), (6) `@tanstack/react-virtual` for lists > 50 items, (7) zero client secret exposure, (8) zero business entity persistence in `localStorage`. | Missing safety guards = NON_COMPLIANT. In repair: add required edge-case safety guards in RBG 1. |
 
 > ⛔ **Skipping this gate in audit invalidates downstream compliance results. In repair, all structural defects must be resolved in RBG 1.**
 
@@ -197,7 +197,7 @@ This document governs the **web frontend only** (Next.js / React / TypeScript / 
 6. **Architecture Rules** — isolation, naming, state management
 7. **Visual Preferences** — colors, spacing, micro-animations
 
-Deviations from this hierarchy MUST be documented in the affected module's `[moduleName]_features.md`.
+Deviations from this hierarchy MUST be documented in the affected module's `[role]_[submodule]_features.md`.
 
 ### Cross-Platform Backend Interaction Boundary & Separation of Concerns Scope Note
 
@@ -218,7 +218,7 @@ All entries below are **required** unless explicitly marked as optional. AI agen
 | Concern | Required Technology | Locked Version / Notes |
 |---|---|---|
 | Framework | Next.js (App Router) | See `package.json` for locked version. Server Components by default. |
-| Language | TypeScript | `strict: true`, `noImplicitAny`, `strictNullChecks`, `verbatimModuleSyntax` |
+| Language | TypeScript | `strict: true`, `noImplicitAny`, `strictNullChecks`, `noUncheckedIndexedAccess: true`, `verbatimModuleSyntax: true` |
 | Package Manager | `npm` | Do NOT use `yarn`, `pnpm`, or `bun` unless `package.json` already uses one. Check first. |
 | Node Version | ≥20 LTS | Verify in `.nvmrc` or `engines` field of `package.json`. |
 | Styling | Tailwind CSS v4 + CSS variables via `globals.css` | No inline styles, no CSS Modules for business UI. |
@@ -233,9 +233,9 @@ All entries below are **required** unless explicitly marked as optional. AI agen
 | Date/Time | `date-fns` | 3.x. No `moment.js`, no `dayjs`. See Rule 24 & Approved Registry. |
 | Fonts | `next/font/google` (Inter) | No Google Fonts CDN `@import`. See Rule 56. |
 | Images | `next/image` | Raw `<img>` forbidden except documented exceptions. See Rule 33. |
-| i18n | `next-intl` | Co-located locale files per module. See Rule 18 / Locale Naming. |
+| i18n | `next-intl` | Co-located locale files per module. See Extended Rule 18 / Locale Naming. |
 | Unit/Component Tests | Vitest + React Testing Library | |
-| API Mocking | MSW (Module Service Worker) | Module-owned handlers. See Rule 75. |
+| API Mocking | MSW (Mock Service Worker) | Module-owned handlers. See Rule 75. |
 | E2E Tests | Playwright | Separate `playwright_E2E/` directory. See Rule 15A. |
 | Linting | ESLint + `@typescript-eslint` + `eslint-plugin-boundaries` | See Rule 61. |
 | Formatting | Prettier | |
@@ -250,9 +250,9 @@ All entries below are **required** unless explicitly marked as optional. AI agen
 Please follow these strict architectural rules:
 
 1. **Micro-Modularization, Canonical Sub-folders & File Size Ceilings (Crucial)**: 
-Break down all large or mixed files. Every **React component file** MUST contain one primary React component. Non-component files MAY contain multiple closely related declarations when they represent one cohesive responsibility, such as an API service for one entity family, a schema family, or a constants set. **CRITICAL:** Do not dump all these micro-files into a single flat directory. Group them logically into canonical sub-folders within the autonomous sub-module (`components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `utils/`, `mocks/`, `tests/`, `contracts/`). 
+Break down all large or mixed files. Every **React component file** MUST contain one primary React component. Non-component files MAY contain multiple closely related declarations when they represent one cohesive responsibility, such as an API service for one entity family, a schema family, or a constants set. **CRITICAL:** Do not dump all these micro-files into a single flat directory. Group them logically into canonical sub-folders within the autonomous sub-module (`components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `constants/`, `locales/`, `utils/`, `mocks/`, `tests/`, `contracts/`, `config/`). 
 **The 5-Second Comprehension Invariant:** Every file and folder MUST be organized such that an AI agent or engineer understands its exact purpose, role, inputs, and boundaries within 5 seconds without reading past line 5 or inspecting parent/sibling files.
-**CANONICAL SUB-MODULE SUB-FOLDERS & FILE PREFIXING (UNIVERSAL STANDARD):** Inside each autonomous sub-module container (`src/app/frontend_{role}/{role}_{domain}/{domain}_{capability}/`), internal business artifacts MUST be organized into canonical standard sub-folders: `components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `utils/`, `mocks/`, `tests/`, `config/`, and `contracts/`. To prevent AI context dilution and eliminate name collisions when referencing files across modules, EVERY file inside these sub-folders MUST carry the canonical Role+Submodule prefix: `[Role][Submodule][Name]` in PascalCase for components (e.g., `SuperadminAnalyticsDashboardKpis.tsx`), camelCase for hooks (e.g., `useSuperadminAnalyticsDashboardMetrics.ts`), and snake_case for api/configs (e.g., `superadmin_analytics_dashboard.api.ts`). Loose files at the domain or sub-module root (other than route entry files, config, and the documentation trio) are STRICTLY FORBIDDEN.
+**CANONICAL SUB-MODULE SUB-FOLDERS & FILE PREFIXING (UNIVERSAL STANDARD):** Inside each autonomous sub-module container (`src/app/frontend_{role}/{role}_{domain}/{domain}_{capability}/`), internal business artifacts MUST be organized into canonical standard sub-folders: `components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `constants/`, `locales/`, `utils/`, `mocks/`, `tests/`, `config/`, and `contracts/`. To prevent AI context dilution and eliminate name collisions when referencing files across modules, EVERY file inside these sub-folders MUST carry the canonical Role+Submodule prefix: `[Role][Submodule][Name]` in PascalCase for components (e.g., `SuperadminAnalyticsDashboardKpis.tsx`), camelCase for hooks (e.g., `useSuperadminAnalyticsDashboardMetrics.ts`), and snake_case for api/configs (e.g., `superadmin_analytics_dashboard.api.ts`). Loose files at the domain or sub-module root (other than route entry files, config, and the documentation trio) are STRICTLY FORBIDDEN.
 **File Size Ceiling:** React Component: hard maximum 300 lines. If a component's JSX grows beyond that, extract sub-sections into their own child component files inside the same feature folder to force real component-level granularity.
 
 ### Extended File Size Ceilings (Hard Ceilings — Zero Exceptions)
@@ -267,11 +267,11 @@ Break down all large or mixed files. Every **React component file** MUST contain
 | Utility / Formatter file | **120 lines** | Split into domain-specific formatters inside `utils/` | Unfocused utility soup, untraceable side-effects |
 | Zustand Store (`use*Store.ts`) | **180 lines** | Split slices into sub-slice creators or separate module-scoped stores in `state/` | Giant monolithic stores, unnecessary re-renders |
 | Zod Schema / Type file | **200 lines** | Split into separate DTO / entity schema files inside `schemas/` and `types/` | Type inference slowdowns, circular type dependencies |
-| API Service file (`*Api.ts`) | **200 lines** | Split by entity operation (e.g. `*CrudApi.ts`, `*ExportApi.ts`, `*PaymentApi.ts`) in `api/` | Giant monolithic API blobs, violation of Rule 31 |
+| API Service file (`[role]_[submodule].api.ts`) | **200 lines** | Split by entity operation in `snake_case` dot-notation (e.g. `[role]_[submodule]_crud.api.ts`, `[role]_[submodule]_export.api.ts`) in `api/` | Giant monolithic API blobs, violation of Rule 31 |
 
 ### Child Component Size Rule
 If a component contains more than **3 major visual sections**, it MUST be split.
-- ✅ **GOOD:** `AdminMembersMain` split into `AdminMembersHeader`, `AdminMembersFilters`, `AdminMembersKpis`, `AdminMembersTable` (separate components).
+- ✅ **GOOD:** `AdminMembersDirectoryMain` split into `AdminMembersDirectoryHeader`, `AdminMembersDirectoryFilters`, `AdminMembersDirectoryKpis`, `AdminMembersDirectoryTable` (separate components).
 - ❌ **BAD:** A 250-line monster file containing the entire page layout.
 
 ### File Ceiling Splitting Procedure (Mandatory)
@@ -381,19 +381,19 @@ A common architectural antipattern is attempting to resolve cross-module needs b
 ### The Feature ZIP Guarantee (Self-Sufficiency Invariant)
 
 Every feature module MUST satisfy the **Feature ZIP Guarantee**:
-1. An AI agent or human developer MUST be able to zip ONLY the feature folder (`src/app/frontend_{role}/{role}_{module}/`) along with the Documentation Trio (`[moduleName]_features.md`, `[moduleName]_forbidden.md`, `[moduleName]_theme_contract.md`), drop it into an isolated prompt or project, and completely understand, run, mock, test, and repair it.
+1. An AI agent or human developer MUST be able to zip ONLY an autonomous sub-module (`src/app/frontend_{role}/{role}_{domain}/{domain}_{capability}/`) — or an entire domain container (`{role}_{domain}/`) — along with the Documentation Trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`), drop it into an isolated prompt or project, and completely understand, run, mock, test, and repair it.
 2. The feature MUST NEVER require sibling feature code or ask for other role folders.
 3. All dependencies on application-level infrastructure (API transport, theme tokens, icons) MUST be satisfied through the documented Core Application Contracts.
-4. **Scope of Isolated Sub-Module Testing vs Host E2E:** Inside the isolated sub-module ZIP, 100% self-sufficient testing is achieved via local integration tests and the mock scenario harness (`tests/` and `tests/harness/` with in-memory MSW scenarios). Full-system Playwright E2E test suites reside in the host repository (`playwright_E2E/frontend_{role}_e2e/{role}_{feature}/`) and are classified as `DEFERRED_TO_HOST_RUNTIME` when auditing/testing an isolated sub-module ZIP in a browser-less or standalone AI environment. An isolated sub-module ZIP is 100% self-sufficient for unit, component, and scenario-based harness testing without requiring host Playwright E2E runners.
+4. **Scope of Isolated Sub-Module Testing vs Host E2E:** Inside the isolated sub-module ZIP, 100% self-sufficient testing is achieved via local integration tests and the mock scenario harness (`tests/` and `tests/harness/` with in-memory MSW scenarios). Full-system Playwright E2E test suites reside in the host repository mirroring the 4-tier hierarchy (`playwright_E2E/frontend_{role}_e2e/{role}_{domain}/{domain}_{capability}/`) and are classified as `DEFERRED_TO_HOST_RUNTIME` when auditing/testing an isolated sub-module ZIP in a browser-less or standalone AI environment. An isolated sub-module ZIP is 100% self-sufficient for unit, component, and scenario-based harness testing without requiring host Playwright E2E runners.
 
 ### Zero Hidden Dependency Principle & Host Contract
 
 A module MUST NEVER rely on implicit global state, unstated route query parameters, or undocumented host runtime contexts.
-Every external host capability consumed by the module MUST declare its **Expected Shape** explicitly inside `[moduleName]_features.md` under `## Approved External Dependencies`:
-- **Auth Session Shape:** e.g., `interface ExpectedAuthUser { id: string; role: Role; branchId: string; }`
-- **Theme Contract:** e.g., `@theme inline` tokens consumed from `globals.css` listed in `[moduleName]_theme_contract.md`
+Every external host capability consumed by the module MUST declare its **Expected Shape** explicitly inside `[role]_[submodule]_features.md` under `## 1. Scope and Non-Scope` → `### Approved External Dependencies & Expected Host Contract`:
+- **Auth Session & Tenant Scope Shape:** `SessionUser` (`{ id: string; role: string; tenantId: string; branchId?: string | null }`, with `QueryTenantScope` `{ tenantId: string; branchId?: string | null; userId?: string }`)
+- **Theme Contract:** e.g., `@theme inline` tokens consumed from `globals.css` listed in `[role]_[submodule]_theme_contract.md`
 - **API Transport:** e.g., `apiFetch<T>(endpoint, options): Promise<ApiResponse<T>>`
-- **Zero Hidden Route Dependencies:** A module must extract all route parameters through typed Next.js `params` or its centralized `[moduleName]_url_config.ts`.
+- **Zero Hidden Route Dependencies:** A module must extract all route parameters through typed Next.js `params` or its centralized `config/[role]_[submodule].url_config.ts`.
 
 ### Mandatory Ambient Host Stubs (`contracts/host-stubs.d.ts`)
 
@@ -411,12 +411,13 @@ declare module '@/lib/api' {
     data: T;
     meta?: { total: number; page: number; limit: number; totalPages: number; hasNextPage: boolean; hasPrevPage: boolean };
     requestId: string;
+    statusCode?: number;
   }
   export interface ApiFailure {
     success: false;
     message: string;
     data: null;
-    error?: string;
+    error: string;
     errorCode: string;
     statusCode: number;
     requestId: string;
@@ -440,30 +441,111 @@ declare module '@/lib/socket' {
     subscribe: <T>(event: string, callback: (data: T) => void) => () => void;
     emit: (event: string, payload: unknown) => void;
   };
+  export function useSocketEvent<T = unknown>(event: string, callback: (payload: T) => void): void;
 }
 
 declare module '@/lib/display_value' {
   export function displayValue(value: unknown): string;
 }
 
+declare module '@/lib/toast' {
+  export interface ToastOptions { id?: string; }
+  export const toast: {
+    success: (message: string, opts?: ToastOptions) => void;
+    error: (message: string, opts?: ToastOptions) => void;
+    info: (message: string, opts?: ToastOptions) => void;
+  };
+  export function useToast(): typeof toast;
+}
+
+declare module '@/lib/confirm' {
+  export function useConfirm(): (options: {
+    title: string;
+    description: string;
+    confirmLabel?: string;
+    destructive?: boolean;
+  }) => Promise<boolean>;
+}
+
+declare module '@/lib/auth/*' {
+  export interface QueryTenantScope {
+    tenantId: string;
+    branchId?: string | null;
+    userId?: string;
+  }
+  export interface SessionUser {
+    id: string;
+    role: string;
+    tenantId: string;
+    branchId?: string | null;
+  }
+  export function useSession(): { user: SessionUser | null; scope: QueryTenantScope | null };
+}
+
+declare module '@/lib/permissions/*' {
+  export function hasPermission(role: string, permission: string): boolean;
+  export function usePermissions(): { hasPermission: (permission: string) => boolean };
+  export function maskSensitiveData(value: string | null | undefined, visibleTrailing?: number): string;
+}
+
+declare module '@/lib/feature-flags' {
+  export function useFeatureFlag(flagKey: string): boolean;
+}
+
+declare module '@/lib/navigation/unsaved-changes' {
+  export function useUnsavedChangesGuard(isDirty: boolean): void;
+}
+
+declare module '@/lib/storage' {
+  export function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((prev: T) => T)) => void, () => void];
+}
+
+declare module '@/config/env' {
+  export const env: Readonly<Record<string, string | undefined>>;
+}
+
+declare module '@/lib/monitoring/*' {
+  export function captureException(error: unknown, context?: Record<string, unknown>): void;
+}
+
+declare module '@/infrastructure/msw/browser' {
+  export const worker: { use: (...handlers: unknown[]) => void };
+}
+
 declare module '@/components/ui/*' {
   import type React from 'react';
-  // Ambient fallback stubs for host UI primitives during isolated compilation.
-  // Uses generic Record<string, unknown> with PropsWithChildren to satisfy strict Rule 27 (zero raw any).
-  export type StubComponentProps = React.PropsWithChildren<Record<string, unknown>>;
+  // Ambient fallback stubs for host UI primitives during isolated compilation (strict noImplicitAny safe).
+  export type StubComponentProps = React.PropsWithChildren<{
+    className?: string;
+    disabled?: boolean;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    onClick?: (event: React.MouseEvent<HTMLElement>) => void;
+    onChange?: (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void;
+    [key: string]: unknown;
+  }>;
   const Component: React.FC<StubComponentProps>;
   export default Component;
   export const Button: React.FC<StubComponentProps>;
   export const Dialog: React.FC<StubComponentProps>;
   export const Input: React.FC<StubComponentProps>;
+  export const Textarea: React.FC<StubComponentProps>;
   export const Card: React.FC<StubComponentProps>;
+  export const Table: React.FC<StubComponentProps>;
+  export const Badge: React.FC<StubComponentProps>;
+  export const Select: React.FC<StubComponentProps>;
+  export const Checkbox: React.FC<StubComponentProps>;
+  export const Tabs: React.FC<StubComponentProps>;
+  export const Skeleton: React.FC<StubComponentProps>;
+  export const Tooltip: React.FC<StubComponentProps>;
+  export const Toast: React.FC<StubComponentProps>;
 }
 ```
 
-### Feature Dependency Budget (Maximum 7 Core Infrastructure Dependencies)
+### Feature Dependency Budget (Maximum 7 Core Infrastructure Contracts)
 
 To guarantee portability and prevent spaghetti coupling, every feature module operates under a strict **External Dependency Budget**:
-- A feature module MUST NOT import from more than **7 distinct core application infrastructure files** (e.g., `@/lib/api`, `@/lib/logger`, `@/components/ui/button`, `@/components/ui/dialog`, `@/lib/socket`, `@/lib/display_value`, `@/lib/auth`).
+- A feature module MUST NOT depend on more than **7 distinct core application infrastructure contracts/domains** (`@/lib/api`, `@/lib/logger`, `@/components/ui/*` counting as 1 UI primitive family, `@/lib/socket`, `@/lib/display_value`, `@/lib/auth`, `@/lib/toast` or `@/lib/confirm`).
 - If a feature module requires more than 7 external infrastructure imports, it indicates that the module is over-coupled or trying to do too many unrelated things. It MUST either:
   1. Internalize helper logic locally (Strict WET), or
   2. Split into distinct sub-feature modules.
@@ -471,8 +553,8 @@ To guarantee portability and prevent spaghetti coupling, every feature module op
 ### The Copy-Paste Test & Feature Removal Test (Deletion Safety)
 
 Every feature module must pass two mechanical portability tests before it is approved for production:
-1. **The Copy-Paste Test:** If you copy the feature folder `src/app/frontend_{role}/{role}_{module}/` into an empty host application that supplies only the 7 standard core infrastructure contracts and run `npm test`, all module unit tests and MSW mock scenarios MUST pass immediately with zero compilation errors.
-2. **The Feature Removal Test (Deletion Safety):** If an engineer completely deletes the feature folder `src/app/frontend_{role}/{role}_{module}/` from the project:
+1. **The Copy-Paste Test:** If you copy the sub-module (or domain container `src/app/frontend_{role}/{role}_{domain}/`) into an empty host application that supplies only the 7 standard core infrastructure contracts and run `npm test`, all module unit tests and MSW mock scenarios MUST pass immediately with zero compilation errors.
+2. **The Feature Removal Test (Deletion Safety):** If an engineer completely deletes `src/app/frontend_{role}/{role}_{domain}/{domain}_{capability}/` (or `{role}_{domain}/`) from the project:
    - The project TypeScript build (`tsc --noEmit`) MUST STILL PASS.
    - All sibling modules (`{role}_billing`, `{role}_reports`, etc.) MUST CONTINUE TO RUN with zero missing import errors.
    - If deleting a feature breaks another feature's build, the architecture has FAILED the isolation invariant.
@@ -572,7 +654,7 @@ Every submodule folder MUST follow the exact semantic formula: `{domain}_{capabi
 > 2. **100% Self-Contained Sub-Module Directory:**
 >    - Every sub-navigation folder is an autonomous, complete micro-modular application:
 >      ```text
->      attendance/
+>      manager_attendance/
 >      ├── attendance_dashboard/
 >      │    ├── components/
 >      │    ├── hooks/
@@ -580,11 +662,16 @@ Every submodule folder MUST follow the exact semantic formula: `{domain}_{capabi
 >      │    ├── state/
 >      │    ├── types/
 >      │    ├── schemas/
+>      │    ├── constants/
+>      │    ├── locales/
+>      │    ├── utils/
+>      │    ├── config/
+>      │    ├── contracts/
 >      │    ├── mocks/
 >      │    ├── tests/
->      │    ├── attendance_dashboard_features.md
->      │    ├── attendance_dashboard_forbidden.md
->      │    └── attendance_dashboard_theme_contract.md
+>      │    ├── manager_attendance_dashboard_features.md
+>      │    ├── manager_attendance_dashboard_forbidden.md
+>      │    └── manager_attendance_dashboard_theme_contract.md
 >      ├── attendance_history/
 >      │    ├── components/
 >      │    ├── hooks/
@@ -592,11 +679,16 @@ Every submodule folder MUST follow the exact semantic formula: `{domain}_{capabi
 >      │    ├── state/
 >      │    ├── types/
 >      │    ├── schemas/
+>      │    ├── constants/
+>      │    ├── locales/
+>      │    ├── utils/
+>      │    ├── config/
+>      │    ├── contracts/
 >      │    ├── mocks/
 >      │    ├── tests/
->      │    ├── attendance_history_features.md
->      │    ├── attendance_history_forbidden.md
->      │    └── attendance_history_theme_contract.md
+>      │    ├── manager_attendance_history_features.md
+>      │    ├── manager_attendance_history_forbidden.md
+>      │    └── manager_attendance_history_theme_contract.md
 >      ├── attendance_analytics/
 >      └── attendance_biometrics/
 >      ```
@@ -620,7 +712,7 @@ Every submodule folder MUST follow the exact semantic formula: `{domain}_{capabi
 >      - `attendance_dashboard` and `attendance_history` MUST continue to build, render, and pass all tests without missing a single import.
 >
 > 7. **Navigation & Inter-Module Communication Boundary:**
->    - The ONLY permissible communication between sibling sub-modules is via **URL Navigation & Typed Query Parameters** (e.g., navigating from Dashboard to History via `router.push('/attendance/history?employeeId=EMP001')`).
+>    - The ONLY permissible communication between sibling sub-modules is via **URL Navigation & Typed Query Parameters** (e.g., navigating from Dashboard to History via `router.push(`${MANAGER_ATTENDANCE_HISTORY_ROUTES.root}?employeeId=EMP001`)` (resolving to `/frontend_manager/manager_attendance/attendance_history?employeeId=EMP001`)).
 >    - Sibling sub-modules MUST NEVER share React Context, Zustand stores, or in-memory state.
 >
 > 8. **Sub-Module Role+Submodule Naming Invariant (AI Anti-Hallucination):**
@@ -639,8 +731,8 @@ Every submodule folder MUST follow the exact semantic formula: `{domain}_{capabi
 > 10. **Query Key & MSW Mock Namespace Separation:**
 >     - Each sub-module MUST isolate its TanStack Query keys with its own distinct sub-module namespace:
 >       ```typescript
->       export const managerAttendanceDashboardKeys = { all: ['manager', 'attendance', 'dashboard'] as const }
->       export const managerAttendanceHistoryKeys = { all: ['manager', 'attendance', 'history'] as const }
+>       export const MANAGER_ATTENDANCE_DASHBOARD_QUERY_KEYS = { all: (scope: QueryTenantScope) => ['manager_attendance_dashboard', scope.tenantId, scope.branchId ?? 'all', scope.userId ?? 'anon'] as const }
+>       export const MANAGER_ATTENDANCE_HISTORY_QUERY_KEYS = { all: (scope: QueryTenantScope) => ['manager_attendance_history', scope.tenantId, scope.branchId ?? 'all', scope.userId ?? 'anon'] as const }
 >       ```
 >     - MSW mock handlers MUST mock distinct sub-feature REST endpoints (e.g., `/api/manager/attendance/dashboard/metrics` vs `/api/manager/attendance/history`). Cross-sub-module query invalidation or shared cache keys are STRICTLY FORBIDDEN.
 >
@@ -648,7 +740,7 @@ Every submodule folder MUST follow the exact semantic formula: `{domain}_{capabi
 >     - Hierarchy depth below the Domain Container (`{role}_{domain}/`) is **STRICTLY BOUNDED TO EXACTLY 1 LEVEL** (`{domain}_{capability}/`).
 >     - Tier 4 (`src/app/frontend_{role}/{role}_{domain}/{domain}_{capability}/`) is the **absolute terminal leaf feature execution unit**.
 >     - **Sub-submodules are STRICTLY FORBIDDEN:** Creating nested folders inside a sub-module that act as child sub-modules (e.g., `attendance_history/details/` or `attendance_history/table/`) is a **CRITICAL P0 ARCHITECTURE VIOLATION**. All decomposition inside a sub-module happens PURELY via standard canonical category folders (`components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `constants/`, `locales/`, `mocks/`, `utils/`, `tests/`, `contracts/`, `config/`).
->     - Multi-step forms, secondary tabs, detail panels, slide-over drawers, or modals inside a sub-module MUST live inside that sub-module's `components/` folder (e.g. `components/[Submodule]Views/`, `components/[Submodule]Modals/`, `components/[Submodule]Drawers/`), driven by React state or URL search parameters (`?view=`), NEVER by nesting sub-submodule folders.
+>     - Multi-step forms, secondary tabs, detail panels, slide-over drawers, or modals inside a sub-module MUST live inside that sub-module's `components/` folder (flat or using `snake_case` grouping folders: `components/views/`, `components/modals/`, `components/drawers/`), driven by React state or URL search parameters (`?view=`), NEVER by nesting sub-submodule folders.
 >
 > 12. **Deterministic 5-Gate Sub-Module Qualification Decision Matrix (How AI Decides Sub-Module vs Internal View):**
 >     When designing, creating, or auditing features, the AI MUST follow this deterministic decision matrix. Never guess or arbitrarily invent sub-modules:
@@ -657,16 +749,16 @@ Every submodule folder MUST follow the exact semantic formula: `{domain}_{capabi
 > |---|---|---|---|---|
 > | **Domain Container (Tier 3)** | Primary clickable item in role's sidebar/primary drawer. Contains high-level business domain. | `src/app/frontend_{role}/{role}_{domain}/` | `manager_attendance/`, `admin_billing/` | Merging separate sidebar items (`manager_finance_and_expenses/`) |
 > | **Autonomous Sub-Module (Tier 4)** | Distinct secondary navigation tab, independent sub-route segment, or standalone operational capability with its own lifecycle. | `{domain}_{capability}/` directly under `{role}_{domain}/` (Depth = 1) | `attendance_dashboard/`, `attendance_history/`, `attendance_biometrics/` | Nested sub-submodule (`attendance_history/details/`) or generic name (`tab1/`) |
-> | **Internal Component / Sub-View** | Sub-screen, modal, slide-over drawer, filter drawer, or step within a wizard. Controlled by UI interaction or `?view=`. | Inside sub-module `components/` folder (`components/[Submodule]Views/`) | `ManagerAttendanceHistoryDetailDrawer.tsx` inside `attendance_history/components/` | Creating a standalone sub-module for a single drawer (`attendance_history_drawer/`) |
+> | **Internal Component / Sub-View** | Sub-screen, modal, slide-over drawer, filter drawer, or step within a wizard. Controlled by UI interaction or `?view=`. | Inside sub-module `components/` folder (`components/views/`) | `ManagerAttendanceHistoryDetailDrawer.tsx` inside `attendance_history/components/` | Creating a standalone sub-module for a single drawer (`attendance_history_drawer/`) |
 > | **Local Utility / Reusable UI** | UI badge, status pill, table formatter, card wrapper, or local date helper used across this sub-module. | Inside sub-module `components/` or `utils/` | `ManagerAttendanceStatusBadge.tsx` inside `attendance_history/components/` | Nano-module (`attendance_status_badge/`) or parent shared folder (`attendance/common/`) |
 >
 >     - **The 5 Deterministic Qualification Gates:**
 >       1. **Gate 1 (Navigation Invariant):** Does this capability map to a secondary tab in the domain shell or a distinct URL segment (e.g., `/attendance/history`)? If YES → **Autonomous Sub-Module** (`{domain}_{capability}/`). If NO (triggered by clicking an "Edit" button, a table row, a filter toggle, or a wizard next step) → **Internal Component/View** in `components/`.
 >       2. **Gate 2 (State & Lifecycle Independence):** Can this capability be refreshed directly, deep-linked, or reset without depending on live uncommitted in-memory React state of another screen? If YES → **Autonomous Sub-Module**. If NO (e.g., Step 2 of a 3-step checkout or registration wizard that depends on uncommitted form memory from Step 1) → **Internal Component/View** inside the SAME sub-module.
->       3. **Gate 3 (File Count & Granularity Bounds — The Goldilocks Rule: 5–20 Files):**
->          - Target Range: 5 to 20 files per sub-module (orchestrator + 2-4 UI components + 1-2 hooks + 1 api client + 1 store + 1 mock + 1 test + doc trio).
->          - Anti-Pattern 1 (Nano-Module BANNED): Creating a sub-module for a single button, badge, chip, or static card (< 3 files) is STRICTLY FORBIDDEN. Keep it in `components/`.
->          - Anti-Pattern 2 (Mega-Submodule BANNED): Cramming 3+ completely distinct operational workflows into one giant sub-module (> 25 files) is STRICTLY FORBIDDEN. Split into separate sibling sub-modules under that domain container.
+>       3. **Gate 3 (Executable Source File Count — The Goldilocks Rule: 5–20 Source Files):**
+>          - Target Range: 5 to 20 executable business source files per sub-module (`components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `constants/`, `utils/` — excluding Next.js route stubs, documentation trio, `config/`, `contracts/`, `locales/`, `mocks/`, and `tests/`).
+>          - Anti-Pattern 1 (Nano-Module BANNED): Creating a sub-module for a single button, badge, chip, or static card (< 3 source files) is STRICTLY FORBIDDEN. Keep it in `components/`.
+>          - Anti-Pattern 2 (Mega-Submodule BANNED): Cramming 3+ completely distinct operational workflows into one giant sub-module (> 25 executable business source files) is STRICTLY FORBIDDEN. Split into separate sibling sub-modules under that domain container.
 >       4. **Gate 4 (Standalone Testability & Mockability — ZIP Guarantee):** Can this capability be extracted, supplied with mock data, and tested in total isolation using its own MSW handlers and local harness? If YES → **Autonomous Sub-Module**.
 >       5. **Gate 5 (Backend Entity Lifecycle Alignment):** Sub-modules map 1:1 to cohesive backend sub-module API contracts. Additional CRUD actions or filters on the existing entity belong inside the existing sub-module, NEVER as a new sub-module.
 >
@@ -712,7 +804,7 @@ src/app/frontend_superadmin/superadmin_plans/
 src/app/frontend_superadmin/superadmin_reports/
 src/app/frontend_superadmin/superadmin_gyms/
 src/app/frontend_admin/admin_settings/
-  └── admin_settings_profile/
+  └── settings_profile/
 src/app/frontend_superadmin/superadmin_analytics/
 ```
 
@@ -809,7 +901,7 @@ Allowed hierarchical structure following Universal Day-1 Sub-Module Architecture
 src/app/frontend_manager/
 ├── manager_crm/                                       ← SIDEBAR ITEM: "CRM" (Tier 3 Domain Container)
 │   ├── layout.tsx                                     ← Shell mounting secondary sub-nav tabs: [Enquiries | Leads | Pipeline]
-│   ├── page.tsx                                       ← Default redirect to /crm/enquiries
+│   ├── page.tsx                                       ← Default redirect to /frontend_manager/manager_crm/crm_enquiries
 │   ├── manager_crm_features.md                        ← Master domain specification
 │   ├── manager_crm_forbidden.md                       ← Master domain forbidden rules
 │   ├── manager_crm_theme_contract.md                  ← Master domain theme tokens
@@ -823,6 +915,8 @@ src/app/frontend_manager/
 │   │   ├── api/                                       ← manager_crm_enquiries.api.ts
 │   │   ├── state/                                     ← useManagerCrmEnquiriesStore.ts
 │   │   ├── types/ & schemas/
+│   │   ├── locales/                                   ← Co-located sub-module locales (Rule 18)
+│   │   ├── contracts/host-stubs.d.ts                  ← Ambient host contract stubs (Rule 1A / ZIP portability)
 │   │   ├── mocks/                                     ← Mutable MSW handlers & fixtures
 │   │   ├── tests/
 │   │   ├── config/manager_crm_enquiries.url_config.ts
@@ -835,7 +929,7 @@ src/app/frontend_manager/
 │
 └── manager_accounting/                                ← SIDEBAR ITEM: "Accounting" (Tier 3 Domain Container)
     ├── layout.tsx                                     ← Shell mounting secondary tabs: [Assets | Maintenance | Ledgers]
-    ├── page.tsx                                       ← Default redirect to /accounting/assets
+    ├── page.tsx                                       ← Default redirect to /frontend_manager/manager_accounting/accounting_assets
     ├── manager_accounting_features.md
     │
     ├── accounting_assets/                             ← Autonomous Sub-Module 1 (Secondary Tab)
@@ -858,7 +952,7 @@ To prevent AI agents from arbitrarily inventing nonsensical parent groups (e.g. 
 Every Tier 3 Domain Container (`{role}_{domain}/`) MUST focus strictly on a **SINGLE, UNIFIED BUSINESS BOUNDED CONTEXT & PRIMARY AGGREGATE ROOT**. 
 
 - ⛔ **THE UNIVERSAL BAN ON CONJOINED-TWIN DOMAIN MERGERS (The Universal "X-and-Y" Anti-Pattern):**
-  - An AI agent is **STRICTLY PROHIBITED** from conjoining or merging ANY two distinct business domains, departments, or capabilities into a single hybrid domain container (e.g., using `*_and_*`, `*_*`, or composite names that combine two separate bounded contexts).
+  - An AI agent is **STRICTLY PROHIBITED** from conjoining or merging ANY two distinct business domains, departments, or capabilities into a single hybrid domain container (e.g., using `*_and_*` or composite multi-domain names that merge two separate bounded contexts).
   - **The Universal Law:** A mere operational relationship, common data reference, or loose thematic connection between two business areas (e.g., *"both touch money"*, *"both touch staff"*, *"both touch members"*, or *"both happen in the gym"*) **DOES NOT JUSTIFY MERGING THEM INTO ONE DOMAIN!**
   - **The 3-Point Deterministic Domain Independence Test:**
     Before proposing or creating ANY domain container, the AI MUST verify these 3 gates. If ANY gate is true, the capabilities **MUST BE SPLIT INTO SEPARATE SIBLING DOMAIN CONTAINERS**:
@@ -886,6 +980,7 @@ Every Tier 3 Domain Container (`{role}_{domain}/`) MUST focus strictly on a **SI
 #### 2. The Anti-Junk-Drawer, Anti-Buzzword Law & Code-First Forensic Inspection Invariant:
 AI agents are **ABSOLUTELY PROHIBITED** from creating generic, ambiguous, dumping-ground, or abstract corporate buzzword domain names. 
 
+- **Single-Domain Multi-Noun Exception (Distinct from Unbounded Domain Mergers):** Compound descriptive capability names within ONE cohesive notification or gamification bounded context (e.g., `superadmin_push_and_sms_notifications/`, `superadmin_challenges_and_leaderboards/`, `*_equipment_and_rooms/`) or atomic desk allocation (`admin_seat_shift_locker/`) are permitted ONLY when governed by the same aggregate lifecycle — NEVER merge separate bounded contexts (`billing_and_finance`, `crm_and_members`, `staff_and_payroll`).
 - **The Code-First Forensic Inspection Invariant (Zero Guesswork Naming):**
   - Before proposing or naming ANY domain or submodule, the AI **MUST deeply inspect the actual source code, forms, tables, schemas, and API endpoints first**.
   - If the code contains SMS triggers, push broadcasts, and email templates ➔ Name it `superadmin_push_and_sms_notifications/` (Sidebar: `"Push & SMS Notifications"`), **NEVER** `superadmin_engagement`!
@@ -940,10 +1035,13 @@ Enterprise software architecture (e.g., SAP, Salesforce, Linear) establishes the
        - `[ 🗺️ Floor Designer ]` ➔ `seat_floor_layout_designer/`
        - `[ 🪑 Daily Allocation & Booking ]` ➔ `seat_allocation_and_booking/`
        - `[ 🛠️ Seat Maintenance & Repairs ]` ➔ `seat_maintenance_and_repair/`
-  2. ⏱️ **Shifts & Lockers (`admin_shift_and_locker/`):**
-     - Primary Sidebar Title: `"Shifts & Lockers"`
+  2. ⏱️ **Shifts (`admin_shifts/`):**
+     - Primary Sidebar Title: `"Shifts"`
      - Secondary Navigation Top Tabs (`layout.tsx`):
        - `[ ⏱️ Shift Timings ]` ➔ `shift_timings_and_slot_management/`
+  3. 🔒 **Lockers (`admin_lockers/`):**
+     - Primary Sidebar Title: `"Lockers"`
+     - Secondary Navigation Top Tabs (`layout.tsx`):
        - `[ 🔒 Locker Assignments ]` ➔ `locker_assignment_and_key_tracking/`
 
 | Role Container | Approved Baseline Domain Containers (Canonical Reference) | Permitted Autonomous Sub-Modules (`{domain}_{capability}`) |
@@ -963,23 +1061,23 @@ If an AI agent is uncertain which domain owns a feature (e.g. "Trainer Payouts: 
 
 ---
 
-2. **Universal Day-1 Sub-Module Architecture & Domain Root Quarantine:**
+### Rule 0A.2 — Universal Day-1 Sub-Module Architecture & Domain Root Quarantine
    - Every feature module folder (`src/app/frontend_{role}/{role}_{domain}/`) is a **Pure Domain Container** containing ONLY:
      1. Navigational shell (`layout.tsx`) mounting sub-navigation tabs/links
      2. Default route redirect (`page.tsx`) redirecting to the primary initial sub-module
-     3. Master domain documentation trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`)
+     3. Master domain documentation trio (`[role]_[domain]_features.md`, `[role]_[domain]_forbidden.md`, `[role]_[domain]_theme_contract.md`)
      4. One or more autonomous Sub-Modules (`{domain}_{capability}/`, e.g., `attendance_dashboard/`, `attendance_history/`, `members_directory/`, `members_detail/`).
    - **Zero Root Code in Domain Folder (Domain Root Quarantine):** Creating loose `components/`, `hooks/`, `api/`, `mocks/`, `utils/`, or `state/` directly at the feature domain root level is a **CRITICAL ARCHITECTURE VIOLATION**. 100% of executable source code, components, hooks, stores, mocks, and tests MUST live inside autonomous child sub-modules (`{domain}_{capability}/`).
    - **Zero Business Coupling Between Sibling Sub-Modules (Strict Sibling Isolation Firewall & WET Law):** Sibling sub-modules have zero business cross-imports, zero shared mutable state/cache, zero direct mutation coupling, and zero parent shared business folders. Approved navigation registration/route dispatch and documented host infrastructure contracts are not sibling business coupling. UI badges, formatters, and types are duplicated locally (Strict WET).
 
-3. **Autonomous AI Repair Hand-Off & The Sub-Module ZIP Guarantee:**
+### Rule 0A.3 — Autonomous AI Repair Hand-Off & The Sub-Module ZIP Guarantee
    - Under the Universal Day-1 Sub-Module Architecture, the **Autonomous Sub-Module** (e.g., `attendance_history/` or `members_directory/`) is the default granular repair unit.
    - When a bug or task arises in ANY capability, the developer provides **ONLY that single sub-module folder** (e.g., `members_directory.zip`) to the AI agent.
    - The AI agent receives a laser-focused 10–15 file context, complete local mocks, and repairs the issue in one shot with 0% risk of breaking sibling sub-modules or the host app.
 
-4. **Navigation Shell Isolation:**
+### Rule 0A.4 — Navigation Shell Isolation
    - The Sidebar and Header presentation components, collapse logic, mobile drawer focus traps, and menu configurations belong strictly to that role's navigation module (e.g., `src/app/frontend_{role}/{role}_navigation/`).
-   - Navigation components consume ONLY the exported typed URL contracts (`[submodule]_url_config.ts`) from feature sub-modules. Navigation components MUST NOT import any business components, business stores, or domain hooks from feature modules.
+   - Navigation components consume ONLY the exported typed URL contracts (`config/[role]_[submodule].url_config.ts`) from feature sub-modules. Navigation components MUST NOT import any business components, business stores, or domain hooks from feature modules.
    - If there is an issue with the sidebar layout or navigation menu itself, the repair context is STRICTLY `{role}_navigation/`.
 
 ---
@@ -1009,6 +1107,8 @@ APPLICATION
         │   ├── schemas/
         │   ├── mocks/
         │   ├── utils/
+        │   ├── locales/
+        │   ├── contracts/host-stubs.d.ts
         │   ├── tests/
         │   ├── config/[role]_[submodule].url_config.ts
         │   ├── [role]_[submodule]_features.md        <-- ALL 22 Canonical Sections
@@ -1049,7 +1149,7 @@ The following Next.js App Router folders are approved framework exceptions:
 
 These folders may contain ONLY route-entry infrastructure (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`).
 They MUST NOT become a second business implementation.
-All business components, hooks, stores, API clients, schemas, mocks, fixtures, and business constants remain inside the canonical sub-module folders.
+*(Note: `_private` App Router folders are non-routable infrastructure containers only and never contain `page.tsx` routes.)*
 
 #### STRICT PROHIBITION OF NEXT.JS ROUTE GROUPS `(group_name)`
 Next.js route groups (folders enclosed in parentheses like `(auth)`, `(dashboard)`, `(marketing)`) are **STRICTLY FORBIDDEN**.
@@ -1117,7 +1217,7 @@ The canonical autonomous sub-module structure MUST contain:
 ├── schemas/                                              # [role]_[submodule].schemas.ts (Zod)
 ├── constants/                                            # [role]_[submodule].constants.ts
 ├── state/                                                # use[Role][Submodule]Store.ts
-├── utils/                                                # [role]_[submodule][Util].ts
+├── utils/                                                # [role]_[submodule].utils.ts
 ├── locales/                                              # [role]_[submodule]_[lang].json
 ├── mocks/                                                # Local MSW handlers, mock fixtures & scenarios
 │   ├── fixtures/
@@ -1141,9 +1241,9 @@ The canonical autonomous sub-module structure MUST contain:
 
 | Artifact | Requirement Level | Mandatory Trigger Condition | Consequence of Omission |
 |---|---|---|---|
-| `[role]_[submodule]_features.md` (or `_features.md`) | **MANDATORY FOR ALL SUB-MODULES** | Every single autonomous sub-module (all 22 canonical sections) | `NON_COMPLIANT` — Sub-module lacks architectural map |
-| `[role]_[submodule]_forbidden.md` (or `_forbidden.md`) | **MANDATORY FOR ALL SUB-MODULES** | Every single autonomous sub-module | `NON_COMPLIANT` — Sub-module lacks safety boundaries & WET rules |
-| `[role]_[submodule]_theme_contract.md` (or `_theme_contract.md`) | **MANDATORY FOR ALL SUB-MODULES** | Every single autonomous sub-module | `NON_COMPLIANT` — Visual portability contract unverified |
+| `[role]_[submodule]_features.md` | **MANDATORY FOR ALL SUB-MODULES** | Every single autonomous sub-module (all 22 canonical sections) | `NON_COMPLIANT` — Sub-module lacks architectural map |
+| `[role]_[submodule]_forbidden.md` | **MANDATORY FOR ALL SUB-MODULES** | Every single autonomous sub-module | `NON_COMPLIANT` — Sub-module lacks safety boundaries & WET rules |
+| `[role]_[submodule]_theme_contract.md` | **MANDATORY FOR ALL SUB-MODULES** | Every single autonomous sub-module | `NON_COMPLIANT` — Visual portability contract unverified |
 | `config/[role]_[submodule].url_config.ts` | **MANDATORY FOR ALL SUB-MODULES** | Every sub-module with routes or API calls | `NON_COMPLIANT` — URL centralization contract broken |
 | `contracts/host-stubs.d.ts` | **MANDATORY FOR ALL SUB-MODULES** | Every autonomous sub-module | `NON_COMPLIANT` — Missing ambient host stubs for standalone compilation |
 | `components/` | **MANDATORY FOR ALL SUB-MODULES** | Every sub-module with UI | `NON_COMPLIANT` — Missing view layer |
@@ -1208,6 +1308,9 @@ src/app/
     │   │   │   └── useSuperadminPlansListStore.ts
     │   │   ├── types/
     │   │   ├── schemas/
+    │   │   ├── locales/
+    │   │   │   ├── superadmin_plans_list_en.json
+    │   │   │   └── superadmin_plans_list_hi.json
     │   │   ├── contracts/
     │   │   │   └── host-stubs.d.ts
     │   │   ├── mocks/
@@ -1228,7 +1331,7 @@ src/app/
     │   │   ├── superadmin_plans_list_forbidden.md
     │   │   └── superadmin_plans_list_theme_contract.md
     │   │
-    │   └── plans_create/                                 # Autonomous Sub-Module 2 (ZIP Unit)
+    │   └── plans_tiers/                                  # Autonomous Sub-Module 2 (ZIP Unit; creation UI lives inside plans_list/components/ or plans_list/create/page.tsx per Anti-Action Ban)
     │       └── ... (identical canonical micro-structure)
     │
     ├── superadmin_invoices/
@@ -1340,13 +1443,13 @@ If two independent features need similar business behavior, they MAY contain dup
 Example:
 
 ```text
-src/app/frontend_admin/admin_billing/admin_billing_utils/
+src/app/frontend_admin/admin_billing/billing_invoices/utils/
 ```
 
 and
 
 ```text
-src/app/frontend_manager/manager_billing/manager_billing_utils/
+src/app/frontend_manager/manager_billing/billing_invoices/utils/
 ```
 
 may contain similar code.
@@ -1371,11 +1474,11 @@ The phrase "single source of truth" applies **ONLY within the owning feature mod
 
 Allowed:
 ```text
-admin_members/
-└── AdminMembersConstants.ts
+admin_members/members_directory/constants/
+└── admin_members_directory.constants.ts
 
-admin_billing/
-└── AdminBillingConstants.ts
+admin_billing/billing_invoices/constants/
+└── admin_billing_invoices.constants.ts
 ```
 Both modules may contain similar or even identical business constants. Cross-feature consolidation is NOT required.
 
@@ -1398,29 +1501,29 @@ Role Container
 = route/organizational boundary for a role or application area
 
 Feature Module
-= smallest independently understandable business unit
+= smallest independently understandable business unit (= Tier 4 Autonomous Sub-Module `{domain}_{capability}/` inside Tier 3 `{role}_{domain}/`)
 
 AI Repair Boundary
-= Feature Module
+= Feature Module (`{role}_{domain}/{domain}_{capability}/`)
 ```
 
 The term "module" in all isolation, portability, dependency, and AI repair rules MUST refer to the FEATURE MODULE unless a rule explicitly states otherwise.
 
 2. **Total Role Isolation (No Shared Business Components)**:
-To completely eliminate the risk of cross-role AI hallucinations, there is no unified global business folder across roles or application areas. Each role gets a completely isolated root folder (e.g., `src/app/frontend_admin/`, `src/app/frontend_manager/`, `src/app/frontend_trainer/`). Business components (like `MembersTable`) must be duplicated into the owning feature module of each role (`AdminMembersTable.tsx` inside `src/app/frontend_admin/admin_members/`, `ManagerMembersTable.tsx` inside `src/app/frontend_manager/manager_members/`). Business components MUST NOT be placed directly in the role container merely because they belong to that role. Only dumb UI components (like `Button`) are shared in `src/components/ui`.
+To completely eliminate the risk of cross-role AI hallucinations, there is no unified global business folder across roles or application areas. Each role gets a completely isolated root folder (e.g., `src/app/frontend_admin/`, `src/app/frontend_manager/`, `src/app/frontend_trainer/`). Business components (like `MembersTable`) must be duplicated into the owning feature module of each role (`AdminMembersDirectoryTable.tsx` inside `src/app/frontend_admin/admin_members/members_directory/components/`, `ManagerMembersDirectoryTable.tsx` inside `src/app/frontend_manager/manager_members/members_directory/components/`). Business components MUST NOT be placed directly in the role container merely because they belong to that role. Only dumb UI components (like `Button`) are shared in `src/components/ui`.
 
 3. **Hyper-Descriptive Naming & Mandatory Role + Module Prefix (CRITICAL)**: 
 Rename all components, files, and folders to be extremely descriptive based on exactly what they do. **It does not matter if a filename becomes exceptionally long** (e.g., `AdminMembersSubscriptionRenewalForm.tsx`). Meaningfulness and convenience are the only priorities. 
 - **Role + Module Name Prefixing (CRITICAL):** EVERY single file name (not just the containing folder) MUST begin with the parent Role name (e.g., `Manager`, `Admin`) followed by the Module name as a prefix. This applies to EVERYTHING: components, hooks, api services, stores, schemas, constants, and utilities. 
   - ❌ **BAD:** `useMembers.ts`, `members.api.ts`, `members.store.ts`, `MembersTable.tsx`
-  - ✅ **GOOD:** `useManagerMembers.ts`, `ManagerMembersApi.ts`, `useManagerMembersStore.ts`, `ManagerMembersTable.tsx`
-  This strict 1-to-1 symmetry with the backend guarantees that an AI will never hallucinate between `AdminMembersTable` and `ManagerMembersTable`, or `AdminMembersApi.ts` and `ManagerMembersApi.ts`.
-- **Framework-reserved filenames are exempt from the module-prefix naming rule.** This includes `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`, `route.ts`, and other filenames mandated by Next.js/framework conventions. Standardized tooling-managed locale filenames under `[moduleName]_locales/[moduleName]_{lang}.json` are also an explicit exception. All non-reserved module-owned files MUST use the Role + Module prefix.
-- Test files are also module-owned files and MUST follow Role + Module prefixing, while retaining the source artifact's semantic basename. Example: `ManagerMembersTable.test.tsx`, `useManagerMembersTable.test.ts`.
+  - ✅ **GOOD:** `useManagerMembersDirectory.ts`, `manager_members_directory.api.ts`, `useManagerMembersDirectoryStore.ts`, `ManagerMembersDirectoryTable.tsx`
+  This strict canonical casing guarantees zero ambiguity between `AdminMembersDirectoryTable` and `ManagerMembersDirectoryTable`, and matches the Canonical File Naming Matrix below.
+- **Framework-reserved and canonical contract filenames are exempt from `[Role][Submodule]` PascalCase prefixing:** Next.js route files (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`, `route.ts`), `contracts/host-stubs.d.ts`, `tests/harness/bootstrap.ts`, and `locales/[role]_[submodule]_{lang}.json`. All other module-owned files MUST follow the Canonical File Naming Matrix below.
+- Test files MUST follow the owning source artifact's exact canonical basename: e.g., `tests/[role]_[submodule].integration.test.tsx`, or unit specs in `tests/` / co-located (`ManagerMembersDirectoryTable.test.tsx`, `useManagerMembersDirectory.test.ts`).
 - **Export Name Matching:** The primary React component, class, or primary exported callable inside the file MUST exactly match the filename (minus extension).
 - **No Abbreviations**: Never use `Btn`, `Nav`, `Utils`. Use `Button`, `Navigation`, `Utilities`.
 - **Strict Suffixing**: Component names must end with their exact UI structural type (e.g., `...Modal.tsx`, `...Table.tsx`, `...Form.tsx`).
-- **Prop Naming**: Do not export generic `Props` or `Data` interfaces. Always prefix them (e.g., `export interface ManagerInquiriesTableProps`).
+- **Prop Naming**: Do not export generic `Props` or `Data` interfaces. Always prefix them (e.g., `export interface ManagerCrmEnquiriesTableProps`).
 
 ### Canonical File Naming Matrix
 
@@ -1463,8 +1566,9 @@ Example export shape:
 ```typescript
 // config/admin_members_directory.url_config.ts
 export const ADMIN_MEMBERS_DIRECTORY_ROUTES = {
-  root: '/admin/members_directory',
-  detail: (id: string) => `/admin/members_directory/${id}`,
+  root: '/frontend_admin/admin_members/members_directory',
+  detail: (id: string) => `/frontend_admin/admin_members/members_directory/${id}`,
+  create: '/frontend_admin/admin_members/members_directory/create',
 } as const;
 
 export const ADMIN_MEMBERS_DIRECTORY_API = {
@@ -1475,18 +1579,7 @@ export const ADMIN_MEMBERS_DIRECTORY_API = {
 ```
 
 ### `[role]_[submodule]_features.md` Content Specification (MANDATORY — GAP-4 Fix)
-*(See Rule 13 for the authoritative, complete 22-canonical-section specification and template required for every autonomous sub-module).*
-This file MUST contain ALL of:
-1. Module Purpose — exact business purpose
-2. Routes — all URL paths with their page components
-3. User Flows — numbered steps for every major user action
-4. Component Tree — rendered hierarchy
-5. API Contract Summary — all endpoints with method + URL
-6. State Map — TanStack Query vs Zustand vs local
-7. Permissions — which role can see/do what
-8. External Dependencies — non-local infrastructure imports only
-9. Known Forbidden Patterns — cross-reference to _forbidden.md
-Generic boilerplate defeats the AI-portable goal.
+Every autonomous sub-module documentation spec MUST follow **Rule 13's authoritative 22-Canonical-Section Template** (`1. Scope and Non-Scope` through `22. Deliverables & Version History (8/8 Portability Score)`), containing concrete routes, flows, API contracts, UI data requirements, mocks, and `Section 20` Standalone Harness. Generic boilerplate defeats the AI-portable goal.
 
 ### Sub-Module & Sub-Folder Naming Contract
 
@@ -1494,7 +1587,7 @@ Every autonomous child sub-module MUST inherit the domain identity (`{domain}_{c
 Inside each autonomous sub-module, canonical standard category subfolder names are used: `components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `constants/`, `utils/`, `locales/`, `mocks/`, `tests/`, `contracts/`.
 - ✅ **GOOD (Sub-Module Containers):** `members_directory/`, `members_detail/`, `attendance_dashboard/`
 - ❌ **BAD (Lazy / Generic Names):** `table/`, `filters/`, `profile/`, `modal/`, `details/`, `tab1/`, `common/`
-- ✅ **GOOD (Internal Category Folders & Files):** `members_directory/components/AdminMembersDirectoryTable.tsx`, `members_directory/hooks/useAdminMembersDirectory.ts`, `members_directory/constants/AdminMembersDirectoryConstants.ts`
+- ✅ **GOOD (Internal Category Folders & Files):** `members_directory/components/AdminMembersDirectoryTable.tsx`, `members_directory/hooks/useAdminMembersDirectory.ts`, `members_directory/constants/admin_members_directory.constants.ts`
 *Why:* When you ZIP an autonomous sub-module and give it to an AI, it instantly knows the full context without relying on parent path information.
 
 ### No Magic / Ambiguous File Names Rule
@@ -1502,19 +1595,19 @@ Inside each autonomous sub-module, canonical standard category subfolder names a
 Generic, uninformative file names degrade AI reasoning speed and create search ambiguity across large codebases.
 - ❌ **STRICTLY FORBIDDEN FILE NAMES:**
   `config.ts`, `utils.ts`, `helpers.ts`, `common.ts`, `shared.ts`, `misc.ts`, `types.ts`, `api.ts`, `constants.ts`, `styles.ts`, `store.ts`
-- ✅ **MANDATORY DESCRIPTIVE FILE NAMES:**
-  Every file MUST state its role, module, and exact domain responsibility:
-  - `AdminMembersApiClient.ts` (not `api.ts`)
-  - `AdminMembersUrlConfig.ts` (not `config.ts`)
-  - `AdminMembersFormatting.ts` (not `utils.ts`)
-  - `AdminMembersValidationSchema.ts` (not `schema.ts`)
-  - `AdminMembersTypes.ts` (not `types.ts`)
-  - `useAdminMembersStore.ts` (not `store.ts`)
-  - `AdminMembersPermissionRules.ts` (not `permissions.ts`)
+- ✅ **MANDATORY DESCRIPTIVE FILE NAMES (Canonical Matrix Aligned):**
+  Every file MUST carry its role, sub-module, and canonical dot-notation/casing suffix:
+  - `admin_members_directory.api.ts` (not `api.ts` or PascalCase `AdminMembersApiClient.ts`)
+  - `config/admin_members_directory.url_config.ts` (not `config.ts`)
+  - `admin_members_directory.utils.ts` (not `utils.ts`)
+  - `admin_members_directory.schemas.ts` (not `schema.ts`)
+  - `admin_members_directory.types.ts` (not `types.ts`)
+  - `useAdminMembersDirectoryStore.ts` (not `store.ts`)
+  - `constants/admin_members_directory.permissions.constants.ts` (feature permission keys) + host `@/lib/permissions/*`
 *Enforcing the 1-Glance Comprehension Rule:* An AI or engineer scanning a directory listing must immediately comprehend the exact purpose of every file without opening it.
 
 3B. **Backend-Ready Centralized Data (Single Source of Truth)**: 
-Find all hardcoded UI data (dropdown options, filter lists, default preset arrays, payment modes, etc.) scattered across the UI components. Extract them into feature-specific constant files alongside their components (e.g., `AdminBillingPaymentModeConstants.ts` inside the `constants/` folder) or a module-level constants file prefixed with the full Role+Module name (e.g., `AdminBillingConstants.ts`) for data used across multiple sub-folders.
+Find all hardcoded UI data (dropdown options, filter lists, default preset arrays, payment modes, etc.) scattered across the UI components. Extract them into feature-specific constant files alongside their components (e.g., `admin_billing_plans.constants.ts` inside the sub-module's `constants/` folder, using canonical `snake_case` dot-notation) for data used across multiple sub-folders.
 *Why?* Centralizing static UI configuration minimizes UI changes when a backend source is introduced; the backend transition must still update the API contract, types, schema, mock layer, and API client as required. Derive your TypeScript types directly from these central arrays where applicable.
 
 ### Constants Organization (No Barrel Files)
@@ -1554,9 +1647,9 @@ For example:
 - Mocked server data MUST therefore live in the module's mock/fixture layer, not in component constants.
 
 4. **Theme Independence & Portability Contract (No Inline Colors & No Opacity Modifiers)**: 
-Remove all hardcoded Tailwind color utilities from the JSX. Map all CSS variables (e.g., `--bg-card`, `--text-primary`) as named tokens so you can use standard Tailwind classes like `bg-card` or `text-primary` **without** arbitrary bracket values. **The canonical pattern is: define variables in `globals.css`, map them as tokens (in Tailwind v4 via `@theme inline { ... }` directly in `globals.css`; in Tailwind v3 via `tailwind.config.ts`), and use semantic Tailwind class names (e.g., `bg-card`) in JSX. Never use `bg-[var(--bg-card)]` or raw hex `bg-[#1A1A2E]` directly in JSX.**
+Remove all hardcoded Tailwind color utilities from the JSX. Map all CSS variables (e.g., `--bg-card`, `--text-primary`) as named tokens so you can use standard Tailwind classes like `bg-card`, `text-text-primary`, `text-primary-text` (accessible WCAG AA accent text), or `text-primary` (decorative/large accents >= 3:1) **without** arbitrary bracket values. **The canonical pattern is: define variables in `globals.css`, map them as tokens in Tailwind v4 via `@theme inline { ... }` directly in `globals.css`, and use semantic Tailwind class names (e.g., `bg-card`, `text-text-primary`, `text-primary-text`) in JSX. Never use `bg-[var(--bg-card)]` or raw hex `bg-[#1A1A2E]` directly in JSX.**
 **CRITICAL:** Do NOT use opacity modifiers on semantic backgrounds (e.g., NEVER use `bg-success/10` or `bg-danger/5`). These destroy WCAG contrast and Dark/Light mode scaling. Instead, use the exact semantic variant, such as `bg-success-bg` or `bg-danger-bg`. Furthermore, anytime you use a solid background like `bg-success`, you MUST explicitly pair it with `text-on-success` so it doesn't default to unreadable text.
-- **Theme Portability Contract:** Every module must have a small `[moduleName]_theme_contract.md` or a dedicated comment listing exactly which CSS variables it depends on (e.g., `--bg-card`, `--text-primary`, `--danger-text`, `--danger-bg`). This ensures that when copying the module into a new project, we know exactly what variables need to be defined in the new `globals.css`.
+- **Theme Portability Contract:** Every sub-module must have `[role]_[submodule]_theme_contract.md` listing exactly which CSS variables it depends on (e.g., `--bg-card`, `--text-primary`, `--danger-text`, `--danger-bg`). This ensures that when copying the module into a new project, we know exactly what variables need to be defined in the new `globals.css`.
 
 ## 4A. Module Portability Contract
 
@@ -1598,8 +1691,8 @@ Because the components will be heavily micro-modularized, avoid creating a massi
 - **Local `useState`:** Only for state that is strictly private to a single component and never needs to be shared.
 
 ### One Store Rule
-**Preferred:** Single primary Zustand store (e.g. `useAdminMembersStore.ts`).
-**Allowed:** Multiple stores (like `useManagerMembersTableStore.ts`, `useManagerMembersSelectionStore.ts`) ONLY when they represent genuinely independent repair boundaries for large modules. Explicit documentation is required.
+**Preferred:** Single primary Zustand store (e.g. `useAdminMembersDirectoryStore.ts`).
+**Allowed:** Multiple stores (like `useManagerMembersDirectoryTableStore.ts`, `useManagerMembersDirectorySelectionStore.ts`) ONLY when they represent genuinely independent repair boundaries for large modules. Explicit documentation is required.
 *Why:* Strict single-store rules can collide with Extreme Isolation in massive modules.
 
 ### Derived Data Ownership Rule
@@ -1666,10 +1759,10 @@ Never define complex `Interfaces` or `Types` directly inside the component files
 #### SCHEMA ORGANIZATION (NO BARREL FILES)
 Place all schema files strictly inside the `schemas/` folder. Do not create barrel files or single entry points to re-export them. Import the specific schema you need directly using absolute imports.
 
-Separate schemas where responsibility requires them. Examples:
-- `AdminMembersCreateSchema.ts`
-- `AdminMembersUpdateSchema.ts`
-- `AdminMembersSearchSchema.ts`
+Separate schemas where responsibility requires them (using canonical `snake_case` dot-notation per Rule 3):
+- `admin_members_directory_create.schemas.ts`
+- `admin_members_directory_update.schemas.ts`
+- `admin_members_directory_search.schemas.ts`
 
 ### TypeScript Strictness and Runtime Contract Validation
 
@@ -1695,10 +1788,9 @@ Rules:
 Recommended structure:
 ```text
 types/
-  ManagerMembersApiGenerated.ts
-  [Role][Submodule]Types.ts
+  manager_members_directory.types.ts
 schemas/
-  [Role][Submodule]Schemas.ts
+  manager_members_directory.schemas.ts
 ```
 
 8. **Strict Server vs. Client Component Boundaries (Next.js Specific)**: 
@@ -1734,14 +1826,20 @@ If initial server data is passed into a Client Component:
 - Avoid maintaining an unrelated duplicate local state copy.
 
 ### Query Key Registry Rule
-Every autonomous sub-module MUST contain a dedicated registry for TanStack query keys located strictly inside its `api/` folder (e.g., `api/admin_members_directory.query_keys.ts`):
+Every autonomous sub-module MUST contain a dedicated registry for TanStack query keys located strictly inside its `api/` folder (e.g., `api/admin_members_directory.query_keys.ts`). For authenticated or multi-tenant modules, keys MUST include `tenantScope` (`tenantId`, optional `branchId`, and `userId` derived from server-verified session context) so switching tenants, branches, or users can NEVER surface stale cross-tenant data:
 ```typescript
-export const ADMIN_MEMBERS_QUERY_KEYS = {
-  all: ['admin_members'] as const,
-  lists: () => [...ADMIN_MEMBERS_QUERY_KEYS.all, 'list'] as const,
-  list: (filters: Record<string, unknown>) => [...ADMIN_MEMBERS_QUERY_KEYS.lists(), filters] as const,
-  details: () => [...ADMIN_MEMBERS_QUERY_KEYS.all, 'detail'] as const,
-  detail: (id: string) => [...ADMIN_MEMBERS_QUERY_KEYS.details(), id] as const,
+export interface QueryTenantScope {
+  tenantId: string;
+  branchId?: string | null;
+  userId?: string;
+}
+
+export const ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS = {
+  all: (scope: QueryTenantScope) => ['admin_members_directory', scope.tenantId, scope.branchId ?? 'all', scope.userId ?? 'anon'] as const,
+  lists: (scope: QueryTenantScope) => [...ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.all(scope), 'list'] as const,
+  list: (scope: QueryTenantScope, filters: Record<string, unknown>) => [...ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.lists(scope), filters] as const,
+  details: (scope: QueryTenantScope) => [...ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.all(scope), 'detail'] as const,
+  detail: (scope: QueryTenantScope, id: string) => [...ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.details(scope), id] as const,
 };
 ```
 *Why:* Prevents the AI from inventing random, uncoordinated query keys like `['members']`, `['member']`, or `['member-list']`. This factory pattern also allows surgical invalidation.
@@ -1754,10 +1852,10 @@ Whenever data belongs to a specific resource, query keys MUST include the resour
 - `['profile']`
 - `['gym']`
 
-✅ **Required:**
-- `['admin_members', 'detail', memberId]`
-- `['manager_attendance', 'profile', memberId]`
-- `['superadmin_gyms', 'detail', gymId]`
+✅ **Required (Role + Sub-Module + Active `QueryTenantScope`):**
+- `['admin_members_directory', scope.tenantId, scope.branchId ?? 'all', scope.userId ?? 'anon', 'detail', memberId]`
+- `['manager_attendance_history', scope.tenantId, scope.branchId ?? 'all', scope.userId ?? 'anon', 'profile', memberId]`
+- `['superadmin_gyms_list', scope.tenantId, 'all', scope.userId ?? 'anon', 'detail', gymId]`
 
 Two different resources MUST NOT share the same cache entry.
 
@@ -1773,14 +1871,14 @@ Route
 A route representing Resource A MUST NOT display cached data from Resource B. Failure to preserve resource identity is a **CRITICAL architectural violation**.
 
 ### Mutation Hook Rule
-Mutations MUST be orchestrated through dedicated mutation hooks (e.g., `useCreateAdminMember.ts`, `useUpdateAdminMember.ts`, `useDeleteAdminMember.ts`).
+Mutations MUST be orchestrated through dedicated mutation hooks using `use[Role][Submodule][Action].ts` (e.g., `useAdminMembersDirectoryCreate.ts`, `useAdminMembersDirectoryUpdate.ts`, `useAdminMembersDirectoryDelete.ts`).
 Components MUST NEVER call TanStack mutations directly or mix mutation logic inside JSX.
 
 9. **Leverage Next.js Native Features & Typed Error Boundaries**: 
 Ensure that the module properly utilizes Next.js native routing features for a great user experience.
 - **Top Routing Progress:** Every Next.js route transition MUST trigger a top progress bar (`nextjs-toploader`) to indicate background navigation. Color: `--primary`.
 - **`loading.tsx` (Skeleton UI):** You MUST extract loading states into a `loading.tsx` file wherever applicable in the module's directory. Never use a generic spinning circle for a full page load. Instead, design a premium Skeleton UI that mimics the actual layout of the page (using `bg-skeleton-base` and `bg-skeleton-highlight`).
-- **`error.tsx` (Error Boundaries):** Beyond the global `error.tsx`, every module must have a typed React Error Boundary component (`[ModuleName]ErrorBoundary.tsx` or a standard Next.js `error.tsx`) that serves as the route-segment error boundary. It must display a module-specific fallback UI matching the app shell (not a generic "Something went wrong" browser error) and include a primary "Retry" button that calls `reset()`.
+- **`error.tsx` (Error Boundaries):** Beyond the global `error.tsx`, every module must have a typed React Error Boundary component (`[Role][Submodule]ErrorBoundary.tsx` or a standard Next.js `error.tsx`) that serves as the route-segment error boundary. It must display a module-specific fallback UI matching the app shell (not a generic "Something went wrong" browser error) and include a primary "Retry" button that calls `reset()`.
 
 ### Granular Error Boundary and Error Reporting Rules
 
@@ -1815,7 +1913,7 @@ Error fallback hierarchy:
 - **`not-found.tsx` (404 Handling):** Handle missing dynamic routes gracefully by defining a `not-found.tsx` file. It MUST be beautifully branded and offer a clear "Back to Dashboard" button.
 
 10. **Absolute Imports Only (No Relative Paths)**: 
-Never use relative imports (like `../../` or `./`) for importing components, contexts, utilities, or types. Always use absolute imports starting with `@/` (e.g., `@/app/frontend_superadmin/superadmin_gyms/superadmin_gyms_context/SuperadminGymsContext`).
+Never use relative imports (like `../../` or `./`) for importing components, contexts, utilities, or types. Always use absolute imports starting with `@/` (e.g., `@/app/frontend_superadmin/superadmin_gyms/gyms_directory/state/useSuperadminGymsDirectoryStore`).
 *Why?* This allows files to be moved around easily without breaking import paths and makes it much easier to copy-paste code snippets or have an AI generate standalone code without worrying about relative directory depth.
 *Consequence of violation:* Relative imports break module extraction and portability, produce fragile import chains that fail during refactoring, and bypass ESLint boundary protection. Finding ANY relative import (`../` or `./`) outside of Next.js routing convention = IMMEDIATE `NON_COMPLIANT` AUDIT FAILURE.
 
@@ -1843,49 +1941,49 @@ Every sub-module `config/[role]_[submodule].url_config.ts` MUST follow this exac
 // for navigation wiring. Sibling business features must never import either export.
 
 // ─── Internal Navigation Routes ────────────────────────────────────────────
-// These are the Next.js page routes owned by this module.
-export const [MODULE_NAME]_ROUTES = {
+// These are the Next.js App Router page routes matching 1:1 folder hierarchy (zero route groups).
+export const [ROLE]_[SUBMODULE]_ROUTES = {
   /** Root list / index page */
-  root: '/[role]/[module]' as const,
-  /** Dynamic detail page — usage: `[MODULE_NAME]_ROUTES.detail(memberId)` */
-  detail: (id: string) => `/[role]/[module]/${id}` as const,
+  root: '/frontend_[role]/[role]_[domain]/[domain]_[capability]' as const,
+  /** Dynamic detail page — usage: `[ROLE]_[SUBMODULE]_ROUTES.detail(memberId)` */
+  detail: (id: string) => `/frontend_[role]/[role]_[domain]/[domain]_[capability]/${id}` as const,
   /** Create/add page (if applicable) */
-  create: '/[role]/[module]/add' as const,
+  create: '/frontend_[role]/[role]_[domain]/[domain]_[capability]/create' as const,
 } as const;
 
 // ─── External API Endpoints ─────────────────────────────────────────────────
 // These are the backend API endpoint paths consumed by this module.
-export const [MODULE_NAME]_API = {
-  /** GET  /api/v1/[role]/[module]  — paginated list */
-  list: '/api/v1/[role]/[module]' as const,
-  /** POST /api/v1/[role]/[module]  — create */
-  create: '/api/v1/[role]/[module]' as const,
-  /** GET  /api/v1/[role]/[module]/:id  — single record */
-  detail: (id: string) => `/api/v1/[role]/[module]/${id}` as const,
-  /** PATCH /api/v1/[role]/[module]/:id  — update */
-  update: (id: string) => `/api/v1/[role]/[module]/${id}` as const,
-  /** DELETE /api/v1/[role]/[module]/:id  — delete */
-  delete: (id: string) => `/api/v1/[role]/[module]/${id}` as const,
+export const [ROLE]_[SUBMODULE]_API = {
+  /** GET  /api/v1/[role]/[domain]/[capability]  — paginated list */
+  list: '/api/v1/[role]/[domain]/[capability]' as const,
+  /** POST /api/v1/[role]/[domain]/[capability]  — create */
+  create: '/api/v1/[role]/[domain]/[capability]' as const,
+  /** GET  /api/v1/[role]/[domain]/[capability]/:id  — single record */
+  detail: (id: string) => `/api/v1/[role]/[domain]/[capability]/${id}` as const,
+  /** PATCH /api/v1/[role]/[domain]/[capability]/:id  — update */
+  update: (id: string) => `/api/v1/[role]/[domain]/[capability]/${id}` as const,
+  /** DELETE /api/v1/[role]/[domain]/[capability]/:id  — delete */
+  delete: (id: string) => `/api/v1/[role]/[domain]/[capability]/${id}` as const,
 } as const;
 ```
 
 ### Module URL Config Import Boundary & Allowed Exports
 
-Only two module URL exports are permitted from `[moduleName]_url_config.ts`:
-- `[MODULE_NAME]_ROUTES` — internal browser navigation paths
-- `[MODULE_NAME]_API` — backend endpoint paths
+Only two module URL exports are permitted from `config/[role]_[submodule].url_config.ts`:
+- `[ROLE]_[SUBMODULE]_ROUTES` — internal browser navigation paths
+- `[ROLE]_[SUBMODULE]_API` — backend endpoint paths
 
-`[MODULE_NAME]_URLS`, `ROUTES_CONFIG`, endpoint constants scattered across API files, or alternative route naming objects are forbidden.
+`[ROLE]_[SUBMODULE]_URLS`, `ROUTES_CONFIG`, endpoint constants scattered across API files, or alternative route naming objects are forbidden.
 
 **Import boundary:**
-- `[MODULE_NAME]_API` may be imported only inside the owning feature module (by its own API client and MSW handlers).
-- `[MODULE_NAME]_ROUTES` may be imported by:
+- `[ROLE]_[SUBMODULE]_API` may be imported only inside the owning feature module (by its own API client and MSW handlers).
+- `[ROLE]_[SUBMODULE]_ROUTES` may be imported by:
   1. the owning feature module (for internal links, redirections, and tab views); and
   2. the owning role-level navigation configuration only (sidebar, navbar, breadcrumbs).
 - A sibling feature module MUST NOT import another feature's `_ROUTES` or `_API`. Cross-module business consumption is strictly prohibited.
 
 **Rules:**
-- Replace `[MODULE_NAME]`, `[role]`, `[module]` with the actual values.
+- Replace `[ROLE]_[SUBMODULE]`, `[role]`, `[domain]`, and `[capability]` with the actual values.
 - Add/remove endpoint entries to match the actual backend contract.
 - All string literals MUST use `as const` for type safety.
 - Dynamic segments use a function form (e.g., `detail: (id: string) => ...`).
@@ -1899,15 +1997,15 @@ DO NOT place facade files or entry-point files in the root of the feature domain
 - **Domain Root Quarantine:** The feature domain root (`src/app/frontend_{role}/{role}_{domain}/`) contains ONLY `layout.tsx` (tab navigation shell), `page.tsx` (sub-module redirect), master domain documentation trio, and autonomous sub-module directories `{domain}_{capability}/`. ZERO business code, components, or API calls allowed.
 - **Autonomous Sub-Module Root Quarantine:** The sub-module root (`{domain}_{capability}/`) contains ONLY Next.js route entry files (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`), `config/[role]_[submodule].url_config.ts`, `contracts/host-stubs.d.ts`, and the Documentation Trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`). ALL OTHER BUSINESS FILES MUST go inside canonical subfolders (`components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `constants/`, `locales/`, `mocks/`, `utils/`, `tests/`) with `[Role][Submodule][Name]` prefixing where applicable. `contracts/host-stubs.d.ts` is the sole mandatory portability exception. ZERO OTHER ROOT BUSINESS FILES.
 
-For example, `ManagerAttendanceDashboardSchema.ts` MUST live inside `attendance_dashboard/schemas/ManagerAttendanceDashboardSchema.ts`. It MUST NOT be placed at the root of `manager_attendance/` or `attendance_dashboard/`. Any non-whitelisted file placed in root = ARCHITECTURAL VIOLATION = REJECTED MODULE.
+For example, `manager_attendance_dashboard.schemas.ts` MUST live inside `attendance_dashboard/schemas/manager_attendance_dashboard.schemas.ts`. It MUST NOT be placed at the root of `manager_attendance/` or `attendance_dashboard/`. Any non-whitelisted file placed in root = ARCHITECTURAL VIOLATION = REJECTED MODULE.
 
 #### NO API FACADES (NO BARREL FILES)
-Do not create API facade files or barrel files (like `index.ts` or `AdminMembersApi.ts` that just re-export other files). Since we use absolute imports (`@/`), you MUST import the specific file you need directly (e.g., `import { createMember } from '@/app/frontend_admin/admin_members/members_directory/api/AdminMembersDirectoryCrudApi'`). This ensures clean tree-shaking, clear file paths, and prevents circular dependencies.
+Do not create API facade files or barrel files (like `index.ts` or `AdminMembersApi.ts` that just re-export other files). Since we use absolute imports (`@/`), you MUST import the specific file you need directly (e.g., `import { createMember } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory.api'`). This ensures clean tree-shaking, clear file paths, and prevents circular dependencies.
 
-Internally, the module MUST organize implementation into specific files when required. Examples:
-- `AdminMembersCrudApi.ts`
-- `AdminMembersExportApi.ts`
-- `AdminMembersPaymentApi.ts`
+When an API client exceeds 200 lines, split it by concern using canonical `snake_case` dot-notation:
+- `admin_members_directory_crud.api.ts`
+- `admin_members_directory_export.api.ts`
+- `admin_members_directory_billing.api.ts`
 
 12. **No Hardcoded HTTP Status Codes**: 
 Never hardcode numeric HTTP status codes (e.g., `401`, `500`, `200`) in API routes, proxies, or fetch wrappers. Always use standard enums/constants from libraries like `http-status-codes` (e.g., `StatusCodes.UNAUTHORIZED`). This improves code readability and prevents silly typos in status codes.
@@ -1927,7 +2025,7 @@ Billing invoice filter is broken
 
 Preferred AI context:
 
-/admin_billing/
+/src/app/frontend_admin/admin_billing/billing_invoices/
 ```
 
 NOT:
@@ -1982,11 +2080,18 @@ Feature modules may import ONLY from the following approved external application
 - `src/lib/api.ts` (Global API transport wrapper)
 - `src/config/env.ts` (Validated environment configuration)
 - `src/lib/auth/*` (Authentication/session token management)
-- `src/lib/permissions/*` (Role and permission evaluator utilities)
+- `src/lib/permissions/*` (`hasPermission`, `usePermissions`, `maskSensitiveData` — role/permission evaluation & PII masking)
 - `src/lib/monitoring/*` (Error monitoring and telemetry adapters)
-- `src/lib/telemetry/*` (Logging and telemetry infrastructure)
+- `src/lib/logger.ts` (Structured client logging — replaces raw `console.log` per Rule 44)
+- `src/lib/socket/*` (Centralized WebSocket context / `useSocketEvent()` per Extended Rule 15)
+- `src/lib/storage.ts` (`useLocalStorage()` versioned UI-preference storage per Rule 58)
+- `src/lib/toast.ts` (`@/lib/toast` deduplicated toast utility per Rule 82)
+- `src/lib/confirm.ts` (`useConfirm()` destructive confirmation dialog hook per Rule 71)
+- `src/lib/feature-flags.ts` (`useFeatureFlag()` backend-fetched feature flags per Extended Rule 19)
+- `src/lib/navigation/unsaved-changes.ts` (`useUnsavedChangesGuard()` dirty router guard per Rule 79)
+- `src/lib/telemetry/*` (Tracing and telemetry infrastructure)
 - `src/lib/display_value.ts` (`displayValue()` zero-business neutral null/empty-state primitive only)
-- `src/components/ui/*` (Zero-business UI primitives: Button, Input, Dialog, Tooltip, etc.)
+- `src/components/ui/*` (Zero-business UI primitives: Button, Input, Dialog, Table, Badge, Select, Skeleton, Tooltip, Toast, etc.)
 - `src/components/providers/*` (Application-level React context providers)
 - `src/design-system/*` (Global design tokens and theme constants)
 - `src/infrastructure/msw/browser.ts` (Global MSW bootstrap and handler registry)
@@ -2149,16 +2254,16 @@ The expected normal result is:
 
 ```text
 Changed files:
-[moduleName]/**
+{domain}_{capability}/**
 ```
 
 with only documented application-infrastructure changes allowed as exceptions.
 
 13. **Update AI-Context Documentation (The Feature Map)**:
-Once the entire refactor is complete, generate or update a `[moduleName]_features.md` documentation file inside the module's root folder. This document MUST serve as a master map for future AI sessions and human developers. A future AI reading only this file must be able to answer: What does this module do? What can the user do in it? What files handle what? What are the API endpoints? What must never be broken?
+Once the entire refactor is complete, generate or update a `[role]_[submodule]_features.md` documentation file inside the sub-module's root folder. This document MUST serve as a master map for future AI sessions and human developers. A future AI reading only this file must be able to answer: What does this module do? What can the user do in it? What files handle what? What are the API endpoints? What must never be broken?
 
 ### Source Code as Last Resort Mandate
-An AI agent or engineer MUST be able to completely understand the feature's business purpose, user flows, state lifecycle, API contracts, permissions, test requirements, and edge cases purely by reading `[moduleName]_features.md` and `[moduleName]_forbidden.md`.
+An AI agent or engineer MUST be able to completely understand the feature's business purpose, user flows, state lifecycle, API contracts, permissions, test requirements, and edge cases purely by reading `[role]_[submodule]_features.md` and `[role]_[submodule]_forbidden.md`.
 - **The Rule:** Source code inspection MUST be the last resort, never the starting point.
 - **The Rationale:** When an AI is forced to reverse-engineer business intent from JSX markup and complex React hooks, hallucinations soar to 80%. When the AI operates against verified contract documentation, guessing drops below 5%. If an AI cannot understand the feature without opening source code files, the documentation has FAILED.
 
@@ -2192,27 +2297,27 @@ tenant lifecycle operations (create → activate → suspend).
 ## Feature Inventory
 | Feature         | Route                                         | What the User Can Do                                                                 | Key Components                   | Main API Calls                                       | Status  |
 |-----------------|-----------------------------------------------|--------------------------------------------------------------------------------------|----------------------------------|------------------------------------------------------|---------|
-| Gym List        | /frontend_superadmin/superadmin_gyms          | Paginated table of all tenants with status badges, search, and filter by plan/status | `SuperadminGymsTable.tsx`        | GET /api/v1/superadmin/gyms?page&limit&search&status&planId | ✅ Live |
-| Add Gym         | /frontend_superadmin/superadmin_gyms/add      | Multi-step onboarding form: gym details → owner account → plan selection → confirm   | `SuperadminGymsAddWizard.tsx`    | POST /api/v1/superadmin/gyms                         | ✅ Live |
-| Gym Detail      | /frontend_superadmin/superadmin_gyms/[id]     | Full profile: contact info, subscription history, usage stats, staff count           | `SuperadminGymsProfile.tsx`      | GET /api/v1/superadmin/gyms/:id                      | ✅ Live |
-| Suspend/Restore | /frontend_superadmin/superadmin_gyms (inline) | Toggle gym active status — requires double-confirm modal                             | `SuperadminGymsSuspendModal.tsx` | PATCH /api/v1/superadmin/gyms/:id/status             | ✅ Live |
+| Gym List        | /frontend_superadmin/superadmin_gyms/gyms_directory        | Paginated table of all tenants with status badges, search, and filter by plan/status | `SuperadminGymsDirectoryTable.tsx`        | GET /api/v1/superadmin/gyms?page&limit&search&status&planId | ✅ Live |
+| Add Gym         | /frontend_superadmin/superadmin_gyms/gyms_directory/create | Multi-step onboarding form: gym details → owner account → plan selection → confirm   | `SuperadminGymsDirectoryCreateWizard.tsx` | POST /api/v1/superadmin/gyms                         | ✅ Live |
+| Gym Detail      | /frontend_superadmin/superadmin_gyms/gyms_directory/[id]   | Full profile: contact info, subscription history, usage stats, staff count           | `SuperadminGymsDirectoryProfileModal.tsx` | GET /api/v1/superadmin/gyms/:id                      | ✅ Live |
+| Suspend/Restore | /frontend_superadmin/superadmin_gyms/gyms_directory (inline) | Toggle gym active status — requires double-confirm modal                           | `SuperadminGymsDirectorySuspendModal.tsx` | PATCH /api/v1/superadmin/gyms/:id/status             | ✅ Live |
 
 ## Edge Cases / AI Warnings
 - Suspending a gym immediately blocks ALL users of that tenant from logging in — this is
-  irreversible until manually restored. Always use useConfirm() from SuperadminConfirmProvider with a typed warning message.
+  irreversible until manually restored. Always use `useConfirm()` from `@/lib/confirm` with a typed warning message.
 - The Add Gym form is a 3-step wizard. Step 3 (plan selection) fetches live plan data from
   GET /api/v1/superadmin/plans — do NOT hardcode plan options.
 - Gym IDs are UUIDs, not sequential integers. Never use array index as a key.
-- The status badge color mapping lives in SuperadminGymsConstants.ts — do not inline colors.
+- The status badge color mapping lives in `superadmin_gyms_directory.constants.ts` — do not inline colors.
 ```
 
 The rule is simple: **if a section contains "TBD", "Main module view", "Do not bypass API interceptors", or any other generic filler, the documentation FAILS this rule and must be rewritten.**
 
-### Mandatory `[moduleName]_features.md` Template with Content Requirements
+### Mandatory `[role]_[submodule]_features.md` Template with Content Requirements
 
 Every module feature map MUST use this structure. Each section has mandatory content depth requirements listed below it.
 
-```markdown
+````markdown
 ---
 feature: "[role]_[submodule]"
 owner_role: "[role]"
@@ -2247,15 +2352,19 @@ Generic phrases like "handles X operations" are forbidden.]
 ### Autonomous Sub-Module Directory Structure
 | Folder | Responsibility | Key Files |
 |---|---|---|
-| `components/` | Renders the paginated member list table, modals, and detail views | `ManagerMembersTable.tsx`, `ManagerMembersTableRow.tsx`, `ManagerMembersProfileModal.tsx` |
-| `hooks/` | Domain query and mutation hooks | `useManagerMembersList.ts`, `useManagerMembersMutations.ts` |
-| `api/` | All API calls for member CRUD, renewal, payment recording | `ManagerMembersCrudApi.ts` |
-| `types/` | TypeScript interfaces for Member, MembershipRecord, PaymentRecord, form DTOs | `ManagerMembersTypes.ts` |
-| `schemas/` | Zod validation schemas for forms and payloads | `ManagerMembersSchemas.ts` |
-| `state/` | Zustand store for selected member ID, active tab, filter state | `useManagerMembersStore.ts` |
-| `utils/` | Feature-local formatters and helpers (Strict WET) | `ManagerMembersFormatters.ts` |
-| `mocks/` | Module-specific MSW handlers and fixtures | `ManagerMembersMockHandlers.ts`, `ManagerMembersMockFixtures.ts` |
-| `tests/` | Unit, component tests and standalone mounting harness | `ManagerMembersTable.test.tsx`, `ManagerMembersHarness.tsx` |
+| `config/` | Typed URL/API route constants | `manager_members_directory.url_config.ts` |
+| `contracts/` | Ambient host stubs for standalone compilation | `host-stubs.d.ts` |
+| `components/` | Paginated table, modals, and detail views | `ManagerMembersDirectoryMain.tsx`, `ManagerMembersDirectoryTable.tsx`, `ManagerMembersDirectoryProfileModal.tsx` |
+| `hooks/` | Domain query and mutation hooks | `useManagerMembersDirectoryList.ts`, `useManagerMembersDirectoryMutations.ts` |
+| `api/` | API client & tenant-scoped query keys | `manager_members_directory.api.ts`, `manager_members_directory.query_keys.ts` |
+| `types/` | TypeScript interfaces & DTO types | `manager_members_directory.types.ts` |
+| `schemas/` | Zod validation schemas | `manager_members_directory.schemas.ts` |
+| `constants/` | Static enums & UI option arrays | `manager_members_directory.constants.ts` |
+| `locales/` | Co-located i18n JSON bundles (`en`, `hi`) | `manager_members_directory_en.json`, `manager_members_directory_hi.json` |
+| `state/` | Zustand store for selected IDs & transient UI state | `useManagerMembersDirectoryStore.ts` |
+| `utils/` | Feature-local formatters & helpers (Strict WET) | `manager_members_directory.utils.ts` |
+| `mocks/` | MSW handlers, fixtures & 5 scenarios | `fixtures/manager_members_directory.fixtures.ts`, `handlers/manager_members_directory.handlers.ts`, `scenarios/manager_members_directory.scenarios.ts` |
+| `tests/` | Integration/unit tests & standalone harness | `manager_members_directory.integration.test.tsx`, `harness/bootstrap.ts`, `harness/ManagerMembersDirectoryHarness.tsx` |
 
 ### Approved External Dependencies & Expected Host Contract
 [REQUIRED: Maximum 7 Application Infrastructure items permitted under the Feature Dependency Budget. Each dependency MUST document its exact expected TypeScript interface/contract so an isolated AI never guesses.]
@@ -2263,7 +2372,7 @@ Generic phrases like "handles X operations" are forbidden.]
 - `@/lib/api` — `apiFetch<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>>`
 - `@/lib/logger` — `logger.info(msg, meta)`, `logger.error(msg, error)`
 - `@/components/ui/Dialog` — zero-business-logic primitive `{ open: boolean, onOpenChange: (open: boolean) => void }`
-- Host Session Context — `interface ExpectedAuthUser { id: string; role: Role; branchId: string; }`
+- Host Auth Context (`@/lib/auth/*`) — `SessionUser` & `QueryTenantScope` (`{ tenantId: string; branchId?: string | null; userId?: string }`)
 
 Business Feature Dependencies:
 - None (STRICTLY FORBIDDEN under Strict WET Principle)
@@ -2278,80 +2387,79 @@ endpoints (not "TBD"), and an accurate Status. Minimum 1 row per meaningful UI s
 
 | Feature / Screen | Route | What the User Can Do | Key Components | Main API Calls | Status |
 |---|---|---|---|---|---|
-| Members Directory | `/frontend_manager/manager_members` | View paginated list, search by name/phone, filter by status, trigger member modals | `ManagerMembersTable.tsx`, `ManagerMembersSearch.tsx` | `fetchMembers()` | Complete |
-| Member Detail Modal | Modal view over directory | View profile tabs (Overview, Membership, Attendance, Billing) | `ManagerMembersProfileModal.tsx` | `fetchMemberById()` | Complete |
-| Member Registration | Modal view over directory | 3-tab registration wizard: Personal Info → Membership Plan → Payment | `ManagerMembersAddModal.tsx` | `createMember()` | Complete |
+| Members Directory | `/frontend_manager/manager_members/members_directory` | View paginated list, search by name/phone, filter by status, trigger member modals | `ManagerMembersDirectoryTable.tsx`, `ManagerMembersDirectorySearch.tsx` | `fetchMembers()` | Complete |
+| Member Detail Modal | Modal view over directory | View profile tabs (Overview, Membership, Attendance, Billing) | `ManagerMembersDirectoryProfileModal.tsx` | `fetchMemberById()` | Complete |
+| Member Registration | Modal view over directory | 3-tab registration wizard: Personal Info → Membership Plan → Payment | `ManagerMembersDirectoryAddModal.tsx` | `createMember()` | Complete |
 
 ### Component Responsibility Map
 [REQUIRED: Lists every component file with a one-line responsibility statement so an AI knows exactly which file to open.]
 
 | Component File | Responsibility |
 |---|---|
-| `ManagerMembersMain.tsx` | Root client orchestrator. Owns layout, renders toolbar + KPIs + table. No direct API calls. |
-| `ManagerMembersTable.tsx` | Renders paginated member rows. Handles row-click → opens profile modal. |
-| `ManagerMembersProfileModal.tsx` | Full member detail modal with tabs. Receives `memberId` prop, renders profile using query-hook-provided data. |
-| `ManagerMembersAddModal.tsx` | 3-tab add member form. Renders form and delegates submission to form/mutation hook. Closes on success. |
-| `ManagerMembersKPIs.tsx` | 4 stat cards (Total, Active, Expired, Due Today). Read-only display. |
-| `ManagerMembersEmptyState.tsx` | Empty state UI shown when table has zero rows. Has "Add Member" CTA. |
+| `ManagerMembersDirectoryMain.tsx` | Root client orchestrator. Owns layout, renders toolbar + KPIs + table. No direct API calls. |
+| `ManagerMembersDirectoryTable.tsx` | Renders paginated member rows. Handles row-click → opens profile modal. |
+| `ManagerMembersDirectoryProfileModal.tsx` | Full member detail modal with tabs. Receives `memberId` prop, renders profile using query-hook-provided data. |
+| `ManagerMembersDirectoryAddModal.tsx` | 3-tab add member form. Renders form and delegates submission to form/mutation hook. Closes on success. |
+| `ManagerMembersDirectoryKPIs.tsx` | 4 stat cards (Total, Active, Expired, Due Today). Read-only display. |
+| `ManagerMembersDirectoryEmptyState.tsx` | Empty state UI shown when table has zero rows. Has "Add Member" CTA. |
 
 ## 3. Navigation Contract & User Flows
 [REQUIRED: Document the 2–4 most important multi-step user journeys in this module, route parameters, and zero-code logical integration points.]
 
 ### Flow 1: Add New Member
-1. User clicks "Add Member" button in `ManagerMembersMain` toolbar
-2. `ManagerMembersAddModal` opens (managed by `useManagerMembersStore.openAddModal`)
+1. User clicks "Add Member" button in `ManagerMembersDirectoryMain` toolbar
+2. `ManagerMembersDirectoryAddModal` opens (managed by `useManagerMembersDirectoryStore.openAddModal`)
 3. User fills 3-tab form: Personal Info → Membership Plan → Payment
-4. On submit, `createMember(dto)` is called from `ManagerMembersCrudApi.ts`
+4. On submit, dedicated mutation hook calls `createMember(dto, idempotencyKey)` from `manager_members_directory.api.ts`
 5. On success: reconcile/invalidate the relevant TanStack Query cache using the authoritative backend response, modal closes, toast shows backend message
 6. On error: form preserves entered data, inline error shown from `res.validationErrors` or `res.error`
 
 ### Flow 2: Renew Membership
-1. User clicks any member row → `ManagerMembersProfileModal` opens
+1. User clicks any member row → `ManagerMembersDirectoryProfileModal` opens
 2. User navigates to "Membership" tab → clicks "Renew"
-3. `ManagerMembersRenewalModal` opens with pre-filled current plan
-4. On confirm: `renewMembership(memberId, dto)` called → Query cache invalidated/updated → toast shown
+3. `ManagerMembersDirectoryRenewalModal` opens with pre-filled current plan
+4. On confirm: `renewMembership(memberId, dto, idempotencyKey)` called → Query cache invalidated/updated → toast shown
 
 ### Logical Integration Points (Zero Code Imports)
 | Target Domain / Feature | Interaction Type | Data Flow / Event | Isolation Mechanism |
 |---|---|---|---|
-| `admin_members` | Entity Identity | Consumes `memberId` via route param or URL query | Zero code imports; state passed purely via URL / route params |
-| `admin_billing` | Payment Status | Triggers billing redirect or receives payment verification via API | Decoupled via centralized API endpoint / route config |
-| `notifications` | Async Alert | Dispatches or listens to server-sent WebSocket events | Centralized `WebSocketContext` at `@/lib/socket`, zero module-to-module imports |
+| `members_detail` (sibling view) | Entity Identity | Consumes `memberId` via own `manager_members_directory.url_config.ts` redirect or URL query | Zero code imports; state passed purely via URL / route params |
+| `notifications` | Async Alert | Dispatches or listens to server-sent WebSocket events | Centralized `useSocketEvent` at `@/lib/socket`, zero module-to-module imports |
 
 ## 4. API Contract & UI Data Requirements
 [REQUIRED: Every API function in the module's API file must be listed with its exact
-HTTP method, endpoint, request shape, and response type. All calls go through `apiFetch` with `ApiResponse<T>`.]
+HTTP method, endpoint, request shape, and response type. All calls go through `apiFetch` with `ApiResponse<T>` (`meta` sits at envelope top level).]
 
-| Function | Method | Endpoint | Request | Response `data` type |
+| Function | Method | Endpoint | Request | Response (`ApiSuccess<T>`) |
 |---|---|---|---|---|
-| `fetchMembers(params)` | GET | `/api/v1/manager/members` | `{ page, limit, search, status }` | `Member[]` + `PaginationMeta` |
-| `fetchMemberById(id)` | GET | `/api/v1/manager/members/:id` | — | `MemberDetail` |
-| `createMember(dto)` | POST | `/api/v1/manager/members` | `CreateMemberDto` | `Member` |
-| `updateMember(id, dto)` | PATCH | `/api/v1/manager/members/:id` | `UpdateMemberDto` | `Member` |
-| `deleteMember(id)` | DELETE | `/api/v1/manager/members/:id` | — | `null` |
-| `renewMembership(id, dto)` | POST | `/api/v1/manager/members/:id/renew` | `RenewalDto` | `MembershipRecord` |
+| `fetchMembers(params)` | GET | `/api/v1/manager/members` | `{ page, limit, search, status }` | `data: Member[]`, `meta: PaginationMeta` |
+| `fetchMemberById(id)` | GET | `/api/v1/manager/members/:id` | — | `data: MemberDetail` |
+| `createMember(dto, idempotencyKey)` | POST | `/api/v1/manager/members` | `CreateMemberDto` | `data: Member` |
+| `updateMember(id, dto, idempotencyKey)` | PATCH | `/api/v1/manager/members/:id` | `UpdateMemberDto` | `data: Member` |
+| `deleteMember(id, idempotencyKey)` | DELETE | `/api/v1/manager/members/:id` | — | `data: null` |
+| `renewMembership(id, dto, idempotencyKey)` | POST | `/api/v1/manager/members/:id/renew` | `RenewalDto` | `data: MembershipRecord` |
 
 ### UI Data Requirements Mapping
 | UI Element | Required Field(s) | API Endpoint | Response Path | Availability | Nullable? | Mocked? | UI Behavior When Unavailable |
 |---|---|---|---|---|---|---|---|
-| Table: Member Name | `name` | `GET /api/v1/manager/members` | `data.items[].name` | `required` | No | Yes | Render fallback text |
-| Table: Status Badge | `status` | `GET /api/v1/manager/members` | `data.items[].status` | `required` | No | Yes | Neutral badge |
-| Table: Phone | `phone` | `GET /api/v1/manager/members` | `data.items[].phone` | `permission_masked` in list | No | Yes | `maskSensitiveData()` |
-| KPI: Total Revenue | `monthlyRevenue` | `GET /api/v1/manager/finance/stats` | `data.monthlyRevenue` | `permission_masked` | No | Yes | Hide KPI, show authorized summary |
-| Filter: Status | `status` | `GET /api/v1/manager/members` | `data.items[].status` | `required` | No | Yes | All options |
+| Table: Member Name | `name` | `GET /api/v1/manager/members` | `data[].name` (meta in `meta.*`) | `required` | No | Yes | Render fallback text |
+| Table: Status Badge | `status` | `GET /api/v1/manager/members` | `data[].status` | `required` | No | Yes | Neutral badge |
+| Table: Phone | `phone` | `GET /api/v1/manager/members` | `data[].phone` | `permission_masked` in list | No | Yes | `maskSensitiveData()` |
+| KPI: Active Members | `activeCount` | `GET /api/v1/manager/members/summary` | `data.activeCount` | `required` | No | Yes | Show skeleton / error fallback |
+| Filter: Status | `status` | `GET /api/v1/manager/members` | `data[].status` | `required` | No | Yes | All options |
 
 Availability values: `required` (mandatory data), `nullable` (rendered via `displayValue()`), `permission_masked` (hidden/masked without breaking layout), `feature_flagged` (conditional field), `not_applicable` (static UI).
 
 ## 5. Query Key Registry & Server State
-[REQUIRED: Strict query key factory to prevent cache collisions and enforce granular invalidation.]
+[REQUIRED: Strict tenant-scoped query key factory to prevent cross-role and cross-tenant cache collisions.]
 
 ```typescript
-export const managerMembersKeys = {
-  all: ['manager_members'] as const,
-  lists: () => [...managerMembersKeys.all, 'list'] as const,
-  list: (params: Record<string, unknown>) => [...managerMembersKeys.lists(), params] as const,
-  details: () => [...managerMembersKeys.all, 'detail'] as const,
-  detail: (id: string) => [...managerMembersKeys.details(), id] as const,
+export const MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS = {
+  all: (scope: QueryTenantScope) => ['manager_members_directory', scope.tenantId, scope.branchId ?? 'all', scope.userId ?? 'anon'] as const,
+  lists: (scope: QueryTenantScope) => [...MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.all(scope), 'list'] as const,
+  list: (scope: QueryTenantScope, params: Record<string, unknown>) => [...MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.lists(scope), params] as const,
+  details: (scope: QueryTenantScope) => [...MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.all(scope), 'detail'] as const,
+  detail: (scope: QueryTenantScope, id: string) => [...MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.details(scope), id] as const,
 };
 ```
 
@@ -2364,10 +2472,10 @@ export const managerMembersKeys = {
 
 | Mutation Action | HTTP Method | Target Endpoint | Payload DTO | Idempotency Key? | Cache Invalidation Target |
 |---|---|---|---|---|---|
-| Create Member | POST | `/api/v1/manager/members` | `CreateMemberDto` | Yes (`Idempotency-Key: UUIDv4`) | `managerMembersKeys.lists()` |
-| Update Profile | PATCH | `/api/v1/manager/members/:id` | `UpdateMemberDto` | No | `managerMembersKeys.detail(id)`, `managerMembersKeys.lists()` |
-| Renew Membership | POST | `/api/v1/manager/members/:id/renew` | `RenewalDto` | Yes (`Idempotency-Key: UUIDv4`) | `managerMembersKeys.detail(id)`, `managerMembersKeys.lists()` |
-| Delete Member | DELETE | `/api/v1/manager/members/:id` | None | No | `managerMembersKeys.lists()` |
+| Create Member | POST | `/api/v1/manager/members` | `CreateMemberDto` | Yes (`Idempotency-Key: UUIDv4`) | `MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.lists(scope)` |
+| Update Profile | PATCH | `/api/v1/manager/members/:id` | `UpdateMemberDto` | Yes (`Idempotency-Key: UUIDv4`) | `MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.detail(scope, id)`, `.lists(scope)` |
+| Renew Membership | POST | `/api/v1/manager/members/:id/renew` | `RenewalDto` | Yes (`Idempotency-Key: UUIDv4`) | `MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.detail(scope, id)`, `.lists(scope)` |
+| Delete Member | DELETE | `/api/v1/manager/members/:id` | None | Yes (`Idempotency-Key: UUIDv4`) | `MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.lists(scope)` |
 
 ## 7. Permissions and Role Rules
 [REQUIRED: Specify exact roles, protected actions, and guards. Generic statements are forbidden.]
@@ -2380,19 +2488,21 @@ export const managerMembersKeys = {
 
 ## 8. State Ownership & Architecture Flow
 - **Server State:** TanStack Query v5 (`useQuery`, `useMutation`). Authoritative server response reconciliation.
-- **UI Transient State:** Zustand store (`useManagerMembersStore.ts`) — selected member ID, modal open states, active profile tab.
-- **URL Search Params:** Search query (`?q=`), current page (`?page=`), active status filter (`?status=`). Never stored in Zustand.
+- **UI Transient State:** Zustand store (`useManagerMembersDirectoryStore.ts`) — selected member IDs, modal open states, active profile tab, column visibility.
+- **URL Search Params (Shareable Filter State Source of Truth):** Search query (`?q=`), current page (`?page=`), active status filter (`?status=`). Ephemeral UI toggles belong in Zustand; URL-shareable filter/pagination params live in URL Search Params.
 - **Local Storage:** None (Strictly forbidden for business data).
 
 ### Module Architecture Flow
 ```text
 Page (Route Entry & Quarantine: page.tsx)
       ↓
+Root Client Orchestrator (`[Role][Submodule]Main.tsx` in components/)
+      ↓
 Child Components (Thin Composition, ≤300 lines in components/)
       ↓
 Custom Hooks / Store (Zustand UI State + TanStack Query Server State)
       ↓
-Module API Client (api/*Api.ts via apiFetch with ApiResponse<T>)
+Module API Client (`api/[role]_[submodule].api.ts` via `apiFetch` with `ApiResponse<T>`)
       ↓
 MSW Handlers / Fixtures (Dev/Test) OR Real Backend API (Prod)
 ```
@@ -2402,11 +2512,11 @@ MSW Handlers / Fixtures (Dev/Test) OR Real Backend API (Prod)
 
 | Section | Loading State | Empty State | Error State |
 |---|---|---|---|
-| Full page | `loading.tsx` — skeleton mimicking toolbar + 8 KPI cards + table with 5 ghost rows | N/A | `error.tsx` — module-branded error with Retry button calling `reset()` |
-| Members table | Table-shaped skeleton matching rows/columns while query is fetching | `ManagerMembersEmptyState.tsx` — icon + "No members found" + "Add Member" CTA | Inline error banner with retry link |
+| Full page | `loading.tsx` — skeleton mimicking toolbar + 4 KPI cards + table with 5 ghost rows | N/A | `error.tsx` — module-branded error with Retry button calling `reset()` |
+| Members table | Table-shaped skeleton matching rows/columns while query is fetching | `ManagerMembersDirectoryEmptyState.tsx` — icon + "No members found" + "Add Member" CTA | Inline error banner with retry link |
 | Profile modal | Skeleton tabs + ghost text lines | N/A | Inline "Failed to load profile" with retry |
 
-- **Network Offline Fallback:** Surfaces user-friendly i18n message (`t('errors.network')`), never exposes raw fetch errors.
+- **Network Offline Fallback:** Surfaces user-friendly i18n message via `useTranslations('manager_members_directory')` → `t('errors.network')`, never exposes raw fetch errors.
 
 ## 10. Security and PII Rules (Data Masking & Guards)
 - **PII Fields:** Member phone numbers and email addresses masked in list views using `maskSensitiveData(phone)`.
@@ -2416,12 +2526,12 @@ MSW Handlers / Fixtures (Dev/Test) OR Real Backend API (Prod)
 
 ## 11. Accessibility Requirements (A11y)
 - **Keyboard Navigation:** Full Tab order through table rows, action buttons, and modal dialogs.
-- **Modal Focus Traps:** Focus locked within active modals (`ManagerMembersAddModal`, `ManagerMembersProfileModal`) until dismissed.
+- **Modal Focus Traps:** Focus locked within active modals (`ManagerMembersDirectoryAddModal`, `ManagerMembersDirectoryProfileModal`) until dismissed.
 - **ARIA Attributes:** `aria-expanded` on accordion rows, `aria-haspopup="dialog"` on modal trigger buttons.
 - **Color Contrast:** All text passes WCAG AA minimum 4.5:1 contrast against surface backgrounds.
 
 ## 12. Background Tasks & Realtime Events
-- **Realtime Attendance Feed:** Centralized `WebSocketContext` at `@/lib/socket` dispatches `MEMBER_CHECKIN` events.
+- **Realtime Attendance Feed:** Centralized `@/lib/socket` (`useSocketEvent`) dispatches `MEMBER_CHECKIN` events.
 - **Toast Notifications:** Standard backend-driven toast triggers upon successful mutation or async event.
 - **Polling Fallback:** 30s background poll when WebSockets are unavailable.
 
@@ -2431,23 +2541,23 @@ MSW Handlers / Fixtures (Dev/Test) OR Real Backend API (Prod)
 - **Tenant Currency & Timezone:** Consumed via Tenant Config Provider for locale-accurate formatting.
 
 ## 14. Cache Invalidation & Consistency
-- **Authoritative Reconciliation:** Mutations return updated entity or triggers `queryClient.invalidateQueries({ queryKey: managerMembersKeys.lists() })`.
+- **Authoritative Reconciliation:** Mutations return updated entity or trigger `queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.lists(scope) })`.
 - **Multi-Tab Sync:** Query refetches on window focus for critical member status changes.
 - **Optimistic Updates:** Disallowed for complex financial or biometric mutations; authoritative server response required.
 
 ## 15. Migration, Rollback & Edge Cases (AI Warnings)
 [REQUIRED: Specific, non-generic warnings for THIS module.]
 
-- **Never call `window.confirm()` for member deletion:** Always use `useConfirm()` from `ManagerConfirmProvider`. `window.confirm()` is blocked in iframes and breaks styling.
-- **Renewal form pre-fills current plan — do not reset on open:** `ManagerMembersRenewalModal` receives `currentPlan` as a prop and pre-fills the plan selector.
+- **Never call `window.confirm()` for member deletion:** Always use `useConfirm()` from `@/lib/confirm`. `window.confirm()` is blocked in iframes and breaks styling.
+- **Renewal form pre-fills current plan — do not reset on open:** `ManagerMembersDirectoryRenewalModal` receives `currentPlan` as a prop and pre-fills the plan selector.
 - **`deleteMember` removes ALL membership history:** Irreversible operation; confirm dialog must state this explicitly.
-- **Member status badge colors are defined in `ManagerMembersConstants.ts`:** Never add inline color classes for status.
+- **Member status badge colors are defined in `manager_members_directory.constants.ts`:** Never add inline color classes for status.
 - **Phone number masking applies to list view only:** List view uses `maskSensitiveData()`, profile modal reveals full number.
 
 ## 16. Test Coverage Map & Quality Gates
-- **Unit Test Files:** `ManagerMembersFormatters.test.ts`, `useManagerMembersList.test.ts`
-- **Component Tests:** `ManagerMembersTable.test.tsx`, `ManagerMembersAddModal.test.tsx`
-- **Mock Scenario Coverage:** ACTIVE, EMPTY, SERVER_500, TIMEOUT, UNAUTHORIZED in `mocks/scenarios/`
+- **Unit Test Files:** `manager_members_directory.utils.test.ts`, `useManagerMembersDirectoryList.test.ts`
+- **Component & Integration Tests:** `ManagerMembersDirectoryTable.test.tsx`, `ManagerMembersDirectoryAddModal.test.tsx`, `manager_members_directory.integration.test.tsx`
+- **Mock Scenario Coverage:** Canonical 5 scenario keys (`ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401`) in `mocks/scenarios/`
 - **Stress Datasets:** Tier 1 (10), Tier 2 (100), Tier 3 (500+) records in `mocks/fixtures/`
 
 ## 17. Architecture Exceptions (ADRs)
@@ -2471,7 +2581,7 @@ None
 - [ ] Rule 7: Type Isolation — all types in `types/` folder, no inline interfaces
 - [ ] Rule 8: Server/Client Boundary — `page.tsx` = Server Component, `*Main.tsx` = Client
 - [ ] Rule 9: Loading/error/not-found — `loading.tsx` + `error.tsx` present and non-generic
-- [ ] Rule 11: Centralized URL Config — `[moduleName]_url_config.ts` file present, no hardcoded URLs
+- [ ] Rule 11: Centralized URL Config — `config/[role]_[submodule].url_config.ts` file present, no hardcoded URLs
 - [ ] Rule 13: Feature Map — this document is complete and non-generic
 - [ ] Rule 14: Backend-driven messages — no hardcoded toast/alert strings
 - [ ] Rule 15A: Tests present — co-located test files for hooks and utils
@@ -2483,12 +2593,12 @@ None
 - [ ] Rule 26: Loading button states — `Loader2` spinners on all async actions
 - [ ] Rule 30: Table controls — pagination, sorting, filtering implemented
 - [ ] Rule 32: No barrel files — no `index.ts` re-exports
-- [ ] Rule 40: `*_forbidden.md` file present and specific
+- [ ] Rule 40: `[role]_[submodule]_forbidden.md` file present and specific
 - [ ] Rule 43: Sensitive data masking — `maskSensitiveData()` used in list views
 - [ ] Rule 44: No `console.log` in production code
 - [ ] Rule 48: Empty state component present per entity list
 - [ ] Rule 55: No `key={index}` on reorderable/filterable lists
-- [ ] Rule 64: Mobile-first — `flex-col sm:flex-row`, responsive breakpoints verified (320px, 375px, 768px, 1024px, 1440px)
+- [ ] Rule 64: Mobile-first — `flex-col sm:flex-row`, responsive breakpoints verified across all 7 viewports (`320px`, `375px`, `425px`, `768px`, `1024px`, `1440px`, `1920px`)
 - [ ] Rule 68: Table column count matches header count exactly
 - [ ] Rule 71: Double verification — destructive actions use `useConfirm()` modal
 - [ ] Rule 72: API function naming follows verb contract
@@ -2498,7 +2608,7 @@ None
 - [ ] Module-Owned Fixtures — feature-specific mock data lives inside the owning module
 - [ ] Global MSW Bootstrap Isolation — global MSW code contains infrastructure only
 - [ ] Rule 75D: MSW fixture covers ALL UI fields — no missing table columns, KPIs, chart series, filters, or detail fields
-- [ ] Mock Scenario Registry — `mocks/scenarios/` covers ACTIVE, EMPTY, SERVER_500, TIMEOUT, UNAUTHORIZED
+- [ ] Mock Scenario Registry — `mocks/scenarios/` covers `ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401`
 - [ ] Standalone Harness — `bootstrap.ts` / `[Role][Submodule]Harness.tsx` allows isolated component preview
 - [ ] Module Self-Containment — all code, state, types, mocks, and docs owned by this feature module
 - [ ] Feature Dependency Firewall — zero imports from sibling business features or parent shared folders
@@ -2520,22 +2630,22 @@ None
 
 - **Primary Route Path:** `/frontend_{role}/{role}_{domain}/{domain}_{capability}`
 - **Unit / Component Test Suite:** `npm run test -- src/app/frontend_{role}/{role}_{domain}/{domain}_{capability}`
-- **Playwright E2E Suite:** `playwright_E2E/frontend_{role}_e2e/{role}_{domain}/{domain}_{capability}.spec.ts`
+- **Playwright E2E Suite:** `playwright_E2E/frontend_{role}_e2e/{role}_{domain}/{domain}_{capability}/{role}_{submodule}.e2e.spec.ts`
 - **Seed Test User & Role:** `role: "MANAGER"`, `branchId: "branch-001"`, `tenantId: "tenant-dev"`
 - **Mock Scenario Toggles:**
-  - *Standard List:* MSW returns seeded fixtures array from `mocks/fixtures/`
-  - *Empty State:* Query flag `?empty=true` triggers empty state component
-  - *Error State:* Trigger 500 error / network failure to verify `error.tsx` boundary with retry CTA
-  - *Permission Denied:* Set role to unauthorized to verify 403 / redirect
-  - *Slow Network:* Simulated 2000ms latency to verify loading skeletons and button spinners
+  - *`ACTIVE_RECORDS`:* Default MSW populated fixtures from `mocks/fixtures/`
+  - *`EMPTY_DATA`:* Empty dataset triggers empty state component
+  - *`SERVER_500_ERROR`:* Simulated HTTP 500 failure triggers error boundary with retry CTA
+  - *`UNAUTHORIZED_401`:* Simulated 401/403 triggers auth recovery / permission state
+  - *`NETWORK_TIMEOUT`:* Simulated 2000ms latency / timeout triggers loading skeletons & timeout fallback
 
 ## 21. Module Portability & Host Integration Guide
 [REQUIRED: Exact 4-step instructions to copy and plug this sub-module into another project or host app.]
 
 1. **Folder Transfer:** Copy `src/app/frontend_{role}/{role}_{domain}/{domain}_{capability}` into target host.
 2. **Route Registration:** Register route in host navigation/router config.
-3. **Core Contracts Alignment:** Verify target host provides core plumbing (`@/lib/api`, `@/lib/logger`, `@/components/ui/` primitives).
-4. **Mock / Live Backend Verification:** Verify immediate standalone execution via sub-module MSW fixtures, or connect to production backend via `_url_config.ts`.
+3. **Core Contracts Alignment:** Verify target host satisfies `contracts/host-stubs.d.ts` (`@/lib/api`, `@/lib/logger`, `@/components/ui/*`, `@/lib/socket`, `@/lib/display_value`, `@/lib/toast`, `@/lib/confirm`, `@/lib/auth/*`, `@/lib/permissions/*`, `@/lib/feature-flags`, `@/lib/navigation/*`).
+4. **Mock / Live Backend Verification:** Verify immediate standalone execution via sub-module MSW fixtures, or connect to production backend via `config/[role]_[submodule].url_config.ts`.
 
 ## 22. Deliverables & Version History (8/8 Portability Score)
 [REQUIRED: Every sub-module must score 8/8 before delivery freeze. Any unchecked box rejects the sub-module.]
@@ -2543,20 +2653,20 @@ None
 ### Feature Self-Audit & ZIP Portability Score
 - [ ] **1. ZIP Self-Sufficiency:** Sub-module can be zipped and given to an external AI agent with zero parent codebase context and zero missing types.
 - [ ] **2. Zero Cross-Module Business Imports:** Zero imports from sibling sub-modules or parent shared folders.
-- [ ] **3. Mock Parity & Scenario Completeness:** Handlers cover all 5 canonical scenarios (ACTIVE, EMPTY, SERVER_500, TIMEOUT, UNAUTHORIZED).
+- [ ] **3. Mock Parity & Scenario Completeness:** Handlers cover all 5 canonical scenarios (`ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401`).
 - [ ] **4. Standalone Harness / Bootstrap:** `bootstrap.ts` / `[Role][Submodule]Harness.tsx` mounts the sub-module in total isolation.
 - [ ] **5. Token Integrity:** Zero hardcoded hex, RGB, or magic sizes; 100% theme token consumption.
 - [ ] **6. Triad UI States:** Skeleton loading, non-generic EmptyState, and ErrorFallback with retry CTA verified.
 - [ ] **7. Mutation Safety:** Idempotency key attached to all state-changing calls, double-click prevention verified.
-- [ ] **8. Responsive Breakpoints:** Verified on 320px, 375px, 768px, 1024px, and 1440px viewports without horizontal overflow.
+- [ ] **8. Responsive Breakpoints:** Verified across all 7 canonical viewports (`320px`, `375px`, `425px`, `768px`, `1024px`, `1440px`, `1920px`) without horizontal overflow.
 
 ### Module Changelog & Revision History
 | Version | Date | Author / Agent | Changes & Architectural Rationale |
 |---|---|---|---|
 | v1.0.0 | [YYYY-MM-DD] | [Engineer/AI] | Initial canonical sub-module implementation with MSW mocks and doc trio |
-```
+````
 
-### Autonomous Sub-Module Documentation Trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`)
+### Autonomous Sub-Module Documentation Trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`)
 
 > ⛔ **UNIVERSAL SUB-MODULE DOCUMENTATION TRIO LAW (MANDATORY FROM DAY 1):**
 > Under the Universal Day-1 Sub-Module Architecture (Rule 0A.2), **EVERY autonomous sub-module** (e.g., `attendance_dashboard/`, `attendance_history/`, `profile_overview/`) MUST maintain its own dedicated Documentation Trio right inside its directory:
@@ -2568,7 +2678,7 @@ Sub-module documentation files with only generic boilerplate content or missing 
 
 ### Documentation Freshness Rule
 
-The `[moduleName]_features.md` for a module MUST be updated in the same commit when the change affects ANY of:
+The `[role]_[submodule]_features.md` for a sub-module MUST be updated in the same commit when the change affects ANY of:
 - User flows (a new step, a changed interaction, a removed action)
 - Architecture (a new folder, a new dependency pattern, a changed data flow)
 - API contracts (new endpoint, changed request/response shape, removed endpoint)
@@ -2578,8 +2688,8 @@ The `[moduleName]_features.md` for a module MUST be updated in the same commit w
 - Route behavior (new page, new dynamic segment, new redirect)
 - Business rules (a new validation, a new status, a new lifecycle state)
 
-The `[moduleName]_features.md` does NOT need to be updated for:
-- Purely presentational internal child component additions (e.g., extracting `AdminMembersRowSkeleton.tsx` from `AdminMembersTable.tsx` with no behavioral change)
+The `[role]_[submodule]_features.md` does NOT need to be updated for:
+- Purely presentational internal child component additions (e.g., extracting `AdminMembersDirectoryRowSkeleton.tsx` from `AdminMembersDirectoryTable.tsx` with no behavioral change)
 - Renaming internal variables or reorganizing internal file structure with no external contract change
 - Styling/spacing adjustments with no layout behavior change
 - Adding a JSDoc comment to an existing function
@@ -2606,17 +2716,17 @@ The frontend MUST use a layered approach for user-facing messages. Different fai
 - For **infrastructure failures** (no network, no response, timeout, malformed JSON): use frontend-localized fallback strings from the i18n layer. Do NOT attempt to surface a raw JS error message like `"Failed to fetch"` to the user.
 - **Safe rendering:** Never use `dangerouslySetInnerHTML` to render backend messages. Backend message text MUST be treated as plain text only.
 - **No raw error objects:** Never expose `error.stack`, `error.message` from caught JS exceptions, backend field names, or internal error codes directly to users.
-- **Fallback copy location:** All frontend-localized error fallback strings MUST live in the module's locale file (`[moduleName]_en.json`) under the `errors` namespace.
+- **Fallback copy location:** All frontend-localized error fallback strings MUST live inside the sub-module's locale file (`locales/[role]_[submodule]_en.json`) under the sub-module's `errors` key (`t('errors.network')`).
 - **Toast deduplication:** Apply Rule 82 (stable `id`) to all emitted toasts, both backend-driven and frontend-fallback.
 
 ```typescript
 // ✅ CORRECT — layered policy implementation
 try {
-  const res = await createMember(dto);
+  const res = await createMember(dto, idempotencyKey);
   if (res.success) {
     toast.success(res.message, { id: 'create-member-success' }); // backend message
   } else {
-    toast.error(res.message, { id: res.errorCode ?? 'create-member-error' }); // backend message
+    toast.error(res.message, { id: res.errorCode }); // backend message with non-optional errorCode
   }
 } catch (error) {
   if (!navigator.onLine) {
@@ -2633,7 +2743,7 @@ toast.error(error.message); // raw JS error — could be "Failed to fetch"
 ```
 
 15. **Performance & Optimization Architecture**:
-- **Debounce API Calls**: Any search input or filter that triggers backend API calls MUST be debounced (e.g., using a custom `useDebounce` hook or a library like `lodash.debounce`) with at least a 300ms delay.
+- **Debounce API Calls**: Any search input or filter that triggers backend API calls MUST be debounced using a feature-local custom `useDebounce` hook (zero unapproved utility packages) with at least a 300ms delay.
 - **Server-Side Pagination & Filtering**: For server-backed, user-browsable datasets where pagination, sorting, or filtering is applicable, use server-side pagination, sorting, and filtering. Do not fetch large datasets merely to simulate these behaviors on the client.
 - **Lazy Loading & Suspense**: For heavy components that are not immediately visible on initial load, use React's `lazy()` or Next.js `next/dynamic` to code-split them.
 - **Strict Memoization for Contexts**: If using Context, ensure Provider values are strictly memoized using `useMemo` and `useCallback`.
@@ -2684,13 +2794,13 @@ Approved stack:
 - E2E tests: Playwright
 - API/network mocking: MSW
 
-Co-location rule (Unit & Component Tests ONLY):
-- ManagerMembersTable.tsx → ManagerMembersTable.test.tsx
-- useManagerMembersTable.ts → useManagerMembersTable.test.ts
-- ManagerMembersFormatting.ts → ManagerMembersFormatting.test.ts
+Co-location rule (Unit & Component Tests inside `tests/` or alongside source per canonical file naming):
+- `ManagerMembersDirectoryTable.tsx` → `ManagerMembersDirectoryTable.test.tsx`
+- `useManagerMembersDirectoryTable.ts` → `useManagerMembersDirectoryTable.test.ts`
+- `manager_members_directory.utils.ts` → `manager_members_directory.utils.test.ts`
 
 **Complete Isolation for E2E Testing (The AI Zip Principle):**
-1. **Top-Level Mirrored Folders:** All E2E tests MUST live in a completely separate top-level `playwright_E2E/` directory, entirely decoupled from the `src/` app folder. The internal directory structure of `playwright_E2E/` MUST mirror the frontend route structure, but the role container must be suffixed with `_e2e` (e.g., `playwright_E2E/frontend_admin_e2e/admin_members/admin_members_e2e.spec.ts`).
+1. **Top-Level Mirrored Folders:** All E2E tests MUST live in a completely separate top-level `playwright_E2E/` directory, entirely decoupled from the `src/` app folder. The internal directory structure of `playwright_E2E/` MUST mirror the 4-tier frontend route hierarchy cleanly (role container suffixed with `_e2e`, e.g., `playwright_E2E/frontend_admin_e2e/admin_members/members_directory/admin_members_directory.e2e.spec.ts`).
 ### E2E WET/DRY Boundary
 
 Business-specific E2E fixtures, feature workflows, permissions, data setup, assertions, and domain helpers MUST remain module-local and may be duplicated under WET.
@@ -2704,7 +2814,7 @@ Approved global E2E infrastructure may be shared only for:
 - test-account provisioning where centrally required.
 
 Global E2E helpers MUST NOT contain business fixtures, module-specific workflow logic, feature assertions, or role-specific product behavior.
-A test script in `playwright_E2E/frontend_manager_e2e/manager_members/` MUST NOT import a business fixture or business helper from `playwright_E2E/frontend_manager_e2e/manager_billing/`.
+A test script in `playwright_E2E/frontend_manager_e2e/manager_members/members_directory/` MUST NOT import a business fixture or business helper from sibling `playwright_E2E/frontend_manager_e2e/manager_billing/`.
 
 ### Controlled Framework-Neutral Test-Support Layer (Exception to WET Rule)
 
@@ -2713,8 +2823,8 @@ A narrow, **framework-neutral** test-support layer is permitted at `playwright_E
 **Permitted in `playwright_E2E/_support/`:**
 - `auth-setup.ts` — common browser authentication setup (navigates to login page, fills credentials from env vars, saves storage state)
 - `msw-utils.ts` — MSW service worker registration helpers for Playwright context
-- `render-utils.ts` — RTL-compatible test render wrapper (providers, query client)
 - `factory.ts` — stable synthetic data factories for non-business primitive types (e.g., UUID generator, date builder)
+*(Component-level React Testing Library render wrappers belong inside module `tests/harness/` — never mix RTL component helpers into Playwright E2E infrastructure.)*
 
 **Forbidden in `playwright_E2E/_support/`:**
 - Business fixtures (member records, invoice data, gym records)
@@ -2805,28 +2915,29 @@ AI agents MUST use this exact import pattern. Do NOT use v6 patterns:
 
 ```typescript
 // ✅ CORRECT — React Hook Form v7 pattern
-import { useForm, SubmitHandler, Controller } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
+import type { SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
-// Schema definition
-const [ModuleName]Schema = z.object({
-  fieldName: z.string().min(1, 'Required'),
+// Schema definition in schemas/[role]_[submodule].schemas.ts (validation keys resolved via i18n)
+const [Role][Submodule]Schema = z.object({
+  fieldName: z.string().min(1, 'VALIDATION_REQUIRED'),
   // ... more fields
 });
 
-type [ModuleName]FormValues = z.infer<typeof [ModuleName]Schema>;
+type [Role][Submodule]FormValues = z.infer<typeof [Role][Submodule]Schema>;
 
-// Hook usage
-const { register, handleSubmit, control, formState: { errors, isSubmitting } } = useForm<[ModuleName]FormValues>({
-  resolver: zodResolver([ModuleName]Schema),
+// Hook usage (v7 with typed SubmitHandler)
+const { register, handleSubmit, control, formState: { errors, isSubmitting } } = useForm<[Role][Submodule]FormValues>({
+  resolver: zodResolver([Role][Submodule]Schema),
   defaultValues: { fieldName: '' },
 });
+const onSubmit: SubmitHandler<[Role][Submodule]FormValues> = async (data) => { /* ... */ };
 
-// ❌ FORBIDDEN — v6 pattern (do NOT use these)
-// import { useForm } from 'react-hook-form';
-// yupResolver, joiResolver, or any non-Zod resolver
-// errors.fieldName?.message?.toString() (v6 casting pattern) — use errors.fieldName?.message directly
+// ❌ FORBIDDEN — legacy/unapproved patterns (do NOT use these)
+// yupResolver, joiResolver, Formik, or untyped formState errors
+// errors.fieldName?.message?.toString() — use errors.fieldName?.message directly
 ```
 
 **Version-Specific Rules:**
@@ -2835,13 +2946,12 @@ const { register, handleSubmit, control, formState: { errors, isSubmitting } } =
 - Use `formState.isSubmitting` (not a custom `loading` state) to disable the submit button during pending requests.
 - Trigger `form.setError('root', { message: ... })` for server-level errors returned from the API.
 
-Form structure:
+Form files inside canonical category subfolders (NEVER create a nested `[Role][Submodule]Form/` folder):
 ```text
-[ModuleName]Form/
-  [ModuleName]Form.tsx
-  use[ModuleName]Form.ts
-  [ModuleName]Schema.ts
-  [ModuleName]Form.test.tsx
+components/[Role][Submodule]Form.tsx
+hooks/use[Role][Submodule]Form.ts
+schemas/[role]_[submodule].schemas.ts
+tests/[Role][Submodule]Form.test.tsx
 ```
 
 Responsibilities:
@@ -2944,19 +3054,24 @@ Canonical v5 query usage:
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 const { data, isPending, isError } = useQuery({
-  queryKey: ADMIN_MEMBERS_QUERY_KEYS.list(filters),
+  queryKey: ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.list(tenantScope, filters),
   queryFn: () => fetchMembers(filters),
 });
 
 const queryClient = useQueryClient();
 const { mutate, isPending: isMutating } = useMutation({
-  mutationFn: createMember,
-  onSuccess: (data) => {
-    queryClient.invalidateQueries({ queryKey: ADMIN_MEMBERS_QUERY_KEYS.all });
-    toast.success(data.message);
+  mutationFn: ({ dto, idempotencyKey }: { dto: CreateMemberDto; idempotencyKey: string }) =>
+    createMember(dto, idempotencyKey),
+  onSuccess: (res) => {
+    if (!res.success) {
+      toast.error(res.message, { id: res.errorCode });
+      return;
+    }
+    queryClient.invalidateQueries({ queryKey: ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.all(tenantScope) });
+    toast.success(res.message, { id: 'create-member-success' });
   },
-  onError: (error) => {
-    toast.error(error.message);
+  onError: () => {
+    toast.error(t('errors.unexpected'), { id: 'create-member-unexpected-error' });
   },
 });
 ```
@@ -2971,9 +3086,10 @@ Use for:
 
 Rules:
 - Backend data MUST NOT be stored as the primary source of truth in Zustand or Context.
-- Every query key must be namespaced by module:
-  `['admin_members', 'list', filters]`
-  `['admin_members', 'detail', memberId]`
+- Every authenticated/multi-tenant query key MUST be namespaced by module AND active session tenant/branch/user scope (`tenantScope`):
+  `['admin_members_directory', tenantScope.tenantId, tenantScope.branchId ?? 'all', tenantScope.userId ?? 'anon', 'list', filters]`
+  `['admin_members_directory', tenantScope.tenantId, tenantScope.branchId ?? 'all', tenantScope.userId ?? 'anon', 'detail', memberId]`
+- On logout, session expiry, tenant switch, branch switch, or user/role change, the global auth/session coordinator MUST execute `queryClient.clear()` and reset module client stores immediately.
 - After mutations, invalidate or update the relevant query cache intentionally.
 - Do not refetch the whole application after a small mutation.
 
@@ -3010,7 +3126,7 @@ Before creating a new global state container, document why local state, props, U
 15D. **Environment Variable and Runtime Configuration Management**:
 Required files:
 - `.env.example` — committed; contains every required key with empty/sample values.
-- `.env.local` — local secrets; never committed.
+- `.env.local` — local developer/server runtime overrides (never committed; NEVER store private server secrets in `NEXT_PUBLIC_*` or client code per Rule 15F.7).
 - `.env.development` — non-secret development configuration where needed.
 - `.env.production` — non-secret production configuration where platform policy permits.
 
@@ -3049,7 +3165,7 @@ To ensure enterprise reliability, prevent double-submissions, guarantee zero dat
 
 1. **Idempotency Key (`Idempotency-Key: UUIDv4`) on All State Mutations:**
    - Every state-changing HTTP mutation (`POST`, `PUT`, `PATCH`, `DELETE`) initiated by an API client or TanStack Query mutation hook MUST attach a unique client-generated UUIDv4 header:
-     The canonical HTTP transport header is strictly `Idempotency-Key: UUIDv4` (e.g., injecting `{'Idempotency-Key': crypto.randomUUID()}` or `uuidv4()`). Note: Per Backend Rule 103, server-side infrastructure is configured to accept both `Idempotency-Key` and `X-Idempotency-Key` for multi-platform transport resilience, but frontend mutation clients MUST send `Idempotency-Key: UUIDv4` deterministically.
+     The canonical HTTP transport header is strictly `Idempotency-Key: UUIDv4` (e.g., injecting `{'Idempotency-Key': crypto.randomUUID()}` using native Web Crypto API — zero unapproved `uuid` dependency). Note: Per Backend Rule 103, server-side infrastructure is configured to accept both `Idempotency-Key` and `X-Idempotency-Key` for multi-platform transport resilience, but frontend mutation clients MUST send `Idempotency-Key: UUIDv4` deterministically.
    - If a network failure occurs and the client retries, the exact same idempotency key is transmitted. This prevents duplicate financial transactions, double billing charges, or redundant entity creations.
 
 2. **Universal Null-Safe Fallback (`displayValue()` Invariant):**
@@ -3062,11 +3178,11 @@ To ensure enterprise reliability, prevent double-submissions, guarantee zero dat
    - Instant firing of API requests on every individual keystroke is STRICTLY FORBIDDEN to prevent backend denial-of-service, race conditions, and out-of-order query responses.
 
 4. **Min-Width / Min-Height Loading Stabilization (Cumulative Layout Shift < 0.1):**
-   - All skeleton loaders, spinners, and async loading containers MUST declare explicit minimum dimensions (`min-w-[...]`, `min-h-[...]`, or fixed container dimensions matching the final rendered state).
+   - All skeleton loaders, spinners, and async loading containers MUST declare explicit minimum dimensions matching the final rendered state — preferring standard Tailwind spacing classes (`min-w-48`, `min-h-10`, `w-full h-32`) or CSS dimension tokens before documented layout-stabilization dimension values (see Rule 36 & Rule 61 exception boundary).
    - Swapping from loading state to resolved data MUST NOT cause sudden layout jank, content reflow, or layout shifts. Cumulative Layout Shift (CLS) MUST remain strictly `< 0.1`.
 
-5. **Toast Notification Deduplication (`toastId`):**
-   - Every toast notification dispatched by mutation success/error handlers, global error interceptors, or socket events MUST supply an explicit, deterministic `id` or `toastId` (e.g., `toast.error(message, { id: 'network-timeout' })` or `toast.success(message, { id: 'member-created' })`).
+5. **Toast Notification Deduplication (`id`):**
+   - Every toast notification dispatched by mutation success/error handlers, global error interceptors, or socket events MUST supply an explicit, deterministic `id` (e.g., `toast.error(message, { id: 'network-timeout' })` or `toast.success(message, { id: 'member-created' })`).
    - Rapid repeated user clicks or rapid API error bursts MUST NOT cascade identical duplicate toasts across the user screen.
 
 6. **List Virtualization Threshold (> 50 Items):**
@@ -3113,8 +3229,13 @@ A custom dropdown MUST implement proper keyboard navigation, focus management, s
 21. **Real-Time Communication (In-House WebSocket Architecture)**:
 For any real-time in-app communication, the project strictly uses an in-house WebSocket architecture. Real-time communication MUST use WebSocket transport through `socket.io-client`. Long-polling transport MUST be disabled by configuration (`transports: ['websocket']`) unless a documented infrastructure exception exists. Do NOT rely on SSE or external managed services like Pusher/Supabase.
 
-22. **Tenant Context & Centralized Headers (Multi-Tenancy)**:
-The backend utilizes a strict Database-per-Tenant architecture. The frontend MUST NOT rely on components to manually send tenant info. For tenant-scoped API requests, the centralized API wrapper automatically injects `x-tenant-id`. Platform/global endpoints MUST explicitly opt out according to the API contract. Client-side tenant header injection is convenience/context propagation only and MUST NEVER be treated as an authorization boundary. Backend authorization and tenant isolation remain authoritative.
+22. **Tenant Context, Cookie/CSRF Transport & Cache Reset Integrity (Multi-Tenancy)**:
+The backend utilizes a strict Database-per-Tenant architecture. The frontend MUST NOT rely on components to manually send tenant info. For tenant-scoped API requests, the centralized API wrapper (`@/lib/api`) automatically injects `x-tenant-id`. Platform/global endpoints MUST explicitly opt out according to the API contract. Client-side tenant header injection is convenience/context propagation only and MUST NEVER be treated as an authorization boundary. Backend authorization and tenant isolation remain authoritative.
+
+**Mandatory Multi-Tenant & Cookie Session Transport Rules:**
+- **Credentialed Cookie Requests:** When HTTP-only session cookies are used (Rule 58), `apiFetch` MUST send `credentials: 'include'` (never reading tokens into JS memory/storage for request headers unless documented for non-cookie dev proxies).
+- **CSRF Protection:** Cookie-authenticated state mutations (`POST`, `PUT`, `PATCH`, `DELETE`) MUST propagate the backend-specified CSRF defense header (e.g., `X-CSRF-Token` from the anti-CSRF cookie/endpoint or strict `SameSite` policy).
+- **Tenant / Branch / Session Switch Cache Purge:** Switching tenant, branch, or user session — and any logout / unrecoverable `401` expiry — MUST immediately call `queryClient.clear()` and reset module Zustand client stores before rendering or fetching the next tenant's views.
 
 23. **Password Visibility Toggle**:
 Whenever there is a password input field, you MUST include an eye icon (visibility toggle) to switch between `password` and `text`. Use standard icons from lucide-react.
@@ -3131,8 +3252,8 @@ UI/form layers may use typed date values appropriate to the component; serializa
 - Frontend permission checks (`usePermissions()`, role guards, capability flags) are a UX convenience layer that improves user experience by hiding irrelevant controls — nothing more.
 - Client-side permission checks MUST be driven by documented, server-provided role claims or capability data (e.g., from the session/auth token). They MUST NOT be computed from client-only state.
 - Backend authorization MUST NOT be assumed based on whether a UI button is visible or hidden.
-- Every module's `[moduleName]_features.md` MUST document which role can see/do what AND explicitly state "server-side authorization enforced at `[endpoint]`".
-- *Consequence of violation:* Critical authorization bypass. If UI hiding is treated as security, any user can invoke sensitive endpoints (DELETE, PATCH) directly via HTTP clients. Features lacking explicit server-side auth verification in `_features.md` = `NON_COMPLIANT`.
+- Every sub-module's `[role]_[submodule]_features.md` MUST document which role can see/do what AND explicitly state "server-side authorization enforced at `[endpoint]`".
+- *Consequence of violation:* Critical authorization bypass. If UI hiding is treated as security, any user can invoke sensitive endpoints (DELETE, PATCH) directly via HTTP clients. Features lacking explicit server-side auth verification in `[role]_[submodule]_features.md` = `NON_COMPLIANT`.
 
 ```typescript
 // ✅ CORRECT — UI control only; server enforces authorization independently
@@ -3176,7 +3297,7 @@ Do not define module-specific API routes in a giant global file. Every autonomou
 *Consequence of violation:* Barrel files cause circular dependency deadlocks, disable tree-shaking, and inflate JavaScript bundle sizes by up to 400%. Finding unauthorized barrel files (`index.ts`, `*Export.ts`, `*Facade.ts`, `*public_api.ts`) = IMMEDIATE `NON_COMPLIANT` AUDIT FAILURE.
 
 **Zero Barrel Exception for Business Modules:**
-No public API barrel exception exists for business modules. The allowed root URL contract file (`[moduleName]_url_config.ts`) is a directly imported named contract file, NOT a barrel and NOT a re-export facade. Sibling features must never import from another feature's internal or root files. Cross-module business consumption is strictly prohibited.
+No public API barrel exception exists for business modules. The allowed URL contract file (`config/[role]_[submodule].url_config.ts`) is a directly imported named contract file inside `config/`, NOT a barrel and NOT a re-export facade. Sibling features must never import from another feature's internal or config files. Cross-module business consumption is strictly prohibited.
 
 33. **Framework-Specific Media Optimization**:
 Make Next.js `<Image>` component (`next/image`) default and mandatory. Permit documented exceptions for third-party controlled markup, emails, SVG assets, or technically incompatible external content where standard `<img>` tags are needed.
@@ -3190,17 +3311,14 @@ Never use raw strings or numbers directly in logic/UI. All magic values must be 
 Magic strings/numbers mean unexplained business/configuration values that affect behavior. Intentional user-facing copy, accessibility text, CSS classes, TypeScript literals, object keys, test descriptions, and mathematically obvious constants are not considered magic values unless they represent business configuration.
 
 36. **No Arbitrary Tailwind Values (Strict Design System)**:
-Arbitrary Tailwind values are forbidden by default. Any unavoidable arbitrary value requires an explicit documented exception. Adhere to standard framework scales (e.g., `w-80`). (Mechanically enforced via ESLint, see Rule 61).
+Arbitrary Tailwind values are forbidden by default. Hardcoded colors, hex/RGB literals, arbitrary CSS variable brackets (`bg-[var(--*)]`, `text-[var(--*)]`, `border-[var(--*)]`), and arbitrary motion durations (`duration-[350ms]`) carry **ZERO exceptions**. Standard framework spacing/sizing scales (`w-80`, `min-w-48`, `min-h-10`) MUST be used first; only unavoidable layout-stabilization dimensions (such as exact CLS < 0.1 skeleton placeholders under Rule 15F.4; use `text-badge` from `globals.css` rather than `text-[11px]`) are permitted as explicitly documented exceptions. (Mechanically enforced via ESLint/CI checks, see Rule 61).
 
 37. **JSDoc for Non-Obvious Logic (Targeted, Not Exhaustive):**
 
-JSDoc is REQUIRED for:
+JSDoc is REQUIRED for (harmonized with Extended Rule 23):
 - All exported hooks, utilities, and functions from `src/lib/` (approved global infrastructure).
-- Custom hooks containing side effects, unusual dependencies, or non-obvious behavior.
-- Business invariants that a future AI or developer would not derive from the code alone.
-- Functions with permission requirements or security implications.
-- Complex data transformations where the algorithm is not self-evident.
-- Any function where `why` is less obvious than `what`.
+- All exported Custom Hooks, Zustand stores, and non-trivial/complex React Components (`@description`, `@dependencies`, `@edge-case`).
+- Business invariants, permission/security guards, and non-obvious transformations where `why` is less obvious than `what`.
 
 JSDoc is NOT required for:
 - Self-explanatory implementation details (e.g., a `useState` that tracks `isOpen`).
@@ -3227,10 +3345,10 @@ Responsibility comments MUST describe the component's rendering/orchestration re
 
 39. **Explicit Data Flow Direction Comments**:
 In every Zustand store and custom hook, document the data flow direction at the top:
-`// DATA FLOW: API → useManagerMembersTable.ts → useManagerMembersStore → ManagerMembersTable`
+`// DATA FLOW: API → useManagerMembersDirectoryList.ts → useManagerMembersDirectoryStore → ManagerMembersDirectoryTable`
 *(Note: As per Rule 5, React Context MUST NOT be used for feature data or state. Use Zustand).*
 
-40. **Forbidden Patterns File (`[role]_[submodule]_forbidden.md` / `[moduleName]_forbidden.md`)**:
+40. **Forbidden Patterns File (`[role]_[submodule]_forbidden.md`)**:
 Every autonomous sub-module (and feature module) must have a dedicated markdown file listing what is explicitly NOT allowed in that unit.
 
 Every sub-module's `[role]_[submodule]_forbidden.md` MUST explicitly document:
@@ -3274,7 +3392,7 @@ The term "sensitive data" is too broad to implement consistently. Use this class
 - **Error logging:** MUST NOT include PII or Financial data in error payloads sent to monitoring tools. Sanitize before logging (Rule 15E).
 - **Analytics exclusion:** PII and Financial data MUST be excluded from any analytics event payload.
 
-**Feature module responsibility:** Each module's `[moduleName]_features.md` MUST list every data field it renders and its classification from the table above.
+**Feature module responsibility:** Each sub-module's `[role]_[submodule]_features.md` MUST list every data field it renders and its classification from the table above.
 *Consequence of violation:* Unmasked PII or financial data in UI lists or telemetry payloads violates data protection laws (GDPR/DPDP) and exposes customer confidential information. Failing to classify and mask PII fields = SEVERE SECURITY DEFECT (`NON_COMPLIANT`).
 
 44. **No `console.log` in Production**:
@@ -3290,7 +3408,7 @@ Any modified form/modal must intercept `beforeunload` to warn the user: "You hav
 Any field displaying a unique, non-sensitive identifier or tracking code may have a small copy icon next to it. **Forbidden from copying:** credentials, OTPs, reset tokens, full Aadhaar/national ID numbers, full bank account numbers, full card numbers, and any other explicitly sensitive secret. These fields must never expose a copy affordance.
 
 48. **Consistent Empty State per Entity**:
-Every list/table MUST have a dedicated empty state component (`[ModuleName]EmptyState.tsx`) with an icon and message. Include a CTA when a meaningful user action can resolve the empty state; otherwise the empty state may be informational/read-only.
+Every list/table MUST have a dedicated empty state component (`[Role][Submodule]EmptyState.tsx`) with an icon and message. Include a CTA when a meaningful user action can resolve the empty state; otherwise the empty state may be informational/read-only.
 
 49. **Strict Import Order Convention**:
 Enforce a strict order using ESLint `import/order`: React core, Third-party, Absolute internal (`@/lib`), Module-specific (`@/app/frontend_superadmin/superadmin_gyms/...`), Types-only.
@@ -3324,8 +3442,8 @@ Never call `window.localStorage`, `sessionStorage`, or `document.cookie` directl
 
 Use approved isolated hooks/services:
 - `useLocalStorage` for non-sensitive persisted UI preferences.
-- Secure HTTP-only cookies for authentication/session tokens.
-- Never store access tokens, refresh tokens, passwords, payment data, or permission grants in localStorage.
+- Secure HTTP-only cookies for authentication/session tokens (sent via centralized `apiFetch` with `credentials: 'include'` and CSRF header enforcement per Rule 22).
+- Never store access tokens, refresh tokens, passwords, payment data, or permission grants in `localStorage` or `sessionStorage`.
 
 All storage keys must:
 - Be defined in a centralized constants file.
@@ -3346,17 +3464,18 @@ export type ApiSuccess<T> = {
   data: T;                                  // guaranteed non-null payload for success
   meta?: PaginationMeta;                    // present on paginated list responses
   requestId: string;                        // trace identifier from API Gateway
+  statusCode?: number;                      // optional HTTP status code on success responses
 };
 
 export type ApiFailure = {
   success: false;                           // false on all errors (4xx, 5xx)
   message: string;                          // human-readable error message
   data: null;                               // payload is explicitly null on failure
-  error?: string;                           // error category (e.g. "NOT_FOUND", "UNAUTHORIZED")
+  error: string;                            // mandatory error category (e.g. "NOT_FOUND", "UNAUTHORIZED", "VALIDATION_ERROR")
   errorCode: string;                        // stable machine-readable DOMAIN.ENTITY.REASON code
   statusCode: number;                       // HTTP status code (400, 401, 403, 404, 409, 500)
   requestId: string;                        // trace identifier for error tracking and support
-  validationErrors?: ValidationErrorItem[]; // present ONLY on 400 validation failures
+  validationErrors?: ValidationErrorItem[]; // present ONLY on 400/422 validation failures
 };
 
 export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
@@ -3377,19 +3496,21 @@ export interface PaginationMeta {
 ```
 
 The backend OpenAPI contract, generated frontend transport types (`@/generated/openapi/*`), module Zod schemas, MSW fixtures, and API clients MUST conform strictly to this discriminated union contract.
-- `success: true` MUST always contain valid `data` and `requestId`.
-- `success: false` MUST always contain `data: null`, a stable machine-readable `errorCode`, numeric `statusCode`, and `requestId`.
+- `success: true` MUST always contain valid `data` and `requestId` (and MAY include optional `statusCode`).
+- `success: false` MUST always contain `data: null`, a mandatory `error` category, a stable machine-readable `errorCode`, numeric `statusCode`, and `requestId`.
 This eliminates ambiguous null/error states and guarantees type narrowing in client code.
 
-60. **No Direct `router.push('/login')` in Components**:
-Handle unauthenticated redirects centrally in `middleware.ts` or an API interceptor.
+60. **Centralized Auth Interception, Single-Flight Refresh & Cache Teardown (No Direct `router.push('/login')`)**:
+Handle unauthenticated redirects centrally in `middleware.ts` or the global API interceptor (`@/lib/api`). On `401` responses:
+- Use a single-flight refresh lock when token refresh is enabled so concurrent failing requests do not trigger duplicate refresh calls.
+- Upon unrecoverable `401` session expiry or explicit logout, immediately execute `queryClient.clear()` and reset module/session stores before redirecting cleanly to login.
 
 61. **Enforced Tooling Gates (Mechanical Blocking)**:
 Rules against arbitrary Tailwind (Rule 36), `any` types (Rule 27), `console.log` (Rule 44), magic strings (Rule 35), and TS ignores (Rule 57) are not just "trust-based suggestions". 
 You MUST physically block these using the following exact mechanical ESLint/tooling mappings:
 
 - `Rule 27 (any type)` -> `@typescript-eslint/no-explicit-any`
-- `Rule 36 (arbitrary Tailwind)` -> `tailwindcss/no-arbitrary-value`
+- `Rule 36 (arbitrary Tailwind & zero arbitrary CSS-var/color brackets)` -> Tailwind v4-compatible ESLint/CSS restriction check (`no-restricted-syntax` / static CSS check banning arbitrary colors, CSS-var brackets `[var(--*)]`, and arbitrary durations, with documented CLS dimension exclusions)
 - `Rule 44 (console.log)` -> `no-console`
 - `Rule 57 (TS ignore)` -> `@typescript-eslint/ban-ts-comment`
 - `Rule 63 (cross-module imports)` -> enforcement MUST distinguish:
@@ -3436,7 +3557,7 @@ The following test MUST be satisfied:
 STEP 1
 Give an AI only:
 
-@/role/feature/
+@/app/frontend_{role}/{role}_{domain}/{domain}_{capability}/
 
 STEP 2
 The AI reads the feature's feature map.
@@ -3544,8 +3665,8 @@ No PR may merge if a required gate fails.
 > **Checking `package.json` first is MANDATORY.**
 >
 > 1. Check `package.json` to verify if an approved library already satisfies the requirement (e.g. React Hook Form, Zod, date-fns, Zustand, socket.io-client, lucide-react, react-apexcharts).
-> 2. Recharts and Chart.js are **FORBIDDEN** (see `global_design_system.md` §10).
-> 3. Introducing a package NOT in the approved registry requires: (a) explicit written developer approval, (b) documentation in `_features.md`.
+> 2. Recharts and Chart.js are **FORBIDDEN** (see `WEB_FRONTEND_UI_UX_DESIGN.md` §10).
+> 3. Introducing a package NOT in the approved registry requires: (a) explicit written developer approval, (b) documentation in `[role]_[submodule]_features.md`.
 > 4. **Isolated Module Audit Scope:** When auditing an isolated module or role folder without root `package.json`, DO NOT demand the host `package.json` or stall the audit. Assume the approved baseline dependencies (React, Next.js, Tailwind v4, Lucide React, TanStack Query v5, Zustand, React Hook Form, Zod, date-fns) are available. Simply verify that the module does not import unapproved libraries (such as Recharts or Chart.js).
 >
 > *Consequence of violation:* Unapproved dependencies introduce duplicate bundles, security vulnerabilities, breaking changes, and licensing risks. Any unauthorized `npm install` = IMMEDIATE TASK REJECTION.
@@ -3573,7 +3694,7 @@ Total isolation (all duplication) creates drift. Total freedom (unowned shared f
 **Extraction is ONLY permitted when ALL of the following conditions are satisfied:**
 1. The code to be shared is **pure infrastructure** — zero business logic, zero feature-specific behavior, no dependency on any business module.
 2. A **single named owner** is assigned (team / person responsible for changes and review).
-3. The shared code exposes a **stable, versioned public contract** (through a `[name]_public_api.ts` entry point — no internal deep imports permitted).
+3. The shared infrastructure exposes a **stable, documented named module contract** (direct absolute import per Rule 32 — e.g. `@/lib/display_value.ts` — with zero re-export barrel files).
 4. The shared code has **contract tests** that verify the public interface remains stable.
 5. **Dependency direction is strictly enforced:** shared infrastructure may be consumed by business modules, but NEVER imports from them.
 
@@ -3586,7 +3707,7 @@ Total isolation (all duplication) creates drift. Total freedom (unowned shared f
 
 64. **Strict Mobile-First Enforcement (Tailwind is not magic)**:
 Tailwind does not automatically make things responsive. Every component must be built **mobile-first**: base Tailwind classes must target mobile (`<768px`), then overridden with `md:` (tablet) and `lg:/xl:` (desktop) prefixes as needed.
-- No component is considered complete unless explicitly checked at all three breakpoints (375px, 768px, 1280px+). 
+- No component is considered complete unless verified across the 7 canonical viewport widths (`320px`, `375px`, `425px`, `768px`, `1024px`, `1440px`, `1920px`). 
 - Specific Mobile Patterns: KPI card rows must switch to horizontal scrolling or a 2-column grid on mobile. Charts must have reduced height and simplified/collapsed legends on mobile.
 - **Button Containers & Filters**: Any flex container holding multiple buttons or filter inputs (like date ranges) MUST use `flex-col sm:flex-row` or `flex-wrap` so they stack natively on mobile rather than bleeding off the edge of the card.
 - **Persistent Mobile Table Actions**: Table action buttons (Edit, Delete, etc.) MUST NOT use `opacity-0` globally to hide behind hover states, as mobile devices have no mouse hover. You must use `opacity-100 lg:opacity-0 lg:group-hover:opacity-100` so actions are permanently visible on touch devices.
@@ -3599,13 +3720,13 @@ Never use a naked `<input type="number">` for quantities, prices, or ages withou
 When an optimistic update is used, the TanStack Query cache MUST be reconciled with the authoritative backend response after success. Do not permanently retain the optimistic form payload as server data. Failing to replace the optimistic row in the Query cache with `res.data` upon success will result in "undefined" columns and broken subsequent edit/delete actions.
 
 67. **Explicit API Parameter Propagation (Filters & Pagination)**:
-Never assume UI state magically filters backend data. Custom hooks (`use[Module]Logic`) MUST explicitly extract all relevant values (e.g., `debouncedSearch`, `page`, `limit`, `statusFilter`) from state or URL query parameters, construct a `params` object, and pass it directly to the API wrapper. If you forget to pass `params` to the API call, the UI search box will appear broken to the user.
+Never assume UI state magically filters backend data. Custom hooks (`use[Role][Submodule][Name]`) MUST explicitly extract all relevant values (e.g., `debouncedSearch`, `page`, `limit`, `statusFilter`) from state or URL query parameters, construct a `params` object, and pass it directly to the API wrapper. If you forget to pass `params` to the API call, the UI search box will appear broken to the user.
 
 68. **Table Header & Column Alignment Integrity**:
 You MUST ensure that the length of the headers array (e.g., `TABLE_HEADERS`) EXACTLY matches the number of rendered `<td>` columns in the `<tbody>` row. This includes custom `<td>`s for avatars, checkboxes, or badges. Any empty state `colSpan` values (e.g., `colSpan={9}`) MUST also statically or dynamically match this exact column count. Mismatched columns will completely break the table alignment across all rows.
 
 69. **Social Brand Color Tokens (No Undefined Variables)**:
-Never use undefined CSS variables (e.g., `var(--members-whatsapp)`) for standard social action buttons. Map social brand colors to design tokens (in Tailwind v4 via `@theme inline` in `globals.css`; in Tailwind v3 via `tailwind.config.ts`, e.g., `bg-social-whatsapp`). Relying on undefined variables will cause the buttons to become transparent with white text, making them completely invisible in Light Mode.
+Never use undefined CSS variables (e.g., `var(--members-whatsapp)`) for standard social action buttons. Map social brand colors to design tokens in Tailwind v4 via `@theme inline` in `globals.css` (e.g., `bg-social-whatsapp`). Relying on undefined variables will cause the buttons to become transparent with white text, making them completely invisible in Light Mode.
 
 70. **Interactive KPI Cards as Filters**:
 KPI cards MUST function as filters when the KPI represents a meaningful filterable subset of the adjacent table. Informational KPIs MAY remain non-interactive. When functioning as interactive filters, clicking a KPI card MUST filter the table below to show only the relevant rows. Include a visual indicator (e.g., a primary colored border or ring) to show which KPI filter is currently active, and always ensure there is a clear way to reset the filter (such as a "Total" card or toggling off).
@@ -3615,19 +3736,19 @@ KPI cards MUST function as filters when the KPI represents a meaningful filterab
 Whenever presenting an action button that triggers a destructive or critical financial mutation (e.g., deleting a record, suspending a user, or marking an invoice/payroll as paid), you MUST implement a double verification confirmation dialog. Never execute these actions instantly on a single click. Utilize a global `useConfirm` hook or a similar custom modal to explicitly ask the user (e.g., "Are you sure you want to mark this as paid?").
 
 72. **Strict API Client Function Naming Convention (The Verb Contract)**:
-Every function defined inside a module's `[moduleName]_api.ts` file MUST follow a strict, predictable verb-based naming convention. AI agents must never invent arbitrary function names like `loadMembers()`, `getData()`, or `handleFetch()`. The standard is:
+Every function defined inside a sub-module's `api/[role]_[submodule].api.ts` file MUST follow a strict, predictable verb-based naming convention. AI agents must never invent arbitrary function names like `loadMembers()`, `getData()`, or `handleFetch()`. The standard is:
 - `fetch[Entities](params)` — For fetching a list (e.g., `fetchMembers(params)`)
 - `fetch[Entity]ById(id)` — For fetching a single entity (e.g., `fetchMemberById(id)`)
-- `create[Entity](dto)` — For POST creation (e.g., `createMember(dto)`)
-- `update[Entity](id, dto)` — For PATCH/PUT updates (e.g., `updateMember(id, dto)`)
-- `delete[Entity](id)` — For DELETE (e.g., `deleteMember(id)`)
+- `create[Entity](dto, idempotencyKey)` — For POST creation (e.g., `createMember(dto, idempotencyKey)` per Extended Rule 14 & Rule 83)
+- `update[Entity](id, dto, idempotencyKey)` — For PATCH/PUT updates (e.g., `updateMember(id, dto, idempotencyKey)`)
+- `delete[Entity](id, idempotencyKey)` — For DELETE (e.g., `deleteMember(id, idempotencyKey)`)
 - `export[Entity]Report(params)` — For report/export generation
 - For non-CRUD domain actions, use the exact operation name from the **external API contract** (e.g., `renew[Entity]`, `suspend[Entity]`, `restore[Entity]`, `activate[Entity]`, `assign[Entity]`). Do NOT couple frontend API client names to backend internal service method names. If the backend renames an internal service class or method, the frontend API contract must not break.
 
 73. **`import type` Mandate for Type-Only Imports**:
 Whenever importing a TypeScript type, interface, or enum that is used purely for type-checking (not as a runtime value), you MUST use the `import type` syntax. Never use a regular `import` for type-only constructs.
-- ❌ **BAD:** `import { AdminMembersTableProps } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersTableProps'`
-- ✅ **GOOD:** `import type { AdminMembersTableProps } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersTableProps'`
+- ❌ **BAD:** `import { AdminMembersDirectoryTableProps } from '@/app/frontend_admin/admin_members/members_directory/types/admin_members_directory.types'`
+- ✅ **GOOD:** `import type { AdminMembersDirectoryTableProps } from '@/app/frontend_admin/admin_members/members_directory/types/admin_members_directory.types'`
 - **Why:** `import type` statements are completely erased at compile time, reducing bundle size, preventing accidental runtime usage of type definitions, and eliminating a major category of circular dependency errors. TypeScript's `verbatimModuleSyntax` compiler option can mechanically enforce this. This requirement exists to guarantee predictable TypeScript module behavior, reduce accidental runtime imports, and prevent circular dependency problems.
 
 74. **Security Scanning in Frontend CI/CD Tooling Gates (Extending Rule 61)**:
@@ -3861,14 +3982,14 @@ The MSW response MUST contain all fields that the UI actually consumes.
 
 ### Required Data Coverage Matrix
 
-Every feature that depends on MSW MUST document or be able to derive the following mapping (use the `## UI Data Requirements` section of its `[moduleName]_features.md` — see Rule 13):
+Every feature that depends on MSW MUST document or be able to derive the following mapping (use `## 4. API Contract & UI Data Requirements` → `### UI Data Requirements Mapping` of its `[role]_[submodule]_features.md` — see Rule 13):
 
 | UI Element | Required Field(s) | API Endpoint | Response Path | Availability | Nullable? | Mocked? | UI Behavior When Unavailable |
 |---|---|---|---|---|---|---|---|
-| Table: Gym Name | `name` | `GET /.../gyms` | `data.items[].name` | `required` | No | Yes | Render fallback text |
-| Table: Owner | `ownerName` | `GET /.../gyms` | `data.items[].ownerName` | `nullable` | Yes | Yes | `displayValue()` |
-| KPI: Active Gyms | `activeCount` | `GET /.../gyms/stats` | `data.activeCount` | `permission_masked` | No | Yes | Hide KPI or show neutral badge |
-| Filter: Plan | `planId`, `planName` | `GET /.../gyms` | `data.items[]` | `required` | No | Yes | All options |
+| Table: Gym Name | `name` | `GET /.../gyms` | `data[].name` (with `meta.*`) | `required` | No | Yes | Render fallback text |
+| Table: Owner | `ownerName` | `GET /.../gyms` | `data[].ownerName` | `nullable` | Yes | Yes | `displayValue()` |
+| KPI: Active Gyms | `activeCount` | `GET /.../gyms/summary` | `data.activeCount` | `permission_masked` | No | Yes | Hide KPI or show neutral badge |
+| Filter: Plan | `planId`, `planName` | `GET /.../gyms` | `data[]` | `required` | No | Yes | All options |
 
 The actual project feature MUST use its real field names, endpoint names, and response paths. The example above is illustrative only.
 
@@ -3996,18 +4117,35 @@ HttpResponse.json({
     "id": "1",
     "name": "Rahul Sharma"
   },
-  "meta": { "page": 1, "total": 1 }
+  "meta": { "page": 1, "total": 1, "limit": 10, "totalPages": 1, "hasNextPage": false, "hasPrevPage": false },
+  "requestId": "req-prod-001",
+  "statusCode": 200
 }
 // Consequence: Frontend code written against the bare mock accesses `response.name`. This passes mock tests, but crashes instantly in production with `TypeError: Cannot read properties of undefined (reading 'name')`!
 
 // ✔ MANDATORY CONTRACT LOCK:
 // Every MSW mock handler MUST return the canonical ApiResponse<T> envelope matching @/lib/api:
+import { StatusCodes } from 'http-status-codes';
+
 HttpResponse.json({
   success: true,
   message: "Success",
   data: memberData,
   meta: paginationMeta,
-})
+  requestId: "req-mock-001",
+  statusCode: StatusCodes.OK,
+}, { status: StatusCodes.OK })
+// Error mocks MUST equally match ApiFailure (mandatory `error`, `errorCode`, `statusCode`, `requestId`):
+HttpResponse.json({
+  success: false,
+  message: "Validation failed",
+  data: null,
+  error: "VALIDATION_ERROR",
+  errorCode: "VALIDATION.DTO.FAILED",
+  statusCode: StatusCodes.BAD_REQUEST,
+  requestId: "req-mock-400",
+  validationErrors: [{ field: "email", message: "Invalid email format" }],
+}, { status: StatusCodes.BAD_REQUEST })
 ```
 
 ### Mock Scenarios Registry (`[role]_[submodule].scenarios.ts`)
@@ -4023,40 +4161,42 @@ Standard mandatory scenario keys:
 5. `UNAUTHORIZED_401` / `FORBIDDEN_403`: Session expiry or permission denial to verify redirect / auth toast.
 
 ```typescript
-// Example: members_directory/mocks/scenarios/managerMembersDirectory.scenarios.ts
-export const MANAGER_MEMBERS_SCENARIOS = {
+// Example: members_directory/mocks/scenarios/manager_members_directory.scenarios.ts
+import { StatusCodes } from 'http-status-codes';
+
+export const MANAGER_MEMBERS_DIRECTORY_SCENARIOS = {
   ACTIVE_RECORDS: {
-    status: 200,
+    status: StatusCodes.OK,
     envelope: { success: true, message: "OK", data: mockMembersList, meta: mockPaginationMeta, requestId: "req-mock-001" }
   },
   EMPTY_DATA: {
-    status: 200,
+    status: StatusCodes.OK,
     envelope: { success: true, message: "No members found", data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0, hasNextPage: false, hasPrevPage: false }, requestId: "req-mock-002" }
   },
   SERVER_500_ERROR: {
-    status: 500,
-    envelope: { success: false, message: "Internal server error occurred", data: null, errorCode: "ERR_INTERNAL_500", statusCode: 500, requestId: "req-mock-500" }
+    status: StatusCodes.INTERNAL_SERVER_ERROR,
+    envelope: { success: false, message: "Internal server error occurred", data: null, error: "INTERNAL_SERVER_ERROR", errorCode: "ERR_INTERNAL_500", statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: "req-mock-500" }
   },
   NETWORK_TIMEOUT: {
     delayMs: 15000,
-    status: 504,
-    envelope: { success: false, message: "Gateway timeout", data: null, errorCode: "ERR_TIMEOUT", statusCode: 504, requestId: "req-mock-504" }
+    status: StatusCodes.GATEWAY_TIMEOUT,
+    envelope: { success: false, message: "Gateway timeout", data: null, error: "GATEWAY_TIMEOUT", errorCode: "ERR_TIMEOUT", statusCode: StatusCodes.GATEWAY_TIMEOUT, requestId: "req-mock-504" }
   },
   UNAUTHORIZED_401: {
-    status: 401,
-    envelope: { success: false, message: "Session expired", data: null, errorCode: "ERR_UNAUTHORIZED", statusCode: 401, requestId: "req-mock-401" }
+    status: StatusCodes.UNAUTHORIZED,
+    envelope: { success: false, message: "Session expired", data: null, error: "UNAUTHORIZED", errorCode: "ERR_UNAUTHORIZED", statusCode: StatusCodes.UNAUTHORIZED, requestId: "req-mock-401" }
   }
 } as const;
 ```
 
-### Standalone Module Harness / Bootstrap (`bootstrap.ts` / `[Role][Module]Harness.tsx`)
+### Standalone Module Harness / Bootstrap (`bootstrap.ts` / `[Role][Submodule]Harness.tsx`)
 
-To guarantee absolute **Feature ZIP Portability**, every module MUST include a self-contained mounting harness located inside `tests/harness/` (e.g., `ManagerMembersHarness.tsx` or `bootstrap.ts`).
+To guarantee absolute **Feature ZIP Portability**, every sub-module MUST include a self-contained mounting harness located inside `tests/harness/` (e.g., `ManagerMembersDirectoryHarness.tsx` or `bootstrap.ts`).
 
 The Harness MUST:
 1. Initialize the module's MSW worker with the active scenario;
-2. Wrap the primary client component (`[Role][Module]Main.tsx`) with necessary zero-business providers (`QueryClientProvider`, `ThemeTokenProvider`, mock session context);
-3. Expose a scenario selector dropdown in development mode so developers and automated test agents can toggle between `ACTIVE`, `EMPTY`, `500_ERROR`, and `TIMEOUT` live without reloading the whole application.
+2. Wrap the primary client component (`[Role][Submodule]Main.tsx`) with necessary zero-business providers (`QueryClientProvider`, `next-themes` `ThemeProvider`, mock session context);
+3. Expose a scenario selector dropdown in development mode so developers and automated test agents can toggle between `ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, and `UNAUTHORIZED_401` live without reloading the whole application.
 
 ### Dataset Scale & Stress Testing Fixtures (10, 100, 500+ Records)
 
@@ -4066,7 +4206,7 @@ To guarantee that UI components, virtualized tables, and pagination controls per
 3. **Tier 3 (Stress / 500+ records):** Stress-tests virtualization (`@tanstack/react-virtual`), infinite scroll, and browser memory consumption.
 
 ```typescript
-// Example: members_directory/mocks/fixtures/managerMembersDirectory.fixtures.ts
+// Example: members_directory/mocks/fixtures/manager_members_directory.fixtures.ts
 export const MOCK_MEMBERS_TIER_1_SMALL   = generateMockMembers(10);
 export const MOCK_MEMBERS_TIER_2_MEDIUM  = generateMockMembers(100);
 export const MOCK_MEMBERS_TIER_3_STRESS  = generateMockMembers(500);
@@ -4090,7 +4230,7 @@ When the real backend endpoint becomes available:
 - The UI MUST continue consuming the same API contract.
 - The feature API client MUST remain the same unless the backend contract legitimately changes.
 - Components MUST NOT require a rewrite merely because mocked responses are replaced by real responses.
-- Any contract change MUST update the corresponding TypeScript types, Zod schemas, MSW handlers, `[moduleName]_features.md` documentation, and tests in the same change.
+- Any contract change MUST update the corresponding TypeScript types, Zod schemas, MSW handlers, `[role]_[submodule]_features.md` documentation, and tests in the same change.
 
 ### API Contract Compatibility Gate
 
@@ -4103,7 +4243,7 @@ To prevent MSW mock drift and ensure true backend readiness:
    - Frontend API client uses removed or renamed fields;
    - MSW fixture lacks required response fields defined by the OpenAPI schema;
    - Backend breaking change has no version/migration pathway;
-   - `## UI Data Requirements` in `[moduleName]_features.md` references a nonexistent API field.
+   - `### UI Data Requirements Mapping` (`## 4. API Contract & UI Data Requirements`) in `[role]_[submodule]_features.md` references a nonexistent API field.
 
 Backend integration does NOT require moving module-owned mocks or handlers into a global mock folder.
 
@@ -4122,7 +4262,7 @@ Module-owned handlers and fixtures remain available for development, tests, erro
 ### AI Verification Requirement
 
 Before declaring a frontend feature complete, the AI MUST verify:
-1. Every displayed data field has a documented source (in `## UI Data Requirements` of `[moduleName]_features.md`).
+1. Every displayed data field has a documented source (in `## 4. API Contract & UI Data Requirements` → `### UI Data Requirements Mapping` of `[role]_[submodule]_features.md`).
 2. Every source exists in the response type/schema.
 3. Every required response field is returned by the MSW handler.
 4. Every MSW field is consumed correctly by the UI where applicable.
@@ -4223,12 +4363,12 @@ Any complex form or multi-step wizard MUST implement a "Dirty State Guard" to pr
 80. **Currency & Number Formatting Standardization**:
 Never manually concatenate currency symbols, format numbers with raw `.toFixed()`, or build locale strings directly inside JSX or component logic. All financial values and large numeric metrics MUST be piped through a centralized formatting utility.
 - **Minor-unit contract:** API monetary values are stored as minor units (paise, cents). Always divide by the appropriate currency subunit divisor (e.g., 100 for INR) before formatting. Never pass a raw API minor-unit value to a display formatter that expects major units — this causes a 100× display error.
-- **Required utilities:** Define `[module]FormatCurrency(amountMinor: number, currencyCode: string, locale: string): string` locally inside the feature module under the autonomous sub-module `utils/` folder. **Do NOT create or use a global formatters library.** Each feature module must own its own formatting utility to prevent cross-module coupling. The only permitted global presentation utility is `src/lib/display_value.ts` for zero-business en-dash fallbacks.
+- **Required utilities:** Define `[role][Submodule]FormatCurrency(amountMinor: number, currencyCode: string, locale: string): string` locally inside the feature module under the autonomous sub-module `utils/` folder. **Do NOT create or use a global formatters library.** Each feature module must own its own formatting utility to prevent cross-module coupling. The only permitted global presentation utility is `src/lib/display_value.ts` for zero-business en-dash fallbacks.
 - **Locale consistency:** The utility must use the `Intl.NumberFormat` API to ensure consistent comma separators, decimal places, and currency symbol placement based on the app's configured locale — never hardcoded.
 - **Decimal precision:** Financial values MUST use the feature-local currency formatter. Metric counts (e.g., total members) must display with comma separators but no decimals.
 - **This rule is the numeric parallel to Rule 24** (which standardizes date/time formatting via `date-fns`). Just as Rule 24 forbids raw `new Date()` in JSX, this rule forbids raw number concatenation.
 - ❌ **BAD:** `<td>₹{payment.amount.toFixed(2)}</td>` — `payment.amount` is in paise; this displays 100× too large.
-- ✅ **GOOD:** `<td>{adminBillingFormatCurrency(payment.amount, 'INR', locale)}</td>`
+- ✅ **GOOD:** `<td>{adminBillingPlansFormatCurrency(payment.amount, 'INR', locale)}</td>`
 - **ESLint enforcement:** Add a custom ESLint rule or `no-restricted-syntax` pattern to flag direct `.toFixed()` calls and currency symbol string concatenation in `.tsx` files.
 - *Consequence of violation:* Displaying minor units directly or using raw `.toFixed()` results in 100× pricing display errors (e.g. ₹9999 instead of ₹99.99), breaking financial trust and localization. Formatting currency outside the module formatter = `NON_COMPLIANT`.
 
@@ -4244,13 +4384,13 @@ Buttons that enter a loading state MUST maintain their exact original width. Whe
 82. **Toast Deduplication (No Stacking Identical Notifications)**:
 Global toast notifications MUST be deduplicated. If a specific toast (identified by its message string or a semantic error code) is already visible on screen, subsequent identical triggers must either silently refresh the toast's auto-dismiss timer or be completely ignored — never stack multiple identical toasts.
 - **Why this matters:** In modules with heavy API interaction (e.g., a billing page where a user rapidly clicks "Retry" on a failing request), the same error toast can stack 5–10 times, flooding the screen and degrading the user experience significantly.
-- **Implementation:** Use the toast library's built-in deduplication ID feature. Pass a stable `toastId` derived from the error code or message hash when calling `toast.error(message, { id: errorCode })`. Most toast libraries (e.g., `react-hot-toast`, `sonner`) support this natively.
+- **Implementation:** Use `sonner` (via `@/lib/toast`) and its built-in deduplication `{ id }` option: `toast.error(message, { id: errorCode })` (`react-hot-toast` is forbidden per Approved NPM Package Registry).
 - **Global Auth/Transport Errors:** Global errors may use a global toast deduplication pattern in the centralized interceptor.
 - **Module Business Errors:** Module-specific business errors MUST NOT be toasted globally by the interceptor. The module decides presentation.
 - **Canonical pattern (For any emitted toast):**
   ```ts
   // Whenever a toast is actually emitted, pass a stable ID
-  toast.error(res.message, { id: res.error ?? `module-action-entityId-${res.message}` });
+  toast.error(res.message, { id: res.errorCode ?? `module-action-entityId` });
   ```
 - `entityId` must be the actual stable entity/resource identifier when one exists; never use a literal placeholder or message-only ID when distinct entities can legitimately emit the same message.
 - **Success toasts:** Apply the same deduplication for success toasts on rapid repeated actions (e.g., toggling a status on/off quickly).
@@ -4258,7 +4398,7 @@ Global toast notifications MUST be deduplicated. If a specific toast (identified
 - **ESLint note:** All raw `toast()` calls outside of `src/lib/api.ts` or the approved toast utility wrapper MUST be flagged for review to ensure the `id` field is always passed.
 
 83. **Idempotency-Key Lifecycle & Retry Behavior**:
-Rule 14 establishes that applicable mutation API clients require an Idempotency-Key. This rule defines the key lifecycle and retry behavior:
+Rule 15F.1 and Extended Rule 14 establish that all mutating API clients require an `Idempotency-Key` (`UUIDv4`). This rule defines the key lifecycle and retry behavior:
 - generate exactly once per user intent;
 - generate at confirmation;
 - reuse on retry;
@@ -4272,7 +4412,7 @@ This rule is the authoritative web frontend rule for Idempotency-Key generation 
 
 84. **Strict Case Sensitivity for File Names and Imports (Linux/CI Compatibility)**:
 All imports and file paths MUST exactly match the casing of the actual file on disk. While development often happens on Windows/macOS (which have case-insensitive file systems), production deployments and CI pipelines typically run on Linux (which has a strict case-sensitive file system).
-- **Rule:** A mismatch between import case (e.g., `trainer_url_config`) and file case (e.g., `Trainer_url_config.ts`) will cause the build to fail in CI/CD.
+- **Rule:** A mismatch between import case (e.g., `trainer_members_directory.url_config`) and file case (e.g., `Trainer_Members_Directory.url_config.ts`) will cause the build to fail in CI/CD.
 - **Enforcement:** Always double-check that the casing of module prefixes and filenames in imports matches exactly. If you rename a file, ensure the git index catches the case change (e.g., using `git mv`).
 - ❌ **BAD:** File is `Button.tsx`, imported as `import Button from './button'`.
 - ✅ **GOOD:** File is `Button.tsx`, imported as `import Button from '@/components/ui/Button'`.
@@ -4287,34 +4427,35 @@ EVERY frontend API client function that performs a mutation MUST require an `ide
 Example:
 ```typescript
 import { apiFetch } from '@/lib/api';
-import { MANAGER_MEMBERS_API } from '@/app/frontend_manager/manager_members/manager_members_url_config';
+import { MANAGER_MEMBERS_DIRECTORY_API } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
 
-export const updateMemberProfile = async (
+export const updateMember = async (
   id: string,
-  body: unknown,
+  body: UpdateMemberDto,
   idempotencyKey: string,
-) => apiFetch(MANAGER_MEMBERS_API.detail(id), {
-  method: 'PATCH',
-  body: JSON.stringify(body),
-  headers: {
-    'Idempotency-Key': idempotencyKey,
-  },
-});
+): Promise<ApiResponse<Member>> =>
+  apiFetch<Member>(MANAGER_MEMBERS_DIRECTORY_API.update(id), {
+    method: 'PATCH',
+    body: JSON.stringify(body),
+    headers: {
+      'Idempotency-Key': idempotencyKey,
+    },
+  });
 ```
 
 ## Extended Rule 15 — WebSocket Centralization
 * **The Rule:** WebSockets must never be instantiated directly via `new WebSocket()` or `io()` inside UI components. 
-* **Implementation:** Always use a centralized `WebSocketContext` or `SocketProvider` to manage connection lifecycles (connect, disconnect, reconnect). Feature modules must consume WebSockets via dedicated custom hooks (e.g., `useSocketEvent('NOTIFICATION_RECEIVED', callback)`). This guarantees that event listeners are correctly cleaned up on component unmount and avoids memory leaks.
+* **Implementation:** Always use a centralized `WebSocketContext` or `SocketProvider` to manage connection lifecycles (connect, disconnect, reconnect). Feature modules must consume WebSockets via dedicated custom hooks (e.g., `useSocketEvent('NOTIFICATION.RECEIVED', callback)`). This guarantees that event listeners are correctly cleaned up on component unmount and avoids memory leaks.
 
-## Rule 16 — Role-Based Field Masking & Optional Types
+## Extended Rule 16 — Role-Based Field Masking & Optional Types
 * **The Rule:** The backend strictly masks sensitive data fields (like revenue) based on the user's role before transmitting the response. 
 * **Implementation:** Frontend TypeScript interfaces and Zod schemas MUST mark these potentially masked fields as optional (`?`). UI components consuming this data must implement graceful fallback behavior (e.g., hiding a specific chart or displaying a generic placeholder) if a field is `undefined`. The frontend must never crash due to a missing role-restricted field.
 
-## Rule 17 — Strict Cache Invalidation Strategy
-* **The Rule:** TanStack Query (React Query) server state must always remain perfectly synchronized with the backend data. 
-* **Implementation:** Every mutation hook (`useMutation`) MUST implement an `onSuccess` callback that calls `queryClient.invalidateQueries({ queryKey: [...] })` for any relevant queries affected by the mutation. Failing to invalidate queries will cause the UI to display stale, obsolete data after an update.
+## Extended Rule 17 — Strict Cache Invalidation & Session/Tenant Purge Strategy
+* **The Rule:** TanStack Query (React Query) server state must always remain perfectly synchronized with the backend data and strictly isolated by active tenant, branch, and user session.
+* **Implementation:** Every mutation hook (`useMutation`) MUST implement an `onSuccess` callback that calls `queryClient.invalidateQueries({ queryKey: [...] })` scoped to the active `tenantScope` for any relevant queries affected by the mutation. Failing to invalidate queries causes stale UI; failing to call `queryClient.clear()` on logout or tenant/branch switch risks cross-tenant data leaks.
 
-## Rule 18 — Internationalization (i18n) & Localization
+## Extended Rule 18 — Internationalization (i18n) & Localization
 
 ### Strategy: Module-Co-located Locales + AI-Generated Translations (Zero External Cost)
 
@@ -4323,8 +4464,8 @@ The frontend uses `next-intl` (Next.js) with **co-located locale files inside ea
 **Translations are written by the AI agent at the time it writes the module code.** No external API is needed. The AI already has full context of the Gym Management domain, making translations accurate and idiomatic.
 
 ### Stack
-- **Library:** `next-intl` (Next.js) or `react-i18next` (plain React/Vite)
-- **Base language:** English (`[moduleName]_en.json`) — written by AI agent when creating the module
+- **Library:** `next-intl` (Next.js locked stack — `i18next`/`react-i18next` are Web-forbidden)
+- **Base language:** English (`[role]_[submodule]_en.json`) — written by AI agent when creating the sub-module
 - **Other languages:** Written by the AI agent in the same commit
 - **Runtime cost:** Zero — all files are static JSON, bundled at build time
 
@@ -4355,27 +4496,37 @@ scripts/
 ### `locales/[role]_[submodule]_en.json` (Source of Truth per Sub-Module)
 ```json
 {
-  "SUPERADMIN_GYMS_LIST": {
+  "superadmin_gyms_list": {
     "PAGE_TITLE": "Gyms",
     "ADD_GYM": "Add Gym",
-    "EMPTY_STATE": "No gyms found. Add your first gym to get started."
+    "EMPTY_STATE": "No gyms found. Add your first gym to get started.",
+    "errors": {
+      "network": "Connection failed. Please check your internet.",
+      "timeout": "Request timed out. Please try again.",
+      "unexpected": "An unexpected error occurred."
+    }
   }
 }
 ```
 
 ### AI Agent Translation Rule
 When writing a new feature module, the AI MUST:
-1. Create `locales/[role]_[submodule]_en.json` with all English UI strings used in the sub-module.
+1. Create `locales/[role]_[submodule]_en.json` with all English UI strings used in the sub-module (top-level JSON key = exact `snake_case` `[role]_[submodule]`).
 2. In the **same commit**, create locale files for all currently active languages defined in the "Currently Active Languages" section, using its own translation capability.
 3. Translations must be **contextually correct** for a Gym Management SaaS.
 
+Example (`locales/manager_members_directory_hi.json` — AI writes this, context-aware):
 ```json
-// locales/[role]_[submodule]_hi.json — AI writes this, context-aware
 {
-  "MEMBERS": {
+  "manager_members_directory": {
     "PAGE_TITLE": "सदस्य",
     "ADD_MEMBER": "सदस्य जोड़ें",
-    "EMPTY_STATE": "कोई सदस्य नहीं मिला। शुरू करने के लिए अपना पहला सदस्य जोड़ें।"
+    "EMPTY_STATE": "कोई सदस्य नहीं मिला। शुरू करने के लिए अपना पहला सदस्य जोड़ें।",
+    "errors": {
+      "network": "कनेक्शन विफल रहा। कृपया अपना इंटरनेट जांचें।",
+      "timeout": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+      "unexpected": "कुछ गलत हो गया। कृपया पुनः प्रयास करें।"
+    }
   }
 }
 ```
@@ -4385,8 +4536,8 @@ Always use the `t()` function — **never** hardcode English strings in JSX:
 ```tsx
 import { useTranslations } from 'next-intl';
 
-export const ManagerMembersPage = () => {
-  const t = useTranslations('MEMBERS');
+export const ManagerMembersDirectoryMain = () => {
+  const t = useTranslations('manager_members_directory');
   // ❌ BAD: <h1>Members</h1>
   // ✅ GOOD:
   return (
@@ -4402,25 +4553,41 @@ export const ManagerMembersPage = () => {
 Merges all sub-module `locales/` folders into a single bundle per language. Runs automatically at build time.
 
 ```typescript
-// scripts/merge-locales.ts
-// Usage: npx ts-node scripts/merge-locales.ts
-import * as fs from 'fs';
-import * as path from 'path';
-import { globSync } from 'glob';
+// scripts/merge-locales.ts (Node built-ins only; strict noUncheckedIndexedAccess & next-intl messages/ safe)
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 
-const OUTPUT_DIR = 'public/locales';
+const OUTPUT_DIR = 'messages'; // next-intl message bundle output
 const merged: Record<string, Record<string, unknown>> = {};
 
-for (const file of globSync('src/app/frontend_*/**/locales/*.json')) {
-  const lang = path.basename(file, '.json');         // 'en', 'nl', etc.
-  const content = JSON.parse(fs.readFileSync(file, 'utf-8'));
-  merged[lang] = { ...merged[lang], ...content };
+function walkLocales(dir: string): string[] {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) return walkLocales(fullPath);
+    if (entry.isFile() && fullPath.includes(`${path.sep}locales${path.sep}`) && entry.name.endsWith('.json')) {
+      return [fullPath];
+    }
+    return [];
+  });
+}
+
+for (const file of walkLocales('src/app')) {
+  const match = path.basename(file).match(/_([a-z]{2}(?:-[A-Za-z0-9]+)?)\.json$/);
+  const lang = match?.[1];
+  if (!lang) continue;
+  const content = JSON.parse(fs.readFileSync(file, 'utf-8')) as Record<string, unknown>;
+  const existing = merged[lang] ?? {};
+  for (const [ns, val] of Object.entries(content)) {
+    if (ns in existing) throw new Error(`Duplicate i18n namespace '${ns}' in ${file}`);
+    existing[ns] = val;
+  }
+  merged[lang] = existing;
 }
 
 fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 for (const [lang, data] of Object.entries(merged)) {
-  fs.writeFileSync(`${OUTPUT_DIR}/${lang}.json`, JSON.stringify(data, null, 2));
-  console.log(`✅ Merged ${lang}.json`);
+  fs.writeFileSync(path.join(OUTPUT_DIR, `${lang}.json`), JSON.stringify(data, null, 2));
 }
 ```
 
@@ -4437,14 +4604,24 @@ Add to `package.json`:
 ### API Client: `Accept-Language` Header
 The central `apiFetch` client MUST attach the current locale to every request:
 ```typescript
-import { getLocale } from 'next-intl/server';
-
-export const apiFetch = async (url: string, options?: RequestInit) => {
-  const locale = await getLocale(); // 'nl', 'fr', 'en'
-  return fetch(url, {
-    ...options,
-    headers: { 'Accept-Language': locale, ...options?.headers },
-  });
+// src/lib/api.ts — Client-safe wrapper (NEVER import 'next-intl/server' into client bundles)
+export const apiFetch = async <T>(url: string, options?: RequestInit): Promise<ApiResponse<T>> => {
+  const buildHeaders = (): Headers => {
+    const h = new Headers(options?.headers);
+    const locale = typeof document !== 'undefined' ? (document.documentElement.lang || 'en') : 'en';
+    const tenantId = getActiveTenantIdFromSession();
+    const csrfToken = getCsrfTokenFromCookie();
+    if (!h.has('Accept-Language')) h.set('Accept-Language', locale);
+    if (tenantId && !h.has('x-tenant-id')) h.set('x-tenant-id', tenantId);
+    if (csrfToken && !h.has('X-CSRF-Token')) h.set('X-CSRF-Token', csrfToken);
+    if (typeof options?.body === 'string' && !h.has('Content-Type')) {
+      h.set('Content-Type', 'application/json');
+    }
+    return h;
+  };
+  const exec = () => fetch(url, { ...options, credentials: 'include', headers: buildHeaders() });
+  const response = await exec();
+  return handleSingleFlightRefreshAndParse<T>(response, exec); // Re-reads rotated CSRF on retry
 };
 ```
 
@@ -4484,49 +4661,52 @@ When a planned language becomes officially active, every affected module MUST ad
 
 > **Indian Script Note (Web):** Indian scripts (Devanagari, Tamil, Telugu, etc.) require specific fonts. Use `next/font` to load Google Fonts such as `Noto Sans Devanagari`, `Noto Sans Tamil`, `Noto Sans Telugu` etc. for each script. Load fonts lazily — only load a script font when that locale is active. Never embed all script fonts at initial page load.
 
-> **AI AGENT NOTE:** Every UI string in JSX MUST use `t('NAMESPACE.KEY')`. When creating a new feature module, you MUST create `locales/[role]_[submodule]_en.json` AND all currently active target-language files (e.g., `locales/[role]_[submodule]_hi.json`) in the same response. Use your own translation capability — do NOT call external APIs. Hardcoding English strings in JSX is a critical violation.
+> **AI AGENT NOTE:** Every UI string in JSX MUST use `useTranslations('{role}_{submodule}')` and `t('{section}.{key}')` (e.g., `t('add.title')` matching the module locale file). When creating a new feature module, you MUST create `locales/[role]_[submodule]_en.json` AND all currently active target-language files (e.g., `locales/[role]_[submodule]_hi.json`) in the same response. Use your own translation capability — do NOT call external APIs. Hardcoding English strings in JSX is a critical violation.
 
-## Rule 19 — Centralized Feature Flags
+## Extended Rule 19 — Centralized Feature Flags
 * **The Rule:** Never use environment variables (e.g., `NEXT_PUBLIC_ENABLE_FEATURE`) directly in JSX logic to conditionally render UI elements. 
 * **Implementation:** Application feature flags must be fetched dynamically from the backend at initialization and stored in Context or Zustand. Features MUST be toggled via a dedicated custom hook (`useFeatureFlag('ENABLE_NEW_BILLING')`). This allows flags to be changed per-tenant or per-user dynamically without needing a frontend deployment.
 
 
-## Rule 20 — Multi-Currency Monetary Amounts
+## Extended Rule 20 — Multi-Currency Monetary Amounts
 
-### The Rule
+### Monetary Formatting Rule
 The backend sends all monetary amounts as **integers in the smallest currency unit** (paise for INR, cents for USD/EUR) alongside an ISO 4217 currency code. The frontend is solely responsible for formatting. Never hardcode a currency symbol or divide raw amounts manually.
 
 ### Canonical Formatting Utility
 Create ONE shared utility per feature module. All currency display in that module MUST go through this function:
 ```typescript
-// utils/adminBillingFormatCurrency.ts (co-located inside the sub-module utils/ folder)
+// utils/admin_billing_plans.currency.ts (co-located inside the sub-module utils/ folder)
 /**
  * Formats a monetary amount from its smallest unit to a locale-aware display string.
  * @param amount  Integer in smallest unit (e.g., 9999 for ₹99.99)
  * @param currency ISO 4217 currency code (e.g., 'INR', 'USD', 'EUR')
- * @param locale  BCP 47 locale string (e.g., 'en-IN', 'nl-NL', 'en-US')
+ * @param locale  Active i18n locale string passed from useLocale() (never hardcoded)
  */
-export const adminBillingFormatCurrency = (
+export const adminBillingPlansFormatCurrency = (
   amount: number,
   currency: string,
-  locale: string = 'en-IN'
+  locale: string
 ): string => {
+  if (!Number.isFinite(amount)) throw new Error('Invalid minor-unit monetary amount');
+  const code = currency.trim().toUpperCase();
   const subunitMap: Record<string, number> = {
-    JPY: 1, KWD: 1000, BHD: 1000, // no subunit or 3-decimal currencies
+    JPY: 1, KRW: 1, VND: 1, CLP: 1,
+    KWD: 1000, BHD: 1000, OMR: 1000, JOD: 1000, TND: 1000, IQD: 1000, LYD: 1000,
   };
-  const divisor = subunitMap[currency] ?? 100;
+  const divisor = subunitMap[code] ?? 100;
   return new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency,
+    currency: code,
     minimumFractionDigits: divisor === 1000 ? 3 : (divisor === 1 ? 0 : 2),
   }).format(amount / divisor);
 };
 
 // Usage:
-// adminBillingFormatCurrency(9999, 'INR', 'en-IN')  →  '₹99.99'
-// adminBillingFormatCurrency(9999, 'USD', 'en-US')  →  '$99.99'
-// adminBillingFormatCurrency(9999, 'EUR', 'nl-NL')  →  '€99,99'
-// adminBillingFormatCurrency(100,  'JPY', 'ja-JP')  →  '¥100'
+// adminBillingPlansFormatCurrency(9999, 'INR', 'en-IN')  →  '₹99.99'
+// adminBillingPlansFormatCurrency(9999, 'USD', 'en-US')  →  '$99.99'
+// adminBillingPlansFormatCurrency(9999, 'EUR', 'nl-NL')  →  '€99,99'
+// adminBillingPlansFormatCurrency(100,  'JPY', 'ja-JP')  →  '¥100'
 ```
 
 ### Rules
@@ -4537,24 +4717,24 @@ export const adminBillingFormatCurrency = (
 
 ```tsx
 // ❌ BAD
-<Text>₹{plan.amount / 100}</Text>
+<span>₹{plan.amount / 100}</span>
 
 // ✅ GOOD
 import { useLocale } from 'next-intl';
 const locale = useLocale();
-<Text>{adminBillingFormatCurrency(plan.amount, plan.currency, locale)}</Text>
+<span>{adminBillingPlansFormatCurrency(plan.amount, plan.currency, locale)}</span>
 ```
 
-> **AI AGENT NOTE:** Every time you display a monetary amount, use the module-local `[module]FormatCurrency()` utility (e.g., `adminBillingFormatCurrency()`). The raw integer from the API must never be rendered directly in JSX. The locale MUST come from the active i18n context — never hardcode `'en-IN'`. No currency symbol may appear as a literal string anywhere in JSX.
+> **AI AGENT NOTE:** Every time you display a monetary amount, use the sub-module-local `[role][Submodule]FormatCurrency()` utility (e.g., `adminBillingPlansFormatCurrency()`). The raw integer from the API must never be rendered directly in JSX. The locale MUST come from the active i18n context — never hardcode `'en-IN'`. No currency symbol may appear as a literal string anywhere in JSX.
 
 
-## Rule 21 — Tenant Data Export & Offboarding UX
+## Extended Rule 21 — Tenant Data Export & Offboarding UX
 
-### The Rule
+### Async Export Rule
 Data exports take minutes to process and cannot be downloaded synchronously. The frontend MUST handle the export trigger as an asynchronous background request.
 
 ### UI Placement
-The export functionality must live in a dedicated, clearly visible section: **Admin Settings -> Data Export & Offboarding**. 
+The export functionality must live in a dedicated, clearly visible section: **Superadmin (or Top-Level Gym Admin) Settings -> Data Export & Offboarding**. 
 - **Role Constraint:** This UI MUST only be available in the **Superadmin** (or top-level Gym Admin) dashboard. Never add export buttons to manager, trainer, or member interfaces.
 
 ### Interaction Flow
@@ -4574,7 +4754,7 @@ The export functionality must live in a dedicated, clearly visible section: **Ad
 ### The Problem
 If the user's browser tab is closed or loses internet connection when a WebSocket event is fired, the event is lost.
 
-### The Rule
+### Hybrid Notification Recovery Rule
 The WEB application MUST implement a hybrid notification architecture:
 1. **Real-time:** Listen to WebSocket events (e.g., `NOTIFICATION.RECEIVED`) and update the web UI immediately.
 2. **Recovery:** On initial application load and after a recovered WebSocket/session connection, fetch missed notifications using the exact endpoint defined by the supplied feature API contract. The AI MUST NOT invent or shorten the notification endpoint.
@@ -4585,7 +4765,7 @@ The WEB application MUST implement a hybrid notification architecture:
 
 ### No Duplicate Responsibility Rule
 Each responsibility MUST have exactly one owner to kill hallucination vectors:
-- Search State -> Store
+- Shareable List Search/Filter/Page Query State -> URL Search Params (`useSearchParams` / `useRouter` per Rule 41); Transient Client UI State -> Store
 - Validation -> Schema
 - API Calls -> API File
 - Formatting -> Utility File
@@ -4600,7 +4780,7 @@ If this is not possible, the sub-module FAILS the portability and architecture r
 
 ## AI Introspection & Agentic Compatibility Rules
 
-### Rule 22 — AI-Testable UI (Accessible Selectors First, data-testid for Ambiguous Cases)
+### Extended Rule 22 — AI-Testable UI (Accessible Selectors First, data-testid for Ambiguous Cases)
 * **The Problem:** When an AI agent writes or executes E2E tests (using Playwright, Cypress, or Puppeteer), it cannot "see" the UI like a human. Without reliable selectors, the AI will fail to interact with the page.
 * **Selector Priority Order:** Use selectors in this order — stop at the first that uniquely identifies the element:
   1. **Role + accessible name** (`getByRole('button', { name: 'Save changes' })`) — preferred; validates real accessibility
@@ -4609,11 +4789,11 @@ If this is not possible, the sub-module FAILS the portability and architecture r
   4. **Checked state / value** (`getByRole('checkbox', { checked: true })`)
   5. **`data-testid`** — ONLY when none of the above can uniquely and stably identify the element
 * **When `data-testid` IS required:** Non-semantic elements (e.g., a div used as a drag target), repeated sibling elements without distinguishing accessible names, dynamic/generated components, invisible status indicators, or elements with no accessible label.
-* **Format:** `data-testid="[moduleName]-[component]-[action/state]"`. Example: `data-testid="admin_members-addform-submit"` or `data-testid="admin_billing-invoice-status-paid"`.
+* **Format:** `data-testid="[role]_[submodule]-[component]-[action/state]"`. Example: `data-testid="admin_members_directory-addform-submit"` or `data-testid="admin_billing_invoices-invoice-status-paid"`.
 * **Why:** Accessible selectors validate real user interaction AND real accessibility simultaneously. Universal `data-testid` on every element adds DOM noise and discourages tests that prove real accessibility behavior.
 
-### Rule 23 — Component-Level AI Docstrings (JSDoc)
-* **The Problem:** The `[moduleName]_features.md` file provides module-level context, but AI agents also need granular, file-level context when editing a specific hook or component.
+### Extended Rule 23 — Component-Level AI Docstrings (JSDoc)
+* **The Problem:** The `[role]_[submodule]_features.md` file provides module-level context, but AI agents also need granular, file-level context when editing a specific hook or component.
 * **The Rule:** Every Custom Hook, complex React Component, and State Store MUST have an exhaustive JSDoc block directly above its declaration.
 * **What to include:** Explain the business intent, state dependencies, and explicit edge cases. Example: `/** @description Manages local wizard state for Member Creation. @dependencies Requires auth session. @edge-case Resets to step 1 if the API throws 409 Conflict. */`
 * **Enforcing the 5-Second Comprehension Invariant:** This mandatory docstring ensures that any human engineer or AI agent immediately grasps the exact boundaries, non-responsibilities, and call flow of the file within 5 seconds without reading past line 5.
@@ -4657,7 +4837,7 @@ The following packages are approved exclusively for testing, mock interception, 
 | Browser E2E Testing | `@playwright/test` | latest | cypress, puppeteer, selenium |
 
 **Rules:**
-- Introducing a package NOT in this list requires: (a) adding it to this registry, (b) documenting the justification in the feature's `_features.md`, and (c) explicit human developer approval.
+- Introducing a package NOT in this list requires: (a) adding it to this registry, (b) documenting the justification in the sub-module's `[role]_[submodule]_features.md`, and (c) explicit human developer approval.
 - Never use two packages from the "FORBIDDEN Alternatives" column for the same concern.
 - Do NOT install and use two different HTTP clients; all feature API calls go through the global `apiFetch` at `@/lib/api`.
 
@@ -4675,11 +4855,13 @@ Every project MUST have a `globals.css` (or equivalent canonical theme styleshee
  * ─────────────────────────────────────────────────────────── */
 
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* ── 1. LIGHT MODE (default) ──────────────────────────────── */
 :root {
   /* Core Surface */
   --primary: #EAB308;
+  --primary-text: #854D0E;
   --primary-hover: #CA8A04;
   --primary-subtle: #FEF9C3;
   --bg-page: #F4F4F5;
@@ -4697,6 +4879,7 @@ Every project MUST have a `globals.css` (or equivalent canonical theme styleshee
   --overlay-backdrop: rgba(0, 0, 0, 0.6);
   --focus-ring: #A16207;
   --border: #E4E4E7;
+  --border-input: #71717A;
   --border-focus: #A16207;
   /* Text */
   --text-primary: #000000;
@@ -4710,6 +4893,11 @@ Every project MUST have a `globals.css` (or equivalent canonical theme styleshee
   /* Skeleton */
   --skeleton-base: #E4E4E7;
   --skeleton-highlight: #F4F4F5;
+  /* Social Brand Tokens (Rule 69) */
+  --social-whatsapp: #16A34A;
+  --social-facebook: #1877F2;
+  --social-youtube: #DC2626;
+  --social-instagram: #DB2777;
   /* Status */
   --success: #047857;
   --warning: #F59E0B;
@@ -4765,11 +4953,25 @@ Every project MUST have a `globals.css` (or equivalent canonical theme styleshee
   --table-row-height-compact: 32px;
   --modal-width: 480px;
   --drawer-width: 480px;
+  /* Typography */
+  --font-size-page-title: 22px;
+  --font-size-section-title: 16px;
+  --font-size-badge: 11px;
+  --font-size-kpi: 28px;
+  --font-size-table-header: 12px;
+  --font-size-body: 14px;
+  --font-size-caption: 12px;
+  /* Motion Durations */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+  --duration-xslow: 500ms;
 }
 
 /* ── 2. DARK MODE ──────────────────────────────────────────── */
 .dark {
   --primary: #FACC15;
+  --primary-text: #FACC15;
   --primary-hover: #EAB308;
   --primary-subtle: rgba(250, 204, 21, 0.15);
   --bg-page: #050505;
@@ -4784,23 +4986,35 @@ Every project MUST have a `globals.css` (or equivalent canonical theme styleshee
   --surface-hover: rgba(250, 204, 21, 0.08);
   --surface-highlight: rgba(250, 204, 21, 0.05);
   --surface-zebra: #141414;
+  --overlay-backdrop: rgba(0, 0, 0, 0.6);
   --focus-ring: #FACC15;
   --border: #27272A;
+  --border-input: #71717A;
   --border-focus: #FACC15;
   --text-primary: #FFFFFF;
   --text-secondary: #A1A1AA;
   --text-disabled: #52525B;
   --text-on-primary: #111111;
-  --skeleton-base: #111111;
-  --skeleton-highlight: #1A1A1A;
+  --text-on-danger: #FFFFFF;
+  --text-on-warning: #111111;
+  --text-on-success: #FFFFFF;
+  --text-on-info: #FFFFFF;
+  --skeleton-base: #1A1A1A;
+  --skeleton-highlight: #242424;
+  --social-whatsapp: #25D366;
+  --social-facebook: #1877F2;
+  --social-youtube: #FF0000;
+  --social-instagram: #E4405F;
   --success: #15803D;
   --success-text: #4ADE80;
   --success-bg: #064E3B;
+  --warning: #F59E0B;
   --warning-text: #FBBF24;
   --warning-bg: #451A03;
   --danger: #B91C1C;
   --danger-text: #F87171;
   --danger-bg: #450A0A;
+  --info: #1D4ED8;
   --info-text: #60A5FA;
   --info-bg: #172554;
   --purple-text: #D8B4FE;
@@ -4814,6 +5028,11 @@ Every project MUST have a `globals.css` (or equivalent canonical theme styleshee
   --pay-bank-text: #7DD3FC;
   --pay-bank-bg: #0C4A6E;
   --chart-primary: #FACC15;
+  --chart-success: #4ADE80;
+  --chart-danger: #F87171;
+  --chart-warning: #FBBF24;
+  --chart-info: #60A5FA;
+  --chart-secondary: #D8B4FE;
   --chart-grid: rgba(255, 255, 255, 0.05);
   --chart-tooltip-bg: #111111;
   --shadow-card: 0 1px 3px rgba(0,0,0,0.4);
@@ -4826,6 +5045,7 @@ Every project MUST have a `globals.css` (or equivalent canonical theme styleshee
 /* Maps all CSS variables to Tailwind utility class names      */
 @theme inline {
   --color-primary: var(--primary);
+  --color-primary-text: var(--primary-text);
   --color-primary-hover: var(--primary-hover);
   --color-primary-subtle: var(--primary-subtle);
   --color-page: var(--bg-page);
@@ -4870,9 +5090,15 @@ Every project MUST have a `globals.css` (or equivalent canonical theme styleshee
   --color-pay-card-bg: var(--pay-card-bg);
   --color-pay-bank-text: var(--pay-bank-text);
   --color-pay-bank-bg: var(--pay-bank-bg);
+  --color-overlay-backdrop: var(--overlay-backdrop);
   --color-skeleton-base: var(--skeleton-base);
   --color-skeleton-highlight: var(--skeleton-highlight);
+  --color-social-whatsapp: var(--social-whatsapp);
+  --color-social-facebook: var(--social-facebook);
+  --color-social-youtube: var(--social-youtube);
+  --color-social-instagram: var(--social-instagram);
   --color-border: var(--border);
+  --color-border-input: var(--border-input);
   --color-border-focus: var(--border-focus);
   --color-focus-ring: var(--focus-ring);
   --color-chart-primary: var(--chart-primary);
@@ -4892,10 +5118,27 @@ Every project MUST have a `globals.css` (or equivalent canonical theme styleshee
   --radius-lg: var(--radius-lg);
   --radius-xl: var(--radius-xl);
   --radius-full: var(--radius-full);
-  --animate-duration-fast: 150ms;
-  --animate-duration-base: 200ms;
-  --animate-duration-slow: 300ms;
-  --animate-duration-xslow: 500ms;
+  --spacing-header-height: var(--layout-header-height);
+  --spacing-sidebar-width: var(--layout-sidebar-width);
+  --spacing-sidebar-collapsed: var(--layout-sidebar-width-collapsed);
+  --spacing-content-padding: var(--layout-content-padding);
+  --spacing-control-height: var(--control-height);
+  --spacing-touch-target-min: var(--touch-target-min);
+  --spacing-table-row-height: var(--table-row-height);
+  --spacing-table-row-compact: var(--table-row-height-compact);
+  --spacing-modal-width: var(--modal-width);
+  --spacing-drawer-width: var(--drawer-width);
+  --text-page-title: var(--font-size-page-title);
+  --text-section-title: var(--font-size-section-title);
+  --text-badge: var(--font-size-badge);
+  --text-kpi: var(--font-size-kpi);
+  --text-table-header: var(--font-size-table-header);
+  --text-body: var(--font-size-body);
+  --text-caption: var(--font-size-caption);
+  --transition-duration-fast: var(--duration-fast);
+  --transition-duration-base: var(--duration-base);
+  --transition-duration-slow: var(--duration-slow);
+  --transition-duration-xslow: var(--duration-xslow);
 }
 
 /* ── 4. REDUCED MOTION GLOBAL OVERRIDE ────────────────────── */
@@ -4915,21 +5158,16 @@ Every project MUST have a `globals.css` (or equivalent canonical theme styleshee
 ::-webkit-scrollbar-thumb:hover { background-color: var(--text-disabled); }
 ```
 
-> **AI AGENT NOTE (GAP-24):** When creating a new frontend project or a new role module, check for `globals.css` first. If it is missing or incomplete, regenerate it using this template before writing any component code. The Tailwind classes like `bg-card`, `text-primary`, etc. will NOT work without this mapping.
+> **AI AGENT NOTE (GAP-24):** When creating a new frontend project or a new role module, check for `globals.css` first. If it is missing or incomplete, regenerate it using this template before writing any component code. The Tailwind classes like `bg-card`, `text-text-primary`, `text-primary-text` (accessible WCAG AA accent), `text-primary` (decorative/large accent >= 3:1), etc. will NOT work without this mapping.
 
 ---
 
 ## FRONTEND DELIVERY FREEZE GATE (GAP-20 Fix)
 
-> ⛔ **HARD STOP — ALL 14 SOURCE-LEVEL GATES BELOW MUST BE REPAIRED WITH PROOF.**
-> **Failing or skipping ANY single source-level gate = REPAIR immediately.**
->
-> ⛔ **DELIVERY MANDATE & ANTI-DECEPTION NAMING (NEVER WITHHOLD THE REPAIR ZIP):**
-> When all fixable source-level code within the supplied module scope is complete, the AI **MUST ALWAYS PACKAGE AND DELIVER THE ZIP** using strict Anti-Deception naming:
-> - Mode A First Creation: `frontend-{role}-v1.zip`
-> - Mode B Intermediate Checkpoint: `frontend-{role}-v{N}-PARTIAL-rbg{X}.zip` (when any subsequent RBG is pending)
-> - Mode B 100% Complete Delivery: `frontend-{role}-v{N}-ALL-RBGS-COMPLETE.zip` (ONLY when 100% of RBGs are closed and Pre-Delivery Cross-Check Gate is passed 100% clean).
-> Host-dependent verification steps (`DEFERRED_TO_HOST_RUNTIME`), host infrastructure files (`OUTSIDE_SUPPLIED_SCOPE`), and external product decisions (`EXTERNAL_PRODUCT_DECISION_BLOCKED`) MUST be documented in `RE_AUDIT_CHECKLIST_RESULT.md` and `INTEGRATION_GUIDE.md`, but MUST NEVER trigger `BLOCKED_DELIVERY` or prevent packaging/delivering the repaired ZIP.
+> ⛔ **TWO-TIER GATE ENFORCEMENT (INTERMEDIATE CHECKPOINT VS FINAL RELEASE):**
+> - **Tier A — Intermediate RBG Checkpoint Gate (`frontend-{role}-v{N}-PARTIAL-rbg{X}.zip`):** All 14 source-level gates below apply strictly to files modified/owned in completed RBGs `1..X`. Pending work scheduled for future RBGs (`X+1..N`), missing host infrastructure (`OUTSIDE_SUPPLIED_SCOPE`), live runtime execution (`DEFERRED_TO_HOST_RUNTIME`), or external product decisions (`EXTERNAL_PRODUCT_DECISION_BLOCKED`) MUST be logged honestly in `RE_AUDIT_CHECKLIST_RESULT.md` and `INTEGRATION_GUIDE.md`, and MUST NEVER block packaging/delivering the checkpoint ZIP or advancing to the next RBG.
+> - **Tier B — Final Release Gate (`frontend-{role}-v{N}-ALL-RBGS-COMPLETE.zip` & Mode A `frontend-{role}-v1.zip`):** 100% of planned RBGs `1..N` and all 14 source-level gates + the `DEFINITION OF DONE` release checklist MUST be closed with physical proof.
+> - **Non-Waiver Guardrail (80/15/5 Pragmatic Execution Discipline):** If execution is sequenced into core functional completion (~80%), edge hardening (~15%), and polish (~5%), ZERO P0 invariants (canonical `ApiResponse<T>` contract & MSW envelope symmetry, multi-tenant query-key & logout cache isolation, RBAC/PII security, zero barrel/cross-module imports, `tsc --noEmit`, behavioral tests, and module documentation trio) may EVER be waived or deferred.
 
 | Gate # | Gate Description | Verification Directive | Consequence of Failure |
 |---|---|---|---|
@@ -4944,8 +5182,8 @@ Every project MUST have a `globals.css` (or equivalent canonical theme styleshee
 | **Gate 9** | React Hook Form v7 Compliance | Verify `zodResolver` used, schemas co-located, zero Yup/Joi resolvers | **STOP.** Broken form validation |
 | **Gate 10** | Zero Barrel Files | Verify zero `index.ts`, `*Export.ts`, or re-export facades across entire module | **STOP.** Circular dependency risk |
 | **Gate 11** | Scope Integrity Verified | Changed-file list produced — strictly target module files changed (or approved infrastructure) | **STOP.** Scope leak = REJECTED DELIVERY |
-| **Gate 12** | Multi-Tenancy Enforced | Verify `gymId`/`branchId` extracted from auth/session context, never from client body | **STOP.** Cross-tenant data vulnerability |
-| **Gate 13** | Complete Async States | Verify loading skeletons, empty states (`[Module]EmptyState.tsx`), and error states implemented | **STOP.** Blank screen on async fetch |
+| **Gate 12** | Multi-Tenancy & Cache Isolation | Verify `tenantId`/`branchId` (`QueryTenantScope`) resolved from auth/session context (never client body), query keys include `QueryTenantScope`, and logout/tenant switch executes `queryClient.clear()` | **STOP.** Cross-tenant data vulnerability |
+| **Gate 13** | Complete Async States | Verify loading skeletons, empty states (`[Role][Submodule]EmptyState.tsx`), and error states implemented | **STOP.** Blank screen on async fetch |
 | **Gate 14** | Consolidated Integration Guide & Re-Audit Included | `INTEGRATION_GUIDE.md` (consolidating changelog, route preservation matrix, host integration, and verification commands), `RE_AUDIT_CHECKLIST_RESULT.md`, and local test harness + mirrored `playwright_E2E/` present | **STOP.** Missing deliverable = REJECTED DELIVERY |
 
 > ⛔ **If ANY source-level code gate fails: STATUS = `REPAIR_REQUIRED`. Fix the source code. Once all source-level code fixes are written, package and deliver the ZIP with deferred/out-of-scope items explicitly documented.**
@@ -4962,7 +5200,7 @@ Every project MUST have a `globals.css` (or equivalent canonical theme styleshee
 - [ ] **AI Portability:** Autonomous sub-module folder alone provides complete context for understanding, mocking, testing, and repairing the feature. — *STOP if sibling business files are required.*
 - [ ] **Zero Cross-Module Business Imports:** Zero imports from sibling feature modules or sibling sub-modules. (Verified by ESLint boundaries). — *STOP if `import ... from '../sibling'` found.*
 - [ ] **No Role-Wide Business Buckets:** No generic `superadmin_components/`, `admin_hooks/`, etc., containing feature business logic. — *STOP if unowned bucket exists.*
-- [ ] **Root Quarantine Compliant:** Pure Domain Container root (`{role}_{domain}/`) contains ONLY `layout.tsx` (tab bar), `page.tsx` (sub-module redirect), master domain doc trio, and child sub-module directories. Autonomous Sub-Module root (`{domain}_{capability}/`) contains ONLY routing entry files (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`), `config/[role]_[submodule].url_config.ts`, `contracts/host-stubs.d.ts`, and the sub-module documentation trio (`_features.md`, `_forbidden.md`, `_theme_contract.md`). All other business source lives inside canonical category subfolders (`components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `constants/`, `locales/`, `mocks/`, `tests/`) with `[Role][Submodule][Name]` prefixing where applicable. Zero other loose business files at root. — *STOP if any unapproved code file is at root.*
+- [ ] **Root Quarantine Compliant:** Pure Domain Container root (`{role}_{domain}/`) contains ONLY `layout.tsx` (tab bar), `page.tsx` (sub-module redirect), master domain doc trio, and child sub-module directories. Autonomous Sub-Module root (`{domain}_{capability}/`) contains ONLY routing entry files (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`), `config/[role]_[submodule].url_config.ts`, `contracts/host-stubs.d.ts`, and the sub-module documentation trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`). All other business source lives inside canonical category subfolders (`components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `constants/`, `locales/`, `mocks/`, `tests/`) with `[Role][Submodule][Name]` prefixing where applicable. Zero other loose business files at root. — *STOP if any unapproved code file is at root.*
 - [ ] **Feature Map Freshness:** `[role]_[submodule]_features.md` contains all 22 canonical sections, real endpoints, data requirements table, component tree, permissions, and Section 20 Standalone Harness without placeholder text. — *STOP if generic or outdated.*
 - [ ] **Forbidden Patterns Enforced:** `[role]_[submodule]_forbidden.md` present and specific to this sub-module. — *STOP if missing.*
 - [ ] **Theme Contract Verified:** `[role]_[submodule]_theme_contract.md` lists all consumed design tokens. — *STOP if missing.*
@@ -4976,7 +5214,7 @@ Every project MUST have a `globals.css` (or equivalent canonical theme styleshee
 - [ ] **En-Dash Nullable Display (Rule 78):** All nullable/optional fields rendered via `displayValue()`. Zero blank table cells. — *STOP if raw null renders blank.*
 
 ### 3. Security & Safety Gate
-- [ ] **Server-Side Authorization Invariant (Rule 25):** Frontend permission checks control UI visibility only. Every protected operation verified to enforce server-side auth. — *STOP if security relies on button hiding.*
+- [ ] **Server-Side Authorization & Tenant Cache Isolation (Rules 8, 22, 25, 58):** Frontend permission checks control UI visibility only; auth uses HTTP-only cookies (`credentials: 'include'` + CSRF) where cookie auth applies; query keys include `tenantScope`; and logout / tenant switch triggers `queryClient.clear()`. — *STOP if security relies on button hiding or cross-tenant cache leaks.*
 - [ ] **Zero Secret Leaks (Rule 34):** No tokens, passwords, database credentials, or secret keys in `NEXT_PUBLIC_*` or client code. — *STOP if secret committed.*
 - [ ] **PII & Financial Masking (Rule 43):** Phone numbers, national IDs, and account numbers masked in list views via `maskSensitiveData()`. Excluded from error telemetry and analytics. — *STOP if raw PII in list.*
 - [ ] **Destructive Action Double Verification (Rule 71):** Delete, terminate, suspend, or financial triggers require confirmation modal (`useConfirm`). Single-click execution forbidden. — *STOP if single-click delete exists.*
@@ -4987,12 +5225,12 @@ Every project MUST have a `globals.css` (or equivalent canonical theme styleshee
 - [ ] **Layered Error Policy (Rule 14):** Backend domain errors display `res.message`. Network/timeout failures use localized fallback strings. — *STOP if raw JS stack trace shown.*
 - [ ] **No `dangerouslySetInnerHTML` on Error Content:** Raw HTML injection on backend error strings strictly forbidden. — *STOP if XSS vector exists.*
 - [ ] **Section Error Boundaries (Rule 9):** Error boundary wraps every independently fetched UI section. Section failure does not crash the page. — *STOP if unhandled section crash.*
-- [ ] **Toast Deduplication (Rule 82):** Stable `toastId` passed to all emitted toasts. Identical error notifications do not stack. — *STOP if duplicate toasts flood screen.*
+- [ ] **Toast Deduplication (Rule 82):** Stable `id` passed to all emitted toasts via `@/lib/toast`. Identical error notifications do not stack. — *STOP if duplicate toasts flood screen.*
 
 ### 5. Testing & Verification Gate
 - [ ] **Interaction Testing (Behavioral Proof):** Unit/component tests verify real user actions (click -> submit -> visible state update). Button existence checks alone are REJECTED. — *STOP if tests are superficial.*
 - [ ] **Coverage Standards:** Custom hooks tested at ≥80% branch coverage; utilities tested at ≥90% branch coverage. — *STOP if coverage below threshold.*
-- [ ] **Isolated Playwright E2E:** Critical flows covered in mirrored `playwright_E2E/frontend_{role}_e2e/{role}_{module}/` directory (classified as `DEFERRED_TO_HOST_RUNTIME` during standalone/browser-less AI ZIP evaluation; sub-module `tests/` and `tests/harness/` provide 100% self-sufficient offline verification). — *STOP if E2E missing for critical CRUD.*
+- [ ] **Isolated Playwright E2E:** Critical flows covered in mirrored `playwright_E2E/frontend_{role}_e2e/{role}_{domain}/{domain}_{capability}/` directory (classified as `DEFERRED_TO_HOST_RUNTIME` during standalone/browser-less AI ZIP evaluation; sub-module `tests/` and `tests/harness/` provide 100% self-sufficient offline verification). — *STOP if E2E missing for critical CRUD.*
 - [ ] **Zero Fake Test Assertions:** Zero `expect(true).toBe(true)` or tautological assertions. — *STOP if fake test found.*
 
 ### 6. Performance & UX Gate
@@ -5002,9 +5240,9 @@ Every project MUST have a `globals.css` (or equivalent canonical theme styleshee
 - [ ] **Search & Filter Debounce:** Search inputs debounced ≥300ms before triggering API/query calls. — *STOP if API flooded on every keystroke.*
 
 ### 7. Localization Gate
-- [ ] **Zero Hardcoded Strings in JSX (Rule 18):** All user-facing text uses `t('KEY')` via `next-intl`. — *STOP if hardcoded English string in JSX.*
+- [ ] **Zero Hardcoded Strings in JSX (Extended Rule 18):** All user-facing text uses `t('KEY')` via `next-intl`. — *STOP if hardcoded English string in JSX.*
 - [ ] **Module-Co-located Locales:** `locales/[role]_[submodule]_en.json` and all active language files generated inside autonomous sub-module `locales/` folder. — *STOP if centralized messages folder used.*
-- [ ] **Locale-Aware Currency & Numbers (Rule 80):** Currency formatted via module-local `[module]FormatCurrency()`. Minor units correctly divided by subunit divisor. — *STOP if raw minor units rendered.*
+- [ ] **Locale-Aware Currency & Numbers (Extended Rule 20):** Currency formatted via sub-module-local `[role][Submodule]FormatCurrency()`. Minor units correctly divided by subunit divisor. — *STOP if raw minor units rendered.*
 - [ ] **Container Translation Expansion:** UI containers accommodate translated text up to 2× English length without truncation or overflow. — *STOP if layout breaks on long text.*
 
 ### 8. Observability & CI Gate

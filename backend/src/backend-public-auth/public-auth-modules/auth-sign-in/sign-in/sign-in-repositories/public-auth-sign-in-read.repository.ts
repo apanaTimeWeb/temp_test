@@ -1,0 +1,72 @@
+// RESPONSIBILITY: Read-only repository for public auth sign-in against core identity/role tables (Rule 7, 39A).
+// FLOW: PublicAuthSignInService -> PublicAuthSignInReadRepository -> Master PostgreSQL DataSource
+import { Injectable } from '@nestjs/common';
+import type { EntityManager } from 'typeorm';
+import type { PublicAuthSignInUserDomain } from '../sign-in-domain/public-auth-sign-in.domain.ts';
+import {
+  PublicAuthSignInMapper,
+  type PublicAuthSignInUserDbRow,
+} from '../sign-in-mappers/public-auth-sign-in.mapper.ts';
+
+/**
+ * Parameterized read repository querying `public.users`, `public.role_user_assignments`,
+ * and `public.user_login_attempts` (tables owned by `src/core/identity` and `src/core/authorization`).
+ */
+@Injectable()
+export class PublicAuthSignInReadRepository {
+  constructor(private readonly mapper: PublicAuthSignInMapper = new PublicAuthSignInMapper()) {}
+
+  /**
+   * Finds an active (non-deleted) user by normalized lowercase email.
+   */
+  async findUserByEmail(manager: EntityManager, normalizedEmail: string): Promise<PublicAuthSignInUserDomain | null> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, email, display_name, password_hash, status
+       FROM public.users
+       WHERE lower(btrim(email)) = $1 AND deleted_at IS NULL
+       LIMIT 1`,
+      [normalizedEmail],
+    )) as PublicAuthSignInUserDbRow[];
+
+    const row = rows[0];
+    return row ? this.mapper.toDomain(row) : null;
+  }
+
+  /**
+   * Counts consecutive/recent failed login attempts within the lockout observation window (Rule 54).
+   */
+  async countRecentFailedAttempts(
+    manager: EntityManager,
+    userId: string,
+    windowMinutes: number,
+  ): Promise<number> {
+    const rows = (await manager.query(
+      `SELECT COUNT(*)::int AS failed_count
+       FROM public.user_login_attempts
+       WHERE user_id = $1::uuid
+         AND status = 'FAILED'
+         AND occurred_at >= clock_timestamp() - ($2::int * interval '1 minute')`,
+      [userId, windowMinutes],
+    )) as Array<{ failed_count: number | string }>;
+
+    const count = Number(rows[0]?.failed_count ?? 0);
+    return Number.isFinite(count) ? count : 0;
+  }
+
+  /**
+   * Returns all active, non-expired role names assigned to the user.
+   */
+  async findAssignedRolesByUserId(manager: EntityManager, userId: string): Promise<string[]> {
+    const roleRows = (await manager.query(
+      `SELECT lower(r.name) AS role_name
+       FROM public.role_user_assignments rua
+       INNER JOIN public.roles r ON r.id = rua.role_id AND r.deleted_at IS NULL
+       WHERE rua.user_id = $1::uuid
+         AND rua.deleted_at IS NULL
+         AND (rua.expires_at IS NULL OR rua.expires_at > clock_timestamp())`,
+      [userId],
+    )) as Array<{ role_name: string }>;
+
+    return roleRows.map((row) => row.role_name);
+  }
+}

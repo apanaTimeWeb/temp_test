@@ -1,0 +1,2867 @@
+{
+  "stage": "V6.4 Stage 1",
+  "active_module": "plans-pricing-catalog",
+  "source_revision": "02c94c16b76c5f6ed0c7d7fdc2200ad98ad0dba3",
+  "baseline_evidence_commit": "02c94c16b76c5f6ed0c7d7fdc2200ad98ad0dba3",
+  "global_discovery_commit": "8c912425d15fefd76f7bb291ec04766ccabb1921",
+  "status": "BATCH1_DELIVERABLES_COMPLETE_FORMAL_GATE_BLOCKED",
+  "evidence_snapshot": {
+    "immutable_by_git_commit": true,
+    "frontend_files_retrieved": 48,
+    "ui_plan_fields": 21,
+    "form_schema_fields": 19,
+    "requirement_groups": 12,
+    "strongly_inferred": 8,
+    "possible": 2,
+    "client_only": 2,
+    "explicit_live_contract": 0,
+    "qualification": "Counts refer to provisional grouped requirement inventory, not locked implementation denominator. No claim of full per-element semantic coverage."
+  },
+  "requirements_total": 59,
+  "requirements_total_locked": true,
+  "active_module_baseline_frozen": true,
+  "baseline_frozen": false,
+  "rule67": "NOT_VERIFIED_FRONTEND_CHANGE_REQUIRED",
+  "gate": [
+    {
+      "id": 1,
+      "status": "PARTIAL",
+      "reason": "Global documentary map reconciled; active catalog and read-only subscription ownership boundary approved. Unrelated 23 scope-label differences, 3 missing scope labels and 2 unmapped internal leaf classifications remain open; no whole-role approval inferred."
+    },
+    {
+      "id": 2,
+      "status": "RECORDED",
+      "reason": "48 leaf paths hash matched previous retrieval; topology and API/hooks re-inspected"
+    },
+    {
+      "id": 3,
+      "status": "RECORDED",
+      "reason": "21 field records, 19 schema fields, 17 registered controls, 4 KPI records; absent actual HTTP explicitly recorded"
+    },
+    {
+      "id": 4,
+      "status": "RECORDED",
+      "reason": "Auth/async/error/state/enum/absence and reconstruction recorded; contract gaps preserved"
+    },
+    {
+      "id": 5,
+      "status": "LOCKED",
+      "reason": "Observed requirement denominator fixed; explicit amendment required"
+    },
+    {
+      "id": 6,
+      "status": "OBSERVED_BASELINE_FROZEN",
+      "reason": "Active observed frontend requirements frozen including missing contract. Mutual Rule 67 remains NOT_VERIFIED."
+    },
+    {
+      "id": 7,
+      "status": "RESTARTED_PASS_NO_IMPLEMENTATION_READS_OR_WRITES",
+      "reason": "Historical out-of-order audit and edits retained, not retroactively certified; current pass used frontend and documentary evidence only"
+    },
+    {
+      "id": 8,
+      "status": "RECORDED",
+      "reason": "Current bounded pass no business code or frontend edits"
+    }
+  ],
+  "reconciliation": [
+    {
+      "id": "C01",
+      "title": "Historical API mapping vs current frontend",
+      "status": "EVIDENCE_RECONCILED",
+      "decision": "Current adapter disabled and has no functions; historical route names remain candidate design only. No frontend network calls claimed.",
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/api/superadmin_plans_pricing_catalog.api.ts:4–14",
+        "backend/database-architecture/entity-phase1/phase13/plans-activation-decision-package.md"
+      ]
+    },
+    {
+      "id": "C02",
+      "title": "Money representation",
+      "status": "BACKEND_DESIGN_APPROVED_FRONTEND_CHANGE_REQUIRED",
+      "decision": "Retain historical approved exact decimal-string minor units with currency; UI major-unit conversion requires explicit client mapping and agreement.",
+      "evidence": [
+        "backend/database-architecture/entity-phase1/phase13/plans-approved-metadata-activation-verification.json",
+        "frontend/Ai_Web_Mobile_project_development_instruction_documentation/BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md:3939–3988"
+      ]
+    },
+    {
+      "id": "C03",
+      "title": "Cycle fallback and rounding",
+      "status": "PRODUCT_POLICY_APPROVED_FRONTEND_CHANGE_REQUIRED",
+      "decision": "Keep explicit stored cycle prices; propose omitted optional cycle = null/unavailable, not automatic sellable price. Preview fallback remains evidence, not approved production pricing. Confirm rounding and discount/absence semantics.",
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:55–61",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:7–9",
+        "backend/database-architecture/entity-phase1/phase13/plans-approved-metadata-activation-verification.json"
+      ],
+      "approvalRef": "f19d063f44381d49ce49a13bff4dd51f52030d08"
+    },
+    {
+      "id": "C04",
+      "title": "Quota and price bounds",
+      "status": "PRODUCT_POLICY_APPROVED_FRONTEND_CHANGE_REQUIRED",
+      "decision": "Recommend preserving current UI positive branch/member and price bounds at public boundary unless owner approves distinct unlimited/free semantics; null versus zero cannot be silently equated. Exact cross-field and currency-specific caps require agreement.",
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:7–16",
+        "backend/database-architecture/entity-phase1/phase13/plans-approved-metadata-activation-verification.json"
+      ],
+      "approvalRef": "f19d063f44381d49ce49a13bff4dd51f52030d08"
+    },
+    {
+      "id": "C05",
+      "title": "Storage unit",
+      "status": "PRODUCT_POLICY_APPROVED_FRONTEND_CHANGE_REQUIRED",
+      "decision": "Retain approved exact storage bigint string wire. Recommend explicit decimal GB (1 GB=10^9 bytes) only if owner agrees; text, GiB, zero, null/unlimited and conversion behavior not mutually frozen.",
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:12",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalLimits.tsx:72–77",
+        "backend/database-architecture/entity-phase1/phase13/plans-approved-metadata-activation-verification.json"
+      ],
+      "approvalRef": "f19d063f44381d49ce49a13bff4dd51f52030d08"
+    },
+    {
+      "id": "C06",
+      "title": "Preview defaults",
+      "status": "BACKEND_DESIGN_APPROVED_FRONTEND_CHANGE_REQUIRED",
+      "decision": "Retain nullable fields, explicit false/zero; no fake persisted defaults. Client must explicitly send approved form selections; missing/null behavior remains in public schema freeze.",
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:71–84",
+        "backend/database-architecture/entity-phase1/phase13/plans-approved-metadata-activation-verification.json"
+      ]
+    },
+    {
+      "id": "C07",
+      "title": "Popularity/KPI scope",
+      "status": "PRODUCT_POLICY_APPROVED_FRONTEND_CHANGE_REQUIRED",
+      "decision": "Flag is configured metadata, not actual usage. Recommend nullable no popular result, deterministic ordering if multiple, exact active/all aggregate scope; no fabricated Standard or zero entry price. Confirm policy.",
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogHeaderKpis.tsx:24–26,99",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:72"
+      ],
+      "approvalRef": "f19d063f44381d49ce49a13bff4dd51f52030d08"
+    },
+    {
+      "id": "C08",
+      "title": "Trial and tier semantics",
+      "status": "PRODUCT_POLICY_APPROVED_FRONTEND_CHANGE_REQUIRED",
+      "decision": "Schema shows 0–90 days and four tiers; no direct control for duration/tier beyond defaults/presets. Recommend retain explicit values, define freeTrial false / 0 / null rules; no silent defaults or automatic trial activation.",
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:22–24",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:51–52,108–154",
+        "backend/database-architecture/entity-phase1/phase13/plans-approved-metadata-activation-verification.json"
+      ],
+      "approvalRef": "f19d063f44381d49ce49a13bff4dd51f52030d08"
+    },
+    {
+      "id": "C09",
+      "title": "Lifecycle and subscription protection",
+      "status": "BACKEND_DESIGN_APPROVED_FRONTEND_CHANGE_REQUIRED",
+      "decision": "Historical approved metadata policy protects currency/entitlement/trial/status changes if any subscription reference including historical; price edits never reprice subscriptions. Retain active and revision as backend policy fields; no operational upgrade/downgrade/proration/retirement authority inferred.",
+      "evidence": [
+        "backend/database-architecture/entity-phase1/phase13/plans-approved-metadata-activation-verification.json",
+        "backend/database-architecture/entity-phase1/phase13/plans-activation-decision-package.md"
+      ]
+    },
+    {
+      "id": "C10",
+      "title": "Identity/RBAC and HTTP",
+      "status": "BACKEND_DESIGN_APPROVED_HOST_AND_FRONTEND_EVIDENCE_REQUIRED",
+      "decision": "Use centralized verified JWT/RBAC, configured real permission IDs, platform scope; retain candidate GET/POST/PUT, replay, ETag/If-Match, canonical errors. Actual exact permission provisioning, auth transport and client contract not verified.",
+      "evidence": [
+        "backend/database-architecture/entity-phase1/phase13/plans-approved-metadata-activation-verification.json",
+        "backend/database-architecture/entity-phase1/phase13/plans-http-outbox-verification.json",
+        "frontend/Ai_Web_Mobile_project_development_instruction_documentation/BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md:2981–3002"
+      ]
+    },
+    {
+      "id": "C11",
+      "title": "Detail/filter/sort/page",
+      "status": "ARCHITECTURE_RESOLVED_FRONTEND_CHANGE_REQUIRED",
+      "decision": "Historical approval superseded cursor public contract with numbered page/limit and canonical meta; internal cursor may remain. GET RAG mandatory; preserve existing detail candidate, but current id is ignored; no fabricated UI filters.",
+      "evidence": [
+        "backend/database-architecture/entity-phase1/phase13/plans-http-outbox-verification.json",
+        "frontend/Ai_Web_Mobile_project_development_instruction_documentation/BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md:3281–3336",
+        "frontend/Ai_Web_Mobile_project_development_instruction_documentation/BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md:4160–4175",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogScreen.tsx:9–11"
+      ]
+    },
+    {
+      "id": "C12",
+      "title": "Global ownership and stale docs",
+      "status": "ACTIVE_OWNER_APPROVED_GLOBAL_AUTHORITY_OPEN",
+      "decision": "42 mapped routes exist; 59 backend leaves, accounting and resilience posture not independently mapped; 27 historical registered owners and 76 candidate owners. Preserve existing plan owner MASTER_DB; no competing table or DDL. Whole-role owner approval not established.",
+      "evidence": [
+        "backend/database-architecture/data-architecture-registry.json",
+        "backend/database-architecture/plans-pricing-catalog-stage1/global-discovery-and-rule-inventory.json"
+      ],
+      "approvalRef": "f19d063f44381d49ce49a13bff4dd51f52030d08"
+    },
+    {
+      "id": "C13",
+      "title": "Mocks vs live tests",
+      "status": "EVIDENCE_RECONCILED_RUNTIME_PENDING",
+      "decision": "8-state and 6-state registries are metadata, no live handlers; 12 test files not run. Future contract tests must verify actual success/error/401/403/timeout and no writes on failure.",
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/mocks/scenarios/SuperadminPlansPricingCatalogMockScenarios.ts:11–20",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/mocks/handlers/SuperadminPlansPricingCatalogMockHandlers.ts:3–4",
+        "frontend/Ai_Web_Mobile_project_development_instruction_documentation/BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md:3644–3704"
+      ]
+    },
+    {
+      "id": "C14",
+      "title": "Marketing claims vs entitlement",
+      "status": "EVIDENCE_RECONCILED",
+      "decision": "Backup/support/export flags are metadata, not proof of delivery, actual SLA or an export endpoint. Operational owner integration deferred to separate leaf.",
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalFeatures.tsx:19–49",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:130–143",
+        "backend/database-architecture/entity-phase1/phase13/plans-approved-metadata-activation-verification.json"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "actualFrontendHttp": "NONE; API disabled",
+      "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
+      "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
+      "asyncFileRealtime": "No active frontend feature; owner event/outbox metadata for successful create/update per approved record",
+      "status": "PENDING",
+      "testExecution": "NOT_RUN",
+      "id": "REQ-001",
+      "action": "List plan cards",
+      "fields": [
+        "FD01–FD21"
+      ],
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:29–33",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:24–158"
+      ],
+      "confidence": "STRONGLY_INFERRED_FRONTEND_REQUIREMENT",
+      "methodCandidate": "GET",
+      "endpointCandidate": "/api/v1/superadmin/plans/catalog",
+      "requestCandidate": "No body; page/limit/format per 94/117; exact filter names pending",
+      "headerCandidate": "Authorization; no idempotency key",
+      "responseCandidate": "Complete plan list with all mapped fields; canonical pagination meta if paginated; exact nesting pending",
+      "persistence": "Catalog owner read only; no sample fallback",
+      "tests": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*PreviewOnlyApiContract* (test-name reference; see exact retrieval ledger)",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*FullCapabilities* (test-name reference; see exact retrieval ledger)",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*QueryKeys* (test-name reference; see exact retrieval ledger)"
+      ],
+      "rules": [
+        "0G",
+        "17",
+        "28",
+        "39A",
+        "67",
+        "82A",
+        "94",
+        "109",
+        "117"
+      ],
+      "filterSortPage": "Rule 17/94 required for growable list; frontend has no active controls",
+      "enumLookup": "See FD field matrix; static cycle/tier/support/backup enums; no live lookup contract",
+      "displayStates": "Observed local preview or route-level state; network behavior not active"
+    },
+    {
+      "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "actualFrontendHttp": "NONE; API disabled",
+      "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
+      "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
+      "asyncFileRealtime": "No active frontend feature; owner event/outbox metadata for successful create/update per approved record",
+      "status": "PENDING",
+      "testExecution": "NOT_RUN",
+      "id": "REQ-002",
+      "action": "Create plan",
+      "fields": [
+        "FD02–FD08",
+        "FD10–FD21"
+      ],
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:39–42,54–101",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:203–289",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:5–25"
+      ],
+      "confidence": "STRONGLY_INFERRED_FRONTEND_REQUIREMENT",
+      "methodCandidate": "POST",
+      "endpointCandidate": "/api/v1/superadmin/plans/catalog",
+      "requestCandidate": "Complete validated fields; money + currency, nullable policy; server-generated id; lifecycle fields pending client agreement",
+      "headerCandidate": "Authorization, UUIDv4 Idempotency-Key",
+      "responseCandidate": "Persisted complete plan with id/revision; original success replay; exact wrapper data nesting pending",
+      "persistence": "Atomic owner write, durable retry, audit/outbox",
+      "tests": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*PlanSchema* (test-name reference; see exact retrieval ledger)",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*PreviewOnlyApiContract* (test-name reference; see exact retrieval ledger)",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*FullCapabilities* (test-name reference; see exact retrieval ledger)"
+      ],
+      "rules": [
+        "3",
+        "28",
+        "30",
+        "37",
+        "39A",
+        "41",
+        "67",
+        "82A",
+        "83",
+        "98",
+        "103",
+        "109",
+        "116"
+      ],
+      "filterSortPage": "Not a distinct filter/sort/page interaction",
+      "enumLookup": "See FD field matrix; static cycle/tier/support/backup enums; no live lookup contract",
+      "displayStates": "Observed local preview or route-level state; network behavior not active"
+    },
+    {
+      "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "actualFrontendHttp": "NONE; API disabled",
+      "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
+      "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
+      "asyncFileRealtime": "No active frontend feature; owner event/outbox metadata for successful create/update per approved record",
+      "status": "PENDING",
+      "testExecution": "NOT_RUN",
+      "id": "REQ-003",
+      "action": "Edit selected plan",
+      "fields": [
+        "FD01–FD21"
+      ],
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:44–47,54–101",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:56–79",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:147–155"
+      ],
+      "confidence": "STRONGLY_INFERRED_FRONTEND_REQUIREMENT",
+      "methodCandidate": "PUT",
+      "endpointCandidate": "/api/v1/superadmin/plans/catalog/:id",
+      "requestCandidate": "Stable id; full replacement of approved metadata; preserve snapshot/currency and protected edits when referenced",
+      "headerCandidate": "Authorization, UUIDv4 Idempotency-Key, exact quoted If-Match revision",
+      "responseCandidate": "Persisted full plan + revision, ETag, exact successful replay",
+      "persistence": "Atomic owner update; read-only subscription reference check; no subscription repricing",
+      "tests": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*PreviewOnlyApiContract* (test-name reference; see exact retrieval ledger)",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*PlanSchema* (test-name reference; see exact retrieval ledger)"
+      ],
+      "rules": [
+        "28",
+        "30",
+        "39A",
+        "41",
+        "67",
+        "82A",
+        "83",
+        "98",
+        "103",
+        "109"
+      ],
+      "filterSortPage": "Not a distinct filter/sort/page interaction",
+      "enumLookup": "See FD field matrix; static cycle/tier/support/backup enums; no live lookup contract",
+      "displayStates": "Observed local preview or route-level state; network behavior not active"
+    },
+    {
+      "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "actualFrontendHttp": "NONE; API disabled",
+      "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
+      "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
+      "asyncFileRealtime": "No active frontend feature; owner event/outbox metadata for successful create/update per approved record",
+      "status": "PENDING",
+      "testExecution": "NOT_RUN",
+      "id": "REQ-004",
+      "action": "Catalog summary KPIs",
+      "fields": [
+        "FD03",
+        "FD07",
+        "FD09"
+      ],
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogHeaderKpis.tsx:24–26,82,99,117,135"
+      ],
+      "confidence": "STRONGLY_INFERRED_FRONTEND_REQUIREMENT",
+      "methodCandidate": "GET",
+      "endpointCandidate": "Existing collection candidate; exact summary shape/route pending",
+      "requestCandidate": "Same authorized catalog scope; filter semantics pending",
+      "headerCandidate": "Authorization",
+      "responseCandidate": "total catalog records, configured popular-plan result, minimum monthly price + currency, max member capacity; empty semantics pending",
+      "persistence": "Authoritative aggregate over full agreed scope, not paginated subset or fixture",
+      "tests": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*FullCapabilities (fixtures only)* (test-name reference; see exact retrieval ledger)"
+      ],
+      "rules": [
+        "17",
+        "28",
+        "67",
+        "82A",
+        "94",
+        "109",
+        "114"
+      ],
+      "filterSortPage": "Not a distinct filter/sort/page interaction",
+      "enumLookup": "See FD field matrix; static cycle/tier/support/backup enums; no live lookup contract",
+      "displayStates": "Observed local preview or route-level state; network behavior not active"
+    },
+    {
+      "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "actualFrontendHttp": "NONE; API disabled",
+      "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
+      "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
+      "asyncFileRealtime": "No active frontend feature; owner event/outbox metadata for successful create/update per approved record",
+      "status": "PENDING",
+      "testExecution": "NOT_RUN",
+      "id": "REQ-005",
+      "action": "Three cycle prices and display switch",
+      "fields": [
+        "FD03",
+        "FD04",
+        "FD05"
+      ],
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:30,55–61",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:26–46",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogHeaderKpis.tsx:153–201"
+      ],
+      "confidence": "STRONGLY_INFERRED_FRONTEND_REQUIREMENT",
+      "methodCandidate": "GET/POST/PUT",
+      "endpointCandidate": "Existing catalog candidates",
+      "requestCandidate": "Exact explicit minor units; absent cycle price policy pending; no forced discount",
+      "headerCandidate": "Inherited operation",
+      "responseCandidate": "Three cycle amounts and currency; optional/null mapping pending; effective monthly display client-only",
+      "persistence": "Persist approved explicit prices; no unapproved automatic repricing",
+      "tests": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*FullCapabilities* (test-name reference; see exact retrieval ledger)"
+      ],
+      "rules": [
+        "67",
+        "73",
+        "82A",
+        "109"
+      ],
+      "filterSortPage": "Not a distinct filter/sort/page interaction",
+      "enumLookup": "See FD field matrix; static cycle/tier/support/backup enums; no live lookup contract",
+      "displayStates": "Observed local preview or route-level state; network behavior not active"
+    },
+    {
+      "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "actualFrontendHttp": "NONE; API disabled",
+      "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
+      "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
+      "asyncFileRealtime": "No active frontend feature; owner event/outbox metadata for successful create/update per approved record",
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "testExecution": "NOT_RUN",
+      "id": "REQ-006",
+      "action": "Three local presets",
+      "fields": [],
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:108–154"
+      ],
+      "confidence": "CLIENT_ONLY_OR_STATIC_BEHAVIOR",
+      "methodCandidate": "NONE",
+      "endpointCandidate": "NONE",
+      "requestCandidate": "Client prefill only",
+      "headerCandidate": "NONE",
+      "responseCandidate": "No API response",
+      "persistence": "No production seed or API requirement",
+      "tests": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*FullCapabilities* (test-name reference; see exact retrieval ledger)"
+      ],
+      "rules": [
+        "55",
+        "67"
+      ],
+      "filterSortPage": "Not a distinct filter/sort/page interaction",
+      "enumLookup": "See FD field matrix; static cycle/tier/support/backup enums; no live lookup contract",
+      "displayStates": "Observed local preview or route-level state; network behavior not active"
+    },
+    {
+      "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "actualFrontendHttp": "NONE; API disabled",
+      "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
+      "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
+      "asyncFileRealtime": "No active frontend feature; owner event/outbox metadata for successful create/update per approved record",
+      "status": "PENDING",
+      "testExecution": "NOT_RUN",
+      "id": "REQ-007",
+      "action": "Quotas, features and policy metadata",
+      "fields": [
+        "FD06–FD08",
+        "FD10–FD21"
+      ],
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalLimits.tsx:23–95",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalFeatures.tsx:19–49",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:69–84"
+      ],
+      "confidence": "STRONGLY_INFERRED_FRONTEND_REQUIREMENT",
+      "methodCandidate": "GET/POST/PUT",
+      "endpointCandidate": "Existing catalog candidates",
+      "requestCandidate": "Field constraints per schema; null/zero/storage/trial semantics pending",
+      "headerCandidate": "Inherited operation",
+      "responseCandidate": "Full fields, no silent defaults or loss",
+      "persistence": "Catalog metadata only; other owners enforce actual entitlements/usage",
+      "tests": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*PlanSchema* (test-name reference; see exact retrieval ledger)",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*FullCapabilities* (test-name reference; see exact retrieval ledger)"
+      ],
+      "rules": [
+        "3",
+        "39A",
+        "67",
+        "82A",
+        "83",
+        "108"
+      ],
+      "filterSortPage": "Not a distinct filter/sort/page interaction",
+      "enumLookup": "See FD field matrix; static cycle/tier/support/backup enums; no live lookup contract",
+      "displayStates": "Observed local preview or route-level state; network behavior not active"
+    },
+    {
+      "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "actualFrontendHttp": "NONE; API disabled",
+      "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
+      "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
+      "asyncFileRealtime": "No active frontend feature; owner event/outbox metadata for successful create/update per approved record",
+      "status": "PENDING",
+      "testExecution": "NOT_RUN",
+      "id": "REQ-008",
+      "action": "Configured popularity",
+      "fields": [
+        "FD09"
+      ],
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx:25,57–60",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogHeaderKpis.tsx:24,99",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:72"
+      ],
+      "confidence": "STRONGLY_INFERRED_FRONTEND_REQUIREMENT",
+      "methodCandidate": "GET/POST/PUT",
+      "endpointCandidate": "Existing catalog candidates",
+      "requestCandidate": "No editable popularity control; create false/edit retains in preview",
+      "headerCandidate": "Inherited operation",
+      "responseCandidate": "Configured flag, no fake subscriber telemetry; uniqueness/empty policy pending",
+      "persistence": "Plan owner metadata; no subscription aggregate inferred",
+      "tests": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*FullCapabilities* (test-name reference; see exact retrieval ledger)"
+      ],
+      "rules": [
+        "67",
+        "82A",
+        "118"
+      ],
+      "filterSortPage": "Not a distinct filter/sort/page interaction",
+      "enumLookup": "See FD field matrix; static cycle/tier/support/backup enums; no live lookup contract",
+      "displayStates": "Observed local preview or route-level state; network behavior not active"
+    },
+    {
+      "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "actualFrontendHttp": "NONE; API disabled",
+      "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
+      "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
+      "asyncFileRealtime": "No active frontend feature; owner event/outbox metadata for successful create/update per approved record",
+      "status": "PENDING",
+      "testExecution": "NOT_RUN",
+      "id": "REQ-009",
+      "action": "Detail lookup candidate",
+      "fields": [
+        "FD01–FD21"
+      ],
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/page.tsx:14–21",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogScreen.tsx:9–11",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/api/superadmin_plans_pricing_catalog.query_keys.ts:15–17"
+      ],
+      "confidence": "POSSIBLE_FRONTEND_REQUIREMENT",
+      "methodCandidate": "GET",
+      "endpointCandidate": "/api/v1/superadmin/plans/catalog/:id",
+      "requestCandidate": "Stable id; format json/rag per V1",
+      "headerCandidate": "Authorization",
+      "responseCandidate": "Complete plan detail, 404 when appropriate; no frontend detail route used",
+      "persistence": "Read-only owner; preserve existing backend API, do not invent new UI",
+      "tests": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*RouteContract* (test-name reference; see exact retrieval ledger)",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*QueryKeys* (test-name reference; see exact retrieval ledger)"
+      ],
+      "rules": [
+        "26",
+        "67",
+        "82A",
+        "83",
+        "117"
+      ],
+      "filterSortPage": "Not a distinct filter/sort/page interaction",
+      "enumLookup": "See FD field matrix; static cycle/tier/support/backup enums; no live lookup contract",
+      "displayStates": "Observed local preview or route-level state; network behavior not active"
+    },
+    {
+      "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "actualFrontendHttp": "NONE; API disabled",
+      "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
+      "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
+      "asyncFileRealtime": "No active frontend feature; owner event/outbox metadata for successful create/update per approved record",
+      "status": "PENDING",
+      "testExecution": "NOT_RUN",
+      "id": "REQ-010",
+      "action": "Loading/error/empty/auth/retry states",
+      "fields": [],
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/mocks/scenarios/SuperadminPlansPricingCatalogMockScenarios.ts:11–20",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/error.tsx:14–16",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/loading.tsx:10–19",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/not-found.tsx:11–30"
+      ],
+      "confidence": "STRONGLY_INFERRED_FRONTEND_REQUIREMENT",
+      "methodCandidate": "ALL",
+      "endpointCandidate": "Existing catalog candidates",
+      "requestCandidate": "Operation-specific validated input; network contract not active",
+      "headerCandidate": "Inherited operation",
+      "responseCandidate": "Canonical failures, safe messages, actual empty data, no synthetic success",
+      "persistence": "No separate table; shared HTTP/errors; no raw traces",
+      "tests": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*AsyncStateContract* (test-name reference; see exact retrieval ledger)",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*MockScenarioCatalog* (test-name reference; see exact retrieval ledger)",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*CanonicalMockScenarioHarness* (test-name reference; see exact retrieval ledger)"
+      ],
+      "rules": [
+        "28",
+        "64",
+        "67",
+        "82",
+        "98",
+        "101"
+      ],
+      "filterSortPage": "Not a distinct filter/sort/page interaction",
+      "enumLookup": "See FD field matrix; static cycle/tier/support/backup enums; no live lookup contract",
+      "displayStates": "Observed local preview or route-level state; network behavior not active"
+    },
+    {
+      "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "actualFrontendHttp": "NONE; API disabled",
+      "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
+      "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
+      "asyncFileRealtime": "No active frontend feature; owner event/outbox metadata for successful create/update per approved record",
+      "status": "NOT_A_BACKEND_REQUIREMENT",
+      "testExecution": "NOT_RUN",
+      "id": "REQ-011",
+      "action": "Close/cancel/preview toast",
+      "fields": [],
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:49–52,87–100",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:275–289"
+      ],
+      "confidence": "CLIENT_ONLY_OR_STATIC_BEHAVIOR",
+      "methodCandidate": "NONE",
+      "endpointCandidate": "NONE",
+      "requestCandidate": "Client only",
+      "headerCandidate": "NONE",
+      "responseCandidate": "No API result",
+      "persistence": "No mutation on cancel; local preview toast not durable success",
+      "tests": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*ConfirmHookContract* (test-name reference; see exact retrieval ledger)",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*PreviewOnlyApiContract* (test-name reference; see exact retrieval ledger)"
+      ],
+      "rules": [
+        "67"
+      ],
+      "filterSortPage": "Not a distinct filter/sort/page interaction",
+      "enumLookup": "See FD field matrix; static cycle/tier/support/backup enums; no live lookup contract",
+      "displayStates": "Observed local preview or route-level state; network behavior not active"
+    },
+    {
+      "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "actualFrontendHttp": "NONE; API disabled",
+      "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
+      "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
+      "asyncFileRealtime": "No active frontend feature; owner event/outbox metadata for successful create/update per approved record",
+      "status": "PENDING",
+      "testExecution": "NOT_RUN",
+      "id": "REQ-012",
+      "action": "Bounded query and RAG architectural support",
+      "fields": [],
+      "evidence": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/api/superadmin_plans_pricing_catalog.query_keys.ts:7–17",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/constants/superadmin_plans_pricing_catalog.constants.ts:3–8"
+      ],
+      "confidence": "POSSIBLE_FRONTEND_REQUIREMENT",
+      "methodCandidate": "GET",
+      "endpointCandidate": "Existing catalog candidate",
+      "requestCandidate": "Architecture 17/94: page, limit, format; bounded filter/sort/search allowlist to audit; no observed UI controls",
+      "headerCandidate": "Authorization; never Idempotency-Key",
+      "responseCandidate": "Canonical PaginationMeta; markdown for RAG; exact list projection pending",
+      "persistence": "Database-side bounded queries; no unbounded client reconstruction",
+      "tests": [
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*QueryKeys* (test-name reference; see exact retrieval ledger)",
+        "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/tests/*FullCapabilities* (test-name reference; see exact retrieval ledger)"
+      ],
+      "rules": [
+        "17",
+        "28",
+        "67",
+        "94",
+        "117"
+      ],
+      "filterSortPage": "Rule 17/94 required for growable list; frontend has no active controls",
+      "enumLookup": "See FD field matrix; static cycle/tier/support/backup enums; no live lookup contract",
+      "displayStates": "Observed local preview or route-level state; network behavior not active"
+    }
+  ],
+  "approvalCheckpoint": {
+    "retained": "Historical user-approved backend metadata design in backend/database-architecture/entity-phase1/phase13/plans-approved-metadata-activation-verification.json; no repeated approval for same backend semantics.",
+    "newDecisions": [],
+    "crossLayerGate": "Product policy approval is complete. Canonical frontend-owner commit/PR and mirror, exact aggregate envelope, verified host permission mapping/currency configuration and contract source remain missing. Section 2A read-only frontend.",
+    "globalGate": "Reconcile current global ownership approval and unmapped internal leaves without expanding active business scope.",
+    "next": "Await missing owner-controlled source evidence listed in Batch 1 formalExit. Do not repeat approved decisions or unchanged audit. Do not open further implementation files while Stage 1 hard stop remains; no Batch 2 start or false closure.",
+    "productPolicyApproval": {
+      "status": "APPROVED",
+      "date": "2026-12-07",
+      "decisionIds": [
+        "C03",
+        "C04",
+        "C05",
+        "C07",
+        "C08"
+      ],
+      "additionalCreatePolicies": [
+        "explicit verified currency selection",
+        "active true on deliberate create",
+        "isPopular false on create, preserved on edit"
+      ],
+      "ownership": "C12 active catalog and separate subscription owner",
+      "evidenceCommit": "f19d063f44381d49ce49a13bff4dd51f52030d08",
+      "handoff": "backend/database-architecture/plans-pricing-catalog-stage1/FRONTEND_CHANGE_REQUIRED.md",
+      "handoffBlob": "0f01ee463c457940c64d67bf7381ab60b1e60294",
+      "approvalText": "Approve all recommended Module 1 contract and ownership decisions. Prepare the exact frontend-owner handoff under Section 2A, resolve remaining mandatory gates, and execute all permitted backend work without repetitive pauses. Complete Module 1 before starting Module 2.",
+      "priorDecisions": [
+        {
+          "id": "C03",
+          "priorStatus": "OWNER_DECISION_REQUIRED",
+          "priorDecision": "Keep explicit stored cycle prices; propose omitted optional cycle = null/unavailable, not automatic sellable price. Preview fallback remains evidence, not approved production pricing. Confirm rounding and discount/absence semantics."
+        },
+        {
+          "id": "C04",
+          "priorStatus": "OWNER_DECISION_REQUIRED",
+          "priorDecision": "Recommend preserving current UI positive branch/member and price bounds at public boundary unless owner approves distinct unlimited/free semantics; null versus zero cannot be silently equated. Exact cross-field and currency-specific caps require agreement."
+        },
+        {
+          "id": "C05",
+          "priorStatus": "OWNER_DECISION_REQUIRED",
+          "priorDecision": "Retain approved exact storage bigint string wire. Recommend explicit decimal GB (1 GB=10^9 bytes) only if owner agrees; text, GiB, zero, null/unlimited and conversion behavior not mutually frozen."
+        },
+        {
+          "id": "C07",
+          "priorStatus": "OWNER_DECISION_REQUIRED",
+          "priorDecision": "Flag is configured metadata, not actual usage. Recommend nullable no popular result, deterministic ordering if multiple, exact active/all aggregate scope; no fabricated Standard or zero entry price. Confirm policy."
+        },
+        {
+          "id": "C08",
+          "priorStatus": "OWNER_DECISION_REQUIRED",
+          "priorDecision": "Schema shows 0–90 days and four tiers; no direct control for duration/tier beyond defaults/presets. Recommend retain explicit values, define freeTrial false / 0 / null rules; no silent defaults or automatic trial activation."
+        }
+      ]
+    }
+  },
+  "sourceWrites": {
+    "frontend": 0,
+    "businessCode": 0,
+    "migrations": 0,
+    "dependencies": 0
+  },
+  "stage2": "BATCH1_BOUNDED_REQUIREMENT_AND_DEPENDENCY_AUDIT_COMPLETE_FORMAL_GATE_OPEN",
+  "runtime": "NOT_RUN",
+  "notes": "Stage 1 does not require live services to read source; open gate is contract/owner evidence, not environment.",
+  "recovery": {
+    "date": "2026-12-07",
+    "reviewedRevision": "bfdfd1ac466ecfcb2e1162e26a69df63581ad0ba",
+    "promptGate": "V6.4 Section 7 and RBG approval hard stops; prior out-of-order review/repair cannot be certified; stop new source edits until gate clears",
+    "frontendEvidence": {
+      "canonicalFeatureBlob": "43125760d7c015b6832a44b285db7aaea6dd7ed5",
+      "apiBlob": "777159767fd1fadeb3e8a93121eda15158e53a1d",
+      "networkCallsEnabled": false,
+      "contractStatus": "BLOCKED_BY_SUPPLIED_SCOPE"
+    },
+    "handoff": "backend/database-architecture/plans-pricing-catalog-stage1/FRONTEND_CHANGE_REQUIRED.md",
+    "regressionRerun": {
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "scope": "Prior hash-matched local copies, parser/mapper/search SQL doubles only",
+      "logSha256": "e8272e81a7e8818876846470c6dade4076de1133f0d5f73126c6b209304c6863",
+      "currentGitCheckout": "FAILED_DNS",
+      "livePostgres": "NOT_RUN",
+      "liveRedis": "NOT_RUN",
+      "liveHttp": "NOT_RUN"
+    },
+    "newBusinessCodeWrites": 0,
+    "frontendWrites": 0,
+    "nextModuleStarted": false,
+    "latestStage1Restart": {
+      "sourceRevision": "edd39a18862504baf2b3b2e8239ea40e304fbd54",
+      "observedRequirementsFrozen": true,
+      "requirementsTotal": 59,
+      "mutualFreeze": false,
+      "formalGatePassed": false
+    }
+  },
+  "latestVerification": {
+    "sourceRevision": "5d3301b84ace56c4c86d3967552ac2b682ad0bdb",
+    "date": "2026-12-07",
+    "status": "ISOLATED_STRICT_TYPECHECK_AND_REGRESSIONS_PASSED",
+    "regression": {
+      "executed": 10,
+      "passed": 10,
+      "failed": 0,
+      "scope": "Actual local hash-matched parser/mapper and search repository with SQL doubles"
+    },
+    "typecheck": {
+      "status": "PASS",
+      "exitCode": 0,
+      "command": "tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --allowImportingTsExtensions <snapshot.domain.ts> <transport.domain.ts> <rag.mapper.ts> <search.repository.ts> <core/utils/pagination.utils.ts>",
+      "sourceFiles": 5,
+      "transitiveTypeFiles": 2,
+      "initialAttempt": "TS2307 due to two absent local type dependencies; restored exact existing source copies; rerun passed, no repository source modifications"
+    },
+    "gitBlobMatches": {
+      "snapshot.domain.ts": "3ac56b9c41053ca33ac9d150465ccd4cf22be2bd",
+      "transport.domain.ts": "dac6472dd8d60fe5a8272647daddb2f7897bd47e",
+      "rag.mapper.ts": "584d360d3ce61a818ba97ea2b37ae9c65ba45c72",
+      "search.repository.ts": "1cae56c24f89884f337febd4cf453bcb8b7a718d",
+      "types.ts": "53449d91fb271e0674467c6f630f6be18a778903",
+      "projection-regression.test.mjs": "1018204f81953d511f6ece1251069fd7bfb8e721",
+      "search.repository.test.mjs": "27a38aff2cdfc8753c3a00bbfdb5ba602fe8da30",
+      "core/types/pagination.types.ts": "46308d82d81c9f814074479580d03fce8e9121e2",
+      "core/utils/pagination.utils.ts": "fb3c265f3eeacc70f5706349b818ad90452b94ec"
+    },
+    "fullBuild": "NOT_RUN",
+    "liveDb": "NOT_RUN",
+    "liveRedis": "NOT_RUN",
+    "liveHttp": "NOT_RUN",
+    "checkout": "FAILED_DNS: Could not resolve host github.com",
+    "githubWorkflowFiles": 0,
+    "frontendContractUnchanged": true,
+    "qualification": "V6.4 lines 4101–4115 distinguish Stage 1 frontend-derived baseline freeze from Stage 2 mutual alignment. Missing API alone does not prohibit extraction of an observed frontend baseline. Stage 1 gate remains incomplete because exhaustive per-element semantic coverage and locked requirements denominator, global ownership discovery reconciliation and prior-order recovery are not fully evidenced. V1 Rule 67 still prohibits new implementation/DTO contract changes before mutual freeze. Earlier repairs retained, not certified. No new business policy, code edits or phase closure asserted.",
+    "nextAction": "Complete outstanding Stage 1 evidence and owner-approved canonical contract based on existing FRONTEND_CHANGE_REQUIRED.md; no new implementation before applicable gates. No other module started."
+  },
+  "contractFreezeStatus": "BLOCKED_BY_SUPPLIED_SCOPE",
+  "lockedBaseline": {
+    "file": "backend/database-architecture/plans-pricing-catalog-stage1/frozen-frontend-requirement-ledger.json",
+    "sourceRevision": "edd39a18862504baf2b3b2e8239ea40e304fbd54",
+    "requirements_total": 59,
+    "groupHeadersExcluded": 7,
+    "counts": {
+      "BACKEND_REQUIREMENT_CANDIDATE": 37,
+      "UNCERTAIN_REQUIREMENT": 4,
+      "NOT_A_BACKEND_REQUIREMENT": 18
+    },
+    "uiDataRequirements": 25,
+    "qualification": "Freeze observed requirements including missing/incomplete contract evidence; not mutual API agreement or complete global ownership. No new business edits."
+  },
+  "globalOwnershipReconciliation": {
+    "date": "2026-12-07",
+    "sourceRevision": "ceb9da961ecaa9d77e12d44b7bdbf1e08e325bca",
+    "status": "DOCUMENTARY_INVENTORY_RECONCILED_OWNER_APPROVAL_OPEN",
+    "scope": "Global lightweight documentary map only; no unrelated business implementation opened, no DDL or live schema inspected",
+    "evidence": {
+      "globalInventory": {
+        "path": "backend/database-architecture/plans-pricing-catalog-stage1/global-discovery-and-rule-inventory.json",
+        "blob": "a23df452062899528318032c51b9a9c463f6275e"
+      },
+      "registry": {
+        "path": "backend/database-architecture/data-architecture-registry.json",
+        "blob": "f3ae150ac356cc0283952c9545349c4f1cd77a5d"
+      },
+      "architecture": {
+        "path": "frontend/Ai_Web_Mobile_project_development_instruction_documentation/BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md",
+        "blob": "a3397c843163bb72461c6801e0cd3c67f333d79a",
+        "rules": [
+          "39A",
+          "39B",
+          "67"
+        ]
+      },
+      "frontendApiBlob": "777159767fd1fadeb3e8a93121eda15158e53a1d",
+      "frontendCanonicalBlob": "43125760d7c015b6832a44b285db7aaea6dd7ed5"
+    },
+    "routeCoverage": {
+      "pages": 61,
+      "leafRoutes": 42,
+      "mappedUniqueBackendLeaves": 57,
+      "duplicateMappings": 0,
+      "totalBackendLeaves": 59,
+      "unmappedInternalLeaves": [
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger",
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-posture"
+      ],
+      "unmappedDisposition": "Do not invent frontend routes or authorize internal capabilities; owner classification open."
+    },
+    "ownershipCoverage": {
+      "candidates": 76,
+      "candidateMaster": 74,
+      "candidateTenant": 2,
+      "registeredSource": 27,
+      "conditionalSource": 48,
+      "statuses": {
+        "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN": 75,
+        "NO_SEPARATE_TABLE_RECORDED": 1
+      },
+      "duplicatePhysicalOverlayKeys": [],
+      "orphanOverlayRows": [],
+      "scopeLabelDifferences": [
+        {
+          "logical": "tenant_database_registries",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "tenant_provisioning_attempts",
+          "candidateScope": "IMMUTABLE_AUDIT",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "user_login_attempts",
+          "candidateScope": "IMMUTABLE_AUDIT",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "platform_invoices",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "PLATFORM_SCOPED_LIBRARY_LINKED"
+        },
+        {
+          "logical": "platform_invoice_items",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "PLATFORM_SCOPED_LIBRARY_LINKED"
+        },
+        {
+          "logical": "ledger_journals",
+          "candidateScope": "IMMUTABLE_AUDIT",
+          "sourceScope": "PLATFORM_SCOPED"
+        },
+        {
+          "logical": "ledger_entries",
+          "candidateScope": "IMMUTABLE_AUDIT",
+          "sourceScope": "PLATFORM_SCOPED"
+        },
+        {
+          "logical": "platform_feature_defaults",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "security_ip_rules",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "security_login_policies",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "security_password_policies",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "security_mfa_policies",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "security_threat_records",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "backup_schedules",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "restore_drills",
+          "candidateScope": "IMMUTABLE_AUDIT",
+          "sourceScope": "PLATFORM_SCOPED"
+        },
+        {
+          "logical": "retention_rules",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "legal_holds",
+          "candidateScope": "IMMUTABLE_AUDIT",
+          "sourceScope": "PLATFORM_SCOPED"
+        },
+        {
+          "logical": "audit_logs",
+          "candidateScope": "IMMUTABLE_AUDIT",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "events_log",
+          "candidateScope": "IMMUTABLE_AUDIT",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "outbox_events",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "idempotency_keys",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "user_invitations",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "plan_feature_entitlements",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        }
+      ],
+      "scopeMissing": [
+        "payment_transaction_receipts",
+        "quota_requests",
+        "credit_notes"
+      ],
+      "qualification": "No duplicate physical keys within this documentary inventory, not a proof across all source or runtime. Scope label discrepancies require owner review; lifecycle labels and placement scopes need not be semantically identical."
+    },
+    "ownershipRows": [
+      {
+        "logical": "users",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "MASTER_GLOBAL",
+        "candidateOwner": "core:identity",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "users",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/identity",
+            "entity": "backend/src/core/identity/repositories/core-users.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "libraries",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "MASTER_GLOBAL",
+        "candidateOwner": "core:tenant-registry",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "libraries",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/tenant-registry",
+            "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "tenant_database_registries",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "core:tenant-registry",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "tenant_database_registries",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/tenant-registry",
+            "entity": "backend/src/core/tenant-registry/repositories/core-tenant-database-registries.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "tenant_provisioning_attempts",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "core:tenant-registry",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "tenant_provisioning_attempts",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/tenant-registry",
+            "entity": "backend/src/core/tenant-registry/repositories/core-tenant-provisioning-attempts.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "library_profiles",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "libraries-profile-configuration",
+        "source": [],
+        "status": "NO_SEPARATE_TABLE_RECORDED"
+      },
+      {
+        "logical": "onboarding_setups",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "libraries-onboarding-setup",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "superadmin_libraries_onboarding_setups",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/libraries-onboarding-setup",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-repositories/superadmin-libraries-onboarding-setup-onboarding-state.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "branches",
+        "candidateDb": "TENANT_DB",
+        "candidateScope": "GYM_SCOPED",
+        "candidateOwner": "external:tenant-branch-owner",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "branches",
+            "db": "TENANT_DB",
+            "scope": "GYM_SCOPED",
+            "owner": "superadmin/branches-overview",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "branch_manager_assignments",
+        "candidateDb": "TENANT_DB",
+        "candidateScope": "BRANCH_SCOPED",
+        "candidateOwner": "external:tenant-identity-branch-owner",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "branch_manager_assignments",
+            "db": "TENANT_DB",
+            "scope": "BRANCH_SCOPED",
+            "owner": "superadmin/branches-overview",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-manager-assignment.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "roles",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "MASTER_GLOBAL",
+        "candidateOwner": "core:authorization",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "roles",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/authorization",
+            "entity": "backend/src/core/authorization/repositories/core-roles.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "permissions",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "MASTER_GLOBAL",
+        "candidateOwner": "core:authorization",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "permissions",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/authorization",
+            "entity": "backend/src/core/authorization/repositories/core-permissions.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "permission_role_assignments",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "MASTER_GLOBAL",
+        "candidateOwner": "core:authorization",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "permission_role_assignments",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/authorization",
+            "entity": "backend/src/core/authorization/repositories/core-permission-role-assignments.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "role_user_assignments",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "MASTER_GLOBAL",
+        "candidateOwner": "core:authorization",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "role_user_assignments",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/authorization",
+            "entity": "backend/src/core/authorization/repositories/core-role-user-assignments.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "user_sessions",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "MASTER_GLOBAL",
+        "candidateOwner": "core:identity",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "user_sessions",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/identity",
+            "entity": "backend/src/core/identity/repositories/core-user-sessions.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "user_login_attempts",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "core:identity",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "user_login_attempts",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/identity",
+            "entity": "backend/src/core/identity/repositories/core-user-login-attempts.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "user_mfa_enrollments",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "MASTER_GLOBAL",
+        "candidateOwner": "core:identity",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "user_mfa_enrollments",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/identity",
+            "entity": "backend/src/core/identity/repositories/core-user-mfa-enrollments.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "saas_plans",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "plans-pricing-catalog",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "superadmin_saas_plans",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/plans-pricing-catalog",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN",
+        "activeModuleApproval": {
+          "status": "APPROVED_FOR_ACTIVE_MODULE_BOUNDARY_ONLY",
+          "ref": "f19d063f44381d49ce49a13bff4dd51f52030d08",
+          "authority": "sole existing catalog write/DDL owner; no new DDL authorized"
+        }
+      },
+      {
+        "logical": "saas_promotions",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "plans-promotions",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "superadmin_saas_promotions",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/plans-promotions",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-promotion.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "saas_subscriptions",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "subscriptions-overview",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "superadmin_saas_subscriptions",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/subscriptions-overview",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-subscription.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN",
+        "activeModuleApproval": {
+          "status": "APPROVED_FOR_ACTIVE_MODULE_BOUNDARY_ONLY",
+          "ref": "f19d063f44381d49ce49a13bff4dd51f52030d08",
+          "authority": "separate subscriptions owner; catalog read-only dependency"
+        }
+      },
+      {
+        "logical": "platform_invoices",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "billing-invoices",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "superadmin_billing_invoices",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED_LIBRARY_LINKED",
+            "owner": "superadmin/billing-invoices",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-invoice.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "platform_invoice_items",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "billing-invoices",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "superadmin_billing_invoice_items",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED_LIBRARY_LINKED",
+            "owner": "superadmin/billing-invoices",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-invoice-line-item.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "ledger_accounts",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "core:platform-financial-ledger",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "superadmin_accounting_ledger_accounts",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/accounting-financial-ledger",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-account.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "ledger_journals",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "core:platform-financial-ledger",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "superadmin_accounting_ledger_journals",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/accounting-financial-ledger",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-journal.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "ledger_entries",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "core:platform-financial-ledger",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "superadmin_accounting_ledger_entries",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/accounting-financial-ledger",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-entry.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "payment_transaction_receipts",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "billing-invoices",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_billing_payment_receipts",
+            "db": "MASTER_DB",
+            "scope": null,
+            "owner": "superadmin/billing-invoices",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-payment-receipt.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "feature_definitions",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "MASTER_GLOBAL",
+        "candidateOwner": "core:feature-governance",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "feature_definitions",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/feature-governance",
+            "entity": "backend/src/core/feature-governance/repositories/core-feature-definitions.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "platform_feature_defaults",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "features-overview",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_platform_feature_defaults",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "superadmin/features-overview",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-platform-feature-default.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "tenant_feature_overrides",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "features-tenant-overrides",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_tenant_feature_overrides",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/features-tenant-overrides",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-repositories/superadmin-features-tenant-overrides-tenant-feature-override.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "quota_requests",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "usage-quota-requests",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_usage_quota_requests",
+            "db": "MASTER_DB",
+            "scope": null,
+            "owner": "superadmin/usage-quota-requests",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-quota-request.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "security_ip_rules",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "security-ip-firewall",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_security_ip_rules",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "superadmin/security-ip-firewall",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-repositories/superadmin-security-ip-firewall-ip-rule.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "security_login_policies",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "security-login-security",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_security_login_policies",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "superadmin/security-login-security",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-repositories/superadmin-security-login-security-login-policy.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "security_password_policies",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "security-password-policy",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_security_password_policies",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "superadmin/security-password-policy",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-repositories/superadmin-security-password-policy-password-policy.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "security_mfa_policies",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "security-mfa",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_security_mfa_policies",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "superadmin/security-mfa",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-repositories/superadmin-security-mfa-mfa-policy.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "security_threat_records",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "security-threats",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_security_threat_records",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "superadmin/security-threats",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-repositories/superadmin-security-threats-threat-record.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "backup_schedules",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "backup-operations",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_backup_schedules",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "superadmin/backup-operations",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-schedule.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "backup_executions",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "backup-operations",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_backup_executions",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/backup-operations",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-execution.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "backup_snapshots",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "backup-operations",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_backup_snapshots",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/backup-operations",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-snapshot.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "restore_executions",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "restore-operations",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_restore_executions",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/restore-operations",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-repositories/superadmin-restore-operations-restore-execution.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "restore_drills",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "restore-operations",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_restore_drills",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/restore-operations",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-repositories/superadmin-restore-operations-restore-drill.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "import_preflights",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "import-migration",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_import_preflights",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/import-migration",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-preflight.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "import_batches",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "import-migration",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_import_batches",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/import-migration",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-batch.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "import_validation_issues",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "import-migration",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_import_validation_issues",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/import-migration",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-validation-issue.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "export_jobs",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "export-management",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_export_jobs",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/export-management",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-repositories/superadmin-export-management-export-job.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "retention_rules",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "data-archival-retention-policy",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_retention_rules",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "superadmin/data-archival-retention-policy",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-repositories/superadmin-data-archival-retention-policy-retention-rule.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "archive_records",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "data-archival-retention-policy",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_archive_records",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/data-archival-retention-policy",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-repositories/superadmin-data-archival-retention-policy-archive-record.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "legal_holds",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "data-archival-retention-policy",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_legal_holds",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/data-archival-retention-policy",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-repositories/superadmin-data-archival-retention-policy-legal-hold.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "integration_providers",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "integrations-providers",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_integrations_integration_providers",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/integrations-providers",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-repositories/superadmin-integrations-providers-provider.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "plan_provider_entitlements",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "integration-entitlements-plan-access",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_integration_entitlements_plan_provider_entitlements",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/integration-entitlements-plan-access",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-repositories/superadmin-integration-entitlements-plan-access-entitlement.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "api_keys",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "api-access-keys",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_api_access_api_keys",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/api-access-keys",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-repositories/superadmin-api-access-keys-api-key.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "api_rate_limit_policies",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "api-rate-limits-policy",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_api_rate_limits_api_rate_limit_policies",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/api-rate-limits-policy",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-repositories/superadmin-api-rate-limits-policy-api-rate-limit-policy.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "webhook_endpoints",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "webhooks-endpoints",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_webhooks_webhook_endpoints",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/webhooks-endpoints",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-repositories/superadmin-webhooks-endpoints-webhook-endpoint.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "webhook_deliveries",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "webhook-deliveries-retries",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_webhook_deliveries_webhook_deliveries",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/webhook-deliveries-retries",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries-webhook-delivery.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "webhook_delivery_attempts",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "webhook-deliveries-retries",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_webhook_deliveries_webhook_delivery_attempts",
+            "db": "MASTER_DB",
+            "scope": "IMMUTABLE_AUDIT",
+            "owner": "superadmin/webhook-deliveries-retries",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries-webhook-delivery-attempt.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "integration_diagnostic_events",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "core:observability",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "integration_diagnostic_events",
+            "db": "MASTER_DB",
+            "scope": "IMMUTABLE_AUDIT",
+            "owner": "core:observability",
+            "entity": "backend/src/core/observability/repositories/core-observability-integration-diagnostic-event.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "notices",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "communication-notices",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_communication_notices",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/communication-notices",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-notice.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "notice_audiences",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "communication-notices",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_communication_notice_audiences",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/communication-notices",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-notice-audience.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "notifications",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "notifications-overview-dispatch",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_notifications_notifications",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/notifications-overview-dispatch",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-repositories/superadmin-notifications-overview-dispatch-notification.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "notification_templates",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "notifications-templates",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_notifications_notification_templates",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/notifications-templates",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-repositories/superadmin-notifications-templates-notification-template.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "notification_template_channels",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "notifications-templates",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_notifications_notification_template_channels",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/notifications-templates",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-repositories/superadmin-notifications-templates-notification-template-channel.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "notification_delivery_attempts",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "notifications-delivery-logs",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_notifications_notification_delivery_attempts",
+            "db": "MASTER_DB",
+            "scope": "IMMUTABLE_AUDIT",
+            "owner": "superadmin/notifications-delivery-logs",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-repositories/superadmin-notifications-delivery-logs-notification-delivery-attempt.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "support_tickets",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "support-tickets",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_support_tickets",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/support-tickets",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "support_ticket_messages",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "support-tickets",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_support_ticket_messages",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/support-tickets",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket-message.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "support_ticket_attachments",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "support-tickets",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_support_ticket_attachments",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/support-tickets",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket-attachment.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "support_ticket_escalations",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "support-tickets",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_support_ticket_escalations",
+            "db": "MASTER_DB",
+            "scope": "IMMUTABLE_AUDIT",
+            "owner": "superadmin/support-tickets",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket-escalation.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "audit_logs",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "core:audit",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "audit_logs",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/audit",
+            "entity": "backend/src/core/audit/repositories/core-audit-logs.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "events_log",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "core:event-infrastructure",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "events_log",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/event-infrastructure",
+            "entity": "backend/src/core/event-infrastructure/repositories/core-events-log.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "outbox_events",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "core:event-infrastructure",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "outbox_events",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/event-infrastructure",
+            "entity": "backend/src/core/event-infrastructure/repositories/core-outbox-events.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "platform_settings",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "settings-general",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_settings_platform_settings",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/settings-general",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-repositories/superadmin-settings-general-platform-settings.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "branding_settings",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "settings-branding",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_settings_branding_settings",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/settings-branding",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-repositories/superadmin-settings-branding-branding-settings.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "library_configuration_defaults",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "settings-library-configuration",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_settings_library_configuration_defaults",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/settings-library-configuration",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-repositories/superadmin-settings-library-configuration-library-configuration-default.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "idempotency_keys",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "core:idempotency",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "idempotency_keys",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/idempotency",
+            "entity": "backend/src/core/idempotency/repositories/core-idempotency-keys.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "credit_notes",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "billing-invoices",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_billing_credit_notes",
+            "db": "MASTER_DB",
+            "scope": null,
+            "owner": "superadmin/billing-invoices",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-credit-note.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "promotion_redemptions",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "plans-promotions",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_plans_promotion_redemptions",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/plans-promotions",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-promotion-redemption.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "user_invitations",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "core:identity",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "user_invitations",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/identity",
+            "entity": "backend/src/core/identity/repositories/core-user-invitations.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "support_access_grants",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "core:authorization",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "support_access_grants",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "core:authorization",
+            "entity": "backend/src/core/authorization/repositories/core-authorization-support-access-grant.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "notification_recipients",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "notifications-overview-dispatch",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_notifications_notification_recipients",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/notifications-overview-dispatch",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-repositories/superadmin-notifications-overview-dispatch-notification-recipient.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "plan_feature_entitlements",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "features-overview",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_plan_feature_entitlements",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "superadmin/features-overview",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-plan-feature-entitlement.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      }
+    ],
+    "crossDbReferences": [
+      {
+        "from": "branches",
+        "to": "libraries",
+        "column": "gym_id",
+        "sourceDb": "TENANT_DB",
+        "targetDb": "MASTER_DB",
+        "sourceCandidateDb": "TENANT_DB",
+        "targetCandidateDb": "MASTER_DB",
+        "relation": "INDEXED_LOGICAL_UUID",
+        "constraintName": null,
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "from": "branch_manager_assignments",
+        "to": "libraries",
+        "column": "gym_id",
+        "sourceDb": "TENANT_DB",
+        "targetDb": "MASTER_DB",
+        "sourceCandidateDb": "TENANT_DB",
+        "targetCandidateDb": "MASTER_DB",
+        "relation": "INDEXED_LOGICAL_UUID",
+        "constraintName": null,
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "from": "branch_manager_assignments",
+        "to": "users",
+        "column": "user_id",
+        "sourceDb": "TENANT_DB",
+        "targetDb": "MASTER_DB",
+        "sourceCandidateDb": "TENANT_DB",
+        "targetCandidateDb": "MASTER_DB",
+        "relation": "INDEXED_LOGICAL_UUID",
+        "constraintName": null,
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "from": "role_user_assignments",
+        "to": "branches",
+        "column": "branch_ref_id",
+        "sourceDb": "MASTER_DB",
+        "targetDb": "TENANT_DB",
+        "sourceCandidateDb": "MASTER_DB",
+        "targetCandidateDb": "TENANT_DB",
+        "relation": "INDEXED_LOGICAL_UUID",
+        "constraintName": null,
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "from": "tenant_feature_overrides",
+        "to": "branches",
+        "column": "branch_ref_id",
+        "sourceDb": "MASTER_DB",
+        "targetDb": "TENANT_DB",
+        "sourceCandidateDb": "MASTER_DB",
+        "targetCandidateDb": "TENANT_DB",
+        "relation": "INDEXED_LOGICAL_UUID",
+        "constraintName": null,
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "from": "export_jobs",
+        "to": "branches",
+        "column": "branch_ref_id",
+        "sourceDb": "MASTER_DB",
+        "targetDb": "TENANT_DB",
+        "sourceCandidateDb": "MASTER_DB",
+        "targetCandidateDb": "TENANT_DB",
+        "relation": "INDEXED_LOGICAL_UUID",
+        "constraintName": null,
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "from": "notice_audiences",
+        "to": "branches",
+        "column": "branch_ref_id",
+        "sourceDb": "MASTER_DB",
+        "targetDb": "TENANT_DB",
+        "sourceCandidateDb": "MASTER_DB",
+        "targetCandidateDb": "TENANT_DB",
+        "relation": "INDEXED_LOGICAL_UUID",
+        "constraintName": null,
+        "status": "NOT_VERIFIED"
+      }
+    ],
+    "crossDbDocumentaryConsistency": true,
+    "crossDbQualification": "Registry representation only; actual indexed columns, application validation, same-database FKs and migration execution unverified.",
+    "openOwnerDecisions": [
+      {
+        "id": "D01",
+        "title": "Canonical tenant identity",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D02",
+        "title": "Global identity / RBAC",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D03",
+        "title": "Branch ownership",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D04",
+        "title": "SaaS billing",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D05",
+        "title": "Feature & settings ownership",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D06",
+        "title": "Shared notices / notifications",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D07",
+        "title": "Support and data resilience",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D08",
+        "title": "Integration/API keys/webhooks",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D09",
+        "title": "Analytics / usage",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D10",
+        "title": "Tenant operational dependencies",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D11",
+        "title": "Schema detail freeze",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D12",
+        "title": "Foundation / dependency approval",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D13",
+        "title": "Rule 102 names",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D14",
+        "title": "Rule 103 idempotency storage",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D15",
+        "title": "Conditional additions",
+        "status": "NOT_VERIFIED"
+      }
+    ],
+    "activeModuleDecisionIds": [
+      "C03",
+      "C04",
+      "C05",
+      "C07",
+      "C08",
+      "C12"
+    ],
+    "activeModuleAuthority": "USER_APPROVED: sole catalog owner MASTER_DB PLATFORM_SCOPED public.superadmin_saas_plans; separate subscriptions owner read-only dependency. No global unrelated ownership approval or DDL activation.",
+    "frontendGate": {
+      "canonicalBlocked": true,
+      "networkDisabled": true,
+      "contractFreeze": false,
+      "ownerApprovalRecorded": false,
+      "productOwnerApprovalRecorded": true,
+      "ownerApprovalQualification": "Canonical frontend owner revision absent; product owner approval is recorded separately."
+    },
+    "closure": {
+      "stage1GatePassed": false,
+      "stage2Started": false,
+      "rule67": "NOT_VERIFIED_FRONTEND_CHANGE_REQUIRED",
+      "frontendWrites": 0,
+      "businessCodeWrites": 0,
+      "migrationWrites": 0,
+      "testsExecutedThisPass": 0,
+      "liveRuntime": "NOT_RUN",
+      "nextModuleStarted": false
+    },
+    "activeModuleApprovalRef": "f19d063f44381d49ce49a13bff4dd51f52030d08"
+  },
+  "currentApprovalVerification": {
+    "sourceRevision": "f19d063f44381d49ce49a13bff4dd51f52030d08",
+    "baselineBlob": "681834cd8d61f9c8e9f9f8e2ebb7d1a4d281e48e",
+    "baselineCount": 59,
+    "immutableRequirementIds": true,
+    "approvedDecisionCount": 5,
+    "canonicalFrontendBlob": "43125760d7c015b6832a44b285db7aaea6dd7ed5",
+    "canonicalStillBlocked": true,
+    "apiBlob": "777159767fd1fadeb3e8a93121eda15158e53a1d",
+    "apiDisabled": true,
+    "mutualRule67": "NOT_VERIFIED",
+    "formalStage1Passed": false,
+    "stage2Started": false,
+    "businessCodeWrites": 0,
+    "frontendWrites": 0,
+    "testsExecuted": 0,
+    "nextModuleStarted": false
+  },
+  "readOnlyAuditTransition": {
+    "date": "2026-12-07",
+    "sourceRevision": "ba6685c503e7d3dd2ba6a63aa976bb48e33211ab",
+    "status": "OBSERVED_BASELINE_DISCOVERY_COMPLETE_FOR_READ_ONLY_COMPARISON",
+    "authority": "Execution V6.4 lines 4101–4115 and 4253–4275 distinguish frontend baseline extraction from Stage 2 comparison; Architecture V1 Rule 67 blocks implementation until mutual agreement. No blanket approval of unrelated owners or new business writes.",
+    "frontendTreeHashesMatched": 48,
+    "frontendFiles": 48,
+    "requirementsLocked": 59,
+    "globalRouteInventory": {
+      "frontendPages": 61,
+      "leafRoutes": 42,
+      "mappedBackendLeaves": 57,
+      "internalUnmappedLeaves": [
+        {
+          "name": "accounting-financial-ledger",
+          "classification": "Internal accounting owner documented in its dependencies.md; not a catalog endpoint or DDL owner."
+        },
+        {
+          "name": "data-resilience-posture",
+          "classification": "Unmapped backend-only leaf by tree metadata; no repository/entity/migration in leaf tree, no frontend contract inferred; outside active catalog."
+        }
+      ]
+    },
+    "database": {
+      "candidates": 76,
+      "master": 74,
+      "tenant": 2,
+      "documentaryOverlays": 75,
+      "noSeparateTable": 1,
+      "scopeDifferences": 23,
+      "missingScopeLabels": 3,
+      "qualification": "All owner/placement candidates mapped; discrepancies remain in global ledger for their respective owners. Active plan/subscription boundary approved; no global physical schema or unrelated lifecycle certification."
+    },
+    "historicalOrdering": "Prior violations remain recorded, not retroactively validated. Current pre-audit work inspected frontend, tree metadata, stack manifest and ownership documentation only; locked baseline and user approval persisted before implementation source comparison.",
+    "decision": "Proceed with bounded read-only Stage 2 comparison to surface actual gaps; do not execute any implementation fixes, create a fake contract mirror, or claim full global formal gate closure while owner evidence is open. User request explicitly authorizes permitted audit.",
+    "rule67": "NOT_VERIFIED_FRONTEND_CHANGE_REQUIRED",
+    "implementationGate": "BLOCKED_BY_SUPPLIED_SCOPE",
+    "globalFormalClosure": false,
+    "stage1FormalClosure": false,
+    "frontendWrites": 0,
+    "businessWrites": 0
+  },
+  "latestBoundedSourceAudit": {
+    "path": "backend/database-architecture/plans-pricing-catalog-stage1/bounded-source-audit.json",
+    "sourceRevision": "da04195ae26f9a11d87c1dd68cfbaeb8f9b612ec",
+    "leafInventory": 74,
+    "findings": 10,
+    "testsExecuted": 9,
+    "testsPassed": 4,
+    "testsFailed": 5,
+    "declaredColumnMatches": 23,
+    "ddlColumnCount": 27,
+    "checkAndIndexNamesMatched": 14,
+    "scaffoldTests": 8,
+    "rule67": "NOT_VERIFIED_FRONTEND_CHANGE_REQUIRED",
+    "frontendWrites": 0,
+    "businessCodeWrites": 0,
+    "nextModuleStarted": false,
+    "qualification": "Inventory includes all 74 leaf tree blobs; source inspection performed across main layer files, tests and documentation, plus specific dependency files. This is not exhaustive line-by-line architecture sweep or approved formal RBG plan; no formal Stage 2/Stage 3 closure. Rule 67 frontend agreement remains open."
+  },
+  "moduleBatchExecution": {
+    "version": 1,
+    "sourceRevision": "2f13b67d23db3325cee13732a0dcbcdbf787332a",
+    "mode": "MANUAL_ONE_BATCH_PER_TURN_USER_REQUESTED",
+    "total": 6,
+    "completed": 0,
+    "active": "M1-B01",
+    "batches": [
+      {
+        "id": "M1-B01",
+        "name": "Remaining audit and contract gate",
+        "status": "DELIVERABLES_COMPLETE_FORMAL_GATE_BLOCKED",
+        "findings": [
+          "M1-A06"
+        ],
+        "work": [
+          "Reuse locked 59 requirements and approved policies; do not repeat discovery",
+          "Complete remaining detailed source and dependency audit where permitted; reconcile historical/global gate evidence",
+          "Verify owner-controlled canonical frontend revision, exact response envelope, permission/currency binding",
+          "Publish consolidated formal RBG plan, including all newly verified findings"
+        ],
+        "completion": "Required gate evidence and complete audit/RBG plan published; owner-dependent missing evidence explicitly recorded; no false closure",
+        "result": {
+          "trace": "backend/database-architecture/plans-pricing-catalog-stage1/batch1-requirement-dependency-audit.json",
+          "plan": "backend/database-architecture/plans-pricing-catalog-stage1/RBG_PLAN.json",
+          "requirementsMapped": 59,
+          "auditAreasMapped": 26,
+          "findings": 14,
+          "newFindings": 4,
+          "frontendHashesMatched": 48,
+          "backendHashesMatched": 74,
+          "formalClosure": false,
+          "rule67": "NOT_VERIFIED",
+          "remaining": [
+            "Owner-controlled canonical frontend contract revision + exact aggregate envelope and host permission/currency configuration evidence",
+            "Formal global Stage 1/historical reconciliation and exhaustive Stage 2 verification before final executable repair plan approval"
+          ],
+          "businessCodeWrites": 0,
+          "frontendWrites": 0,
+          "testsExecuted": 0,
+          "deliverables": {
+            "requirementsTraceability": "COMPLETE_59_OF_59_DISPOSITION_MAP",
+            "auditAreaMap": "COMPLETE_26_OF_26_DISPOSITIONS",
+            "conditionalRepairPlan": "COMPLETE_14_FINDINGS_4_GROUPS",
+            "formalStage2": "NOT_COMPLETE",
+            "ownerHandoff": "COMPLETE_IN_FRONTEND_CHANGE_REQUIRED_MD",
+            "productDecisions": "APPROVED_NO_REPEAT"
+          },
+          "formalExit": {
+            "checkedAtRevision": "e5a8877017b6657381bbe13d7d2ef3a99a721425",
+            "gateStatus": "BLOCKED_BY_SUPPLIED_SCOPE",
+            "gates": [
+              {
+                "id": "B1-G01",
+                "kind": "OWNER_CONTROLLED_SOURCE",
+                "status": "BLOCKED_BY_SUPPLIED_SCOPE",
+                "path": "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/superadmin_plans_pricing_catalog_features.md",
+                "blob": "43125760d7c015b6832a44b285db7aaea6dd7ed5",
+                "observed": "BLOCKED_BY_SUPPLIED_SCOPE",
+                "acceptance": "Owner-published exact methods, paths, field schema, nullability, errors, auth, scope and full-catalog summary placement; canonical frontend commit provided."
+              },
+              {
+                "id": "B1-G02",
+                "kind": "OWNER_CONTROLLED_SOURCE",
+                "status": "BLOCKED_BY_SUPPLIED_SCOPE",
+                "path": "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/api/superadmin_plans_pricing_catalog.api.ts",
+                "blob": "777159767fd1fadeb3e8a93121eda15158e53a1d",
+                "observed": "CONTRACT_MISSING; networkCallsEnabled:false",
+                "acceptance": "Coordinated API client/types/schema and fail-closed host transport contract matching canonical document; runtime enabling not required merely to establish static agreement."
+              },
+              {
+                "id": "B1-G03",
+                "kind": "OWNER_CONTROLLED_SOURCE",
+                "status": "BLOCKED_BY_SUPPLIED_SCOPE",
+                "path": "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/config/superadmin_plans_pricing_catalog.url_config.ts",
+                "blob": "d885bb88eee378e6818553eda8395ddbd706ffbb",
+                "observed": "Empty API endpoint registry",
+                "acceptance": "Exact owner-approved endpoint constants consistent with frontend contract."
+              },
+              {
+                "id": "B1-G04",
+                "kind": "OWNER_CONTROLLED_SOURCE",
+                "status": "BLOCKED_BY_SUPPLIED_SCOPE",
+                "path": "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/mocks/handlers/SuperadminPlansPricingCatalogMockHandlers.ts",
+                "blob": "0b797dc4ac6bf6ffd98208e8dd01e6558b9774d9",
+                "observed": "Empty mock handler array",
+                "acceptance": "Coordinated mock handlers and contract tests matching owner-approved wire shapes; mock execution separate from production verification."
+              },
+              {
+                "id": "B1-G05",
+                "kind": "HOST_CONTRACT_SOURCE",
+                "status": "NOT_VERIFIED",
+                "observed": "Prior source audit confirms explicit host config input fields only; actual permission/currency mapping not supplied. Current name-based tree discovery found config source and historical verification, not an approved mapping artifact.",
+                "acceptance": "Non-secret owner-approved actual permission keys for list/detail/create/replace, verified host transport/header capabilities and configured currencies with minor-unit policy; no secrets requested."
+              },
+              {
+                "id": "B1-G06",
+                "kind": "FORMAL_ORDERING_AND_OWNERSHIP",
+                "status": "NOT_VERIFIED",
+                "observed": "Global lightweight documentary inventory exists, active owner approved; remaining scope/authority classifications and historical premature source reads retained. Prior bounded comparison is forensic evidence, not a formal Stage 2 pass.",
+                "acceptance": "Reconcile applicable ownership and restart sequencing under Stage 1 gate before further formal implementation audit. Preserve existing evidence; do not pretend earlier out-of-order work was compliant."
+              }
+            ],
+            "sourceLevelDisposition": {
+              "M1-A01": "SOURCE_LEVEL_FIX",
+              "M1-A02": "SOURCE_LEVEL_FIX",
+              "M1-A03": "BLOCKED_BY_SUPPLIED_SCOPE",
+              "M1-A04": "SOURCE_LEVEL_FIX",
+              "M1-A05": "SOURCE_LEVEL_FIX",
+              "M1-A06": "BLOCKED_BY_SUPPLIED_SCOPE",
+              "M1-A07": "SOURCE_LEVEL_FIX",
+              "M1-A08": "SOURCE_LEVEL_FIX",
+              "M1-A09": "SOURCE_LEVEL_FIX",
+              "M1-A10": "DEFERRED_TO_HOST_RUNTIME",
+              "M1-A11": "SOURCE_LEVEL_FIX",
+              "M1-A12": "SOURCE_LEVEL_FIX",
+              "M1-A13": "SOURCE_LEVEL_FIX",
+              "M1-A14": "SOURCE_LEVEL_FIX"
+            },
+            "dispositionCounts": {
+              "SOURCE_LEVEL_FIX": 11,
+              "BLOCKED_BY_SUPPLIED_SCOPE": 2,
+              "DEFERRED_TO_HOST_RUNTIME": 1
+            },
+            "qualification": "Classification describes the nature of each finding, not permission to repair. A10 has a separate missing static host mapping and dependency reproducibility concern (B1-G05); only live verification is deferred to host runtime. A12 new dependency requires separate Rule 77 approval if no existing approved mechanism. A02/A04/A08/A14 public contract bindings require Rule 67. A03 public search/filter requirements not evidenced; existing repository source is not authorization. No source repair in Batch 1. No repeated product approval, no whole-module percentage invented.",
+            "restartTrigger": "New owner-controlled canonical frontend and host evidence commit or formal owner scope/ordering reconciliation. Recheck only changed evidence and applicable gates; do not rerun unchanged inventory/requirement extraction.",
+            "formalBatchComplete": false,
+            "latestDeltaRecheck": {
+              "date": "2026-12-07",
+              "checkedAtRevision": "a4ff42b94311abff329a65eea03ec2768c219d97",
+              "previousCheckpoint": "1c964dbfb0f35c8c06758a94d62756a8783e1d47",
+              "compare": "https://github.com/apanaTimeWeb/temp_test/compare/1c964dbfb0f35c8c06758a94d62756a8783e1d47...a4ff42b94311abff329a65eea03ec2768c219d97",
+              "changedPaths": 24,
+              "frontendChanges": 0,
+              "gateBlobsUnchanged": [
+                {
+                  "id": "B1-G01",
+                  "blob": "43125760d7c015b6832a44b285db7aaea6dd7ed5"
+                },
+                {
+                  "id": "B1-G02",
+                  "blob": "777159767fd1fadeb3e8a93121eda15158e53a1d"
+                },
+                {
+                  "id": "B1-G03",
+                  "blob": "d885bb88eee378e6818553eda8395ddbd706ffbb"
+                },
+                {
+                  "id": "B1-G04",
+                  "blob": "0b797dc4ac6bf6ffd98208e8dd01e6558b9774d9"
+                }
+              ],
+              "gateChanges": 0,
+              "hostAndOwnershipEvidence": "No changed host configuration or ownership evidence in compared revisions; B1-G05 and B1-G06 remain NOT_VERIFIED.",
+              "catalogDelta": "Existing branch commit 9206d848392c07e1d6c4f3bde762721fa39673db describes an explicit Promise<HttpResult> detail-handler return annotation; one addition and one deletion in catalog HTTP boundary. Not a verified functional fix or contract approval. Prior source audit hash counts apply to its recorded revision, not current HEAD.",
+              "outOfScopeDelta": "22 test files outside active catalog were removed and one compiled Python cache file modified in the branch comparison. No edits or restoration of those paths undertaken; no assertion about their replacement or test coverage.",
+              "governingGate": "Execution V6.4 Stage 1 Freeze Gate, lines 4253–4273; no new implementation file audit or repair permitted before gate clearance and consolidated RBG approval.",
+              "decision": "Retain Batch 1 deliverables complete / formal exit blocked; no new product approval requested; Batch 2 untouched.",
+              "newBusinessWrites": 0,
+              "newFrontendWrites": 0,
+              "newTestsExecuted": 0
+            }
+          }
+        }
+      },
+      {
+        "id": "M1-B02",
+        "name": "Security, core integration and database",
+        "status": "PENDING",
+        "dependsOn": [
+          "M1-B01"
+        ],
+        "findings": [
+          "M1-A05",
+          "M1-A10"
+        ],
+        "work": [
+          "JWT/RBAC/platform scope, permissions, idempotency and transactional audit/outbox",
+          "Entity columns, constraints, indexes, FK and migration ordering",
+          "Repair event registry drift; verify master DB registration and host interfaces within approved scope"
+        ],
+        "completion": "Applicable approved source fixes and tests complete; static DB and security verification recorded; live checks run or explicitly deferred"
+      },
+      {
+        "id": "M1-B03",
+        "name": "Pricing and mutation validation",
+        "status": "PENDING",
+        "dependsOn": [
+          "M1-B02"
+        ],
+        "findings": [
+          "M1-A01",
+          "M1-A04"
+        ],
+        "work": [
+          "Exact prices and null optional cycles, approved quota/trial/currency policy",
+          "Unify request DTO, active transport and domain validation",
+          "Create/update, concurrency, historical subscription protection and regression tests"
+        ],
+        "completion": "Approved write behavior implemented; focused tests pass or precise execution limitation recorded"
+      },
+      {
+        "id": "M1-B04",
+        "name": "Read APIs, search and KPI",
+        "status": "PENDING",
+        "dependsOn": [
+          "M1-B03"
+        ],
+        "findings": [
+          "M1-A02",
+          "M1-A03"
+        ],
+        "work": [
+          "Authoritative full active catalog KPI, currency grouping and empty states",
+          "List/detail pagination and only approved filtering/sorting/search",
+          "Canonical response, RAG and mapper parity; query tests"
+        ],
+        "completion": "Approved query behavior implemented; full-scope KPI and query regression evidence"
+      },
+      {
+        "id": "M1-B05",
+        "name": "Automated tests and integration documentation",
+        "status": "PENDING",
+        "dependsOn": [
+          "M1-B04"
+        ],
+        "findings": [
+          "M1-A07",
+          "M1-A08",
+          "M1-A09"
+        ],
+        "work": [
+          "Resolve eight scaffold test paths with meaningful coverage or evidenced duplication disposition",
+          "Align mocks, fixtures, enums, requestId, errors; harness and applicable Postman/locales",
+          "Run available unit, integration, security and E2E/Selenium checks; complete feature docs and integration guide"
+        ],
+        "completion": "No unresolved source-level test scaffolds required for scope; actual results and explicit deferred runtime evidence"
+      },
+      {
+        "id": "M1-B06",
+        "name": "Final re-audit and closure",
+        "status": "PENDING",
+        "dependsOn": [
+          "M1-B05"
+        ],
+        "findings": [],
+        "work": [
+          "Re-run applicable 118-item/dynamic checklist, requirement traceability and physical verification ledgers",
+          "Run available full build, DB migrations, Redis, HTTP and regression verification",
+          "Reconcile all findings and deliver closure evidence on same branch"
+        ],
+        "completion": "All source-level fixes resolved and mandatory closure gates satisfied; host-only exceptions accurately labeled; no false complete status"
+      }
+    ],
+    "qualification": "Operational batch schedule, not formal RBG plan approval or mutual API freeze. Preserve 59 locked IDs and approved product/ownership decisions. Follow governing RBG dependency, approval and max 25 findings/18 touched files per execution turn; subdivide a batch only when required by safe scope. One batch per user-requested execution turn; complete its permitted work, record blockers honestly, commit evidence, do not start next batch until user asks. Module 2 remains out of scope."
+  }
+}

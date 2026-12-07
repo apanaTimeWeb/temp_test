@@ -1,0 +1,138 @@
+{
+  "status": "INTERNAL_DRAFT_VALIDATION_SOURCE_DELIVERED",
+  "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+  "closure": "NOT_VERIFIED",
+  "formalPhaseActivation": "BLOCKED_PENDING_PHASE12_CLOSURE",
+  "baselineCommit": "a568117150ed96353086bea9ccc131e93c3b7277",
+  "sourceCommit": "ee853c614f802b630ef71413dd77d4e6a741fe06",
+  "changedFiles": [
+    {
+      "filename": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+      "status": "modified",
+      "additions": 19,
+      "deletions": 0,
+      "changes": 19,
+      "previous_filename": null
+    },
+    {
+      "filename": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-read.test.ts",
+      "status": "modified",
+      "additions": 22,
+      "deletions": 1,
+      "changes": 23,
+      "previous_filename": null
+    },
+    {
+      "filename": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.ts",
+      "status": "modified",
+      "additions": 19,
+      "deletions": 0,
+      "changes": 19,
+      "previous_filename": null
+    },
+    {
+      "filename": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-read.test.ts",
+      "status": "modified",
+      "additions": 22,
+      "deletions": 1,
+      "changes": 23,
+      "previous_filename": null
+    }
+  ],
+  "verifiedLocalGitBlobs": [
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+      "sha": "3ac56b9c41053ca33ac9d150465ccd4cf22be2bd"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-read.repository.ts",
+      "sha": "13393bd7a975d662dc7fc6479496f6accc61c8be"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-read.service.ts",
+      "sha": "a2972150b7d89abe2b0624243ac6f921ede17edc"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-read.test.ts",
+      "sha": "67dfcd9a6842a7296dc523d9b06de9a419c5cd29"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.ts",
+      "sha": "a3ab9d77773d7eb93f884ad8cbebb8026735db88"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-read.repository.ts",
+      "sha": "7abc177d5ce192e236716f7f071edcdc7418c03f"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-read.service.ts",
+      "sha": "f896e53e1d6f8493d72a51639555af6240da69da"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-read.test.ts",
+      "sha": "68abf13d3aedbd29b944ad0afa437ab7726af72f"
+    }
+  ],
+  "implemented": [
+    "Complete exact persistence-shaped draft validation; no missing, extra, inherited, accessor, identity or revision fields accepted in draft",
+    "Reuses registered snapshot validation for exact bigint, nullable fields, discount union and trial coherence",
+    "Trusted current snapshot identity, exact revision matching, changed field detection and int32 revision exhaustion guard; no actual revision increment or SQL mutation"
+  ],
+  "verification": {
+    "localTestsPassed": 24,
+    "localTestsFailed": 0,
+    "newTestCases": 4,
+    "strictTypecheck": "PASS (eight Plans TypeScript files only)",
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "githubBlobsMatched": 8,
+    "testLogSha256": "ee41b9fdead945c1c3aa93df112704ab58ee56f97903f78a42ba90c343778c12",
+    "typecheckLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "commands": [
+      "node --experimental-transform-types --test <two local Plans read/unit test files>",
+      "tsc --strict --target es2022 --module nodenext --moduleResolution nodenext --noEmit --allowImportingTsExtensions --types node --typeRoots <global ts-node node types> <eight Plans TypeScript files>"
+    ],
+    "fullCheckout": "FAILED_DNS",
+    "fullBuild": "NOT_RUN",
+    "livePostgres": "NOT_RUN",
+    "realJWT_RBAC": "NOT_VERIFIED"
+  },
+  "frontend": {
+    "sha256": "9ad8462c3761465147a17ca87a25fca6ee449ffc85c43e7b72bf7d1f98d5c01d",
+    "crc": "PASS",
+    "writes": 0
+  },
+  "limitations": [
+    "Pure candidate preparation only, not wired to a write repository or controller; no DB concurrency safety claim",
+    "Revision comparison is against trusted snapshot, not atomic compare-and-swap",
+    "No new schema, permissions, pricing, rounding, subscription, or redemption rules introduced",
+    "Relevant architecture/execution excerpts and frontend evidence consulted, full canonical compliance not verified"
+  ],
+  "contractEvidence": {
+    "catalog": {
+      "adapter": "app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/api/superadmin_plans_pricing_catalog.api.ts",
+      "missing": [
+        "half-yearly price",
+        "quota/limit fields",
+        "feature flags",
+        "storage bytes",
+        "trial policy",
+        "support/backup/tier",
+        "isPopular"
+      ],
+      "conflict": "yearlyMinor is number and non-null in adapter, bigint string or null in registered snapshot"
+    },
+    "promotions": {
+      "adapter": "app/frontend_superadmin/superadmin_plans/plans_promotions/api/superadmin_plans_promotions.api.ts",
+      "missing": [
+        "discount kind",
+        "exact amount/currency or percentage",
+        "expiry",
+        "max uses",
+        "authoritative uses"
+      ],
+      "conflict": "description is non-null in adapter but nullable in registered entity; form expiry date has no approved instant conversion"
+    }
+  },
+  "next": "Do not repeat internal draft/read/harness work. Resolve recorded authoritative ownership and activation decisions before actual write and public transport implementation; no formal next-domain transition."
+}

@@ -1,0 +1,2215 @@
+{
+  "status": "PROPOSED_NOT_APPROVED",
+  "tables": [
+    {
+      "table": "users",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "libraries",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "tenant_database_registries",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "libraries"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "tenant_provisioning_attempts",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "libraries"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "library_profiles",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "libraries"
+      ],
+      "conditional": true
+    },
+    {
+      "table": "onboarding_setups",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "libraries"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "branches",
+      "database": "TENANT_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "branch_manager_assignments",
+      "database": "TENANT_DB",
+      "dependencies": [
+        "branches"
+      ],
+      "conditional": true
+    },
+    {
+      "table": "roles",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "permissions",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "permission_role_assignments",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "roles",
+        "permissions"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "role_user_assignments",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "roles",
+        "users",
+        "libraries"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "user_sessions",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "users"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "user_login_attempts",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "users"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "user_mfa_enrollments",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "users"
+      ],
+      "conditional": true
+    },
+    {
+      "table": "saas_plans",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "saas_promotions",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "saas_subscriptions",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "libraries",
+        "saas_plans"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "platform_invoices",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "libraries",
+        "saas_subscriptions"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "platform_invoice_items",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "platform_invoices"
+      ],
+      "conditional": true
+    },
+    {
+      "table": "ledger_accounts",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "libraries"
+      ],
+      "conditional": true
+    },
+    {
+      "table": "ledger_journals",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "ledger_entries",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "ledger_journals",
+        "ledger_accounts"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "payment_transaction_receipts",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "platform_invoices",
+        "ledger_journals"
+      ],
+      "conditional": true
+    },
+    {
+      "table": "feature_definitions",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": true
+    },
+    {
+      "table": "platform_feature_defaults",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "feature_definitions"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "tenant_feature_overrides",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "libraries",
+        "feature_definitions",
+        "users"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "quota_requests",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "libraries",
+        "users"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "security_ip_rules",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "users"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "security_login_policies",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "security_password_policies",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "security_mfa_policies",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "security_threat_records",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "backup_schedules",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "backup_executions",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "backup_schedules",
+        "libraries",
+        "users"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "backup_snapshots",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "backup_executions",
+        "libraries"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "restore_executions",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "backup_snapshots",
+        "libraries",
+        "users",
+        "audit_logs"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "restore_drills",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "backup_snapshots",
+        "users"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "import_preflights",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "libraries"
+      ],
+      "conditional": true
+    },
+    {
+      "table": "import_batches",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "libraries",
+        "import_preflights",
+        "backup_snapshots",
+        "users"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "import_validation_issues",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "import_preflights",
+        "import_batches"
+      ],
+      "conditional": true
+    },
+    {
+      "table": "export_jobs",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "libraries",
+        "users"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "retention_rules",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "archive_records",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "libraries",
+        "retention_rules"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "legal_holds",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "archive_records",
+        "users"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "integration_providers",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "plan_provider_entitlements",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "saas_plans",
+        "integration_providers"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "api_keys",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "api_rate_limit_policies",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "webhook_endpoints",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "webhook_deliveries",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "webhook_endpoints",
+        "events_log"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "webhook_delivery_attempts",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "webhook_deliveries"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "integration_diagnostic_events",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "integration_providers"
+      ],
+      "conditional": true
+    },
+    {
+      "table": "notices",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "users"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "notice_audiences",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "notices",
+        "libraries"
+      ],
+      "conditional": true
+    },
+    {
+      "table": "notifications",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "libraries",
+        "users"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "notification_templates",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "users"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "notification_template_channels",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "notification_templates"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "notification_delivery_attempts",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "notifications"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "support_tickets",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "libraries",
+        "users"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "support_ticket_messages",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "support_tickets",
+        "users"
+      ],
+      "conditional": true
+    },
+    {
+      "table": "support_ticket_attachments",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "support_tickets",
+        "support_ticket_messages"
+      ],
+      "conditional": true
+    },
+    {
+      "table": "support_ticket_escalations",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "support_tickets",
+        "users"
+      ],
+      "conditional": true
+    },
+    {
+      "table": "audit_logs",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "users",
+        "libraries"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "events_log",
+      "database": "MASTER_DB",
+      "dependencies": [
+        "libraries"
+      ],
+      "conditional": false
+    },
+    {
+      "table": "outbox_events",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "platform_settings",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "branding_settings",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": false
+    },
+    {
+      "table": "library_configuration_defaults",
+      "database": "MASTER_DB",
+      "dependencies": [],
+      "conditional": true
+    }
+  ],
+  "relations": [
+    {
+      "from": "tenant_database_registries",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "ONE_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_tenant_database_registries_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "tenant_provisioning_attempts",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_tenant_provisioning_attempts_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "library_profiles",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "ONE_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_library_profiles_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "onboarding_setups",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_onboarding_setups_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "branches",
+      "column": "gym_id",
+      "to": "libraries",
+      "nullable": false,
+      "sourceDatabase": "TENANT_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "INDEXED_LOGICAL_UUID",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "APPLICATION_VALIDATION_ONLY",
+      "constraintName": null,
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "branch_manager_assignments",
+      "column": "gym_id",
+      "to": "libraries",
+      "nullable": false,
+      "sourceDatabase": "TENANT_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "INDEXED_LOGICAL_UUID",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "APPLICATION_VALIDATION_ONLY",
+      "constraintName": null,
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "branch_manager_assignments",
+      "column": "branch_id",
+      "to": "branches",
+      "nullable": false,
+      "sourceDatabase": "TENANT_DB",
+      "targetDatabase": "TENANT_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_branch_manager_assignments_branches_branch_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": "Composite tenant-consistency constraint (gym_id,branch_id) must be validated before DDL."
+    },
+    {
+      "from": "branch_manager_assignments",
+      "column": "user_id",
+      "to": "users",
+      "nullable": false,
+      "sourceDatabase": "TENANT_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "INDEXED_LOGICAL_UUID",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "APPLICATION_VALIDATION_ONLY",
+      "constraintName": null,
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "permission_role_assignments",
+      "column": "role_id",
+      "to": "roles",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_permission_role_assignments_roles_role_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "permission_role_assignments",
+      "column": "permission_id",
+      "to": "permissions",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_permission_role_assignments_permissions_permission_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "role_user_assignments",
+      "column": "role_id",
+      "to": "roles",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_role_user_assignments_roles_role_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "role_user_assignments",
+      "column": "user_id",
+      "to": "users",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_role_user_assignments_users_user_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "role_user_assignments",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_role_user_assignments_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "role_user_assignments",
+      "column": "branch_ref_id",
+      "to": "branches",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "TENANT_DB",
+      "targetColumn": "id",
+      "relationType": "INDEXED_LOGICAL_UUID",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "APPLICATION_VALIDATION_ONLY",
+      "constraintName": null,
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "user_sessions",
+      "column": "user_id",
+      "to": "users",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_user_sessions_users_user_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "user_login_attempts",
+      "column": "user_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_user_login_attempts_users_user_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "user_mfa_enrollments",
+      "column": "user_id",
+      "to": "users",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_user_mfa_enrollments_users_user_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "saas_subscriptions",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_saas_subscriptions_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "saas_subscriptions",
+      "column": "plan_id",
+      "to": "saas_plans",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_saas_subscriptions_saas_plans_plan_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "platform_invoices",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_platform_invoices_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "platform_invoices",
+      "column": "subscription_id",
+      "to": "saas_subscriptions",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_platform_invoices_saas_subscriptions_subscription_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "platform_invoice_items",
+      "column": "invoice_id",
+      "to": "platform_invoices",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_platform_invoice_items_platform_invoices_invoice_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "ledger_accounts",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_ledger_accounts_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "ledger_journals",
+      "column": "reversal_of_id",
+      "to": "ledger_journals",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_ledger_journals_ledger_journals_reversal_of_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "ledger_entries",
+      "column": "journal_id",
+      "to": "ledger_journals",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_ledger_entries_ledger_journals_journal_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "ledger_entries",
+      "column": "account_id",
+      "to": "ledger_accounts",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_ledger_entries_ledger_accounts_account_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "payment_transaction_receipts",
+      "column": "invoice_id",
+      "to": "platform_invoices",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_payment_transaction_receipts_platform_invoices_invoice_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "payment_transaction_receipts",
+      "column": "journal_id",
+      "to": "ledger_journals",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_payment_transaction_receipts_ledger_journals_journal_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "platform_feature_defaults",
+      "column": "feature_id",
+      "to": "feature_definitions",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "ONE_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_platform_feature_defaults_feature_definitions_feature_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "tenant_feature_overrides",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_tenant_feature_overrides_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "tenant_feature_overrides",
+      "column": "branch_ref_id",
+      "to": "branches",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "TENANT_DB",
+      "targetColumn": "id",
+      "relationType": "INDEXED_LOGICAL_UUID",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "APPLICATION_VALIDATION_ONLY",
+      "constraintName": null,
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "tenant_feature_overrides",
+      "column": "feature_id",
+      "to": "feature_definitions",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_tenant_feature_overrides_feature_definitions_feature_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "tenant_feature_overrides",
+      "column": "updated_by_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_tenant_feature_overrides_users_updated_by_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "quota_requests",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_quota_requests_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "quota_requests",
+      "column": "submitted_by_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_quota_requests_users_submitted_by_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "quota_requests",
+      "column": "reviewed_by_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_quota_requests_users_reviewed_by_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "security_ip_rules",
+      "column": "added_by_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_security_ip_rules_users_added_by_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "backup_executions",
+      "column": "schedule_id",
+      "to": "backup_schedules",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_backup_executions_backup_schedules_schedule_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "backup_executions",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_backup_executions_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "backup_executions",
+      "column": "requested_by_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_backup_executions_users_requested_by_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "backup_snapshots",
+      "column": "execution_id",
+      "to": "backup_executions",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_backup_snapshots_backup_executions_execution_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "backup_snapshots",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_backup_snapshots_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "restore_executions",
+      "column": "snapshot_id",
+      "to": "backup_snapshots",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_restore_executions_backup_snapshots_snapshot_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "restore_executions",
+      "column": "target_library_id",
+      "to": "libraries",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_restore_executions_libraries_target_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "restore_executions",
+      "column": "operator_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_restore_executions_users_operator_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "restore_executions",
+      "column": "audit_log_id",
+      "to": "audit_logs",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_restore_executions_audit_logs_audit_log_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "restore_drills",
+      "column": "snapshot_id",
+      "to": "backup_snapshots",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_restore_drills_backup_snapshots_snapshot_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "restore_drills",
+      "column": "operator_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_restore_drills_users_operator_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "import_preflights",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_import_preflights_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "import_batches",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_import_batches_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "import_batches",
+      "column": "preflight_id",
+      "to": "import_preflights",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_import_batches_import_preflights_preflight_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "import_batches",
+      "column": "rollback_snapshot_id",
+      "to": "backup_snapshots",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_import_batches_backup_snapshots_rollback_snapshot_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "import_batches",
+      "column": "operator_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_import_batches_users_operator_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "import_validation_issues",
+      "column": "preflight_id",
+      "to": "import_preflights",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_import_validation_issues_import_preflights_preflight_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "import_validation_issues",
+      "column": "batch_id",
+      "to": "import_batches",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_import_validation_issues_import_batches_batch_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "export_jobs",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_export_jobs_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "export_jobs",
+      "column": "branch_ref_id",
+      "to": "branches",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "TENANT_DB",
+      "targetColumn": "id",
+      "relationType": "INDEXED_LOGICAL_UUID",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "APPLICATION_VALIDATION_ONLY",
+      "constraintName": null,
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "export_jobs",
+      "column": "requested_by_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_export_jobs_users_requested_by_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "archive_records",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_archive_records_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "archive_records",
+      "column": "retention_rule_id",
+      "to": "retention_rules",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_archive_records_retention_rules_retention_rule_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "legal_holds",
+      "column": "archive_record_id",
+      "to": "archive_records",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_legal_holds_archive_records_archive_record_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "legal_holds",
+      "column": "actor_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_legal_holds_users_actor_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "plan_provider_entitlements",
+      "column": "plan_id",
+      "to": "saas_plans",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_plan_provider_entitlements_saas_plans_plan_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "plan_provider_entitlements",
+      "column": "provider_id",
+      "to": "integration_providers",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_plan_provider_entitlements_integration_providers_provider_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "api_keys",
+      "column": "rotated_from_id",
+      "to": "api_keys",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_api_keys_api_keys_rotated_from_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "webhook_deliveries",
+      "column": "webhook_id",
+      "to": "webhook_endpoints",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_webhook_deliveries_webhook_endpoints_webhook_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "webhook_deliveries",
+      "column": "event_id",
+      "to": "events_log",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_webhook_deliveries_events_log_event_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": "Resolve event_id vs row id explicitly before FK."
+    },
+    {
+      "from": "webhook_delivery_attempts",
+      "column": "delivery_id",
+      "to": "webhook_deliveries",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_webhook_delivery_attempts_webhook_deliveries_delivery_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "integration_diagnostic_events",
+      "column": "provider_id",
+      "to": "integration_providers",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_integration_diagnostic_events_integration_providers_965ff94c",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "notices",
+      "column": "posted_by_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_notices_users_posted_by_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "notice_audiences",
+      "column": "notice_id",
+      "to": "notices",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_notice_audiences_notices_notice_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "notice_audiences",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_notice_audiences_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "notice_audiences",
+      "column": "branch_ref_id",
+      "to": "branches",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "TENANT_DB",
+      "targetColumn": "id",
+      "relationType": "INDEXED_LOGICAL_UUID",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "APPLICATION_VALIDATION_ONLY",
+      "constraintName": null,
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "notifications",
+      "column": "target_library_id",
+      "to": "libraries",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_notifications_libraries_target_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "notifications",
+      "column": "target_user_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_notifications_users_target_user_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "notification_templates",
+      "column": "modified_by_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_notification_templates_users_modified_by_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "notification_template_channels",
+      "column": "template_id",
+      "to": "notification_templates",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_notification_template_channels_notification_templat_4f878a99",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "notification_delivery_attempts",
+      "column": "notification_id",
+      "to": "notifications",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_notification_delivery_attempts_notifications_notification_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "support_tickets",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_support_tickets_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "support_tickets",
+      "column": "assignee_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_support_tickets_users_assignee_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "support_tickets",
+      "column": "contact_user_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_support_tickets_users_contact_user_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "support_ticket_messages",
+      "column": "ticket_id",
+      "to": "support_tickets",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_support_ticket_messages_support_tickets_ticket_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "support_ticket_messages",
+      "column": "sender_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_support_ticket_messages_users_sender_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "support_ticket_attachments",
+      "column": "ticket_id",
+      "to": "support_tickets",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_support_ticket_attachments_support_tickets_ticket_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "support_ticket_attachments",
+      "column": "message_id",
+      "to": "support_ticket_messages",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_support_ticket_attachments_support_ticket_messages__579c1d8e",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "support_ticket_escalations",
+      "column": "ticket_id",
+      "to": "support_tickets",
+      "nullable": false,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_support_ticket_escalations_support_tickets_ticket_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "support_ticket_escalations",
+      "column": "actor_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_support_ticket_escalations_users_actor_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "audit_logs",
+      "column": "actor_id",
+      "to": "users",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_audit_logs_users_actor_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "audit_logs",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_audit_logs_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "events_log",
+      "column": "library_id",
+      "to": "libraries",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_events_log_libraries_library_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    }
+  ],
+  "topologicalLayers": [
+    [
+      "api_keys",
+      "api_rate_limit_policies",
+      "backup_schedules",
+      "branches",
+      "branding_settings",
+      "feature_definitions",
+      "integration_providers",
+      "ledger_journals",
+      "libraries",
+      "library_configuration_defaults",
+      "outbox_events",
+      "permissions",
+      "platform_settings",
+      "retention_rules",
+      "roles",
+      "saas_plans",
+      "saas_promotions",
+      "security_login_policies",
+      "security_mfa_policies",
+      "security_password_policies",
+      "security_threat_records",
+      "users",
+      "webhook_endpoints"
+    ],
+    [
+      "archive_records",
+      "audit_logs",
+      "backup_executions",
+      "branch_manager_assignments",
+      "events_log",
+      "export_jobs",
+      "import_preflights",
+      "integration_diagnostic_events",
+      "ledger_accounts",
+      "library_profiles",
+      "notices",
+      "notification_templates",
+      "notifications",
+      "onboarding_setups",
+      "permission_role_assignments",
+      "plan_provider_entitlements",
+      "platform_feature_defaults",
+      "quota_requests",
+      "role_user_assignments",
+      "saas_subscriptions",
+      "security_ip_rules",
+      "support_tickets",
+      "tenant_database_registries",
+      "tenant_feature_overrides",
+      "tenant_provisioning_attempts",
+      "user_login_attempts",
+      "user_mfa_enrollments",
+      "user_sessions"
+    ],
+    [
+      "backup_snapshots",
+      "ledger_entries",
+      "legal_holds",
+      "notice_audiences",
+      "notification_delivery_attempts",
+      "notification_template_channels",
+      "platform_invoices",
+      "support_ticket_escalations",
+      "support_ticket_messages",
+      "webhook_deliveries"
+    ],
+    [
+      "import_batches",
+      "payment_transaction_receipts",
+      "platform_invoice_items",
+      "restore_drills",
+      "restore_executions",
+      "support_ticket_attachments",
+      "webhook_delivery_attempts"
+    ],
+    [
+      "import_validation_issues"
+    ]
+  ],
+  "selfReferences": [
+    {
+      "from": "ledger_journals",
+      "column": "reversal_of_id",
+      "to": "ledger_journals",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_ledger_journals_ledger_journals_reversal_of_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "api_keys",
+      "column": "rotated_from_id",
+      "to": "api_keys",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "PROPOSED_PHYSICAL_FK",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
+      "constraintName": "FK_api_keys_api_keys_rotated_from_id",
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    }
+  ],
+  "crossDatabaseReferences": [
+    {
+      "from": "branches",
+      "column": "gym_id",
+      "to": "libraries",
+      "nullable": false,
+      "sourceDatabase": "TENANT_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "INDEXED_LOGICAL_UUID",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "APPLICATION_VALIDATION_ONLY",
+      "constraintName": null,
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "branch_manager_assignments",
+      "column": "gym_id",
+      "to": "libraries",
+      "nullable": false,
+      "sourceDatabase": "TENANT_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "INDEXED_LOGICAL_UUID",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "APPLICATION_VALIDATION_ONLY",
+      "constraintName": null,
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "branch_manager_assignments",
+      "column": "user_id",
+      "to": "users",
+      "nullable": false,
+      "sourceDatabase": "TENANT_DB",
+      "targetDatabase": "MASTER_DB",
+      "targetColumn": "id",
+      "relationType": "INDEXED_LOGICAL_UUID",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": false,
+      "deleteBehavior": "APPLICATION_VALIDATION_ONLY",
+      "constraintName": null,
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "role_user_assignments",
+      "column": "branch_ref_id",
+      "to": "branches",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "TENANT_DB",
+      "targetColumn": "id",
+      "relationType": "INDEXED_LOGICAL_UUID",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "APPLICATION_VALIDATION_ONLY",
+      "constraintName": null,
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "tenant_feature_overrides",
+      "column": "branch_ref_id",
+      "to": "branches",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "TENANT_DB",
+      "targetColumn": "id",
+      "relationType": "INDEXED_LOGICAL_UUID",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "APPLICATION_VALIDATION_ONLY",
+      "constraintName": null,
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "export_jobs",
+      "column": "branch_ref_id",
+      "to": "branches",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "TENANT_DB",
+      "targetColumn": "id",
+      "relationType": "INDEXED_LOGICAL_UUID",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "APPLICATION_VALIDATION_ONLY",
+      "constraintName": null,
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    },
+    {
+      "from": "notice_audiences",
+      "column": "branch_ref_id",
+      "to": "branches",
+      "nullable": true,
+      "sourceDatabase": "MASTER_DB",
+      "targetDatabase": "TENANT_DB",
+      "targetColumn": "id",
+      "relationType": "INDEXED_LOGICAL_UUID",
+      "cardinality": "MANY_TO_ONE",
+      "parentOptional": true,
+      "deleteBehavior": "APPLICATION_VALIDATION_ONLY",
+      "constraintName": null,
+      "status": "NOT_VERIFIED",
+      "additionalGuard": null
+    }
+  ]
+}

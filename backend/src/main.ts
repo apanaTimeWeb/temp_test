@@ -1,0 +1,94 @@
+// RESPONSIBILITY: Start the approved, loopback-only Plans Nest host with fail-closed readiness and cleanup.
+// No automatic DDL, tenant connection creation, financial lifecycle, or credential issuance.
+import 'reflect-metadata';
+import { LibrariesOverviewModule } from './backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/libraries-overview.module.ts';
+import { bindLibraryRuntime } from './backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-runtime.factory.ts';
+import { CorePlatformAccessTokenService } from './core/identity/services/core-platform-access-token.service.ts';
+import { CorePlatformRequestService } from './core/http/services/core-platform-request.service.ts';
+import { CorePlatformRateLimitService } from './core/http/services/core-platform-rate-limit.service.ts';
+import { Logger } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { JwtService } from '@nestjs/jwt';
+import { Redis } from 'ioredis';
+import helmet from 'helmet';
+import { pathToFileURL } from 'node:url';
+import { AppModule } from './app.module.ts';
+import { readPlansHostConfig } from './core/host/config/core-plans-host.config.ts';
+import { createMasterDataSource } from './core/database/typeorm-master-data-source.ts';
+import { CoreHostReadinessService } from './core/host/services/core-host-readiness.service.ts';
+import { CorePlatformIngressMiddleware, type IngressRequest, type IngressResponse } from './core/http/middleware/core-platform-ingress.middleware.ts';
+import { CoreApiExceptionFilter } from './core/http/filters/core-api-exception.filter.ts';
+import { CoreIoredisCommandAdapter, type IoredisCommandClient } from './core/redis/adapters/core-ioredis-command.adapter.ts';
+import { CoreNoopRedisCommandAdapter } from './core/redis/adapters/core-noop-command.adapter.ts';
+import type { RedisLeaseCommandPort } from './core/idempotency/services/core-idempotency-redis-lease.service.ts';
+import { CoreResourceChangeOutboxDispatchService } from './core/event-infrastructure/services/core-resource-change-outbox-dispatch.service.ts';
+import { CoreResourceChangeOutboxWorker } from './core/event-infrastructure/services/core-resource-change-outbox-worker.service.ts';
+import { SuperadminPlansModule } from './backend-superadmin/superadmin-modules/superadmin-plans/superadmin-plans.module.ts';
+import { SuperadminSubscriptionsOverviewPlanReferenceRepository } from './backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-plan-reference.repository.ts';
+export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
+    const c = readPlansHostConfig(process.env), logger = new Logger('PlansHost'), source = createMasterDataSource(c.database, c.master);
+    const useRedis = process.env.REDIS_ENABLED !== 'false' && Boolean(c.redis?.url);
+    const redis = useRedis
+        ? new Redis(c.redis.url, { tls: { ca: c.redis.ca, rejectUnauthorized: true }, lazyConnect: true, connectTimeout: c.redis.connectTimeout, commandTimeout: c.redis.commandTimeout, enableOfflineQueue: false, autoResendUnfulfilledCommands: false, maxRetriesPerRequest: 0, retryStrategy: () => null })
+        : null;
+    redis?.on('error', () => logger.warn('REDIS.CLIENT.UNAVAILABLE'));
+    let readiness: CoreHostReadinessService | undefined, ingress: CorePlatformIngressMiddleware | undefined;
+    let app: NestExpressApplication | undefined, worker: CoreResourceChangeOutboxWorker | undefined, stopping: Promise<void> | undefined;
+    const stop = (): Promise<void> => stopping ??= (async () => { readiness?.beginDrain(); ingress?.beginDrain(); try { await worker?.stop(); } finally { try { await app?.close(); } finally { redis?.disconnect(); if (source.isInitialized) await source.destroy(); } } })();
+    try {
+        await source.initialize();
+        let activeRedis: Redis | null = null;
+        if (redis) {
+            try {
+                await redis.connect();
+                activeRedis = redis;
+            } catch {
+                logger.warn('REDIS.UNAVAILABLE.RUNNING_WITHOUT_REDIS');
+                redis.disconnect();
+            }
+        }
+        readiness = new CoreHostReadinessService(source, activeRedis, c.database.masterDatabase, c.permissionKeys, Boolean(c.libraries));
+        if (!(await readiness.check()).ready) throw Error('HOST.READINESS.FAILED');
+        const command: RedisLeaseCommandPort = activeRedis ? new CoreIoredisCommandAdapter(activeRedis) : new CoreNoopRedisCommandAdapter();
+        const gate = new CorePlatformIngressMiddleware(command, c.ingress); ingress = gate;
+        const plansRedisClient: IoredisCommandClient = activeRedis ?? {
+            status: 'ready',
+            options: { commandTimeout: 1000, enableOfflineQueue: false, autoResendUnfulfilledCommands: false, maxRetriesPerRequest: 0 },
+            call: (cmd: string, ...args: string[]) => command.sendCommand([cmd, ...args]),
+        };
+        const plans = await SuperadminPlansModule.register(source, new JwtService(), plansRedisClient, c.plans, new SuperadminSubscriptionsOverviewPlanReferenceRepository(c.database.masterDatabase), code => logger.warn(code));
+        let libraries;
+        if (c.libraries) {
+            const identity = new CorePlatformAccessTokenService(new JwtService(), c.plans.identity);
+            const requests = new CorePlatformRequestService(identity, new CorePlatformRateLimitService(command, c.plans.rate));
+            const runtime = await bindLibraryRuntime(source, identity, command, c.libraries, code => logger.warn(code));
+            libraries = LibrariesOverviewModule.register(identity, requests, runtime);
+        }
+        app = await NestFactory.create<NestExpressApplication>(AppModule.register(source, plans, readiness, libraries), { bodyParser: false, abortOnError: false, logger: ['error', 'warn', 'log'] });
+        const httpLogger = new Logger('HTTP');
+        app.use((req: { method?: string; originalUrl?: string; url?: string }, res: { statusCode?: number; on?(ev: string, cb: () => void): void }, next: () => void) => {
+            const startedAt = Date.now();
+            res.on?.('finish', () => {
+                const status = res.statusCode ?? 200;
+                const msg = `${req.method ?? 'GET'} ${req.originalUrl ?? req.url ?? '/'} ${status} - ${Date.now() - startedAt}ms`;
+                if (status >= 500) {
+                    httpLogger.error(msg);
+                } else if (status >= 400) {
+                    httpLogger.warn(msg);
+                } else {
+                    httpLogger.log(msg);
+                }
+            });
+            next();
+        });
+        app.set('trust proxy', false); app.use(helmet());
+        app.use((req: IngressRequest, res: IngressResponse, next: () => void) => { void gate.handle(req, res, next); });
+        app.useBodyParser('json', { limit: '128kb', strict: true }); app.useGlobalFilters(new CoreApiExceptionFilter());
+        const server = app.getHttpServer() as import('node:http').Server; server.headersTimeout = 10000; server.requestTimeout = 30000; server.keepAliveTimeout = 5000; server.maxHeadersCount = 100;
+        await app.listen(c.port, '127.0.0.1');
+        if (c.outbox.enabled) { worker = new CoreResourceChangeOutboxWorker(new CoreResourceChangeOutboxDispatchService(source, command, c.outbox), c.outbox, signal => { if (signal !== 'PUBLISHED') logger.warn(signal); }); worker.start(); }
+        logger.log('PLANS.HOST.STARTED_LOOPBACK'); return Object.freeze({ stop });
+    } catch { try { await stop(); } catch { logger.error('HOST.CLEANUP.FAILED'); } throw Error('HOST.STARTUP.FAILED'); }
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) { bootstrapPlansHost().then(host => { const stop = () => { void host.stop().then(() => { process.exitCode = 0; }, () => { process.exitCode = 1; }); }; process.once('SIGTERM', stop); process.once('SIGINT', stop); }).catch(() => { new Logger('PlansHost').error('HOST.STARTUP.FAILED'); process.exitCode = 1; }); }

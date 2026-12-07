@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {CoreFeatureFlagService,type FeatureFlagQuery} from '../core-feature-flag.service.ts';
+const query={libraryId:'11111111-1111-4111-8111-111111111111',featureKey:'feature',branchRefId:'22222222-2222-4222-8222-222222222222'};
+test('unbound service denies',async()=>assert.equal(await new CoreFeatureFlagService().isEnabled(query),false));
+test('provider failure denies',async()=>assert.equal(await new CoreFeatureFlagService({evaluate:async()=>{throw Error('unavailable')}}).isEnabled(query),false));
+test('delegates every scoped request without stale caching',async()=>{let n=0;const service=new CoreFeatureFlagService({evaluate:async q=>{assert.deepEqual(q,query);assert.ok(Object.isFrozen(q));return ++n===1;}});assert.equal(await service.isEnabled(query),true);assert.equal(await service.isEnabled(query),false);});
+test('malformed scopes deny before provider access',async()=>{let calls=0;const service=new CoreFeatureFlagService({evaluate:async()=>{calls++;return true;}});for(const input of [null,undefined,{}, {...query,libraryId:''},{...query,libraryId:123},{...query,branchRefId:''},{...query,branchRefId:null},{...query,featureKey:'bad key'},{...query,featureKey:'x'.repeat(129)},Object.create(query),{...query,get featureKey(){throw Error('getter');}}])assert.equal(await service.isEnabled(input as FeatureFlagQuery),false);assert.equal(calls,0);});
+test('extra actor and permission fields never cross provider boundary',async()=>{const service=new CoreFeatureFlagService({evaluate:async q=>{assert.deepEqual(q,query);return true;}});const input={...query,actorId:'spoofed',role:'superadmin',force:true};assert.equal(await service.isEnabled(input),true);});
+test('truthy nonboolean response cannot grant a feature',async()=>assert.equal(await new CoreFeatureFlagService({evaluate:async()=>1 as unknown as boolean}).isEnabled(query),false));

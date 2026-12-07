@@ -1,0 +1,51 @@
+{
+  "status": "CONDITIONAL_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+  "sourceCommit": "af714d3ce9c7340d815206b3b48cc2e29c16469b",
+  "verification": "backend/database-architecture/entity-phase1/phase7/quota-candidate-verification.json",
+  "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-quota-request.entity.ts",
+  "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-migrations/1796477000001-SuperadminUsageQuotaRequests-CreateConditionalQuotaRequests.ts",
+  "domain": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-domain/superadmin-usage-quota-requests-candidate.domain.ts",
+  "testPath": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-tests/unit/superadmin-usage-quota-requests-candidate.test.ts",
+  "registeredEntitySources": 27,
+  "conditionalEntitySources": 3,
+  "totalEntitySources": 30,
+  "remainingWithoutEntitySource": 45,
+  "noSeparateTable": 1,
+  "registeredMigrationSources": 16,
+  "conditionalMigrationSources": 2,
+  "totalMigrationSources": 18,
+  "phase7Scope": "Feature Governance, Usage & Quotas; quota request candidate only",
+  "closure": "NOT_VERIFIED",
+  "domainTestsPassed": 4,
+  "domainTestsFailed": 0,
+  "baselineCommit": "f5d23de9872dd2878d24681b4d758983d39b9578",
+  "rulesFile": "BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1(3).md",
+  "rulesSha256": "f457ef9536851560a50001bac97043f06fdf0ebe5aebdb0279cfd2f6a767550e",
+  "archiveSha256": "9ad8462c3761465147a17ca87a25fca6ee449ffc85c43e7b72bf7d1f98d5c01d",
+  "frontendEvidence": {
+    "route": "app/frontend_superadmin/superadmin_usage/usage_quota_requests",
+    "client": "GET list/kpis; POST :id/approve and :id/reject; approval sends approvedLimit and addonFeeMonthlyInr; no authoritative quota enforcement contract",
+    "overview": "12-resource UI projection; source owners and units not frozen"
+  },
+  "decisions": [
+    "Conditional MASTER_DB owner-local candidate; no active registration, all DML/TRUNCATE blocked by migration triggers; pending-only row check",
+    "Exact bigint decimal-string domain boundary; eight resource codes from UI; storage base unit and fractional conversion require approval",
+    "Required submitter identity; no direct quota, add-on charge or subscription changes; approval/rejection activation requires authorization, audit/outbox and transactional contract",
+    "Feature definitions/defaults/overrides remain unresolved; Rule 108 centralized resolution is infrastructure, not permission to duplicate feature business ownership"
+  ],
+  "runtime": {
+    "node": "22.16.0",
+    "testMethod": "Exact committed copies matched git hash-object; node --experimental-transform-types --test",
+    "domainBlob": "6c72d578df65b500e1900b78734bd12bfe0b065c",
+    "testBlob": "b4489e68b2619656a667503b9bcd3c285209801d",
+    "testsPassed": 4,
+    "testsFailed": 0,
+    "fullTypecheck": "NOT_RUN",
+    "postgres": "NOT_RUN",
+    "jest": "NOT_RUN",
+    "host": "NOT_BOUND",
+    "production": "NOT_ACTIVATED"
+  },
+  "rule67": "CLIENT_DECLARATIONS_VERIFIED; HOST_CONTRACT_NOT_FROZEN",
+  "rule77": "QUOTA_SOURCE_AND_BILLING_OWNER_CONTRACTS_OPEN"
+}

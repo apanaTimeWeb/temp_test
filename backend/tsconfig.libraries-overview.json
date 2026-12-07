@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.persistence.json",
+  "include": ["src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/libraries-overview.module.ts"]
+}

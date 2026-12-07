@@ -1,0 +1,44 @@
+import { Injectable } from '@nestjs/common';
+import type { SuperadminUsageQuotaRequestsQuotaRequestListResponseDto } from '../quota-requests-dto/superadmin-usage-quota-requests-quota-request-list-response.dto.ts';
+import type {
+  QuotaRequestRecord,
+  QuotaRequestsKpiSummary,
+} from '../quota-requests-types/superadmin-usage-quota-requests-types.ts';
+
+@Injectable()
+export class SuperadminUsageQuotaRequestsResponseMapper {
+  computeKpis(items: readonly QuotaRequestRecord[]): QuotaRequestsKpiSummary {
+    let pendingCount = 0;
+    let approvedCount = 0;
+    let rejectedCount = 0;
+    let totalAddonMrrInr = 0;
+
+    for (const item of items) {
+      if (item.status === 'PENDING') pendingCount += 1;
+      else if (item.status === 'APPROVED') {
+        approvedCount += 1;
+        totalAddonMrrInr += item.addonFeeMonthlyInr;
+      } else if (item.status === 'REJECTED') rejectedCount += 1;
+    }
+
+    return Object.freeze({
+      totalRequests: items.length,
+      pendingCount,
+      approvedCount,
+      rejectedCount,
+      totalAddonMrrInr: Math.round(totalAddonMrrInr * 100) / 100,
+    });
+  }
+
+  toListResponse(
+    items: readonly QuotaRequestRecord[],
+    allItems?: readonly QuotaRequestRecord[],
+  ): SuperadminUsageQuotaRequestsQuotaRequestListResponseDto {
+    return {
+      items,
+      total: items.length,
+      summary: this.computeKpis(allItems ?? items),
+      generatedAt: new Date().toISOString(),
+    };
+  }
+}

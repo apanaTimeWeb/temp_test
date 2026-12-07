@@ -1,0 +1,196 @@
+{
+  "status": "CONDITIONAL_ENTITY_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+  "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "08b86e8ab47cb4115c340c50927e1b571acf44a3",
+  "addedEntitySources": 4,
+  "addedMigrationSources": 2,
+  "addedDomainSources": 2,
+  "addedUnitTestFiles": 4,
+  "registeredEntitySources": 27,
+  "conditionalEntitySources": 24,
+  "totalEntitySources": 51,
+  "remainingWithoutEntitySource": 24,
+  "noSeparateTable": 1,
+  "registeredMigrationSources": 16,
+  "conditionalMigrationSources": 16,
+  "totalMigrationSources": 32,
+  "verification": "backend/database-architecture/entity-phase1/phase9/transfer-source-verification.json",
+  "phase10": "NOT_STARTED",
+  "rows": [
+    {
+      "logical": "import_preflights",
+      "physical": "superadmin_import_preflights",
+      "db": "MASTER_DB",
+      "scope": "PLATFORM_SCOPED",
+      "owner": "superadmin/import-migration",
+      "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-preflight.entity.ts",
+      "className": "SuperadminImportMigrationImportPreflightEntity",
+      "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-migrations/1796477600001-SuperadminImportMigration-CreateConditionalTransfer.ts",
+      "activation": "BLOCKED",
+      "phase": 9,
+      "columns": 15,
+      "foreignKeys": 1,
+      "checks": 6,
+      "indexes": 2,
+      "unique": 1
+    },
+    {
+      "logical": "import_batches",
+      "physical": "superadmin_import_batches",
+      "db": "MASTER_DB",
+      "scope": "PLATFORM_SCOPED",
+      "owner": "superadmin/import-migration",
+      "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-batch.entity.ts",
+      "className": "SuperadminImportMigrationImportBatchEntity",
+      "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-migrations/1796477600001-SuperadminImportMigration-CreateConditionalTransfer.ts",
+      "activation": "BLOCKED",
+      "phase": 9,
+      "columns": 18,
+      "foreignKeys": 3,
+      "checks": 8,
+      "indexes": 3,
+      "unique": 2
+    },
+    {
+      "logical": "import_validation_issues",
+      "physical": "superadmin_import_validation_issues",
+      "db": "MASTER_DB",
+      "scope": "PLATFORM_SCOPED",
+      "owner": "superadmin/import-migration",
+      "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-validation-issue.entity.ts",
+      "className": "SuperadminImportMigrationImportValidationIssueEntity",
+      "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-migrations/1796477600001-SuperadminImportMigration-CreateConditionalTransfer.ts",
+      "activation": "BLOCKED",
+      "phase": 9,
+      "columns": 12,
+      "foreignKeys": 3,
+      "checks": 7,
+      "indexes": 3,
+      "unique": 0
+    },
+    {
+      "logical": "export_jobs",
+      "physical": "superadmin_export_jobs",
+      "db": "MASTER_DB",
+      "scope": "PLATFORM_SCOPED",
+      "owner": "superadmin/export-management",
+      "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-repositories/superadmin-export-management-export-job.entity.ts",
+      "className": "SuperadminExportManagementExportJobEntity",
+      "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-migrations/1796477600002-SuperadminExportManagement-CreateConditionalTransfer.ts",
+      "activation": "BLOCKED",
+      "phase": 9,
+      "columns": 19,
+      "foreignKeys": 2,
+      "checks": 13,
+      "indexes": 4,
+      "unique": 1
+    }
+  ],
+  "sourcePaths": [
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-preflight.entity.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-batch.entity.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-validation-issue.entity.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-repositories/superadmin-export-management-export-job.entity.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-migrations/1796477600001-SuperadminImportMigration-CreateConditionalTransfer.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-migrations/1796477600002-SuperadminExportManagement-CreateConditionalTransfer.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-domain/superadmin-import-migration-metadata.domain.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-domain/superadmin-export-management-metadata.domain.ts"
+  ],
+  "testPaths": [
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-tests/unit/superadmin-import-migration-conditional-transfer.test.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-tests/unit/superadmin-export-management-conditional-transfer.test.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-tests/unit/superadmin-import-migration-metadata.test.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-tests/unit/superadmin-export-management-metadata.test.ts"
+  ],
+  "decisions": "Phase 9 transfer continuation: four conditional metadata tables. Import preflight/batch/issue links use same-library composite foreign keys; validation issue belongs to exactly one parent. Duplicate identifier storage prohibited until an approved privacy-preserving contract; field/message redaction still needs verified host. Rollback snapshot and branch IDs are logical references pending owner proof, not cross-database FKs. No uploaded bytes, passwords, public URLs, provider execution, import overwrite, rollback, export or download authority implemented. Preflight/batch count categories may overlap; validate each independently. Export selection uses frontend vocabulary; native pure domain rejects duplicate selections; database only validates array shape and allowed vocabulary. No activation without provider custody, verified actor/RBAC, tenant branch ownership, idempotency, audit, snapshot binding, cancellation semantics, retention, privacy and Rule 67/77 closure. Import preflight/issue durable-table applicability remains conditional; registry denominator remains historical, not final table count.",
+  "verificationDetails": {
+    "nativeDomainTests": {
+      "command": "node --experimental-transform-types --test */*-tests/unit/*.test.ts",
+      "passed": 6,
+      "failed": 0,
+      "scope": "Two pure owner-local domains and two tests, exact committed blobs matched local git hash-object.",
+      "localRemoteBlobMatches": 4
+    },
+    "strictDomainTypecheck": {
+      "command": "tsc --strict --noEmit --target es2022 --module nodenext --allowImportingTsExtensions */*-domain/*.domain.ts",
+      "status": "PASS"
+    },
+    "expectedLocalBlobHashes": {
+      "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-domain/superadmin-import-migration-metadata.domain.ts": "cb7513b0a55138510bf655cfe9ae60986960afaf",
+      "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-tests/unit/superadmin-import-migration-metadata.test.ts": "b561a0ed6831804bd542b74a0bb3b6c885afe429",
+      "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-domain/superadmin-export-management-metadata.domain.ts": "9f63f006b4acbdcfa7558dd958a7034944eb6d8a",
+      "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-tests/unit/superadmin-export-management-metadata.test.ts": "6ac6787931af5d1786c2b95275e4517b51a489b5"
+    },
+    "migrationTests": "DEFERRED_TO_HOST_RUNTIME",
+    "fullBuild": "DEFERRED_TO_HOST_RUNTIME",
+    "postgres": "DEFERRED_TO_HOST_RUNTIME",
+    "checkoutProbe": "git ls-remote failed: Could not resolve host: github.com",
+    "staticReadback": {
+      "entityPaths": 4,
+      "migrations": 2,
+      "writeAndTruncateGuards": 4,
+      "rollbackLocks": 4,
+      "activeConditionalRegistrations": 0,
+      "typescriptFiles": 12,
+      "typescriptAdded": 582,
+      "typescriptRemoved": 8,
+      "frontendTree": "ed45c98147b0c465eb0216aae3a8f6bfe25a33d0",
+      "frontendChanged": false,
+      "scope": "Literal source readback, not live DB constraint verification"
+    }
+  },
+  "remaining": "Phase 9 transfer continuation: four conditional metadata tables. Import preflight/batch/issue links use same-library composite foreign keys; validation issue belongs to exactly one parent. Duplicate identifier storage prohibited until an approved privacy-preserving contract; field/message redaction still needs verified host. Rollback snapshot and branch IDs are logical references pending owner proof, not cross-database FKs. No uploaded bytes, passwords, public URLs, provider execution, import overwrite, rollback, export or download authority implemented. Preflight/batch count categories may overlap; validate each independently. Export selection uses frontend vocabulary; native pure domain rejects duplicate selections; database only validates array shape and allowed vocabulary. No activation without provider custody, verified actor/RBAC, tenant branch ownership, idempotency, audit, snapshot binding, cancellation semantics, retention, privacy and Rule 67/77 closure. Import preflight/issue durable-table applicability remains conditional; registry denominator remains historical, not final table count.",
+  "frontendChanged": false,
+  "sourceCommit": "37c81dc6a811f9f80db533b05540df4ea43296be",
+  "sourceManifest": [
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-domain/superadmin-export-management-metadata.domain.ts",
+      "sha": "9f63f006b4acbdcfa7558dd958a7034944eb6d8a"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-migrations/1796477600002-SuperadminExportManagement-CreateConditionalTransfer.ts",
+      "sha": "93580c865fabd1f7261a17596c0d9c31499c9dbc"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-repositories/superadmin-export-management-export-job.entity.ts",
+      "sha": "0ad82b3a1b75c2a1dba63da0a1345b36b6f9e55f"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-tests/unit/superadmin-export-management-conditional-transfer.test.ts",
+      "sha": "a753b54d4fb9f09d7b912cc18998d8af670d6db1"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-tests/unit/superadmin-export-management-metadata.test.ts",
+      "sha": "6ac6787931af5d1786c2b95275e4517b51a489b5"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-domain/superadmin-import-migration-metadata.domain.ts",
+      "sha": "cb7513b0a55138510bf655cfe9ae60986960afaf"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-migrations/1796477600001-SuperadminImportMigration-CreateConditionalTransfer.ts",
+      "sha": "5cec43e1420b6db67d4b8a58493f59345efc0e38"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-batch.entity.ts",
+      "sha": "8db22d92a3b3f2aac4f4211b248aa1e17dc4bdd5"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-preflight.entity.ts",
+      "sha": "4fe4bab1e70ca9cd91b187db8a7592196e5183af"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-validation-issue.entity.ts",
+      "sha": "c4828b50f7071fcdefbf144ef0babf6491e6e5e2"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-tests/unit/superadmin-import-migration-conditional-transfer.test.ts",
+      "sha": "92d7c7c96257f570768481d9b990a5d436a3d743"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-tests/unit/superadmin-import-migration-metadata.test.ts",
+      "sha": "b561a0ed6831804bd542b74a0bb3b6c885afe429"
+    }
+  ]
+}

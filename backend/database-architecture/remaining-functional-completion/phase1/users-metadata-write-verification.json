@@ -1,0 +1,34 @@
+{
+  "baselineCommit": "16c35c45a5d9cde3e21546962ab0de71ab82403b",
+  "sourcePaths": [
+    "backend/src/core/identity/repositories/core-identity-admin-profile-write.repository.ts",
+    "backend/src/core/authorization/repositories/core-authorization-role-description-write.repository.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-user-update.service.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-services/superadmin-users-roles-permissions-role-update.service.ts",
+    "backend/src/core/authorization/tests/core-phase1-metadata-write.test.ts"
+  ],
+  "scope": "Conditional internal metadata writes; no credential, lifecycle, privilege or system role mutation",
+  "testsWritten": 5,
+  "testsExecuted": 5,
+  "fullBuild": "NOT_RUN",
+  "livePostgres": "NOT_RUN",
+  "liveRedis": "NOT_RUN",
+  "roleEventContract": "PROPOSED_HOST_UNBOUND",
+  "publicApi": "NOT_VERIFIED",
+  "closure": "NOT_VERIFIED",
+  "frontendWrites": 0,
+  "entityOrMigrationChanges": 0,
+  "newDependencies": 0,
+  "sourceCommit": "cc0d58bca25245eac0781159d3a63f341810d55c",
+  "testsPassed": 5,
+  "testsFailed": 0,
+  "testScope": "Node 22.16.0 isolated repository SQL doubles; exact repository/test/policy blobs verified",
+  "matchedGitBlobs": [
+    "569ef3e7fa1063a767c0ba36f3a261ed386c4039",
+    "51c7475cd23ab2e587aa8811fe3d8d4a0f8f25fa",
+    "98e624b090aee7a971fc31e9ed37cb2435dd5a1a",
+    "e679d31baec5d678e86c388480e581d7d962f104"
+  ],
+  "serviceCompositionTests": "NOT_RUN",
+  "checkout": "BLOCKED_DNS"
+}

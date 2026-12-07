@@ -1,0 +1,15 @@
+// RESPONSIBILITY: Internal advisory quote composition only. No route, consumption, billing or write authorization.
+import {calculatePromotionQuote,type QuoteInput,type PromotionQuote} from '../promotions-domain/superadmin-plans-promotions-discount-quote.domain.ts';
+import type {SuperadminPlansPromotionsQuoteEvidenceRepository} from '../promotions-repositories/superadmin-plans-promotions-quote-evidence.repository.ts';
+import type {WriteTransaction} from '../promotions-repositories/superadmin-plans-promotions-write.repository.ts';
+export class SuperadminPlansPromotionsQuoteService {
+ constructor(private readonly repository:Pick<SuperadminPlansPromotionsQuoteEvidenceRepository,'lockAndRead'>){}
+ // Trusted billing owner must provide the actual pre-tax eligible subtotal and currency; never accept a public client quote as authority.
+ async prepare(tx:WriteTransaction,id:unknown,revision:unknown,input:QuoteInput):Promise<Readonly<PromotionQuote>>{
+  if(tx.queryRunner?.isTransactionActive!==true)throw Error('PROMOTIONS.QUOTE.TRANSACTION_REQUIRED');
+  const draft=Object.freeze({subtotalMinor:input.subtotalMinor,currency:input.currency});
+  const {promotion,evidence}=await this.repository.lockAndRead(tx,id,revision);
+  if(tx.queryRunner?.isTransactionActive!==true)throw Error('PROMOTIONS.QUOTE.TRANSACTION_REQUIRED');
+  return calculatePromotionQuote(promotion,draft,evidence);
+ }
+}

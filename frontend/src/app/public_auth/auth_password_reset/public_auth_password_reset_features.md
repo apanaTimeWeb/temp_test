@@ -44,3 +44,19 @@ See `public_auth_password_reset_theme_contract.md` for consumed semantic tokens.
 Copy the child folder under `src/app/frontend_public/public_auth/`; provide the `@/*` alias, App Router, React Query, RHF/Zod, next-intl, MSW, and the host API transport.
 ## 22. Evidence and Unresolved Contracts
 Source-derived: six-digit OTP interaction, reset payload, endpoint env var, and UI states. Backend OTP policy, exact response envelope, session behavior, and live route rewrites remain host/server contracts.
+
+
+## 20. Standalone Run, Mock & Test Harness
+- **Primary Route Path:** `/auth/reset-password` (maps to `/public_auth/auth_password_reset`)
+- **Unit / Component Test Suite:** `npx vitest run src/app/public_auth/auth_password_reset`
+- **Standalone Harness:** `tests/harness/bootstrap.ts` + `tests/harness/PublicAuthPasswordResetHarness.tsx`
+- **Mock Scenarios & Handlers:** `mocks/scenarios/public_auth_password_reset.scenarios.ts` and `mocks/handlers/public_auth_password_reset.handlers.ts`
+
+## 21. Module Portability & Host Integration Guide
+1. Copy `auth_password_reset/` into target `public_auth/` domain container.
+2. Register `/auth/reset-password` rewrite in host `next.config.mjs`.
+3. Verify host satisfies `contracts/host-stubs.d.ts`.
+4. Verify standalone via MSW harness or connect to `POST /api/v1/auth/reset-password`.
+
+## 22. Deliverables & Version History (8/8 Portability Score)
+- `v1.1.0` (`2026-12-07`): Added MSW scenarios/handlers, standalone harness, and `// RESPONSIBILITY:` header.

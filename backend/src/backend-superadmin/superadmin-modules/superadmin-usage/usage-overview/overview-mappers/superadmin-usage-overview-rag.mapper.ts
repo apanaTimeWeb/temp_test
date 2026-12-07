@@ -1,0 +1,45 @@
+import { Injectable } from '@nestjs/common';
+import type { SuperadminUsageOverviewUsageListResponseDto } from '../overview-dto/superadmin-usage-overview-usage-list-response.dto.ts';
+
+export interface SuperadminUsageOverviewRagDocument {
+  readonly format: 'rag';
+  readonly module: 'superadmin-usage-overview';
+  readonly document: string;
+  readonly metadata: {
+    readonly total: number;
+    readonly exceededCount: number;
+    readonly warningOrCriticalCount: number;
+    readonly generatedAt: string;
+  };
+}
+
+@Injectable()
+export class SuperadminUsageOverviewRagMapper {
+  toRagDocument(
+    list: SuperadminUsageOverviewUsageListResponseDto,
+  ): SuperadminUsageOverviewRagDocument {
+    const lines: string[] = [
+      '# Superadmin Usage & Limit Overview (12-Resource Monitor)',
+      `- Libraries: ${list.summary.totalLibraries} | Warning/Critical: ${list.summary.warningOrCriticalCount} | Exceeded: ${list.summary.exceededCount}`,
+      `- Storage: ${list.summary.totalStorageUsedGb}/${list.summary.totalStorageLimitGb} GB | Branches: ${list.summary.totalBranchesUsed}/${list.summary.totalBranchesLimit}`,
+      '',
+      '## Libraries',
+    ];
+    for (const lib of list.items) {
+      lines.push(
+        `- [${lib.id}] ${lib.name} (${lib.planName}) | Policy: ${lib.overagePolicy} | Members: ${lib.memberUsage.current}/${lib.memberUsage.limit} (${lib.memberUsage.status}) | Storage: ${lib.storageUsage.current}/${lib.storageUsage.limit} GB`,
+      );
+    }
+    return {
+      format: 'rag',
+      module: 'superadmin-usage-overview',
+      document: lines.join('\n'),
+      metadata: {
+        total: list.total,
+        exceededCount: list.summary.exceededCount,
+        warningOrCriticalCount: list.summary.warningOrCriticalCount,
+        generatedAt: list.generatedAt,
+      },
+    };
+  }
+}

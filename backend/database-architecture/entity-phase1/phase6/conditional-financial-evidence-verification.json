@@ -1,0 +1,97 @@
+{
+  "status": "CONDITIONAL_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+  "sourceCommit": "d578b388ece0e131ec197c86a0bf6e0c66b4f075",
+  "registry": "backend/database-architecture/entity-phase1/phase6/conditional-financial-evidence-schema.json",
+  "verification": "backend/database-architecture/entity-phase1/phase6/conditional-financial-evidence-verification.json",
+  "stats": {
+    "entities": 2,
+    "migrations": 1,
+    "columns": 27,
+    "physicalForeignKeys": 5,
+    "checks": 13,
+    "uniqueConstraints": 6,
+    "indexes": 4,
+    "triggers": 6,
+    "functions": 2
+  },
+  "phase6Substeps": {
+    "6.5": "PAYMENT_RECEIPT_ENTITY_SOURCE_WRITTEN_ACTIVATION_BLOCKED",
+    "6.6": "FULL_CREDIT_NOTE_ENTITY_SOURCE_WRITTEN_ACTIVATION_BLOCKED",
+    "6.7": "CONDITIONAL_MIGRATION_SOURCE_WRITTEN_NOT_REGISTERED",
+    "6.8": "73_STATIC_SOURCE_CHECKS_PASS_6_LOCAL_DOMAIN_TESTS_PASS_POSTGRES_NOT_RUN"
+  },
+  "candidateBaseline": 76,
+  "registeredEntitySources": 27,
+  "conditionalEntitySources": 2,
+  "totalEntitySources": 29,
+  "remainingWithoutEntitySource": 46,
+  "noSeparateTable": 1,
+  "unresolvedIncludingConditional": 48,
+  "registeredMigrationSources": 16,
+  "conditionalMigrationSources": 1,
+  "totalMigrationSources": 17,
+  "localDomainTestsPassed": 6,
+  "sourceChecksPassed": 73,
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "11dd41fb4adbf1813534aab3f7e5ff831a630f69",
+  "rules": {
+    "file": "BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1(3).md",
+    "ranges": [
+      "Rule 45 lines 2415-2424",
+      "Rule 67 lines 2586-2606",
+      "Rule 77 lines 2684-2699",
+      "Rule 109 lines 3939-3959",
+      "Rule 119 lines 4183-4190"
+    ],
+    "scope": "Targeted conditional source work; no full compliance claim"
+  },
+  "originalFrontend": {
+    "archive": "library-frotnend.zip",
+    "paths": [
+      "app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes.ts",
+      "app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api.ts",
+      "app/frontend_superadmin/superadmin_billing/billing_invoices/config/superadmin_billing_invoices.url_config.ts"
+    ],
+    "observation": "UI payment transaction and credit note types exist; declared API only invoice list/detail/create/update; no verified provider settlement or credit issuance authority."
+  },
+  "sourceReadback": {
+    "commit": "d578b388ece0e131ec197c86a0bf6e0c66b4f075",
+    "checks": 73,
+    "failed": 0,
+    "entityBlobs": [
+      "3f2fc12b8543bf3fdb95783ab8a998a3750bae36",
+      "a5a653f33f5a235e8e238ceaa24bada1e6ff8e21"
+    ],
+    "migrationBlob": "9e9c182697b51c4651dfded418d20f26827037ba"
+  },
+  "localExecution": {
+    "node": "22.16.0",
+    "method": "Exact copies of committed files verified with git hash-object; node --experimental-transform-types --test",
+    "domainBlob": "186642315feeedfccce90d439f06e95cd3afdad8",
+    "testBlob": "5b213c1c32c4eefdf8079965aa24f6e9c8848d41",
+    "tests": 6,
+    "pass": 6,
+    "fail": 0,
+    "logSha256": "8620be1062858b0b81d7e3bbb1aa6d3f63d9b9adaca1fb93335c9e5d1c209249"
+  },
+  "runtime": {
+    "fullTypecheck": "NOT_RUN",
+    "staticTestFile": "WRITTEN_NOT_RUN",
+    "postgres": "WRITTEN_NOT_RUN",
+    "jest": "NOT_RUN",
+    "host": "NOT_BOUND",
+    "production": "NOT_ACTIVATED"
+  },
+  "designDecisions": [
+    "Both candidate tables are immutable and unregistered; unconditional insert interlock requires approved additive migration before activation.",
+    "Provider account identifier and reference uniqueness is proposed internal modeling, not a provider-specific verified contract.",
+    "Full credit-note evidence only; no partial adjustment or refund, numbering/tax authority, legal issuance or payment state inferred.",
+    "No receipt or credit writer, controller, live API, chart, or provider SDK added."
+  ],
+  "remaining": [
+    "Approve authoritative issuer/numbering, provider verification and account identity",
+    "Approve credit/tax/full vs partial workflow and journal-source semantics",
+    "Reconcile immutable events/audit/outbox and host authorization",
+    "Real PostgreSQL/TypeORM/Jest verification"
+  ]
+}

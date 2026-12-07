@@ -1,0 +1,21 @@
+{
+  "scope": "Approved F-DB1 foundation design only; no API freeze, physical DDL or privilege grants",
+  "D01": {
+    "status": "DERIVED_FOUNDATION_BOUNDARY",
+    "decision": "Core tenant registry owns canonical library tenant identity. libraryId in internal registry maps to the same UUID as gymId in the trusted tenant context; neither caller headers nor frontend body fields select a DataSource. Keep external API field names unchanged. Exact physical libraries table/schema and frontend accountId/tenantId equivalence remain pending per Rule 67.",
+    "evidence": [
+      "app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api.ts: LibraryDirectoryRow and /api/v1/superadmin/libraries/directory",
+      "app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/api/superadmin_subscriptions_active_subscribers.api.ts: ActiveSubscriberRow accountId; not proof of same physical ID",
+      "Rule 39/39A/0G"
+    ]
+  },
+  "D02": {
+    "status": "DERIVED_FOUNDATION_BOUNDARY",
+    "decision": "One global core identity/authorization owner. SA user directory and roles UI are consumers, not independent credential/role table owners. A trusted TenantAuthPort must verify JWT signature, issuer, audience, expiry, revocation and server-side authorization. No permissions inferred from UI role names. Tenant role scope, assignment constraints, identity uniqueness, sessions and MFA custody remain pending.",
+    "evidence": [
+      "app/frontend_superadmin/superadmin_users/users_directory/api/superadmin_users_directory.api.ts: UserDirectoryRow",
+      "app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api.ts: UserRoleRow",
+      "Rule 39A/0G/83"
+    ]
+  }
+}

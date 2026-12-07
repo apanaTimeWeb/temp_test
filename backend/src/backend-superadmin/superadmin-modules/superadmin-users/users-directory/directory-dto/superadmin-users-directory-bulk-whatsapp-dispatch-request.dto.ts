@@ -1,0 +1,13 @@
+import { z } from 'zod';
+
+export const SuperadminUsersDirectoryBulkWhatsappDispatchSchema = z
+  .object({
+    userIds: z.array(z.string().trim().min(1)).min(1).max(200),
+    message: z.string().trim().min(1).max(1000),
+  })
+  .strict();
+
+export class SuperadminUsersDirectoryBulkWhatsappDispatchRequestDto {
+  declare userIds: string[];
+  declare message: string;
+}

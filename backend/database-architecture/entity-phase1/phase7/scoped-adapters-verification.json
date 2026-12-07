@@ -1,0 +1,88 @@
+{
+  "status": "INTERNAL_SCOPED_ADAPTER_SOURCE_IMPLEMENTED_HOST_UNBOUND",
+  "sourceCommit": "30d2d320adb2e14b41b2465e423f212aa73bf9a6",
+  "verification": "backend/database-architecture/entity-phase1/phase7/scoped-adapters-verification.json",
+  "addedServices": 4,
+  "addedTests": 4,
+  "localMockPortTestsPassed": 18,
+  "localMockPortTestsFailed": 0,
+  "strictSubsetTypecheck": "PASS",
+  "gitBlobsMatched": 14,
+  "registeredEntitySources": 27,
+  "conditionalEntitySources": 7,
+  "totalEntitySources": 34,
+  "remainingWithoutEntitySource": 41,
+  "totalMigrationSources": 22,
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "06c8e18907330f242ebee6541174bb196697794b",
+  "rulesFile": "BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1(3).md",
+  "rulesSha256": "f457ef9536851560a50001bac97043f06fdf0ebe5aebdb0279cfd2f6a767550e",
+  "frontendZipSha256": "9ad8462c3761465147a17ca87a25fca6ee449ffc85c43e7b72bf7d1f98d5c01d",
+  "rulesReviewed": [
+    "39A",
+    "39B",
+    "67",
+    "76",
+    "77",
+    "108",
+    "109"
+  ],
+  "services": [
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-candidate-provider.service.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-review-preparation.service.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-read.service.ts",
+    "backend/src/backend-superadmin/superadmin-core/superadmin-core-feature-flag.service.ts"
+  ],
+  "tests": [
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-tests/unit/superadmin-features-overview-candidate-provider.test.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-tests/unit/superadmin-usage-quota-requests-review-preparation.test.ts",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-tests/unit/superadmin-usage-overview-read.test.ts",
+    "backend/src/backend-superadmin/superadmin-core/tests/superadmin-core-feature-flag.service.test.ts"
+  ],
+  "design": [
+    "Owner-local feature provider checks authorization, exact scope/key and freshness before calling explicit entitlement evaluator. Host must supply authoritative snapshot and validate override actors. No tier fallback or live registration.",
+    "Role-core delegates to shared CoreFeatureFlagService; no business logic or entity in role core; default deny, no environment toggle or cache.",
+    "Usage service derives plan and expected units/windows from authorization port, reads only configured resources sequentially, rejects cross-scope results and marks source failures unavailable; no timeout guarantee or concrete owner adapters.",
+    "Quota preparation reads only after authorization, checks request identity, obtains quota snapshot, derives reviewer from port, invokes preview; this is NOT an atomic transaction or approved quota/charge. Existing candidate tables remain write-blocked."
+  ],
+  "runtime": {
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "testCommand": "node --experimental-transform-types --test <four owner-local test files>",
+    "testLogSha256": "7289c0f998711f1649340d8475f651eb9e886a47171c2c183474bed15d447481",
+    "testsPassed": 18,
+    "testsFailed": 0,
+    "testsSkipped": 0,
+    "tscCommand": "tsc --noEmit --target es2022 --module nodenext --moduleResolution nodenext --strict --allowImportingTsExtensions <ten non-test service/domain files>",
+    "tscExit": 0,
+    "matchedBlobs": [
+      "1aaa0fd2e023603a5ca719b69d993e691c134675",
+      "1dd2dac14b5cb815d290441265743379e088cd60",
+      "dbb36c16b1a5a759127d8cd90b62f4e73040ad73",
+      "6c7014b82dfa2d738404cf70aa4271861f912920",
+      "6c72d578df65b500e1900b78734bd12bfe0b065c",
+      "98ad42da39224f8a240f0da5121e8d045b125996",
+      "acf09214145e8c87f7e7a507ba5792c5ef7a2377",
+      "49813c3ef36a29c149da0e05c3d41fd52c02de7e",
+      "21a5eb65ad1d184cd7790f046d69d6712ca430c2",
+      "7af73c891703d79b6757fef2cb6002203b7a4989",
+      "4f57eabcc17d1cdf59a5c2df66b59d1cb124531a",
+      "b7bb2fb1f054097aaf0c61e6f6b50738741a3a91",
+      "2d977f2a9b086949f65c26252d3b6cbc2ebbaf29",
+      "31f1b93f17c0a7f55e1affa2f33bcaa570f45f27"
+    ],
+    "postgres": "NOT_RUN",
+    "fullTypeorm": "NOT_RUN",
+    "nest": "NOT_RUN",
+    "jest": "NOT_RUN",
+    "host": "NOT_BOUND"
+  },
+  "remaining": [
+    "Rule 67 mutually frozen frontend/API contracts; real trusted actor/scope and snapshot provider bindings",
+    "Metric owner sources, unit/window/freshness and timeout/failure policy",
+    "Quota activation, atomic authoritative CAS/idempotency, billing and outbox/audit contracts",
+    "Full TypeORM/PostgreSQL/NestJS/Jest runtime verification"
+  ],
+  "rule67": "OPEN",
+  "rule77": "NO_NEW_DEPENDENCIES"
+}

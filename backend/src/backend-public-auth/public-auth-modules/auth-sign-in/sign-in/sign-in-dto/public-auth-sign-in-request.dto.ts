@@ -1,0 +1,40 @@
+// RESPONSIBILITY: Validated request DTO for public auth sign-in (Rule 3, Rule 37, Rule 116).
+// FLOW: HTTP Body -> PublicAuthSignInRequestDto -> PublicAuthSignInCommandController -> PublicAuthSignInService
+import { ApiProperty } from '@nestjs/swagger';
+import { IsEnum, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import {
+  PublicAuthRoleIds,
+  PublicAuthSignInRole,
+  type PublicAuthRole,
+} from '../sign-in-constants/public-auth-sign-in.constants.ts';
+
+export { PublicAuthRoleIds, type PublicAuthRole };
+
+/**
+ * Validated sign-in request payload.
+ * Stripped of unrecognized fields by global ValidationPipe (whitelist + forbidNonWhitelisted).
+ */
+export class PublicAuthSignInRequestDto {
+  /** User email or login identifier. */
+  @ApiProperty({ example: 'admin@library.com', description: 'Registered user email address.' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  declare email: string;
+
+  /** Plaintext password verified against scrypt digest. */
+  @ApiProperty({ example: 'Secret123', description: 'User account password.' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  declare password: string;
+
+  /** Navigation context role (`superadmin` | `admin` | `manager`); server RBAC remains authoritative. */
+  @ApiProperty({
+    enum: PublicAuthSignInRole,
+    example: PublicAuthSignInRole.ADMIN,
+    description: 'Workspace navigation context role verified against server-side role assignments.',
+  })
+  @IsEnum(PublicAuthSignInRole)
+  declare role: PublicAuthRole;
+}

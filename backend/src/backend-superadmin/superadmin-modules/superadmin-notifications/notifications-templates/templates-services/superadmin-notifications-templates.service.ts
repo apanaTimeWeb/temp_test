@@ -1,0 +1,51 @@
+import { BadRequestException, ForbiddenException, Injectable, Optional } from '@nestjs/common';
+import { z } from 'zod';
+import { SuperadminNotificationsTemplatesRepository } from '../templates-repositories/superadmin-notifications-templates.repository.ts';
+
+export const SuperadminNotificationTemplateUpdateSchema = z
+  .object({
+    id: z.string().trim().min(1),
+    name: z.string().trim().min(3),
+    description: z.string().trim().min(5),
+    defaultPriority: z.enum(['LOW', 'NORMAL', 'HIGH', 'URGENT']),
+  })
+  .strict();
+
+export interface NotificationTemplateRecord {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly defaultPriority: 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
+  readonly updatedAt: string;
+}
+
+@Injectable()
+export class SuperadminNotificationsTemplatesService {
+  private readonly repo: SuperadminNotificationsTemplatesRepository;
+
+  constructor(@Optional() repository?: SuperadminNotificationsTemplatesRepository) {
+    this.repo = repository ?? new SuperadminNotificationsTemplatesRepository();
+  }
+
+  seed(items: readonly NotificationTemplateRecord[]): void {
+    this.repo.seed(items);
+  }
+
+  list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.notifications.templates.view')) {
+      throw new ForbiddenException('NOTIFICATIONS.TEMPLATES.FORBIDDEN');
+    }
+    const items = this.repo.findAll();
+    return { total: items.length, items };
+  }
+
+  upsert(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.notifications.templates.update')) {
+      throw new ForbiddenException('NOTIFICATIONS.TEMPLATES.FORBIDDEN');
+    }
+    const parsed = SuperadminNotificationTemplateUpdateSchema.safeParse(rawInput);
+    if (!parsed.success) throw new BadRequestException(parsed.error.message);
+    const record: NotificationTemplateRecord = { ...parsed.data, updatedAt: new Date().toISOString() };
+    return this.repo.save(record);
+  }
+}

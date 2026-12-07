@@ -1,0 +1,50 @@
+# Read projections and shared-owner dependencies
+
+No duplicate source-of-truth tables. Historical billing/usage/lifecycle from approved events_log/ledger; current state from owner query. Metric formula and source pending.
+
+| Leaf | Classification | Candidate reads | Notes |
+| --- | --- | --- | --- |
+| analytics-billing-reports | READ_PROJECTION_OR_SHARED_OWNER | platform_invoices, saas_subscriptions, ledger_entries, events_log | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| analytics-platform-reports | READ_PROJECTION_OR_SHARED_OWNER | libraries, saas_subscriptions, branches, events_log | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| analytics-security-reports | READ_PROJECTION_OR_SHARED_OWNER | audit_logs, user_login_attempts, security_threat_records, events_log | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| analytics-usage-reports | READ_PROJECTION_OR_SHARED_OWNER | libraries, saas_plans, events_log, notification_delivery_attempts | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. Tenant member/staff/storage counts require verified Admin/Manager owner and meter source; no fake aggregate table. |
+| billing-invoices | PROPOSED_OWNER | libraries, saas_subscriptions, ledger_journals | Existing invoice API owner; transactions and outstanding reports derive from the same invoice data. |
+| billing-outstanding-revenue-reports | READ_PROJECTION_OR_SHARED_OWNER | platform_invoices, ledger_entries | Reports tab receives liveInvoices; separate read projection without a new reporting endpoint. |
+| billing-transactions-ledger | READ_PROJECTION_OR_SHARED_OWNER | platform_invoices, ledger_entries, ledger_journals, payment_transaction_receipts | Transactions tab renders liveInvoices from the existing invoice query; separate read projection, no new transaction endpoint. |
+| branches-overview | READ_PROJECTION_OR_SHARED_OWNER | libraries, branches, branch_manager_assignments, users | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| communication-notices | PROPOSED_OWNER | users, libraries, branches | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| messaging-wallets-credit-overview | READ_ONLY_FINANCIAL_AUTHORITY_NOT_VERIFIED | notification_delivery_attempts, ledger_entries | Wallet tab is a display projection; frontend calculates balances/credits and simulates top-up using notification dispatch. No authoritative balance, ledger or top-up operation is established. Do not create financial mutation endpoints, schema or infer currency conversion. UI derives credits and simulates top-up with notification dispatch; do not create wallet, balance, journal or top-up API on this basis. |
+| notifications-delivery-logs | PROPOSED_OWNER | notifications | Logs tab and notification list/retry operations. Overview may consume existing read contract; no duplicate route ownership. |
+| notifications-overview-dispatch | PROPOSED_OWNER | libraries, users | Overview/dispatch and target-account selector; list/retry owned by delivery logs, templates/usage separate. Wallet has no confirmed financial owner. |
+| notifications-templates | PROPOSED_OWNER | users | Templates tab and independently named list/update adapter operations. |
+| notifications-usage | READ_PROJECTION_OR_SHARED_OWNER | notifications, notification_delivery_attempts | Usage tab, independent analytics read adapter. |
+| dashboard-overview | READ_PROJECTION_OR_SHARED_OWNER | libraries, branches, saas_subscriptions, platform_invoices, ledger_entries, events_log, audit_logs, quota_requests, support_tickets, backup_snapshots | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| data-archival-retention-policy | PROPOSED_OWNER | libraries, users | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| backup-operations | PROPOSED_OWNER | libraries, users | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| export-management | PROPOSED_OWNER | libraries, branches, users | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| import-migration | PROPOSED_OWNER | libraries, backup_snapshots, users | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| data-resilience-overview | READ_PROJECTION_OR_SHARED_OWNER | backup_schedules, backup_executions, backup_snapshots, restore_drills, export_jobs, import_batches | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| restore-operations | PROPOSED_OWNER | backup_snapshots, libraries, users, audit_logs | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| features-overview | PROPOSED_OWNER | feature_definitions | Platform defaults and guard simulation; tenant overrides moved. Plan entitlements/branch operations are unresolved, not approved. |
+| features-tenant-overrides | PROPOSED_OWNER | libraries, branches, feature_definitions, users | Separate tenant override lifecycle and platform default operations. Branch-specific and entitlement candidates remain unfrozen. |
+| integration-entitlements-plan-access | PROPOSED_OWNER | saas_plans, integration_providers | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| integrations-logs | READ_PROJECTION_OR_SHARED_OWNER | integration_diagnostic_events, audit_logs | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| integrations-overview | READ_PROJECTION_OR_SHARED_OWNER | integration_providers, webhook_endpoints, webhook_deliveries, api_keys, api_rate_limit_policies | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| webhook-deliveries-retries | PROPOSED_OWNER | webhook_endpoints, events_log | Delivery/retry lifecycle distinct from endpoint registration/deletion/ping. |
+| libraries-onboarding-setup | PROPOSED_OWNER | libraries | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| libraries-overview | READ_PROJECTION_OR_SHARED_OWNER | libraries, tenant_database_registries, tenant_provisioning_attempts, branches, saas_subscriptions | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| libraries-profile-configuration | PROPOSED_OWNER | libraries | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| security-active-sessions | READ_PROJECTION_OR_SHARED_OWNER | user_sessions | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| security-audit-logs | ALIAS_NO_DUPLICATE_OWNER | audit_logs | Frontend security route delegates to system audit logs. Alias traceability only; system audit remains sole API owner. No controller or duplicate table. |
+| security-ip-firewall | PROPOSED_OWNER | users | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| security-overview | READ_PROJECTION_OR_SHARED_OWNER | user_sessions, user_login_attempts, security_threat_records, security_ip_rules, security_mfa_policies, security_password_policies | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| subscriptions-active-subscribers | READ_PROJECTION_OR_SHARED_OWNER | saas_subscriptions, saas_plans, libraries | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| subscriptions-overview | PROPOSED_OWNER | libraries, saas_plans | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| support-tickets | PROPOSED_OWNER | libraries, users | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| system-audit-logs | READ_PROJECTION_OR_SHARED_OWNER | audit_logs | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| system-health-overview | OBSERVABILITY_PROJECTION |  | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. Read health probes/metrics; no table solely for display. |
+| usage-overview | READ_PROJECTION_OR_SHARED_OWNER | libraries, saas_plans, saas_subscriptions, quota_requests, notification_delivery_attempts, export_jobs, backup_snapshots | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. Tenant member/staff/storage counts require verified Admin/Manager owner and meter source; no fake aggregate table. |
+| usage-quota-requests | PROPOSED_OWNER | libraries, users | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| users-directory | READ_PROJECTION_OR_SHARED_OWNER | users, role_user_assignments, roles | Existing mapped frontend route; endpoint, ownership and semantic parity require Rule 67 verification. |
+| users-roles-permissions | READ_PROJECTION_OR_SHARED_OWNER | roles, permissions, permission_role_assignments, role_user_assignments | Roles matrix owns existing role API adapter; account-security tab now represented independently. |
+| users-security-accounts | READ_PROJECTION_OR_SHARED_OWNER | users, roles, user_sessions, user_login_attempts, user_mfa_enrollments, role_user_assignments | Distinct user_security tab and security-account table. Lock, reset, MFA, revoke and temporary permissions are UI requirements only; server authority not verified. |

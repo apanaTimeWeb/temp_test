@@ -1,0 +1,70 @@
+import { Injectable } from '@nestjs/common';
+import { SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS } from '../overview-constants/superadmin-features-overview-constants.ts';
+import { SuperadminFeaturesOverviewApiGuardSimulationSchema } from '../overview-dto/superadmin-features-overview-api-guard-simulation-request.dto.ts';
+import {
+  SuperadminFeaturesOverviewNotFoundException,
+  SuperadminFeaturesOverviewValidationException,
+} from '../overview-exceptions/superadmin-features-overview-exceptions.ts';
+import { SuperadminFeaturesOverviewSearchRepository } from '../overview-repositories/superadmin-features-overview-search.repository.ts';
+import type {
+  ApiDenialSimulationResult,
+  FeaturesOverviewActorContext,
+} from '../overview-types/superadmin-features-overview-types.ts';
+import { SuperadminFeaturesOverviewAuthorizationService } from './superadmin-features-overview-authorization.service.ts';
+
+@Injectable()
+export class SuperadminFeaturesOverviewApiGuardSimulationService {
+  constructor(
+    private readonly auth: SuperadminFeaturesOverviewAuthorizationService,
+    private readonly repository: SuperadminFeaturesOverviewSearchRepository,
+  ) {}
+
+  simulate(
+    actor: FeaturesOverviewActorContext,
+    rawInput: unknown,
+  ): ApiDenialSimulationResult {
+    this.auth.assertAuthorized(actor, SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS.API_SIMULATE);
+    const parsed = SuperadminFeaturesOverviewApiGuardSimulationSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      throw new SuperadminFeaturesOverviewValidationException(parsed.error.message);
+    }
+
+    const mod = this.repository.findById(parsed.data.moduleId);
+    if (!mod) {
+      throw new SuperadminFeaturesOverviewNotFoundException(parsed.data.moduleId);
+    }
+
+    const planEntitled =
+      parsed.data.planTier === 'Starter'
+        ? mod.starterPlanAllowed
+        : parsed.data.planTier === 'Professional'
+          ? mod.professionalPlanAllowed
+          : mod.enterprisePlanAllowed;
+
+    let allowed = mod.platformDefault && planEntitled;
+    let reason = allowed ? 'ALLOWED_BY_PLATFORM_AND_PLAN' : 'DENIED_BY_PLATFORM_OR_PLAN';
+
+    if (parsed.data.tenantOverride === 'Force_Enabled') {
+      allowed = mod.platformDefault;
+      reason = mod.platformDefault
+        ? 'ALLOWED_BY_TENANT_OVERRIDE'
+        : 'DENIED_BY_GLOBAL_PLATFORM_KILLSWITCH';
+    } else if (parsed.data.tenantOverride === 'Force_Disabled') {
+      allowed = false;
+      reason = 'DENIED_BY_TENANT_OVERRIDE';
+    }
+
+    return {
+      endpoint: parsed.data.endpoint,
+      method: parsed.data.method,
+      allowed,
+      httpStatus: allowed ? 200 : 403,
+      evaluatedHierarchy: {
+        platformDefault: mod.platformDefault,
+        planEntitled,
+        tenantOverride: parsed.data.tenantOverride,
+      },
+      reason,
+    };
+  }
+}

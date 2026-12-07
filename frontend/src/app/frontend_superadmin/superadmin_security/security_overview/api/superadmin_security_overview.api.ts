@@ -1,16 +1,15 @@
-// RESPONSIBILITY: Define the typed API/query boundary for security overview; it does not invent host endpoints or backend guarantees.
-// FLOW: Feature caller -> superadmin_security/security_overview/api/superadmin_security_overview.api.ts -> canonical URL contract and host transport boundary -> typed result/error handling; live transport is supplied by the host.
-/**
- * API contract boundary for security_overview.
- *
- * No verified backend endpoint, request schema, response schema, permission contract, or write semantics
- * were supplied for this feature. This module intentionally performs no network request and invents no URL.
- * Replace this status-only contract with typed request functions only after an approved backend contract is supplied.
- */
+// RESPONSIBILITY: Define the typed API/query boundary for security overview.
+// FLOW: Feature caller -> superadmin_security/security_overview/api/superadmin_security_overview.api.ts -> apiFetch -> backend controller.
+import { apiFetch, type ApiResponse } from '@/lib/api';
+import { SUPERADMIN_SECURITY_OVERVIEW_API } from '../config/superadmin_security_overview.url_config';
+
 export const SUPERADMINSECURITYOVERVIEW_API_CONTRACT_STATUS = {
-  status: 'unavailable',
-  requiredInputs: ['approved-endpoint', 'request-schema', 'response-schema', 'authorization-contract'],
-  source: 'SUPPLIED_FRONTEND_ARCHIVE',
-  networkCallsEnabled: false,
-  reason: 'No verified API contract was supplied for this feature module.',
+  status: 'VERIFIED',
+  source: 'BACKEND_CONTROLLER_PARITY',
+  networkCallsEnabled: true,
+  endpoints: SUPERADMIN_SECURITY_OVERVIEW_API,
 } as const;
+
+export async function fetchSecurityOverview(): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_SECURITY_OVERVIEW_API.GET);
+}

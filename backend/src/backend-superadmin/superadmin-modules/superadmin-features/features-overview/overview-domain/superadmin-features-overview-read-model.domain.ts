@@ -1,0 +1,28 @@
+import type {
+  FeaturesOverviewKpiSummary,
+  PlatformModuleStateRecord,
+} from '../overview-types/superadmin-features-overview-types.ts';
+
+export function computeFeaturesOverviewKpiSummary(
+  modules: readonly PlatformModuleStateRecord[],
+): FeaturesOverviewKpiSummary {
+  let platformEnabledCount = 0;
+  let starterEnabledCount = 0;
+  let professionalEnabledCount = 0;
+  let enterpriseEnabledCount = 0;
+
+  for (const mod of modules) {
+    if (mod.platformDefault) platformEnabledCount += 1;
+    if (mod.starterPlanAllowed) starterEnabledCount += 1;
+    if (mod.professionalPlanAllowed) professionalEnabledCount += 1;
+    if (mod.enterprisePlanAllowed) enterpriseEnabledCount += 1;
+  }
+
+  return Object.freeze({
+    totalModules: modules.length,
+    platformEnabledCount,
+    starterEnabledCount,
+    professionalEnabledCount,
+    enterpriseEnabledCount,
+  });
+}

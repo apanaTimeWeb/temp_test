@@ -13,8 +13,13 @@ export const SUPERADMIN_PLANS_PRICING_CATALOG_ROUTES = {
   SUPERADMIN_SUBSCRIPTIONS_PRICING_PLANS_URLS: SUPERADMIN_SUBSCRIPTIONS_PRICING_PLANS_URLS
 } as const;
 
-/** No verified API endpoint constants were supplied in this URL config. */
-export const SUPERADMIN_PLANS_PRICING_CATALOG_API = {} as const;
+/** Verified backend API endpoints for `SuperadminPlansPricingCatalogQueryController` & `CommandController`. */
+export const SUPERADMIN_PLANS_PRICING_CATALOG_API = {
+  list: '/api/v1/superadmin/plans/catalog',
+  detail: (id: string) => `/api/v1/superadmin/plans/catalog/${id}`,
+  create: '/api/v1/superadmin/plans/catalog',
+  update: (id: string) => `/api/v1/superadmin/plans/catalog/${id}`,
+} as const;
 
 /** Leaf-local navigation route map copied verbatim from this page client. Route values are source-observed and must not imply backend behavior. */
 export const SUPERADMIN_NAVIGATION_ROUTES = {

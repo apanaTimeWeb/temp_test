@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createFeaturesOverviewHarness } from '../harness/features-overview.harness.ts';
+
+test('features-overview lists modules, toggles platform/plan levels, simulates API guard, and emits RAG', async () => {
+  const {
+    listQuery,
+    toggleService,
+    entitlementService,
+    simulationService,
+    stubs,
+    superadminActor,
+  } = createFeaturesOverviewHarness();
+
+  const state = await listQuery.execute(superadminActor, {});
+  assert.ok('items' in state);
+  assert.equal(state.total, 4);
+  assert.equal(state.summary.platformEnabledCount, 3);
+
+  const toggled = await toggleService.execute(superadminActor, {
+    moduleId: 'mod-webhooks',
+    level: 'platform_default',
+    enabled: true,
+  });
+  assert.equal(toggled.moduleState.platformDefault, true);
+
+  await entitlementService.execute(superadminActor, {
+    moduleId: 'mod-biometric',
+    starterPlanAllowed: true,
+    professionalPlanAllowed: true,
+    enterprisePlanAllowed: true,
+  });
+
+  const simAllowed = simulationService.simulate(superadminActor, {
+    moduleId: 'mod-biometric',
+    endpoint: '/api/v1/attendance/biometric',
+    method: 'POST',
+    planTier: 'Starter',
+    tenantOverride: 'None',
+  });
+  assert.equal(simAllowed.allowed, true);
+  assert.equal(simAllowed.httpStatus, 200);
+
+  const simDenied = simulationService.simulate(superadminActor, {
+    moduleId: 'mod-biometric',
+    endpoint: '/api/v1/attendance/biometric',
+    method: 'POST',
+    planTier: 'Starter',
+    tenantOverride: 'Force_Disabled',
+  });
+  assert.equal(simDenied.allowed, false);
+  assert.equal(simDenied.httpStatus, 403);
+
+  const rag = await listQuery.execute(superadminActor, { format: 'rag' });
+  assert.ok('format' in rag && rag.format === 'rag');
+  assert.match(rag.document, /# Superadmin Features & Module Governance/);
+  assert.ok(stubs.auditLog.length >= 2);
+});

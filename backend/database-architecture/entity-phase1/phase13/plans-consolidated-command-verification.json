@@ -1,0 +1,142 @@
+{
+  "status": "CONDITIONAL_COMMAND_ORCHESTRATION_DELIVERED_NOT_ACTIVATED",
+  "baselineCommit": "e373398d9fa0f682e5ed6d728357622fe1b7d648",
+  "sourceCommit": "1c492b2263cde6dd0b6759c9dd76af192eaf4d7c",
+  "closure": "NOT_VERIFIED",
+  "formalPhase": "12_BLOCKED",
+  "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+  "changedFiles": [
+    {
+      "filename": "backend/package.json",
+      "status": "modified",
+      "additions": 3,
+      "deletions": 2,
+      "changes": 5,
+      "previous_filename": null
+    },
+    {
+      "filename": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-write.service.ts",
+      "status": "added",
+      "additions": 76,
+      "deletions": 0,
+      "changes": 76,
+      "previous_filename": null
+    },
+    {
+      "filename": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-write.test.ts",
+      "status": "added",
+      "additions": 27,
+      "deletions": 0,
+      "changes": 27,
+      "previous_filename": null
+    },
+    {
+      "filename": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-write.service.ts",
+      "status": "added",
+      "additions": 76,
+      "deletions": 0,
+      "changes": 76,
+      "previous_filename": null
+    },
+    {
+      "filename": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-write.test.ts",
+      "status": "added",
+      "additions": 27,
+      "deletions": 0,
+      "changes": 27,
+      "previous_filename": null
+    },
+    {
+      "filename": "backend/tsconfig.persistence.json",
+      "status": "modified",
+      "additions": 3,
+      "deletions": 1,
+      "changes": 4,
+      "previous_filename": null
+    }
+  ],
+  "localGitBlobReadback": [
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+      "sha": "3ac56b9c41053ca33ac9d150465ccd4cf22be2bd"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-read.repository.ts",
+      "sha": "13393bd7a975d662dc7fc6479496f6accc61c8be"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.ts",
+      "sha": "42be4815c316ec547b29bd3587e700376713c71a"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-read.service.ts",
+      "sha": "a2972150b7d89abe2b0624243ac6f921ede17edc"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-write.service.ts",
+      "sha": "1bcd27e3c311b556efdabff9f4a4b940cf5338e6"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-read.test.ts",
+      "sha": "71c5bc08f322c0402883af4c0c54346547d13fd1"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-write.test.ts",
+      "sha": "db887ef5918943f439d0cc94c17d94316c1d45e2"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.ts",
+      "sha": "a3ab9d77773d7eb93f884ad8cbebb8026735db88"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-read.repository.ts",
+      "sha": "7abc177d5ce192e236716f7f071edcdc7418c03f"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-write.repository.ts",
+      "sha": "48b29bfeeab633f7b1412dbaaa8f87447d3b8c26"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-read.service.ts",
+      "sha": "f896e53e1d6f8493d72a51639555af6240da69da"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-write.service.ts",
+      "sha": "4497dd67380786e58cd669bffb30a36b3481a8ea"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-read.test.ts",
+      "sha": "1caadc7377a8f2df1d39db9fa817020202ba4c1c"
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-write.test.ts",
+      "sha": "c5c322f0aa3b072ffb29a7f4c20e3d138a47d864"
+    }
+  ],
+  "verification": {
+    "testsPassed": 56,
+    "testsFailed": 0,
+    "newTests": 18,
+    "strictTypecheck": "PASS_14_FILES",
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "testLogSha256": "dc2c1477b9285c8abccf11e0d904370a3809cc1e7ae113f47f2917ebc593bf45",
+    "typecheckLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "frontendArchiveSha256": "9ad8462c3761465147a17ca87a25fca6ee449ffc85c43e7b72bf7d1f98d5c01d",
+    "frontendCRC": "PASS",
+    "frontendWrites": 0,
+    "fullCheckout": "FAILED_DNS",
+    "fullBuild": "NOT_RUN",
+    "livePostgres": "NOT_RUN",
+    "realAuthorization": "NOT_VERIFIED",
+    "auditOutboxAdapters": "NOT_IMPLEMENTED_OR_BOUND",
+    "durableRetryBinding": "NOT_VERIFIED"
+  },
+  "limits": [
+    "Service tests use test-double authority, retry, repository, lifecycle and effects adapters; repository tests exercise query doubles, not live database.",
+    "Conditional internal operation names and port interfaces are proposed implementation boundaries, not canonical permission/event/HTTP contracts. No public provider or route registered.",
+    "The mandatory effects adapter must persist actual audit and required outbox records in the same transaction. A returned boolean is not independent proof of persistence.",
+    "No fabricated platform scope, pricing effects, redemption lifecycle or host integration. Full architecture sweep not performed."
+  ],
+  "next": "Resolve consolidated owner/transport/security/business decisions; do not repeat internal conditional layers."
+}

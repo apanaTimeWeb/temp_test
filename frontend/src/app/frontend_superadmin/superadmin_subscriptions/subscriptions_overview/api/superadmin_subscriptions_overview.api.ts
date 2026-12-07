@@ -1,16 +1,71 @@
-// RESPONSIBILITY: Define the typed API/query boundary for subscriptions overview; it does not invent host endpoints or backend guarantees.
-// FLOW: Feature caller -> superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.api.ts -> canonical URL contract and host transport boundary -> typed result/error handling; live transport is supplied by the host.
-/**
- * API contract boundary for subscriptions_overview.
- *
- * No verified backend endpoint, request schema, response schema, permission contract, or write semantics
- * were supplied for this feature. This module intentionally performs no network request and invents no URL.
- * Replace this status-only contract with typed request functions only after an approved backend contract is supplied.
- */
-export const SUPERADMINSUBSCRIPTIONSOVERVIEW_API_CONTRACT_STATUS = {
-  status: 'unavailable',
-  requiredInputs: ['approved-endpoint', 'request-schema', 'response-schema', 'authorization-contract'],
-  source: 'SUPPLIED_FRONTEND_ARCHIVE',
-  networkCallsEnabled: false,
-  reason: 'No verified API contract was supplied for this feature module.',
+// RESPONSIBILITY: Typed API client for subscriptions_overview wired to backend /api/v1/superadmin/subscriptions/overview.
+// FLOW: Feature caller -> superadmin_subscriptions_overview.api.ts -> apiFetch -> backend SubscriptionsOverview controllers
+import { apiFetch, type ApiResponse } from '@/lib/api';
+import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/config/superadmin_subscriptions_overview.url_config';
+
+export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API_CONTRACT_STATUS = {
+  status: 'VERIFIED',
+  source: 'BACKEND_SUPERADMIN_SUBSCRIPTIONS_OVERVIEW',
+  networkCallsEnabled: true,
+  endpoints: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API,
 } as const;
+
+export async function fetchSubscriptionsOverview(
+  params?: Record<string, string | number | boolean | undefined>,
+): Promise<ApiResponse<unknown[]>> {
+  const qs = params
+    ? new URLSearchParams(
+        Object.entries(params)
+          .filter(([, v]) => v !== undefined)
+          .map(([k, v]) => [k, String(v)]),
+      ).toString()
+    : '';
+  const url = qs ? `${SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.list}?${qs}` : SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.list;
+  return apiFetch<unknown[]>(url, { method: 'GET' });
+}
+
+export async function fetchSubscriptionsSummary(): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.summary, { method: 'GET' });
+}
+
+export async function fetchSubscriptionDetail(subscriptionId: string): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.detail(subscriptionId), { method: 'GET' });
+}
+
+export async function fetchSubscriptionHistory(subscriptionId: string): Promise<ApiResponse<unknown[]>> {
+  return apiFetch<unknown[]>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.history(subscriptionId), { method: 'GET' });
+}
+
+export async function createSubscription(payload: Record<string, unknown>, idempotencyKey: string): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.create, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+  });
+}
+
+export async function updateSubscription(
+  subscriptionId: string,
+  payload: Record<string, unknown>,
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.update(subscriptionId), {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+  });
+}
+
+export async function applySubscriptionAction(
+  payload: Record<string, unknown>,
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.actions, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+  });
+}

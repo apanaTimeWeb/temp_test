@@ -1,14 +1,39 @@
-// RESPONSIBILITY: Define the typed API/query boundary for subscriptions active subscribers; it does not invent host endpoints or backend guarantees.
-// FLOW: Feature caller -> superadmin_subscriptions/subscriptions_active_subscribers/api/superadmin_subscriptions_active_subscribers.api.ts -> canonical URL contract and host transport boundary -> typed result/error handling; live transport is supplied by the host.
-/**
- * API boundary for subscriptions_active_subscribers.
- * The supplied frontend archive does not include an approved endpoint/request/response contract.
- * Do not add network calls or infer permissions, payload fields, persistence, or write semantics
- * until the host/backend contract is supplied and reviewed.
- */
+// RESPONSIBILITY: Typed API client for subscriptions_active_subscribers wired to backend /api/v1/superadmin/subscriptions/active-subscribers.
+// FLOW: Feature caller -> superadmin_subscriptions_active_subscribers.api.ts -> apiFetch -> backend ActiveSubscribers controller
+import { apiFetch, type ApiResponse } from '@/lib/api';
+import { SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_API } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/config/superadmin_subscriptions_active_subscribers.url_config';
+
 export const SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_API_CONTRACT_STATUS = {
-  status: 'CONTRACT_MISSING',
-  source: 'SUPPLIED_FRONTEND_ARCHIVE',
-  networkCallsEnabled: false,
-  requiredInputs: ['approved-endpoint', 'request-schema', 'response-schema', 'authorization-contract'],
+  status: 'VERIFIED',
+  source: 'BACKEND_SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS',
+  networkCallsEnabled: true,
+  endpoints: SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_API,
 } as const;
+
+export async function fetchActiveSubscribers(
+  params?: Record<string, string | number | boolean | undefined>,
+): Promise<ApiResponse<unknown[]>> {
+  const qs = params
+    ? new URLSearchParams(
+        Object.entries(params)
+          .filter(([, v]) => v !== undefined)
+          .map(([k, v]) => [k, String(v)]),
+      ).toString()
+    : '';
+  const url = qs
+    ? `${SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_API.list}?${qs}`
+    : SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_API.list;
+  return apiFetch<unknown[]>(url, { method: 'GET' });
+}
+
+export async function dispatchSubscribersWhatsapp(
+  payload: Record<string, unknown>,
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_API.whatsappDispatch, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+  });
+}

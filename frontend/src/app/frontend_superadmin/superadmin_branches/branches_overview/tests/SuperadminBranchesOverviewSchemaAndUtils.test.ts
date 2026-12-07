@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   SuperadminBranchCreateSchema,
   SuperadminBranchTransferManagerSchema,
@@ -149,24 +149,42 @@ describe('Superadmin Branches Overview Schemas, Utils & API Contract', () => {
 
   describe('API Envelope Contract', () => {
     it('returns standardized ApiResponse envelopes', async () => {
-      const res = await fetchSuperadminBranchesApi();
-      expect(res.success).toBe(true);
-      expect(res.requestId).toBeDefined();
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        const payload = url.includes('transfer-manager')
+          ? { success: true, data: { id: 'br-1', manager: { name: 'Kavita' } }, requestId: 'req-transfer' }
+          : url.includes('close') || url.includes('/br-1')
+            ? { success: true, data: { id: 'br-1', status: 'suspended' }, requestId: 'req-status' }
+            : { success: true, data: [], requestId: 'req-list' };
 
-      const statusRes = await updateSuperadminBranchStatusApi('br-1', 'suspended', 'Audit check');
-      expect(statusRes.success).toBe(true);
-      if (statusRes.success && statusRes.data) {
-        expect(statusRes.data.status).toBe('suspended');
-      }
+        return new Response(JSON.stringify(payload), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      });
 
-      const transferRes = await transferSuperadminBranchManagerApi(
-        'br-1',
-        { name: 'Kavita', email: 'kavita@lib.in', phone: '9876543210' },
-        'Promotion',
-      );
-      expect(transferRes.success).toBe(true);
-      if (transferRes.success && transferRes.data) {
-        expect(transferRes.data.manager.name).toBe('Kavita');
+      try {
+        const res = await fetchSuperadminBranchesApi();
+        expect(res.success).toBe(true);
+        expect(res.requestId).toBeDefined();
+
+        const statusRes = await updateSuperadminBranchStatusApi('br-1', 'suspended', 'Audit check');
+        expect(statusRes.success).toBe(true);
+        if (statusRes.success && statusRes.data) {
+          expect(statusRes.data.status).toBe('suspended');
+        }
+
+        const transferRes = await transferSuperadminBranchManagerApi(
+          'br-1',
+          'Kavita',
+          'kavita@lib.in',
+        );
+        expect(transferRes.success).toBe(true);
+        if (transferRes.success && transferRes.data) {
+          expect((transferRes.data as unknown as { manager?: { name: string } }).manager?.name).toBe('Kavita');
+        }
+      } finally {
+        fetchSpy.mockRestore();
       }
     });
 

@@ -8,7 +8,7 @@ import { SUPERADMINDASHBOARDOVERVIEW_API_CONTRACT_STATUS } from '@/app/frontend_
 export function useSuperadminDashboardOverviewAvailability() {
   const contract = SUPERADMINDASHBOARDOVERVIEW_API_CONTRACT_STATUS;
   return {
-    available: contract.status !== 'unavailable' && contract.networkCallsEnabled,
+    available: (contract.status as string) !== 'unavailable' && contract.networkCallsEnabled,
     reason: contract.reason,
   } as const;
 }

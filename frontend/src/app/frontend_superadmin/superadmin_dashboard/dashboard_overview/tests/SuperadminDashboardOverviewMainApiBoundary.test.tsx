@@ -9,10 +9,10 @@ import { useSuperadminDashboardOverviewAvailability } from '@/app/frontend_super
 const mainSource = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../components/SuperadminDashboardOverviewMain.tsx'), 'utf8');
 
 describe('dashboard overview production data boundary', () => {
-  it('keeps the supplied API contract unavailable and performs no network calls', () => {
-    expect(SUPERADMINDASHBOARDOVERVIEW_API_CONTRACT_STATUS.status).toBe('unavailable');
-    expect(SUPERADMINDASHBOARDOVERVIEW_API_CONTRACT_STATUS.networkCallsEnabled).toBe(false);
-    expect(useSuperadminDashboardOverviewAvailability().available).toBe(false);
+  it('exposes a verified API contract with live transport enabled', () => {
+    expect(SUPERADMINDASHBOARDOVERVIEW_API_CONTRACT_STATUS.status).toBe('VERIFIED');
+    expect(SUPERADMINDASHBOARDOVERVIEW_API_CONTRACT_STATUS.networkCallsEnabled).toBe(true);
+    expect(useSuperadminDashboardOverviewAvailability().available).toBe(true);
   });
   it('does not import preview fixtures into the production Main route', () => {
     expect(mainSource).not.toMatch(/mocks\/fixtures/);

@@ -1,0 +1,15 @@
+import { z } from 'zod';
+
+export const SuperadminSubscriptionsOverviewHistoryRequestSchema = z.object({
+  subscriptionId: z.string().trim().min(1),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+});
+
+export type SuperadminSubscriptionsOverviewHistoryRequestInput = z.infer<
+  typeof SuperadminSubscriptionsOverviewHistoryRequestSchema
+>;
+
+export class SuperadminSubscriptionsOverviewSubscriptionHistoryRequestDto {
+  declare subscriptionId: string;
+  limit = 25;
+}

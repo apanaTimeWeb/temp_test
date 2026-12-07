@@ -1,0 +1,237 @@
+{
+  "status": "CONDITIONAL_ENTITY_SOURCE_IMPLEMENTED_NOT_REGISTERED",
+  "delivery": "PARTIALLY_DELIVERED_BLOCKED",
+  "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881",
+  "verification": "backend/database-architecture/entity-phase1/phase8/security-cohort-verification.json",
+  "addedEntitySources": 5,
+  "addedMigrationSources": 5,
+  "addedUnitTestFiles": 5,
+  "addedHostCompositionHarnesses": 1,
+  "columns": 55,
+  "physicalForeignKeys": 5,
+  "checks": 24,
+  "uniqueConstraints": 3,
+  "partialUniqueIndexes": 1,
+  "nonUniqueIndexes": 8,
+  "triggers": 10,
+  "functions": 5,
+  "localMockMigrationTestsPassed": 15,
+  "localMockMigrationTestsFailed": 0,
+  "sourceTestBlobMatches": 15,
+  "typescriptSyntaxTranspilation": "PASS_15_FILES_ZERO_ERROR_DIAGNOSTICS",
+  "postgresHarnessSyntax": "PASS",
+  "registeredEntitySources": 27,
+  "conditionalEntitySources": 12,
+  "totalEntitySources": 39,
+  "remainingWithoutEntitySource": 36,
+  "noSeparateTable": 1,
+  "registeredMigrationSources": 16,
+  "conditionalMigrationSources": 11,
+  "totalMigrationSources": 27,
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "9e0ce85c87f889ab5b382c9a94cae9f0c2791224",
+  "priorPhase7": "PARTIALLY_DELIVERED_BLOCKED; preserved; user requested next independent source cohort",
+  "sourceManifest": "backend/database-architecture/entity-phase1/phase8/security-cohort-source.json",
+  "rules": {
+    "file": "BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1(3).md",
+    "sha256": "f457ef9536851560a50001bac97043f06fdf0ebe5aebdb0279cfd2f6a767550e",
+    "inspected": [
+      "Rule 2",
+      "Rule 11",
+      "Rule 39A",
+      "Rule 39B",
+      "Rule 67",
+      "Rule 77",
+      "Rule 113"
+    ],
+    "scope": "targeted inspection, not full compliance certification"
+  },
+  "frontend": {
+    "archive": "library-frotnend.zip",
+    "sha256": "9ad8462c3761465147a17ca87a25fca6ee449ffc85c43e7b72bf7d1f98d5c01d",
+    "inspectedApis": [
+      "security_ip_firewall GET/POST",
+      "security_login_security GET/PUT If-Match + idempotency",
+      "security_password_policy GET/PUT If-Match + idempotency",
+      "security_mfa GET/PUT If-Match + idempotency",
+      "security_threats GET/POST"
+    ],
+    "findings": [
+      "Login UI Zod min/max: failed 1..20, lock 1..1440 minutes, session timeout 1..10080 minutes. Password UI length 8..128, expiry 1..365 days. These ranges are candidate storage bounds, not actual security baseline approval.",
+      "IP firewall API client-supplied addedBy cannot be trusted; signed principal required. Overlap and proxy semantics unresolved.",
+      "Password requireNumbers is component-local state, absent from API payload. MFA method/admin/step-up selection UI and recovery codes are not authoritative network contracts. Client recovery code Math.random generation must not be used in production. No FIPS compliance claim.",
+      "Threat API category, severity, detectedAt, status are generic strings; no trusted detector or incident lifecycle established. Do not equate user report with verified threat.",
+      "Existing settings/general overlap must delegate to the single policy owners; no duplicate identity/audit tables."
+    ]
+  },
+  "ownership": [
+    {
+      "logical": "security_ip_rules",
+      "physical": "superadmin_security_ip_rules",
+      "db": "MASTER_DB",
+      "scope": "MASTER_GLOBAL",
+      "owner": "superadmin/security-ip-firewall",
+      "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-repositories/superadmin-security-ip-firewall-ip-rule.entity.ts",
+      "className": "SuperadminSecurityIpFirewallIpRuleEntity",
+      "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-migrations/1796477400001-SuperadminSecurityIpFirewall-CreateConditionalSchema.ts",
+      "activation": "BLOCKED",
+      "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881"
+    },
+    {
+      "logical": "security_login_policies",
+      "physical": "superadmin_security_login_policies",
+      "db": "MASTER_DB",
+      "scope": "MASTER_GLOBAL",
+      "owner": "superadmin/security-login-security",
+      "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-repositories/superadmin-security-login-security-login-policy.entity.ts",
+      "className": "SuperadminSecurityLoginSecurityLoginPolicyEntity",
+      "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-migrations/1796477400002-SuperadminSecurityLoginSecurity-CreateConditionalSchema.ts",
+      "activation": "BLOCKED",
+      "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881"
+    },
+    {
+      "logical": "security_password_policies",
+      "physical": "superadmin_security_password_policies",
+      "db": "MASTER_DB",
+      "scope": "MASTER_GLOBAL",
+      "owner": "superadmin/security-password-policy",
+      "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-repositories/superadmin-security-password-policy-password-policy.entity.ts",
+      "className": "SuperadminSecurityPasswordPolicyPasswordPolicyEntity",
+      "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-migrations/1796477400003-SuperadminSecurityPasswordPolicy-CreateConditionalSchema.ts",
+      "activation": "BLOCKED",
+      "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881"
+    },
+    {
+      "logical": "security_mfa_policies",
+      "physical": "superadmin_security_mfa_policies",
+      "db": "MASTER_DB",
+      "scope": "MASTER_GLOBAL",
+      "owner": "superadmin/security-mfa",
+      "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-repositories/superadmin-security-mfa-mfa-policy.entity.ts",
+      "className": "SuperadminSecurityMfaMfaPolicyEntity",
+      "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-migrations/1796477400004-SuperadminSecurityMfa-CreateConditionalSchema.ts",
+      "activation": "BLOCKED",
+      "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881"
+    },
+    {
+      "logical": "security_threat_records",
+      "physical": "superadmin_security_threat_records",
+      "db": "MASTER_DB",
+      "scope": "MASTER_GLOBAL",
+      "owner": "superadmin/security-threats",
+      "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-repositories/superadmin-security-threats-threat-record.entity.ts",
+      "className": "SuperadminSecurityThreatsThreatRecordEntity",
+      "migration": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-migrations/1796477400005-SuperadminSecurityThreats-CreateConditionalSchema.ts",
+      "activation": "BLOCKED",
+      "sourceCommit": "2483d78de573b53b8ffa84ab1a017411dd2f0881"
+    }
+  ],
+  "design": [
+    "Platform-global security policy/config candidates selected from original registry; change from provisional PLATFORM_SCOPED to MASTER_GLOBAL in overlay is a design decision, not authority activation.",
+    "3 singleton policy tables with scope_key PLATFORM and one unique key, required signed-actor UUID proposed with restrictive same-DB FK; no default policy seeding or automatic auth changes.",
+    "CIDR storage, active exact-network unique partial index, unresolved overlap precedence; incident report actor distinct from detector. All names <= 63 bytes. No cross-DB FKs.",
+    "Every candidate migration remains unregistered, blocks all INSERT/UPDATE/DELETE/TRUNCATE; down locks/checks empty table. Any future activation must be separately reviewed additive migration, no bypass."
+  ],
+  "runtime": {
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "observed": {
+      "mockMigrationTests": 15,
+      "pass": 15,
+      "fail": 0,
+      "skip": 0,
+      "nodeExit": 0,
+      "typescriptSyntaxTranspiled": 15,
+      "typescriptErrorDiagnostics": 0,
+      "postgresHarnessNodeCheckExit": 0
+    },
+    "commands": [
+      "node --experimental-transform-types --test <five owner-local test files>",
+      "typescript.transpileModule with reportDiagnostics and decorators on 15 TS files",
+      "node --check backend/src/core/database/tests/platform-phase8-security-postgres.integration.test.mjs",
+      "git-compatible blob SHA-1 local vs committed tree"
+    ],
+    "localBlobHashes": [
+      {
+        "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-repositories/superadmin-security-ip-firewall-ip-rule.entity.ts",
+        "sha": "c6ccc5efabc09b970292cec8506c90300cd5fc13"
+      },
+      {
+        "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-migrations/1796477400001-SuperadminSecurityIpFirewall-CreateConditionalSchema.ts",
+        "sha": "209897b72ab0ee4fea70600c38865e5300f6727a"
+      },
+      {
+        "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-tests/unit/superadmin-security-ip-firewall-conditional-schema.test.ts",
+        "sha": "606dacb77f85f89050d6f8943eb781ecfe899876"
+      },
+      {
+        "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-repositories/superadmin-security-login-security-login-policy.entity.ts",
+        "sha": "c32446daa8f9f6900066ec82eae4bb09b0908419"
+      },
+      {
+        "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-migrations/1796477400002-SuperadminSecurityLoginSecurity-CreateConditionalSchema.ts",
+        "sha": "0e564f99670e01aded4fbc0166a73980c5da9331"
+      },
+      {
+        "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-tests/unit/superadmin-security-login-security-conditional-schema.test.ts",
+        "sha": "de4aff0b852452cfa92c68cc462654c21487abdb"
+      },
+      {
+        "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-repositories/superadmin-security-password-policy-password-policy.entity.ts",
+        "sha": "cfbb10df71e13efec66cb28573a850d566ec49f9"
+      },
+      {
+        "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-migrations/1796477400003-SuperadminSecurityPasswordPolicy-CreateConditionalSchema.ts",
+        "sha": "d77b7c075d2212281ae1847f8d5a38d98694c1f4"
+      },
+      {
+        "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-tests/unit/superadmin-security-password-policy-conditional-schema.test.ts",
+        "sha": "4c69d4aec19ff449d47605518684decdfa3438d8"
+      },
+      {
+        "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-repositories/superadmin-security-mfa-mfa-policy.entity.ts",
+        "sha": "906609b81e5b61f2bfe3914403c7df3bcc54de9c"
+      },
+      {
+        "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-migrations/1796477400004-SuperadminSecurityMfa-CreateConditionalSchema.ts",
+        "sha": "b7209ba6782baa29eff391c5e7eae7586a09c998"
+      },
+      {
+        "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-tests/unit/superadmin-security-mfa-conditional-schema.test.ts",
+        "sha": "ba45c0c2d10585449dec58ea92709b801898251f"
+      },
+      {
+        "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-repositories/superadmin-security-threats-threat-record.entity.ts",
+        "sha": "a1487073e209546ca4927125db6fcaa91e108d61"
+      },
+      {
+        "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-migrations/1796477400005-SuperadminSecurityThreats-CreateConditionalSchema.ts",
+        "sha": "01fee166940422140174a7f7885b4f86a6051633"
+      },
+      {
+        "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-tests/unit/superadmin-security-threats-conditional-schema.test.ts",
+        "sha": "f6496706c29fb326b8eb9f4fa4c088b7cda2f082"
+      }
+    ],
+    "testLogSha256": "527adb744cd72a71f973b46ca3de9771a906e53ceb3abab81822f2da96f0c83c",
+    "harness": {
+      "path": "backend/src/core/database/tests/platform-phase8-security-postgres.integration.test.mjs",
+      "localSyntaxCheckedBlob": "091d9a1f176c7ad7d6bd96cb6a08714d649dead9",
+      "expectedDatabaseEnv": "LIBRARY_SECURITY_TEST_DB",
+      "status": "WRITTEN_NOT_EXECUTED"
+    },
+    "fullTypeorm": "DEFERRED_TO_HOST_RUNTIME",
+    "postgres": "DEFERRED_TO_HOST_RUNTIME",
+    "jest": "DEFERRED_TO_HOST_RUNTIME",
+    "nest": "DEFERRED_TO_HOST_RUNTIME",
+    "reason": "No postgres or psql executable found; no verified disposable DB/dependency installation or full semantic build. Mock QueryRunner test execution and transpile syntax are not live SQL/ORM execution."
+  },
+  "rule67": "OPEN; CLIENT_DECLARATIONS_NOT_MUTUALLY_FROZEN",
+  "rule77": "NO_NEW_DEPENDENCIES",
+  "remaining": [
+    "Resolve policy owner enforcement contracts, actor/RBAC, audit/outbox and optimistic CAS/idempotency; no production registration.",
+    "IP CIDR overlap/precedence, verified client IP, safe administrative access; password and MFA baseline, trusted identity enforcement, secure recovery, provider approval; incident classification/response authority.",
+    "Sessions/security overview/audit are existing core read dependencies; implement verified projections, not new entity owners.",
+    "Run full build, standalone Nest/Jest, explicitly opted-in disposable PostgreSQL host composition harness. Preserve Phase 7 open gates."
+  ]
+}

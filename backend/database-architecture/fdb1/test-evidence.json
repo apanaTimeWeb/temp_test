@@ -1,0 +1,119 @@
+{
+  "status": "PARTIAL_FDB1_NOT_RELEASED",
+  "baseCommit": "4f122be700bcf0080932cd5a68fac10333eb7327",
+  "environment": {
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "nodeTypes": "25.1.0",
+    "typecheck": "PASS",
+    "runtime": "MOCK_PORT_SMOKE_ONLY",
+    "dependenciesInstalled": false
+  },
+  "commands": [
+    {
+      "command": "tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions --types node --typeRoots /opt/nvm/versions/node/v22.16.0/lib/node_modules/ts-node/node_modules/@types src/core/database/*.ts tests/fdb1/foundation-smoke.ts",
+      "exitCode": 0
+    },
+    {
+      "command": "node --experimental-transform-types tests/fdb1/foundation-smoke.ts",
+      "exitCode": 0,
+      "passed": 19,
+      "failed": 0
+    }
+  ],
+  "testResults": [
+    {
+      "name": "budget and timeouts reject invalid configuration",
+      "status": "PASS"
+    },
+    {
+      "name": "immutable base excludes deletedAt",
+      "status": "PASS"
+    },
+    {
+      "name": "master separated and reused",
+      "status": "PASS"
+    },
+    {
+      "name": "missing context / bad JWT / denied authorization",
+      "status": "PASS"
+    },
+    {
+      "name": "parallel ALS contexts and single-flight pools",
+      "status": "PASS"
+    },
+    {
+      "name": "nested context rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "tenant and branch predicates ANDed; hostile filters rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "immutable read skips soft-delete predicate",
+      "status": "PASS"
+    },
+    {
+      "name": "stale and suspended registry cannot route",
+      "status": "PASS"
+    },
+    {
+      "name": "idle eviction never closes leased source",
+      "status": "PASS"
+    },
+    {
+      "name": "wrong connected database quarantined and denied",
+      "status": "PASS"
+    },
+    {
+      "name": "migration failure persists fail state; retry verifies before activation",
+      "status": "PASS"
+    },
+    {
+      "name": "duplicate database registration denied",
+      "status": "PASS"
+    },
+    {
+      "name": "detached async context revoked after request completion",
+      "status": "PASS"
+    },
+    {
+      "name": "registry suspension during pool open prevents callback",
+      "status": "PASS"
+    },
+    {
+      "name": "full cache evicts idle LRU but never leased source",
+      "status": "PASS"
+    },
+    {
+      "name": "malformed truthy authorization and extra claim fields rejected or stripped",
+      "status": "PASS"
+    },
+    {
+      "name": "registry transition refuses same revision with different database identity",
+      "status": "PASS"
+    },
+    {
+      "name": "shutdown stops new acquisitions",
+      "status": "PASS"
+    }
+  ],
+  "testedBlobShas": {
+    "backend/src/core/database/base-entity.ts": "14147d09e56a07844ca780be3515dcc0b09c9275",
+    "backend/src/core/database/data-source-router.ts": "d6b583923c68a92e8a2a8e3900afb7d420a5414a",
+    "backend/src/core/database/database-policy.ts": "9294402bbc757d7ff25eaafdbf2024be181e58a3",
+    "backend/src/core/database/migration-orchestrator.ts": "7138e856f94ab12a24b86000d5f6a9ffffb407e8",
+    "backend/src/core/database/tenant-aware.repository.ts": "3bb735b562973fc450d006762dbc19fdbdd5c242",
+    "backend/src/core/database/tenant-context.ts": "e28220d55dc92054f419770565209a2d96760c38",
+    "backend/src/core/database/tenant-registry.ts": "6b6405126db8d25db3f441f38efc6f2cd8acf9e4",
+    "backend/tests/fdb1/foundation-smoke.ts": "1d65a66e54a42c260c9c37e498120fc622737090"
+  },
+  "limits": [
+    "Executed local Node 22.16.0 mock-port smoke suite and tsc 5.8.3 strict typecheck; not real PostgreSQL/NestJS/JWT/Jest.",
+    "All tested source blobs matched precommit tree; verify branch readback.",
+    "No packages installed, manifest or lockfile added. No actual ORM metadata, SQL queries, migrations or live services verified.",
+    "No formal RBG closure."
+  ],
+  "priorEvidenceCommit": "4f122be700bcf0080932cd5a68fac10333eb7327"
+}

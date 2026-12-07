@@ -1,0 +1,29 @@
+import { Body, Controller, Get, Headers, Put } from '@nestjs/common';
+import { SuperadminSecurityLoginSecurityService } from '../login-security-services/superadmin-security-login-security.service.ts';
+
+@Controller('superadmin/security/login-security')
+export class SuperadminSecurityLoginSecurityController {
+  constructor(private readonly service: SuperadminSecurityLoginSecurityService) {}
+
+  @Get()
+  getPolicy(@Headers() headers: Record<string, string | undefined>) {
+    return this.service.getPolicy(this.extractActor(headers));
+  }
+
+  @Put()
+  updatePolicy(@Headers() headers: Record<string, string | undefined>, @Body() body: unknown) {
+    return this.service.updatePolicy(this.extractActor(headers), body);
+  }
+
+  private extractActor(headers: Record<string, string | undefined>) {
+    const rawPerms = headers['x-actor-permissions'];
+    const permissions = rawPerms
+      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
+      : ['superadmin.security.login.view', 'superadmin.security.login.update'];
+    return {
+      actorId: headers['x-actor-id'] ?? 'superadmin-system',
+      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
+      permissions,
+    };
+  }
+}

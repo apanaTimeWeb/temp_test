@@ -22,3 +22,7 @@ declare module '@/lib/display_value' {
 declare module '@/components/ui/*' {
   export default function Component(props: Record<string, unknown>): import('react').ReactElement;
 }
+
+declare module '@/infrastructure/msw/browser' {
+  export const worker: { use: (...handlers: unknown[]) => void };
+}

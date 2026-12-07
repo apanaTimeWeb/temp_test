@@ -1,0 +1,66 @@
+{
+  "status": "PARTIALLY_DELIVERED_BLOCKED",
+  "closure": "NOT_VERIFIED",
+  "baselineCommit": "765a54e4fb642c15a4704bc639be8f0fe75089a8",
+  "owner": "superadmin-usage/usage-quota-requests",
+  "sourceBlobs": {
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-domain/superadmin-usage-quota-requests-review-preview.domain.ts": "fbe844ffd8be13914a7cea4441fc7e10847290f4",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-review-preparation.service.ts": "0b1f489e1877c54d34ddb6cf6a8e7531cdd62c2b",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-tests/unit/superadmin-usage-quota-requests-review-preparation.test.ts": "068d78432052e7760833d85725efa8faa43fd5b2",
+    "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-domain/superadmin-usage-quota-requests-candidate.domain.ts": "6c72d578df65b500e1900b78734bd12bfe0b065c"
+  },
+  "ruleReferences": [
+    "Canonical WET vs DRY Governance Boundary",
+    "0G Multi-Tenancy Contract",
+    "Rule 39A Global Data Architecture & Entity Ownership",
+    "Rule 67 Mutual Contract Freeze",
+    "Rule 77 Dependency-Addition Guardrail",
+    "Minimum Evidence Standard"
+  ],
+  "repairs": [
+    "Capture proposal decision once and freeze known proposal fields before authorization.",
+    "Capture validated reviewer identity and snapshot pending request before asynchronous quota lookup; reject self-review and unknown resource before quota lookup.",
+    "Snapshot returned quota fields and reject malformed or blank identity, unit and revision scalars; retain internal string-ID contract without inventing an API.",
+    "Preserve pending-only conditional migration, no new entitlement/approval mutation."
+  ],
+  "verification": {
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "command": "node --experimental-transform-types --test quota-requests-tests/unit/superadmin-usage-quota-requests-review-preparation.test.ts",
+    "passed": 10,
+    "existing": 5,
+    "new": 5,
+    "failed": 0,
+    "skipped": 0,
+    "stdoutSha256": "225cf7a401f749efee93e66f45687cf62657ef7d616a08e974feabe2c2550cb1",
+    "strictIsolatedTypecheck": "PASS",
+    "typecheckCommand": "tsc --strict --noEmit --target es2022 --module nodenext --allowImportingTsExtensions quota-requests-domain/*.ts quota-requests-services/*.ts",
+    "typecheckProductionFiles": 3,
+    "initialStripOnlyRunner": "FAILED_UNSUPPORTED_PARAMETER_PROPERTY; corrected runner to repository transform-types command",
+    "fullSemanticBuild": "NOT_RUN",
+    "postgres": "NOT_RUN",
+    "wholeSourceAudit": "NOT_RUN",
+    "baselineSourceHashesMatched": 4,
+    "localSourceHashesMatched": 4
+  },
+  "inventory": {
+    "sourcePaths": 2171,
+    "distinctSourceBlobs": 2065,
+    "backendLockfilePresent": false,
+    "githubWorkflowFiles": 0,
+    "fullContentAudit": false
+  },
+  "counts": {
+    "totalEntitySources": 39,
+    "registered": 27,
+    "conditional": 12,
+    "totalMigrationSources": 27
+  },
+  "phase9": "NOT_STARTED",
+  "frontendChanged": false,
+  "remaining": [
+    "Direct git ls-remote failed DNS resolution; connector recursive tree available, not full checkout.",
+    "Full source content audit, production dependency-installed semantic build and PostgreSQL/NestJS integration.",
+    "Rule 67/77 and real quota authority; conditional schema remains unregistered."
+  ]
+}

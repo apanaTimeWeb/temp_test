@@ -1,0 +1,47 @@
+// RESPONSIBILITY: Typed domain exceptions for plans-pricing-catalog (Rule 6 & Rule 64).
+// FLOW: Services/boundaries -> superadmin-plans-pricing-catalog-exceptions.ts -> canonical HTTP status & errorCode.
+
+import { HttpException, HttpStatus } from '@nestjs/common';
+import { SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS } from '../pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.ts';
+
+/**
+ * Base typed exception carrying a stable `DOMAIN.ENTITY.REASON` errorCode.
+ * Intent: Prevent raw `Error` leaks and ensure consistent canonical failure envelopes.
+ * Edge Cases: Always pairs machine-readable `errorCode` with `HttpStatus` enum (Rule 9).
+ * Side Effects: None.
+ * AI Notes: Caught by `CoreApiExceptionFilter` in NestJS controller boundary.
+ */
+export class SuperadminPlansPricingCatalogException extends HttpException {
+  readonly errorCode: string;
+
+  constructor(errorCode: string, message: string, status: HttpStatus) {
+    super({ errorCode, message, statusCode: status }, status);
+    this.errorCode = errorCode;
+  }
+}
+
+/**
+ * Thrown when a requested pricing plan ID does not exist or is soft-deleted.
+ */
+export class PricingPlanNotFoundException extends SuperadminPlansPricingCatalogException {
+  constructor(planId: string) {
+    super(
+      SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS.ERROR_CODES.NOT_FOUND,
+      `Pricing plan ${planId} was not found.`,
+      HttpStatus.NOT_FOUND,
+    );
+  }
+}
+
+/**
+ * Thrown when optimistic concurrency (`If-Match` revision) fails on plan update.
+ */
+export class PricingPlanVersionConflictException extends SuperadminPlansPricingCatalogException {
+  constructor(planId: string) {
+    super(
+      SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS.ERROR_CODES.CONFLICT,
+      `Pricing plan ${planId} was modified concurrently; refresh revision and retry.`,
+      HttpStatus.CONFLICT,
+    );
+  }
+}

@@ -19,5 +19,7 @@ export const SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_ROUTES = {
   SUPERADMIN_SETTINGS_GENERAL_SETTINGS_LIBRARY_CONFIGURATION_SYSTEM_SETTINGS_URLS: SUPERADMIN_SETTINGS_GENERAL_SETTINGS_LIBRARY_CONFIGURATION_SYSTEM_SETTINGS_URLS
 } as const;
 
-/** No verified API endpoint constants were supplied in this URL config. */
-export const SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_API = {} as const;
+export const SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_API = {
+  GET: '/api/v1/superadmin/settings/library-configuration',
+  UPDATE: '/api/v1/superadmin/settings/library-configuration',
+} as const;

@@ -1,0 +1,44 @@
+{
+  "baseCommit": "4f122be700bcf0080932cd5a68fac10333eb7327",
+  "scope": "F-DB1_SOURCE_HARDENING_AND_APPROVAL_CHECKPOINT",
+  "sourceChanges": [
+    {
+      "path": "backend/src/core/database/data-source-router.ts",
+      "previousSha": "8c8f582e68f068d48eb533f99076752aa35e3756",
+      "sha": "d6b583923c68a92e8a2a8e3900afb7d420a5414a",
+      "changeType": "MODIFIED",
+      "status": "TESTED_MOCK_PORT"
+    },
+    {
+      "path": "backend/src/core/database/tenant-context.ts",
+      "previousSha": "af59ae5eb3d4766df4a8b38d804a6d2967598c21",
+      "sha": "e28220d55dc92054f419770565209a2d96760c38",
+      "changeType": "MODIFIED",
+      "status": "TESTED_MOCK_PORT"
+    },
+    {
+      "path": "backend/src/core/database/tenant-registry.ts",
+      "previousSha": "a43fd7c30e165418970860e7fe7bc96eaca43b32",
+      "sha": "6b6405126db8d25db3f441f38efc6f2cd8acf9e4",
+      "changeType": "MODIFIED",
+      "status": "TESTED_MOCK_PORT"
+    },
+    {
+      "path": "backend/tests/fdb1/foundation-smoke.ts",
+      "previousSha": "9af69986088edc3f561481a5f3301fd46906849c",
+      "sha": "1d65a66e54a42c260c9c37e498120fc622737090",
+      "changeType": "MODIFIED",
+      "status": "TESTED_MOCK_PORT"
+    }
+  ],
+  "priorLedger": "database-architecture/fdb1/physical-change-ledger.json",
+  "modifiedTrackers": [
+    "backend/progress.json",
+    "backend/master-module-tracker.json"
+  ],
+  "testStatus": "19_PASS",
+  "typecheck": "PASS",
+  "frontendExpectedSha": "f4de3194083ed19d618aa6fc5ff2dac2e9642a2b",
+  "superadminExpectedSha": "0886d6223ea038b14a03bd82e73756fea79e720c",
+  "closure": "NOT_VERIFIED"
+}

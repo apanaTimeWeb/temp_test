@@ -1,0 +1,45 @@
+import { Injectable } from '@nestjs/common';
+import type { SuperadminUsageQuotaRequestsQuotaRequestListResponseDto } from '../quota-requests-dto/superadmin-usage-quota-requests-quota-request-list-response.dto.ts';
+
+export interface SuperadminUsageQuotaRequestsRagDocument {
+  readonly format: 'rag';
+  readonly module: 'superadmin-usage-quota-requests';
+  readonly document: string;
+  readonly metadata: {
+    readonly total: number;
+    readonly pendingCount: number;
+    readonly totalAddonMrrInr: number;
+    readonly generatedAt: string;
+  };
+}
+
+@Injectable()
+export class SuperadminUsageQuotaRequestsRagMapper {
+  toRagDocument(
+    list: SuperadminUsageQuotaRequestsQuotaRequestListResponseDto,
+  ): SuperadminUsageQuotaRequestsRagDocument {
+    const lines: string[] = [
+      '# Superadmin Usage Quota Increase Requests',
+      `- Total: ${list.summary.totalRequests} | Pending: ${list.summary.pendingCount} | Approved: ${list.summary.approvedCount} | Rejected: ${list.summary.rejectedCount}`,
+      `- Approved Addon MRR (INR): ${list.summary.totalAddonMrrInr}`,
+      '',
+      '## Requests',
+    ];
+    for (const req of list.items) {
+      lines.push(
+        `- [${req.id}] ${req.libraryName} | Resource: ${req.resourceType} | ${req.currentLimit} -> ${req.requestedLimit} | Status: ${req.status}`,
+      );
+    }
+    return {
+      format: 'rag',
+      module: 'superadmin-usage-quota-requests',
+      document: lines.join('\n'),
+      metadata: {
+        total: list.total,
+        pendingCount: list.summary.pendingCount,
+        totalAddonMrrInr: list.summary.totalAddonMrrInr,
+        generatedAt: list.generatedAt,
+      },
+    };
+  }
+}

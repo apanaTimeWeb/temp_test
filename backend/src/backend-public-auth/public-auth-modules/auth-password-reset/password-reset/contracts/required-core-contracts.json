@@ -1,0 +1,18 @@
+{
+  "submodule": "password-reset",
+  "role": "public-auth",
+  "domain": "auth-password-reset",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "MasterDataSource",
+    "PinoLogger"
+  ],
+  "emittedEvents": [
+    "AUTH.PASSWORD_RESET.COMPLETED",
+    "AUTH.PASSWORD_RESET.SESSIONS_REVOKED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

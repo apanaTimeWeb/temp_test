@@ -1,0 +1,70 @@
+import { Controller, Get, Headers, Param, Query } from '@nestjs/common';
+import {
+  SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS,
+  SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX,
+} from '../overview-constants/superadmin-subscriptions-overview-constants.ts';
+import { SuperadminSubscriptionsOverviewSubscriptionHistoryService } from '../overview-services/superadmin-subscriptions-overview-subscription-history.service.ts';
+import { SuperadminSubscriptionsOverviewSubscriptionListQueryService } from '../overview-services/superadmin-subscriptions-overview-subscription-list-query.service.ts';
+import { SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService } from '../overview-services/superadmin-subscriptions-overview-subscription-summary-query.service.ts';
+import type { SuperadminActorContext } from '../overview-types/superadmin-subscriptions-overview-types.ts';
+
+@Controller(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX)
+export class SuperadminSubscriptionsOverviewQueryController {
+  constructor(
+    private readonly listQueryService: SuperadminSubscriptionsOverviewSubscriptionListQueryService,
+    private readonly summaryQueryService: SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService,
+    private readonly historyService: SuperadminSubscriptionsOverviewSubscriptionHistoryService,
+  ) {}
+
+  @Get()
+  list(
+    @Headers() headers: Record<string, string | undefined>,
+    @Query() query: Record<string, unknown>,
+  ) {
+    return this.listQueryService.execute(this.extractActor(headers), query);
+  }
+
+  @Get('summary')
+  summary(@Headers() headers: Record<string, string | undefined>) {
+    return this.summaryQueryService.execute(this.extractActor(headers));
+  }
+
+  @Get(':subscriptionId')
+  detail(
+    @Headers() headers: Record<string, string | undefined>,
+    @Param('subscriptionId') subscriptionId: string,
+  ) {
+    return this.listQueryService.findDetail(this.extractActor(headers), subscriptionId);
+  }
+
+  @Get(':subscriptionId/history')
+  history(
+    @Headers() headers: Record<string, string | undefined>,
+    @Param('subscriptionId') subscriptionId: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.historyService.execute(this.extractActor(headers), {
+      subscriptionId,
+      limit: limit ? Number(limit) : 25,
+    });
+  }
+
+  private extractActor(headers: Record<string, string | undefined>): SuperadminActorContext {
+    const rawPerms = headers['x-actor-permissions'];
+    const permissions = rawPerms
+      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
+      : [
+          SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.VIEW,
+          SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.DETAIL,
+          SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.HISTORY,
+        ];
+    return {
+      actorId: headers['x-actor-id'] ?? 'superadmin-system',
+      sessionId: headers['x-session-id'] ?? 'session-default',
+      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
+      permissions,
+      requestId: headers['x-request-id'] ?? 'req-default',
+      ipAddress: headers['x-forwarded-for'] ?? null,
+    };
+  }
+}

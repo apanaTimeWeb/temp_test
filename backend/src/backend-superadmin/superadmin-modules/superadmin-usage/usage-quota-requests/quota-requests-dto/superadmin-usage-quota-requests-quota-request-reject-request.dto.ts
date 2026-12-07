@@ -1,0 +1,13 @@
+import { z } from 'zod';
+
+export const SuperadminUsageQuotaRequestRejectSchema = z
+  .object({
+    requestId: z.string().trim().min(1),
+    rejectionReason: z.string().trim().min(5).max(500),
+  })
+  .strict();
+
+export class SuperadminUsageQuotaRequestsQuotaRequestRejectRequestDto {
+  declare requestId: string;
+  declare rejectionReason: string;
+}

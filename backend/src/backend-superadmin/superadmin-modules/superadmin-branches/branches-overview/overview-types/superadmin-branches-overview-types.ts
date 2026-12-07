@@ -1,0 +1,23 @@
+// RESPONSIBILITY: Pure TypeScript contracts for branches-overview (Rule 4).
+// FLOW: Domain/DTO/Mappers -> superadmin-branches-overview-types.ts -> ORM-free data contracts.
+
+export type BranchOperatingStatus = 'active' | 'suspended' | 'deactivated' | 'closed';
+
+export interface BranchOverviewDomainRecord {
+  readonly id: string;
+  readonly libraryId: string;
+  readonly code: string;
+  readonly name: string;
+  readonly city: string;
+  readonly address: string;
+  readonly capacity: number;
+  readonly shiftsCount: number;
+  readonly managerName: string;
+  readonly managerEmail: string;
+  readonly managerPhone: string;
+  readonly status: BranchOperatingStatus;
+  readonly allowedModules: Readonly<Record<string, boolean>>;
+  readonly outstandingBooks: number;
+  readonly memberDuesMinor: string;
+  readonly revision: number;
+}

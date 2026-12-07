@@ -1,0 +1,61 @@
+import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS } from '../tenant-overrides-constants/superadmin-features-tenant-overrides-constants.ts';
+import { SuperadminTenantModuleOverrideSaveSchema } from '../tenant-overrides-dto/superadmin-features-tenant-overrides-save-request.dto.ts';
+import {
+  SuperadminTenantOverridesForbiddenException,
+  SuperadminTenantOverridesNotFoundException,
+  SuperadminTenantOverridesValidationException,
+} from '../tenant-overrides-exceptions/superadmin-features-tenant-overrides-exceptions.ts';
+import { SuperadminFeaturesTenantOverridesSearchRepository } from '../tenant-overrides-repositories/superadmin-features-tenant-overrides-search.repository.ts';
+import type {
+  TenantModuleOverrideRecord,
+  TenantOverridesActorContext,
+} from '../tenant-overrides-types/superadmin-features-tenant-overrides-types.ts';
+
+@Injectable()
+export class SuperadminFeaturesTenantOverridesQueryService {
+  constructor(private readonly repository: SuperadminFeaturesTenantOverridesSearchRepository) {}
+
+  private assertAuth(actor: TenantOverridesActorContext, perm: string): void {
+    if (
+      !actor?.actorId ||
+      (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') ||
+      !actor.permissions.includes(perm)
+    ) {
+      throw new SuperadminTenantOverridesForbiddenException();
+    }
+  }
+
+  list(actor: TenantOverridesActorContext, tenantId?: string) {
+    this.assertAuth(actor, SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS.VIEW);
+    const items = this.repository.list(tenantId);
+    return { total: items.length, items };
+  }
+
+  save(actor: TenantOverridesActorContext, rawInput: unknown): TenantModuleOverrideRecord {
+    this.assertAuth(actor, SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS.SAVE);
+    const parsed = SuperadminTenantModuleOverrideSaveSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      throw new SuperadminTenantOverridesValidationException(parsed.error.message);
+    }
+
+    const record: TenantModuleOverrideRecord = Object.freeze({
+      id: randomUUID(),
+      ...parsed.data,
+      updatedAt: new Date().toISOString(),
+      updatedBy: actor.actorId,
+    });
+    this.repository.save(record);
+    return record;
+  }
+
+  remove(actor: TenantOverridesActorContext, overrideId: string): { deleted: boolean; id: string } {
+    this.assertAuth(actor, SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS.DELETE);
+    const removed = this.repository.deleteById(overrideId);
+    if (!removed) {
+      throw new SuperadminTenantOverridesNotFoundException(overrideId);
+    }
+    return { deleted: true, id: overrideId };
+  }
+}

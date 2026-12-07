@@ -1,0 +1,31 @@
+import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
+import { SuperadminNotificationsDeliveryLogsRepository } from '../delivery-logs-repositories/superadmin-notifications-delivery-logs.repository.ts';
+
+export interface NotificationDeliveryLogRecord {
+  readonly id: string;
+  readonly channel: 'EMAIL' | 'SMS' | 'WHATSAPP';
+  readonly recipient: string;
+  readonly status: 'DELIVERED' | 'SENT' | 'PENDING' | 'FAILED' | 'BOUNCED';
+  readonly sentAt: string;
+}
+
+@Injectable()
+export class SuperadminNotificationsDeliveryLogsService {
+  private readonly repo: SuperadminNotificationsDeliveryLogsRepository;
+
+  constructor(@Optional() repository?: SuperadminNotificationsDeliveryLogsRepository) {
+    this.repo = repository ?? new SuperadminNotificationsDeliveryLogsRepository();
+  }
+
+  seed(items: readonly NotificationDeliveryLogRecord[]): void {
+    this.repo.seed(items);
+  }
+
+  list(actor: { actorId: string; roleId: string; permissions: readonly string[] }, channel?: string) {
+    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.notifications.delivery_logs.view')) {
+      throw new ForbiddenException('NOTIFICATIONS.DELIVERY_LOGS.FORBIDDEN');
+    }
+    const items = this.repo.findByChannel(channel);
+    return { total: items.length, items };
+  }
+}

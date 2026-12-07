@@ -1,0 +1,39 @@
+// Actual repository + SQL transaction double; not a real Redis or PostgreSQL concurrency test.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {CoreIdempotencyTransactionRepository} from '../../../../dist/core/idempotency/repositories/core-idempotency-transaction.repository.js';
+import {snapshotMutationResponse} from '../../../../dist/core/idempotency/domain/core-idempotency-response.domain.js';
+const actor='11111111-1111-4111-8111-111111111111',scope='22222222-2222-4222-8222-222222222222',key='33333333-3333-4333-8333-333333333333',requestId='44444444-4444-4444-8444-444444444444';
+const identity={actorId:actor,scopeKey:scope,operation:'fixture.response.create',key,fingerprint:'a'.repeat(64)};
+const response=()=>({statusCode:201,body:{success:true,message:'Created',requestId,data:{id:actor,revision:0,amountMinor:'9223372036854775807'},statusCode:201}});
+const policy={approve(r){return r.body.data&&Object.keys(r.body.data).sort().join(',')==='amountMinor,id,revision'&&r.body.data.id===actor&&r.body.data.revision===0&&r.body.data.amountMinor==='9223372036854775807';}};
+const json=x=>JSON.parse(JSON.stringify(x));
+async function fixture(options={}){
+ let record=null,mutations=0,queries=[],runs=0;
+ const source={isInitialized:true,options:{type:'postgres'},async query(){return [{name:'master_test'}];},async transaction(isolation,work){
+  assert.equal(isolation,'READ COMMITTED');const original=structuredClone(record),before=mutations,runner={isTransactionActive:!options.inactive};
+  const tx={queryRunner:runner,async query(sql,args){queries.push({sql,args});
+   if(sql.startsWith('SELECT current_database'))return [{name:options.database??'master_test'}];
+   if(sql.startsWith('SELECT current_setting'))return [{read_only:options.readOnly?'on':'off'}];
+   if(sql.startsWith('INSERT INTO')){if(record)return [];record={id:args[0],request_fingerprint:args[5],status:'PENDING',response_payload:null,response_status:null};if(options.endOnInsert)runner.isTransactionActive=false;return [{id:record.id}];}
+   if(sql.startsWith('SELECT id,request_fingerprint'))return record?[record]:[];
+   if(sql.startsWith('WITH done AS')){record.status='COMPLETED';record.response_payload=JSON.parse(args[0]);record.response_status=args[2]??null;return options.badReceipt?[]:[{id:record.id}];}
+   if(sql==='TEST_MUTATION'){mutations++;return [];}
+   throw Error('Unexpected SQL');
+  }};
+  try{return await work(tx);}catch(e){record=original;mutations=before;throw e;}finally{runner.isTransactionActive=false;}
+ }};
+ const repository=await CoreIdempotencyTransactionRepository.bind(source,'master_test');
+ const work=async tx=>{runs++;await tx.query('TEST_MUTATION');if(options.endOnWork)tx.queryRunner.isTransactionActive=false;return response();};
+ return {repository,work,queries,get record(){return record;},get runs(){return runs;},get mutations(){return mutations;}};
+}
+test('durable response replay retains full body, original request ID, status and cache marker',async()=>{const f=await fixture();const first=await f.repository.runResponse(identity,policy,f.work),second=await f.repository.runResponse(identity,policy,f.work);assert.deepEqual(json(first.value),response());assert.deepEqual(second.value,first.value);assert.equal(first.replayed,false);assert.equal(first.cacheHeader,null);assert.equal(second.replayed,true);assert.equal(second.cacheHeader,'IDEMPOTENCY_HIT');assert.equal(f.record.response_status,201);assert.deepEqual(f.record.response_payload,response().body);assert.equal(f.runs,1);assert.equal(f.mutations,1);assert.ok(Object.isFrozen(second.value.body.data));});
+test('changed fingerprint gets canonical conflict without executing mutation',async()=>{const f=await fixture();await f.repository.runResponse(identity,policy,f.work);await assert.rejects(f.repository.runResponse({...identity,fingerprint:'b'.repeat(64)},policy,f.work),/IDEMPOTENCY.KEY.PAYLOAD_MISMATCH/);assert.equal(f.runs,1);});
+test('legacy receipt and full response cannot silently reinterpret one another',async()=>{const f=await fixture();await f.repository.run(identity,async()=>({id:actor,revision:0}));await assert.rejects(f.repository.runResponse(identity,policy,f.work),/REPLAY_FORMAT_MISMATCH/);assert.equal(f.runs,0);const g=await fixture();await g.repository.runResponse(identity,policy,g.work);await assert.rejects(g.repository.run(identity,async()=>({id:actor,revision:0})),/REPLAY_FORMAT_MISMATCH/);assert.equal(g.mutations,1);});
+test('invalid or policy-rejected response rolls back business mutation and reservation',async()=>{const f=await fixture();await assert.rejects(f.repository.runResponse(identity,policy,async tx=>{await tx.query('TEST_MUTATION');return {...response(),body:{...response().body,data:{...response().body.data,password:'secret'}}};}),/NOT_APPROVED/);assert.equal(f.record,null);assert.equal(f.mutations,0);assert.equal((await f.repository.runResponse(identity,policy,f.work)).value.statusCode,201);});
+test('corrupt stored response or policy change fails closed without executing work',async()=>{const f=await fixture();await f.repository.runResponse(identity,policy,f.work);f.record.response_payload.requestId='invalid';await assert.rejects(f.repository.runResponse(identity,policy,f.work),/RESPONSE.INVALID/);assert.equal(f.runs,1);const g=await fixture();await g.repository.runResponse(identity,policy,g.work);await assert.rejects(g.repository.runResponse(identity,{approve:()=>false},g.work),/NOT_APPROVED/);assert.equal(g.runs,1);});
+test('inactive transaction, wrong database and read-only mode never reserve',async()=>{for(const [opts,err] of [[{inactive:true},/TRANSACTION_REQUIRED/],[{database:'tenant_db'},/IDENTITY_MISMATCH/],[{readOnly:true},/WRITE_TRANSACTION_REQUIRED/]]){const f=await fixture(opts);await assert.rejects(f.repository.runResponse(identity,policy,f.work),err);assert.equal(f.record,null);assert.equal(f.runs,0);assert.ok(!f.queries.some(q=>q.sql.startsWith('INSERT')));}});
+test('transaction continuity and failed completion roll back reservation and mutation',async()=>{for(const [opts,err] of [[{endOnInsert:true},/TRANSACTION_REQUIRED/],[{endOnWork:true},/TRANSACTION_REQUIRED/],[{badReceipt:true},/COMPLETION_FAILED/]]){const f=await fixture(opts);await assert.rejects(f.repository.runResponse(identity,policy,f.work),err);assert.equal(f.record,null);assert.equal(f.mutations,0);if(opts.endOnInsert)assert.equal(f.runs,0);}});
+test('exact canonical successful envelope only; rejects failure and mismatched status',()=>{const valid=response();for(const statusCode of [204,400,500,201.5])assert.throws(()=>snapshotMutationResponse({...valid,statusCode},policy),/RESPONSE.INVALID/);for(const body of [{...valid.body,success:false},{...valid.body,statusCode:200},{...valid.body,meta:{}},{...valid.body,error:'unexpected'},{...valid.body,requestId:null},{success:true,message:'Created',requestId}])assert.throws(()=>snapshotMutationResponse({...valid,body},policy),/RESPONSE.INVALID/);});
+test('reject non-JSON values, getters, prototype keys, unsafe numbers, oversized and cyclic payload',()=>{const permit={approve:()=>true};const values=[undefined,NaN,Infinity,9007199254740992,1n,new Date(),()=>0,new Array(1),JSON.parse('{"__proto__":1}'),'x'.repeat(262145)];const cyclic={};cyclic.loop=cyclic;values.push(cyclic);const getter={};Object.defineProperty(getter,'sensitive',{get(){throw Error('getter invoked');},enumerable:true});values.push(getter);for(const data of values)assert.throws(()=>snapshotMutationResponse({...response(),body:{...response().body,data}},permit),/RESPONSE.INVALID/);});
+test('snapshot preserves exact scalar strings and isolates response from mutation',()=>{const original=response(),saved=snapshotMutationResponse(original,policy);original.body.data.amountMinor='0';assert.equal(saved.body.data.amountMinor,'9223372036854775807');assert.ok(Object.isFrozen(saved.body));assert.ok(Object.isFrozen(saved.body.data));});
