@@ -1,3 +1,10 @@
-// RESPONSIBILITY: Reserved structural path for restore-operations.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { SuperadminRestoreOperationsController } from './operations-controllers/superadmin-restore-operations.controller.ts';
+import { SuperadminRestoreOperationsService } from './operations-services/superadmin-restore-operations.service.ts';
+
+@Module({
+  controllers: [SuperadminRestoreOperationsController],
+  providers: [SuperadminRestoreOperationsService],
+  exports: [SuperadminRestoreOperationsService],
+})
+export class RestoreOperationsModule {}

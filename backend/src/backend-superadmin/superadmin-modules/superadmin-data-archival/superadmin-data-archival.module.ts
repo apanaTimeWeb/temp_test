@@ -1,4 +1,8 @@
-// RESPONSIBILITY: Reserved structural artifact superadmin-data-archival.module.ts.
-// FLOW: Pure aggregator registration pending; no runtime wiring.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Module } from '@nestjs/common';
+import { DataArchivalRetentionPolicyModule } from './data-archival-retention-policy/data-archival-retention-policy.module.ts';
+
+@Module({
+  imports: [DataArchivalRetentionPolicyModule],
+  exports: [DataArchivalRetentionPolicyModule],
+})
+export class SuperadminDataArchivalModule {}

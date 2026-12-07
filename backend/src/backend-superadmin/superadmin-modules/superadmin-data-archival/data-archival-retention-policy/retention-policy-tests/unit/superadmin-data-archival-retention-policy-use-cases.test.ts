@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { SuperadminDataArchivalRetentionPolicyService } from '../../retention-policy-services/superadmin-data-archival-retention-policy.service.ts';
+
+test('data-archival-retention-policy updates policy with authz', () => {
+  const service = new SuperadminDataArchivalRetentionPolicyService();
+  const actor = {
+    actorId: 'superadmin-1',
+    roleId: 'SUPERADMIN',
+    permissions: ['superadmin.data_archival.view', 'superadmin.data_archival.manage'],
+  };
+  const updated = service.updatePolicy(actor, { archiveAfterDays: 180, purgeAfterDays: 730, legalHoldEnabled: true });
+  assert.equal(updated.legalHoldEnabled, true);
+});

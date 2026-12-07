@@ -1,3 +1,10 @@
-// RESPONSIBILITY: Reserved structural path for analytics-usage-reports.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { SuperadminAnalyticsUsageReportsController } from './usage-reports-controllers/superadmin-analytics-usage-reports.controller.ts';
+import { SuperadminAnalyticsUsageReportsService } from './usage-reports-services/superadmin-analytics-usage-reports.service.ts';
+
+@Module({
+  controllers: [SuperadminAnalyticsUsageReportsController],
+  providers: [SuperadminAnalyticsUsageReportsService],
+  exports: [SuperadminAnalyticsUsageReportsService],
+})
+export class AnalyticsUsageReportsModule {}

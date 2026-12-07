@@ -1,4 +1,10 @@
-// RESPONSIBILITY: Reserved structural artifact data-archival-retention-policy.module.ts.
-// FLOW: No NestJS module registration until source implementation is authorized and verified.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Module } from '@nestjs/common';
+import { SuperadminDataArchivalRetentionPolicyController } from './retention-policy-controllers/superadmin-data-archival-retention-policy.controller.ts';
+import { SuperadminDataArchivalRetentionPolicyService } from './retention-policy-services/superadmin-data-archival-retention-policy.service.ts';
+
+@Module({
+  controllers: [SuperadminDataArchivalRetentionPolicyController],
+  providers: [SuperadminDataArchivalRetentionPolicyService],
+  exports: [SuperadminDataArchivalRetentionPolicyService],
+})
+export class DataArchivalRetentionPolicyModule {}

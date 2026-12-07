@@ -1,0 +1,29 @@
+import { Body, Controller, Get, Headers, Post } from '@nestjs/common';
+import { SuperadminBackupOperationsService } from '../operations-services/superadmin-backup-operations.service.ts';
+
+@Controller('superadmin/backup/operations')
+export class SuperadminBackupOperationsController {
+  constructor(private readonly service: SuperadminBackupOperationsService) {}
+
+  @Get()
+  list(@Headers() headers: Record<string, string | undefined>) {
+    return this.service.list(this.extractActor(headers));
+  }
+
+  @Post()
+  trigger(@Headers() headers: Record<string, string | undefined>, @Body() body: unknown) {
+    return this.service.trigger(this.extractActor(headers), body);
+  }
+
+  private extractActor(headers: Record<string, string | undefined>) {
+    const rawPerms = headers['x-actor-permissions'];
+    const permissions = rawPerms
+      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
+      : ['superadmin.backup.view', 'superadmin.backup.trigger'];
+    return {
+      actorId: headers['x-actor-id'] ?? 'superadmin-system',
+      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
+      permissions,
+    };
+  }
+}

@@ -1,3 +1,10 @@
-// RESPONSIBILITY: Reserved structural path for dashboard-overview.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { SuperadminDashboardOverviewController } from './overview-controllers/superadmin-dashboard-overview.controller.ts';
+import { SuperadminDashboardOverviewService } from './overview-services/superadmin-dashboard-overview.service.ts';
+
+@Module({
+  controllers: [SuperadminDashboardOverviewController],
+  providers: [SuperadminDashboardOverviewService],
+  exports: [SuperadminDashboardOverviewService],
+})
+export class DashboardOverviewModule {}

@@ -1,3 +1,8 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-data-resilience.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { DataResiliencePostureModule } from './data-resilience-posture/data-resilience-posture.module.ts';
+
+@Module({
+  imports: [DataResiliencePostureModule],
+  exports: [DataResiliencePostureModule],
+})
+export class SuperadminDataResilienceModule {}

@@ -1,3 +1,10 @@
-// RESPONSIBILITY: Reserved structural path for analytics-billing-reports.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { SuperadminAnalyticsBillingReportsController } from './billing-reports-controllers/superadmin-analytics-billing-reports.controller.ts';
+import { SuperadminAnalyticsBillingReportsService } from './billing-reports-services/superadmin-analytics-billing-reports.service.ts';
+
+@Module({
+  controllers: [SuperadminAnalyticsBillingReportsController],
+  providers: [SuperadminAnalyticsBillingReportsService],
+  exports: [SuperadminAnalyticsBillingReportsService],
+})
+export class AnalyticsBillingReportsModule {}

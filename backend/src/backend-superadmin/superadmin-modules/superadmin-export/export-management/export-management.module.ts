@@ -1,3 +1,10 @@
-// RESPONSIBILITY: Reserved structural path for export-management.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { SuperadminExportManagementController } from './management-controllers/superadmin-export-management.controller.ts';
+import { SuperadminExportManagementService } from './management-services/superadmin-export-management.service.ts';
+
+@Module({
+  controllers: [SuperadminExportManagementController],
+  providers: [SuperadminExportManagementService],
+  exports: [SuperadminExportManagementService],
+})
+export class ExportManagementModule {}
