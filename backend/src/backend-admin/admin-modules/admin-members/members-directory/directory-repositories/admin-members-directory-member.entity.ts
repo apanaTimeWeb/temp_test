@@ -108,6 +108,33 @@ export class AdminMembersDirectoryMemberEntity extends BaseBranchScopedEntity {
   @Column({ name: 'department', type: 'varchar', length: 80, nullable: true, comment: 'Academic or organizational department.' })
   declare department: string | null;
 
+  @Column({ name: 'address', type: 'text', nullable: true, comment: 'Residential address.' })
+  declare address: string | null;
+
+  @Column({ name: 'dob', type: 'date', nullable: true, comment: 'YYYY-MM-DD date of birth (Rule 71).' })
+  declare dob: string | null;
+
+  @Column({ name: 'gender', type: 'varchar', length: 24, nullable: true, comment: 'Member gender label.' })
+  declare gender: string | null;
+
+  @Column({ name: 'parent_phone', type: 'varchar', length: 32, nullable: true, comment: 'Guardian/parent phone for absentee notifications.' })
+  declare parentPhone: string | null;
+
+  @Column({ name: 'parent_email', type: 'varchar', length: 254, nullable: true, comment: 'Guardian/parent email for absentee notifications.' })
+  declare parentEmail: string | null;
+
+  @Column({ name: 'referral_points', type: 'integer', default: 0, comment: 'Accumulated referral bonus points.' })
+  declare referralPoints: number;
+
+  @Column({ name: 'referred_by_member_id', type: 'uuid', nullable: true, comment: 'Optional referring member FK.' })
+  declare referredByMemberId: string | null;
+
+  @Column({ name: 'admission_group_id', type: 'uuid', nullable: true, comment: 'Optional group admission batch FK (manager_admission_groups.id).' })
+  declare admissionGroupId: string | null;
+
+  @Column({ name: 'documents', type: 'jsonb', default: () => "'[]'", comment: 'KYC & photo document metadata snapshots.' })
+  declare documents: Array<Record<string, string>>;
+
   @Column({ name: 'enquiry_id', type: 'uuid', nullable: true, comment: 'Optional originating enquiry FK when converted.' })
   declare enquiryId: string | null;
 

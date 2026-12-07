@@ -8,6 +8,7 @@ export enum AdminLockerStatus {
   FREE = 'FREE',
   OCCUPIED = 'OCCUPIED',
   MAINTENANCE = 'MAINTENANCE',
+  EXPIRED = 'EXPIRED',
   UNKNOWN = 'UNKNOWN',
 }
 
@@ -41,4 +42,16 @@ export class AdminLockersMatrixLockerEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'expiry_date', type: 'date', nullable: true, comment: 'YYYY-MM-DD locker expiry date (Rule 71).' })
   declare expiryDate: string | null;
+
+  @Column({ name: 'key_number', type: 'varchar', length: 32, nullable: true, comment: 'Physical key tag identifier (e.g., KEY-A01).' })
+  declare keyNumber: string | null;
+
+  @Column({ name: 'seat_number', type: 'varchar', length: 32, nullable: true, comment: 'Paired seat code snapshot (e.g., S-01).' })
+  declare seatNumber: string | null;
+
+  @Column({ name: 'lost_key_reported', type: 'boolean', default: false, comment: 'Whether lost key incident has been reported.' })
+  declare lostKeyReported: boolean;
+
+  @Column({ name: 'lost_key_fine_minor', type: 'bigint', default: '0', comment: 'Lost key replacement fine in minor units (Rule 109).' })
+  declare lostKeyFineMinor: string;
 }
