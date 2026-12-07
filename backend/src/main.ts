@@ -20,22 +20,39 @@ import { CoreHostReadinessService } from './core/host/services/core-host-readine
 import { CorePlatformIngressMiddleware, type IngressRequest, type IngressResponse } from './core/http/middleware/core-platform-ingress.middleware.ts';
 import { CoreApiExceptionFilter } from './core/http/filters/core-api-exception.filter.ts';
 import { CoreIoredisCommandAdapter } from './core/redis/adapters/core-ioredis-command.adapter.ts';
+import { CoreNoopRedisCommandAdapter } from './core/redis/adapters/core-noop-command.adapter.ts';
+import type { RedisLeaseCommandPort } from './core/idempotency/services/core-idempotency-redis-lease.service.ts';
 import { CoreResourceChangeOutboxDispatchService } from './core/event-infrastructure/services/core-resource-change-outbox-dispatch.service.ts';
 import { CoreResourceChangeOutboxWorker } from './core/event-infrastructure/services/core-resource-change-outbox-worker.service.ts';
 import { SuperadminPlansModule } from './backend-superadmin/superadmin-modules/superadmin-plans/superadmin-plans.module.ts';
 import { SuperadminSubscriptionsOverviewPlanReferenceRepository } from './backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-plan-reference.repository.ts';
 export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
     const c = readPlansHostConfig(process.env), logger = new Logger('PlansHost'), source = createMasterDataSource(c.database, c.master);
-    const redis = new Redis(c.redis.url, { tls: { ca: c.redis.ca, rejectUnauthorized: true }, lazyConnect: true, connectTimeout: c.redis.connectTimeout, commandTimeout: c.redis.commandTimeout, enableOfflineQueue: false, autoResendUnfulfilledCommands: false, maxRetriesPerRequest: 0, retryStrategy: () => null });
-    redis.on('error', () => logger.warn('REDIS.CLIENT.UNAVAILABLE'));
+    const useRedis = process.env.REDIS_ENABLED !== 'false' && Boolean(c.redis?.url);
+    const redis = useRedis
+        ? new Redis(c.redis.url, { tls: { ca: c.redis.ca, rejectUnauthorized: true }, lazyConnect: true, connectTimeout: c.redis.connectTimeout, commandTimeout: c.redis.commandTimeout, enableOfflineQueue: false, autoResendUnfulfilledCommands: false, maxRetriesPerRequest: 0, retryStrategy: () => null })
+        : null;
+    redis?.on('error', () => logger.warn('REDIS.CLIENT.UNAVAILABLE'));
     let readiness: CoreHostReadinessService | undefined, ingress: CorePlatformIngressMiddleware | undefined;
     let app: NestExpressApplication | undefined, worker: CoreResourceChangeOutboxWorker | undefined, stopping: Promise<void> | undefined;
-    const stop = (): Promise<void> => stopping ??= (async () => { readiness?.beginDrain(); ingress?.beginDrain(); try { await worker?.stop(); } finally { try { await app?.close(); } finally { redis.disconnect(); if (source.isInitialized) await source.destroy(); } } })();
+    const stop = (): Promise<void> => stopping ??= (async () => { readiness?.beginDrain(); ingress?.beginDrain(); try { await worker?.stop(); } finally { try { await app?.close(); } finally { redis?.disconnect(); if (source.isInitialized) await source.destroy(); } } })();
     try {
-        await source.initialize(); await redis.connect(); readiness = new CoreHostReadinessService(source, redis, c.database.masterDatabase, c.permissionKeys, Boolean(c.libraries));
+        await source.initialize();
+        let activeRedis: Redis | null = null;
+        if (redis) {
+            try {
+                await redis.connect();
+                activeRedis = redis;
+            } catch {
+                logger.warn('REDIS.UNAVAILABLE.RUNNING_WITHOUT_REDIS');
+                redis.disconnect();
+            }
+        }
+        readiness = new CoreHostReadinessService(source, activeRedis, c.database.masterDatabase, c.permissionKeys, Boolean(c.libraries));
         if (!(await readiness.check()).ready) throw Error('HOST.READINESS.FAILED');
-        const command = new CoreIoredisCommandAdapter(redis), gate = new CorePlatformIngressMiddleware(command, c.ingress); ingress = gate;
-        const plans = await SuperadminPlansModule.register(source, new JwtService(), redis, c.plans, new SuperadminSubscriptionsOverviewPlanReferenceRepository(c.database.masterDatabase), code => logger.warn(code));
+        const command: RedisLeaseCommandPort = activeRedis ? new CoreIoredisCommandAdapter(activeRedis) : new CoreNoopRedisCommandAdapter();
+        const gate = new CorePlatformIngressMiddleware(command, c.ingress); ingress = gate;
+        const plans = await SuperadminPlansModule.register(source, new JwtService(), activeRedis, c.plans, new SuperadminSubscriptionsOverviewPlanReferenceRepository(c.database.masterDatabase), code => logger.warn(code));
         let libraries;
         if (c.libraries) {
             const identity = new CorePlatformAccessTokenService(new JwtService(), c.plans.identity);

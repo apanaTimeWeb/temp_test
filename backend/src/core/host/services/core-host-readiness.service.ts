@@ -32,7 +32,7 @@ export class CoreHostReadinessService {
  beginDrain():void{this.draining=true;}
  private readonly columns: typeof requiredColumns;
  private readonly permissionKeys:readonly string[];
- constructor(private readonly source:HostProbeSource,private readonly redis:HostProbeRedis,private readonly masterDatabase:string,permissionKeys:readonly string[],librariesEnabled=false){
+ constructor(private readonly source:HostProbeSource,private readonly redis:HostProbeRedis|null,private readonly masterDatabase:string,permissionKeys:readonly string[],librariesEnabled=false){
   this.columns=librariesEnabled?[...requiredColumns,...libraryColumns]:requiredColumns;
   if(!databaseName(masterDatabase)||!Array.isArray(permissionKeys)||permissionKeys.length<1||permissionKeys.length>4096||new Set(permissionKeys).size!==permissionKeys.length||!permissionKeys.every(x=>typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(x)))throw Error('HOST.READINESS.CONFIG_INVALID');this.permissionKeys=Object.freeze([...permissionKeys]);
  }
@@ -46,7 +46,7 @@ export class CoreHostReadinessService {
    const found=await this.source.query(columnProbeSql,[this.columns.map(x=>x.table),this.columns.map(x=>x.column)]);schema=hasRequiredColumns(found,this.columns);if(!schema)return;
    const grants=await this.source.query('SELECT permission_key FROM public.permissions WHERE deleted_at IS NULL AND permission_key=ANY($1::text[])',[this.permissionKeys]);permissions=Array.isArray(grants)&&grants.length===this.permissionKeys.length&&this.permissionKeys.every(key=>grants.filter(x=>x?.permission_key===key).length===1);
   }catch{/* sanitized readiness evidence only */}};
-  const cache=async()=>{try{redis=this.redis.status==='ready'&&await this.redis.ping()==='PONG';}catch{/* unavailable */}};
+  const cache=async()=>{if(this.redis===null){redis=true;return;}try{redis=this.redis.status==='ready'&&await this.redis.ping()==='PONG';}catch{/* unavailable */}};
   await Promise.all([db(),cache()]);return Object.freeze({ready:!this.draining&&database&&schema&&permissions&&redis,database,schema,permissions,redis});
  }
 }
