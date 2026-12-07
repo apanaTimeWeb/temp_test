@@ -1,6 +1,7 @@
-# RESPONSIBILITY: Enterprise Black-box API E2E suite for public_auth auth-password-reset (Rule 43, Rule 101, Rule 112).
+# RESPONSIBILITY: Enterprise Black-box API E2E suite for public_auth auth-password-reset (Rule 9, Rule 43, Rule 101, Rule 112).
+from http import HTTPStatus
 import os
-from uuid import uuid4
+from uuid import UUID, uuid4
 import pytest
 import requests
 
@@ -11,6 +12,20 @@ ENDPOINT = f"{BASE_URL}/auth/reset-password"
 def _require_live():
     if not os.getenv("E2E_LIVE_PUBLIC_AUTH"):
         pytest.skip("E2E_LIVE_PUBLIC_AUTH not enabled")
+
+
+def _assert_canonical_failure(res: requests.Response, expected_status: HTTPStatus):
+    assert res.status_code == expected_status, res.text
+    body = res.json()
+    assert body["success"] is False
+    assert body["data"] is None
+    assert isinstance(body.get("errorCode"), str) and len(body["errorCode"]) > 0
+    if "requestId" in body and body["requestId"] is not None:
+        UUID(str(body["requestId"]))
+    assert "otpDigest" not in res.text
+    assert "passwordHash" not in res.text
+    assert "SELECT " not in res.text
+    return body
 
 
 class TestPublicAuthPasswordResetE2E:
@@ -31,10 +46,7 @@ class TestPublicAuthPasswordResetE2E:
     def test_malformed_otp_or_weak_password_returns_400(self, bad_payload):
         _require_live()
         res = requests.post(ENDPOINT, json=bad_payload, headers={"Idempotency-Key": str(uuid4())}, timeout=10)
-        assert res.status_code == 400
-        body = res.json()
-        assert body["success"] is False
-        assert body["data"] is None
+        _assert_canonical_failure(res, HTTPStatus.BAD_REQUEST)
 
     def test_invalid_or_expired_otp_returns_401_without_leaking_secrets(self):
         _require_live()
@@ -44,13 +56,7 @@ class TestPublicAuthPasswordResetE2E:
             headers={"Idempotency-Key": str(uuid4())},
             timeout=10,
         )
-        assert res.status_code == 401
-        body = res.json()
-        assert body["success"] is False
-        assert body["data"] is None
-        assert "otpDigest" not in res.text
-        assert "passwordHash" not in res.text
-        assert "SELECT " not in res.text
+        _assert_canonical_failure(res, HTTPStatus.UNAUTHORIZED)
 
     def test_seeded_otp_resets_password_revokes_sessions_and_blocks_reuse(self):
         _require_live()
@@ -63,9 +69,11 @@ class TestPublicAuthPasswordResetE2E:
             headers={"Idempotency-Key": str(uuid4())},
             timeout=10,
         )
-        assert res.status_code in (200, 201), res.text
+        assert res.status_code in (HTTPStatus.OK, HTTPStatus.CREATED), res.text
         body = res.json()
         assert body["success"] is True
+        if "requestId" in body and body["requestId"] is not None:
+            UUID(str(body["requestId"]))
         assert body["data"]["sessionsRevoked"] is True
 
         replay = requests.post(
@@ -74,4 +82,4 @@ class TestPublicAuthPasswordResetE2E:
             headers={"Idempotency-Key": str(uuid4())},
             timeout=10,
         )
-        assert replay.status_code == 401
+        _assert_canonical_failure(replay, HTTPStatus.UNAUTHORIZED)

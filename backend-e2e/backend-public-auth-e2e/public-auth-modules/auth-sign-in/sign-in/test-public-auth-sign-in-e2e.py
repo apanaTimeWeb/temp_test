@@ -1,4 +1,5 @@
-# RESPONSIBILITY: Enterprise Black-box API E2E suite for public_auth auth-sign-in (Rule 43, Rule 101, Rule 112).
+# RESPONSIBILITY: Enterprise Black-box API E2E suite for public_auth auth-sign-in (Rule 9, Rule 43, Rule 101, Rule 112).
+from http import HTTPStatus
 import os
 from uuid import UUID, uuid4
 import pytest
@@ -12,6 +13,20 @@ SIGNUP_ENDPOINT = f"{BASE_URL}/auth/signup"
 def _require_live():
     if not os.getenv("E2E_LIVE_PUBLIC_AUTH"):
         pytest.skip("E2E_LIVE_PUBLIC_AUTH not enabled")
+
+
+def _assert_canonical_failure(res: requests.Response, expected_status: HTTPStatus):
+    assert res.status_code == expected_status, res.text
+    body = res.json()
+    assert body["success"] is False
+    assert body["data"] is None
+    assert isinstance(body.get("message"), str) and len(body["message"]) > 0
+    assert isinstance(body.get("errorCode"), str) and len(body["errorCode"]) > 0
+    if "requestId" in body and body["requestId"] is not None:
+        UUID(str(body["requestId"]))
+    assert "passwordHash" not in res.text
+    assert "SELECT " not in res.text
+    return body
 
 
 def _register_test_owner():
@@ -30,12 +45,12 @@ def _register_test_owner():
         headers={"Idempotency-Key": str(uuid4())},
         timeout=10,
     )
-    assert res.status_code in (200, 201), res.text
+    assert res.status_code in (HTTPStatus.OK, HTTPStatus.CREATED), res.text
     return payload
 
 
 class TestPublicAuthSignInE2E:
-    """Enterprise API E2E suite: strict DTO 400, invalid credentials 401, RBAC role-mismatch 403, session & PII invariants."""
+    """Enterprise API E2E suite: strict DTO 400, 401, 5-strike lockout 429, RBAC 403, session & PII invariants."""
 
     @pytest.mark.parametrize(
         "bad_payload",
@@ -50,10 +65,7 @@ class TestPublicAuthSignInE2E:
     def test_invalid_or_non_strict_payload_returns_400(self, bad_payload):
         _require_live()
         res = requests.post(LOGIN_ENDPOINT, json=bad_payload, headers={"Idempotency-Key": str(uuid4())}, timeout=10)
-        assert res.status_code == 400
-        body = res.json()
-        assert body["success"] is False
-        assert body["data"] is None
+        _assert_canonical_failure(res, HTTPStatus.BAD_REQUEST)
 
     def test_unknown_user_returns_401_without_leaking_secrets(self):
         _require_live()
@@ -63,24 +75,27 @@ class TestPublicAuthSignInE2E:
             headers={"Idempotency-Key": str(uuid4())},
             timeout=10,
         )
-        assert res.status_code == 401
-        body = res.json()
-        assert body["success"] is False
-        assert body["data"] is None
-        assert "passwordHash" not in res.text
-        assert "SELECT " not in res.text
+        _assert_canonical_failure(res, HTTPStatus.UNAUTHORIZED)
 
-    def test_existing_user_wrong_password_returns_401(self):
+    def test_existing_user_wrong_password_returns_401_and_locks_after_five_failures(self):
         _require_live()
         owner = _register_test_owner()
-        res = requests.post(
+        for _ in range(5):
+            res = requests.post(
+                LOGIN_ENDPOINT,
+                json={"email": owner["email"], "password": "WrongPassword999", "role": "admin"},
+                headers={"Idempotency-Key": str(uuid4())},
+                timeout=10,
+            )
+            _assert_canonical_failure(res, HTTPStatus.UNAUTHORIZED)
+
+        locked_res = requests.post(
             LOGIN_ENDPOINT,
-            json={"email": owner["email"], "password": "WrongPassword999", "role": "admin"},
+            json={"email": owner["email"], "password": owner["password"], "role": "admin"},
             headers={"Idempotency-Key": str(uuid4())},
             timeout=10,
         )
-        assert res.status_code == 401
-        assert res.json()["success"] is False
+        _assert_canonical_failure(locked_res, HTTPStatus.TOO_MANY_REQUESTS)
 
     def test_unassigned_role_returns_403_server_rbac_authoritative(self):
         _require_live()
@@ -91,8 +106,7 @@ class TestPublicAuthSignInE2E:
             headers={"Idempotency-Key": str(uuid4())},
             timeout=10,
         )
-        assert res.status_code == 403
-        assert res.json()["success"] is False
+        _assert_canonical_failure(res, HTTPStatus.FORBIDDEN)
 
     def test_valid_sign_in_creates_session_and_returns_canonical_envelope(self):
         _require_live()
@@ -104,10 +118,12 @@ class TestPublicAuthSignInE2E:
             headers={"Idempotency-Key": idem},
             timeout=10,
         )
-        assert res.status_code in (200, 201), res.text
+        assert res.status_code in (HTTPStatus.OK, HTTPStatus.CREATED), res.text
         body = res.json()
         assert body["success"] is True
         assert body["message"] == "AUTH.SIGN_IN_SUCCESS"
+        if "requestId" in body and body["requestId"] is not None:
+            UUID(str(body["requestId"]))
         data = body["data"]
         UUID(data["sessionId"])
         UUID(data["userId"])

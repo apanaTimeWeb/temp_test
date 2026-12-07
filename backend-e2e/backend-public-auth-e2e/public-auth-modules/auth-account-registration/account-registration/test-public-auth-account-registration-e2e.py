@@ -1,4 +1,5 @@
-# RESPONSIBILITY: Enterprise Black-box API E2E suite for public_auth auth-account-registration (Rule 43, Rule 101, Rule 112).
+# RESPONSIBILITY: Enterprise Black-box API E2E suite for public_auth auth-account-registration (Rule 9, Rule 43, Rule 101, Rule 112).
+from http import HTTPStatus
 import os
 from uuid import UUID, uuid4
 import pytest
@@ -12,6 +13,18 @@ LOGIN_ENDPOINT = f"{BASE_URL}/auth/login"
 def _require_live():
     if not os.getenv("E2E_LIVE_PUBLIC_AUTH"):
         pytest.skip("E2E_LIVE_PUBLIC_AUTH not enabled")
+
+
+def _assert_canonical_failure(res: requests.Response, expected_status: HTTPStatus):
+    assert res.status_code == expected_status, res.text
+    body = res.json()
+    assert body["success"] is False
+    assert body["data"] is None
+    assert isinstance(body.get("errorCode"), str) and len(body["errorCode"]) > 0
+    if "requestId" in body and body["requestId"] is not None:
+        UUID(str(body["requestId"]))
+    assert "passwordHash" not in res.text
+    return body
 
 
 def _new_signup_payload():
@@ -52,10 +65,7 @@ class TestPublicAuthAccountRegistrationE2E:
     def test_invalid_or_non_strict_payload_returns_400(self, bad_payload):
         _require_live()
         res = requests.post(ENDPOINT, json=bad_payload, headers={"Idempotency-Key": str(uuid4())}, timeout=10)
-        assert res.status_code == 400
-        body = res.json()
-        assert body["success"] is False
-        assert body["data"] is None
+        _assert_canonical_failure(res, HTTPStatus.BAD_REQUEST)
 
     def test_signup_idempotency_replay_and_duplicate_email_phone_409(self):
         _require_live()
@@ -64,8 +74,8 @@ class TestPublicAuthAccountRegistrationE2E:
 
         r1 = requests.post(ENDPOINT, json=payload, headers={"Idempotency-Key": idem}, timeout=10)
         r2 = requests.post(ENDPOINT, json=payload, headers={"Idempotency-Key": idem}, timeout=10)
-        assert r1.status_code in (200, 201), r1.text
-        assert r2.status_code in (200, 201), r2.text
+        assert r1.status_code in (HTTPStatus.OK, HTTPStatus.CREATED), r1.text
+        assert r2.status_code in (HTTPStatus.OK, HTTPStatus.CREATED), r2.text
 
         b1, b2 = r1.json(), r2.json()
         assert b1["success"] is True and b2["success"] is True
@@ -75,35 +85,36 @@ class TestPublicAuthAccountRegistrationE2E:
         assert b1["data"]["status"] == "PENDING_WIZARD"
         UUID(b1["data"]["registrationId"])
         UUID(b1["data"]["userId"])
+        if "requestId" in b1 and b1["requestId"] is not None:
+            UUID(str(b1["requestId"]))
         assert "passwordHash" not in r1.text
         assert payload["password"] not in r1.text
 
-        # Same email with a new idempotency key -> 409 Conflict
         dup_email = requests.post(ENDPOINT, json=payload, headers={"Idempotency-Key": str(uuid4())}, timeout=10)
-        assert dup_email.status_code == 409
-        assert dup_email.json()["success"] is False
+        _assert_canonical_failure(dup_email, HTTPStatus.CONFLICT)
 
-        # Different email, same phone (spacing stripped) with a new idempotency key -> 409 Conflict
         dup_phone_payload = {
             **payload,
             "email": f"other.{uuid4().hex[:8]}@libraryos.in",
             "phone": payload["phone"].replace(" ", ""),
         }
         dup_phone = requests.post(ENDPOINT, json=dup_phone_payload, headers={"Idempotency-Key": str(uuid4())}, timeout=10)
-        assert dup_phone.status_code == 409
-        assert dup_phone.json()["success"] is False
+        _assert_canonical_failure(dup_phone, HTTPStatus.CONFLICT)
 
     def test_signup_persists_user_for_immediate_sign_in(self):
         _require_live()
         payload = _new_signup_payload()
         reg = requests.post(ENDPOINT, json=payload, headers={"Idempotency-Key": str(uuid4())}, timeout=10)
-        assert reg.status_code in (200, 201), reg.text
+        assert reg.status_code in (HTTPStatus.OK, HTTPStatus.CREATED), reg.text
 
-        login = requests.post(
+        login_res = requests.post(
             LOGIN_ENDPOINT,
             json={"email": payload["email"], "password": payload["password"], "role": "admin"},
             headers={"Idempotency-Key": str(uuid4())},
             timeout=10,
         )
-        assert login.status_code in (200, 201), login.text
-        assert login.json()["data"]["userId"] == reg.json()["data"]["userId"]
+        assert login_res.status_code in (HTTPStatus.OK, HTTPStatus.CREATED), login_res.text
+        login_body = login_res.json()
+        assert login_body["success"] is True
+        assert login_body["data"]["email"] == payload["email"].lower()
+        assert login_body["data"]["role"] == "admin"
