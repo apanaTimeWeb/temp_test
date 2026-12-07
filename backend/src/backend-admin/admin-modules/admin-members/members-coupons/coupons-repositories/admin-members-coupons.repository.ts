@@ -1,0 +1,105 @@
+// RESPONSIBILITY: Repository for TENANT_DB admin_coupons (Rule 7).
+import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import type { EntityManager } from 'typeorm';
+import type { AdminMembersCouponDomain } from '../coupons-domain/admin-members-coupons.domain.ts';
+import {
+  AdminMembersCouponsMapper,
+  type AdminCouponDbRow,
+} from '../coupons-mappers/admin-members-coupons.mapper.ts';
+
+@Injectable()
+export class AdminMembersCouponsRepository {
+  constructor(private readonly mapper: AdminMembersCouponsMapper) {}
+
+  /**
+   * [Scope: TENANT_DB] Lists coupons for a tenant.
+   */
+  async listByGymId(manager: EntityManager, gymId: string): Promise<AdminMembersCouponDomain[]> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, gym_id::text AS gym_id, code, discount_type, discount_value, currency,
+              used_count, max_uses, valid_until::text AS valid_until, branch_applicability, status, created_at
+       FROM public.admin_coupons
+       WHERE gym_id = $1::uuid AND deleted_at IS NULL
+       ORDER BY created_at DESC`,
+      [gymId],
+    )) as AdminCouponDbRow[];
+    return rows.map((r) => this.mapper.toDomain(r));
+  }
+
+  /**
+   * [Scope: TENANT_DB] Creates a coupon for a tenant.
+   */
+  async createCoupon(
+    manager: EntityManager,
+    input: {
+      gymId: string;
+      code: string;
+      discountType: 'FLAT' | 'PERCENT';
+      discountValue: number;
+      currency: string;
+      maxUses: number;
+      validUntil: string;
+      branchApplicability: string | null;
+    },
+  ): Promise<AdminMembersCouponDomain> {
+    const rows = (await manager.query(
+      `INSERT INTO public.admin_coupons
+        (id, gym_id, code, discount_type, discount_value, currency, used_count, max_uses, valid_until, branch_applicability, status, revision)
+       VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, 0, $7, $8::date, $9, 'ACTIVE', 0)
+       RETURNING id::text AS id, gym_id::text AS gym_id, code, discount_type, discount_value, currency,
+                 used_count, max_uses, valid_until::text AS valid_until, branch_applicability, status, created_at`,
+      [
+        randomUUID(),
+        input.gymId,
+        input.code,
+        input.discountType,
+        input.discountValue,
+        input.currency,
+        input.maxUses,
+        input.validUntil,
+        input.branchApplicability,
+      ],
+    )) as AdminCouponDbRow[];
+    if (!rows[0]) throw new Error('COUPON_INSERT_EMPTY_RESULT');
+    return this.mapper.toDomain(rows[0]);
+  }
+
+  /**
+   * [Scope: TENANT_DB] Updates coupon status/limits scoped to gymId.
+   */
+  async updateCoupon(
+    manager: EntityManager,
+    gymId: string,
+    couponId: string,
+    patch: { status?: string; maxUses?: number; validUntil?: string },
+  ): Promise<AdminMembersCouponDomain | null> {
+    const rows = (await manager.query(
+      `UPDATE public.admin_coupons
+       SET status = COALESCE($3, status),
+           max_uses = COALESCE($4::int, max_uses),
+           valid_until = COALESCE($5::date, valid_until),
+           revision = revision + 1,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       RETURNING id::text AS id, gym_id::text AS gym_id, code, discount_type, discount_value, currency,
+                 used_count, max_uses, valid_until::text AS valid_until, branch_applicability, status, created_at`,
+      [gymId, couponId, patch.status ?? null, patch.maxUses ?? null, patch.validUntil ?? null],
+    )) as AdminCouponDbRow[];
+    return rows[0] ? this.mapper.toDomain(rows[0]) : null;
+  }
+
+  /**
+   * [Scope: TENANT_DB] Soft-deletes a coupon scoped to gymId.
+   */
+  async softDeleteCoupon(manager: EntityManager, gymId: string, couponId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `UPDATE public.admin_coupons
+       SET deleted_at = clock_timestamp(), updated_at = CURRENT_TIMESTAMP
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       RETURNING id::text AS id`,
+      [gymId, couponId],
+    )) as Array<{ id: string }>;
+    return Boolean(rows[0]);
+  }
+}

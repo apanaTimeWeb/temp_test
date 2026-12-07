@@ -1,0 +1,133 @@
+// RESPONSIBILITY: Service orchestrating member coupon CRUD & validation.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { AdminMembersCouponDomain } from '../coupons-domain/admin-members-coupons.domain.ts';
+import { AdminMembersCouponCreateDto, AdminMembersCouponUpdateDto } from '../coupons-dto/admin-members-coupons.dto.ts';
+import {
+  AdminMembersCouponsConflictException,
+  AdminMembersCouponsDatabaseUnavailableException,
+  AdminMembersCouponsNotFoundException,
+  AdminMembersCouponsTransactionFailedException,
+  AdminMembersCouponsValidationException,
+} from '../coupons-exceptions/admin-members-coupons.exceptions.ts';
+import { AdminMembersCouponsRepository } from '../coupons-repositories/admin-members-coupons.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class AdminMembersCouponsService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: AdminMembersCouponsRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const t = val?.trim().toLowerCase();
+    if (!t || !UUID_RE.test(t)) {
+      throw new AdminMembersCouponsValidationException(`Valid ${field} UUID is required`, {
+        [field]: [`Valid ${field} UUID is required`],
+      });
+    }
+    return t;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminMembersCouponsDatabaseUnavailableException();
+    return this.dataSource;
+  }
+
+  async listCoupons(gymId?: string): Promise<ApiSuccess<AdminMembersCouponDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+    try {
+      const items = await this.repository.listByGymId(ds.manager, validGymId);
+      return { success: true, message: 'ADMIN.MEMBERS_COUPONS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersCouponsTransactionFailedException();
+    }
+  }
+
+  async createCoupon(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersCouponDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersCouponsValidationException('Invalid coupon payload');
+    const dto = plainToInstance(AdminMembersCouponCreateDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminMembersCouponsValidationException('Validation failed', fieldErrors);
+    }
+    if (dto.code.trim().length === 0) throw new AdminMembersCouponsValidationException('Coupon code must not be blank');
+    if (dto.discountType === 'PERCENT' && dto.discountValue > 100) {
+      throw new AdminMembersCouponsValidationException('Percentage discount cannot exceed 100');
+    }
+
+    const ds = this.assertDb();
+    try {
+      const created = await this.repository.createCoupon(ds.manager, {
+        gymId: validGymId,
+        code: dto.code.trim().toUpperCase(),
+        discountType: dto.discountType,
+        discountValue: dto.discountValue,
+        currency: dto.currency ?? 'INR',
+        maxUses: dto.maxUses ?? 100,
+        validUntil: dto.validUntil.slice(0, 10),
+        branchApplicability: dto.branchApplicability?.trim() ?? null,
+      });
+      return { success: true, message: 'ADMIN.MEMBERS_COUPON_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      if ((err as { code?: string })?.code === '23505') throw new AdminMembersCouponsConflictException();
+      throw new AdminMembersCouponsTransactionFailedException();
+    }
+  }
+
+  async updateCoupon(gymId: string | undefined, couponId: string, rawInput: unknown): Promise<ApiSuccess<AdminMembersCouponDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validCouponId = this.assertUuid(couponId, 'couponId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersCouponsValidationException('Invalid coupon update payload');
+    const dto = plainToInstance(AdminMembersCouponUpdateDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminMembersCouponsValidationException('Validation failed', fieldErrors);
+    }
+
+    const ds = this.assertDb();
+    try {
+      const updated = await this.repository.updateCoupon(ds.manager, validGymId, validCouponId, {
+        status: dto.status,
+        maxUses: dto.maxUses,
+        validUntil: dto.validUntil?.slice(0, 10),
+      });
+      if (!updated) throw new AdminMembersCouponsNotFoundException();
+      return { success: true, message: 'ADMIN.MEMBERS_COUPON_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersCouponsTransactionFailedException();
+    }
+  }
+
+  async deleteCoupon(gymId: string | undefined, couponId: string): Promise<ApiSuccess<{ deleted: boolean }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validCouponId = this.assertUuid(couponId, 'couponId');
+    const ds = this.assertDb();
+    try {
+      const deleted = await this.repository.softDeleteCoupon(ds.manager, validGymId, validCouponId);
+      if (!deleted) throw new AdminMembersCouponsNotFoundException();
+      return { success: true, message: 'ADMIN.MEMBERS_COUPON_DELETED', data: { deleted: true }, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersCouponsTransactionFailedException();
+    }
+  }
+}

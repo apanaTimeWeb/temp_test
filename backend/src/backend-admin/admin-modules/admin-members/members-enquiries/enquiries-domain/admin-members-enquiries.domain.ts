@@ -1,0 +1,27 @@
+// RESPONSIBILITY: Pure domain models for enquiries and follow-ups (Rule 89).
+export interface AdminMembersEnquiryFollowUpDomain {
+  readonly id: string;
+  readonly enquiryId: string;
+  readonly followUpDate: string;
+  readonly remark: string;
+  readonly byStaff: string;
+  readonly createdAt: string;
+}
+
+export interface AdminMembersEnquiryDomain {
+  readonly id: string;
+  readonly gymId: string;
+  readonly branchId: string;
+  readonly name: string;
+  readonly phone: string;
+  readonly preferredShift: string | null;
+  readonly source: string | null;
+  readonly handledBy: string | null;
+  readonly status: string;
+  readonly lostReason: string | null;
+  readonly notes: string | null;
+  readonly enquiryDate: string | null;
+  readonly convertedMemberId: string | null;
+  readonly createdAt: string;
+  readonly followUps?: AdminMembersEnquiryFollowUpDomain[];
+}

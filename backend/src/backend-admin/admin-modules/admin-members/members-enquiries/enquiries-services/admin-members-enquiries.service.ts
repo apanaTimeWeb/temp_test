@@ -1,0 +1,178 @@
+// RESPONSIBILITY: Service orchestrating CRM enquiries & follow-ups.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type {
+  AdminMembersEnquiryDomain,
+  AdminMembersEnquiryFollowUpDomain,
+} from '../enquiries-domain/admin-members-enquiries.domain.ts';
+import {
+  AdminMembersEnquiryCreateDto,
+  AdminMembersEnquiryFollowUpDto,
+  AdminMembersEnquiryStatusUpdateDto,
+} from '../enquiries-dto/admin-members-enquiries.dto.ts';
+import {
+  AdminMembersEnquiriesDatabaseUnavailableException,
+  AdminMembersEnquiriesNotFoundException,
+  AdminMembersEnquiriesTransactionFailedException,
+  AdminMembersEnquiriesValidationException,
+} from '../enquiries-exceptions/admin-members-enquiries.exceptions.ts';
+import { AdminMembersEnquiriesRepository } from '../enquiries-repositories/admin-members-enquiries.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class AdminMembersEnquiriesService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: AdminMembersEnquiriesRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const t = val?.trim().toLowerCase();
+    if (!t || !UUID_RE.test(t)) {
+      throw new AdminMembersEnquiriesValidationException(`Valid ${field} UUID is required`, {
+        [field]: [`Valid ${field} UUID is required`],
+      });
+    }
+    return t;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminMembersEnquiriesDatabaseUnavailableException();
+    return this.dataSource;
+  }
+
+  async listEnquiries(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminMembersEnquiryDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const items = await this.repository.listByGymId(ds.manager, validGymId, validBranchId);
+      return { success: true, message: 'ADMIN.ENQUIRIES_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersEnquiriesTransactionFailedException();
+    }
+  }
+
+  async getEnquiry(gymId: string | undefined, id: string): Promise<ApiSuccess<AdminMembersEnquiryDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(id, 'enquiryId');
+    const ds = this.assertDb();
+    try {
+      const item = await this.repository.findById(ds.manager, validGymId, validId);
+      if (!item) throw new AdminMembersEnquiriesNotFoundException();
+      return { success: true, message: 'ADMIN.ENQUIRY_RETRIEVED', data: item, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersEnquiriesTransactionFailedException();
+    }
+  }
+
+  async createEnquiry(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersEnquiryDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersEnquiriesValidationException('Invalid enquiry payload');
+    const dto = plainToInstance(AdminMembersEnquiryCreateDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminMembersEnquiriesValidationException('Validation failed', fieldErrors);
+    }
+    if (dto.name.trim().length === 0) throw new AdminMembersEnquiriesValidationException('Name must not be blank');
+
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        const branchOk = await this.repository.branchExists(manager, validGymId, dto.branchId.toLowerCase());
+        if (!branchOk) throw new AdminMembersEnquiriesNotFoundException();
+        const created = await this.repository.createEnquiry(manager, {
+          gymId: validGymId,
+          branchId: dto.branchId.toLowerCase(),
+          name: dto.name.trim(),
+          phone: dto.phone.replace(/\s+/g, ''),
+          preferredShift: dto.preferredShift?.trim() ?? null,
+          source: dto.source?.trim() ?? null,
+          handledBy: dto.handledBy?.trim() ?? null,
+          notes: dto.notes?.trim() ?? null,
+          enquiryDate: dto.enquiryDate ? dto.enquiryDate.slice(0, 10) : null,
+        });
+        return { success: true, message: 'ADMIN.ENQUIRY_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+      });
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersEnquiriesTransactionFailedException();
+    }
+  }
+
+  async updateStatus(gymId: string | undefined, id: string, rawInput: unknown): Promise<ApiSuccess<AdminMembersEnquiryDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(id, 'enquiryId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersEnquiriesValidationException('Invalid status payload');
+    const dto = plainToInstance(AdminMembersEnquiryStatusUpdateDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminMembersEnquiriesValidationException('Validation failed', fieldErrors);
+    }
+
+    const ds = this.assertDb();
+    try {
+      const updated = await this.repository.updateStatus(
+        ds.manager,
+        validGymId,
+        validId,
+        dto.status,
+        dto.lostReason?.trim() ?? null,
+        dto.convertedMemberId?.toLowerCase() ?? null,
+      );
+      if (!updated) throw new AdminMembersEnquiriesNotFoundException();
+      return { success: true, message: 'ADMIN.ENQUIRY_STATUS_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersEnquiriesTransactionFailedException();
+    }
+  }
+
+  async addFollowUp(
+    gymId: string | undefined,
+    id: string,
+    rawInput: unknown,
+  ): Promise<ApiSuccess<AdminMembersEnquiryFollowUpDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(id, 'enquiryId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersEnquiriesValidationException('Invalid follow-up payload');
+    const dto = plainToInstance(AdminMembersEnquiryFollowUpDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminMembersEnquiriesValidationException('Validation failed', fieldErrors);
+    }
+
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        const existing = await this.repository.findById(manager, validGymId, validId);
+        if (!existing) throw new AdminMembersEnquiriesNotFoundException();
+        const followUp = await this.repository.addFollowUp(manager, validGymId, validId, {
+          followUpDate: dto.followUpDate.slice(0, 10),
+          remark: dto.remark.trim(),
+          byStaff: dto.byStaff.trim(),
+        });
+        return { success: true, message: 'ADMIN.ENQUIRY_FOLLOWUP_ADDED', data: followUp, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+      });
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersEnquiriesTransactionFailedException();
+    }
+  }
+}

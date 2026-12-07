@@ -1,0 +1,169 @@
+// RESPONSIBILITY: Repository for TENANT_DB admin_enquiries & admin_enquiry_follow_ups (Rule 7).
+import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import type { EntityManager } from 'typeorm';
+import type {
+  AdminMembersEnquiryDomain,
+  AdminMembersEnquiryFollowUpDomain,
+} from '../enquiries-domain/admin-members-enquiries.domain.ts';
+import {
+  AdminMembersEnquiriesMapper,
+  type AdminEnquiryDbRow,
+  type AdminEnquiryFollowUpDbRow,
+} from '../enquiries-mappers/admin-members-enquiries.mapper.ts';
+
+@Injectable()
+export class AdminMembersEnquiriesRepository {
+  constructor(private readonly mapper: AdminMembersEnquiriesMapper) {}
+
+  /**
+   * [Scope: TENANT_DB] Lists enquiries for tenant/branch.
+   */
+  async listByGymId(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminMembersEnquiryDomain[]> {
+    const rows = (await manager.query(
+      branchId
+        ? `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, name, phone,
+                  preferred_shift, source, handled_by, status, lost_reason, notes,
+                  enquiry_date::text AS enquiry_date, converted_member_id::text AS converted_member_id, created_at
+           FROM public.admin_enquiries
+           WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+           ORDER BY created_at DESC LIMIT 200`
+        : `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, name, phone,
+                  preferred_shift, source, handled_by, status, lost_reason, notes,
+                  enquiry_date::text AS enquiry_date, converted_member_id::text AS converted_member_id, created_at
+           FROM public.admin_enquiries
+           WHERE gym_id = $1::uuid AND deleted_at IS NULL
+           ORDER BY created_at DESC LIMIT 200`,
+      branchId ? [gymId, branchId] : [gymId],
+    )) as AdminEnquiryDbRow[];
+
+    return rows.map((r) => this.mapper.toDomain(r));
+  }
+
+  /**
+   * [Scope: TENANT_DB] Finds enquiry detail with follow-ups.
+   */
+  async findById(manager: EntityManager, gymId: string, enquiryId: string): Promise<AdminMembersEnquiryDomain | null> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, name, phone,
+              preferred_shift, source, handled_by, status, lost_reason, notes,
+              enquiry_date::text AS enquiry_date, converted_member_id::text AS converted_member_id, created_at
+       FROM public.admin_enquiries
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       LIMIT 1`,
+      [gymId, enquiryId],
+    )) as AdminEnquiryDbRow[];
+    if (!rows[0]) return null;
+
+    const fuRows = (await manager.query(
+      `SELECT id::text AS id, enquiry_id::text AS enquiry_id, follow_up_date::text AS follow_up_date,
+              remark, by_staff, created_at
+       FROM public.admin_enquiry_follow_ups
+       WHERE gym_id = $1::uuid AND enquiry_id = $2::uuid AND deleted_at IS NULL
+       ORDER BY created_at DESC`,
+      [gymId, enquiryId],
+    )) as AdminEnquiryFollowUpDbRow[];
+
+    return this.mapper.toDomain(rows[0], fuRows.map((f) => this.mapper.toFollowUpDomain(f)));
+  }
+
+  /**
+   * [Scope: TENANT_DB] Verifies branch exists for tenant.
+   */
+  async branchExists(manager: EntityManager, gymId: string, branchId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id FROM public.branches WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [gymId, branchId],
+    )) as Array<{ id: string }>;
+    return Boolean(rows[0]);
+  }
+
+  /**
+   * [Scope: TENANT_DB] Creates a new enquiry lead.
+   */
+  async createEnquiry(
+    manager: EntityManager,
+    input: {
+      gymId: string;
+      branchId: string;
+      name: string;
+      phone: string;
+      preferredShift: string | null;
+      source: string | null;
+      handledBy: string | null;
+      notes: string | null;
+      enquiryDate: string | null;
+    },
+  ): Promise<AdminMembersEnquiryDomain> {
+    const rows = (await manager.query(
+      `INSERT INTO public.admin_enquiries
+        (id, gym_id, branch_id, name, phone, preferred_shift, source, handled_by, status, notes, enquiry_date, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, 'NEW', $9, $10::date, 0)
+       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, name, phone,
+                 preferred_shift, source, handled_by, status, lost_reason, notes,
+                 enquiry_date::text AS enquiry_date, converted_member_id::text AS converted_member_id, created_at`,
+      [
+        randomUUID(),
+        input.gymId,
+        input.branchId,
+        input.name,
+        input.phone,
+        input.preferredShift,
+        input.source,
+        input.handledBy,
+        input.notes,
+        input.enquiryDate,
+      ],
+    )) as AdminEnquiryDbRow[];
+    if (!rows[0]) throw new Error('ENQUIRY_INSERT_EMPTY_RESULT');
+    return this.mapper.toDomain(rows[0]);
+  }
+
+  /**
+   * [Scope: TENANT_DB] Updates enquiry status.
+   */
+  async updateStatus(
+    manager: EntityManager,
+    gymId: string,
+    enquiryId: string,
+    status: string,
+    lostReason: string | null,
+    convertedMemberId: string | null,
+  ): Promise<AdminMembersEnquiryDomain | null> {
+    const rows = (await manager.query(
+      `UPDATE public.admin_enquiries
+       SET status = $3,
+           lost_reason = COALESCE($4, lost_reason),
+           converted_member_id = COALESCE($5::uuid, converted_member_id),
+           revision = revision + 1,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, name, phone,
+                 preferred_shift, source, handled_by, status, lost_reason, notes,
+                 enquiry_date::text AS enquiry_date, converted_member_id::text AS converted_member_id, created_at`,
+      [gymId, enquiryId, status, lostReason, convertedMemberId],
+    )) as AdminEnquiryDbRow[];
+    return rows[0] ? this.mapper.toDomain(rows[0]) : null;
+  }
+
+  /**
+   * [Scope: TENANT_DB] Appends a follow-up entry to an enquiry.
+   */
+  async addFollowUp(
+    manager: EntityManager,
+    gymId: string,
+    enquiryId: string,
+    input: { followUpDate: string; remark: string; byStaff: string },
+  ): Promise<AdminMembersEnquiryFollowUpDomain> {
+    const rows = (await manager.query(
+      `INSERT INTO public.admin_enquiry_follow_ups
+        (id, gym_id, enquiry_id, follow_up_date, remark, by_staff, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::date, $5, $6, 0)
+       RETURNING id::text AS id, enquiry_id::text AS enquiry_id, follow_up_date::text AS follow_up_date,
+                 remark, by_staff, created_at`,
+      [randomUUID(), gymId, enquiryId, input.followUpDate, input.remark, input.byStaff],
+    )) as AdminEnquiryFollowUpDbRow[];
+    if (!rows[0]) throw new Error('FOLLOWUP_INSERT_EMPTY_RESULT');
+    return this.mapper.toFollowUpDomain(rows[0]);
+  }
+}

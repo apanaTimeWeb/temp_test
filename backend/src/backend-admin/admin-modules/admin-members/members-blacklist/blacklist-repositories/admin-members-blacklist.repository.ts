@@ -1,0 +1,135 @@
+// RESPONSIBILITY: Repository for TENANT_DB admin_blacklist_entries (Rule 7).
+import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import type { EntityManager } from 'typeorm';
+import type { AdminMembersBlacklistDomain } from '../blacklist-domain/admin-members-blacklist.domain.ts';
+import {
+  AdminMembersBlacklistMapper,
+  type AdminBlacklistDbRow,
+} from '../blacklist-mappers/admin-members-blacklist.mapper.ts';
+
+@Injectable()
+export class AdminMembersBlacklistRepository {
+  constructor(private readonly mapper: AdminMembersBlacklistMapper) {}
+
+  /**
+   * [Scope: TENANT_DB] Lists blacklist records for a tenant.
+   */
+  async listByGymId(manager: EntityManager, gymId: string): Promise<AdminMembersBlacklistDomain[]> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, gym_id::text AS gym_id, member_id::text AS member_id, branch_id::text AS branch_id,
+              student_name, phone, reason, category, ban_scope, ban_duration, blacklisted_by,
+              blacklisted_on::text AS blacklisted_on, previous_seat, status, ban_valid_until::text AS ban_valid_until,
+              incident_date::text AS incident_date, incident_location, fir_ref_no,
+              revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit, incident_notes, created_at
+       FROM public.admin_blacklist_entries
+       WHERE gym_id = $1::uuid AND deleted_at IS NULL
+       ORDER BY created_at DESC LIMIT 200`,
+      [gymId],
+    )) as AdminBlacklistDbRow[];
+    return rows.map((r) => this.mapper.toDomain(r));
+  }
+
+  /**
+   * [Scope: TENANT_DB] Creates a blacklist record and blocks the linked member if memberId is supplied.
+   */
+  async createBlacklistEntry(
+    manager: EntityManager,
+    input: {
+      gymId: string;
+      memberId: string | null;
+      branchId: string | null;
+      studentName: string;
+      phone: string;
+      reason: string;
+      category: string;
+      banScope: string;
+      banDuration: string;
+      blacklistedBy: string;
+      previousSeat: string | null;
+      banValidUntil: string | null;
+      incidentDate: string | null;
+      incidentLocation: string | null;
+      firRefNo: string | null;
+      revokedSeat: boolean;
+      revokedLocker: boolean;
+      blockedBiometric: boolean;
+      confiscatedDeposit: boolean;
+      incidentNotes: string | null;
+    },
+  ): Promise<AdminMembersBlacklistDomain> {
+    const rows = (await manager.query(
+      `INSERT INTO public.admin_blacklist_entries
+        (id, gym_id, member_id, branch_id, student_name, phone, reason, category, ban_scope, ban_duration,
+         blacklisted_by, blacklisted_on, previous_seat, status, ban_valid_until, incident_date, incident_location,
+         fir_ref_no, revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit, incident_notes, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7, $8, $9, $10,
+               $11, CURRENT_DATE, $12, 'BLACKLISTED', $13::date, $14::date, $15,
+               $16, $17, $18, $19, $20, $21, 0)
+       RETURNING id::text AS id, gym_id::text AS gym_id, member_id::text AS member_id, branch_id::text AS branch_id,
+                 student_name, phone, reason, category, ban_scope, ban_duration, blacklisted_by,
+                 blacklisted_on::text AS blacklisted_on, previous_seat, status, ban_valid_until::text AS ban_valid_until,
+                 incident_date::text AS incident_date, incident_location, fir_ref_no,
+                 revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit, incident_notes, created_at`,
+      [
+        randomUUID(),
+        input.gymId,
+        input.memberId,
+        input.branchId,
+        input.studentName,
+        input.phone,
+        input.reason,
+        input.category,
+        input.banScope,
+        input.banDuration,
+        input.blacklistedBy,
+        input.previousSeat,
+        input.banValidUntil,
+        input.incidentDate,
+        input.incidentLocation,
+        input.firRefNo,
+        input.revokedSeat,
+        input.revokedLocker,
+        input.blockedBiometric,
+        input.confiscatedDeposit,
+        input.incidentNotes,
+      ],
+    )) as AdminBlacklistDbRow[];
+
+    if (!rows[0]) throw new Error('BLACKLIST_INSERT_EMPTY_RESULT');
+
+    if (input.memberId) {
+      await manager.query(
+        `UPDATE public.admin_members
+         SET status = 'BLOCKED',
+             seat_id = CASE WHEN $3::boolean THEN NULL ELSE seat_id END,
+             locker_id = CASE WHEN $4::boolean THEN NULL ELSE locker_id END,
+             revision = revision + 1,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [input.gymId, input.memberId, input.revokedSeat, input.revokedLocker],
+      );
+    }
+
+    return this.mapper.toDomain(rows[0]);
+  }
+
+  /**
+   * [Scope: TENANT_DB] Revokes an active blacklist ban.
+   */
+  async revokeBlacklistEntry(manager: EntityManager, gymId: string, entryId: string): Promise<AdminMembersBlacklistDomain | null> {
+    const rows = (await manager.query(
+      `UPDATE public.admin_blacklist_entries
+       SET status = 'REVOKED', revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       RETURNING id::text AS id, gym_id::text AS gym_id, member_id::text AS member_id, branch_id::text AS branch_id,
+                 student_name, phone, reason, category, ban_scope, ban_duration, blacklisted_by,
+                 blacklisted_on::text AS blacklisted_on, previous_seat, status, ban_valid_until::text AS ban_valid_until,
+                 incident_date::text AS incident_date, incident_location, fir_ref_no,
+                 revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit, incident_notes, created_at`,
+      [gymId, entryId],
+    )) as AdminBlacklistDbRow[];
+
+    return rows[0] ? this.mapper.toDomain(rows[0]) : null;
+  }
+}

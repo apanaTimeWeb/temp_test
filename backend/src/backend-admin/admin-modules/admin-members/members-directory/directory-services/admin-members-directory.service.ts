@@ -1,0 +1,177 @@
+// RESPONSIBILITY: Service orchestrating member enrollment, directory, and updates.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { AdminMembersDirectoryDomain } from '../directory-domain/admin-members-directory.domain.ts';
+import {
+  AdminMembersDirectoryCreateDto,
+  AdminMembersDirectoryUpdateDto,
+} from '../directory-dto/admin-members-directory.dto.ts';
+import {
+  AdminMembersDirectoryConflictException,
+  AdminMembersDirectoryDatabaseUnavailableException,
+  AdminMembersDirectoryNotFoundException,
+  AdminMembersDirectoryTransactionFailedException,
+  AdminMembersDirectoryValidationException,
+} from '../directory-exceptions/admin-members-directory.exceptions.ts';
+import { AdminMembersDirectoryRepository } from '../directory-repositories/admin-members-directory.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class AdminMembersDirectoryService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: AdminMembersDirectoryRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const t = val?.trim().toLowerCase();
+    if (!t || !UUID_RE.test(t)) {
+      throw new AdminMembersDirectoryValidationException(`Valid ${field} UUID is required`, {
+        [field]: [`Valid ${field} UUID is required`],
+      });
+    }
+    return t;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminMembersDirectoryDatabaseUnavailableException();
+    return this.dataSource;
+  }
+
+  async listMembers(
+    gymId?: string,
+    branchId?: string,
+    status?: string,
+  ): Promise<ApiSuccess<AdminMembersDirectoryDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const items = await this.repository.listByGymId(ds.manager, validGymId, validBranchId, status?.trim().toUpperCase());
+      return { success: true, message: 'ADMIN.MEMBERS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersDirectoryTransactionFailedException();
+    }
+  }
+
+  async getMember(gymId: string | undefined, memberId: string): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validMemberId = this.assertUuid(memberId, 'memberId');
+    const ds = this.assertDb();
+    try {
+      const item = await this.repository.findById(ds.manager, validGymId, validMemberId);
+      if (!item) throw new AdminMembersDirectoryNotFoundException();
+      return { success: true, message: 'ADMIN.MEMBER_RETRIEVED', data: item, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersDirectoryTransactionFailedException();
+    }
+  }
+
+  async createMember(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersDirectoryValidationException('Invalid member payload');
+    const dto = plainToInstance(AdminMembersDirectoryCreateDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminMembersDirectoryValidationException('Validation failed', fieldErrors);
+    }
+    if (dto.name.trim().length === 0) throw new AdminMembersDirectoryValidationException('Member name must not be blank');
+
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        const branchOk = await this.repository.branchExists(manager, validGymId, dto.branchId.toLowerCase());
+        if (!branchOk) throw new AdminMembersDirectoryNotFoundException();
+        const created = await this.repository.createMember(manager, {
+          gymId: validGymId,
+          branchId: dto.branchId.toLowerCase(),
+          name: dto.name.trim(),
+          email: dto.email.trim().toLowerCase(),
+          phone: dto.phone.replace(/\s+/g, ''),
+          planId: dto.planId?.toLowerCase() ?? null,
+          shiftId: dto.shiftId?.toLowerCase() ?? null,
+          seatId: dto.seatId?.toLowerCase() ?? null,
+          lockerId: dto.lockerId?.toLowerCase() ?? null,
+          enquiryId: dto.enquiryId?.toLowerCase() ?? null,
+          category: dto.category?.trim() ?? null,
+          department: dto.department?.trim() ?? null,
+          joinDate: dto.joinDate.slice(0, 10),
+          expiryDate: dto.expiryDate.slice(0, 10),
+          totalPaidMinor: dto.totalPaidMinor ?? 0,
+          dueFeeMinor: dto.dueFeeMinor ?? 0,
+          currency: dto.currency ?? 'INR',
+        });
+        return { success: true, message: 'ADMIN.MEMBER_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+      });
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      if ((err as { code?: string })?.code === '23505') throw new AdminMembersDirectoryConflictException();
+      throw new AdminMembersDirectoryTransactionFailedException();
+    }
+  }
+
+  async updateMember(
+    gymId: string | undefined,
+    memberId: string,
+    rawInput: unknown,
+  ): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validMemberId = this.assertUuid(memberId, 'memberId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersDirectoryValidationException('Invalid member update payload');
+    const dto = plainToInstance(AdminMembersDirectoryUpdateDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminMembersDirectoryValidationException('Validation failed', fieldErrors);
+    }
+
+    const ds = this.assertDb();
+    try {
+      const updated = await this.repository.updateMember(ds.manager, validGymId, validMemberId, {
+        name: dto.name?.trim(),
+        phone: dto.phone?.replace(/\s+/g, ''),
+        planId: dto.planId?.toLowerCase(),
+        shiftId: dto.shiftId?.toLowerCase(),
+        seatId: dto.seatId?.toLowerCase(),
+        lockerId: dto.lockerId?.toLowerCase(),
+        status: dto.status,
+        feeStatus: dto.feeStatus,
+        expiryDate: dto.expiryDate?.slice(0, 10),
+        category: dto.category?.trim(),
+        department: dto.department?.trim(),
+      });
+      if (!updated) throw new AdminMembersDirectoryNotFoundException();
+      return { success: true, message: 'ADMIN.MEMBER_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersDirectoryTransactionFailedException();
+    }
+  }
+
+  async deleteMember(gymId: string | undefined, memberId: string): Promise<ApiSuccess<{ deleted: boolean }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validMemberId = this.assertUuid(memberId, 'memberId');
+    const ds = this.assertDb();
+    try {
+      const deleted = await this.repository.softDeleteMember(ds.manager, validGymId, validMemberId);
+      if (!deleted) throw new AdminMembersDirectoryNotFoundException();
+      return { success: true, message: 'ADMIN.MEMBER_DELETED', data: { deleted: true }, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersDirectoryTransactionFailedException();
+    }
+  }
+}

@@ -1,0 +1,140 @@
+// RESPONSIBILITY: Service orchestrating membership plans CRUD & validation.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { AdminMembersPlanDomain } from '../plans-domain/admin-members-plans.domain.ts';
+import { AdminMembersPlanCreateDto, AdminMembersPlanUpdateDto } from '../plans-dto/admin-members-plans.dto.ts';
+import {
+  AdminMembersPlansConflictException,
+  AdminMembersPlansDatabaseUnavailableException,
+  AdminMembersPlansNotFoundException,
+  AdminMembersPlansTransactionFailedException,
+  AdminMembersPlansValidationException,
+} from '../plans-exceptions/admin-members-plans.exceptions.ts';
+import { AdminMembersPlansRepository } from '../plans-repositories/admin-members-plans.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class AdminMembersPlansService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: AdminMembersPlansRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const t = val?.trim().toLowerCase();
+    if (!t || !UUID_RE.test(t)) {
+      throw new AdminMembersPlansValidationException(`Valid ${field} UUID is required`, {
+        [field]: [`Valid ${field} UUID is required`],
+      });
+    }
+    return t;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminMembersPlansDatabaseUnavailableException();
+    return this.dataSource;
+  }
+
+  async listPlans(gymId?: string): Promise<ApiSuccess<AdminMembersPlanDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+    try {
+      const items = await this.repository.listByGymId(ds.manager, validGymId);
+      return { success: true, message: 'ADMIN.MEMBERS_PLANS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersPlansTransactionFailedException();
+    }
+  }
+
+  async createPlan(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersPlanDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersPlansValidationException('Invalid plan payload');
+    const dto = plainToInstance(AdminMembersPlanCreateDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminMembersPlansValidationException('Validation failed', fieldErrors);
+    }
+    if (dto.name.trim().length === 0 || dto.durationLabel.trim().length === 0) {
+      throw new AdminMembersPlansValidationException('Plan name and durationLabel must not be blank');
+    }
+
+    const ds = this.assertDb();
+    try {
+      const created = await this.repository.createPlan(ds.manager, {
+        gymId: validGymId,
+        name: dto.name.trim(),
+        priceMinor: dto.priceMinor,
+        currency: dto.currency ?? 'INR',
+        durationLabel: dto.durationLabel.trim(),
+        durationDays: dto.durationDays,
+        features: dto.features ?? [],
+        shiftRatesMinor: dto.shiftRatesMinor ?? null,
+        multiShiftDiscount: dto.multiShiftDiscount?.trim() ?? null,
+        branchApplicability: dto.branchApplicability?.trim() ?? 'ALL',
+      });
+      return { success: true, message: 'ADMIN.MEMBERS_PLAN_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      if ((err as { code?: string })?.code === '23505') throw new AdminMembersPlansConflictException();
+      throw new AdminMembersPlansTransactionFailedException();
+    }
+  }
+
+  async updatePlan(gymId: string | undefined, planId: string, rawInput: unknown): Promise<ApiSuccess<AdminMembersPlanDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validPlanId = this.assertUuid(planId, 'planId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersPlansValidationException('Invalid plan update payload');
+    const dto = plainToInstance(AdminMembersPlanUpdateDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminMembersPlansValidationException('Validation failed', fieldErrors);
+    }
+
+    const ds = this.assertDb();
+    try {
+      const updated = await this.repository.updatePlan(ds.manager, validGymId, validPlanId, {
+        name: dto.name?.trim(),
+        priceMinor: dto.priceMinor,
+        durationLabel: dto.durationLabel?.trim(),
+        durationDays: dto.durationDays,
+        features: dto.features,
+        shiftRatesMinor: dto.shiftRatesMinor,
+        multiShiftDiscount: dto.multiShiftDiscount?.trim(),
+        status: dto.status,
+      });
+      if (!updated) throw new AdminMembersPlansNotFoundException();
+      return { success: true, message: 'ADMIN.MEMBERS_PLAN_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      if ((err as { code?: string })?.code === '23505') throw new AdminMembersPlansConflictException();
+      throw new AdminMembersPlansTransactionFailedException();
+    }
+  }
+
+  async deletePlan(gymId: string | undefined, planId: string): Promise<ApiSuccess<{ deleted: boolean }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validPlanId = this.assertUuid(planId, 'planId');
+    const ds = this.assertDb();
+    try {
+      const deleted = await this.repository.softDeletePlan(ds.manager, validGymId, validPlanId);
+      if (!deleted) throw new AdminMembersPlansNotFoundException();
+      return { success: true, message: 'ADMIN.MEMBERS_PLAN_DELETED', data: { deleted: true }, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersPlansTransactionFailedException();
+    }
+  }
+}

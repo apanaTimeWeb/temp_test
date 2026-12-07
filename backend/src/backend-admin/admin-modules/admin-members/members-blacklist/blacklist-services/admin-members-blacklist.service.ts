@@ -1,0 +1,114 @@
+// RESPONSIBILITY: Service orchestrating member blacklist & ban revocation.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { AdminMembersBlacklistDomain } from '../blacklist-domain/admin-members-blacklist.domain.ts';
+import { AdminMembersBlacklistCreateDto } from '../blacklist-dto/admin-members-blacklist.dto.ts';
+import {
+  AdminMembersBlacklistDatabaseUnavailableException,
+  AdminMembersBlacklistNotFoundException,
+  AdminMembersBlacklistTransactionFailedException,
+  AdminMembersBlacklistValidationException,
+} from '../blacklist-exceptions/admin-members-blacklist.exceptions.ts';
+import { AdminMembersBlacklistRepository } from '../blacklist-repositories/admin-members-blacklist.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class AdminMembersBlacklistService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: AdminMembersBlacklistRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const t = val?.trim().toLowerCase();
+    if (!t || !UUID_RE.test(t)) {
+      throw new AdminMembersBlacklistValidationException(`Valid ${field} UUID is required`, {
+        [field]: [`Valid ${field} UUID is required`],
+      });
+    }
+    return t;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminMembersBlacklistDatabaseUnavailableException();
+    return this.dataSource;
+  }
+
+  async listEntries(gymId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+    try {
+      const items = await this.repository.listByGymId(ds.manager, validGymId);
+      return { success: true, message: 'ADMIN.BLACKLIST_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersBlacklistTransactionFailedException();
+    }
+  }
+
+  async createEntry(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersBlacklistValidationException('Invalid blacklist payload');
+    const dto = plainToInstance(AdminMembersBlacklistCreateDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminMembersBlacklistValidationException('Validation failed', fieldErrors);
+    }
+
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        const created = await this.repository.createBlacklistEntry(manager, {
+          gymId: validGymId,
+          memberId: dto.memberId?.toLowerCase() ?? null,
+          branchId: dto.branchId?.toLowerCase() ?? null,
+          studentName: dto.studentName.trim(),
+          phone: dto.phone.replace(/\s+/g, ''),
+          reason: dto.reason.trim(),
+          category: dto.category ?? 'OTHER',
+          banScope: dto.banScope ?? 'BRANCH_SPECIFIC',
+          banDuration: dto.banDuration ?? 'PERMANENT',
+          blacklistedBy: dto.blacklistedBy.trim(),
+          previousSeat: dto.previousSeat?.trim() ?? null,
+          banValidUntil: dto.banValidUntil?.slice(0, 10) ?? null,
+          incidentDate: dto.incidentDate?.slice(0, 10) ?? null,
+          incidentLocation: dto.incidentLocation?.trim() ?? null,
+          firRefNo: dto.firRefNo?.trim() ?? null,
+          revokedSeat: dto.revokedSeat ?? false,
+          revokedLocker: dto.revokedLocker ?? false,
+          blockedBiometric: dto.blockedBiometric ?? true,
+          confiscatedDeposit: dto.confiscatedDeposit ?? false,
+          incidentNotes: dto.incidentNotes?.trim() ?? null,
+        });
+        return { success: true, message: 'ADMIN.BLACKLIST_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+      });
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersBlacklistTransactionFailedException();
+    }
+  }
+
+  async revokeEntry(gymId: string | undefined, entryId: string): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(entryId, 'entryId');
+    const ds = this.assertDb();
+    try {
+      const updated = await this.repository.revokeBlacklistEntry(ds.manager, validGymId, validId);
+      if (!updated) throw new AdminMembersBlacklistNotFoundException();
+      return { success: true, message: 'ADMIN.BLACKLIST_REVOKED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersBlacklistTransactionFailedException();
+    }
+  }
+}
