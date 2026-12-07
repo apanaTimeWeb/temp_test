@@ -1,3 +1,9 @@
-// RESPONSIBILITY: Reserved structural path for core-contracts.stub.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Ambient host contract types for standalone libraries-profile-configuration compilation/testing.
+// FLOW: Local harness/tests -> core-contracts.stub.ts -> decouples standalone verification from host monolith.
+
+export interface StandalonePlatformActorContext {
+  readonly actorId: string;
+  readonly sessionId: string;
+  readonly requestId: string;
+  readonly expiresAtMs: number;
+}

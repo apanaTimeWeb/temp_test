@@ -1,3 +1,6 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-libraries-profile-configuration-events.constants.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Local domain event names for libraries-profile-configuration (Rule 50).
+// FLOW: Profile services -> superadmin-libraries-profile-configuration-events.constants.ts -> outbox metadata.
+
+export const SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_EVENTS = Object.freeze({
+  PROFILE_UPDATED: 'LIBRARIES.PROFILE.UPDATED',
+} as const);

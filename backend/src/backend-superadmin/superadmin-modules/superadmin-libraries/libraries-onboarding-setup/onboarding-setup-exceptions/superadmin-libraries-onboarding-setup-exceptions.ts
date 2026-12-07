@@ -1,3 +1,24 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-libraries-onboarding-setup-exceptions.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Typed domain exceptions for libraries-onboarding-setup (Rule 6 & Rule 64).
+// FLOW: Services -> superadmin-libraries-onboarding-setup-exceptions.ts -> canonical HTTP errorCode.
+
+import { HttpException, HttpStatus } from '@nestjs/common';
+import { SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_CONSTANTS } from '../onboarding-setup-constants/superadmin-libraries-onboarding-setup-constants.ts';
+
+export class SuperadminLibrariesOnboardingSetupException extends HttpException {
+  readonly errorCode: string;
+
+  constructor(errorCode: string, message: string, status: HttpStatus) {
+    super({ errorCode, message, statusCode: status }, status);
+    this.errorCode = errorCode;
+  }
+}
+
+export class OnboardingDraftNotFoundException extends SuperadminLibrariesOnboardingSetupException {
+  constructor(draftId: string) {
+    super(
+      SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_CONSTANTS.ERROR_CODES.NOT_FOUND,
+      `Onboarding draft ${draftId} was not found.`,
+      HttpStatus.NOT_FOUND,
+    );
+  }
+}

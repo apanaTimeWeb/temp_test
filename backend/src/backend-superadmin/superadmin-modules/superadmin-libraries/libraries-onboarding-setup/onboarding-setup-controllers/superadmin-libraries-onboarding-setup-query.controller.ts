@@ -1,3 +1,28 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-libraries-onboarding-setup-query.controller.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Nest CQRS query routes for libraries-onboarding-setup (Rule 48 & Rule 117).
+// FLOW: HTTP GET -> superadmin-libraries-onboarding-setup-query.controller.ts -> OnboardingStateQueryService.
+
+import { Controller, Get, Param, Query, Req, UseGuards, UseFilters } from '@nestjs/common';
+import { CorePlatformJwtGuard } from '../../../../../core/identity/guards/core-platform-jwt.guard.ts';
+import { CoreApiExceptionFilter } from '../../../../../core/http/filters/core-api-exception.filter.ts';
+import { SuperadminLibrariesOnboardingSetupOnboardingStateQueryService } from '../onboarding-setup-services/superadmin-libraries-onboarding-setup-onboarding-state-query.service.ts';
+import type { OnboardingActorContext } from '../onboarding-setup-services/superadmin-libraries-onboarding-setup-authorization.service.ts';
+
+@Controller('api/v1/superadmin/libraries/onboarding')
+@UseGuards(CorePlatformJwtGuard)
+@UseFilters(CoreApiExceptionFilter)
+export class SuperadminLibrariesOnboardingSetupQueryController {
+  constructor(private readonly queryService: SuperadminLibrariesOnboardingSetupOnboardingStateQueryService) {}
+
+  @Get(':libraryId')
+  async getState(
+    @Req() req: { user?: OnboardingActorContext },
+    @Param('libraryId') libraryId: string,
+    @Query('format') format?: string,
+  ): Promise<unknown> {
+    const ctx = req.user as OnboardingActorContext;
+    if (format === 'rag') {
+      return { success: true, message: 'OK', data: await this.queryService.getStateRag(ctx, libraryId), requestId: ctx.requestId, statusCode: 200 };
+    }
+    return this.queryService.getStateJson(ctx, libraryId);
+  }
+}

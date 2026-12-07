@@ -1,3 +1,27 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-libraries-profile-configuration-query.controller.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Nest CQRS query routes for libraries-profile-configuration (Rule 48 & Rule 117).
+// FLOW: HTTP GET -> superadmin-libraries-profile-configuration-query.controller.ts -> LibraryProfileQueryService.
+
+import { Controller, Get, Query, Req, UseGuards, UseFilters } from '@nestjs/common';
+import { CorePlatformJwtGuard } from '../../../../../core/identity/guards/core-platform-jwt.guard.ts';
+import { CoreApiExceptionFilter } from '../../../../../core/http/filters/core-api-exception.filter.ts';
+import { SuperadminLibrariesProfileConfigurationLibraryProfileQueryService } from '../profile-configuration-services/superadmin-libraries-profile-configuration-library-profile-query.service.ts';
+import type { StandalonePlatformActorContext } from '../contracts/core-contracts.stub.ts';
+
+@Controller('api/v1/superadmin/libraries/profile')
+@UseGuards(CorePlatformJwtGuard)
+@UseFilters(CoreApiExceptionFilter)
+export class SuperadminLibrariesProfileConfigurationQueryController {
+  constructor(private readonly queryService: SuperadminLibrariesProfileConfigurationLibraryProfileQueryService) {}
+
+  @Get()
+  async getProfile(
+    @Req() req: { user?: StandalonePlatformActorContext },
+    @Query('format') format?: string,
+  ): Promise<unknown> {
+    const ctx = req.user as StandalonePlatformActorContext;
+    if (format === 'rag') {
+      return { success: true, message: 'OK', data: await this.queryService.getProfileRag(ctx), requestId: ctx.requestId, statusCode: 200 };
+    }
+    return this.queryService.getProfileJson(ctx);
+  }
+}

@@ -1,3 +1,12 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-libraries-profile-configuration-command-response.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Command response DTO for library profile configuration updates (Rule 28 & Rule 116).
+// FLOW: CommandController -> superadmin-libraries-profile-configuration-command-response.dto.ts -> ApiSuccess envelope.
+
+import type { LibraryProfileConfigurationDomainRecord } from '../profile-configuration-types/superadmin-libraries-profile-configuration-types.ts';
+
+export class SuperadminLibrariesProfileConfigurationCommandResponseDto {
+  declare success: true;
+  declare message: string;
+  declare data: LibraryProfileConfigurationDomainRecord;
+  declare requestId: string;
+  declare statusCode: number;
+}

@@ -1,3 +1,8 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-libraries-onboarding-setup-events.constants.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Local domain event names for libraries-onboarding-setup (Rule 50).
+// FLOW: Onboarding services -> superadmin-libraries-onboarding-setup-events.constants.ts -> outbox metadata.
+
+export const SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_EVENTS = Object.freeze({
+  ONBOARDING_SAVED: 'LIBRARIES.ONBOARDING.SAVED',
+  ONBOARDING_COMPLETED: 'LIBRARIES.ONBOARDING.COMPLETED',
+  ONBOARDING_SKIPPED: 'LIBRARIES.ONBOARDING.SKIPPED',
+} as const);

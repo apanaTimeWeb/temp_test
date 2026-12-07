@@ -1,4 +1,19 @@
-// RESPONSIBILITY: Reserve the proposed conditional implementation artifact path superadmin-libraries-overview-branch-manager-assignment-request.dto.ts.
-// FLOW: No runtime execution or registration. Implement only after applicability, ownership and contracts are verified.
-// STRUCTURAL_RESERVATION_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Rule 67: PENDING. Do not infer an API, table, provider, permission or migration from this filename.
+// RESPONSIBILITY: Request DTO for assigning a branch manager to a library branch (Rule 3 & Rule 116).
+// FLOW: CommandController -> superadmin-libraries-overview-branch-manager-assignment-request.dto.ts -> BranchManagerAssignmentService.
+
+import { z } from 'zod';
+
+export const BranchManagerAssignmentRequestSchema = z
+  .object({
+    branchId: z.string().uuid(),
+    managerUserId: z.string().uuid(),
+  })
+  .strict();
+
+/**
+ * Strongly-typed request DTO for assigning a branch manager.
+ */
+export class SuperadminLibrariesOverviewBranchManagerAssignmentRequestDto {
+  declare branchId: string;
+  declare managerUserId: string;
+}

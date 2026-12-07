@@ -1,3 +1,29 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-libraries-overview-types.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Pure TypeScript contracts for libraries-overview (Rule 4).
+// FLOW: Domain/DTO/Mapper layers -> superadmin-libraries-overview-types.ts -> ORM-free data contracts.
+
+/**
+ * Canonical UI lifecycle status for a library tenant.
+ */
+export type SuperadminLibraryLifecycleStatus = 'Active' | 'Trial' | 'Suspended' | 'Maintenance';
+
+/**
+ * Pure domain representation of a library tenant record for directory and detail views.
+ */
+export interface LibraryOverviewDomainRecord {
+  readonly id: string;
+  readonly name: string;
+  readonly code: string;
+  readonly city: string;
+  readonly location: string;
+  readonly owner: string;
+  readonly email: string;
+  readonly phone: string;
+  readonly gstNumber: string;
+  readonly status: SuperadminLibraryLifecycleStatus;
+  readonly plan: string;
+  readonly branches: number;
+  readonly students: number;
+  readonly adminPanelEnabled: boolean;
+  readonly managerModules: Readonly<Record<string, boolean>>;
+  readonly revision: number;
+}

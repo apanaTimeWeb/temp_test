@@ -1,3 +1,23 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-libraries-profile-configuration-library-profile-update-request.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Request DTO and Zod schema for updating Superadmin library profile configuration (Rule 3 & Rule 116).
+// FLOW: CommandController -> superadmin-libraries-profile-configuration-library-profile-update-request.dto.ts -> ProfileUpdateService.
+
+import { z } from 'zod';
+import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS } from '../profile-configuration-constants/superadmin-libraries-profile-configuration-constants.ts';
+
+export const LibraryProfileUpdateRequestSchema = z
+  .object({
+    fullName: z.string().trim().min(2).max(120),
+    email: z.string().trim().email().max(254),
+    phone: z
+      .string()
+      .trim()
+      .regex(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS.PHONE_REGEX)
+      .refine((v) => /[0-9]/.test(v)),
+  })
+  .strict();
+
+export class SuperadminLibrariesProfileConfigurationLibraryProfileUpdateRequestDto {
+  declare fullName: string;
+  declare email: string;
+  declare phone: string;
+}

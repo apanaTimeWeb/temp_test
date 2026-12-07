@@ -1,3 +1,29 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-libraries-onboarding-setup-response.mapper.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Maps OnboardingSetupDomainRecord into canonical response & RAG markdown (Rule 28, Rule 117).
+// FLOW: QueryService -> superadmin-libraries-onboarding-setup-response.mapper.ts -> ApiSuccess envelope.
+
+import type { OnboardingSetupDomainRecord } from '../onboarding-setup-types/superadmin-libraries-onboarding-setup-types.ts';
+import type { SuperadminLibrariesOnboardingSetupOnboardingStateResponseDto } from '../onboarding-setup-dto/superadmin-libraries-onboarding-setup-onboarding-state-response.dto.ts';
+
+export function mapOnboardingStateToResponseDto(
+  record: OnboardingSetupDomainRecord,
+  requestId: string,
+  statusCode: number = 200,
+): SuperadminLibrariesOnboardingSetupOnboardingStateResponseDto {
+  return Object.freeze({
+    success: true as const,
+    message: 'OK',
+    data: record,
+    requestId,
+    statusCode,
+  });
+}
+
+export function mapOnboardingStateToRagMarkdown(record: OnboardingSetupDomainRecord | null): string {
+  if (!record) return '# Onboarding Setup\n\nNo active onboarding draft found.';
+  return [
+    '# Library Onboarding Setup',
+    `- Current Step: ${record.currentStep} / 4`,
+    `- Completed Steps: ${record.completedSteps.join(', ') || 'None'}`,
+    `- Skipped: ${String(record.skipped)} | Completed: ${String(record.completed)}`,
+  ].join('\n');
+}

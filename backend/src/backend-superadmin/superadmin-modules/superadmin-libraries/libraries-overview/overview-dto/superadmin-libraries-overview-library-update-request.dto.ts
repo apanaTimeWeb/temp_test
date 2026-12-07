@@ -1,13 +1,23 @@
-﻿import { z } from 'zod';
+import { z } from 'zod';
 import { uuid } from '../../../../../core/database/database-policy.ts';
 import { snapshotLibraryDraft } from '../../../../../core/tenant-registry/repositories/core-library-draft.repository.ts';
 import type { LibraryDraft } from '../../../../../core/tenant-registry/repositories/core-library-draft.repository.ts';
 
-const moduleKeys = z.enum(['attendance','qr_scanner','seats_matrix','lockers','fee_collection','renewals',
-  'daily_settlement','expenses','whatsapp','id_card','complaints']);
 const settings = z.object({
   adminPanelEnabled: z.boolean().optional(),
-  managerModules: z.partialRecord(moduleKeys, z.boolean()).optional(),
+  managerModules: z.object({
+    attendance: z.boolean().optional(),
+    qr_scanner: z.boolean().optional(),
+    seats_matrix: z.boolean().optional(),
+    lockers: z.boolean().optional(),
+    fee_collection: z.boolean().optional(),
+    renewals: z.boolean().optional(),
+    daily_settlement: z.boolean().optional(),
+    expenses: z.boolean().optional(),
+    whatsapp: z.boolean().optional(),
+    id_card: z.boolean().optional(),
+    complaints: z.boolean().optional(),
+  }).strict().optional(),
 }).strict().refine(value => value.adminPanelEnabled !== undefined || value.managerModules !== undefined);
 const lifecycle = z.object({ status: z.enum(['Active','Maintenance']) }).strict();
 

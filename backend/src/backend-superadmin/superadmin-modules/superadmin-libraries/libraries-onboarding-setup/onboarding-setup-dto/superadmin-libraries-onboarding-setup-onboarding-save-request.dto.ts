@@ -1,3 +1,60 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-libraries-onboarding-setup-onboarding-save-request.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Request DTO and Zod schema for saving onboarding setup wizard step (Rule 3 & Rule 116).
+// FLOW: CommandController -> superadmin-libraries-onboarding-setup-onboarding-save-request.dto.ts -> OnboardingSaveService.
+
+import { z } from 'zod';
+
+export const OnboardingSaveRequestSchema = z
+  .object({
+    libraryId: z.string().uuid(),
+    step: z.number().int().min(1).max(4),
+    branchDetails: z
+      .object({
+        name: z.string().trim().min(2).max(120),
+        address: z.string().trim().min(5).max(300),
+        city: z.string().trim().min(2).max(80),
+        gst: z.string().trim().max(32).optional(),
+      })
+      .strict()
+      .optional(),
+    shifts: z
+      .array(
+        z
+          .object({
+            name: z.string().trim().min(1).max(80),
+            start: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
+            end: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
+          })
+          .strict(),
+      )
+      .min(1)
+      .optional(),
+    seats: z
+      .object({
+        count: z.number().int().min(1).max(9999),
+        prefix: z.string().trim().min(1).max(3),
+      })
+      .strict()
+      .optional(),
+    plans: z
+      .array(
+        z
+          .object({
+            name: z.string().trim().min(1).max(80),
+            days: z.number().int().min(1),
+            price: z.number().min(0),
+          })
+          .strict(),
+      )
+      .min(1)
+      .optional(),
+  })
+  .strict();
+
+export class SuperadminLibrariesOnboardingSetupOnboardingSaveRequestDto {
+  declare libraryId: string;
+  declare step: number;
+  declare branchDetails?: { name: string; address: string; city: string; gst?: string };
+  declare shifts?: readonly { name: string; start: string; end: string }[];
+  declare seats?: { count: number; prefix: string };
+  declare plans?: readonly { name: string; days: number; price: number }[];
+}

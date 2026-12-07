@@ -1,8 +1,37 @@
 {
   "info": {
-    "name": "superadmin-libraries",
-    "description": "Structural reservation only. No routes or runnable requests until Rule 67 contract freeze.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "name": "superadmin-libraries — Directory, Onboarding & Profile API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Module-level API collection for superadmin-libraries."
   },
-  "item": []
+  "item": [
+    {
+      "name": "Directory — List Libraries (JSON)",
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{superadmin_jwt}}" }], "url": "{{base_url}}/api/v1/superadmin/libraries?page=1&limit=20" }
+    },
+    {
+      "name": "Directory — Get Library Detail",
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{superadmin_jwt}}" }], "url": "{{base_url}}/api/v1/superadmin/libraries/{{library_id}}" }
+    },
+    {
+      "name": "Directory — Create Library",
+      "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{superadmin_jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{base_url}}/api/v1/superadmin/libraries" }
+    },
+    {
+      "name": "Onboarding — Get State",
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{superadmin_jwt}}" }], "url": "{{base_url}}/api/v1/superadmin/libraries/onboarding/{{library_id}}" }
+    },
+    {
+      "name": "Onboarding — Save Step",
+      "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{superadmin_jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{base_url}}/api/v1/superadmin/libraries/onboarding/save" }
+    },
+    {
+      "name": "Profile — Get Profile",
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{superadmin_jwt}}" }], "url": "{{base_url}}/api/v1/superadmin/libraries/profile" }
+    },
+    {
+      "name": "Profile — Update Profile",
+      "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{superadmin_jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{base_url}}/api/v1/superadmin/libraries/profile" }
+    }
+  ]
 }

@@ -1,3 +1,16 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-libraries-profile-configuration-constants.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Owner-local constants for libraries-profile-configuration.
+// FLOW: DTOs/services -> superadmin-libraries-profile-configuration-constants.ts -> bounded validation.
+
+export const SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS = Object.freeze({
+  ROUTE_PREFIX: 'api/v1/superadmin/libraries/profile',
+  MIN_NAME_LENGTH: 2,
+  MAX_NAME_LENGTH: 120,
+  MAX_EMAIL_LENGTH: 254,
+  PHONE_REGEX: /^\+?[0-9() -]{7,24}$/,
+  ERROR_CODES: Object.freeze({
+    NOT_FOUND: 'PROFILE.CONFIGURATION.NOT_FOUND',
+    VALIDATION_FAILED: 'VALIDATION.DTO.FAILED',
+    UNAUTHORIZED: 'AUTH.TOKEN.INVALID',
+    FORBIDDEN: 'AUTH.ROLE.FORBIDDEN',
+  }),
+});
