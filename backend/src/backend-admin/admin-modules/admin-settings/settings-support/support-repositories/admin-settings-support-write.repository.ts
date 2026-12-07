@@ -1,0 +1,54 @@
+// RESPONSIBILITY: Write repository for TENANT_DB admin_support_tickets (Rule 7, 99).
+import { Injectable } from '@nestjs/common';
+import { randomInt, randomUUID } from 'node:crypto';
+import type { EntityManager } from 'typeorm';
+import type { AdminSettingsSupportTicketDomain } from '../support-domain/admin-settings-support.domain.ts';
+import {
+  AdminSettingsSupportMapper,
+  type AdminSupportTicketDbRow,
+} from '../support-mappers/admin-settings-support.mapper.ts';
+
+@Injectable()
+export class AdminSettingsSupportWriteRepository {
+  constructor(private readonly mapper: AdminSettingsSupportMapper) {}
+
+  /**
+   * [Scope: TENANT_DB] Creates a new support ticket for escalation to Superadmin.
+   */
+  async createTicket(
+    manager: EntityManager,
+    input: {
+      gymId: string;
+      branchId: string;
+      category: string;
+      subject: string;
+      description: string;
+      priority: string;
+    },
+  ): Promise<AdminSettingsSupportTicketDomain> {
+    const ticketCode = `SUP-${randomInt(10000, 99999)}`;
+    const rows = (await manager.query(
+      `INSERT INTO public.admin_support_tickets
+        (id, gym_id, branch_id, ticket_code, category, subject, description, priority, status, replies_count, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, 'OPEN', 0, 0)
+       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id,
+                 ticket_code, category, subject, description, priority, status, replies_count,
+                 superadmin_ticket_id::text AS superadmin_ticket_id, created_at`,
+      [
+        randomUUID(),
+        input.gymId,
+        input.branchId,
+        ticketCode,
+        input.category,
+        input.subject,
+        input.description,
+        input.priority,
+      ],
+    )) as AdminSupportTicketDbRow[];
+
+    if (!rows[0]) {
+      throw new Error('SUPPORT_TICKET_INSERT_EMPTY_RESULT');
+    }
+    return this.mapper.toDomain(rows[0]);
+  }
+}

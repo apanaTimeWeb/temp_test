@@ -1,0 +1,152 @@
+// RESPONSIBILITY: Service orchestrating seat CRUD & validation.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { AdminSeatsManagementDomain } from '../management-domain/admin-seats-management.domain.ts';
+import {
+  AdminSeatsCreateRequestDto,
+  AdminSeatsUpdateRequestDto,
+} from '../management-dto/admin-seats-management.dto.ts';
+import {
+  AdminSeatsManagementConflictException,
+  AdminSeatsManagementDatabaseUnavailableException,
+  AdminSeatsManagementNotFoundException,
+  AdminSeatsManagementTransactionFailedException,
+  AdminSeatsManagementValidationException,
+} from '../management-exceptions/admin-seats-management.exceptions.ts';
+import { AdminSeatsManagementReadRepository } from '../management-repositories/admin-seats-management-read.repository.ts';
+import { AdminSeatsManagementWriteRepository } from '../management-repositories/admin-seats-management-write.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class AdminSeatsManagementService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly readRepository: AdminSeatsManagementReadRepository,
+    private readonly writeRepository: AdminSeatsManagementWriteRepository,
+  ) {}
+
+  private assertUuid(value: string | undefined, field: string): string {
+    const trimmed = value?.trim();
+    if (!trimmed || !UUID_RE.test(trimmed)) {
+      throw new AdminSeatsManagementValidationException(`Valid ${field} UUID is required`, {
+        [field]: [`Valid ${field} UUID is required`],
+      });
+    }
+    return trimmed.toLowerCase();
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new AdminSeatsManagementDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async listSeats(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminSeatsManagementDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const items = await this.readRepository.listByGymId(ds.manager, validGymId, validBranchId);
+      return { success: true, message: 'ADMIN.SEATS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSeatsManagementTransactionFailedException();
+    }
+  }
+
+  async createSeat(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminSeatsManagementDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    if (!rawInput || typeof rawInput !== 'object') {
+      throw new AdminSeatsManagementValidationException('Invalid seat payload');
+    }
+    const dto = plainToInstance(AdminSeatsCreateRequestDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminSeatsManagementValidationException('Validation failed', fieldErrors);
+    }
+    if (dto.seatCode.trim().length === 0) {
+      throw new AdminSeatsManagementValidationException('Seat code must not be blank');
+    }
+
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        const branchOk = await this.readRepository.branchExists(manager, validGymId, dto.branchId.toLowerCase());
+        if (!branchOk) throw new AdminSeatsManagementNotFoundException();
+        const created = await this.writeRepository.createSeat(manager, {
+          gymId: validGymId,
+          branchId: dto.branchId.toLowerCase(),
+          seatCode: dto.seatCode.trim().toUpperCase(),
+          floorLabel: (dto.floorLabel ?? 'Ground Floor').trim(),
+          seatType: dto.seatType ?? 'STANDARD',
+        });
+        return { success: true, message: 'ADMIN.SEAT_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+      });
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      if ((err as { code?: string })?.code === '23505') throw new AdminSeatsManagementConflictException();
+      throw new AdminSeatsManagementTransactionFailedException();
+    }
+  }
+
+  async updateSeat(
+    gymId: string | undefined,
+    seatId: string,
+    rawInput: unknown,
+  ): Promise<ApiSuccess<AdminSeatsManagementDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validSeatId = this.assertUuid(seatId, 'seatId');
+    if (!rawInput || typeof rawInput !== 'object') {
+      throw new AdminSeatsManagementValidationException('Invalid seat update payload');
+    }
+    const dto = plainToInstance(AdminSeatsUpdateRequestDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminSeatsManagementValidationException('Validation failed', fieldErrors);
+    }
+
+    const ds = this.assertDb();
+    try {
+      const updated = await this.writeRepository.updateSeat(ds.manager, validGymId, validSeatId, {
+        seatCode: dto.seatCode?.trim().toUpperCase(),
+        floorLabel: dto.floorLabel?.trim(),
+        seatType: dto.seatType,
+        status: dto.status,
+        lastMaintenanceDate: dto.lastMaintenanceDate,
+      });
+      if (!updated) throw new AdminSeatsManagementNotFoundException();
+      return { success: true, message: 'ADMIN.SEAT_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      if ((err as { code?: string })?.code === '23505') throw new AdminSeatsManagementConflictException();
+      throw new AdminSeatsManagementTransactionFailedException();
+    }
+  }
+
+  async deleteSeat(gymId: string | undefined, seatId: string): Promise<ApiSuccess<{ deleted: boolean }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validSeatId = this.assertUuid(seatId, 'seatId');
+    const ds = this.assertDb();
+    try {
+      const deleted = await this.writeRepository.softDeleteSeat(ds.manager, validGymId, validSeatId);
+      if (!deleted) throw new AdminSeatsManagementNotFoundException();
+      return { success: true, message: 'ADMIN.SEAT_DELETED', data: { deleted: true }, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSeatsManagementTransactionFailedException();
+    }
+  }
+}

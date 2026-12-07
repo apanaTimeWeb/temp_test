@@ -1,0 +1,47 @@
+// RESPONSIBILITY: Service orchestrating shift gap analytics.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { AdminShiftsGapItemDomain } from '../gap-domain/admin-shifts-gap.domain.ts';
+import {
+  AdminShiftsGapDatabaseUnavailableException,
+  AdminShiftsGapQueryFailedException,
+  AdminShiftsGapValidationException,
+} from '../gap-exceptions/admin-shifts-gap.exceptions.ts';
+import { AdminShiftsGapReadRepository } from '../gap-repositories/admin-shifts-gap-read.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class AdminShiftsGapService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly readRepository: AdminShiftsGapReadRepository,
+  ) {}
+
+  async getShiftGaps(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminShiftsGapItemDomain[]>> {
+    const validGymId = gymId?.trim().toLowerCase();
+    if (!validGymId || !UUID_RE.test(validGymId)) {
+      throw new AdminShiftsGapValidationException('Valid x-gym-id UUID header is required');
+    }
+    const validBranchId = branchId?.trim() ? branchId.trim().toLowerCase() : undefined;
+    if (validBranchId && !UUID_RE.test(validBranchId)) {
+      throw new AdminShiftsGapValidationException('Valid branchId UUID is required');
+    }
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new AdminShiftsGapDatabaseUnavailableException();
+    }
+
+    try {
+      const items = await this.readRepository.computeShiftGaps(this.dataSource.manager, validGymId, validBranchId);
+      return { success: true, message: 'ADMIN.SHIFTS_GAP_RETRIEVED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminShiftsGapQueryFailedException();
+    }
+  }
+}

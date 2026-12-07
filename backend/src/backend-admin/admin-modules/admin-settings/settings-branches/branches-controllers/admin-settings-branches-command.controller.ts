@@ -1,0 +1,31 @@
+// RESPONSIBILITY: Command controller for admin branch settings mutations (Rule 48, Rule 116).
+import { Body, Controller, Headers, HttpCode, HttpStatus, Param, Put, SetMetadata } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ADMIN_SETTINGS_BRANCHES_RATE_TIER } from '../branches-constants/admin-settings-branches.constants.ts';
+import {
+  AdminSettingsBranchResponseDto,
+  AdminSettingsBranchUpsertRequestDto,
+} from '../branches-dto/admin-settings-branches.dto.ts';
+import { AdminSettingsBranchesService } from '../branches-services/admin-settings-branches.service.ts';
+
+@ApiTags('Admin Settings - Branches')
+@Controller('api/v1/admin/settings/branches')
+export class AdminSettingsBranchesCommandController {
+  constructor(private readonly service: AdminSettingsBranchesService) {}
+
+  @Put(':branchId')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_BRANCHES_RATE_TIER)
+  @ApiOperation({ summary: 'Update operational settings for a specific branch' })
+  @ApiHeader({ name: 'x-gym-id', required: true, description: 'Tenant library UUID' })
+  @ApiParam({ name: 'branchId', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsBranchResponseDto })
+  upsertBranch(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Param('branchId') branchId: string,
+    @Body() body: AdminSettingsBranchUpsertRequestDto,
+  ): Promise<ApiSuccess<AdminSettingsBranchResponseDto>> {
+    return this.service.upsertBranch(gymId, branchId, body);
+  }
+}

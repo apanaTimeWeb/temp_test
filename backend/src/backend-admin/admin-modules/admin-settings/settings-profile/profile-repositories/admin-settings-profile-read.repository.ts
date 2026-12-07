@@ -1,0 +1,32 @@
+// RESPONSIBILITY: Read repository for TENANT_DB admin_profile_settings (Rule 7, 39A).
+// FLOW: Service -> AdminSettingsProfileReadRepository -> TENANT_DB
+import { Injectable } from '@nestjs/common';
+import type { EntityManager } from 'typeorm';
+import type { AdminSettingsProfileDomain } from '../profile-domain/admin-settings-profile.domain.ts';
+import {
+  AdminSettingsProfileMapper,
+  type AdminSettingsProfileDbRow,
+} from '../profile-mappers/admin-settings-profile.mapper.ts';
+
+@Injectable()
+export class AdminSettingsProfileReadRepository {
+  constructor(private readonly mapper: AdminSettingsProfileMapper) {}
+
+  /**
+   * [Scope: TENANT_DB] Fetches active profile settings for the given gym/tenant.
+   */
+  async findByGymId(manager: EntityManager, gymId: string): Promise<AdminSettingsProfileDomain | null> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, gym_id::text AS gym_id, library_name, owner_name, initials, email, phone, address, bio,
+              license_key, saas_subscription_status, saas_plan_id::text AS saas_plan_id,
+              saas_subscription_id::text AS saas_subscription_id,
+              platform_config_default_id::text AS platform_config_default_id, updated_at
+       FROM public.admin_profile_settings
+       WHERE gym_id = $1::uuid AND deleted_at IS NULL
+       LIMIT 1`,
+      [gymId],
+    )) as AdminSettingsProfileDbRow[];
+
+    return rows[0] ? this.mapper.toDomain(rows[0]) : null;
+  }
+}

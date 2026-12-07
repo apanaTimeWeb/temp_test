@@ -1,0 +1,141 @@
+// RESPONSIBILITY: Service orchestrating admin security policy & fraud alert queries/updates.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type {
+  AdminSettingsSecurityFraudAlertDomain,
+  AdminSettingsSecurityPolicyDomain,
+} from '../security-domain/admin-settings-security.domain.ts';
+import { AdminSettingsSecurityPolicyUpsertDto } from '../security-dto/admin-settings-security.dto.ts';
+import {
+  AdminSettingsSecurityDatabaseUnavailableException,
+  AdminSettingsSecurityTransactionFailedException,
+  AdminSettingsSecurityValidationException,
+} from '../security-exceptions/admin-settings-security.exceptions.ts';
+import { AdminSettingsSecurityReadRepository } from '../security-repositories/admin-settings-security-read.repository.ts';
+import { AdminSettingsSecurityWriteRepository } from '../security-repositories/admin-settings-security-write.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class AdminSettingsSecurityService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly readRepository: AdminSettingsSecurityReadRepository,
+    private readonly writeRepository: AdminSettingsSecurityWriteRepository,
+  ) {}
+
+  private assertUuid(value: string | undefined, field: string): string {
+    const trimmed = value?.trim();
+    if (!trimmed || !UUID_RE.test(trimmed)) {
+      throw new AdminSettingsSecurityValidationException(`Valid ${field} UUID is required`, {
+        [field]: [`Valid ${field} UUID is required`],
+      });
+    }
+    return trimmed.toLowerCase();
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new AdminSettingsSecurityDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async getPolicy(gymId?: string): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+    try {
+      const existing = await this.readRepository.findPolicyByGymId(ds.manager, validGymId);
+      const data: AdminSettingsSecurityPolicyDomain = existing ?? {
+        id: validGymId,
+        gymId: validGymId,
+        twoFactorRequired: false,
+        sessionTimeoutMinutes: 480,
+        ipWhitelistEnabled: false,
+        blockedIps: [],
+        updatedAt: new Date().toISOString(),
+      };
+      return {
+        success: true,
+        message: 'ADMIN.SETTINGS_SECURITY_POLICY_RETRIEVED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsSecurityTransactionFailedException();
+    }
+  }
+
+  async upsertPolicy(
+    gymId: string | undefined,
+    rawInput: unknown,
+  ): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    if (!rawInput || typeof rawInput !== 'object') {
+      throw new AdminSettingsSecurityValidationException('Invalid security policy payload');
+    }
+
+    const dto = plainToInstance(AdminSettingsSecurityPolicyUpsertDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminSettingsSecurityValidationException('Validation failed', fieldErrors);
+    }
+
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        const current = await this.readRepository.findPolicyByGymId(manager, validGymId);
+        const saved = await this.writeRepository.upsertPolicy(manager, {
+          gymId: validGymId,
+          twoFactorRequired: dto.twoFactorRequired ?? current?.twoFactorRequired ?? false,
+          sessionTimeoutMinutes: dto.sessionTimeoutMinutes ?? current?.sessionTimeoutMinutes ?? 480,
+          ipWhitelistEnabled: dto.ipWhitelistEnabled ?? current?.ipWhitelistEnabled ?? false,
+          blockedIps: (dto.blockedIps ?? current?.blockedIps ?? []).map((ip) => ip.trim()).filter(Boolean),
+        });
+        return {
+          success: true,
+          message: 'ADMIN.SETTINGS_SECURITY_POLICY_UPDATED',
+          data: saved,
+          requestId: randomUUID(),
+          statusCode: HttpStatus.OK,
+        };
+      });
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsSecurityTransactionFailedException();
+    }
+  }
+
+  async listFraudAlerts(
+    gymId?: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<AdminSettingsSecurityFraudAlertDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const alerts = await this.readRepository.listFraudAlerts(ds.manager, validGymId, validBranchId);
+      return {
+        success: true,
+        message: 'ADMIN.SETTINGS_SECURITY_FRAUD_ALERTS_LISTED',
+        data: alerts,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsSecurityTransactionFailedException();
+    }
+  }
+}

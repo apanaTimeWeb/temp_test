@@ -1,0 +1,46 @@
+// RESPONSIBILITY: Read repository for TENANT_DB admin_shifts (Rule 7, 39A).
+import { Injectable } from '@nestjs/common';
+import type { EntityManager } from 'typeorm';
+import type { AdminShiftsManagementDomain } from '../management-domain/admin-shifts-management.domain.ts';
+import {
+  AdminShiftsManagementMapper,
+  type AdminShiftDbRow,
+} from '../management-mappers/admin-shifts-management.mapper.ts';
+
+@Injectable()
+export class AdminShiftsManagementReadRepository {
+  constructor(private readonly mapper: AdminShiftsManagementMapper) {}
+
+  /**
+   * [Scope: TENANT_DB] Lists active shifts for tenant (optionally filtered by branchId).
+   */
+  async listByGymId(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminShiftsManagementDomain[]> {
+    const rows = (await manager.query(
+      branchId
+        ? `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, name, start_time, end_time,
+                  monthly_fee_minor::text AS monthly_fee_minor, currency, capacity, status, created_at
+           FROM public.admin_shifts
+           WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+           ORDER BY start_time ASC, name ASC`
+        : `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, name, start_time, end_time,
+                  monthly_fee_minor::text AS monthly_fee_minor, currency, capacity, status, created_at
+           FROM public.admin_shifts
+           WHERE gym_id = $1::uuid AND deleted_at IS NULL
+           ORDER BY start_time ASC, name ASC`,
+      branchId ? [gymId, branchId] : [gymId],
+    )) as AdminShiftDbRow[];
+
+    return rows.map((r) => this.mapper.toDomain(r));
+  }
+
+  /**
+   * [Scope: TENANT_DB] Checks if branch exists for tenant.
+   */
+  async branchExists(manager: EntityManager, gymId: string, branchId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id FROM public.branches WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [gymId, branchId],
+    )) as Array<{ id: string }>;
+    return Boolean(rows[0]);
+  }
+}

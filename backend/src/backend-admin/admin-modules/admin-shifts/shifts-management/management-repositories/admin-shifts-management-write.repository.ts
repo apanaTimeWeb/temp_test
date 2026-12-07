@@ -1,0 +1,111 @@
+// RESPONSIBILITY: Write repository for TENANT_DB admin_shifts (Rule 7, 99).
+import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import type { EntityManager } from 'typeorm';
+import type { AdminShiftsManagementDomain } from '../management-domain/admin-shifts-management.domain.ts';
+import {
+  AdminShiftsManagementMapper,
+  type AdminShiftDbRow,
+} from '../management-mappers/admin-shifts-management.mapper.ts';
+
+@Injectable()
+export class AdminShiftsManagementWriteRepository {
+  constructor(private readonly mapper: AdminShiftsManagementMapper) {}
+
+  /**
+   * [Scope: TENANT_DB] Creates a new shift in a branch.
+   */
+  async createShift(
+    manager: EntityManager,
+    input: {
+      gymId: string;
+      branchId: string;
+      name: string;
+      startTime: string;
+      endTime: string;
+      monthlyFeeMinor: number;
+      currency: string;
+      capacity: number;
+    },
+  ): Promise<AdminShiftsManagementDomain> {
+    const rows = (await manager.query(
+      `INSERT INTO public.admin_shifts
+        (id, gym_id, branch_id, name, start_time, end_time, monthly_fee_minor, currency, capacity, status, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7::bigint, $8, $9, 'ACTIVE', 0)
+       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, name, start_time, end_time,
+                 monthly_fee_minor::text AS monthly_fee_minor, currency, capacity, status, created_at`,
+      [
+        randomUUID(),
+        input.gymId,
+        input.branchId,
+        input.name,
+        input.startTime,
+        input.endTime,
+        String(input.monthlyFeeMinor),
+        input.currency,
+        input.capacity,
+      ],
+    )) as AdminShiftDbRow[];
+
+    if (!rows[0]) throw new Error('SHIFT_INSERT_EMPTY_RESULT');
+    return this.mapper.toDomain(rows[0]);
+  }
+
+  /**
+   * [Scope: TENANT_DB] Updates an existing shift scoped to gymId.
+   */
+  async updateShift(
+    manager: EntityManager,
+    gymId: string,
+    shiftId: string,
+    patch: {
+      name?: string;
+      startTime?: string;
+      endTime?: string;
+      monthlyFeeMinor?: number;
+      capacity?: number;
+      status?: string;
+    },
+  ): Promise<AdminShiftsManagementDomain | null> {
+    const rows = (await manager.query(
+      `UPDATE public.admin_shifts
+       SET name = COALESCE($3, name),
+           start_time = COALESCE($4, start_time),
+           end_time = COALESCE($5, end_time),
+           monthly_fee_minor = COALESCE($6::bigint, monthly_fee_minor),
+           capacity = COALESCE($7::int, capacity),
+           status = COALESCE($8, status),
+           revision = revision + 1,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, name, start_time, end_time,
+                 monthly_fee_minor::text AS monthly_fee_minor, currency, capacity, status, created_at`,
+      [
+        gymId,
+        shiftId,
+        patch.name ?? null,
+        patch.startTime ?? null,
+        patch.endTime ?? null,
+        patch.monthlyFeeMinor !== undefined ? String(patch.monthlyFeeMinor) : null,
+        patch.capacity ?? null,
+        patch.status ?? null,
+      ],
+    )) as AdminShiftDbRow[];
+
+    return rows[0] ? this.mapper.toDomain(rows[0]) : null;
+  }
+
+  /**
+   * [Scope: TENANT_DB] Soft-deletes a shift scoped to gymId.
+   */
+  async softDeleteShift(manager: EntityManager, gymId: string, shiftId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `UPDATE public.admin_shifts
+       SET deleted_at = clock_timestamp(), updated_at = CURRENT_TIMESTAMP
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       RETURNING id::text AS id`,
+      [gymId, shiftId],
+    )) as Array<{ id: string }>;
+    return Boolean(rows[0]);
+  }
+}

@@ -1,0 +1,129 @@
+// RESPONSIBILITY: Service orchestrating admin profile settings queries and updates.
+// FLOW: Controllers -> AdminSettingsProfileService -> Repositories -> TENANT_DB
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { AdminSettingsProfileResponseDto } from '../profile-dto/admin-settings-profile-response.dto.ts';
+import { AdminSettingsProfileUpdateRequestDto } from '../profile-dto/admin-settings-profile-update-request.dto.ts';
+import {
+  AdminSettingsProfileDatabaseUnavailableException,
+  AdminSettingsProfileNotFoundException,
+  AdminSettingsProfileTransactionFailedException,
+  AdminSettingsProfileValidationException,
+} from '../profile-exceptions/admin-settings-profile.exceptions.ts';
+import { AdminSettingsProfileMapper } from '../profile-mappers/admin-settings-profile.mapper.ts';
+import { AdminSettingsProfileReadRepository } from '../profile-repositories/admin-settings-profile-read.repository.ts';
+import { AdminSettingsProfileWriteRepository } from '../profile-repositories/admin-settings-profile-write.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class AdminSettingsProfileService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly readRepository: AdminSettingsProfileReadRepository,
+    private readonly writeRepository: AdminSettingsProfileWriteRepository,
+    private readonly mapper: AdminSettingsProfileMapper,
+  ) {}
+
+  private assertGymId(gymId?: string): string {
+    const trimmed = gymId?.trim();
+    if (!trimmed || !UUID_RE.test(trimmed)) {
+      throw new AdminSettingsProfileValidationException('Valid x-gym-id UUID header is required', {
+        gymId: ['Valid x-gym-id UUID header is required'],
+      });
+    }
+    return trimmed.toLowerCase();
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new AdminSettingsProfileDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async getProfile(gymId?: string): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
+    const validGymId = this.assertGymId(gymId);
+    const ds = this.assertDb();
+
+    try {
+      const domain = await this.readRepository.findByGymId(ds.manager, validGymId);
+      if (!domain) {
+        throw new AdminSettingsProfileNotFoundException();
+      }
+      return {
+        success: true,
+        message: 'ADMIN.SETTINGS_PROFILE_RETRIEVED',
+        data: this.mapper.toResponseDto(domain),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsProfileTransactionFailedException();
+    }
+  }
+
+  async updateProfile(
+    gymId: string | undefined,
+    rawInput: unknown,
+  ): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
+    const validGymId = this.assertGymId(gymId);
+    if (!rawInput || typeof rawInput !== 'object') {
+      throw new AdminSettingsProfileValidationException('Invalid profile update payload');
+    }
+
+    const dto = plainToInstance(AdminSettingsProfileUpdateRequestDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) {
+        fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      }
+      throw new AdminSettingsProfileValidationException('Validation failed', fieldErrors);
+    }
+
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        const existing = await this.readRepository.findByGymId(manager, validGymId);
+        const libraryName = (dto.libraryName ?? existing?.libraryName ?? '').trim();
+        const ownerName = (dto.ownerName ?? existing?.ownerName ?? '').trim();
+        const email = (dto.email ?? existing?.email ?? '').trim().toLowerCase();
+        const phone = (dto.phone ?? existing?.phone ?? '').replace(/\s+/g, '');
+
+        if (!libraryName || !ownerName || !email || !phone) {
+          throw new AdminSettingsProfileValidationException('libraryName, ownerName, email, and phone are required');
+        }
+
+        const updated = await this.writeRepository.upsertProfile(manager, {
+          gymId: validGymId,
+          libraryName,
+          ownerName,
+          email,
+          phone,
+          address: dto.address !== undefined ? dto.address.trim() : existing?.address,
+          bio: dto.bio !== undefined ? dto.bio.trim() : existing?.bio,
+        });
+
+        return {
+          success: true,
+          message: 'ADMIN.SETTINGS_PROFILE_UPDATED',
+          data: this.mapper.toResponseDto(updated),
+          requestId: randomUUID(),
+          statusCode: HttpStatus.OK,
+        };
+      });
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsProfileTransactionFailedException();
+    }
+  }
+}

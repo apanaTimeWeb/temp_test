@@ -1,0 +1,82 @@
+// RESPONSIBILITY: Service orchestrating seat matrix queries & status toggles.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { AdminSeatsMatrixCellDomain } from '../matrix-domain/admin-seats-matrix.domain.ts';
+import { AdminSeatsMatrixStatusUpdateDto } from '../matrix-dto/admin-seats-matrix.dto.ts';
+import {
+  AdminSeatsMatrixDatabaseUnavailableException,
+  AdminSeatsMatrixNotFoundException,
+  AdminSeatsMatrixQueryFailedException,
+  AdminSeatsMatrixValidationException,
+} from '../matrix-exceptions/admin-seats-matrix.exceptions.ts';
+import { AdminSeatsMatrixRepository } from '../matrix-repositories/admin-seats-matrix.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class AdminSeatsMatrixService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: AdminSeatsMatrixRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const t = val?.trim().toLowerCase();
+    if (!t || !UUID_RE.test(t)) throw new AdminSeatsMatrixValidationException(`Valid ${field} UUID is required`);
+    return t;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminSeatsMatrixDatabaseUnavailableException();
+    return this.dataSource;
+  }
+
+  async getMatrix(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminSeatsMatrixCellDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const cells = await this.repository.getSeatMatrix(ds.manager, validGymId, validBranchId);
+      return { success: true, message: 'ADMIN.SEAT_MATRIX_RETRIEVED', data: cells, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSeatsMatrixQueryFailedException();
+    }
+  }
+
+  async updateStatus(
+    gymId: string | undefined,
+    seatId: string,
+    rawInput: unknown,
+  ): Promise<ApiSuccess<{ id: string; status: string }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validSeatId = this.assertUuid(seatId, 'seatId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminSeatsMatrixValidationException('Invalid status payload');
+    const dto = plainToInstance(AdminSeatsMatrixStatusUpdateDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) throw new AdminSeatsMatrixValidationException('Invalid status');
+
+    const ds = this.assertDb();
+    try {
+      const updated = await this.repository.updateSeatStatus(ds.manager, validGymId, validSeatId, dto.status);
+      if (!updated) throw new AdminSeatsMatrixNotFoundException();
+      return {
+        success: true,
+        message: 'ADMIN.SEAT_MATRIX_STATUS_UPDATED',
+        data: { id: validSeatId, status: dto.status },
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSeatsMatrixQueryFailedException();
+    }
+  }
+}

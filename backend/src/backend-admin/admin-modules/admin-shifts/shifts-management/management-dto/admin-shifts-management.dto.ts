@@ -1,0 +1,82 @@
+// RESPONSIBILITY: Request DTOs for shifts management (Rule 37, Rule 116).
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+
+export class AdminShiftsCreateRequestDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  declare branchId: string;
+
+  @ApiProperty({ example: 'Morning Shift', minLength: 2, maxLength: 80 })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(80)
+  declare name: string;
+
+  @ApiProperty({ example: '06:00' })
+  @IsString()
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+  declare startTime: string;
+
+  @ApiProperty({ example: '12:00' })
+  @IsString()
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+  declare endTime: string;
+
+  @ApiProperty({ example: 150000, description: 'Monthly fee in minor units (paise)' })
+  @IsInt()
+  @Min(0)
+  declare monthlyFeeMinor: number;
+
+  @ApiPropertyOptional({ default: 'INR' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^[A-Z]{3}$/)
+  declare currency?: string;
+
+  @ApiPropertyOptional({ default: 60, minimum: 1, maximum: 5000 })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(5000)
+  declare capacity?: number;
+}
+
+export class AdminShiftsUpdateRequestDto {
+  @ApiPropertyOptional({ maxLength: 80 })
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(80)
+  declare name?: string;
+
+  @ApiPropertyOptional({ example: '06:00' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+  declare startTime?: string;
+
+  @ApiPropertyOptional({ example: '12:00' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+  declare endTime?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  declare monthlyFeeMinor?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(5000)
+  declare capacity?: number;
+
+  @ApiPropertyOptional({ enum: ['ACTIVE', 'INACTIVE'] })
+  @IsOptional()
+  @IsIn(['ACTIVE', 'INACTIVE'])
+  declare status?: 'ACTIVE' | 'INACTIVE';
+}

@@ -1,0 +1,156 @@
+// RESPONSIBILITY: Service orchestrating branch shift CRUD & validation.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { AdminShiftsManagementDomain } from '../management-domain/admin-shifts-management.domain.ts';
+import {
+  AdminShiftsCreateRequestDto,
+  AdminShiftsUpdateRequestDto,
+} from '../management-dto/admin-shifts-management.dto.ts';
+import {
+  AdminShiftsManagementConflictException,
+  AdminShiftsManagementDatabaseUnavailableException,
+  AdminShiftsManagementNotFoundException,
+  AdminShiftsManagementTransactionFailedException,
+  AdminShiftsManagementValidationException,
+} from '../management-exceptions/admin-shifts-management.exceptions.ts';
+import { AdminShiftsManagementReadRepository } from '../management-repositories/admin-shifts-management-read.repository.ts';
+import { AdminShiftsManagementWriteRepository } from '../management-repositories/admin-shifts-management-write.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class AdminShiftsManagementService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly readRepository: AdminShiftsManagementReadRepository,
+    private readonly writeRepository: AdminShiftsManagementWriteRepository,
+  ) {}
+
+  private assertUuid(value: string | undefined, field: string): string {
+    const trimmed = value?.trim();
+    if (!trimmed || !UUID_RE.test(trimmed)) {
+      throw new AdminShiftsManagementValidationException(`Valid ${field} UUID is required`, {
+        [field]: [`Valid ${field} UUID is required`],
+      });
+    }
+    return trimmed.toLowerCase();
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new AdminShiftsManagementDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async listShifts(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminShiftsManagementDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const items = await this.readRepository.listByGymId(ds.manager, validGymId, validBranchId);
+      return { success: true, message: 'ADMIN.SHIFTS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminShiftsManagementTransactionFailedException();
+    }
+  }
+
+  async createShift(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    if (!rawInput || typeof rawInput !== 'object') {
+      throw new AdminShiftsManagementValidationException('Invalid shift payload');
+    }
+    const dto = plainToInstance(AdminShiftsCreateRequestDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminShiftsManagementValidationException('Validation failed', fieldErrors);
+    }
+    if (dto.name.trim().length === 0) {
+      throw new AdminShiftsManagementValidationException('Shift name must not be blank');
+    }
+
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        const branchOk = await this.readRepository.branchExists(manager, validGymId, dto.branchId.toLowerCase());
+        if (!branchOk) throw new AdminShiftsManagementNotFoundException();
+        const created = await this.writeRepository.createShift(manager, {
+          gymId: validGymId,
+          branchId: dto.branchId.toLowerCase(),
+          name: dto.name.trim(),
+          startTime: dto.startTime,
+          endTime: dto.endTime,
+          monthlyFeeMinor: dto.monthlyFeeMinor,
+          currency: dto.currency ?? 'INR',
+          capacity: dto.capacity ?? 60,
+        });
+        return { success: true, message: 'ADMIN.SHIFT_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+      });
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      if ((err as { code?: string })?.code === '23505') throw new AdminShiftsManagementConflictException();
+      throw new AdminShiftsManagementTransactionFailedException();
+    }
+  }
+
+  async updateShift(
+    gymId: string | undefined,
+    shiftId: string,
+    rawInput: unknown,
+  ): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validShiftId = this.assertUuid(shiftId, 'shiftId');
+    if (!rawInput || typeof rawInput !== 'object') {
+      throw new AdminShiftsManagementValidationException('Invalid shift update payload');
+    }
+    const dto = plainToInstance(AdminShiftsUpdateRequestDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminShiftsManagementValidationException('Validation failed', fieldErrors);
+    }
+
+    const ds = this.assertDb();
+    try {
+      const updated = await this.writeRepository.updateShift(ds.manager, validGymId, validShiftId, {
+        name: dto.name?.trim(),
+        startTime: dto.startTime,
+        endTime: dto.endTime,
+        monthlyFeeMinor: dto.monthlyFeeMinor,
+        capacity: dto.capacity,
+        status: dto.status,
+      });
+      if (!updated) throw new AdminShiftsManagementNotFoundException();
+      return { success: true, message: 'ADMIN.SHIFT_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      if ((err as { code?: string })?.code === '23505') throw new AdminShiftsManagementConflictException();
+      throw new AdminShiftsManagementTransactionFailedException();
+    }
+  }
+
+  async deleteShift(gymId: string | undefined, shiftId: string): Promise<ApiSuccess<{ deleted: boolean }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validShiftId = this.assertUuid(shiftId, 'shiftId');
+    const ds = this.assertDb();
+    try {
+      const deleted = await this.writeRepository.softDeleteShift(ds.manager, validGymId, validShiftId);
+      if (!deleted) throw new AdminShiftsManagementNotFoundException();
+      return { success: true, message: 'ADMIN.SHIFT_DELETED', data: { deleted: true }, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminShiftsManagementTransactionFailedException();
+    }
+  }
+}

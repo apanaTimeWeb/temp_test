@@ -1,0 +1,61 @@
+// RESPONSIBILITY: Read repository for TENANT_DB admin_security_policies & admin_security_fraud_alerts (Rule 7, 39A).
+import { Injectable } from '@nestjs/common';
+import type { EntityManager } from 'typeorm';
+import type {
+  AdminSettingsSecurityFraudAlertDomain,
+  AdminSettingsSecurityPolicyDomain,
+} from '../security-domain/admin-settings-security.domain.ts';
+import {
+  AdminSettingsSecurityMapper,
+  type AdminSecurityFraudAlertDbRow,
+  type AdminSecurityPolicyDbRow,
+} from '../security-mappers/admin-settings-security.mapper.ts';
+
+@Injectable()
+export class AdminSettingsSecurityReadRepository {
+  constructor(private readonly mapper: AdminSettingsSecurityMapper) {}
+
+  /**
+   * [Scope: TENANT_DB] Fetches tenant security policy.
+   */
+  async findPolicyByGymId(manager: EntityManager, gymId: string): Promise<AdminSettingsSecurityPolicyDomain | null> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, gym_id::text AS gym_id, two_factor_required, session_timeout_minutes,
+              ip_whitelist_enabled, blocked_ips, updated_at
+       FROM public.admin_security_policies
+       WHERE gym_id = $1::uuid AND deleted_at IS NULL
+       LIMIT 1`,
+      [gymId],
+    )) as AdminSecurityPolicyDbRow[];
+
+    return rows[0] ? this.mapper.toPolicyDomain(rows[0]) : null;
+  }
+
+  /**
+   * [Scope: TENANT_DB] Lists recent fraud & audit alerts for tenant.
+   */
+  async listFraudAlerts(
+    manager: EntityManager,
+    gymId: string,
+    branchId?: string,
+  ): Promise<AdminSettingsSecurityFraudAlertDomain[]> {
+    const rows = (await manager.query(
+      branchId
+        ? `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id,
+                  severity, entity_type, action_title, target_entity, old_value, new_value,
+                  manager_name, manager_role, justification_notes, ip_address, created_at
+           FROM public.admin_security_fraud_alerts
+           WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+           ORDER BY created_at DESC LIMIT 100`
+        : `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id,
+                  severity, entity_type, action_title, target_entity, old_value, new_value,
+                  manager_name, manager_role, justification_notes, ip_address, created_at
+           FROM public.admin_security_fraud_alerts
+           WHERE gym_id = $1::uuid AND deleted_at IS NULL
+           ORDER BY created_at DESC LIMIT 100`,
+      branchId ? [gymId, branchId] : [gymId],
+    )) as AdminSecurityFraudAlertDbRow[];
+
+    return rows.map((r) => this.mapper.toFraudAlertDomain(r));
+  }
+}

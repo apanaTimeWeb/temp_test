@@ -1,0 +1,136 @@
+// RESPONSIBILITY: Service orchestrating admin support ticket listing, detail & creation.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { AdminSettingsSupportTicketDomain } from '../support-domain/admin-settings-support.domain.ts';
+import { AdminSettingsSupportCreateTicketDto } from '../support-dto/admin-settings-support.dto.ts';
+import {
+  AdminSettingsSupportDatabaseUnavailableException,
+  AdminSettingsSupportNotFoundException,
+  AdminSettingsSupportTransactionFailedException,
+  AdminSettingsSupportValidationException,
+} from '../support-exceptions/admin-settings-support.exceptions.ts';
+import { AdminSettingsSupportReadRepository } from '../support-repositories/admin-settings-support-read.repository.ts';
+import { AdminSettingsSupportWriteRepository } from '../support-repositories/admin-settings-support-write.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class AdminSettingsSupportService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly readRepository: AdminSettingsSupportReadRepository,
+    private readonly writeRepository: AdminSettingsSupportWriteRepository,
+  ) {}
+
+  private assertUuid(value: string | undefined, field: string): string {
+    const trimmed = value?.trim();
+    if (!trimmed || !UUID_RE.test(trimmed)) {
+      throw new AdminSettingsSupportValidationException(`Valid ${field} UUID is required`, {
+        [field]: [`Valid ${field} UUID is required`],
+      });
+    }
+    return trimmed.toLowerCase();
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new AdminSettingsSupportDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async listTickets(gymId?: string): Promise<ApiSuccess<AdminSettingsSupportTicketDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+    try {
+      const items = await this.readRepository.listByGymId(ds.manager, validGymId);
+      return {
+        success: true,
+        message: 'ADMIN.SETTINGS_SUPPORT_LISTED',
+        data: items,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsSupportTransactionFailedException();
+    }
+  }
+
+  async getTicket(gymId: string | undefined, ticketId: string): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validTicketId = this.assertUuid(ticketId, 'ticketId');
+    const ds = this.assertDb();
+    try {
+      const item = await this.readRepository.findById(ds.manager, validGymId, validTicketId);
+      if (!item) throw new AdminSettingsSupportNotFoundException();
+      return {
+        success: true,
+        message: 'ADMIN.SETTINGS_SUPPORT_RETRIEVED',
+        data: item,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsSupportTransactionFailedException();
+    }
+  }
+
+  async createTicket(
+    gymId: string | undefined,
+    rawInput: unknown,
+  ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    if (!rawInput || typeof rawInput !== 'object') {
+      throw new AdminSettingsSupportValidationException('Invalid support ticket payload');
+    }
+
+    const dto = plainToInstance(AdminSettingsSupportCreateTicketDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminSettingsSupportValidationException('Validation failed', fieldErrors);
+    }
+
+    if (dto.subject.trim().length === 0 || dto.description.trim().length === 0) {
+      throw new AdminSettingsSupportValidationException('Subject and description must not be blank');
+    }
+
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        const branchOk = await this.readRepository.branchExists(manager, validGymId, dto.branchId.toLowerCase());
+        if (!branchOk) throw new AdminSettingsSupportNotFoundException();
+
+        const created = await this.writeRepository.createTicket(manager, {
+          gymId: validGymId,
+          branchId: dto.branchId.toLowerCase(),
+          category: dto.category,
+          subject: dto.subject.trim(),
+          description: dto.description.trim(),
+          priority: dto.priority ?? 'MEDIUM',
+        });
+
+        return {
+          success: true,
+          message: 'ADMIN.SETTINGS_SUPPORT_CREATED',
+          data: created,
+          requestId: randomUUID(),
+          statusCode: HttpStatus.CREATED,
+        };
+      });
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsSupportTransactionFailedException();
+    }
+  }
+}
