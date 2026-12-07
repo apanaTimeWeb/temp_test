@@ -1,0 +1,111 @@
+// RESPONSIBILITY: Service orchestrating fee payments & reversals.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { AdminFinancePaymentDomain } from '../payments-domain/admin-finance-payments.domain.ts';
+import { AdminFinancePaymentCreateDto } from '../payments-dto/admin-finance-payments.dto.ts';
+import {
+  AdminFinancePaymentsConflictException,
+  AdminFinancePaymentsDatabaseUnavailableException,
+  AdminFinancePaymentsNotFoundException,
+  AdminFinancePaymentsTransactionFailedException,
+  AdminFinancePaymentsValidationException,
+} from '../payments-exceptions/admin-finance-payments.exceptions.ts';
+import { AdminFinancePaymentsRepository } from '../payments-repositories/admin-finance-payments.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class AdminFinancePaymentsService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: AdminFinancePaymentsRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const t = val?.trim().toLowerCase();
+    if (!t || !UUID_RE.test(t)) {
+      throw new AdminFinancePaymentsValidationException(`Valid ${field} UUID is required`, {
+        [field]: [`Valid ${field} UUID is required`],
+      });
+    }
+    return t;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminFinancePaymentsDatabaseUnavailableException();
+    return this.dataSource;
+  }
+
+  async listPayments(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminFinancePaymentDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const items = await this.repository.listByGymId(ds.manager, validGymId, validBranchId);
+      return { success: true, message: 'ADMIN.FINANCE_PAYMENTS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminFinancePaymentsTransactionFailedException();
+    }
+  }
+
+  async createPayment(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminFinancePaymentsValidationException('Invalid payment payload');
+    const dto = plainToInstance(AdminFinancePaymentCreateDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminFinancePaymentsValidationException('Validation failed', fieldErrors);
+    }
+
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        const memberOk = await this.repository.memberExists(manager, validGymId, dto.branchId.toLowerCase(), dto.memberId.toLowerCase());
+        if (!memberOk) throw new AdminFinancePaymentsNotFoundException();
+        const created = await this.repository.createPayment(manager, {
+          gymId: validGymId,
+          branchId: dto.branchId.toLowerCase(),
+          memberId: dto.memberId.toLowerCase(),
+          couponId: dto.couponId?.toLowerCase() ?? null,
+          paymentDate: dto.paymentDate.slice(0, 10),
+          amountMinor: dto.amountMinor,
+          lateFeeMinor: dto.lateFeeMinor ?? 0,
+          currency: dto.currency ?? 'INR',
+          mode: dto.mode,
+          txnId: dto.txnId?.trim() ?? null,
+          receivedBy: dto.receivedBy?.trim() ?? null,
+          remark: dto.remark?.trim() ?? null,
+        });
+        return { success: true, message: 'ADMIN.FINANCE_PAYMENT_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+      });
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      if ((err as { code?: string })?.code === '23505') throw new AdminFinancePaymentsConflictException();
+      throw new AdminFinancePaymentsTransactionFailedException();
+    }
+  }
+
+  async reversePayment(gymId: string | undefined, paymentId: string): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(paymentId, 'paymentId');
+    const ds = this.assertDb();
+    try {
+      const updated = await this.repository.reversePayment(ds.manager, validGymId, validId);
+      if (!updated) throw new AdminFinancePaymentsNotFoundException();
+      return { success: true, message: 'ADMIN.FINANCE_PAYMENT_REVERSED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminFinancePaymentsTransactionFailedException();
+    }
+  }
+}
