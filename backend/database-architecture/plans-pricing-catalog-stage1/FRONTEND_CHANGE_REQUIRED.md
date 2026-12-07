@@ -1,0 +1,148 @@
+# FRONTEND_CHANGE_REQUIRED — Plans Pricing Catalog
+Status: PROPOSED_HANDOFF / NOT_MUTUALLY_FROZEN
+Source revision: bfdfd1ac466ecfcb2e1162e26a69df63581ad0ba
+Branch: gpt-superadmin-backend-review
+Authority: Execution V6.4 Sections 2A, 7, 20, Rule 67; Architecture V1. This is a backend-side integration handoff, NOT an amendment to the canonical frontend contract, not a deployed API guarantee, and not a completed Stage 2 audit.
+Frontend writes: 0. Backend business writes in this recovery: 0.
+
+## Verified reason for the hard stop
+Canonical frontend `frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/superadmin_plans_pricing_catalog_features.md` (blob 43125760d7c015b6832a44b285db7aaea6dd7ed5), API Contract: BLOCKED_BY_SUPPLIED_SCOPE. Mutation Inventory: local preview only. API adapter `frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/api/superadmin_plans_pricing_catalog.api.ts` (blob 777159767fd1fadeb3e8a93121eda15158e53a1d) explicitly requires approved endpoint, request schema, response schema, authorization contract and has networkCallsEnabled:false. No backend response can cause a client that never sends a request to persist or display database data. A hidden compatibility endpoint or fabricated successful response cannot fix this. Frontend canonical owner must approve and amend its document first; backend mirror follows in same owner-controlled commit/PR as required by Rule 67. This agent cannot change frontend files under V6.4 Section 2A. Do not set active_module_baseline_frozen:true prematurely.
+The earlier bounded source repairs remain in branch history and have isolated regression evidence; earlier pre-freeze inspection and repair were out of sequence under Section 7/approval gate. They are not certified Stage 2 or approved consolidated RBG closure. Do not delete existing features, undo verified behavior, or retroactively mark the gate passed.
+
+## Existing backend design retained (not a frontend approval)
+Evidence: backend/database-architecture/entity-phase1/phase13/plans-approved-metadata-activation-verification.json and plans-http-outbox-verification.json. Retain exact minor-unit strings and explicit nulls, configured currency allowlist, numbered pagination, quoted revision, UUIDv4 idempotency, centralized verified JWT/RBAC, durable replay, audit/outbox, subscription reference protection. Physical owner: MASTER_DB public.superadmin_saas_plans; subscription owner is separate. No automatic subscription repricing, no new permission IDs or routes, no automatic mock seeding.
+Proposed transport for owner review based on existing candidate routes and approved backend design:
+- GET /api/v1/superadmin/plans/catalog?page=1&limit=20&format=json: 200 canonical ApiSuccess with data array of PlanWireRecord and meta {total,page,limit,totalPages,hasNextPage,hasPrevPage}. Current parser default 100, proposed explicit client limit 20; do not change default without review. All-page KPI scope and additional filters require separate contract review; search repository not wired.
+- GET /api/v1/superadmin/plans/catalog/:id?format=json: 200 complete PlanWireRecord and ETag; existing detail is a candidate and not a separate active screen.
+- POST /api/v1/superadmin/plans/catalog: exact full PlanWireDraft, Authorization Bearer and Idempotency-Key UUIDv4, no If-Match; 201 canonical envelope containing saved record, ETag. 
+- PUT /api/v1/superadmin/plans/catalog/:id: exact full PlanWireDraft, Authorization Bearer, Idempotency-Key UUIDv4, If-Match quoted revision; 200 canonical envelope containing saved record and ETag.
+- Matching authorized replay returns original status/body/requestId and X-Cache: IDEMPOTENCY_HIT. No idempotency key on GET. Stale revision/payload mismatch 409. Canonical validation 400 with field messages (current generic request error remains a repair item), 401,403,404,429,500/503 as applicable. Exact status/error-code matrix must be accepted and audited; not an exhaustive verified API contract.
+- Rule 117 format=rag returns text/markdown for successful GET, separate from JSON envelope; errors remain canonical JSON. No new UI RAG control implied.
+- Canonical success {success:true,message,data,requestId,statusCode?,meta?}; canonical failure {success:false,message,data:null,error,errorCode,statusCode,requestId,validationErrors?}. No raw exception leakage.
+- Actual host permission identifiers and trusted identity provision must come from verified host configuration. Platform scope; never accept actor/role/gymId/branchId from caller input. No guessed IDs, no allow-all policy.
+
+### Candidate exact wire field table (existing backend transport, not new business policy)
+| Field | Type | Frontend mapping / notes |
+|---|---|---|
+| id | UUID string, response only | server generated, never local preview ID |
+| revision | nonnegative int32, response only | quoted If-Match on update |
+| name | string | preserve approved name validation; UI 1–60 vs storage 1–200 requires deliberate boundary reconciliation |
+| currency | uppercase 3-letter string | actual configured allowlist; UI INR preview does not prove allowed currencies |
+| monthlyMinor | nonnegative int64 decimal string | price; exact conversion, not floating multiplication |
+| halfYearlyMinor | decimal string or null | priceHalfYearly |
+| yearlyMinor | decimal string or null | priceAnnual |
+| branchLimit | nonnegative int32 or null | branches; preview positive only, null/zero policy pending |
+| memberLimit | nonnegative int32 or null | members; preview positive only, null/zero policy pending |
+| adminLimit | nonnegative int32 or null | adminUsers |
+| staffLimit | nonnegative int32 or null | staffUsers |
+| smsCredits | nonnegative int32 or null | smsCredits |
+| whatsappCredits | nonnegative int32 or null | whatsappCredits |
+| storageLimitBytes | nonnegative int64 decimal string or null | storage; no silent GB/GiB/unlimited interpretation |
+| apiAccess | boolean or null | apiAccess |
+| exportAccess | boolean or null | exportAccess |
+| advancedReports | boolean or null | advancedReports |
+| freeTrial | boolean or null | freeTrial |
+| trialDays | nonnegative int32 or null | trialDays; existing storage requires positive if freeTrial=true, otherwise null |
+| backupPolicy | DAILY / WEEKLY / REALTIME or null | Daily / Weekly / Realtime |
+| supportLevel | STANDARD / PRIORITY / DEDICATED or null | Standard / Priority / Dedicated 24/7 |
+| tierType | STARTER / PROFESSIONAL / ENTERPRISE / CUSTOM or null | Starter / Professional / Enterprise / Custom |
+| isPopular | boolean | configured metadata, not actual subscriber popularity |
+| active | boolean | no direct UI toggle; preserve existing on edit, creation policy explicit |
+All 22 draft fields are required keys, including explicit null for nullable fields, under existing owner-local transport. Record adds id/revision. Storage and active/currency values cannot be guessed from missing UI fields. Full PUT must not overwrite fields omitted by the form. Exact business bounds, not just persistence ranges, remain to be frozen. Do not expose or activate operational subscription/billing mutations.
+
+## Change FCR-001 — Canonical owner approval
+Frontend file: frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/superadmin_plans_pricing_catalog_features.md
+Exact location: API Contract, Mutation Inventory, Permissions and Role Rules, Known Contract Gaps, Test Coverage Map.
+Current frontend behavior: durable API contract explicitly blocked, all mutations local only.
+Required backend-compliant behavior: frontend owner reviews exact route/schema/header/envelope/permission semantics above, resolves open decisions below and records owner-approved revision; backend documentation becomes mirror only.
+Architecture/security rule: V1 Rule 67, V6.4 Section 2A/7/Rule 67.
+Required frontend change: owner-authored canonical contract revision with exact approved read/write details, all fields/nullability and no fake host capability.
+API contract impact: existing candidate four routes; no additional route introduced by this proposal.
+UI/UX impact: documentation-only until adapter integration.
+Migration/compatibility: no DDL, no silent breaking change; both documents in same owner-controlled commit/PR.
+Blocking severity: P1.
+Can backend proceed without this change: NO for formal freeze/Stage 2 transition under Section 7; existing isolated backend source retained.
+Why backend-only impossible/unsafe: backend mirror cannot authorize its own public API contract.
+Authorization/tenant: verify platform permissions and JWT evidence, no client identity trust.
+Verification: compare canonical frontend document and backend mirror line-by-line, assert approval/lock and source revision.
+Dependencies: frontend contract owner, host permission owner, current architecture documents.
+
+## Change FCR-002 — Real transport
+Frontend files: frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/api/superadmin_plans_pricing_catalog.api.ts; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/api/superadmin_plans_pricing_catalog.query_keys.ts; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/config/superadmin_plans_pricing_catalog.url_config.ts
+Exact location: SUPERADMIN_PLANS_PRICING_CATALOG_API_CONTRACT_STATUS, list/detail query-key and URL registry.
+Current frontend behavior: networkCallsEnabled:false, no live call, empty URL API registry.
+Required backend-compliant behavior: actual typed list/create/update (and detail where used) through approved host authenticated transport; no new speculative endpoint.
+Architecture/security rule: 28, 37, 67, 83, 94, 98, 103.
+Required frontend change: owner enables typed transport only after FCR-001; preserve canonical route keys, send headers and query parameters listed above; parse success and failure independently; preserve ETag and retry identity. Never embed credentials.
+API contract impact: four existing candidate routes and canonical envelope; request shape above.
+UI/UX impact: real loading, error, unauthorized/forbidden, empty and save feedback.
+Migration/compatibility: no database migration; preview mocks remain test-only.
+Blocking severity: P1.
+Can backend proceed without this change: backend source preparation possible after formal freeze; NO for live frontend verification.
+Why backend-only impossible/unsafe: no caller request exists; duplicate backend route cannot enable it.
+Authorization/tenant: use host credential transport only; no spoofable role/permission headers.
+Verification: verify real host network, all canonical statuses, request shape, stable retry key, 409 mismatch, auth-denied no mutation.
+Dependencies: approved contract, configured host transport and RBAC, backend completion.
+
+## Change FCR-003 — UI-to-wire mapping
+Frontend files: frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes.ts; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalLimits.tsx; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalFeatures.tsx
+Exact location: SuperadminSubscriptionPlan, SuperadminSubscriptionPlanFormValues, SUPERADMIN_SUBSCRIPTIONS_PLAN_SCHEMA, modal input/defaults and presets.
+Current frontend behavior: major-unit JS numeric INR, optional fields, free-text storage, title-case display enums, no currency/revision/active fields.
+Required backend-compliant behavior: distinct display/form and wire types, exact safe currency conversion, explicit nulls and stored enum mapping from table; preserve server-managed fields on edit; form cannot silently change protected fields.
+Architecture/security rule: 3, 37, 67, 82A, 109, 103.
+Required frontend change: owner maps fields bidirectionally, applies approved bounds and storage/trial/cycle semantics, rejects nonrepresentable or invalid values without rounding away minor units. Presets only populate draft values.
+API contract impact: full PlanWireDraft and PlanWireRecord table; no loss of nullable/zero/false data. Currency/active creation policy not inferred.
+UI/UX impact: correctly represent absent prices/limits, exact money, preserve user inputs; avoid fabricated default values.
+Migration/compatibility: no schema alteration; preserve historical records and subscription price snapshots.
+Blocking severity: P1.
+Can backend proceed without this change: backend source preparation only after freeze; live integration NO.
+Why backend-only impossible/unsafe: a compatibility adapter cannot reliably infer missing currency, revision, storage units or omitted policy fields from preview shape without approved semantics.
+Authorization/tenant: only plan owner can mutate; no client actor field; protect subscription-linked metadata.
+Verification: exact int64, null/zero/false, enum round trips, 1–60 preview name bounds vs approved API bound, trial consistency, stale revision, unknown fields.
+Dependencies: FCR-001, decision list, approved storage and currency policy.
+
+## Change FCR-004 — Replace local mock persistence
+Frontend file: frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx
+Exact location: lines 29–33 useState(sample plans), lines 54–101 handleSavePlan.
+Current frontend behavior: local fixtures, simulated IDs, default computed prices, state map/append and preview toast; no durable request.
+Required backend-compliant behavior: query authoritative server records; invoke approved POST/PUT; update UI only from persisted response, preserve editing state on failure; retry same request with same key, new intent gets new key.
+Architecture/security rule: 28, 41, 67, 83, 103, 109.
+Required frontend change: replace production preview data source and save path with approved transport; keep fixture harness test-only; submit exact full payload preserving existing values; prevent double submit; no synthetic success.
+API contract impact: GET collection, POST/PUT candidate routes and field table, ETag/If-Match and idempotency.
+UI/UX impact: actual pending and success/failure, no local preview mistaken for live plan; existing UI flow preserved.
+Migration/compatibility: no automatic conversion of sample IDs or mock prices to production.
+Blocking severity: P1.
+Can backend proceed without this change: source preparation after freeze YES; real feature completion NO.
+Why backend-only impossible/unsafe: local-only state changes never call backend, so persistence cannot occur.
+Authorization/tenant: central JWT/RBAC, platform catalog; no fallback privilege.
+Verification: create persists after refresh, edit survives restart, stale revision denied, retry duplicate prevented, unauthorized/failure causes zero DB writes.
+Dependencies: FCR-001/002/003 and live disposable host.
+
+## Change FCR-005 — Authoritative KPI and card display
+Frontend files: frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogHeaderKpis.tsx; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogTierCards.tsx; frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/utils/SuperadminPlansPricingCatalogFormatters.ts
+Exact location: Header KPI calculations and TierCards cycle/entitlement rendering.
+Current frontend behavior: KPIs from local sample array, fallback popular name, numeric major-unit calculation, implicit missing-value display.
+Required backend-compliant behavior: count, configured popular name, minimum monthly price and maximum capacity from full agreed authoritative scope, not a partial page; display exact currency and explicit unavailable values. Backend aggregate response shape remains owner decision; no new endpoint asserted.
+Architecture/security rule: 17, 67, 82A, 94, 109, 117.
+Required frontend change: consume approved summary projection once frozen, preserve cycle selection and card UX, no invented popular or monetary fallback. If list is paginated, do not compute global KPI from current page.
+API contract impact: existing list candidate; summary nesting/scope requires approval. Cards consume PlanWireRecord mapping above.
+UI/UX impact: accurate empty/no-popular/unavailable-cycle states rather than fabricated values.
+Migration/compatibility: no DDL; no new billing price policy.
+Blocking severity: P1.
+Can backend proceed without this change: after freeze source work YES; full UI parity NO.
+Why backend-only impossible/unsafe: client calculations currently use local or partial list, not authoritative global aggregates; backend cannot correct display logic by a hidden field.
+Authorization/tenant: summary same verified platform scope as approved catalog query.
+Verification: empty, multi-page, no/multiple configured popular, mixed-currency, null capacity and explicit cycle prices.
+Dependencies: FCR-001/002/003; approved aggregate owner semantics.
+
+## Consolidated remaining owner decisions
+Use prior recommended direction, not new approval fabrication. The user's continuation requests authorize pursuing the work, but do not independently establish a frontend owner revision or exact financial policy.
+1. C03: explicit approved cycle amounts; absent optional cycle unavailable/null rather than automatic sellable discount; confirm exact precision/rounding and any discount policy.
+2. C04: retain positive preview branch/member and price bounds for current UI unless owner explicitly approves zero/free/unlimited behavior; distinguish existing nullable storage semantics from UI rules, no silent conversion.
+3. C05: proposed decimal GB=1,000,000,000 bytes, exact nonnegative integer wire; confirm GB/GiB and blank/null meanings.
+4. C07: configured popularity flag, no inferred subscriber telemetry; approve active/all aggregate scope, multiple/no popular and mixed-currency min-price/max-capacity behavior.
+5. C08: explicit trial eligibility/duration and tier policy; preserve existing trial invariant and no automatic activation.
+Global role map already has 42 mapped routes, 59 backend leaves and 76 historical DB candidates; active owner and core dependency boundaries identified. Do not require unrelated domain lifecycle designs to be approved merely to study this leaf; record accounting/resilience unmapped leaves in global tracker and reconcile relevant ownership decisions. No global approval or current runtime asserted.
+
+## Required acceptance before moving forward
+Frontend owner canonical contract update/approval with the five decisions and actual permission binding evidence (not a secret value); reconcile relevant global ownership; lock active requirement IDs after complete Stage 1 semantic coverage and persist true freeze only when evidence supports it. Then Stage 2 exhaustive source audit, one consolidated RBG plan and user approval, bounded repairs, actual tests and 118-item/dynamic final re-audit. Frontend stays read-only for this backend agent. Do not start next module.

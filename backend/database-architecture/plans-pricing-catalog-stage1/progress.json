@@ -4,7 +4,7 @@
   "source_revision": "02c94c16b76c5f6ed0c7d7fdc2200ad98ad0dba3",
   "baseline_evidence_commit": "02c94c16b76c5f6ed0c7d7fdc2200ad98ad0dba3",
   "global_discovery_commit": "8c912425d15fefd76f7bb291ec04766ccabb1921",
-  "status": "FRONTEND_EVIDENCE_RECONCILED_FORMAL_FREEZE_OPEN",
+  "status": "FRONTEND_CHANGE_REQUIRED_FORMAL_FREEZE_BLOCKED",
   "evidence_snapshot": {
     "immutable_by_git_commit": true,
     "frontend_files_retrieved": 48,
@@ -729,7 +729,33 @@
     "migrations": 0,
     "dependencies": 0
   },
-  "stage2": "NOT_STARTED",
+  "stage2": "FORMAL_AUDIT_NOT_CLOSED_PREVIOUS_BOUNDED_REPAIRS_RETAINED",
   "runtime": "NOT_RUN",
-  "notes": "Stage 1 does not require live services to read source; open gate is contract/owner evidence, not environment."
+  "notes": "Stage 1 does not require live services to read source; open gate is contract/owner evidence, not environment.",
+  "recovery": {
+    "date": "2026-12-07",
+    "reviewedRevision": "bfdfd1ac466ecfcb2e1162e26a69df63581ad0ba",
+    "promptGate": "V6.4 Section 7 and RBG approval hard stops; prior out-of-order review/repair cannot be certified; stop new source edits until gate clears",
+    "frontendEvidence": {
+      "canonicalFeatureBlob": "43125760d7c015b6832a44b285db7aaea6dd7ed5",
+      "apiBlob": "777159767fd1fadeb3e8a93121eda15158e53a1d",
+      "networkCallsEnabled": false,
+      "contractStatus": "BLOCKED_BY_SUPPLIED_SCOPE"
+    },
+    "handoff": "backend/database-architecture/plans-pricing-catalog-stage1/FRONTEND_CHANGE_REQUIRED.md",
+    "regressionRerun": {
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "scope": "Prior hash-matched local copies, parser/mapper/search SQL doubles only",
+      "logSha256": "e8272e81a7e8818876846470c6dade4076de1133f0d5f73126c6b209304c6863",
+      "currentGitCheckout": "FAILED_DNS",
+      "livePostgres": "NOT_RUN",
+      "liveRedis": "NOT_RUN",
+      "liveHttp": "NOT_RUN"
+    },
+    "newBusinessCodeWrites": 0,
+    "frontendWrites": 0,
+    "nextModuleStarted": false
+  }
 }
