@@ -1,7 +1,11 @@
 // RESPONSIBILITY: Conditional owner-local notice metadata; not a cross-role notice authority.
-import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, Check, Index, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 
+/**
+ * Conditional owner-local notice metadata; not a cross-role notice authority.
+ * Maps persistence table `superadmin_communication_notices`.
+ */
 @Entity('superadmin_communication_notices')
 @Check('CHK_sa_notice_title', 'length(btrim(title)) BETWEEN 3 AND 120')
 @Check('CHK_sa_notice_message', 'length(btrim(message)) BETWEEN 5 AND 4000')
@@ -11,13 +15,16 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Index('IDX_sa_notice_created', ['createdAt'])
 @Index('IDX_sa_notice_actor', ['postedById'])
 export class SuperadminCommunicationNoticesNoticeEntity extends BaseMasterEntity {
-  @Column({name:'title',type:'text'}) declare title: string;
-  @Column({name:'message',type:'text'}) declare message: string;
+  @Column({name:'title',type:'text',comment:"Persisted title value for superadmin_communication_notices records."}) declare title: string;
+  @Column({name:'message',type:'text',comment:"Persisted message value for superadmin_communication_notices records."}) declare message: string;
   // Calendar date, not an invented UTC end-of-day instant.
-  @Column({name:'valid_till',type:'date',nullable:true}) declare validTill: string|null;
-  @Column({name:'posted_by_id',type:'uuid',nullable:true}) declare postedById: string|null;
-  @Column({name:'revision',type:'integer',default:0}) declare revision: number;
+  @Column({name:'valid_till',type:'date',nullable:true,comment:"Persisted valid till value for superadmin_communication_notices records."}) declare validTill: string|null;
+  @Column({name:'posted_by_id',type:'uuid',nullable:true,comment:"Persisted posted by id value for superadmin_communication_notices records."}) declare postedById: string|null;
+  @Column({name:'revision',type:'integer',default:0,comment:"Persisted revision value for superadmin_communication_notices records."}) declare revision: number;
   @ManyToOne('CoreUsersEntity',{nullable:true,onDelete:'RESTRICT',cascade:false})
   @JoinColumn({name:'posted_by_id',referencedColumnName:'id',foreignKeyConstraintName:'FK_sa_notice_actor'})
   declare postedBy: unknown;
+
+  @OneToMany('SuperadminCommunicationNoticesNoticeAudienceEntity', 'noticeIdRelation')
+  declare audiences: unknown[];
 }

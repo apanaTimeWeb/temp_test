@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Conditional MASTER_DB backup-execution persistence owned by backup-operations.
 // Not registered or authorized for live writes; does not execute storage, restore, purge or legal-hold operations.
-import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, Check, Index, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 
 @Entity('superadmin_backup_executions')
@@ -64,4 +64,7 @@ export class SuperadminBackupOperationsBackupExecutionEntity extends BaseMasterE
   @ManyToOne('CoreUsersEntity', {nullable:true,onDelete:'RESTRICT',cascade:false})
   @JoinColumn({name:'requested_by_id',referencedColumnName:'id',foreignKeyConstraintName:'FK_superadmin_backup_executions_requested_by_id'})
   declare requestedByIdRelation: unknown;
+
+  @OneToMany('SuperadminBackupOperationsBackupSnapshotEntity', 'executionIdRelation')
+  declare snapshots: unknown[];
 }

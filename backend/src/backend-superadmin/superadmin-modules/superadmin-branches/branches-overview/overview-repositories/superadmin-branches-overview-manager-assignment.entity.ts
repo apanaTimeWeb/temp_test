@@ -2,6 +2,10 @@
 import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
 
+/**
+ * TENANT_DB schema, sole owner superadmin/branches-overview.
+ * Maps persistence table `branch_manager_assignments`.
+ */
 @Entity('branch_manager_assignments')
 @Check('CHK_branch_manager_assignments_interval', "ends_at IS NULL OR ends_at > starts_at")
 @Check('CHK_branch_manager_assignments_reason', "reason IS NULL OR length(btrim(reason)) >= 5")
@@ -10,16 +14,16 @@ import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch
 @Index('IDX_branch_manager_assignments_gym_id_user_id', ["gymId","userId"])
 @Index('UQ_branch_manager_assignments_active', ["gymId","branchId"], { unique: true, where: "ends_at IS NULL AND deleted_at IS NULL" })
 export class SuperadminBranchesOverviewManagerAssignmentEntity extends BaseBranchScopedEntity {
-  @Column({"name":"user_id","type":"uuid","nullable":false})
+  @Column({"name":"user_id","type":"uuid","nullable":false,"comment":"Persisted user id value for branch_manager_assignments records."})
   declare userId: string;
 
-  @Column({"name":"starts_at","type":"timestamptz","nullable":false})
+  @Column({"name":"starts_at","type":"timestamptz","nullable":false,"comment":"Persisted starts at value for branch_manager_assignments records."})
   declare startsAt: Date;
 
-  @Column({"name":"ends_at","type":"timestamptz","nullable":true})
+  @Column({"name":"ends_at","type":"timestamptz","nullable":true,"comment":"Persisted ends at value for branch_manager_assignments records."})
   declare endsAt: Date | null;
 
-  @Column({"name":"reason","type":"text","nullable":true})
+  @Column({"name":"reason","type":"text","nullable":true,"comment":"Persisted reason value for branch_manager_assignments records."})
   declare reason: string | null;
 
   @ManyToOne('SuperadminBranchesOverviewBranchEntity', { nullable: false, onDelete: 'RESTRICT', cascade: false })

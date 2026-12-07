@@ -2,6 +2,10 @@
 import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 
+/**
+ * MASTER_DB schema, sole owner superadmin/libraries-onboarding-setup.
+ * Maps persistence table `superadmin_libraries_onboarding_setups`.
+ */
 @Entity('superadmin_libraries_onboarding_setups')
 @Check('CHK_superadmin_libraries_onboarding_setups_seats', "seat_count BETWEEN 1 AND 9999")
 @Check('CHK_superadmin_libraries_onboarding_setups_prefix', "length(btrim(seat_prefix)) BETWEEN 1 AND 3")
@@ -15,40 +19,40 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Index('IDX_superadmin_libraries_onboarding_setups_library_id', ["libraryId"])
 @Index('IDX_superadmin_libraries_onboarding_setups_created_by_id', ["createdById"])
 export class SuperadminLibrariesOnboardingSetupOnboardingStateEntity extends BaseMasterEntity {
-  @Column({"name":"library_id","type":"uuid","nullable":true})
+  @Column({"name":"library_id","type":"uuid","nullable":true,"comment":"Persisted library id value for superadmin_libraries_onboarding_setups records."})
   declare libraryId: string | null;
 
-  @Column({"name":"created_by_id","type":"uuid","nullable":false})
+  @Column({"name":"created_by_id","type":"uuid","nullable":false,"comment":"Persisted created by id value for superadmin_libraries_onboarding_setups records."})
   declare createdById: string;
 
-  @Column({"name":"library_name","type":"text","nullable":false})
+  @Column({"name":"library_name","type":"text","nullable":false,"comment":"Persisted library name value for superadmin_libraries_onboarding_setups records."})
   declare libraryName: string;
 
-  @Column({"name":"address","type":"text","nullable":false})
+  @Column({"name":"address","type":"text","nullable":false,"comment":"Persisted address value for superadmin_libraries_onboarding_setups records."})
   declare address: string;
 
-  @Column({"name":"city","type":"text","nullable":false})
+  @Column({"name":"city","type":"text","nullable":false,"comment":"Persisted city value for superadmin_libraries_onboarding_setups records."})
   declare city: string;
 
-  @Column({"name":"gst","type":"text","nullable":true})
+  @Column({"name":"gst","type":"text","nullable":true,"comment":"Persisted gst value for superadmin_libraries_onboarding_setups records."})
   declare gst: string | null;
 
-  @Column({"name":"seat_count","type":"int","nullable":false})
+  @Column({"name":"seat_count","type":"int","nullable":false,"comment":"Persisted seat count value for superadmin_libraries_onboarding_setups records."})
   declare seatCount: number;
 
-  @Column({"name":"seat_prefix","type":"varchar","nullable":false,"length":3})
+  @Column({"name":"seat_prefix","type":"varchar","nullable":false,"length":3,"comment":"Persisted seat prefix value for superadmin_libraries_onboarding_setups records."})
   declare seatPrefix: string;
 
-  @Column({"name":"shift_draft","type":"jsonb","nullable":false})
+  @Column({"name":"shift_draft","type":"jsonb","nullable":false,"comment":"Persisted shift draft value for superadmin_libraries_onboarding_setups records."})
   declare shiftDraft: unknown;
 
-  @Column({"name":"plan_draft","type":"jsonb","nullable":false})
+  @Column({"name":"plan_draft","type":"jsonb","nullable":false,"comment":"Persisted plan draft value for superadmin_libraries_onboarding_setups records."})
   declare planDraft: unknown;
 
-  @Column({"name":"workflow_view","type":"text","nullable":false})
+  @Column({"name":"workflow_view","type":"text","nullable":false,"comment":"Persisted workflow view value for superadmin_libraries_onboarding_setups records."})
   declare workflowView: string;
 
-  @Column({"name":"revision","type":"int","nullable":false})
+  @Column({"name":"revision","type":"int","nullable":false,"comment":"Persisted revision value for superadmin_libraries_onboarding_setups records."})
   declare revision: number;
 
   @ManyToOne('CoreLibrariesEntity', { nullable: true, onDelete: 'RESTRICT', cascade: false })

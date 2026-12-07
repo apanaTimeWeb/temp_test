@@ -2,6 +2,10 @@
 import {Entity, Column, Check, Index, ManyToOne, JoinColumn} from 'typeorm';
 import {ImmutableBaseEntity} from '../../../../../core/entities/immutable-base.entity.js';
 
+/**
+ * Sole owner of platform SaaS entry; separate from operational TENANT_DB ledger.
+ * Maps persistence table `superadmin_accounting_ledger_entries`.
+ */
 @Entity("superadmin_accounting_ledger_entries")
 @Check("CHK_superadmin_accounting_ledger_entries_direction", "direction IN ('DEBIT','CREDIT')")
 @Check("CHK_superadmin_accounting_ledger_entries_amount", "amount_minor_units > 0")
@@ -9,22 +13,22 @@ import {ImmutableBaseEntity} from '../../../../../core/entities/immutable-base.e
 @Index("IDX_superadmin_accounting_ledger_entries_journal_scope", ["journalId","gymId","currency"])
 @Index("IDX_superadmin_accounting_ledger_entries_account_scope", ["accountId","gymId","currency"])
 export class SuperadminAccountingFinancialLedgerEntryEntity extends ImmutableBaseEntity {
-  @Column({ ...{"name":"gym_id","type":"uuid","nullable":false} })
+  @Column({ ...{"name":"gym_id","type":"uuid","nullable":false} ,comment:"Persisted gymId value for superadmin_accounting_ledger_entries records."})
   declare gymId: string;
 
-  @Column({ ...{"name":"journal_id","type":"uuid","nullable":false} })
+  @Column({ ...{"name":"journal_id","type":"uuid","nullable":false} ,comment:"Persisted journalId value for superadmin_accounting_ledger_entries records."})
   declare journalId: string;
 
-  @Column({ ...{"name":"account_id","type":"uuid","nullable":false} })
+  @Column({ ...{"name":"account_id","type":"uuid","nullable":false} ,comment:"Persisted accountId value for superadmin_accounting_ledger_entries records."})
   declare accountId: string;
 
-  @Column({ ...{"name":"direction","type":"text","nullable":false} })
+  @Column({ ...{"name":"direction","type":"text","nullable":false} ,comment:"Persisted direction value for superadmin_accounting_ledger_entries records."})
   declare direction: string;
 
-  @Column({ ...{"name":"amount_minor_units","type":"bigint","nullable":false} })
+  @Column({ ...{"name":"amount_minor_units","type":"bigint","nullable":false} ,comment:"Persisted amountMinorUnits value for superadmin_accounting_ledger_entries records."})
   declare amountMinorUnits: string;
 
-  @Column({ ...{"name":"currency","type":"char","nullable":false,"length":3} })
+  @Column({ ...{"name":"currency","type":"char","nullable":false,"length":3} ,comment:"Persisted currency value for superadmin_accounting_ledger_entries records."})
   declare currency: string;
 
   @ManyToOne("SuperadminAccountingFinancialLedgerJournalEntity", {nullable: false, onDelete: 'RESTRICT', cascade: false})

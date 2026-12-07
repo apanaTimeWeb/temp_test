@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Unregistered MASTER_DB candidate metadata owned by import-migration.
-import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, Check, Index, Unique, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 
 @Entity('superadmin_import_batches')
@@ -75,4 +75,7 @@ export class SuperadminImportMigrationImportBatchEntity extends BaseMasterEntity
   @ManyToOne('CoreUsersEntity', {nullable:true,onDelete:'RESTRICT',cascade:false})
   @JoinColumn({"name":"operator_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_superadmin_import_batches_operator"})
   declare operatorRelation: unknown;
+
+  @OneToMany('SuperadminImportMigrationImportValidationIssueEntity', 'batchRelation')
+  declare validationIssues: unknown[];
 }

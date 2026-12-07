@@ -3,6 +3,10 @@
 import { Entity, Column, Check, Unique, Index, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 
+/**
+ * Conditional MASTER_DB security persistence; not live enforcement.
+ * Maps persistence table `superadmin_security_ip_rules`.
+ */
 @Entity('superadmin_security_ip_rules')
 @Check('CHK_superadmin_security_ip_rules_type', "rule_type IN ('ALLOWED','BLOCKED')")
 @Check('CHK_superadmin_security_ip_rules_reason', "length(btrim(reason)) BETWEEN 1 AND 4000")
@@ -12,19 +16,19 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Index('IDX_superadmin_security_ip_rules_created', ["createdAt"])
 @Index('UQ_superadmin_security_ip_rules_active_range', ["ipRange"], {unique:true,where:"deleted_at IS NULL"})
 export class SuperadminSecurityIpFirewallIpRuleEntity extends BaseMasterEntity {
-  @Column({"name":"ip_range","type":"cidr","nullable":false})
+  @Column({"name":"ip_range","type":"cidr","nullable":false,"comment":"Persisted ip range value for superadmin_security_ip_rules records."})
   declare ipRange: string;
 
-  @Column({"name":"rule_type","type":"text","nullable":false})
+  @Column({"name":"rule_type","type":"text","nullable":false,"comment":"Persisted rule type value for superadmin_security_ip_rules records."})
   declare ruleType: string;
 
-  @Column({"name":"reason","type":"text","nullable":false})
+  @Column({"name":"reason","type":"text","nullable":false,"comment":"Persisted reason value for superadmin_security_ip_rules records."})
   declare reason: string;
 
-  @Column({"name":"added_by_id","type":"uuid","nullable":false})
+  @Column({"name":"added_by_id","type":"uuid","nullable":false,"comment":"Persisted added by id value for superadmin_security_ip_rules records."})
   declare addedById: string;
 
-  @Column({"name":"revision","type":"integer","nullable":false})
+  @Column({"name":"revision","type":"integer","nullable":false,"comment":"Persisted revision value for superadmin_security_ip_rules records."})
   declare revision: number;
 
   @ManyToOne('CoreUsersEntity', {nullable:false,onDelete:'RESTRICT',cascade:false})

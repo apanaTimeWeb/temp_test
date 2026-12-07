@@ -18,6 +18,7 @@ export class SuperadminDataArchivalRetentionPolicyCreateConditionalResilience179
       is_enabled boolean NOT NULL,
       auto_purge_schedule text NULL,
       next_run_at timestamptz NULL,
+      last_run_at timestamptz NULL,
       CONSTRAINT "PK_superadmin_retention_rules" PRIMARY KEY (id),
       CONSTRAINT "CHK_superadmin_retention_rules_type" CHECK (entity_type IN ('CLOSED_PATRONS','EXPIRED_CIRCULATION_LOGS','INACTIVE_FINANCIAL_INVOICES','SECURITY_AUDIT_TRAILS','ARCHIVED_SEAT_LOGS')),
       CONSTRAINT "CHK_superadmin_retention_rules_description" CHECK (length(btrim(description)) BETWEEN 1 AND 4000),

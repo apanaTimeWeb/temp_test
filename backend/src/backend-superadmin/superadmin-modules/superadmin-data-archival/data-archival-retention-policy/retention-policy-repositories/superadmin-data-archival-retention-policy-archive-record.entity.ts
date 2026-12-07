@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Conditional MASTER_DB archive-record persistence owned by data-archival-retention-policy.
 // Not registered or authorized for live writes; does not execute storage, restore, purge or legal-hold operations.
-import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, Check, Index, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 
 @Entity('superadmin_archive_records')
@@ -61,4 +61,7 @@ export class SuperadminDataArchivalRetentionPolicyArchiveRecordEntity extends Ba
   @ManyToOne('SuperadminDataArchivalRetentionPolicyRetentionRuleEntity', {nullable:true,onDelete:'RESTRICT',cascade:false})
   @JoinColumn({name:'retention_rule_id',referencedColumnName:'id',foreignKeyConstraintName:'FK_superadmin_archive_records_retention_rule_id'})
   declare retentionRuleIdRelation: unknown;
+
+  @OneToMany('SuperadminDataArchivalRetentionPolicyLegalHoldEntity', 'archiveRecordIdRelation')
+  declare legalHolds: unknown[];
 }

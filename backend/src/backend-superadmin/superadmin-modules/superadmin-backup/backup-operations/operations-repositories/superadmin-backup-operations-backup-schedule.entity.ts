@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Conditional MASTER_DB backup-schedule persistence owned by backup-operations.
 // Not registered or authorized for live writes; does not execute storage, restore, purge or legal-hold operations.
-import { Entity, Column, Check, Index } from 'typeorm';
+import { Entity, Column, Check, Index, OneToMany } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 
 @Entity('superadmin_backup_schedules')
@@ -46,4 +46,6 @@ export class SuperadminBackupOperationsBackupScheduleEntity extends BaseMasterEn
   @Column({"name":"next_run_at","type":"timestamptz","nullable":true,"comment":"Candidate next run at; not authoritative until host activation."})
   declare nextRunAt: Date | null;
 
+  @OneToMany('SuperadminBackupOperationsBackupExecutionEntity', 'scheduleIdRelation')
+  declare executions: unknown[];
 }

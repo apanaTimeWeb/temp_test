@@ -1,6 +1,10 @@
 // Conditional MASTER_DB configuration; does not enforce request limits.
 import { Entity, Column, Check, Unique } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+/**
+ * Conditional MASTER_DB configuration; does not enforce request limits.
+ * Maps persistence table `superadmin_api_rate_limits_api_rate_limit_policies`.
+ */
 @Entity('superadmin_api_rate_limits_api_rate_limit_policies')
 @Unique('UQ_sa_rate_scope', ['scopeKey'])
 @Check('CHK_sa_rate_scope', "scope_key = 'PLATFORM'")
@@ -11,11 +15,11 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Check('CHK_sa_rate_revision', 'revision >= 0')
 @Check('CHK_sa_rate_retention', 'deleted_at IS NULL')
 export class SuperadminApiRateLimitsPolicyApiRateLimitPolicyEntity extends BaseMasterEntity {
-  @Column({name:'scope_key',type:'text'}) declare scopeKey: 'PLATFORM';
-  @Column({name:'requests_per_minute',type:'integer'}) declare requestsPerMinute: number;
-  @Column({name:'daily_quota',type:'bigint'}) declare dailyQuota: string;
-  @Column({name:'burst_limit',type:'integer'}) declare burstLimit: number;
-  @Column({name:'enforce_ip_allowlist',type:'boolean'}) declare enforceIpAllowlist: boolean;
-  @Column({name:'global_ip_allowlist',type:'cidr',array:true}) declare globalIpAllowlist: string[];
-  @Column({name:'revision',type:'integer',default:0}) declare revision: number;
+  @Column({name:'scope_key',type:'text',comment:"Persisted scope key value for superadmin_api_rate_limits_api_rate_limit_policies records."}) declare scopeKey: 'PLATFORM';
+  @Column({name:'requests_per_minute',type:'integer',comment:"Persisted requests per minute value for superadmin_api_rate_limits_api_rate_limit_policies records."}) declare requestsPerMinute: number;
+  @Column({name:'daily_quota',type:'bigint',comment:"Persisted daily quota value for superadmin_api_rate_limits_api_rate_limit_policies records."}) declare dailyQuota: string;
+  @Column({name:'burst_limit',type:'integer',comment:"Persisted burst limit value for superadmin_api_rate_limits_api_rate_limit_policies records."}) declare burstLimit: number;
+  @Column({name:'enforce_ip_allowlist',type:'boolean',comment:"Persisted enforce ip allowlist value for superadmin_api_rate_limits_api_rate_limit_policies records."}) declare enforceIpAllowlist: boolean;
+  @Column({name:'global_ip_allowlist',type:'cidr',array:true,comment:"Persisted global ip allowlist value for superadmin_api_rate_limits_api_rate_limit_policies records."}) declare globalIpAllowlist: string[];
+  @Column({name:'revision',type:'integer',default:0,comment:"Persisted revision value for superadmin_api_rate_limits_api_rate_limit_policies records."}) declare revision: number;
 }

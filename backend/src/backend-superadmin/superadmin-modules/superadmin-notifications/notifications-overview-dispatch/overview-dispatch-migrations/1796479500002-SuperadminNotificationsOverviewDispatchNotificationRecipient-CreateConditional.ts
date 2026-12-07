@@ -8,6 +8,7 @@ export class SuperadminNotificationsOverviewDispatchNotificationRecipientCreateC
       id uuid NOT NULL,
       created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      deleted_at timestamptz NULL,
       notification_id uuid NOT NULL,
       library_id uuid NULL,
       recipient_user_id uuid NOT NULL,

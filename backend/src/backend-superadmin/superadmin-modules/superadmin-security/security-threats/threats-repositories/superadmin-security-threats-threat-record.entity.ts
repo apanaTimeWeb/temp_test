@@ -3,6 +3,10 @@
 import { Entity, Column, Check, Unique, Index, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 
+/**
+ * Conditional MASTER_DB security persistence; not live enforcement.
+ * Maps persistence table `superadmin_security_threat_records`.
+ */
 @Entity('superadmin_security_threat_records')
 @Check('CHK_superadmin_security_threat_records_category', "length(btrim(category)) BETWEEN 1 AND 128")
 @Check('CHK_superadmin_security_threat_records_severity', "length(btrim(severity)) BETWEEN 1 AND 64")
@@ -15,22 +19,22 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Index('IDX_superadmin_security_threat_records_detected', ["detectedAt"])
 
 export class SuperadminSecurityThreatsThreatRecordEntity extends BaseMasterEntity {
-  @Column({"name":"category","type":"text","nullable":false})
+  @Column({"name":"category","type":"text","nullable":false,"comment":"Persisted category value for superadmin_security_threat_records records."})
   declare category: string;
 
-  @Column({"name":"severity","type":"text","nullable":false})
+  @Column({"name":"severity","type":"text","nullable":false,"comment":"Persisted severity value for superadmin_security_threat_records records."})
   declare severity: string;
 
-  @Column({"name":"detected_at","type":"timestamptz","nullable":false})
+  @Column({"name":"detected_at","type":"timestamptz","nullable":false,"comment":"Persisted detected at value for superadmin_security_threat_records records."})
   declare detectedAt: Date;
 
-  @Column({"name":"status","type":"text","nullable":false})
+  @Column({"name":"status","type":"text","nullable":false,"comment":"Persisted status value for superadmin_security_threat_records records."})
   declare status: string;
 
-  @Column({"name":"reported_by_id","type":"uuid","nullable":false})
+  @Column({"name":"reported_by_id","type":"uuid","nullable":false,"comment":"Persisted reported by id value for superadmin_security_threat_records records."})
   declare reportedById: string;
 
-  @Column({"name":"revision","type":"integer","nullable":false})
+  @Column({"name":"revision","type":"integer","nullable":false,"comment":"Persisted revision value for superadmin_security_threat_records records."})
   declare revision: number;
 
   @ManyToOne('CoreUsersEntity', {nullable:false,onDelete:'RESTRICT',cascade:false})

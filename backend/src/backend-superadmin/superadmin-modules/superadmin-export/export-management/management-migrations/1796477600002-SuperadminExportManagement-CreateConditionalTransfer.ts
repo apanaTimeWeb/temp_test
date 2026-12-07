@@ -28,7 +28,7 @@ export class SuperadminExportManagementCreateConditionalTransfer1796477600002 im
       CONSTRAINT "PK_superadmin_export_jobs" PRIMARY KEY (id),
       CONSTRAINT "CHK_superadmin_export_jobs_number" CHECK (length(btrim(export_number)) BETWEEN 1 AND 128),
       CONSTRAINT "CHK_superadmin_export_jobs_scope" CHECK ((scope = 'TENANT' AND branch_ref_id IS NULL) OR (scope = 'BRANCH' AND branch_ref_id IS NOT NULL)),
-      CONSTRAINT "CHK_superadmin_export_jobs_format" CHECK (format IN ('ENCRYPTED_ZIP','JSON','CSV_ARCHIVE','SQL_DUMP')),
+      CONSTRAINT "CHK_superadmin_export_jobs_format" CHECK (format IN ('ENCRYPTED_ZIP','CSV_ARCHIVE')),
       CONSTRAINT "CHK_superadmin_export_jobs_entities" CHECK (CASE WHEN jsonb_typeof(entities) = 'array' THEN jsonb_array_length(entities) BETWEEN 1 AND 6 AND entities <@ '["catalogs","patrons","circulations","financials","configurations","audit_logs"]'::jsonb AND jsonb_array_length(entities) = ((entities ? 'catalogs')::integer + (entities ? 'patrons')::integer + (entities ? 'circulations')::integer + (entities ? 'financials')::integer + (entities ? 'configurations')::integer + (entities ? 'audit_logs')::integer) ELSE FALSE END),
       CONSTRAINT "CHK_superadmin_export_jobs_size" CHECK (size_bytes IS NULL OR size_bytes >= 0),
       CONSTRAINT "CHK_superadmin_export_jobs_checksum" CHECK (sha256_checksum IS NULL OR sha256_checksum ~ '^[0-9a-f]{64}$'),

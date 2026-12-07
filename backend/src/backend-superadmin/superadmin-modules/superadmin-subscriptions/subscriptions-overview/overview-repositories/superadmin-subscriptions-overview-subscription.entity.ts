@@ -2,6 +2,10 @@
 import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 
+/**
+ * Authoritative superadmin_saas_subscriptions MASTER_DB persistence; no public API.
+ * Maps persistence table `superadmin_saas_subscriptions`.
+ */
 @Entity("superadmin_saas_subscriptions")
 @Check("CHK_superadmin_saas_subscriptions_cycle", "billing_cycle IN ('MONTHLY','HALF_YEARLY','YEARLY')")
 @Check("CHK_superadmin_saas_subscriptions_status", "status IN ('DRAFT','TRIAL','ACTIVE','PAST_DUE','GRACE_PERIOD','SUSPENDED','CANCELLED','EXPIRED')")
@@ -18,43 +22,43 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Index("UQ_superadmin_saas_subscriptions_current_library", ["libraryId"], {"unique":true,"where":"deleted_at IS NULL AND status IN ('TRIAL','ACTIVE','PAST_DUE','GRACE_PERIOD','SUSPENDED')"})
 @Unique("UQ_superadmin_saas_subscriptions_id_library_id", ["id","libraryId"])
 export class SuperadminSubscriptionsOverviewSubscriptionEntity extends BaseMasterEntity {
-  @Column({"name":"library_id","type":"uuid","nullable":false})
+  @Column({"name":"library_id","type":"uuid","nullable":false,"comment":"Persisted library id value for superadmin_saas_subscriptions records."})
   declare libraryId: string;
 
-  @Column({"name":"plan_id","type":"uuid","nullable":false})
+  @Column({"name":"plan_id","type":"uuid","nullable":false,"comment":"Persisted plan id value for superadmin_saas_subscriptions records."})
   declare planId: string;
 
-  @Column({"name":"billing_cycle","type":"text","nullable":false})
+  @Column({"name":"billing_cycle","type":"text","nullable":false,"comment":"Persisted billing cycle value for superadmin_saas_subscriptions records."})
   declare billingCycle: string;
 
-  @Column({"name":"status","type":"text","nullable":false})
+  @Column({"name":"status","type":"text","nullable":false,"comment":"Persisted status value for superadmin_saas_subscriptions records."})
   declare status: string;
 
-  @Column({"name":"starts_at","type":"timestamptz","nullable":false})
+  @Column({"name":"starts_at","type":"timestamptz","nullable":false,"comment":"Persisted starts at value for superadmin_saas_subscriptions records."})
   declare startsAt: Date;
 
-  @Column({"name":"expires_at","type":"timestamptz","nullable":true})
+  @Column({"name":"expires_at","type":"timestamptz","nullable":true,"comment":"Persisted expires at value for superadmin_saas_subscriptions records."})
   declare expiresAt: Date | null;
 
-  @Column({"name":"renewal_date","type":"date","nullable":true})
+  @Column({"name":"renewal_date","type":"date","nullable":true,"comment":"Persisted renewal date value for superadmin_saas_subscriptions records."})
   declare renewalDate: string | null;
 
-  @Column({"name":"recurring_amount_minor","type":"bigint","nullable":true})
+  @Column({"name":"recurring_amount_minor","type":"bigint","nullable":true,"comment":"Persisted recurring amount minor value for superadmin_saas_subscriptions records."})
   declare recurringAmountMinor: string | null;
 
-  @Column({"name":"currency","type":"char","nullable":true,"length":3})
+  @Column({"name":"currency","type":"char","nullable":true,"length":3,"comment":"Persisted currency value for superadmin_saas_subscriptions records."})
   declare currency: string | null;
 
-  @Column({"name":"grace_period_days","type":"integer","nullable":true})
+  @Column({"name":"grace_period_days","type":"integer","nullable":true,"comment":"Persisted grace period days value for superadmin_saas_subscriptions records."})
   declare gracePeriodDays: number | null;
 
-  @Column({"name":"auto_renewal","type":"boolean","nullable":true})
+  @Column({"name":"auto_renewal","type":"boolean","nullable":true,"comment":"Persisted auto renewal value for superadmin_saas_subscriptions records."})
   declare autoRenewal: boolean | null;
 
-  @Column({"name":"discount_percent","type":"numeric","nullable":true,"precision":7,"scale":4})
+  @Column({"name":"discount_percent","type":"numeric","nullable":true,"precision":7,"scale":4,"comment":"Persisted discount percent value for superadmin_saas_subscriptions records."})
   declare discountPercent: string | null;
 
-  @Column({"name":"revision","type":"integer","nullable":false})
+  @Column({"name":"revision","type":"integer","nullable":false,"comment":"Persisted revision value for superadmin_saas_subscriptions records."})
   declare revision: number;
 
   @ManyToOne("CoreLibrariesEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })

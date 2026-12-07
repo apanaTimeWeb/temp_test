@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Conditional MASTER_DB retention-rule persistence owned by data-archival-retention-policy.
 // Not registered or authorized for live writes; does not execute storage, restore, purge or legal-hold operations.
-import { Entity, Column, Check, Index, Unique } from 'typeorm';
+import { Entity, Column, Check, Index, Unique, OneToMany } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 
 @Entity('superadmin_retention_rules')
@@ -46,4 +46,6 @@ export class SuperadminDataArchivalRetentionPolicyRetentionRuleEntity extends Ba
   @Column({"name":"last_run_at","type":"timestamptz","nullable":true,"comment":"Last execution timestamp for retention rule parity with RetentionRuleRecord."})
   declare lastRunAt: Date | null;
 
+  @OneToMany('SuperadminDataArchivalRetentionPolicyArchiveRecordEntity', 'retentionRuleIdRelation')
+  declare archiveRecords: unknown[];
 }

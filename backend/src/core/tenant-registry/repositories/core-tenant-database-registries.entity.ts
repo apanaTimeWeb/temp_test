@@ -2,6 +2,10 @@
 import { Entity, Column, Unique, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseMutableEntity } from '../../entities/base-mutable.entity.js';
 
+/**
+ * MASTER_DB persistence schema for tenant_database_registries; owned exclusively by platform tenant-registry.
+ * Maps persistence table `tenant_database_registries`.
+ */
 @Entity("tenant_database_registries")
 @Unique("UQ_tenant_database_registries_library_id", ["libraryId"])
 @Unique("UQ_tenant_database_registries_database_identifier", ["databaseIdentifier"])
@@ -12,28 +16,28 @@ import { BaseMutableEntity } from '../../entities/base-mutable.entity.js';
 @Index("IDX_tenant_database_registries_status", ["status"])
 @Index("IDX_tenant_database_registries_created_at", ["createdAt"])
 export class CoreTenantDatabaseRegistriesEntity extends BaseMutableEntity {
-  @Column({"name":"library_id","type":"uuid","nullable":false})
+  @Column({"name":"library_id","type":"uuid","nullable":false,"comment":"Persisted library id value for tenant_database_registries records."})
   declare libraryId: string;
 
-  @Column({"name":"database_identifier","type":"text","nullable":false})
+  @Column({"name":"database_identifier","type":"text","nullable":false,"comment":"Persisted database identifier value for tenant_database_registries records."})
   declare databaseIdentifier: string;
 
-  @Column({"name":"schema_version","type":"text","nullable":true})
+  @Column({"name":"schema_version","type":"text","nullable":true,"comment":"Persisted schema version value for tenant_database_registries records."})
   declare schemaVersion: string | null;
 
-  @Column({"name":"status","type":"text","nullable":false})
+  @Column({"name":"status","type":"text","nullable":false,"comment":"Persisted status value for tenant_database_registries records."})
   declare status: string;
 
-  @Column({"name":"provisioning_attempt_id","type":"uuid","nullable":false})
+  @Column({"name":"provisioning_attempt_id","type":"uuid","nullable":false,"comment":"Persisted provisioning attempt id value for tenant_database_registries records."})
   declare provisioningAttemptId: string;
 
-  @Column({"name":"backup_policy_ref","type":"text","nullable":true})
+  @Column({"name":"backup_policy_ref","type":"text","nullable":true,"comment":"Persisted backup policy ref value for tenant_database_registries records."})
   declare backupPolicyRef: string | null;
 
-  @Column({"name":"verified_at","type":"timestamptz","nullable":true})
+  @Column({"name":"verified_at","type":"timestamptz","nullable":true,"comment":"Persisted verified at value for tenant_database_registries records."})
   declare verifiedAt: Date | null;
 
-  @Column({"name":"revision","type":"int","nullable":false})
+  @Column({"name":"revision","type":"int","nullable":false,"comment":"Persisted revision value for tenant_database_registries records."})
   declare revision: number;
 
   @ManyToOne("CoreLibrariesEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })

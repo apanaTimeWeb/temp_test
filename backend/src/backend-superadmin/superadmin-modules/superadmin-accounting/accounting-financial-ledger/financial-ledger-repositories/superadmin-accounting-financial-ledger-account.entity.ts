@@ -1,7 +1,11 @@
 // RESPONSIBILITY: Sole owner of platform SaaS account; separate from operational TENANT_DB ledger.
-import {Entity, Column, Check, Unique, Index, ManyToOne, JoinColumn} from 'typeorm';
+import {Entity, Column, Check, Unique, Index, ManyToOne, OneToMany, JoinColumn} from 'typeorm';
 import {BaseMasterEntity} from '../../../../../core/entities/base-master.entity.js';
 
+/**
+ * Sole owner of platform SaaS account; separate from operational TENANT_DB ledger.
+ * Maps persistence table `superadmin_accounting_ledger_accounts`.
+ */
 @Entity("superadmin_accounting_ledger_accounts")
 @Check("CHK_superadmin_accounting_ledger_accounts_not_deleted", "deleted_at IS NULL")
 @Check("CHK_superadmin_accounting_ledger_accounts_code", "account_code ~ '^[A-Z0-9_.-]{1,64}$'")
@@ -12,22 +16,25 @@ import {BaseMasterEntity} from '../../../../../core/entities/base-master.entity.
 @Unique("UQ_superadmin_accounting_ledger_accounts_id_scope", ["id","gymId","currency"])
 @Index("IDX_superadmin_accounting_ledger_accounts_gym_status", ["gymId","status"])
 export class SuperadminAccountingFinancialLedgerAccountEntity extends BaseMasterEntity {
-  @Column({ ...{"name":"gym_id","type":"uuid","nullable":false} })
+  @Column({ ...{"name":"gym_id","type":"uuid","nullable":false} ,comment:"Persisted gymId value for superadmin_accounting_ledger_accounts records."})
   declare gymId: string;
 
-  @Column({ ...{"name":"account_code","type":"text","nullable":false} })
+  @Column({ ...{"name":"account_code","type":"text","nullable":false} ,comment:"Persisted accountCode value for superadmin_accounting_ledger_accounts records."})
   declare accountCode: string;
 
-  @Column({ ...{"name":"account_type","type":"text","nullable":false} })
+  @Column({ ...{"name":"account_type","type":"text","nullable":false} ,comment:"Persisted accountType value for superadmin_accounting_ledger_accounts records."})
   declare accountType: string;
 
-  @Column({ ...{"name":"currency","type":"char","nullable":false,"length":3} })
+  @Column({ ...{"name":"currency","type":"char","nullable":false,"length":3} ,comment:"Persisted currency value for superadmin_accounting_ledger_accounts records."})
   declare currency: string;
 
-  @Column({ ...{"name":"status","type":"text","nullable":false} })
+  @Column({ ...{"name":"status","type":"text","nullable":false} ,comment:"Persisted status value for superadmin_accounting_ledger_accounts records."})
   declare status: string;
 
   @ManyToOne("CoreLibrariesEntity", {nullable: false, onDelete: 'RESTRICT', cascade: false})
   @JoinColumn({"name":"gym_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_sa_ledger_accounts_library"})
   declare libraryRelation: unknown;
+
+  @OneToMany("SuperadminAccountingFinancialLedgerEntryEntity", "accountRelation")
+  declare ledgerEntries: unknown[];
 }

@@ -2,6 +2,10 @@
 import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '../../entities/base-master.entity.js';
 
+/**
+ * MASTER_DB persistence schema for role_user_assignments; owned exclusively by platform authorization.
+ * Maps persistence table `role_user_assignments`.
+ */
 @Entity("role_user_assignments")
 @Check("CHK_role_user_assignments_rule_1", "branch_ref_id IS NULL OR library_id IS NOT NULL")
 @Index("IDX_role_user_assignments_role_id", ["roleId"])
@@ -14,19 +18,19 @@ import { BaseMasterEntity } from '../../entities/base-master.entity.js';
 @Index("UQ_role_user_assignments_library_live", ["roleId","userId","libraryId"], { unique: true, where: "deleted_at IS NULL AND library_id IS NOT NULL AND branch_ref_id IS NULL" })
 @Index("UQ_role_user_assignments_branch_live", ["roleId","userId","libraryId","branchRefId"], { unique: true, where: "deleted_at IS NULL AND library_id IS NOT NULL AND branch_ref_id IS NOT NULL" })
 export class CoreRoleUserAssignmentsEntity extends BaseMasterEntity {
-  @Column({"name":"role_id","type":"uuid","nullable":false})
+  @Column({"name":"role_id","type":"uuid","nullable":false,"comment":"Persisted role id value for role_user_assignments records."})
   declare roleId: string;
 
-  @Column({"name":"user_id","type":"uuid","nullable":false})
+  @Column({"name":"user_id","type":"uuid","nullable":false,"comment":"Persisted user id value for role_user_assignments records."})
   declare userId: string;
 
-  @Column({"name":"library_id","type":"uuid","nullable":true})
+  @Column({"name":"library_id","type":"uuid","nullable":true,"comment":"Persisted library id value for role_user_assignments records."})
   declare libraryId: string | null;
 
-  @Column({"name":"branch_ref_id","type":"uuid","nullable":true})
+  @Column({"name":"branch_ref_id","type":"uuid","nullable":true,"comment":"Persisted branch ref id value for role_user_assignments records."})
   declare branchRefId: string | null;
 
-  @Column({"name":"expires_at","type":"timestamptz","nullable":true})
+  @Column({"name":"expires_at","type":"timestamptz","nullable":true,"comment":"Persisted expires at value for role_user_assignments records."})
   declare expiresAt: Date | null;
 
   @ManyToOne("CoreRolesEntity", { nullable: false, onDelete: 'RESTRICT', cascade: false })

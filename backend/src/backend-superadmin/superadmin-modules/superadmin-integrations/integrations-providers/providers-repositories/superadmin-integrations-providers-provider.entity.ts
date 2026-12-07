@@ -2,6 +2,10 @@
 import { Entity, Column, Check, Index, Unique } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 
+/**
+ * Conditional MASTER_DB metadata; owner: integrations-providers. Do not register before host verification.
+ * Maps persistence table `superadmin_integrations_integration_providers`.
+ */
 @Entity('superadmin_integrations_integration_providers')
 @Unique('UQ_sa_integration_provider_key_env', ['providerKey', 'environment'])
 @Index('IDX_sa_integration_provider_status', ['status'])
@@ -13,13 +17,13 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Check('CHK_sa_integration_provider_secret', 'credential_ref IS NULL')
 @Check('CHK_sa_integration_provider_notes', 'notes IS NULL OR length(notes) <= 4000')
 export class SuperadminIntegrationsProvidersProviderEntity extends BaseMasterEntity {
-  @Column({name:'name',type:'text'}) declare name: string;
-  @Column({name:'category',type:'text'}) declare category: string;
-  @Column({name:'provider_key',type:'text'}) declare providerKey: string;
-  @Column({name:'environment',type:'text'}) declare environment: string;
-  @Column({name:'status',type:'text'}) declare status: string;
-  @Column({name:'is_enabled',type:'boolean',default:false}) declare isEnabled: boolean;
-  @Column({name:'credential_ref',type:'text',nullable:true,select:false}) declare credentialRef: string | null;
-  @Column({name:'notes',type:'text',nullable:true}) declare notes: string | null;
-  @Column({name:'last_ping_at',type:'timestamptz',nullable:true}) declare lastPingAt: Date | null;
+  @Column({name:'name',type:'text',comment:"Persisted name value for superadmin_integrations_integration_providers records."}) declare name: string;
+  @Column({name:'category',type:'text',comment:"Persisted category value for superadmin_integrations_integration_providers records."}) declare category: string;
+  @Column({name:'provider_key',type:'text',comment:"Persisted provider key value for superadmin_integrations_integration_providers records."}) declare providerKey: string;
+  @Column({name:'environment',type:'text',comment:"Persisted environment value for superadmin_integrations_integration_providers records."}) declare environment: string;
+  @Column({name:'status',type:'text',comment:"Persisted status value for superadmin_integrations_integration_providers records."}) declare status: string;
+  @Column({name:'is_enabled',type:'boolean',default:false,comment:"Persisted is enabled value for superadmin_integrations_integration_providers records."}) declare isEnabled: boolean;
+  @Column({name:'credential_ref',type:'text',nullable:true,select:false,comment:"Persisted credential ref value for superadmin_integrations_integration_providers records (excluded from default projections)."}) declare credentialRef: string | null;
+  @Column({name:'notes',type:'text',nullable:true,comment:"Persisted notes value for superadmin_integrations_integration_providers records."}) declare notes: string | null;
+  @Column({name:'last_ping_at',type:'timestamptz',nullable:true,comment:"Persisted last ping at value for superadmin_integrations_integration_providers records."}) declare lastPingAt: Date | null;
 }

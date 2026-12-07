@@ -4,7 +4,6 @@ export class CoreAuthorizationSupportAccessGrantCreateConditional1796479500004 i
   name = 'CoreAuthorizationSupportAccessGrantCreateConditional1796479500004';
   async up(q:QueryRunner):Promise<void> {
     if(q.isTransactionActive!==true)throw Error('Conditional migration requires transaction');
-    await q.query('ALTER TABLE public.superadmin_support_tickets ADD CONSTRAINT "UQ_sa_support_ticket_id_library_grant" UNIQUE (id,library_id)');
     await q.query(`CREATE TABLE public.support_access_grants (
       id uuid NOT NULL,
       created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -46,6 +45,5 @@ export class CoreAuthorizationSupportAccessGrantCreateConditional1796479500004 i
     await q.query(`DO $$ BEGIN IF EXISTS (SELECT 1 FROM public.support_access_grants) THEN RAISE EXCEPTION 'Refusing to remove nonempty conditional table'; END IF; END; $$`);
     await q.query('DROP TABLE public.support_access_grants');
     await q.query('DROP FUNCTION public.block_support_access_grant_write()');
-    await q.query('ALTER TABLE public.superadmin_support_tickets DROP CONSTRAINT "UQ_sa_support_ticket_id_library_grant"');
   }
 }

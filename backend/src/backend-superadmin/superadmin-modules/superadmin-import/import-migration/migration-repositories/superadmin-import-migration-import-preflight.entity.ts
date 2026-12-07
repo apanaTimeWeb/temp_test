@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Unregistered MASTER_DB candidate metadata owned by import-migration.
-import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, Check, Index, Unique, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 
 @Entity('superadmin_import_preflights')
@@ -54,4 +54,10 @@ export class SuperadminImportMigrationImportPreflightEntity extends BaseMasterEn
   @ManyToOne('CoreLibrariesEntity', {nullable:false,onDelete:'RESTRICT',cascade:false})
   @JoinColumn({"name":"library_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_superadmin_import_preflights_library"})
   declare libraryRelation: unknown;
+
+  @OneToMany('SuperadminImportMigrationImportBatchEntity', 'preflightRelation')
+  declare batches: unknown[];
+
+  @OneToMany('SuperadminImportMigrationImportValidationIssueEntity', 'preflightRelation')
+  declare validationIssues: unknown[];
 }
