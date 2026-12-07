@@ -8,6 +8,7 @@ import { AdminSeatsManagementSeatEntity } from '../../../admin-seats/seats-manag
 import { AdminShiftsManagementShiftEntity } from '../../../admin-shifts/shifts-management/management-repositories/admin-shifts-management-shift.entity.js';
 import { AdminMembersEnquiriesEnquiryEntity } from '../../members-enquiries/enquiries-repositories/admin-members-enquiries-enquiry.entity.js';
 import { AdminMembersPlansPlanEntity } from '../../members-plans/plans-repositories/admin-members-plans-plan.entity.js';
+import { ManagerMembersGroupAdmissionGroupEntity } from '../../../../../backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-group.entity.js';
 
 export enum AdminMemberStatus {
   ACTIVE = 'ACTIVE',
@@ -129,8 +130,16 @@ export class AdminMembersDirectoryMemberEntity extends BaseBranchScopedEntity {
   @Column({ name: 'referred_by_member_id', type: 'uuid', nullable: true, comment: 'Optional referring member FK.' })
   declare referredByMemberId: string | null;
 
+  @ManyToOne(() => AdminMembersDirectoryMemberEntity, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'referred_by_member_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_members_referred_by' })
+  declare referredByMember?: AdminMembersDirectoryMemberEntity | null;
+
   @Column({ name: 'admission_group_id', type: 'uuid', nullable: true, comment: 'Optional group admission batch FK (manager_admission_groups.id).' })
   declare admissionGroupId: string | null;
+
+  @ManyToOne(() => ManagerMembersGroupAdmissionGroupEntity, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'admission_group_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_members_adm_group_id' })
+  declare admissionGroup?: ManagerMembersGroupAdmissionGroupEntity | null;
 
   @Column({ name: 'documents', type: 'jsonb', default: () => "'[]'", comment: 'KYC & photo document metadata snapshots.' })
   declare documents: Array<Record<string, string>>;

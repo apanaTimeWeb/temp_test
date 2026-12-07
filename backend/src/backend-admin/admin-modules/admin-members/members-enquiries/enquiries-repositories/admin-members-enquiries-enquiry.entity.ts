@@ -4,6 +4,7 @@ import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm
 import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
 import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { AdminMembersEnquiriesFollowUpEntity } from './admin-members-enquiries-follow-up.entity.js';
+import type { AdminMembersDirectoryMemberEntity } from '../../members-directory/directory-repositories/admin-members-directory-member.entity.js';
 
 export enum AdminEnquiryStatus {
   NEW = 'NEW',
@@ -52,6 +53,10 @@ export class AdminMembersEnquiriesEnquiryEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'converted_member_id', type: 'uuid', nullable: true, comment: 'Resulting member ID when CONVERTED.' })
   declare convertedMemberId: string | null;
+
+  @ManyToOne('AdminMembersDirectoryMemberEntity', { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'converted_member_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_enq_conv_member_id' })
+  declare convertedMember?: AdminMembersDirectoryMemberEntity | null;
 
   @OneToMany(() => AdminMembersEnquiriesFollowUpEntity, (fu) => fu.enquiry)
   declare followUps?: AdminMembersEnquiriesFollowUpEntity[];
