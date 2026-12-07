@@ -1,0 +1,84 @@
+# RESPONSIBILITY: Enterprise Black-box API E2E suite for admin assets-register (Rule 43, Rule 101, Rule 112).
+# MODULE: admin-assets-register
+
+from http import HTTPStatus
+import os
+from uuid import UUID, uuid4
+import pytest
+import requests
+
+BASE_URL = os.getenv("E2E_API_BASE_URL", "http://127.0.0.1:4000")
+TOKEN = os.getenv("ADMIN_E2E_TOKEN", "")
+GYM_ID = os.getenv("ADMIN_E2E_GYM_ID", str(uuid4()))
+BRANCH_ID = os.getenv("ADMIN_E2E_BRANCH_ID", "")
+ENDPOINT = f"{BASE_URL}/api/v1/admin/assets"
+
+
+def _require_live():
+    if not os.getenv("E2E_LIVE_ADMIN"):
+        pytest.skip("E2E_LIVE_ADMIN not enabled")
+
+
+def _headers(gym_id: str | None = GYM_ID) -> dict[str, str]:
+    h = {"Content-Type": "application/json"}
+    if TOKEN:
+        h["Authorization"] = f"Bearer {TOKEN}"
+    if gym_id is not None:
+        h["x-gym-id"] = gym_id
+    return h
+
+
+def _assert_envelope(res: requests.Response, expected_status: int):
+    assert res.status_code == expected_status, res.text
+    body = res.json()
+    assert body["success"] is (200 <= expected_status < 300)
+    assert isinstance(body.get("message"), str) and len(body["message"]) > 0
+    if body.get("requestId") is not None:
+        UUID(str(body["requestId"]))
+    assert "SELECT " not in res.text
+    if expected_status >= 400:
+        assert isinstance(body.get("errorCode"), str) and len(body["errorCode"]) > 0
+    return body
+
+
+class TestAdminAssetsRegisterE2E:
+    """Enterprise API E2E suite for admin_assets CRUD, AMC, KPIs & conflict checks."""
+
+    def test_invalid_asset_400_and_missing_id_404(self):
+        _require_live()
+        _assert_envelope(requests.post(ENDPOINT, json={"branchId": "bad"}, headers=_headers(), timeout=10), HTTPStatus.BAD_REQUEST)
+        _assert_envelope(requests.get(f"{ENDPOINT}/{uuid4()}", headers=_headers(), timeout=10), HTTPStatus.NOT_FOUND)
+        _assert_envelope(requests.get(f"{ENDPOINT}/kpis", headers=_headers(), timeout=10), HTTPStatus.OK)
+
+    def test_asset_create_duplicate_409_amc_update_and_delete(self):
+        _require_live()
+        if not BRANCH_ID:
+            pytest.skip("ADMIN_E2E_BRANCH_ID not configured")
+        tag = str(uuid4())[:6].upper()
+        payload = {
+            "branchId": BRANCH_ID,
+            "assetCode": f"AC-E2E-{tag}",
+            "name": "Daikin 1.5T Inverter AC",
+            "category": "AC_HVAC",
+            "purchaseCostMinor": "4800000",
+            "currentBookValueMinor": "4200000",
+            "currency": "INR",
+        }
+        created = requests.post(ENDPOINT, json=payload, headers=_headers(), timeout=10)
+        c_body = _assert_envelope(created, HTTPStatus.CREATED)
+        asset_id = c_body["data"]["id"]
+
+        dup = requests.post(ENDPOINT, json=payload, headers=_headers(), timeout=10)
+        _assert_envelope(dup, HTTPStatus.CONFLICT)
+
+        amc = requests.patch(
+            f"{ENDPOINT}/{asset_id}/amc",
+            json={"amcStatus": "ACTIVE_AMC", "amcVendorName": "Daikin Care", "amcExpiryDate": "2027-12-31"},
+            headers=_headers(),
+            timeout=10,
+        )
+        a_body = _assert_envelope(amc, HTTPStatus.OK)
+        assert a_body["data"]["amcStatus"] == "ACTIVE_AMC"
+
+        deleted = requests.delete(f"{ENDPOINT}/{asset_id}", headers=_headers(), timeout=10)
+        _assert_envelope(deleted, HTTPStatus.OK)
