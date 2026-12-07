@@ -4,7 +4,7 @@
   "source_revision": "02c94c16b76c5f6ed0c7d7fdc2200ad98ad0dba3",
   "baseline_evidence_commit": "02c94c16b76c5f6ed0c7d7fdc2200ad98ad0dba3",
   "global_discovery_commit": "8c912425d15fefd76f7bb291ec04766ccabb1921",
-  "status": "FRONTEND_CHANGE_REQUIRED_FORMAL_FREEZE_BLOCKED",
+  "status": "OBSERVED_FRONTEND_BASELINE_FROZEN_FORMAL_STAGE1_GATE_OPEN",
   "evidence_snapshot": {
     "immutable_by_git_commit": true,
     "frontend_files_retrieved": 48,
@@ -17,51 +17,51 @@
     "explicit_live_contract": 0,
     "qualification": "Counts refer to provisional grouped requirement inventory, not locked implementation denominator. No claim of full per-element semantic coverage."
   },
-  "requirements_total": null,
-  "requirements_total_locked": false,
-  "active_module_baseline_frozen": false,
+  "requirements_total": 59,
+  "requirements_total_locked": true,
+  "active_module_baseline_frozen": true,
   "baseline_frozen": false,
   "rule67": "NOT_VERIFIED_FRONTEND_CHANGE_REQUIRED",
   "gate": [
     {
       "id": 1,
       "status": "PARTIAL",
-      "reason": "Global mapping and ownership records reconciled at inventory level; global owner decisions open."
+      "reason": "42 route map and 76 candidate owner/placement rows established; authoritative global ownership decisions still open"
     },
     {
       "id": 2,
       "status": "RECORDED",
-      "reason": "Active leaf file inventory and API/hooks evidence."
+      "reason": "48 leaf paths hash matched previous retrieval; topology and API/hooks re-inspected"
     },
     {
       "id": 3,
       "status": "RECORDED",
-      "reason": "21 fields/19 schema fields mapped; no actual HTTP payload."
+      "reason": "21 field records, 19 schema fields, 17 registered controls, 4 KPI records; absent actual HTTP explicitly recorded"
     },
     {
       "id": 4,
-      "status": "PARTIAL",
-      "reason": "Edge/role/async evidence recorded; exact public auth and API unresolved."
+      "status": "RECORDED",
+      "reason": "Auth/async/error/state/enum/absence and reconstruction recorded; contract gaps preserved"
     },
     {
       "id": 5,
-      "status": "OPEN",
-      "reason": "Do not lock provisional requirement denominator."
+      "status": "LOCKED",
+      "reason": "Observed requirement denominator fixed; explicit amendment required"
     },
     {
       "id": 6,
-      "status": "OPEN",
-      "reason": "Mutual API/owner approval absent; active freeze false."
+      "status": "OBSERVED_BASELINE_FROZEN",
+      "reason": "Active observed frontend requirements frozen including missing contract. Mutual Rule 67 remains NOT_VERIFIED."
     },
     {
       "id": 7,
-      "status": "RESTARTED_AFTER_PRIOR_ORDER_VIOLATION",
-      "reason": "Earlier exploratory backend implementation review preceded freeze; restarted frontend-only evidence passes. No claim retroactive compliance."
+      "status": "RESTARTED_PASS_NO_IMPLEMENTATION_READS_OR_WRITES",
+      "reason": "Historical out-of-order audit and edits retained, not retroactively certified; current pass used frontend and documentary evidence only"
     },
     {
       "id": 8,
       "status": "RECORDED",
-      "reason": "Current Stage 1 only docs and evidence, no repair."
+      "reason": "Current bounded pass no business code or frontend edits"
     }
   ],
   "reconciliation": [
@@ -721,7 +721,7 @@
     ],
     "crossLayerGate": "Approve exact full public transport/field mapping, auth permission evidence and contract amendments; frontend remains read-only by user instruction. No unilateral claim of mutual freeze. A separate frontend-owner contract update or authoritative approval artifact is required.",
     "globalGate": "Reconcile current global ownership approval and unmapped internal leaves without expanding active business scope.",
-    "next": "Complete missing owner and cross-layer approval, record baseline amendments, persist formal freeze before Stage 2. Do not repeat old frontend discovery."
+    "next": "Reconcile relevant global ownership authority and historical restart gate. Then formal read-only Stage 2 comparison of frozen observed baseline vs backend. Mutual Rule 67 required before further implementation, with canonical owner agreement. No repeat frontend discovery unless evidence amendment."
   },
   "sourceWrites": {
     "frontend": 0,
@@ -729,7 +729,7 @@
     "migrations": 0,
     "dependencies": 0
   },
-  "stage2": "FORMAL_AUDIT_NOT_CLOSED_PREVIOUS_BOUNDED_REPAIRS_RETAINED",
+  "stage2": "NOT_STARTED_IN_RESTARTED_PASS",
   "runtime": "NOT_RUN",
   "notes": "Stage 1 does not require live services to read source; open gate is contract/owner evidence, not environment.",
   "recovery": {
@@ -756,7 +756,14 @@
     },
     "newBusinessCodeWrites": 0,
     "frontendWrites": 0,
-    "nextModuleStarted": false
+    "nextModuleStarted": false,
+    "latestStage1Restart": {
+      "sourceRevision": "edd39a18862504baf2b3b2e8239ea40e304fbd54",
+      "observedRequirementsFrozen": true,
+      "requirementsTotal": 59,
+      "mutualFreeze": false,
+      "formalGatePassed": false
+    }
   },
   "latestVerification": {
     "sourceRevision": "5d3301b84ace56c4c86d3967552ac2b682ad0bdb",
@@ -796,5 +803,19 @@
     "frontendContractUnchanged": true,
     "qualification": "V6.4 lines 4101–4115 distinguish Stage 1 frontend-derived baseline freeze from Stage 2 mutual alignment. Missing API alone does not prohibit extraction of an observed frontend baseline. Stage 1 gate remains incomplete because exhaustive per-element semantic coverage and locked requirements denominator, global ownership discovery reconciliation and prior-order recovery are not fully evidenced. V1 Rule 67 still prohibits new implementation/DTO contract changes before mutual freeze. Earlier repairs retained, not certified. No new business policy, code edits or phase closure asserted.",
     "nextAction": "Complete outstanding Stage 1 evidence and owner-approved canonical contract based on existing FRONTEND_CHANGE_REQUIRED.md; no new implementation before applicable gates. No other module started."
+  },
+  "contractFreezeStatus": "BLOCKED_BY_SUPPLIED_SCOPE",
+  "lockedBaseline": {
+    "file": "backend/database-architecture/plans-pricing-catalog-stage1/frozen-frontend-requirement-ledger.json",
+    "sourceRevision": "edd39a18862504baf2b3b2e8239ea40e304fbd54",
+    "requirements_total": 59,
+    "groupHeadersExcluded": 7,
+    "counts": {
+      "BACKEND_REQUIREMENT_CANDIDATE": 37,
+      "UNCERTAIN_REQUIREMENT": 4,
+      "NOT_A_BACKEND_REQUIREMENT": 18
+    },
+    "uiDataRequirements": 25,
+    "qualification": "Freeze observed requirements including missing/incomplete contract evidence; not mutual API agreement or complete global ownership. No new business edits."
   }
 }
