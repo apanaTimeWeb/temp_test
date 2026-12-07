@@ -1,0 +1,90 @@
+// RESPONSIBILITY: Repository for TENANT_DB admin_security_deposits (Rule 7).
+import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import type { EntityManager } from 'typeorm';
+import type { AdminFinanceSecurityDepositDomain } from '../security-deposits-domain/admin-finance-security-deposits.domain.ts';
+import {
+  AdminFinanceSecurityDepositsMapper,
+  type AdminSecurityDepositDbRow,
+} from '../security-deposits-mappers/admin-finance-security-deposits.mapper.ts';
+
+@Injectable()
+export class AdminFinanceSecurityDepositsRepository {
+  constructor(private readonly mapper: AdminFinanceSecurityDepositsMapper) {}
+
+  /**
+   * [Scope: TENANT_DB] Lists security deposits for tenant/branch.
+   */
+  async listByGymId(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminFinanceSecurityDepositDomain[]> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, member_id::text AS member_id,
+              deposit_amount_minor::text AS deposit_amount_minor, deduction_amount_minor::text AS deduction_amount_minor,
+              currency, deduction_reason, collected_by, collected_date::text AS collected_date,
+              refunded_date::text AS refunded_date, seat_code, status, created_at
+       FROM public.admin_security_deposits
+       WHERE gym_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
+       ORDER BY created_at DESC LIMIT 300`,
+      [gymId, branchId ?? null],
+    )) as AdminSecurityDepositDbRow[];
+    return rows.map((r) => this.mapper.toDomain(r));
+  }
+
+  /**
+   * [Scope: TENANT_DB] Verifies member belongs to tenant & branch.
+   */
+  async memberExists(manager: EntityManager, gymId: string, branchId: string, memberId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id FROM public.admin_members WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
+      [gymId, branchId, memberId],
+    )) as Array<{ id: string }>;
+    return Boolean(rows[0]);
+  }
+
+  /**
+   * [Scope: TENANT_DB] Collects a security deposit.
+   */
+  async createDeposit(
+    manager: EntityManager,
+    input: { gymId: string; branchId: string; memberId: string; depositAmountMinor: number; currency: string; collectedBy: string; collectedDate: string; seatCode: string | null },
+  ): Promise<AdminFinanceSecurityDepositDomain> {
+    const rows = (await manager.query(
+      `INSERT INTO public.admin_security_deposits
+        (id, gym_id, branch_id, member_id, deposit_amount_minor, deduction_amount_minor, currency, collected_by, collected_date, seat_code, status, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, 0, $6, $7, $8::date, $9, 'HELD', 0)
+       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, member_id::text AS member_id,
+                 deposit_amount_minor::text AS deposit_amount_minor, deduction_amount_minor::text AS deduction_amount_minor,
+                 currency, deduction_reason, collected_by, collected_date::text AS collected_date,
+                 refunded_date::text AS refunded_date, seat_code, status, created_at`,
+      [randomUUID(), input.gymId, input.branchId, input.memberId, String(input.depositAmountMinor), input.currency, input.collectedBy, input.collectedDate, input.seatCode],
+    )) as AdminSecurityDepositDbRow[];
+    if (!rows[0]) throw new Error('DEPOSIT_INSERT_EMPTY_RESULT');
+    return this.mapper.toDomain(rows[0]);
+  }
+
+  /**
+   * [Scope: TENANT_DB] Settles a held security deposit as REFUNDED or FORFEITED.
+   */
+  async settleDeposit(
+    manager: EntityManager,
+    gymId: string,
+    depositId: string,
+    input: { status: string; deductionAmountMinor: number; deductionReason: string | null; refundedDate: string | null },
+  ): Promise<AdminFinanceSecurityDepositDomain | null> {
+    const rows = (await manager.query(
+      `UPDATE public.admin_security_deposits
+       SET status = $3,
+           deduction_amount_minor = $4::bigint,
+           deduction_reason = COALESCE($5, deduction_reason),
+           refunded_date = COALESCE($6::date, CURRENT_DATE),
+           revision = revision + 1,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND status = 'HELD' AND deleted_at IS NULL
+       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, member_id::text AS member_id,
+                 deposit_amount_minor::text AS deposit_amount_minor, deduction_amount_minor::text AS deduction_amount_minor,
+                 currency, deduction_reason, collected_by, collected_date::text AS collected_date,
+                 refunded_date::text AS refunded_date, seat_code, status, created_at`,
+      [gymId, depositId, input.status, String(input.deductionAmountMinor), input.deductionReason, input.refundedDate],
+    )) as AdminSecurityDepositDbRow[];
+    return rows[0] ? this.mapper.toDomain(rows[0]) : null;
+  }
+}

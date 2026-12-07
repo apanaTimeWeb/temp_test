@@ -1,0 +1,110 @@
+// RESPONSIBILITY: Service orchestrating security deposits collection & settlement.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { AdminFinanceSecurityDepositDomain } from '../security-deposits-domain/admin-finance-security-deposits.domain.ts';
+import {
+  AdminFinanceSecurityDepositCreateDto,
+  AdminFinanceSecurityDepositSettleDto,
+} from '../security-deposits-dto/admin-finance-security-deposits.dto.ts';
+import {
+  AdminFinanceDepositsDatabaseUnavailableException,
+  AdminFinanceDepositsNotFoundException,
+  AdminFinanceDepositsTransactionFailedException,
+  AdminFinanceDepositsValidationException,
+} from '../security-deposits-exceptions/admin-finance-security-deposits.exceptions.ts';
+import { AdminFinanceSecurityDepositsRepository } from '../security-deposits-repositories/admin-finance-security-deposits.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class AdminFinanceSecurityDepositsService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: AdminFinanceSecurityDepositsRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const t = val?.trim().toLowerCase();
+    if (!t || !UUID_RE.test(t)) throw new AdminFinanceDepositsValidationException(`Valid ${field} UUID is required`);
+    return t;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminFinanceDepositsDatabaseUnavailableException();
+    return this.dataSource;
+  }
+
+  async listDeposits(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const items = await this.repository.listByGymId(ds.manager, validGymId, validBranchId);
+      return { success: true, message: 'ADMIN.FINANCE_DEPOSITS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminFinanceDepositsTransactionFailedException();
+    }
+  }
+
+  async createDeposit(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminFinanceDepositsValidationException('Invalid deposit payload');
+    const dto = plainToInstance(AdminFinanceSecurityDepositCreateDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) throw new AdminFinanceDepositsValidationException('Validation failed');
+
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        const ok = await this.repository.memberExists(manager, validGymId, dto.branchId.toLowerCase(), dto.memberId.toLowerCase());
+        if (!ok) throw new AdminFinanceDepositsNotFoundException();
+        const created = await this.repository.createDeposit(manager, {
+          gymId: validGymId,
+          branchId: dto.branchId.toLowerCase(),
+          memberId: dto.memberId.toLowerCase(),
+          depositAmountMinor: dto.depositAmountMinor,
+          currency: dto.currency ?? 'INR',
+          collectedBy: dto.collectedBy.trim(),
+          collectedDate: dto.collectedDate.slice(0, 10),
+          seatCode: dto.seatCode?.trim() ?? null,
+        });
+        return { success: true, message: 'ADMIN.FINANCE_DEPOSIT_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+      });
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminFinanceDepositsTransactionFailedException();
+    }
+  }
+
+  async settleDeposit(gymId: string | undefined, depositId: string, rawInput: unknown): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(depositId, 'depositId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminFinanceDepositsValidationException('Invalid settle payload');
+    const dto = plainToInstance(AdminFinanceSecurityDepositSettleDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) throw new AdminFinanceDepositsValidationException('Validation failed');
+
+    const ds = this.assertDb();
+    try {
+      const updated = await this.repository.settleDeposit(ds.manager, validGymId, validId, {
+        status: dto.status,
+        deductionAmountMinor: dto.deductionAmountMinor ?? 0,
+        deductionReason: dto.deductionReason?.trim() ?? null,
+        refundedDate: dto.refundedDate?.slice(0, 10) ?? null,
+      });
+      if (!updated) throw new AdminFinanceDepositsNotFoundException();
+      return { success: true, message: 'ADMIN.FINANCE_DEPOSIT_SETTLED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminFinanceDepositsTransactionFailedException();
+    }
+  }
+}
