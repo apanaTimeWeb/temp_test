@@ -1,8 +1,0 @@
-{
-  "info": {
-    "name": "superadmin-restore-operations",
-    "description": "Structural reservation only. No routes or runnable requests until Rule 67 contract freeze.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-  },
-  "item": []
-}
