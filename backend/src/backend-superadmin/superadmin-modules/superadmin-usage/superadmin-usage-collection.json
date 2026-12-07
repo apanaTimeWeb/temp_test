@@ -1,8 +1,28 @@
 {
   "info": {
-    "name": "superadmin-usage",
-    "description": "Structural reservation only. No routes or runnable requests until Rule 67 contract freeze.",
+    "name": "Superadmin Usage & Quota Requests API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "item": []
+  "item": [
+    {
+      "name": "Usage Overview - List",
+      "request": { "method": "GET", "url": "{{baseUrl}}/superadmin/usage/overview" }
+    },
+    {
+      "name": "Usage Overview - Summary",
+      "request": { "method": "GET", "url": "{{baseUrl}}/superadmin/usage/overview/summary" }
+    },
+    {
+      "name": "Quota Requests - List",
+      "request": { "method": "GET", "url": "{{baseUrl}}/superadmin/usage/quota-requests" }
+    },
+    {
+      "name": "Quota Requests - Approve",
+      "request": { "method": "POST", "url": "{{baseUrl}}/superadmin/usage/quota-requests/approve" }
+    },
+    {
+      "name": "Quota Requests - Reject",
+      "request": { "method": "POST", "url": "{{baseUrl}}/superadmin/usage/quota-requests/reject" }
+    }
+  ]
 }

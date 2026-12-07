@@ -1,3 +1,4 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-features-overview-events.constants.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+export const SUPERADMIN_FEATURES_OVERVIEW_EVENTS = {
+  PLATFORM_DEFAULT_TOGGLED: 'FEATURES.PLATFORM_DEFAULT.TOGGLED',
+  PLAN_ENTITLEMENT_UPDATED: 'FEATURES.PLAN_ENTITLEMENT.UPDATED',
+} as const;

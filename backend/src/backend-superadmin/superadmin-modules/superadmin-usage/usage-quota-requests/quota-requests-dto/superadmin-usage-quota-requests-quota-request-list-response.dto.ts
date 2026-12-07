@@ -1,3 +1,11 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-usage-quota-requests-quota-request-list-response.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import type {
+  QuotaRequestRecord,
+  QuotaRequestsKpiSummary,
+} from '../quota-requests-types/superadmin-usage-quota-requests-types.ts';
+
+export class SuperadminUsageQuotaRequestsQuotaRequestListResponseDto {
+  declare items: readonly QuotaRequestRecord[];
+  declare total: number;
+  declare summary: QuotaRequestsKpiSummary;
+  declare generatedAt: string;
+}

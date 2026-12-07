@@ -1,3 +1,16 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-features-overview-platform-toggle-request.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { z } from 'zod';
+import { SUPERADMIN_GOVERNANCE_LEVELS } from '../overview-constants/superadmin-features-overview-constants.ts';
+
+export const SuperadminFeaturesOverviewPlatformToggleSchema = z
+  .object({
+    moduleId: z.string().trim().min(1),
+    level: z.enum(SUPERADMIN_GOVERNANCE_LEVELS),
+    enabled: z.boolean(),
+  })
+  .strict();
+
+export class SuperadminFeaturesOverviewPlatformToggleRequestDto {
+  declare moduleId: string;
+  declare level: (typeof SUPERADMIN_GOVERNANCE_LEVELS)[number];
+  declare enabled: boolean;
+}

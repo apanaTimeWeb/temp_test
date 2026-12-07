@@ -1,3 +1,13 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-usage-quota-requests-quota-request-reject-request.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { z } from 'zod';
+
+export const SuperadminUsageQuotaRequestRejectSchema = z
+  .object({
+    requestId: z.string().trim().min(1),
+    rejectionReason: z.string().trim().min(5).max(500),
+  })
+  .strict();
+
+export class SuperadminUsageQuotaRequestsQuotaRequestRejectRequestDto {
+  declare requestId: string;
+  declare rejectionReason: string;
+}

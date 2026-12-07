@@ -1,3 +1,9 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-features.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { FeaturesOverviewModule } from './features-overview/features-overview.module.ts';
+import { FeaturesTenantOverridesModule } from './features-tenant-overrides/features-tenant-overrides.module.ts';
+
+@Module({
+  imports: [FeaturesOverviewModule, FeaturesTenantOverridesModule],
+  exports: [FeaturesOverviewModule, FeaturesTenantOverridesModule],
+})
+export class SuperadminFeaturesModule {}

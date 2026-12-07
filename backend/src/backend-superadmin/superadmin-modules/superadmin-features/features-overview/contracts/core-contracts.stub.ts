@@ -1,4 +1,38 @@
-// RESPONSIBILITY: Reserved structural artifact core-contracts.stub.ts.
-// FLOW: Authoritative host signatures pending; no fabricated ambient declarations.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import type { FeaturesOverviewActorContext } from '../overview-types/superadmin-features-overview-types.ts';
+
+export interface FeaturesOverviewAuditPort {
+  record(entry: {
+    actor: FeaturesOverviewActorContext;
+    operation: string;
+    resourceId: string;
+    payload: Record<string, unknown>;
+  }): Promise<void>;
+}
+
+export interface FeaturesOverviewOutboxPort {
+  publish(eventType: string, aggregateId: string, payload: Record<string, unknown>): Promise<void>;
+}
+
+export function createFeaturesOverviewCoreStubs(): {
+  audit: FeaturesOverviewAuditPort;
+  outbox: FeaturesOverviewOutboxPort;
+  auditLog: Array<{ operation: string; resourceId: string }>;
+  outboxEvents: Array<{ eventType: string; aggregateId: string }>;
+} {
+  const auditLog: Array<{ operation: string; resourceId: string }> = [];
+  const outboxEvents: Array<{ eventType: string; aggregateId: string }> = [];
+  return {
+    auditLog,
+    outboxEvents,
+    audit: {
+      async record(entry) {
+        auditLog.push({ operation: entry.operation, resourceId: entry.resourceId });
+      },
+    },
+    outbox: {
+      async publish(eventType, aggregateId) {
+        outboxEvents.push({ eventType, aggregateId });
+      },
+    },
+  };
+}

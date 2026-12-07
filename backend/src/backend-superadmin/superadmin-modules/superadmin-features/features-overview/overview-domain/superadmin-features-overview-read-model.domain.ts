@@ -1,3 +1,28 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-features-overview-read-model.domain.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import type {
+  FeaturesOverviewKpiSummary,
+  PlatformModuleStateRecord,
+} from '../overview-types/superadmin-features-overview-types.ts';
+
+export function computeFeaturesOverviewKpiSummary(
+  modules: readonly PlatformModuleStateRecord[],
+): FeaturesOverviewKpiSummary {
+  let platformEnabledCount = 0;
+  let starterEnabledCount = 0;
+  let professionalEnabledCount = 0;
+  let enterpriseEnabledCount = 0;
+
+  for (const mod of modules) {
+    if (mod.platformDefault) platformEnabledCount += 1;
+    if (mod.starterPlanAllowed) starterEnabledCount += 1;
+    if (mod.professionalPlanAllowed) professionalEnabledCount += 1;
+    if (mod.enterprisePlanAllowed) enterpriseEnabledCount += 1;
+  }
+
+  return Object.freeze({
+    totalModules: modules.length,
+    platformEnabledCount,
+    starterEnabledCount,
+    professionalEnabledCount,
+    enterpriseEnabledCount,
+  });
+}

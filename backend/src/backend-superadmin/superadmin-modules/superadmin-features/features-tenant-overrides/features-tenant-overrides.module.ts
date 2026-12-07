@@ -1,4 +1,14 @@
-// RESPONSIBILITY: Reserved structural artifact features-tenant-overrides.module.ts.
-// FLOW: No NestJS module registration until source implementation is authorized and verified.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Module } from '@nestjs/common';
+import { SuperadminFeaturesTenantOverridesController } from './tenant-overrides-controllers/superadmin-features-tenant-overrides.controller.ts';
+import { SuperadminFeaturesTenantOverridesSearchRepository } from './tenant-overrides-repositories/superadmin-features-tenant-overrides-search.repository.ts';
+import { SuperadminFeaturesTenantOverridesQueryService } from './tenant-overrides-services/superadmin-features-tenant-overrides-query.service.ts';
+
+@Module({
+  controllers: [SuperadminFeaturesTenantOverridesController],
+  providers: [
+    SuperadminFeaturesTenantOverridesSearchRepository,
+    SuperadminFeaturesTenantOverridesQueryService,
+  ],
+  exports: [SuperadminFeaturesTenantOverridesQueryService],
+})
+export class FeaturesTenantOverridesModule {}

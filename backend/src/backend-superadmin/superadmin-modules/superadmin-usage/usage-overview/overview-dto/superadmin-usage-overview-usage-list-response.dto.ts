@@ -1,3 +1,13 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-usage-overview-usage-list-response.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import type {
+  LibraryUsageRecord,
+  SystemUsageAggregates,
+} from '../overview-types/superadmin-usage-overview-types.ts';
+
+export class SuperadminUsageOverviewUsageListResponseDto {
+  declare items: readonly LibraryUsageRecord[];
+  declare total: number;
+  declare page: number;
+  declare limit: number;
+  declare summary: SystemUsageAggregates;
+  declare generatedAt: string;
+}

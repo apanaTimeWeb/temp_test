@@ -1,0 +1,22 @@
+export type TenantOverrideStatus = 'Force_Enabled' | 'Force_Disabled';
+
+export interface TenantModuleOverrideRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly tenantName: string;
+  readonly branchId?: string;
+  readonly branchName?: string;
+  readonly moduleId: string;
+  readonly moduleName: string;
+  readonly overrideStatus: TenantOverrideStatus;
+  readonly reason: string;
+  readonly updatedAt: string;
+  readonly updatedBy: string;
+  readonly expiresAt?: string;
+}
+
+export interface TenantOverridesActorContext {
+  readonly actorId: string;
+  readonly roleId: string;
+  readonly permissions: readonly string[];
+}

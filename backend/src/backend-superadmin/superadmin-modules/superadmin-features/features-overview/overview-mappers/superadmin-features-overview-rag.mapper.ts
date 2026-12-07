@@ -1,3 +1,43 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-features-overview-rag.mapper.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Injectable } from '@nestjs/common';
+import type { SuperadminFeaturesOverviewPlatformModuleStateResponseDto } from '../overview-dto/superadmin-features-overview-platform-module-state-response.dto.ts';
+
+export interface SuperadminFeaturesOverviewRagDocument {
+  readonly format: 'rag';
+  readonly module: 'superadmin-features-overview';
+  readonly document: string;
+  readonly metadata: {
+    readonly total: number;
+    readonly platformEnabledCount: number;
+    readonly generatedAt: string;
+  };
+}
+
+@Injectable()
+export class SuperadminFeaturesOverviewRagMapper {
+  toRagDocument(
+    state: SuperadminFeaturesOverviewPlatformModuleStateResponseDto,
+  ): SuperadminFeaturesOverviewRagDocument {
+    const lines: string[] = [
+      '# Superadmin Features & Module Governance',
+      `- Total Modules: ${state.summary.totalModules} | Platform Enabled: ${state.summary.platformEnabledCount}`,
+      `- Plan Matrix: Starter=${state.summary.starterEnabledCount}, Pro=${state.summary.professionalEnabledCount}, Enterprise=${state.summary.enterpriseEnabledCount}`,
+      '',
+      '## Modules',
+    ];
+    for (const mod of state.items) {
+      lines.push(
+        `- [${mod.key}] ${mod.name} (${mod.category}) | Default=${mod.platformDefault} | Starter=${mod.starterPlanAllowed} | Pro=${mod.professionalPlanAllowed} | Ent=${mod.enterprisePlanAllowed}`,
+      );
+    }
+    return {
+      format: 'rag',
+      module: 'superadmin-features-overview',
+      document: lines.join('\n'),
+      metadata: {
+        total: state.total,
+        platformEnabledCount: state.summary.platformEnabledCount,
+        generatedAt: state.generatedAt,
+      },
+    };
+  }
+}

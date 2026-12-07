@@ -1,3 +1,28 @@
-// RESPONSIBILITY: Reserved structural path for mock-scenarios.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import type { QuotaRequestRecord } from '../../quota-requests-types/superadmin-usage-quota-requests-types.ts';
+
+export const USAGE_QUOTA_REQUESTS_MOCK_SCENARIOS: readonly QuotaRequestRecord[] = [
+  {
+    id: 'qr-001',
+    libraryId: '20000000-0000-4000-8000-000000000002',
+    libraryName: 'Nalanda Study Hub',
+    resourceType: 'MEMBERS',
+    currentLimit: 500,
+    requestedLimit: 800,
+    approvedLimit: null,
+    addonFeeMonthlyInr: 0,
+    status: 'PENDING',
+    requestedAt: '2026-06-12T08:00:00.000Z',
+  },
+  {
+    id: 'qr-002',
+    libraryId: '20000000-0000-4000-8000-000000000003',
+    libraryName: 'Saraswati Reading Room',
+    resourceType: 'STORAGE_GB',
+    currentLimit: 25,
+    requestedLimit: 100,
+    approvedLimit: null,
+    addonFeeMonthlyInr: 0,
+    status: 'PENDING',
+    requestedAt: '2026-06-12T09:00:00.000Z',
+  },
+];

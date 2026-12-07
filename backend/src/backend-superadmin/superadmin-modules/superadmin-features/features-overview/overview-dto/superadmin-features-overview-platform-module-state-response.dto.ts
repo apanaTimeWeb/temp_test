@@ -1,3 +1,11 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-features-overview-platform-module-state-response.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import type {
+  FeaturesOverviewKpiSummary,
+  PlatformModuleStateRecord,
+} from '../overview-types/superadmin-features-overview-types.ts';
+
+export class SuperadminFeaturesOverviewPlatformModuleStateResponseDto {
+  declare items: readonly PlatformModuleStateRecord[];
+  declare total: number;
+  declare summary: FeaturesOverviewKpiSummary;
+  declare generatedAt: string;
+}

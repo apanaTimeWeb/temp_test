@@ -1,3 +1,19 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-features-overview-exceptions.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
+
+export class SuperadminFeaturesOverviewForbiddenException extends ForbiddenException {
+  constructor(message = 'FEATURES.OVERVIEW.FORBIDDEN') {
+    super(message);
+  }
+}
+
+export class SuperadminFeaturesOverviewNotFoundException extends NotFoundException {
+  constructor(moduleId: string) {
+    super(`FEATURES.OVERVIEW.NOT_FOUND:${moduleId}`);
+  }
+}
+
+export class SuperadminFeaturesOverviewValidationException extends BadRequestException {
+  constructor(message = 'FEATURES.OVERVIEW.VALIDATION_FAILED') {
+    super(message);
+  }
+}

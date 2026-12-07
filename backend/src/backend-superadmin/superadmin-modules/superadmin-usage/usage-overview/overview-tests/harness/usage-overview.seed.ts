@@ -1,3 +1,8 @@
-// RESPONSIBILITY: Reserved structural path for usage-overview.seed.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { SuperadminUsageOverviewSearchRepository } from '../../overview-repositories/superadmin-usage-overview-search.repository.ts';
+import { USAGE_OVERVIEW_MOCK_SCENARIOS } from '../fixtures/mock-scenarios.ts';
+
+export function seedUsageOverviewRepository(
+  repository: SuperadminUsageOverviewSearchRepository,
+): void {
+  repository.seed(USAGE_OVERVIEW_MOCK_SCENARIOS);
+}

@@ -1,3 +1,32 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-usage-quota-requests-search.repository.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Injectable } from '@nestjs/common';
+import type { QuotaRequestRecord } from '../quota-requests-types/superadmin-usage-quota-requests-types.ts';
+
+@Injectable()
+export class SuperadminUsageQuotaRequestsSearchRepository {
+  private readonly records = new Map<string, QuotaRequestRecord>();
+
+  seed(items: readonly QuotaRequestRecord[]): void {
+    this.records.clear();
+    for (const item of items) {
+      this.records.set(item.id, item);
+    }
+  }
+
+  save(record: QuotaRequestRecord): void {
+    this.records.set(record.id, record);
+  }
+
+  findById(id: string): QuotaRequestRecord | null {
+    return this.records.get(id) ?? null;
+  }
+
+  all(): readonly QuotaRequestRecord[] {
+    return Array.from(this.records.values());
+  }
+
+  list(status?: string): readonly QuotaRequestRecord[] {
+    const all = this.all();
+    if (!status || status === 'ALL') return all;
+    return all.filter((r) => r.status === status);
+  }
+}

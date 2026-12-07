@@ -1,3 +1,20 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-usage-quota-requests-authorization.service.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Injectable } from '@nestjs/common';
+import { SuperadminUsageQuotaRequestsForbiddenException } from '../quota-requests-exceptions/superadmin-usage-quota-requests-exceptions.ts';
+import type { QuotaRequestsActorContext } from '../quota-requests-types/superadmin-usage-quota-requests-types.ts';
+
+@Injectable()
+export class SuperadminUsageQuotaRequestsAuthorizationService {
+  assertAuthorized(actor: QuotaRequestsActorContext, requiredPermission: string): void {
+    if (!actor || typeof actor.actorId !== 'string' || actor.actorId.trim().length === 0) {
+      throw new SuperadminUsageQuotaRequestsForbiddenException('USAGE.QUOTA_REQUESTS.ACTOR_MISSING');
+    }
+    if (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') {
+      throw new SuperadminUsageQuotaRequestsForbiddenException('USAGE.QUOTA_REQUESTS.ROLE_DENIED');
+    }
+    if (!Array.isArray(actor.permissions) || !actor.permissions.includes(requiredPermission)) {
+      throw new SuperadminUsageQuotaRequestsForbiddenException(
+        `USAGE.QUOTA_REQUESTS.PERMISSION_DENIED:${requiredPermission}`,
+      );
+    }
+  }
+}

@@ -1,4 +1,17 @@
-// RESPONSIBILITY: Reserve the proposed conditional implementation artifact path superadmin-features-overview-plan-entitlement-update-request.dto.ts.
-// FLOW: No runtime execution or registration. Implement only after applicability, ownership and contracts are verified.
-// STRUCTURAL_RESERVATION_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Rule 67: PENDING. Do not infer an API, table, provider, permission or migration from this filename.
+import { z } from 'zod';
+
+export const SuperadminFeaturesOverviewPlanEntitlementUpdateSchema = z
+  .object({
+    moduleId: z.string().trim().min(1),
+    starterPlanAllowed: z.boolean(),
+    professionalPlanAllowed: z.boolean(),
+    enterprisePlanAllowed: z.boolean(),
+  })
+  .strict();
+
+export class SuperadminFeaturesOverviewPlanEntitlementUpdateRequestDto {
+  declare moduleId: string;
+  declare starterPlanAllowed: boolean;
+  declare professionalPlanAllowed: boolean;
+  declare enterprisePlanAllowed: boolean;
+}
