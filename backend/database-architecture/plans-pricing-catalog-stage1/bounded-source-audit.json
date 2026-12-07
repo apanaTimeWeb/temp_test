@@ -1,0 +1,660 @@
+{
+  "document": "MODULE 1 — bounded read-only source comparison and executable policy reproduction",
+  "date": "2026-12-07",
+  "sourceRevision": "da04195ae26f9a11d87c1dd68cfbaeb8f9b612ec",
+  "activeModule": "superadmin/plans-pricing-catalog",
+  "status": "PARTIAL_SOURCE_AUDIT_FINDINGS_REPRODUCED_NOT_REPAIRED",
+  "qualification": "Inventory includes all 74 leaf tree blobs; source inspection performed across main layer files, tests and documentation, plus specific dependency files. This is not exhaustive line-by-line architecture sweep or approved formal RBG plan; no formal Stage 2/Stage 3 closure. Rule 67 frontend agreement remains open.",
+  "manifest": [
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/AI_REPAIR_SCOPE.md",
+      "blob": "80aa2f32e41c993aa89dc0eaedaf6e25f3abb8cc",
+      "bytes": 614
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/contracts/core-contracts.stub.ts",
+      "blob": "c76c25769d921dd85f2353b48fc0465c669251ff",
+      "bytes": 1033
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/plans-pricing-catalog-backend-contract.md",
+      "blob": "6392d7385da5af35489b2eb4357f4540d4bffeb2",
+      "bytes": 616
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/plans-pricing-catalog-backend-feature.md",
+      "blob": "877cf69701a4b8cc4db54975da606e2d1c9eab3d",
+      "bytes": 7889
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/plans-pricing-catalog-backend-forbidden.md",
+      "blob": "8eeb328b53254691bad235d0baa2e2f15e3e1743",
+      "bytes": 1573
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/plans-pricing-catalog.module.ts",
+      "blob": "fae867c27a2ce010f65332401058e0241687bdd6",
+      "bytes": 248
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.ts",
+      "blob": "8e15f422965e7095bb575f28823c54c04adda5e2",
+      "bytes": 1652
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-constants/superadmin-plans-pricing-catalog-events.constants.ts",
+      "blob": "f4f5ee787c39d07fbfe8d446dfcfe6249257fe1a",
+      "bytes": 975
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-command.controller.ts",
+      "blob": "bc2d21643b6731f4da7b871f1a8734bdd7439a9a",
+      "bytes": 1810
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts",
+      "blob": "65d7adbe6740fea061302045542c42cc88fd04a1",
+      "bytes": 5912
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-query.controller.ts",
+      "blob": "71d2fb1c78b93fdd37b6f824155b9b9c8b4328e8",
+      "bytes": 1922
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-pricing-plan.domain.ts",
+      "blob": "68e9b907426940a3ed03c3fec01381ee1c8a7047",
+      "bytes": 1764
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-read-model.domain.ts",
+      "blob": "a8bea7ba77ab4fc308532f2bafbe0ca3d4c3aa4d",
+      "bytes": 1417
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts",
+      "blob": "3ac56b9c41053ca33ac9d150465ccd4cf22be2bd",
+      "bytes": 5977
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts",
+      "blob": "dac6472dd8d60fe5a8272647daddb2f7897bd47e",
+      "bytes": 3698
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-command-response.dto.ts",
+      "blob": "c6a877128917fed341d4dfff0de107eb9a6dfc6e",
+      "bytes": 1003
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-filter.dto.ts",
+      "blob": "9ec24db70670a2d8c5b5e5fee4096cbf30d0b190",
+      "bytes": 2175
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-list-response.dto.ts",
+      "blob": "cb9b5b71c2c42d2a6fc2cb1162a1f619fdb83c7f",
+      "bytes": 2132
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-plan-create-request.dto.ts",
+      "blob": "3205d11122bf6039d5d9d99141de69d40c9d5c29",
+      "bytes": 3449
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-plan-update-request.dto.ts",
+      "blob": "adce497a03e81e922cf86b1e78477d1d9cb2566a",
+      "bytes": 1051
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-pricing-catalog-response.dto.ts",
+      "blob": "a6bafd28d704e232e096b0953b9b9fd318742f06",
+      "bytes": 281
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-exceptions/superadmin-plans-pricing-catalog-exceptions.ts",
+      "blob": "87a45be8499346ed5c179f96ab021d543dd0bbb6",
+      "bytes": 1860
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-locales/en/superadmin-plans-pricing-catalog-errors.json",
+      "blob": "0967ef424bce6791893e9a57bb952f80fd536e93",
+      "bytes": 3
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-locales/en/superadmin-plans-pricing-catalog-messages.json",
+      "blob": "0967ef424bce6791893e9a57bb952f80fd536e93",
+      "bytes": 3
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-locales/hi/superadmin-plans-pricing-catalog-errors.json",
+      "blob": "0967ef424bce6791893e9a57bb952f80fd536e93",
+      "bytes": 3
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-locales/hi/superadmin-plans-pricing-catalog-messages.json",
+      "blob": "0967ef424bce6791893e9a57bb952f80fd536e93",
+      "bytes": 3
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-mappers/superadmin-plans-pricing-catalog-pricing-plan.mapper.ts",
+      "blob": "be97c43e816dcc21d5526fde1220e3f3dd652fe2",
+      "bytes": 2012
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-mappers/superadmin-plans-pricing-catalog-rag.mapper.ts",
+      "blob": "584d360d3ce61a818ba97ea2b37ae9c65ba45c72",
+      "bytes": 2078
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-mappers/superadmin-plans-pricing-catalog-response.mapper.ts",
+      "blob": "8cfa306543664297da31422f7499ffa56a5f87b0",
+      "bytes": 2517
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-migrations/.gitkeep",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-migrations/1796476200001-SuperadminPlansPricingCatalog-CreatePlans.ts",
+      "blob": "736f458a7f7abdd49a6deafa761b1e0b9be4a3e4",
+      "bytes": 3888
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-migrations/1796479600006-SuperadminPlansPricingCatalog-AddCatalogIndexes.ts",
+      "blob": "bb8908ef404f9e43c8fa22a4d35a06a30794bca0",
+      "bytes": 1248
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts",
+      "blob": "09dfd8bd914d8d6f4ce496dd7e367e4fb87f5713",
+      "bytes": 6332
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-read.repository.ts",
+      "blob": "62f9eb4c5c0e1301c7f757f6cddd9f40f251409c",
+      "bytes": 4529
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-search.repository.ts",
+      "blob": "1cae56c24f89884f337febd4cf453bcb8b7a718d",
+      "bytes": 6955
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.ts",
+      "blob": "42be4815c316ec547b29bd3587e700376713c71a",
+      "bytes": 7313
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-seeds/superadmin-plans-pricing-catalog-approved-reference-data.seed.ts",
+      "blob": "eeaf79902f836649e4534afbd0508702edaee0ec",
+      "bytes": 420
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-activation.service.ts",
+      "blob": "9debe6d472fad9b899e642bd309e2f1294896ada",
+      "bytes": 9965
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-authorization.service.ts",
+      "blob": "7d134c50c9c5d5167fe16e077238a84653f85755",
+      "bytes": 1883
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-plan-create.service.ts",
+      "blob": "f14f203dcfd0a482e80056330c51aef0c0cc55e9",
+      "bytes": 2395
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-plan-list-query.service.ts",
+      "blob": "ad875367f1e1a31c19ff2ff3fcf0b97bbe501f58",
+      "bytes": 2901
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-plan-update.service.ts",
+      "blob": "819d0ac916f15a577ded577ca07041b990b1280d",
+      "bytes": 2529
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-pricing-catalog-query.service.ts",
+      "blob": "de23a9591a4e94e1f93e03cbd27a136e9c47e2d1",
+      "bytes": 282
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-query-activation.service.ts",
+      "blob": "745ffa8fa6b3dc10c3a9b933239baef002de714e",
+      "bytes": 3405
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-read.service.ts",
+      "blob": "fbe7e08c99c2758bbbd4be51ae253a6f6d5a81c7",
+      "bytes": 2592
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-runtime.factory.ts",
+      "blob": "dd674a8bb77c76c36e657186197c21f4da25e7cf",
+      "bytes": 3336
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-write.service.ts",
+      "blob": "34bb852d6a66c8a40de0000301ef5e7be7d6d4aa",
+      "bytes": 7278
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/fixtures/mock-scenarios.ts",
+      "blob": "d1c154405518af139706e4fc42f00109c3b30bbb",
+      "bytes": 2779
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/harness/plans-pricing-catalog.harness.ts",
+      "blob": "7afc34e2b087b9334af3526ffb517aa7c4c46bf9",
+      "bytes": 1936
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/harness/plans-pricing-catalog.seed.ts",
+      "blob": "2d02d6e9f14db387954d8966745d02cd41f9ce74",
+      "bytes": 1996
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-authorization.integration.spec.ts",
+      "blob": "33beab59f51eb6fda741667e5aea18e0d4de0bcd",
+      "bytes": 283
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-frontend-contract.integration.spec.ts",
+      "blob": "5457154d4e7a9c6cf2f35c062ffa62e602d4a1d0",
+      "bytes": 287
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-idempotency.integration.spec.ts",
+      "blob": "4f89c162d5686bc4a7b69c2f6ac7e8982f803df9",
+      "bytes": 281
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-postgres.integration.test.mjs",
+      "blob": "f490148247557a580019998034683cb3137b614b",
+      "bytes": 10501
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-scope-isolation.integration.spec.ts",
+      "blob": "840ecdcb2094b91d6a400e7d95cfce1eb3bb8a9d",
+      "bytes": 285
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-activation.test.mjs",
+      "blob": "20c1d5fbbdf88dfc7a73bc4fbbe6ecff287967dd",
+      "bytes": 9768
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-authorization.service.spec.ts",
+      "blob": "017fdd848188904aa26f9f687a9048a2c3d458ec",
+      "bytes": 279
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-command-composition.test.mjs",
+      "blob": "5b4eb0989f712a763ae09095eba6a54eae71c238",
+      "bytes": 6344
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-command-workflows.spec.ts",
+      "blob": "83aacb0348e32247db9e7c8f7343450c0f0f8606",
+      "bytes": 275
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-http-boundary.test.mjs",
+      "blob": "f8f6f9fa515fc57ad3a12ad02d4e73cc073133e7",
+      "bytes": 7122
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-projection-regression.test.mjs",
+      "blob": "1018204f81953d511f6ece1251069fd7bfb8e721",
+      "bytes": 3254
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-query-workflows.spec.ts",
+      "blob": "e25424ada6af591711b0260e210e90e09559e547",
+      "bytes": 273
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-read.test.ts",
+      "blob": "71c5bc08f322c0402883af4c0c54346547d13fd1",
+      "bytes": 13146
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-response.mapper.spec.ts",
+      "blob": "c78762338fcacc9d6676bb0e26f22ed9431409ba",
+      "bytes": 273
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-runtime-binding.test.mjs",
+      "blob": "ffd8fdac8103d0ef3e9c074e62b929ecd9c60638",
+      "bytes": 6994
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-schema.test.mjs",
+      "blob": "270161076cc4e80226ee6c01b43f757fb95f31e5",
+      "bytes": 2814
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-search.repository.test.mjs",
+      "blob": "27a38aff2cdfc8753c3a00bbfdb5ba602fe8da30",
+      "bytes": 3149
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-use-cases.test.ts",
+      "blob": "f9b53903ea788db3c5881e7ba2ba2d229590c8ca",
+      "bytes": 4815
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-write.test.ts",
+      "blob": "e04fb4cad27713fed3d4e82f603a1481b0aa43cb",
+      "bytes": 7670
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-types/superadmin-plans-pricing-catalog-types.ts",
+      "blob": "53449d91fb271e0674467c6f630f6be18a778903",
+      "bytes": 2478
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/required-core-contracts.json",
+      "blob": "06c5ec71267c234344385b3e3b9fc57180b0ab61",
+      "bytes": 524
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/superadmin-plans-pricing-catalog-collection.json",
+      "blob": "d5a12476761d939aed79c04295e1839c6e637dd1",
+      "bytes": 280
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/superadmin-plans-pricing-catalog-dependencies.md",
+      "blob": "0068acaebbc53aa6a9894859210920ffb2326b48",
+      "bytes": 1907
+    },
+    {
+      "path": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/superadmin-plans-pricing-catalog.module.ts",
+      "blob": "5a20bc47bb0d04e4fce82877d915d26cd59a0721",
+      "bytes": 1457
+    }
+  ],
+  "sourceCounts": {
+    "leafFiles": 74,
+    "controllers": 3,
+    "services": 10,
+    "repositoriesIncludingEntity": 4,
+    "entity": 1,
+    "migrations": 2,
+    "dto": 6,
+    "unitIntegrationFiles": 19,
+    "scaffoldTests": 8,
+    "otherExecutableTestSourceFiles": 11,
+    "frontendFilesChanged": 0
+  },
+  "database": {
+    "physicalTable": "public.superadmin_saas_plans",
+    "db": "MASTER_DB",
+    "declaredColumnCount": 23,
+    "declaredTypeNullabilityMatches": 23,
+    "ddlColumnCount": 27,
+    "inheritedColumns": [
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inheritedSource": [
+      "backend/src/core/entities/immutable-base.entity.ts",
+      "backend/src/core/entities/base-mutable.entity.ts",
+      "backend/src/core/entities/base-master.entity.ts"
+    ],
+    "inheritedSourceObserved": "four expected decorator names/types observed; not full TypeORM metadata validation",
+    "checkAndIndexNamesMatched": 14,
+    "outgoingForeignKeysInCreateDdl": 0,
+    "incomingDependency": "superadmin_saas_subscriptions.plan_id -> public.superadmin_saas_plans.id ON DELETE RESTRICT, verified DDL source",
+    "registeredEntityAndBothMigrations": true,
+    "liveMigrationExecution": "NOT_RUN"
+  },
+  "tests": {
+    "scope": "Actual local Node.js v22.16.0 execution of an isolated audit probe against two exact committed source blobs, synthetic in-memory fixtures; no DB, Redis, host or complete test suite.",
+    "sourceBlobs": {
+      "pricing-plan.domain.ts": "68e9b907426940a3ed03c3fec01381ee1c8a7047",
+      "read-model.domain.ts": "a8bea7ba77ab4fc308532f2bafbe0ca3d4c3aa4d"
+    },
+    "command": "node --experimental-strip-types --test approved-policy-probe.test.mjs",
+    "probeSha256": "e677acaf62079266f1203be508d4917e9cd8c75507b329d69f48fcaf9feebdd5",
+    "logSha256": "a3860ba52b0be08926f27466ea9248bc057204745cef1f79912d86d25d0e4de0",
+    "exitCode": 1,
+    "executed": 9,
+    "passed": 4,
+    "failed": 5,
+    "results": [
+      [
+        "exact monthly price preserved",
+        "PASS"
+      ],
+      [
+        "explicit cycle amount preserved",
+        "PASS"
+      ],
+      [
+        "absent half-yearly",
+        "FAIL",
+        "expected null; actual 540005"
+      ],
+      [
+        "absent annual",
+        "FAIL",
+        "expected null; actual 1000010"
+      ],
+      [
+        "inactive not selectable",
+        "PASS"
+      ],
+      [
+        "existing active count",
+        "PASS"
+      ],
+      [
+        "no popular plan",
+        "FAIL",
+        "expected null; actual undefined"
+      ],
+      [
+        "currency minimum",
+        "FAIL",
+        "expected INR 100001; actual undefined"
+      ],
+      [
+        "known maximum member limit",
+        "FAIL",
+        "expected 100; actual undefined"
+      ]
+    ],
+    "probeFixture": {
+      "monthlyMinor": "100001",
+      "halfYearlyMinor": null,
+      "yearlyMinor": null,
+      "memberLimit": 100,
+      "active": true,
+      "isPopular": false,
+      "freeTrial": false,
+      "currency": "INR"
+    },
+    "legacyFullSuite": "NOT_RUN_THIS_PASS",
+    "checkout": "FAILED_DNS",
+    "ciWorkflowsFound": 0
+  },
+  "findings": [
+    {
+      "id": "M1-A01",
+      "severity": "P1",
+      "rule": "67/109/89",
+      "evidence": "pricing-catalog-domain/superadmin-plans-pricing-catalog-pricing-plan.domain.ts:24–34",
+      "finding": "Null optional cycles are converted to computed prices by domain helper, conflicting with approved C03. Actual helper tests return 540005 and 1000010 instead of null.",
+      "repair": "Separate explicitly confirmed draft suggestions from authoritative cycle amounts; inspect all dependent callers and tests before changing return semantics.",
+      "status": "REPRODUCED_CONTRACT_REPAIR_BLOCKED"
+    },
+    {
+      "id": "M1-A02",
+      "severity": "P1",
+      "rule": "82A/67/109",
+      "evidence": [
+        "pricing-catalog-domain/superadmin-plans-pricing-catalog-read-model.domain.ts:9–38",
+        "pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts:22–26",
+        "pricing-catalog-services/superadmin-plans-pricing-catalog-read.service.ts:18"
+      ],
+      "finding": "Helper emits only four counts; missing configured popular plan, currency-grouped minimum and known maximum capacity. HTTP returns only page records and pagination metadata. Three direct helper probes fail; end-to-end response not executed.",
+      "repair": "Compute approved full active-scope aggregate in verified MASTER_DB read snapshot; bind exact frontend/host envelope only after approval.",
+      "status": "REPRODUCED_CONTRACT_REPAIR_BLOCKED"
+    },
+    {
+      "id": "M1-A03",
+      "severity": "P1",
+      "rule": "17/94/67",
+      "evidence": [
+        "pricing-catalog-repositories/superadmin-plans-pricing-catalog-search.repository.ts:61–117",
+        "pricing-catalog-services/superadmin-plans-pricing-catalog-read.service.ts:10–19",
+        "pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts:22–26"
+      ],
+      "finding": "Owner-local search repository exists; registered public read path uses numbered read repository only. Approved public search/filter keys not yet evidenced.",
+      "repair": "Audit required search/filter/sort behavior against canonical owner contract; wire existing repository where approved, no speculative fields.",
+      "status": "SOURCE_GAP_CONTRACT_DEPENDENT"
+    },
+    {
+      "id": "M1-A04",
+      "severity": "P1",
+      "rule": "37/67/98/109",
+      "evidence": [
+        "pricing-catalog-dto/superadmin-plans-pricing-catalog-plan-create-request.dto.ts:12–37",
+        "pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts:12–18",
+        "pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts:14–24",
+        "pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts:36–41"
+      ],
+      "finding": "Zod DTO accepts monthly zero and member zero, branch null; transport delegates broad persistence validation rather than approved positive public limits. Trial upper bound and exact currency-specific limits need unified public validation; do not coerce historical read records.",
+      "repair": "Single canonical write validation boundary; retain permissive valid historical read invariants; add field-level error tests.",
+      "status": "SOURCE_GAP_CONTRACT_REPAIR_BLOCKED"
+    },
+    {
+      "id": "M1-A05",
+      "severity": "P1",
+      "rule": "50/116",
+      "evidence": [
+        "pricing-catalog-constants/superadmin-plans-pricing-catalog-events.constants.ts:11–15",
+        "required-core-contracts.json:16–19",
+        "pricing-catalog-services/superadmin-plans-pricing-catalog-activation.service.ts:56"
+      ],
+      "finding": "Local event registry and required core manifest use PLANS.PLAN.* while activation actually emits approved PLANS.PRICING_PLAN.CREATED/UPDATED. No archive/activate public workflow established.",
+      "repair": "Reconcile owner metadata and comments against central event registry; do not add unapproved producer/consumer routes.",
+      "status": "SOURCE_GAP_RBG_APPROVAL_PENDING"
+    },
+    {
+      "id": "M1-A06",
+      "severity": "P1",
+      "rule": "67/82A",
+      "evidence": [
+        "plans-pricing-catalog-backend-contract.md:3–10",
+        "plans-pricing-catalog-backend-feature.md:91–144"
+      ],
+      "finding": "Canonical mirror not frozen; backend documentation remains largely NOT_VERIFIED. Existing implementation cannot establish frontend agreement by unilateral mirror update.",
+      "repair": "Owner-controlled canonical frontend revision plus backend mirror and source alignment.",
+      "status": "FRONTEND_CHANGE_REQUIRED"
+    },
+    {
+      "id": "M1-A07",
+      "severity": "P1",
+      "rule": "81/Section20",
+      "evidence": [
+        "pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-authorization.integration.spec.ts",
+        "pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-frontend-contract.integration.spec.ts",
+        "pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-idempotency.integration.spec.ts",
+        "pricing-catalog-tests/integration/superadmin-plans-pricing-catalog-scope-isolation.integration.spec.ts",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-authorization.service.spec.ts",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-command-workflows.spec.ts",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-query-workflows.spec.ts",
+        "pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-response.mapper.spec.ts"
+      ],
+      "finding": "Eight named unit/integration test paths contain only scaffold comments. Eleven other unit/integration test files contain real test definitions; this is source coverage, not execution.",
+      "repair": "Replace scaffold with meaningful missing behavior tests or reconcile duplication by evidence; retain existing executable coverage; run isolated and host checks.",
+      "status": "SOURCE_GAP_RBG_APPROVAL_PENDING"
+    },
+    {
+      "id": "M1-A08",
+      "severity": "P2",
+      "rule": "28/67/82A",
+      "evidence": [
+        "pricing-catalog-tests/fixtures/mock-scenarios.ts:8–55",
+        "pricing-catalog-types/superadmin-plans-pricing-catalog-types.ts:10–23",
+        "pricing-catalog-mappers/superadmin-plans-pricing-catalog-pricing-plan.mapper.ts:20–45"
+      ],
+      "finding": "Fixture/type display enums differ from uppercase owner wire enums; mock response parity and requestId need complete comparison. Fixtures are isolated, not production.",
+      "repair": "Separate UI/domain display mappings from exact wire enums and exercise canonical success/failure envelopes.",
+      "status": "SOURCE_GAP_CONTRACT_REPAIR_BLOCKED"
+    },
+    {
+      "id": "M1-A09",
+      "severity": "P2",
+      "rule": "documentation/portability",
+      "evidence": [
+        "AI_REPAIR_SCOPE.md:3–13",
+        "superadmin-plans-pricing-catalog-collection.json:2–8",
+        "pricing-catalog-locales/"
+      ],
+      "finding": "Scope doc remains structural-only despite present source; Postman collection empty; four locale JSON files empty. Assess locale applicability, no fake production content.",
+      "repair": "Reconcile docs, tests and applicable collection after frozen contract. No production seed inferred.",
+      "status": "SOURCE_GAP_RBG_APPROVAL_PENDING"
+    },
+    {
+      "id": "M1-A10",
+      "severity": "P1",
+      "rule": "39A/39B/83/77",
+      "evidence": [
+        "backend/src/main.ts:27–51",
+        "backend/src/core/host/config/core-plans-host.config.ts:14–43",
+        "backend/src/core/database/master-superadmin-schema.registry.ts:24–25"
+      ],
+      "finding": "Actual host bootstrap, required explicit permission/currency config and plan entity/migration registration exist in source. Runtime config, real permission provisioning and live execution not established. Backend lockfile absent; full checkout fails DNS.",
+      "repair": "Verify approved host configuration and dependency lock, run build, disposable migrations, JWT/RBAC, Redis and HTTP/E2E; runtime absence alone not a reason to block otherwise authorized source repairs.",
+      "status": "HOST_RUNTIME_NOT_VERIFIED"
+    }
+  ],
+  "proposedRepairGroups": {
+    "status": "PRELIMINARY_NOT_FORMAL_RBG_APPROVAL",
+    "groups": [
+      {
+        "scope": "Contract/security and authoritative validation",
+        "findings": [
+          "M1-A04",
+          "M1-A06",
+          "M1-A10"
+        ]
+      },
+      {
+        "scope": "Pricing domain, query and KPI, registry parity",
+        "findings": [
+          "M1-A01",
+          "M1-A02",
+          "M1-A03",
+          "M1-A05"
+        ]
+      },
+      {
+        "scope": "Test coverage, fixture and docs reconciliation",
+        "findings": [
+          "M1-A07",
+          "M1-A08",
+          "M1-A09"
+        ]
+      }
+    ]
+  },
+  "closure": {
+    "approvedProductPoliciesPreserved": true,
+    "canonicalFrontendFreeze": false,
+    "formalStage1Closed": false,
+    "formalStage2Closed": false,
+    "rule67": "NOT_VERIFIED_FRONTEND_CHANGE_REQUIRED",
+    "businessCodeWrites": 0,
+    "frontendWrites": 0,
+    "nextModuleStarted": false
+  }
+}

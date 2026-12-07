@@ -4,7 +4,7 @@
   "source_revision": "02c94c16b76c5f6ed0c7d7fdc2200ad98ad0dba3",
   "baseline_evidence_commit": "02c94c16b76c5f6ed0c7d7fdc2200ad98ad0dba3",
   "global_discovery_commit": "8c912425d15fefd76f7bb291ec04766ccabb1921",
-  "status": "PRODUCT_POLICIES_AND_ACTIVE_OWNERSHIP_APPROVED_FORMAL_GATE_OPEN",
+  "status": "SOURCE_FINDINGS_REPRODUCED_REPAIR_GATE_OPEN",
   "evidence_snapshot": {
     "immutable_by_git_commit": true,
     "frontend_files_retrieved": 48,
@@ -721,7 +721,7 @@
     "newDecisions": [],
     "crossLayerGate": "Product policy approval is complete. Canonical frontend-owner commit/PR and mirror, exact aggregate envelope, verified host permission mapping/currency configuration and contract source remain missing. Section 2A read-only frontend.",
     "globalGate": "Reconcile current global ownership approval and unmapped internal leaves without expanding active business scope.",
-    "next": "Read-only source comparison against immutable observed baseline; separate independently actionable findings from Rule 67/host constraints. No implementation until applicable gates cleared.",
+    "next": "Do not repeat product approvals or frontend discovery. Exact frontend-owner contract amendment remains required under Section 2A and Rule 67; finish applicable formal source audit, publish consolidated RBG plan, execute authorized repairs and tests.",
     "productPolicyApproval": {
       "status": "APPROVED",
       "date": "2026-12-07",
@@ -777,7 +777,7 @@
     "migrations": 0,
     "dependencies": 0
   },
-  "stage2": "READ_ONLY_COMPARISON_AUTHORIZED_BOUNDED_NOT_FORMAL_CLOSURE",
+  "stage2": "BOUNDED_SOURCE_COMPARISON_FINDINGS_REPRODUCED_FORMAL_AUDIT_OPEN",
   "runtime": "NOT_RUN",
   "notes": "Stage 1 does not require live services to read source; open gate is contract/owner evidence, not environment.",
   "recovery": {
@@ -2589,5 +2589,23 @@
     "stage1FormalClosure": false,
     "frontendWrites": 0,
     "businessWrites": 0
+  },
+  "latestBoundedSourceAudit": {
+    "path": "backend/database-architecture/plans-pricing-catalog-stage1/bounded-source-audit.json",
+    "sourceRevision": "da04195ae26f9a11d87c1dd68cfbaeb8f9b612ec",
+    "leafInventory": 74,
+    "findings": 10,
+    "testsExecuted": 9,
+    "testsPassed": 4,
+    "testsFailed": 5,
+    "declaredColumnMatches": 23,
+    "ddlColumnCount": 27,
+    "checkAndIndexNamesMatched": 14,
+    "scaffoldTests": 8,
+    "rule67": "NOT_VERIFIED_FRONTEND_CHANGE_REQUIRED",
+    "frontendWrites": 0,
+    "businessCodeWrites": 0,
+    "nextModuleStarted": false,
+    "qualification": "Inventory includes all 74 leaf tree blobs; source inspection performed across main layer files, tests and documentation, plus specific dependency files. This is not exhaustive line-by-line architecture sweep or approved formal RBG plan; no formal Stage 2/Stage 3 closure. Rule 67 frontend agreement remains open."
   }
 }
