@@ -1,5 +1,5 @@
 import { Injectable, Optional } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import {
   createBillingInvoicesCoreStubs,
   type BillingInvoicesAuditPort,
@@ -49,7 +49,8 @@ export class SuperadminBillingInvoicesInvoiceUpdateService {
     }
 
     const input = parsed.data;
-    const key = idempotencyKey?.trim() || `${invoiceId}:${randomUUID()}`;
+    const payloadHash = createHash('sha256').update(JSON.stringify({ invoiceId, ...input })).digest('hex').slice(0, 16);
+    const key = idempotencyKey?.trim() ? `${idempotencyKey.trim()}:${payloadHash}` : `${invoiceId}:${randomUUID()}`;
     const runner = this.idempotency ?? this.stubs.idempotency;
 
     return runner.execute(key, 'billing.invoices.update', async () => {
