@@ -1,0 +1,33 @@
+// RESPONSIBILITY: Request DTOs for auto-suspend rules & execution (Rule 37, Rule 116).
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsBoolean, IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
+
+export class AdminFinanceAutoSuspendUpsertDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  declare branchId: string;
+
+  @ApiPropertyOptional({ default: false })
+  @IsOptional()
+  @IsBoolean()
+  declare enabled?: boolean;
+
+  @ApiPropertyOptional({ default: 7, minimum: 0, maximum: 90 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(90)
+  declare overdueGraceDays?: number;
+
+  @ApiPropertyOptional({ default: 14, minimum: 1, maximum: 90 })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(90)
+  declare maxConsecutiveAbsentDays?: number;
+
+  @ApiPropertyOptional({ default: false })
+  @IsOptional()
+  @IsBoolean()
+  declare releaseSeatOnSuspend?: boolean;
+}

@@ -1,0 +1,114 @@
+// RESPONSIBILITY: Repository for TENANT_DB admin_refunds (Rule 7).
+import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import type { EntityManager } from 'typeorm';
+import type { AdminFinanceRefundDomain } from '../refunds-domain/admin-finance-refunds.domain.ts';
+import {
+  AdminFinanceRefundsMapper,
+  type AdminRefundDbRow,
+} from '../refunds-mappers/admin-finance-refunds.mapper.ts';
+
+@Injectable()
+export class AdminFinanceRefundsRepository {
+  constructor(private readonly mapper: AdminFinanceRefundsMapper) {}
+
+  /**
+   * [Scope: TENANT_DB] Lists refunds for tenant/branch.
+   */
+  async listByGymId(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminFinanceRefundDomain[]> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, member_id::text AS member_id,
+              payment_id::text AS payment_id, security_deposit_id::text AS security_deposit_id,
+              exit_date::text AS exit_date, deposit_held_minor::text AS deposit_held_minor,
+              deduction_amount_minor::text AS deduction_amount_minor, refund_amount_minor::text AS refund_amount_minor,
+              currency, reason, payment_method, rejection_reason, processed_date::text AS processed_date,
+              status, processed_by, created_at
+       FROM public.admin_refunds
+       WHERE gym_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
+       ORDER BY created_at DESC LIMIT 300`,
+      [gymId, branchId ?? null],
+    )) as AdminRefundDbRow[];
+    return rows.map((r) => this.mapper.toDomain(r));
+  }
+
+  /**
+   * [Scope: TENANT_DB] Creates a refund request.
+   */
+  async createRefund(
+    manager: EntityManager,
+    input: {
+      gymId: string;
+      branchId: string;
+      memberId: string;
+      paymentId: string | null;
+      securityDepositId: string | null;
+      exitDate: string | null;
+      depositHeldMinor: number;
+      deductionAmountMinor: number;
+      refundAmountMinor: number;
+      currency: string;
+      reason: string;
+      paymentMethod: string | null;
+    },
+  ): Promise<AdminFinanceRefundDomain> {
+    const rows = (await manager.query(
+      `INSERT INTO public.admin_refunds
+        (id, gym_id, branch_id, member_id, payment_id, security_deposit_id, exit_date, deposit_held_minor,
+         deduction_amount_minor, refund_amount_minor, currency, reason, payment_method, status, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::date, $8::bigint,
+               $9::bigint, $10::bigint, $11, $12, $13, 'PENDING', 0)
+       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, member_id::text AS member_id,
+                 payment_id::text AS payment_id, security_deposit_id::text AS security_deposit_id,
+                 exit_date::text AS exit_date, deposit_held_minor::text AS deposit_held_minor,
+                 deduction_amount_minor::text AS deduction_amount_minor, refund_amount_minor::text AS refund_amount_minor,
+                 currency, reason, payment_method, rejection_reason, processed_date::text AS processed_date,
+                 status, processed_by, created_at`,
+      [
+        randomUUID(),
+        input.gymId,
+        input.branchId,
+        input.memberId,
+        input.paymentId,
+        input.securityDepositId,
+        input.exitDate,
+        String(input.depositHeldMinor),
+        String(input.deductionAmountMinor),
+        String(input.refundAmountMinor),
+        input.currency,
+        input.reason,
+        input.paymentMethod,
+      ],
+    )) as AdminRefundDbRow[];
+    if (!rows[0]) throw new Error('REFUND_INSERT_EMPTY_RESULT');
+    return this.mapper.toDomain(rows[0]);
+  }
+
+  /**
+   * [Scope: TENANT_DB] Updates refund workflow status.
+   */
+  async updateStatus(
+    manager: EntityManager,
+    gymId: string,
+    refundId: string,
+    input: { status: string; processedBy: string | null; rejectionReason: string | null },
+  ): Promise<AdminFinanceRefundDomain | null> {
+    const rows = (await manager.query(
+      `UPDATE public.admin_refunds
+       SET status = $3,
+           processed_by = COALESCE($4, processed_by),
+           rejection_reason = COALESCE($5, rejection_reason),
+           processed_date = CASE WHEN $3 IN ('PROCESSED', 'DISBURSED') THEN CURRENT_DATE ELSE processed_date END,
+           revision = revision + 1,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, member_id::text AS member_id,
+                 payment_id::text AS payment_id, security_deposit_id::text AS security_deposit_id,
+                 exit_date::text AS exit_date, deposit_held_minor::text AS deposit_held_minor,
+                 deduction_amount_minor::text AS deduction_amount_minor, refund_amount_minor::text AS refund_amount_minor,
+                 currency, reason, payment_method, rejection_reason, processed_date::text AS processed_date,
+                 status, processed_by, created_at`,
+      [gymId, refundId, input.status, input.processedBy, input.rejectionReason],
+    )) as AdminRefundDbRow[];
+    return rows[0] ? this.mapper.toDomain(rows[0]) : null;
+  }
+}

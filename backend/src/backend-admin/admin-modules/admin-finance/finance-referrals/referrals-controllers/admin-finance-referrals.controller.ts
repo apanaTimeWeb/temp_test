@@ -1,0 +1,65 @@
+// RESPONSIBILITY: Query & command controllers for finance referrals (Rule 48).
+import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ADMIN_FINANCE_REFERRALS_RATE_TIER } from '../referrals-constants/admin-finance-referrals.constants.ts';
+import type {
+  AdminFinanceReferralDomain,
+  AdminFinanceReferralVoucherDomain,
+} from '../referrals-domain/admin-finance-referrals.domain.ts';
+import {
+  AdminFinanceReferralCreateDto,
+  AdminFinanceReferralVoucherCreateDto,
+} from '../referrals-dto/admin-finance-referrals.dto.ts';
+import { AdminFinanceReferralsService } from '../referrals-services/admin-finance-referrals.service.ts';
+
+@ApiTags('Admin Finance - Referrals')
+@Controller('api/v1/admin/finance/referrals')
+export class AdminFinanceReferralsQueryController {
+  constructor(private readonly service: AdminFinanceReferralsService) {}
+
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_FINANCE_REFERRALS_RATE_TIER)
+  @ApiOperation({ summary: 'List member referral accounts' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiQuery({ name: 'branchId', required: false })
+  listReferrals(
+    @Headers('x-gym-id') gymId?: string,
+    @Query('branchId') branchId?: string,
+  ): Promise<ApiSuccess<AdminFinanceReferralDomain[]>> {
+    return this.service.listReferrals(gymId, branchId);
+  }
+}
+
+@ApiTags('Admin Finance - Referrals')
+@Controller('api/v1/admin/finance/referrals')
+export class AdminFinanceReferralsCommandController {
+  constructor(private readonly service: AdminFinanceReferralsService) {}
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @SetMetadata('rateLimitTier', ADMIN_FINANCE_REFERRALS_RATE_TIER)
+  @ApiOperation({ summary: 'Create a member referral bonus record' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  createReferral(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Body() body: AdminFinanceReferralCreateDto,
+  ): Promise<ApiSuccess<AdminFinanceReferralDomain>> {
+    return this.service.createReferral(gymId, body);
+  }
+
+  @Post(':id/vouchers')
+  @HttpCode(HttpStatus.CREATED)
+  @SetMetadata('rateLimitTier', ADMIN_FINANCE_REFERRALS_RATE_TIER)
+  @ApiOperation({ summary: 'Redeem referral bonus balance into a payout voucher' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  issueVoucher(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Param('id') id: string,
+    @Body() body: AdminFinanceReferralVoucherCreateDto,
+  ): Promise<ApiSuccess<AdminFinanceReferralVoucherDomain>> {
+    return this.service.issueVoucher(gymId, id, body);
+  }
+}

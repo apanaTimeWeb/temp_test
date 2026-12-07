@@ -1,0 +1,91 @@
+// RESPONSIBILITY: Service orchestrating auto-suspend policies & execution.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { AdminFinanceAutoSuspendRuleDomain } from '../auto-suspend-domain/admin-finance-auto-suspend.domain.ts';
+import { AdminFinanceAutoSuspendUpsertDto } from '../auto-suspend-dto/admin-finance-auto-suspend.dto.ts';
+import {
+  AdminFinanceAutoSuspendDatabaseUnavailableException,
+  AdminFinanceAutoSuspendTransactionFailedException,
+  AdminFinanceAutoSuspendValidationException,
+} from '../auto-suspend-exceptions/admin-finance-auto-suspend.exceptions.ts';
+import { AdminFinanceAutoSuspendRepository } from '../auto-suspend-repositories/admin-finance-auto-suspend.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class AdminFinanceAutoSuspendService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: AdminFinanceAutoSuspendRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const t = val?.trim().toLowerCase();
+    if (!t || !UUID_RE.test(t)) throw new AdminFinanceAutoSuspendValidationException(`Valid ${field} UUID is required`);
+    return t;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminFinanceAutoSuspendDatabaseUnavailableException();
+    return this.dataSource;
+  }
+
+  async listRules(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminFinanceAutoSuspendRuleDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const items = await this.repository.listByGymId(ds.manager, validGymId, validBranchId);
+      return { success: true, message: 'ADMIN.AUTO_SUSPEND_RULES_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminFinanceAutoSuspendTransactionFailedException();
+    }
+  }
+
+  async upsertRule(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminFinanceAutoSuspendRuleDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminFinanceAutoSuspendValidationException('Invalid auto-suspend payload');
+    const dto = plainToInstance(AdminFinanceAutoSuspendUpsertDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) throw new AdminFinanceAutoSuspendValidationException('Validation failed');
+
+    const ds = this.assertDb();
+    try {
+      const saved = await this.repository.upsertRule(ds.manager, {
+        gymId: validGymId,
+        branchId: dto.branchId.toLowerCase(),
+        enabled: dto.enabled ?? false,
+        overdueGraceDays: dto.overdueGraceDays ?? 7,
+        maxConsecutiveAbsentDays: dto.maxConsecutiveAbsentDays ?? 14,
+        releaseSeatOnSuspend: dto.releaseSeatOnSuspend ?? false,
+      });
+      return { success: true, message: 'ADMIN.AUTO_SUSPEND_RULE_UPDATED', data: saved, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminFinanceAutoSuspendTransactionFailedException();
+    }
+  }
+
+  async executeRun(gymId: string | undefined, branchId: string): Promise<ApiSuccess<{ suspendedCount: number }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = this.assertUuid(branchId, 'branchId');
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        const suspendedCount = await this.repository.executeAutoSuspend(manager, validGymId, validBranchId);
+        return { success: true, message: 'ADMIN.AUTO_SUSPEND_EXECUTED', data: { suspendedCount }, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      });
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminFinanceAutoSuspendTransactionFailedException();
+    }
+  }
+}
