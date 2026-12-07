@@ -1,0 +1,19 @@
+import { delay, http, HttpResponse } from 'msw';
+import { PUBLIC_AUTH_PASSWORD_RESET_SCENARIOS } from '@/app/public_auth/auth_password_reset/mocks/scenarios/public_auth_password_reset.scenarios';
+
+export type PublicAuthPasswordResetScenarioKey = keyof typeof PUBLIC_AUTH_PASSWORD_RESET_SCENARIOS;
+
+export function createPublicAuthPasswordResetHandlers(
+  endpoint = '/api/v1/auth/reset-password',
+  scenario: PublicAuthPasswordResetScenarioKey = 'ACTIVE_RECORDS',
+) {
+  return [
+    http.post(endpoint, async () => {
+      const active = PUBLIC_AUTH_PASSWORD_RESET_SCENARIOS[scenario];
+      if ('delayMs' in active && active.delayMs) {
+        await delay(active.delayMs);
+      }
+      return HttpResponse.json(active.envelope, { status: active.status });
+    }),
+  ];
+}

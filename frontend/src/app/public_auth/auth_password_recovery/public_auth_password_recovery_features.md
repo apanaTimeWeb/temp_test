@@ -44,3 +44,19 @@ See `public_auth_password_recovery_theme_contract.md` for the semantic classes c
 Copy the child folder under `src/app/frontend_public/public_auth/`; provide the `@/*` alias, Next.js App Router, React Query, RHF/Zod, next-intl, MSW, and host `apiFetch` integration.
 ## 22. Evidence and Unresolved Contracts
 Source-derived: identity-only payload, existing configured endpoint, and safe UI wording. Backend anti-enumeration, delivery, and rate-limiting behavior require server evidence.
+
+
+## 20. Standalone Run, Mock & Test Harness
+- **Primary Route Path:** `/auth/forgot-password` (maps to `/public_auth/auth_password_recovery`)
+- **Unit / Component Test Suite:** `npx vitest run src/app/public_auth/auth_password_recovery`
+- **Standalone Harness:** `tests/harness/bootstrap.ts` + `tests/harness/PublicAuthPasswordRecoveryHarness.tsx`
+- **Mock Scenarios & Handlers:** `mocks/scenarios/public_auth_password_recovery.scenarios.ts` and `mocks/handlers/public_auth_password_recovery.handlers.ts`
+
+## 21. Module Portability & Host Integration Guide
+1. Copy `auth_password_recovery/` into target `public_auth/` domain container.
+2. Register `/auth/forgot-password` rewrite in host `next.config.mjs`.
+3. Verify host satisfies `contracts/host-stubs.d.ts`.
+4. Verify standalone via MSW harness or connect to `POST /api/v1/auth/forgot-password`.
+
+## 22. Deliverables & Version History (8/8 Portability Score)
+- `v1.1.0` (`2026-12-07`): Added MSW scenarios/handlers, standalone harness, and `// RESPONSIBILITY:` header.

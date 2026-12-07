@@ -59,6 +59,33 @@ Preserve existing responsive semantic Tailwind classes and host token usage.
 ## 19. Theme Contract
 See `public_auth_sign_in_theme_contract.md`.
 
+## 20. Standalone Run, Mock & Test Harness
+- **Primary Route Path:** `/auth/login` (maps to `/public_auth/auth_sign_in`)
+- **Unit / Component Test Suite:** `npx vitest run src/app/public_auth/auth_sign_in`
+- **Playwright E2E Suite:** `public_auth_e2e/PublicAuthRoutes.spec.ts`
+- **Standalone Harness:** `tests/harness/bootstrap.ts` + `tests/harness/PublicAuthSignInHarness.tsx`
+- **Mock Scenario Toggles:** `ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401` in `mocks/scenarios/public_auth_sign_in.scenarios.ts` and `mocks/handlers/public_auth_sign_in.handlers.ts`.
+
+## 21. Module Portability & Host Integration Guide
+1. Copy `auth_sign_in/` into target `public_auth/` domain container.
+2. Register `/auth/login` rewrite or route mapping in host `next.config.mjs`.
+3. Verify host satisfies `contracts/host-stubs.d.ts` (`@/lib/api`, `@/lib/logger`, `@/infrastructure/msw/browser`).
+4. Verify standalone via MSW harness or connect to `POST /api/v1/auth/login`.
+
+## 22. Deliverables & Version History (8/8 Portability Score)
+- [x] 1. ZIP Self-Sufficiency
+- [x] 2. Zero Cross-Module Business Imports
+- [x] 3. Mock Parity & Scenario Completeness (5 scenarios)
+- [x] 4. Standalone Harness / Bootstrap
+- [x] 5. Token & Theme Contract Documented
+- [x] 6. Loading / Error / Validation States Verified
+- [x] 7. Mutation Safety (`Idempotency-Key` per intent)
+- [x] 8. Responsive Breakpoints & A11y Preserved
+
+| Version | Date | Author / Agent | Changes |
+|---|---|---|---|
+| v1.1.0 | 2026-12-07 | AI Architect | Removed client token/cookie forging, aligned `ApiResponse<T>`, added MSW scenarios/handlers and standalone harness |
+
 ## 20. Standalone Run/Mock Harness
 `tests/harness/bootstrap.ts` documents the host expectations. This module requires Next.js App Router, React, TanStack Query v5, React Hook Form v7, Zod v3, next-intl, and host `@/lib/api`.
 

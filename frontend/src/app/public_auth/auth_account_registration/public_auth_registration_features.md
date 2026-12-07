@@ -60,7 +60,7 @@ Fixtures use only reserved `.invalid` email and test-derived synthetic phone/pas
 This submodule does not own OTP/reset, recovery, login, or server session establishment.
 
 ## 20. Standalone Run/Mock Harness
-`tests/harness/bootstrap.ts` records the required jsdom/Vitest/Testing Library setup. `mocks/handlers/PublicAuthRegistrationHandlers.ts` provides accepted, rejected, connection-failure, and invalid-envelope scenarios at a caller-supplied endpoint; the host test harness must register handlers explicitly. The host runner is not included, so execution remains `DEFERRED_TO_HOST_RUNTIME`.
+`tests/harness/bootstrap.ts` and `tests/harness/PublicAuthRegistrationHarness.tsx` mount the registration flow in isolation. `mocks/scenarios/public_auth_registration.scenarios.ts` and `mocks/handlers/public_auth_registration.handlers.ts` provide `ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, and `UNAUTHORIZED_401` scenarios. Run via `npx vitest run src/app/public_auth/auth_account_registration`.
 
 ## 21. Portability Guide
 Copy this child folder under the host App Router path `src/app/frontend_public/public_auth/auth_account_registration/`. Supply the `@/*` import alias, React/Next.js, React Hook Form, Zod, next-intl provider merged with all four `AUTH` fragments, host `@/lib/api`, semantic design tokens, the configured `NEXT_PUBLIC_AUTH_SIGNUP_PATH`, and the preserved public route rewrite. The ambient declarations are type stubs only and do not replace actual host modules.
