@@ -1,11 +1,24 @@
 {
-  "role": "superadmin",
-  "domain": "superadmin-plans",
   "submodule": "plans-promotions",
-  "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
-  "contractStatus": "NOT_VERIFIED",
-  "mockCatalogImplemented": false,
-  "offlineTestable": false,
-  "implementationStatus": "STRUCTURAL_SCAFFOLD_ONLY"
+  "ownerRole": "superadmin",
+  "databasePlacement": "MASTER_DB",
+  "ownedTables": [
+    "superadmin_promotions",
+    "superadmin_promotion_redemptions"
+  ],
+  "maxExternalContracts": 7,
+  "requiredContracts": [
+    "CorePlatformJwtGuard",
+    "CoreApiExceptionFilter",
+    "CorePlatformRequestService",
+    "CoreAuditAppendRepository",
+    "CoreIdempotencyCommandService",
+    "CoreOutboxDispatcher"
+  ],
+  "emittedEvents": [
+    "PLANS.PROMOTION.CREATED",
+    "PLANS.PROMOTION.UPDATED",
+    "PLANS.PROMOTION.REDEEMED",
+    "PLANS.PROMOTION.EXPIRED"
+  ]
 }

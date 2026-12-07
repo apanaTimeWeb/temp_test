@@ -7,6 +7,8 @@ import type {SuperadminPlansPromotionsActivationService} from '../promotions-ser
 import type {SuperadminPlansPromotionsQueryActivationService} from '../promotions-services/superadmin-plans-promotions-query-activation.service.ts';
 import type {PromotionSnapshot} from '../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
 import {parsePromotionWireDraft,parsePromotionIfMatch} from '../promotions-domain/superadmin-plans-promotions-transport.domain.ts';
+import {mapPromotionSnapshotToDomain} from '../promotions-mappers/superadmin-plans-promotions-promotion.mapper.ts';
+import {mapPromotionsToRagMarkdown} from '../promotions-mappers/superadmin-plans-promotions-rag.mapper.ts';
 import {uuid} from '../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
 import {parseNumberedPage} from '../../../../../core/utils/pagination.utils.ts';
 interface Headers {readonly authorization:unknown;readonly peerIp:unknown;readonly idempotencyKey?:unknown;readonly ifMatch?:unknown}
@@ -17,8 +19,11 @@ export class SuperadminPlansPromotionsHttpBoundary {
  private async handle(headers:Headers,tier:'read'|'write',work:(context:Awaited<ReturnType<CorePlatformRequestService['authenticate']>>)=>Promise<HttpResult>):Promise<HttpResult>{
   const requestId=newRequestId();try{const context=await this.request.authenticate(headers.authorization,headers.peerIp,requestId,tier);return await work(context);}catch(error){const body=apiFailure(error,requestId);return Object.freeze({statusCode:body.statusCode,headers:Object.freeze({'Cache-Control':'no-store','X-Request-Id':requestId}),body});}
  }
- async list(headers:Headers,query:unknown={}):Promise<HttpResult>{return this.handle(headers,'read',async context=>{
-  const f=parseNumberedPage(query),page=await this.queries.listPage(context,{page:f.page,limit:f.limit});
+ async list(headers:Headers,query:unknown={}):Promise<HttpResult>{return this.handle(headers,'read',async (context):Promise<HttpResult>=>{
+  const isRag=Boolean(query&&typeof query==='object'&&!Array.isArray(query)&&(query as Record<string,unknown>).format==='rag');
+  const pageInput=isRag?{...(query as Record<string,unknown>),format:undefined}:query;
+  const f=parseNumberedPage(pageInput),page=await this.queries.listPage(context,{page:f.page,limit:f.limit});
+  if(isRag){const markdown=mapPromotionsToRagMarkdown(page.items.map(item=>mapPromotionSnapshotToDomain(item)));return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,'X-Content-Format':'rag-markdown'},body:{success:true,message:'OK',data:markdown,meta:page.meta,requestId:context.requestId,statusCode:200}};}
   return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId},body:{success:true,message:'OK',data:page.items,meta:page.meta,requestId:context.requestId,statusCode:200}};
  });}
  async detail(headers:Headers,id:unknown):Promise<HttpResult>{return this.handle(headers,'read',async context=>{

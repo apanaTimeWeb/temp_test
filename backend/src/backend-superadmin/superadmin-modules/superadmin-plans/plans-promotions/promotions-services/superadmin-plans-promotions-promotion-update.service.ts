@@ -1,3 +1,56 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-plans-promotions-promotion-update.service.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Use-case command service for replacing/updating promotion campaigns (Rule 1, Rule 41, Rule 103).
+// FLOW: CommandController -> superadmin-plans-promotions-promotion-update.service.ts -> ActivationService.
+
+import { Injectable, HttpStatus } from '@nestjs/common';
+import type { StandalonePlatformActorContext } from '../contracts/core-contracts.stub.ts';
+import { PromotionUpdateRequestSchema } from '../promotions-dto/superadmin-plans-promotions-promotion-update-request.dto.ts';
+import { SuperadminPlansPromotionsAuthorizationService } from './superadmin-plans-promotions-authorization.service.ts';
+import { SuperadminPlansPromotionsException } from '../promotions-exceptions/superadmin-plans-promotions-exceptions.ts';
+import { SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS } from '../promotions-constants/superadmin-plans-promotions-constants.ts';
+
+export interface PromotionUpdateExecutor {
+  replace(
+    context: StandalonePlatformActorContext,
+    promotionId: string,
+    ifMatch: unknown,
+    idempotencyKey: string,
+    input: unknown,
+  ): Promise<unknown>;
+}
+
+/**
+ * Use-case command service for `PUT /api/v1/superadmin/plans/promotions/:id`.
+ * Intent: Authorize actor, validate strict DTO schema, and enforce optimistic revision check (`If-Match`).
+ * Edge Cases: Fails closed on invalid payload or missing `If-Match` header.
+ * Side Effects: Updates promotion row, increments revision, and emits `PLANS.PROMOTION.UPDATED` outbox event.
+ * AI Notes: Never mutates TypeORM entities directly in service (Rule 99).
+ */
+@Injectable()
+export class SuperadminPlansPromotionsPromotionUpdateService {
+  constructor(
+    private readonly auth: SuperadminPlansPromotionsAuthorizationService,
+    private readonly commands: PromotionUpdateExecutor,
+  ) {}
+
+  /**
+   * Validates and executes idempotent optimistic-locked replacement of a promotion campaign.
+   */
+  async execute(
+    context: StandalonePlatformActorContext,
+    promotionId: string,
+    ifMatch: unknown,
+    idempotencyKey: string,
+    payload: unknown,
+  ): Promise<unknown> {
+    this.auth.assertAuthorized(context);
+    const parsed = PromotionUpdateRequestSchema.safeParse(payload);
+    if (!parsed.success) {
+      throw new SuperadminPlansPromotionsException(
+        SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS.ERROR_CODES.VALIDATION_FAILED,
+        'Promotion update payload failed DTO validation.',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    return this.commands.replace(context, promotionId, ifMatch, idempotencyKey, parsed.data);
+  }
+}

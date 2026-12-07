@@ -1,11 +1,21 @@
 {
-  "role": "superadmin",
-  "domain": "superadmin-plans",
   "submodule": "plans-pricing-catalog",
-  "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
-  "contractStatus": "NOT_VERIFIED",
-  "mockCatalogImplemented": false,
-  "offlineTestable": false,
-  "implementationStatus": "STRUCTURAL_SCAFFOLD_ONLY"
+  "ownerRole": "superadmin",
+  "databasePlacement": "MASTER_DB",
+  "ownedTable": "superadmin_plans",
+  "maxExternalContracts": 7,
+  "requiredContracts": [
+    "CorePlatformJwtGuard",
+    "CoreApiExceptionFilter",
+    "CorePlatformRequestService",
+    "CoreAuditAppendRepository",
+    "CoreIdempotencyCommandService",
+    "CoreOutboxDispatcher"
+  ],
+  "emittedEvents": [
+    "PLANS.PLAN.CREATED",
+    "PLANS.PLAN.UPDATED",
+    "PLANS.PLAN.ARCHIVED",
+    "PLANS.PLAN.ACTIVATED"
+  ]
 }
