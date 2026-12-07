@@ -8,6 +8,7 @@ const authApiEnvelopeSchema = z.object({
   success: z.boolean(),
   message: z.string(),
   data: z.unknown().refine((value) => value !== undefined, 'Required by the observed frontend API envelope').nullable(),
+  requestId: z.string().optional(),
   error: z.string().optional(),
   errorCode: z.string().optional(),
   statusCode: z.number().optional(),
@@ -85,7 +86,7 @@ export async function loginPublicAuth(payload: PublicAuthLoginRequest, idempoten
     throw new PublicAuthApiError('AUTH_RESPONSE_INVALID', 'UNEXPECTED_RESPONSE');
   }
 
-  const envelope = parsedResponse.data;
+  const envelope = parsedResponse.data as PublicAuthApiEnvelope;
   if (!response.ok || !envelope.success) {
     // Preserve field identity for known form controls; server-provided text remains untrusted.
     throw new PublicAuthApiError(

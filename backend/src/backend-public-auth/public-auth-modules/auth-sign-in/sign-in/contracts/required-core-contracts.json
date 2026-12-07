@@ -1,0 +1,18 @@
+{
+  "submodule": "sign-in",
+  "role": "public-auth",
+  "domain": "auth-sign-in",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "MasterDataSource",
+    "PinoLogger"
+  ],
+  "emittedEvents": [
+    "AUTH.SIGN_IN.SESSION_CREATED",
+    "AUTH.SIGN_IN.LOGIN_FAILED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

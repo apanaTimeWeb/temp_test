@@ -1,0 +1,69 @@
+// RESPONSIBILITY: Defines enums, error codes, and operational constants for public auth sign-in.
+// FLOW: PublicAuthSignInConstants -> DTOs / Exceptions / Services / Repositories
+
+/**
+ * Approved navigation-context role identifiers accepted by the public sign-in endpoint.
+ * Server-side authorization always remains authoritative via role_user_assignments.
+ */
+export enum PublicAuthSignInRole {
+  SUPERADMIN = 'superadmin',
+  ADMIN = 'admin',
+  MANAGER = 'manager',
+}
+
+export const PublicAuthRoleIds = [
+  PublicAuthSignInRole.SUPERADMIN,
+  PublicAuthSignInRole.ADMIN,
+  PublicAuthSignInRole.MANAGER,
+] as const;
+
+export type PublicAuthRole = (typeof PublicAuthRoleIds)[number];
+
+/** Maximum consecutive failed sign-in attempts within the lockout window before temporary lockout (Rule 54). */
+export const PUBLIC_AUTH_SIGN_IN_LOCKOUT_MAX_ATTEMPTS = 5;
+
+/** Lockout observation window in minutes. */
+export const PUBLIC_AUTH_SIGN_IN_LOCKOUT_WINDOW_MINUTES = 15;
+
+/** Default authenticated session lifetime in hours. */
+export const PUBLIC_AUTH_SIGN_IN_SESSION_TTL_HOURS = 8;
+
+/** Machine-readable error codes (DOMAIN.ENTITY.REASON) and i18n keys for sign-in failures. */
+export const PUBLIC_AUTH_SIGN_IN_ERRORS = {
+  VALIDATION_FAILED: {
+    error: 'VALIDATION_ERROR',
+    errorCode: 'VALIDATION.DTO.FAILED',
+    messageKey: 'errors.auth_sign_in.validationFailed',
+  },
+  INVALID_CREDENTIALS: {
+    error: 'UNAUTHORIZED',
+    errorCode: 'AUTH.SIGN_IN.INVALID_CREDENTIALS',
+    messageKey: 'errors.auth_sign_in.invalidCredentials',
+  },
+  ACCOUNT_LOCKED: {
+    error: 'TOO_MANY_REQUESTS',
+    errorCode: 'AUTH.SIGN_IN.ACCOUNT_LOCKED',
+    messageKey: 'errors.auth_sign_in.accountLocked',
+  },
+  ACCOUNT_INACTIVE: {
+    error: 'FORBIDDEN',
+    errorCode: 'AUTH.SIGN_IN.ACCOUNT_INACTIVE',
+    messageKey: 'errors.auth_sign_in.accountInactive',
+  },
+  ROLE_NOT_ASSIGNED: {
+    error: 'FORBIDDEN',
+    errorCode: 'AUTH.SIGN_IN.ROLE_NOT_ASSIGNED',
+    messageKey: 'errors.auth_sign_in.roleNotAssigned',
+  },
+  DATABASE_UNAVAILABLE: {
+    error: 'SERVICE_UNAVAILABLE',
+    errorCode: 'AUTH.SIGN_IN.DATABASE_UNAVAILABLE',
+    messageKey: 'errors.auth_sign_in.databaseUnavailable',
+  },
+} as const;
+
+/** Domain events emitted by the sign-in sub-module (Rule 50). */
+export const PUBLIC_AUTH_SIGN_IN_EVENTS = {
+  SESSION_CREATED: 'AUTH.SIGN_IN.SESSION_CREATED',
+  LOGIN_FAILED: 'AUTH.SIGN_IN.LOGIN_FAILED',
+} as const;

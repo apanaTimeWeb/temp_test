@@ -1,0 +1,17 @@
+{
+  "submodule": "account-registration",
+  "role": "public-auth",
+  "domain": "auth-account-registration",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "MasterDataSource",
+    "PinoLogger"
+  ],
+  "emittedEvents": [
+    "AUTH.REGISTRATION.CREATED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

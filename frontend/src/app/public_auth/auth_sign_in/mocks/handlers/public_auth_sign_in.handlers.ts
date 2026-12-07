@@ -1,0 +1,19 @@
+import { delay, http, HttpResponse } from 'msw';
+import { PUBLIC_AUTH_SIGN_IN_SCENARIOS } from '@/app/public_auth/auth_sign_in/mocks/scenarios/public_auth_sign_in.scenarios';
+
+export type PublicAuthSignInScenarioKey = keyof typeof PUBLIC_AUTH_SIGN_IN_SCENARIOS;
+
+export function createPublicAuthSignInHandlers(
+  endpoint = '/api/v1/auth/login',
+  scenario: PublicAuthSignInScenarioKey = 'ACTIVE_RECORDS',
+) {
+  return [
+    http.post(endpoint, async () => {
+      const active = PUBLIC_AUTH_SIGN_IN_SCENARIOS[scenario];
+      if ('delayMs' in active && active.delayMs) {
+        await delay(active.delayMs);
+      }
+      return HttpResponse.json(active.envelope, { status: active.status });
+    }),
+  ];
+}

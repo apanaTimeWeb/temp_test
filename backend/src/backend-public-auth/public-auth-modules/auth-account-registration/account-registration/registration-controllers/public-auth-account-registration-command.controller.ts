@@ -1,0 +1,28 @@
+// RESPONSIBILITY: Command controller for public account registration (Rule 48, Rule 116).
+// FLOW: HTTP POST /auth/signup -> PublicAuthAccountRegistrationCommandController -> Service
+import { Body, Controller, Headers, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { PublicAuthRegistrationRequestDto } from '../registration-dto/public-auth-registration-request.dto.ts';
+import { PublicAuthRegistrationResponseDto } from '../registration-dto/public-auth-registration-response.dto.ts';
+import { PublicAuthAccountRegistrationService } from '../registration-services/public-auth-account-registration.service.ts';
+
+@ApiTags('Public Auth - Account Registration')
+@Controller('auth')
+export class PublicAuthAccountRegistrationCommandController {
+  constructor(private readonly service: PublicAuthAccountRegistrationService) {}
+
+  @Post('signup')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Register a new library owner account' })
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'UUIDv4 idempotency key per signup intent' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Registration created', type: PublicAuthRegistrationResponseDto })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Validation error' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Email or phone already registered' })
+  register(
+    @Headers('idempotency-key') idempotencyKey: string | undefined,
+    @Body() body: PublicAuthRegistrationRequestDto,
+  ): Promise<ApiSuccess<PublicAuthRegistrationResponseDto>> {
+    return this.service.register(body, idempotencyKey);
+  }
+}

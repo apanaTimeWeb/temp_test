@@ -2,9 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
 import type { DataSource } from 'typeorm';
+import {
+  PublicAuthPasswordResetDatabaseUnavailableException,
+  PublicAuthPasswordResetOtpInvalidException,
+  PublicAuthPasswordResetValidationException,
+} from '../../reset-exceptions/public-auth-password-reset.exceptions.ts';
 import { PublicAuthPasswordResetService } from '../../reset-services/public-auth-password-reset.service.ts';
 
-test('auth-password-reset consumes OTP, updates user password, and revokes sessions via DataSource', async () => {
+test('auth-password-reset consumes OTP, updates user password, and revokes sessions via repositories & DataSource', async () => {
   const expectedDigest = createHash('sha256').update('482910').digest('hex');
   let consumed = false;
   let passwordUpdated = false;
@@ -42,16 +47,23 @@ test('auth-password-reset consumes OTP, updates user password, and revokes sessi
   const service = new PublicAuthPasswordResetService(dataSource);
   const ok = await service.resetPassword({ otp: '482910', newPassword: 'NewPassword1' }, 'idem-reset-1');
   assert.equal(ok.success, true);
+  assert.ok(ok.requestId.length > 0);
   assert.equal(ok.data.sessionsRevoked, true);
   assert.equal(passwordUpdated, true);
   assert.equal(sessionsRevoked, true);
 
   await assert.rejects(
     () => service.resetPassword({ otp: '482910', newPassword: 'NewPassword2' }),
-    /OTP_INVALID_OR_EXPIRED/,
+    (err: unknown) => err instanceof PublicAuthPasswordResetOtpInvalidException,
   );
   await assert.rejects(
     () => service.resetPassword({ otp: '12345', newPassword: 'weak' }),
-    /too_small|BadRequest/i,
+    (err: unknown) => err instanceof PublicAuthPasswordResetValidationException,
+  );
+
+  const unconfigured = new PublicAuthPasswordResetService();
+  await assert.rejects(
+    () => unconfigured.resetPassword({ otp: '482910', newPassword: 'NewPassword1' }),
+    (err: unknown) => err instanceof PublicAuthPasswordResetDatabaseUnavailableException,
   );
 });

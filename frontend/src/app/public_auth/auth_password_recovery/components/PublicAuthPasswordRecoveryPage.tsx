@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Renders the password recovery request form and enumeration-safe confirmation state.
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';

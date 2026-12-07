@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Renders the account registration page shell, validation wiring, and unsaved-changes guard.
 'use client';
 
 import { useEffect, useMemo } from 'react';
@@ -56,7 +57,7 @@ export default function PublicAuthRegistrationPage() {
     watch,
     setValue,
     setError,
-    formState: { errors, isSubmitting },
+    formState: { errors, isDirty, isSubmitting },
   } = useForm<PublicAuthRegistrationFormData>({
     resolver: zodResolver(validationSchema),
     defaultValues: { ownerName: '', libraryName: '', email: '', phone: '', password: '', confirmPassword: '' },
@@ -66,6 +67,17 @@ export default function PublicAuthRegistrationPage() {
     const subscription = watch(() => clearKey());
     return () => subscription.unsubscribe();
   }, [watch, clearKey]);
+
+  // Prevent accidental browser-tab loss while the registration form has unsaved edits (Rule 46 / Rule 79).
+  useEffect(() => {
+    if (!isDirty || typeof window === 'undefined') return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isDirty]);
 
   const password = watch('password');
   const confirmPassword = watch('confirmPassword');

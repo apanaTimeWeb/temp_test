@@ -1,0 +1,21 @@
+// RESPONSIBILITY: Defines OTP TTL, max attempts, and error constants for password recovery.
+// FLOW: PublicAuthPasswordRecoveryConstants -> Exceptions / Service / Repository
+export const PUBLIC_AUTH_PASSWORD_RECOVERY_OTP_TTL_MINUTES = 15;
+export const PUBLIC_AUTH_PASSWORD_RECOVERY_OTP_MAX_ATTEMPTS = 5;
+
+export const PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS = {
+  VALIDATION_FAILED: {
+    error: 'VALIDATION_ERROR',
+    errorCode: 'VALIDATION.DTO.FAILED',
+    messageKey: 'errors.auth_password_recovery.validationFailed',
+  },
+  DATABASE_UNAVAILABLE: {
+    error: 'SERVICE_UNAVAILABLE',
+    errorCode: 'AUTH.PASSWORD_RECOVERY.DATABASE_UNAVAILABLE',
+    messageKey: 'errors.auth_password_recovery.databaseUnavailable',
+  },
+} as const;
+
+export const PUBLIC_AUTH_PASSWORD_RECOVERY_EVENTS = {
+  OTP_ISSUED: 'AUTH.PASSWORD_RECOVERY.OTP_ISSUED',
+} as const;

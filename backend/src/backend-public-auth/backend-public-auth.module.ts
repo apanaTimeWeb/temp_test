@@ -1,21 +1,26 @@
+// RESPONSIBILITY: Top-level NestJS role module for backend-public-auth (Rule 0A, Rule 2).
+// FLOW: AppModule -> BackendPublicAuthModule -> PublicAuthCoreModule + Domain Modules
 import { Module } from '@nestjs/common';
-import { AuthAccountRegistrationModule } from './public-auth-modules/auth-account-registration/account-registration/auth-account-registration.module.ts';
-import { AuthPasswordRecoveryModule } from './public-auth-modules/auth-password-recovery/password-recovery/auth-password-recovery.module.ts';
-import { AuthPasswordResetModule } from './public-auth-modules/auth-password-reset/password-reset/auth-password-reset.module.ts';
-import { AuthSignInModule } from './public-auth-modules/auth-sign-in/sign-in/auth-sign-in.module.ts';
+import { PublicAuthCoreModule } from './public-auth-core/public-auth-core.module.ts';
+import { AuthAccountRegistrationDomainModule } from './public-auth-modules/auth-account-registration/auth-account-registration.module.ts';
+import { AuthPasswordRecoveryDomainModule } from './public-auth-modules/auth-password-recovery/auth-password-recovery.module.ts';
+import { AuthPasswordResetDomainModule } from './public-auth-modules/auth-password-reset/auth-password-reset.module.ts';
+import { AuthSignInDomainModule } from './public-auth-modules/auth-sign-in/auth-sign-in.module.ts';
 
 @Module({
   imports: [
-    AuthSignInModule,
-    AuthAccountRegistrationModule,
-    AuthPasswordRecoveryModule,
-    AuthPasswordResetModule,
+    PublicAuthCoreModule,
+    AuthSignInDomainModule,
+    AuthAccountRegistrationDomainModule,
+    AuthPasswordRecoveryDomainModule,
+    AuthPasswordResetDomainModule,
   ],
   exports: [
-    AuthSignInModule,
-    AuthAccountRegistrationModule,
-    AuthPasswordRecoveryModule,
-    AuthPasswordResetModule,
+    PublicAuthCoreModule,
+    AuthSignInDomainModule,
+    AuthAccountRegistrationDomainModule,
+    AuthPasswordRecoveryDomainModule,
+    AuthPasswordResetDomainModule,
   ],
 })
 export class BackendPublicAuthModule {}

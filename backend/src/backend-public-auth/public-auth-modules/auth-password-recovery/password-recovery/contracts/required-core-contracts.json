@@ -1,0 +1,17 @@
+{
+  "submodule": "password-recovery",
+  "role": "public-auth",
+  "domain": "auth-password-recovery",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "MasterDataSource",
+    "PinoLogger"
+  ],
+  "emittedEvents": [
+    "AUTH.PASSWORD_RECOVERY.OTP_ISSUED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}
