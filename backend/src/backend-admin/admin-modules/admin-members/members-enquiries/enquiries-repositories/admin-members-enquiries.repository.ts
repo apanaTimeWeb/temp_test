@@ -57,7 +57,7 @@ export class AdminMembersEnquiriesRepository {
 
     const fuRows = (await manager.query(
       `SELECT id::text AS id, enquiry_id::text AS enquiry_id, follow_up_date::text AS follow_up_date,
-              remark, by_staff, created_at
+              remark, by_staff_name, created_at
        FROM public.admin_enquiry_follow_ups
        WHERE gym_id = $1::uuid AND enquiry_id = $2::uuid AND deleted_at IS NULL
        ORDER BY created_at DESC`,
@@ -157,10 +157,12 @@ export class AdminMembersEnquiriesRepository {
   ): Promise<AdminMembersEnquiryFollowUpDomain> {
     const rows = (await manager.query(
       `INSERT INTO public.admin_enquiry_follow_ups
-        (id, gym_id, enquiry_id, follow_up_date, remark, by_staff, revision)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::date, $5, $6, 0)
+        (id, gym_id, branch_id, enquiry_id, follow_up_date, remark, by_staff_name, revision)
+       SELECT $1::uuid, $2::uuid, e.branch_id, $3::uuid, $4::date, $5, $6, 0
+         FROM public.admin_enquiries e
+        WHERE e.gym_id = $2::uuid AND e.id = $3::uuid AND e.deleted_at IS NULL
        RETURNING id::text AS id, enquiry_id::text AS enquiry_id, follow_up_date::text AS follow_up_date,
-                 remark, by_staff, created_at`,
+                 remark, by_staff_name, created_at`,
       [randomUUID(), gymId, enquiryId, input.followUpDate, input.remark, input.byStaff],
     )) as AdminEnquiryFollowUpDbRow[];
     if (!rows[0]) throw new Error('FOLLOWUP_INSERT_EMPTY_RESULT');

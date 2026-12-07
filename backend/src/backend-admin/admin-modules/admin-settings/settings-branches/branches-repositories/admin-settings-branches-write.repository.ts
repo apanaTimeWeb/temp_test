@@ -19,26 +19,26 @@ export class AdminSettingsBranchesWriteRepository {
   async upsertBranchSetting(manager: EntityManager, input: UpsertBranchSettingInput): Promise<AdminSettingsBranchDomain> {
     const rows = (await manager.query(
       `INSERT INTO public.admin_branch_settings
-        (id, gym_id, branch_id, working_hours, weekly_holiday, qr_check_in_enabled, seat_auto_release_days, revision)
+        (id, gym_id, branch_id, manager_name, timing_label, total_capacity, status, revision)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, 0)
        ON CONFLICT (gym_id, branch_id) WHERE deleted_at IS NULL
        DO UPDATE SET
-         working_hours = EXCLUDED.working_hours,
-         weekly_holiday = EXCLUDED.weekly_holiday,
-         qr_check_in_enabled = EXCLUDED.qr_check_in_enabled,
-         seat_auto_release_days = EXCLUDED.seat_auto_release_days,
+         manager_name = COALESCE(EXCLUDED.manager_name, admin_branch_settings.manager_name),
+         timing_label = COALESCE(EXCLUDED.timing_label, admin_branch_settings.timing_label),
+         total_capacity = EXCLUDED.total_capacity,
+         status = EXCLUDED.status,
          revision = admin_branch_settings.revision + 1,
          updated_at = CURRENT_TIMESTAMP
        RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id,
-                 working_hours, weekly_holiday, qr_check_in_enabled, seat_auto_release_days, updated_at`,
+                 manager_name, timing_label, total_capacity, status, updated_at`,
       [
         randomUUID(),
         input.gymId,
         input.branchId,
-        input.workingHours,
-        input.weeklyHoliday,
-        input.qrCheckInEnabled,
-        input.seatAutoReleaseDays,
+        input.managerName,
+        input.timingLabel,
+        input.totalCapacity,
+        input.status,
       ],
     )) as AdminSettingsBranchDbRow[];
 

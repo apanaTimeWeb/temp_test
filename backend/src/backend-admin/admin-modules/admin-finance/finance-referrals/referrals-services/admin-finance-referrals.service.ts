@@ -96,7 +96,13 @@ export class AdminFinanceReferralsService {
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const voucher = await this.repository.issueVoucher(manager, validGymId, validReferralId, dto.amountMinor);
+        const voucher = await this.repository.issueVoucher(manager, validGymId, validReferralId, {
+          amountMinor: dto.amountMinor,
+          mode: dto.mode ?? 'FEE_ADJUSTMENT',
+          utrReference: dto.utrReference?.trim() ?? null,
+          authorizedBy: dto.authorizedBy?.trim() || 'Admin',
+          notes: dto.notes?.trim() ?? null,
+        });
         if (!voucher) throw new AdminFinanceReferralsConflictException('Insufficient referral balance or referral not found');
         return { success: true, message: 'ADMIN.FINANCE_VOUCHER_ISSUED', data: voucher, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
       });

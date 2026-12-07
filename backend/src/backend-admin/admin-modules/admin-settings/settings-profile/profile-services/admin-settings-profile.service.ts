@@ -95,21 +95,22 @@ export class AdminSettingsProfileService {
       return await ds.transaction(async (manager) => {
         const existing = await this.readRepository.findByGymId(manager, validGymId);
         const libraryName = (dto.libraryName ?? existing?.libraryName ?? '').trim();
-        const ownerName = (dto.ownerName ?? existing?.ownerName ?? '').trim();
-        const email = (dto.email ?? existing?.email ?? '').trim().toLowerCase();
-        const phone = (dto.phone ?? existing?.phone ?? '').replace(/\s+/g, '');
+        const contactEmail = (dto.contactEmail ?? dto.email ?? existing?.contactEmail ?? '').trim().toLowerCase();
+        const contactPhone = (dto.contactPhone ?? dto.phone ?? existing?.contactPhone ?? '').replace(/\s+/g, '');
 
-        if (!libraryName || !ownerName || !email || !phone) {
-          throw new AdminSettingsProfileValidationException('libraryName, ownerName, email, and phone are required');
+        if (!libraryName || !contactEmail || !contactPhone) {
+          throw new AdminSettingsProfileValidationException('libraryName, contactEmail, and contactPhone are required');
         }
 
         const updated = await this.writeRepository.upsertProfile(manager, {
           gymId: validGymId,
           libraryName,
-          ownerName,
-          email,
-          phone,
-          address: dto.address !== undefined ? dto.address.trim() : existing?.address,
+          contactEmail,
+          contactPhone,
+          businessTimezone: (dto.businessTimezone ?? existing?.businessTimezone ?? 'Asia/Kolkata').trim(),
+          currencyCode: dto.currencyCode ?? existing?.currencyCode ?? 'INR',
+          initials: dto.initials !== undefined ? dto.initials.trim() : existing?.initials,
+          logoUrl: dto.logoUrl !== undefined ? dto.logoUrl.trim() : existing?.logoUrl,
           bio: dto.bio !== undefined ? dto.bio.trim() : existing?.bio,
         });
 

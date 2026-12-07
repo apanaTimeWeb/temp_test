@@ -2,10 +2,10 @@
 export interface AdminSettingsSecurityPolicyDomain {
   readonly id: string;
   readonly gymId: string;
-  readonly twoFactorRequired: boolean;
+  readonly mfaRequired: boolean;
   readonly sessionTimeoutMinutes: number;
-  readonly ipWhitelistEnabled: boolean;
-  readonly blockedIps: string[];
+  readonly maxFailedAttempts: number;
+  readonly ipAllowlist: string[];
   readonly updatedAt: string;
 }
 

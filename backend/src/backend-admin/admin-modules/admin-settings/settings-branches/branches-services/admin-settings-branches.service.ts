@@ -97,10 +97,10 @@ export class AdminSettingsBranchesService {
         const saved = await this.writeRepository.upsertBranchSetting(manager, {
           gymId: validGymId,
           branchId: validBranchId,
-          workingHours: (dto.workingHours ?? '06:00 AM - 11:00 PM').trim(),
-          weeklyHoliday: (dto.weeklyHoliday ?? 'None').trim(),
-          qrCheckInEnabled: dto.qrCheckInEnabled ?? true,
-          seatAutoReleaseDays: dto.seatAutoReleaseDays ?? 7,
+          managerName: dto.managerName?.trim() ?? null,
+          timingLabel: (dto.timingLabel ?? dto.workingHours)?.trim() ?? null,
+          totalCapacity: dto.totalCapacity ?? 0,
+          status: dto.status ?? 'ACTIVE',
         });
         return {
           success: true,

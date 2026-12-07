@@ -27,7 +27,7 @@ export interface AdminEnquiryFollowUpDbRow {
   readonly enquiry_id: string;
   readonly follow_up_date: string;
   readonly remark: string;
-  readonly by_staff: string;
+  readonly by_staff_name: string;
   readonly created_at: Date | string;
 }
 
@@ -59,7 +59,7 @@ export class AdminMembersEnquiriesMapper {
       enquiryId: row.enquiry_id,
       followUpDate: row.follow_up_date,
       remark: row.remark,
-      byStaff: row.by_staff,
+      byStaff: row.by_staff_name,
       createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
     };
   }

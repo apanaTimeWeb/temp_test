@@ -3,9 +3,11 @@
 export interface UpsertProfileSettingInput {
   readonly gymId: string;
   readonly libraryName: string;
-  readonly ownerName: string;
-  readonly email: string;
-  readonly phone: string;
-  readonly address?: string | null;
+  readonly contactEmail: string;
+  readonly contactPhone: string;
+  readonly businessTimezone: string;
+  readonly currencyCode: string;
+  readonly initials?: string | null;
+  readonly logoUrl?: string | null;
   readonly bio?: string | null;
 }

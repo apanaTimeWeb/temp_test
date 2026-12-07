@@ -7,10 +7,10 @@ export interface AdminSettingsBranchDbRow {
   readonly id: string;
   readonly gym_id: string;
   readonly branch_id: string;
-  readonly working_hours: string;
-  readonly weekly_holiday: string;
-  readonly qr_check_in_enabled: boolean;
-  readonly seat_auto_release_days: number;
+  readonly manager_name: string | null;
+  readonly timing_label: string | null;
+  readonly total_capacity: number;
+  readonly status: 'ACTIVE' | 'INACTIVE';
   readonly updated_at: Date | string;
 }
 
@@ -21,10 +21,10 @@ export class AdminSettingsBranchesMapper {
       id: row.id,
       gymId: row.gym_id,
       branchId: row.branch_id,
-      workingHours: row.working_hours,
-      weeklyHoliday: row.weekly_holiday,
-      qrCheckInEnabled: Boolean(row.qr_check_in_enabled),
-      seatAutoReleaseDays: Number(row.seat_auto_release_days),
+      managerName: row.manager_name,
+      timingLabel: row.timing_label,
+      totalCapacity: Number(row.total_capacity ?? 0),
+      status: row.status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE',
       updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
     };
   }

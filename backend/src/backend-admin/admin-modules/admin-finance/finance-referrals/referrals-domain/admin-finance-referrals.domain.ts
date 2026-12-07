@@ -15,9 +15,12 @@ export interface AdminFinanceReferralDomain {
 export interface AdminFinanceReferralVoucherDomain {
   readonly id: string;
   readonly referralId: string;
-  readonly voucherCode: string;
+  readonly branchId: string;
   readonly amountMinor: string;
   readonly currency: string;
-  readonly status: string;
+  readonly mode: string;
+  readonly utrReference: string | null;
+  readonly authorizedBy: string;
+  readonly notes: string | null;
   readonly issuedAt: string;
 }

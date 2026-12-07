@@ -17,7 +17,7 @@ export class AdminSettingsBranchesReadRepository {
   async listByGymId(manager: EntityManager, gymId: string): Promise<AdminSettingsBranchDomain[]> {
     const rows = (await manager.query(
       `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id,
-              working_hours, weekly_holiday, qr_check_in_enabled, seat_auto_release_days, updated_at
+              manager_name, timing_label, total_capacity, status, updated_at
        FROM public.admin_branch_settings
        WHERE gym_id = $1::uuid AND deleted_at IS NULL
        ORDER BY created_at ASC`,

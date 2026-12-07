@@ -8,11 +8,12 @@ export interface AdminSettingsProfileDbRow {
   readonly id: string;
   readonly gym_id: string;
   readonly library_name: string;
-  readonly owner_name: string;
   readonly initials: string | null;
-  readonly email: string;
-  readonly phone: string;
-  readonly address: string | null;
+  readonly contact_email: string;
+  readonly contact_phone: string;
+  readonly business_timezone: string;
+  readonly currency_code: string;
+  readonly logo_url: string | null;
   readonly bio: string | null;
   readonly license_key: string | null;
   readonly saas_subscription_status: string | null;
@@ -29,11 +30,12 @@ export class AdminSettingsProfileMapper {
       id: row.id,
       gymId: row.gym_id,
       libraryName: row.library_name,
-      ownerName: row.owner_name,
       initials: row.initials,
-      email: row.email,
-      phone: row.phone,
-      address: row.address,
+      contactEmail: row.contact_email,
+      contactPhone: row.contact_phone,
+      businessTimezone: row.business_timezone ?? 'Asia/Kolkata',
+      currencyCode: row.currency_code ?? 'INR',
+      logoUrl: row.logo_url,
       bio: row.bio,
       licenseKey: row.license_key,
       saasSubscriptionStatus: row.saas_subscription_status,

@@ -2,8 +2,8 @@
 export interface UpsertBranchSettingInput {
   readonly gymId: string;
   readonly branchId: string;
-  readonly workingHours: string;
-  readonly weeklyHoliday: string;
-  readonly qrCheckInEnabled: boolean;
-  readonly seatAutoReleaseDays: number;
+  readonly managerName: string | null;
+  readonly timingLabel: string | null;
+  readonly totalCapacity: number;
+  readonly status: 'ACTIVE' | 'INACTIVE';
 }

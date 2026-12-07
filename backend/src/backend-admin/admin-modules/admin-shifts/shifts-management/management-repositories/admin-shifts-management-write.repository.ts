@@ -30,10 +30,11 @@ export class AdminShiftsManagementWriteRepository {
   ): Promise<AdminShiftsManagementDomain> {
     const rows = (await manager.query(
       `INSERT INTO public.admin_shifts
-        (id, gym_id, branch_id, name, start_time, end_time, monthly_fee_minor, currency, capacity, status, revision)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7::bigint, $8, $9, 'ACTIVE', 0)
+        (id, gym_id, branch_id, name, start_time, end_time, monthly_price_minor, currency, capacity, active, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7::bigint, $8, $9, true, 0)
        RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, name, start_time, end_time,
-                 monthly_fee_minor::text AS monthly_fee_minor, currency, capacity, status, created_at`,
+                 monthly_price_minor::text AS monthly_fee_minor, currency, capacity,
+                 CASE WHEN active THEN 'ACTIVE' ELSE 'INACTIVE' END AS status, created_at`,
       [
         randomUUID(),
         input.gymId,
@@ -72,14 +73,15 @@ export class AdminShiftsManagementWriteRepository {
        SET name = COALESCE($3, name),
            start_time = COALESCE($4, start_time),
            end_time = COALESCE($5, end_time),
-           monthly_fee_minor = COALESCE($6::bigint, monthly_fee_minor),
+           monthly_price_minor = COALESCE($6::bigint, monthly_price_minor),
            capacity = COALESCE($7::int, capacity),
-           status = COALESCE($8, status),
+           active = COALESCE($8::boolean, active),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
        RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, name, start_time, end_time,
-                 monthly_fee_minor::text AS monthly_fee_minor, currency, capacity, status, created_at`,
+                 monthly_price_minor::text AS monthly_fee_minor, currency, capacity,
+                 CASE WHEN active THEN 'ACTIVE' ELSE 'INACTIVE' END AS status, created_at`,
       [
         gymId,
         shiftId,
@@ -88,7 +90,7 @@ export class AdminShiftsManagementWriteRepository {
         patch.endTime ?? null,
         patch.monthlyFeeMinor !== undefined ? String(patch.monthlyFeeMinor) : null,
         patch.capacity ?? null,
-        patch.status ?? null,
+        patch.status !== undefined ? patch.status === 'ACTIVE' : null,
       ],
     )) as AdminShiftDbRow[];
 

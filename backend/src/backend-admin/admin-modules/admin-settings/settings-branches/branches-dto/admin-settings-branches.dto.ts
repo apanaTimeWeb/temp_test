@@ -1,31 +1,37 @@
 // RESPONSIBILITY: Request & response DTOs for branch settings (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 export class AdminSettingsBranchUpsertRequestDto {
-  @ApiPropertyOptional({ example: '06:00 AM - 11:00 PM', maxLength: 64 })
+  @ApiPropertyOptional({ example: 'Vikram Singh', maxLength: 120 })
   @IsOptional()
   @IsString()
-  @MaxLength(64)
+  @MaxLength(120)
+  declare managerName?: string;
+
+  @ApiPropertyOptional({ example: '06:00 AM - 11:00 PM', maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare timingLabel?: string;
+
+  @ApiPropertyOptional({ example: '06:00 AM - 11:00 PM', maxLength: 120, description: 'Alias for timingLabel' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
   declare workingHours?: string;
 
-  @ApiPropertyOptional({ example: 'None', maxLength: 32 })
-  @IsOptional()
-  @IsString()
-  @MaxLength(32)
-  declare weeklyHoliday?: string;
-
-  @ApiPropertyOptional({ default: true })
-  @IsOptional()
-  @IsBoolean()
-  declare qrCheckInEnabled?: boolean;
-
-  @ApiPropertyOptional({ default: 7, minimum: 1, maximum: 90 })
+  @ApiPropertyOptional({ default: 60, minimum: 0, maximum: 50000 })
   @IsOptional()
   @IsInt()
-  @Min(1)
-  @Max(90)
-  declare seatAutoReleaseDays?: number;
+  @Min(0)
+  @Max(50000)
+  declare totalCapacity?: number;
+
+  @ApiPropertyOptional({ enum: ['ACTIVE', 'INACTIVE'], default: 'ACTIVE' })
+  @IsOptional()
+  @IsIn(['ACTIVE', 'INACTIVE'])
+  declare status?: 'ACTIVE' | 'INACTIVE';
 }
 
 export class AdminSettingsBranchResponseDto {
@@ -38,17 +44,17 @@ export class AdminSettingsBranchResponseDto {
   @ApiProperty({ format: 'uuid' })
   declare branchId: string;
 
-  @ApiProperty()
-  declare workingHours: string;
+  @ApiPropertyOptional({ nullable: true })
+  declare managerName: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  declare timingLabel: string | null;
 
   @ApiProperty()
-  declare weeklyHoliday: string;
+  declare totalCapacity: number;
 
-  @ApiProperty()
-  declare qrCheckInEnabled: boolean;
-
-  @ApiProperty()
-  declare seatAutoReleaseDays: number;
+  @ApiProperty({ enum: ['ACTIVE', 'INACTIVE'] })
+  declare status: 'ACTIVE' | 'INACTIVE';
 
   @ApiProperty({ format: 'date-time' })
   declare updatedAt: string;

@@ -19,33 +19,33 @@ export class AdminSettingsSecurityWriteRepository {
     manager: EntityManager,
     input: {
       gymId: string;
-      twoFactorRequired: boolean;
+      mfaRequired: boolean;
       sessionTimeoutMinutes: number;
-      ipWhitelistEnabled: boolean;
-      blockedIps: string[];
+      maxFailedAttempts: number;
+      ipAllowlist: string[];
     },
   ): Promise<AdminSettingsSecurityPolicyDomain> {
     const rows = (await manager.query(
       `INSERT INTO public.admin_security_policies
-        (id, gym_id, two_factor_required, session_timeout_minutes, ip_whitelist_enabled, blocked_ips, revision)
+        (id, gym_id, mfa_required, session_timeout_minutes, max_failed_attempts, ip_allowlist, revision)
        VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6::jsonb, 0)
        ON CONFLICT (gym_id) WHERE deleted_at IS NULL
        DO UPDATE SET
-         two_factor_required = EXCLUDED.two_factor_required,
+         mfa_required = EXCLUDED.mfa_required,
          session_timeout_minutes = EXCLUDED.session_timeout_minutes,
-         ip_whitelist_enabled = EXCLUDED.ip_whitelist_enabled,
-         blocked_ips = EXCLUDED.blocked_ips,
+         max_failed_attempts = EXCLUDED.max_failed_attempts,
+         ip_allowlist = EXCLUDED.ip_allowlist,
          revision = admin_security_policies.revision + 1,
          updated_at = CURRENT_TIMESTAMP
-       RETURNING id::text AS id, gym_id::text AS gym_id, two_factor_required, session_timeout_minutes,
-                 ip_whitelist_enabled, blocked_ips, updated_at`,
+       RETURNING id::text AS id, gym_id::text AS gym_id, mfa_required, session_timeout_minutes,
+                 max_failed_attempts, ip_allowlist, updated_at`,
       [
         randomUUID(),
         input.gymId,
-        input.twoFactorRequired,
+        input.mfaRequired,
         input.sessionTimeoutMinutes,
-        input.ipWhitelistEnabled,
-        JSON.stringify(input.blockedIps),
+        input.maxFailedAttempts,
+        JSON.stringify(input.ipAllowlist),
       ],
     )) as AdminSecurityPolicyDbRow[];
 

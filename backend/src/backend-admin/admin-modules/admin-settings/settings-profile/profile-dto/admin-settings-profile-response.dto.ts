@@ -12,20 +12,23 @@ export class AdminSettingsProfileResponseDto {
   @ApiProperty()
   declare libraryName: string;
 
-  @ApiProperty()
-  declare ownerName: string;
-
   @ApiPropertyOptional({ nullable: true })
   declare initials: string | null;
 
   @ApiProperty()
-  declare email: string;
+  declare contactEmail: string;
 
   @ApiProperty()
-  declare phone: string;
+  declare contactPhone: string;
+
+  @ApiProperty()
+  declare businessTimezone: string;
+
+  @ApiProperty()
+  declare currencyCode: string;
 
   @ApiPropertyOptional({ nullable: true })
-  declare address: string | null;
+  declare logoUrl: string | null;
 
   @ApiPropertyOptional({ nullable: true })
   declare bio: string | null;

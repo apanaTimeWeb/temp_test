@@ -18,12 +18,14 @@ export class AdminShiftsManagementReadRepository {
     const rows = (await manager.query(
       branchId
         ? `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, name, start_time, end_time,
-                  monthly_fee_minor::text AS monthly_fee_minor, currency, capacity, status, created_at
+                  monthly_price_minor::text AS monthly_fee_minor, currency, capacity,
+                  CASE WHEN active THEN 'ACTIVE' ELSE 'INACTIVE' END AS status, created_at
            FROM public.admin_shifts
            WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
            ORDER BY start_time ASC, name ASC`
         : `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, name, start_time, end_time,
-                  monthly_fee_minor::text AS monthly_fee_minor, currency, capacity, status, created_at
+                  monthly_price_minor::text AS monthly_fee_minor, currency, capacity,
+                  CASE WHEN active THEN 'ACTIVE' ELSE 'INACTIVE' END AS status, created_at
            FROM public.admin_shifts
            WHERE gym_id = $1::uuid AND deleted_at IS NULL
            ORDER BY start_time ASC, name ASC`,

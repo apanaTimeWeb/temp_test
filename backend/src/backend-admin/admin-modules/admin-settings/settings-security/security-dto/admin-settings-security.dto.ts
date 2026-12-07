@@ -6,21 +6,34 @@ export class AdminSettingsSecurityPolicyUpsertDto {
   @ApiPropertyOptional({ default: false })
   @IsOptional()
   @IsBoolean()
+  declare mfaRequired?: boolean;
+
+  @ApiPropertyOptional({ default: false, description: 'Alias for mfaRequired' })
+  @IsOptional()
+  @IsBoolean()
   declare twoFactorRequired?: boolean;
 
-  @ApiPropertyOptional({ default: 480, minimum: 5, maximum: 43200 })
+  @ApiPropertyOptional({ default: 60, minimum: 5, maximum: 1440 })
   @IsOptional()
   @IsInt()
   @Min(5)
-  @Max(43200)
+  @Max(1440)
   declare sessionTimeoutMinutes?: number;
 
-  @ApiPropertyOptional({ default: false })
+  @ApiPropertyOptional({ default: 5, minimum: 1, maximum: 50 })
   @IsOptional()
-  @IsBoolean()
-  declare ipWhitelistEnabled?: boolean;
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  declare maxFailedAttempts?: number;
 
   @ApiPropertyOptional({ type: [String], default: [] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  declare ipAllowlist?: string[];
+
+  @ApiPropertyOptional({ type: [String], default: [], description: 'Alias for ipAllowlist' })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
@@ -35,16 +48,16 @@ export class AdminSettingsSecurityPolicyResponseDto {
   declare gymId: string;
 
   @ApiProperty()
-  declare twoFactorRequired: boolean;
+  declare mfaRequired: boolean;
 
   @ApiProperty()
   declare sessionTimeoutMinutes: number;
 
   @ApiProperty()
-  declare ipWhitelistEnabled: boolean;
+  declare maxFailedAttempts: number;
 
   @ApiProperty({ type: [String] })
-  declare blockedIps: string[];
+  declare ipAllowlist: string[];
 
   @ApiProperty({ format: 'date-time' })
   declare updatedAt: string;

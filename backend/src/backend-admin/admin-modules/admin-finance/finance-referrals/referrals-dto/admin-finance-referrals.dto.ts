@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Request DTOs for referrals and payout vouchers (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsArray, IsInt, IsOptional, IsString, IsUUID, Matches, Min } from 'class-validator';
+import { IsArray, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, MaxLength, Min } from 'class-validator';
 
 export class AdminFinanceReferralCreateDto {
   @ApiProperty({ format: 'uuid' })
@@ -34,4 +34,27 @@ export class AdminFinanceReferralVoucherCreateDto {
   @IsInt()
   @Min(1)
   declare amountMinor: number;
+
+  @ApiPropertyOptional({ enum: ['FEE_ADJUSTMENT', 'CASH_UPI'], default: 'FEE_ADJUSTMENT' })
+  @IsOptional()
+  @IsIn(['FEE_ADJUSTMENT', 'CASH_UPI'])
+  declare mode?: 'FEE_ADJUSTMENT' | 'CASH_UPI';
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare utrReference?: string;
+
+  @ApiPropertyOptional({ example: 'Admin', maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare authorizedBy?: string;
+
+  @ApiPropertyOptional({ maxLength: 500 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  declare notes?: string;
 }

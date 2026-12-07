@@ -20,8 +20,8 @@ export class AdminSettingsSecurityReadRepository {
    */
   async findPolicyByGymId(manager: EntityManager, gymId: string): Promise<AdminSettingsSecurityPolicyDomain | null> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, two_factor_required, session_timeout_minutes,
-              ip_whitelist_enabled, blocked_ips, updated_at
+      `SELECT id::text AS id, gym_id::text AS gym_id, mfa_required, session_timeout_minutes,
+              max_failed_attempts, ip_allowlist, updated_at
        FROM public.admin_security_policies
        WHERE gym_id = $1::uuid AND deleted_at IS NULL
        LIMIT 1`,

@@ -56,10 +56,10 @@ export class AdminSettingsSecurityService {
       const data: AdminSettingsSecurityPolicyDomain = existing ?? {
         id: validGymId,
         gymId: validGymId,
-        twoFactorRequired: false,
-        sessionTimeoutMinutes: 480,
-        ipWhitelistEnabled: false,
-        blockedIps: [],
+        mfaRequired: false,
+        sessionTimeoutMinutes: 60,
+        maxFailedAttempts: 5,
+        ipAllowlist: [],
         updatedAt: new Date().toISOString(),
       };
       return {
@@ -98,10 +98,10 @@ export class AdminSettingsSecurityService {
         const current = await this.readRepository.findPolicyByGymId(manager, validGymId);
         const saved = await this.writeRepository.upsertPolicy(manager, {
           gymId: validGymId,
-          twoFactorRequired: dto.twoFactorRequired ?? current?.twoFactorRequired ?? false,
-          sessionTimeoutMinutes: dto.sessionTimeoutMinutes ?? current?.sessionTimeoutMinutes ?? 480,
-          ipWhitelistEnabled: dto.ipWhitelistEnabled ?? current?.ipWhitelistEnabled ?? false,
-          blockedIps: (dto.blockedIps ?? current?.blockedIps ?? []).map((ip) => ip.trim()).filter(Boolean),
+          mfaRequired: dto.mfaRequired ?? dto.twoFactorRequired ?? current?.mfaRequired ?? false,
+          sessionTimeoutMinutes: dto.sessionTimeoutMinutes ?? current?.sessionTimeoutMinutes ?? 60,
+          maxFailedAttempts: dto.maxFailedAttempts ?? current?.maxFailedAttempts ?? 5,
+          ipAllowlist: (dto.ipAllowlist ?? dto.blockedIps ?? current?.ipAllowlist ?? []).map((ip) => ip.trim()).filter(Boolean),
         });
         return {
           success: true,

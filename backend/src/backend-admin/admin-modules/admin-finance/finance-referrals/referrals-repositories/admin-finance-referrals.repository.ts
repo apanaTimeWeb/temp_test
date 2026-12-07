@@ -86,7 +86,7 @@ export class AdminFinanceReferralsRepository {
     manager: EntityManager,
     gymId: string,
     referralId: string,
-    amountMinor: number,
+    input: { amountMinor: number; mode: string; utrReference: string | null; authorizedBy: string; notes: string | null },
   ): Promise<AdminFinanceReferralVoucherDomain | null> {
     const debited = (await manager.query(
       `UPDATE public.admin_referrals
@@ -95,31 +95,53 @@ export class AdminFinanceReferralsRepository {
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
        WHERE gym_id = $1::uuid AND id = $2::uuid AND balance_minor >= $3::bigint AND deleted_at IS NULL
-       RETURNING currency`,
-      [gymId, referralId, String(amountMinor)],
-    )) as Array<{ currency: string }>;
+       RETURNING currency, branch_id::text AS branch_id`,
+      [gymId, referralId, String(input.amountMinor)],
+    )) as Array<{ currency: string; branch_id: string }>;
     if (!debited[0]) return null;
 
-    const voucherCode = `REF-VCH-${randomInt(10000, 99999)}`;
     const rows = (await manager.query(
-      `INSERT INTO public.admin_referral_vouchers
-        (id, gym_id, referral_id, voucher_code, amount_minor, currency, status, revision)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::bigint, $6, 'ISSUED', 0)
-       RETURNING id::text AS id, referral_id::text AS referral_id, voucher_code, amount_minor::text AS amount_minor, currency, status, created_at`,
-      [randomUUID(), gymId, referralId, voucherCode, String(amountMinor), debited[0].currency],
+      `INSERT INTO public.admin_referral_payout_vouchers
+        (id, gym_id, branch_id, referral_id, amount_minor, currency, mode, utr_reference, authorized_by, notes, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, $6, $7, $8, $9, $10, 0)
+       RETURNING id::text AS id, branch_id::text AS branch_id, referral_id::text AS referral_id,
+                 amount_minor::text AS amount_minor, currency, mode, utr_reference, authorized_by, notes, created_at`,
+      [
+        randomUUID(),
+        gymId,
+        debited[0].branch_id,
+        referralId,
+        String(input.amountMinor),
+        debited[0].currency,
+        input.mode,
+        input.utrReference,
+        input.authorizedBy,
+        input.notes,
+      ],
     )) as Array<{
-      id: string; referral_id: string; voucher_code: string; amount_minor: string;
-      currency: string; status: string; created_at: Date | string;
+      id: string;
+      branch_id: string;
+      referral_id: string;
+      amount_minor: string;
+      currency: string;
+      mode: string;
+      utr_reference: string | null;
+      authorized_by: string;
+      notes: string | null;
+      created_at: Date | string;
     }>;
     if (!rows[0]) throw new Error('VOUCHER_INSERT_EMPTY_RESULT');
     const v = rows[0];
     return {
       id: v.id,
       referralId: v.referral_id,
-      voucherCode: v.voucher_code,
+      branchId: v.branch_id,
       amountMinor: String(v.amount_minor),
       currency: v.currency,
-      status: v.status,
+      mode: v.mode,
+      utrReference: v.utr_reference,
+      authorizedBy: v.authorized_by,
+      notes: v.notes,
       issuedAt: v.created_at instanceof Date ? v.created_at.toISOString() : String(v.created_at),
     };
   }

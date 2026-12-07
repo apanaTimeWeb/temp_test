@@ -17,7 +17,8 @@ export class AdminSettingsProfileReadRepository {
    */
   async findByGymId(manager: EntityManager, gymId: string): Promise<AdminSettingsProfileDomain | null> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, library_name, owner_name, initials, email, phone, address, bio,
+      `SELECT id::text AS id, gym_id::text AS gym_id, library_name, initials, contact_email, contact_phone,
+              business_timezone, currency_code, logo_url, bio,
               license_key, saas_subscription_status, saas_plan_id::text AS saas_plan_id,
               saas_subscription_id::text AS saas_subscription_id,
               platform_config_default_id::text AS platform_config_default_id, updated_at

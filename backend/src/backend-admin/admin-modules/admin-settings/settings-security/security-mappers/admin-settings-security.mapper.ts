@@ -8,10 +8,10 @@ import type {
 export interface AdminSecurityPolicyDbRow {
   readonly id: string;
   readonly gym_id: string;
-  readonly two_factor_required: boolean;
+  readonly mfa_required: boolean;
   readonly session_timeout_minutes: number;
-  readonly ip_whitelist_enabled: boolean;
-  readonly blocked_ips: string[];
+  readonly max_failed_attempts: number;
+  readonly ip_allowlist: string[];
   readonly updated_at: Date | string;
 }
 
@@ -38,10 +38,10 @@ export class AdminSettingsSecurityMapper {
     return {
       id: row.id,
       gymId: row.gym_id,
-      twoFactorRequired: Boolean(row.two_factor_required),
+      mfaRequired: Boolean(row.mfa_required),
       sessionTimeoutMinutes: Number(row.session_timeout_minutes),
-      ipWhitelistEnabled: Boolean(row.ip_whitelist_enabled),
-      blockedIps: Array.isArray(row.blocked_ips) ? row.blocked_ips : [],
+      maxFailedAttempts: Number(row.max_failed_attempts ?? 5),
+      ipAllowlist: Array.isArray(row.ip_allowlist) ? row.ip_allowlist : [],
       updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
     };
   }
