@@ -62,16 +62,26 @@ export class SuperadminPlansPricingCatalogSearchRepository {
     q: CatalogSearchQueryRunner,
     criteria: Partial<PricingPlanFilterCriteria>,
   ): Promise<NumberedPage<PlanSnapshot>> {
-    const f = parseNumberedPage({ page: criteria.page, limit: criteria.limit });
+    const error = 'VALIDATION.DTO.FAILED';
+    const allowed = ['page','limit','search','tierType','isPopular','active','sortBy','sortOrder'];
+    if (!criteria || typeof criteria !== 'object' || Array.isArray(criteria) || ![Object.prototype,null].includes(Object.getPrototypeOf(criteria)) || Reflect.ownKeys(criteria).some(k => typeof k !== 'string' || !allowed.includes(k))) throw Error(error);
+    const read = (key: string): unknown => Object.hasOwn(criteria,key) ? own(criteria,key,error) : undefined;
+    const pageInput: Record<string,unknown> = {};
+    for (const key of ['page','limit']) if (Object.hasOwn(criteria,key)) pageInput[key] = read(key);
+    const f = parseNumberedPage(pageInput);
+    const search = read('search'), tier = read('tierType'), popular = read('isPopular'), enabled = read('active');
+    const sortBy = read('sortBy') ?? 'id', sortOrder = read('sortOrder') ?? 'ASC';
+    if (search !== undefined && (typeof search !== 'string' || search.trim().length > 100)) throw Error(error);
+    if (popular !== undefined && typeof popular !== 'boolean') throw Error(error);
+    if (enabled !== undefined && typeof enabled !== 'boolean') throw Error(error);
+    if (typeof sortBy !== 'string' || !Object.hasOwn(SORT_COLUMN_MAP,sortBy) || (sortOrder !== 'ASC' && sortOrder !== 'DESC')) throw Error(error);
+    const tiers: Readonly<Record<string,string>> = Object.freeze({Starter:'STARTER',Professional:'PROFESSIONAL',Enterprise:'ENTERPRISE',Custom:'CUSTOM'});
+    if (tier !== undefined && (typeof tier !== 'string' || !Object.hasOwn(tiers,tier))) throw Error(error);
+    const searchPattern = typeof search === 'string' && search.trim() ? `%${search.trim()}%` : null;
+    const tierType = typeof tier === 'string' ? tiers[tier] : null;
+    const isPopular = popular ?? null, active = enabled ?? null;
+    const sortColumn = SORT_COLUMN_MAP[sortBy], sortDir = sortOrder;
     await this.verifyReadIsolation(q);
-
-    const searchPattern = criteria.search && criteria.search.trim().length > 0 ? `%${criteria.search.trim()}%` : null;
-    const tierType = criteria.tierType ?? null;
-    const isPopular = typeof criteria.isPopular === 'boolean' ? criteria.isPopular : null;
-    const active = typeof criteria.active === 'boolean' ? criteria.active : null;
-
-    const sortColumn = SORT_COLUMN_MAP[criteria.sortBy ?? 'id'] ?? 'id';
-    const sortDir = criteria.sortOrder === 'DESC' ? 'DESC' : 'ASC';
 
     const whereClause = `${GUARD}
       AND ($2::text IS NULL OR name ILIKE $2)
@@ -86,7 +96,7 @@ export class SuperadminPlansPricingCatalogSearchRepository {
     );
     if (!Array.isArray(countRows) || countRows.length !== 1) throw Error('PLANS.ROWS.INVALID');
     const rawTotal = own(countRows[0], 'total');
-    if (typeof rawTotal !== 'string' || !/^(0|[1-9][0-9]*)$/.test(rawTotal)) throw Error('PLANS.ROWS.INVALID');
+    if (typeof rawTotal !== 'string' || !/^(0|[1-9][0-9]*)$/.test(rawTotal) || rawTotal.length > 16 || BigInt(rawTotal) > BigInt(Number.MAX_SAFE_INTEGER)) throw Error('PLANS.ROWS.INVALID');
 
     const total = Number(rawTotal);
     const meta = buildPaginationMeta(total, f.page, f.limit);
@@ -94,9 +104,16 @@ export class SuperadminPlansPricingCatalogSearchRepository {
       `SELECT ${COLUMNS} FROM public.superadmin_saas_plans WHERE ${whereClause} ORDER BY ${sortColumn} ${sortDir}, id ASC LIMIT $6 OFFSET $7`,
       [...filterParams, f.limit, f.offset],
     );
-    if (!Array.isArray(rows)) throw Error('PLANS.ROWS.INVALID');
-
-    const items = rows.map((row) => mapPlanSnapshot(row));
+    if (!Array.isArray(rows) || rows.length !== Math.min(f.limit,Math.max(0,total-f.offset))) throw Error('PLANS.ROWS.INVALID');
+    const items: PlanSnapshot[] = [];
+    const ids = new Set<string>();
+    for (let i=0;i<rows.length;i++) {
+      const descriptor=Object.getOwnPropertyDescriptor(rows,String(i));
+      if (!descriptor || !('value' in descriptor)) throw Error('PLANS.ROWS.INVALID');
+      const item=mapPlanSnapshot(descriptor.value);
+      if (ids.has(item.id)) throw Error('PLANS.ROWS.INVALID');
+      ids.add(item.id);items.push(item);
+    }
     return Object.freeze({ items: Object.freeze(items), meta });
   }
 }
