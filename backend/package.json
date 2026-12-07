@@ -95,7 +95,7 @@
     "test:phase13-plans-activation": "node --test src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-activation.test.mjs src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-activation.test.mjs src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-runtime-binding.test.mjs src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-runtime-binding.test.mjs",
     "test:phase13-http-outbox": "node --test src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-tests/unit/superadmin-plans-pricing-catalog-http-boundary.test.mjs src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-http-boundary.test.mjs src/core/event-infrastructure/tests/core-outbox-dispatch.test.mjs src/core/http/tests/core-platform-http.test.mjs",
     "build:plans-host": "tsc -p tsconfig.plans-host.json",
-    "dev": "npm run build:plans-host && node --env-file=.env dist/main.js",
+    "dev": "node scripts/dev-watch.mjs",
     "test:phase13-host-lifecycle": "node --test src/core/host/tests/core-host-lifecycle.test.mjs",
     "start:plans-host": "node --env-file=.env dist/main.js",
     "test:phase13-promotions-quote": "node --test src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-quote.test.mjs",
