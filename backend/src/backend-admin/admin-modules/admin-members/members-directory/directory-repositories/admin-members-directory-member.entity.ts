@@ -1,0 +1,91 @@
+// RESPONSIBILITY: TENANT_DB entity for enrolled library members with plan, shift, seat, and locker relationships.
+// FLOW: AdminMembersDirectoryRepository -> AdminMembersDirectoryMemberEntity -> PostgreSQL (admin_members).
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
+import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
+import { AdminLockersMatrixLockerEntity } from '../../../admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix-locker.entity.js';
+import { AdminSeatsManagementSeatEntity } from '../../../admin-seats/seats-management/management-repositories/admin-seats-management-seat.entity.js';
+import { AdminShiftsManagementShiftEntity } from '../../../admin-shifts/shifts-management/management-repositories/admin-shifts-management-shift.entity.js';
+import { AdminMembersPlansPlanEntity } from '../../members-plans/plans-repositories/admin-members-plans-plan.entity.js';
+
+export enum AdminMemberStatus {
+  ACTIVE = 'ACTIVE',
+  EXPIRED = 'EXPIRED',
+  SUSPENDED = 'SUSPENDED',
+  BLOCKED = 'BLOCKED',
+  PENDING = 'PENDING',
+}
+
+export enum AdminMemberFeeStatus {
+  PAID = 'PAID',
+  DUE = 'DUE',
+}
+
+/**
+ * TENANT_DB schema for enrolled library members and resource allocations.
+ */
+@Entity('admin_members')
+@Unique('UQ_adm_members_gym_email', ['gymId', 'email'])
+@Index('IDX_adm_members_gym_branch_status', ['gymId', 'branchId', 'status'])
+@Check('CHK_adm_members_paid_nonneg', 'total_paid_minor >= 0 AND due_fee_minor >= 0')
+export class AdminMembersDirectoryMemberEntity extends BaseBranchScopedEntity {
+  @Column({ name: 'name', type: 'varchar', length: 120, comment: 'Member full name.' })
+  declare name: string;
+
+  @Column({ name: 'email', type: 'varchar', length: 254, comment: 'Normalized lowercase email (Rule 46).' })
+  declare email: string;
+
+  @Column({ name: 'phone', type: 'varchar', length: 32, comment: 'Normalized phone number (Rule 46).' })
+  declare phone: string;
+
+  @Column({ name: 'plan_id', type: 'uuid', nullable: true, comment: 'Subscribed membership plan FK.' })
+  declare planId: string | null;
+
+  @ManyToOne(() => AdminMembersPlansPlanEntity, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'plan_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_members_plan_id' })
+  declare plan?: AdminMembersPlansPlanEntity | null;
+
+  @Column({ name: 'shift_id', type: 'uuid', nullable: true, comment: 'Assigned shift FK.' })
+  declare shiftId: string | null;
+
+  @ManyToOne(() => AdminShiftsManagementShiftEntity, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'shift_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_members_shift_id' })
+  declare shift?: AdminShiftsManagementShiftEntity | null;
+
+  @Column({ name: 'seat_id', type: 'uuid', nullable: true, comment: 'Allocated seat FK.' })
+  declare seatId: string | null;
+
+  @ManyToOne(() => AdminSeatsManagementSeatEntity, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'seat_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_members_seat_id' })
+  declare seat?: AdminSeatsManagementSeatEntity | null;
+
+  @Column({ name: 'locker_id', type: 'uuid', nullable: true, comment: 'Allotted locker FK.' })
+  declare lockerId: string | null;
+
+  @ManyToOne(() => AdminLockersMatrixLockerEntity, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'locker_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_members_locker_id' })
+  declare locker?: AdminLockersMatrixLockerEntity | null;
+
+  @Column({ name: 'status', type: 'enum', enum: AdminMemberStatus, default: AdminMemberStatus.ACTIVE, comment: 'Member lifecycle status.' })
+  declare status: AdminMemberStatus;
+
+  @Column({ name: 'fee_status', type: 'enum', enum: AdminMemberFeeStatus, default: AdminMemberFeeStatus.PAID, comment: 'Fee settlement badge.' })
+  declare feeStatus: AdminMemberFeeStatus;
+
+  @Column({ name: 'join_date', type: 'date', comment: 'YYYY-MM-DD join date (Rule 71).' })
+  declare joinDate: string;
+
+  @Column({ name: 'expiry_date', type: 'date', comment: 'YYYY-MM-DD membership expiry date (Rule 71).' })
+  declare expiryDate: string;
+
+  @Column({ name: 'total_paid_minor', type: 'bigint', default: '0', comment: 'Cached total paid minor units (Rule 109/119).' })
+  declare totalPaidMinor: string;
+
+  @Column({ name: 'due_fee_minor', type: 'bigint', default: '0', comment: 'Cached due fee minor units (Rule 109).' })
+  declare dueFeeMinor: string;
+
+  @Column({ name: 'currency', type: 'varchar', length: 3, default: 'INR', comment: 'ISO 4217 currency code (Rule 109).' })
+  declare currency: string;
+
+  @Column({ name: 'consecutive_absent_days', type: 'integer', default: 0, comment: 'Used by auto-suspend rules.' })
+  declare consecutiveAbsentDays: number;
+}

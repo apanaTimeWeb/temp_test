@@ -1,0 +1,33 @@
+// RESPONSIBILITY: TENANT_DB entity for admin library profile settings.
+// FLOW: AdminSettingsProfileRepository -> AdminSettingsProfileSettingEntity -> PostgreSQL (admin_profile_settings).
+import { Check, Column, Entity, Unique } from 'typeorm';
+import { BaseTenantEntity } from '../../../../../core/entities/base-tenant.entity.js';
+
+/**
+ * TENANT_DB schema for Admin library profile and localization preferences.
+ */
+@Entity('admin_profile_settings')
+@Unique('UQ_adm_prof_set_gym_id', ['gymId'])
+@Check('CHK_adm_prof_set_tz', 'length(btrim(business_timezone)) >= 3')
+export class AdminSettingsProfileSettingEntity extends BaseTenantEntity {
+  @Column({ name: 'library_name', type: 'varchar', length: 160, comment: 'Display name of the library tenant.' })
+  declare libraryName: string;
+
+  @Column({ name: 'contact_email', type: 'varchar', length: 255, comment: 'Primary admin contact email.' })
+  declare contactEmail: string;
+
+  @Column({ name: 'contact_phone', type: 'varchar', length: 32, comment: 'Primary admin contact phone.' })
+  declare contactPhone: string;
+
+  @Column({ name: 'business_timezone', type: 'varchar', length: 64, default: 'Asia/Kolkata', comment: 'IANA business timezone (Rule 71).' })
+  declare businessTimezone: string;
+
+  @Column({ name: 'currency_code', type: 'varchar', length: 3, default: 'INR', comment: 'ISO 4217 currency code (Rule 109).' })
+  declare currencyCode: string;
+
+  @Column({ name: 'logo_url', type: 'varchar', length: 512, nullable: true, comment: 'Optimized library logo URL.' })
+  declare logoUrl: string | null;
+
+  @Column({ name: 'revision', type: 'integer', default: 0, comment: 'Optimistic lock revision.' })
+  declare revision: number;
+}
