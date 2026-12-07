@@ -26,6 +26,7 @@ export class SuperadminSupportTicketsSupportTicketEntity extends BaseMasterEntit
   @Column({"name":"status","type":"text","nullable":true}) declare status: string | null;
   @Column({"name":"category","type":"text","nullable":true}) declare category: string | null;
   @Column({"name":"assignee_id","type":"uuid","nullable":true}) declare assigneeId: string | null;
+  @Column({"name":"sla_target_hours","type":"integer","nullable":true}) declare slaTargetHours: number | null;
   @Column({"name":"sla_due_at","type":"timestamptz","nullable":true}) declare slaDueAt: Date | null;
   @Column({"name":"contact_user_id","type":"uuid","nullable":true}) declare contactUserId: string | null;
   @Column({"name":"resolved_at","type":"timestamptz","nullable":true}) declare resolvedAt: Date | null;

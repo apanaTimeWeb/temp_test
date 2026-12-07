@@ -8,6 +8,8 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Check("CHK_sa_settings_branding_retention","deleted_at IS NULL")
 export class SuperadminSettingsBrandingBrandingSettingsEntity extends BaseMasterEntity {
   @Column({"name":"display_name","type":"text"}) declare displayName: string;
+  @Column({"name":"tagline","type":"text","nullable":true}) declare tagline: string | null;
   @Column({"name":"primary_color","type":"text"}) declare primaryColor: string;
+  @Column({"name":"accent_color","type":"varchar","length":7,"nullable":true}) declare accentColor: string | null;
   @Column({"name":"revision","type":"integer"}) declare revision: number;
 }

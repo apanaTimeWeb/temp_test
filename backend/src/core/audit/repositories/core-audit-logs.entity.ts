@@ -45,6 +45,12 @@ export class CoreAuditLogsEntity extends ImmutableBaseEntity {
   @Column({"name":"reason","type":"text","nullable":true})
   declare reason: string | null;
 
+  @Column({"name":"device","type":"text","nullable":true})
+  declare device: string | null;
+
+  @Column({"name":"detail","type":"text","nullable":true})
+  declare detail: string | null;
+
   @Column({"name":"library_id","type":"uuid","nullable":true})
   declare libraryId: string | null;
 

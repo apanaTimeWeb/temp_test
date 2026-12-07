@@ -33,5 +33,11 @@ export class SuperadminSettingsGeneralPlatformSettingsEntity extends BaseMasterE
   @Column({"name":"check_in_grace_minutes","type":"integer"}) declare checkInGraceMinutes: number;
   @Column({"name":"auto_approve_members","type":"boolean"}) declare autoApproveMembers: boolean;
   @Column({"name":"weekend_schedule","type":"text"}) declare weekendSchedule: string;
+  @Column({"name":"platform_logo_url","type":"text","nullable":true}) declare platformLogoUrl: string | null;
+  @Column({"name":"favicon_url","type":"text","nullable":true}) declare faviconUrl: string | null;
+  @Column({"name":"upload_restrictions","type":"jsonb","nullable":true}) declare uploadRestrictions: Record<string, unknown> | null;
+  @Column({"name":"maintenance_config","type":"jsonb","nullable":true}) declare maintenanceConfig: Record<string, unknown> | null;
+  @Column({"name":"data_retention_config","type":"jsonb","nullable":true}) declare dataRetentionConfig: Record<string, unknown> | null;
+  @Column({"name":"api_config","type":"jsonb","nullable":true}) declare apiConfig: Record<string, unknown> | null;
   @Column({"name":"revision","type":"integer"}) declare revision: number;
 }

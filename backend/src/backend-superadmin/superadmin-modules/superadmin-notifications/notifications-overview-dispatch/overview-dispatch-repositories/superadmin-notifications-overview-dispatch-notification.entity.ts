@@ -39,6 +39,7 @@ export class SuperadminNotificationsOverviewDispatchNotificationEntity extends B
   @Column({"name":"retry_count","type":"integer","default":0}) declare retryCount: number;
   @Column({"name":"max_retries","type":"integer"}) declare maxRetries: number;
   @Column({"name":"last_retry_at","type":"timestamptz","nullable":true}) declare lastRetryAt: Date | null;
+  @Column({"name":"metadata","type":"jsonb","nullable":true}) declare metadata: Record<string, unknown> | null;
   @Column({"name":"revision","type":"integer","default":0}) declare revision: number;
   @ManyToOne("CoreLibrariesEntity",{"nullable":true,"onDelete":"RESTRICT","cascade":false})
   @JoinColumn({"name":"target_library_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_sa_nt_dispatch_0"})

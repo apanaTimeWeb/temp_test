@@ -43,4 +43,7 @@ export class SuperadminDataArchivalRetentionPolicyRetentionRuleEntity extends Ba
   @Column({"name":"next_run_at","type":"timestamptz","nullable":true,"comment":"Candidate next run at; not authoritative until host activation."})
   declare nextRunAt: Date | null;
 
+  @Column({"name":"last_run_at","type":"timestamptz","nullable":true,"comment":"Last execution timestamp for retention rule parity with RetentionRuleRecord."})
+  declare lastRunAt: Date | null;
+
 }

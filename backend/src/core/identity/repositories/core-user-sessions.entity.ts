@@ -15,6 +15,15 @@ export class CoreUserSessionsEntity extends BaseMasterEntity {
   @Column({"name":"device","type":"text","nullable":false})
   declare device: string;
 
+  @Column({"name":"ip_address","type":"varchar","length":64,"nullable":true})
+  declare ipAddress: string | null;
+
+  @Column({"name":"browser","type":"text","nullable":true})
+  declare browser: string | null;
+
+  @Column({"name":"location","type":"text","nullable":true})
+  declare location: string | null;
+
   @Column({"name":"last_seen_at","type":"timestamptz","nullable":false})
   declare lastSeenAt: Date;
 

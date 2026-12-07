@@ -5,7 +5,7 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Entity('superadmin_export_jobs')
 @Check("CHK_superadmin_export_jobs_number", "length(btrim(export_number)) BETWEEN 1 AND 128")
 @Check("CHK_superadmin_export_jobs_scope", "(scope = 'TENANT' AND branch_ref_id IS NULL) OR (scope = 'BRANCH' AND branch_ref_id IS NOT NULL)")
-@Check("CHK_superadmin_export_jobs_format", "format IN ('ENCRYPTED_ZIP','JSON','CSV_ARCHIVE','SQL_DUMP')")
+@Check("CHK_superadmin_export_jobs_format", "format IN ('ENCRYPTED_ZIP','CSV_ARCHIVE')")
 @Check("CHK_superadmin_export_jobs_entities", "CASE WHEN jsonb_typeof(entities) = 'array' THEN jsonb_array_length(entities) BETWEEN 1 AND 6 AND entities <@ '[\"catalogs\",\"patrons\",\"circulations\",\"financials\",\"configurations\",\"audit_logs\"]'::jsonb AND jsonb_array_length(entities) = ((entities ? 'catalogs')::integer + (entities ? 'patrons')::integer + (entities ? 'circulations')::integer + (entities ? 'financials')::integer + (entities ? 'configurations')::integer + (entities ? 'audit_logs')::integer) ELSE FALSE END")
 @Check("CHK_superadmin_export_jobs_size", "size_bytes IS NULL OR size_bytes >= 0")
 @Check("CHK_superadmin_export_jobs_checksum", "sha256_checksum IS NULL OR sha256_checksum ~ '^[0-9a-f]{64}$'")
