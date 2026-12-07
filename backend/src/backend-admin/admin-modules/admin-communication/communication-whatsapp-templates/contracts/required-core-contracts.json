@@ -1,0 +1,9 @@
+{
+  "submodule": "communication-whatsapp-templates",
+  "role": "admin",
+  "domain": "admin-communication",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": []
+}

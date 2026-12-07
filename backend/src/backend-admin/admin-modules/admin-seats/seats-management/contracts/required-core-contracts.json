@@ -1,0 +1,9 @@
+{
+  "submodule": "seats-management",
+  "role": "admin",
+  "domain": "admin-seats",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": []
+}

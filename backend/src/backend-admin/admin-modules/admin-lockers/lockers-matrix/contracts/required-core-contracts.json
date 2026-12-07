@@ -1,0 +1,9 @@
+{
+  "submodule": "lockers-matrix",
+  "role": "admin",
+  "domain": "admin-lockers",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": []
+}

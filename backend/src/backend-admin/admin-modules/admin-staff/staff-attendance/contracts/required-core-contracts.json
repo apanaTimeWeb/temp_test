@@ -1,0 +1,9 @@
+{
+  "submodule": "staff-attendance",
+  "role": "admin",
+  "domain": "admin-staff",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": []
+}

@@ -1,0 +1,9 @@
+{
+  "submodule": "members-blacklist",
+  "role": "admin",
+  "domain": "admin-members",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": []
+}

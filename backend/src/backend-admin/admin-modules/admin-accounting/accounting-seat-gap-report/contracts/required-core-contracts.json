@@ -1,0 +1,9 @@
+{
+  "submodule": "accounting-seat-gap-report",
+  "role": "admin",
+  "domain": "admin-accounting",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": []
+}

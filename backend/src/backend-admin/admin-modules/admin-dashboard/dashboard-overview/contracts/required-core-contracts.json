@@ -1,0 +1,9 @@
+{
+  "submodule": "dashboard-overview",
+  "role": "admin",
+  "domain": "admin-dashboard",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": []
+}

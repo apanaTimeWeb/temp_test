@@ -1,0 +1,9 @@
+{
+  "submodule": "assets-register",
+  "role": "admin",
+  "domain": "admin-assets",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": []
+}

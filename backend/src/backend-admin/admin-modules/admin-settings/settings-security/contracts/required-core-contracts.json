@@ -1,0 +1,9 @@
+{
+  "submodule": "settings-security",
+  "role": "admin",
+  "domain": "admin-settings",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": []
+}

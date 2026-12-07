@@ -1,0 +1,9 @@
+{
+  "submodule": "shifts-gap",
+  "role": "admin",
+  "domain": "admin-shifts",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": []
+}

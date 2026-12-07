@@ -1,0 +1,9 @@
+{
+  "submodule": "accounting-expenses",
+  "role": "admin",
+  "domain": "admin-accounting",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": []
+}

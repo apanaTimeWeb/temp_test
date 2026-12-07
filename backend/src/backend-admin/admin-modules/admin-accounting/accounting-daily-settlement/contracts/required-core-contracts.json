@@ -1,0 +1,9 @@
+{
+  "submodule": "accounting-daily-settlement",
+  "role": "admin",
+  "domain": "admin-accounting",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": []
+}

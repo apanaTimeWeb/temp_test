@@ -1,0 +1,9 @@
+{
+  "submodule": "settings-branches",
+  "role": "admin",
+  "domain": "admin-settings",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [],
+  "emittedEvents": [],
+  "consumedEvents": []
+}
