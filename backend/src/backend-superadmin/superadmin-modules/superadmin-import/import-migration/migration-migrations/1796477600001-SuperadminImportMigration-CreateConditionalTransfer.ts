@@ -95,6 +95,7 @@ export class SuperadminImportMigrationCreateConditionalTransfer1796477600001 imp
     await q.query(`CREATE INDEX "IDX_superadmin_import_batches_library_time" ON public.superadmin_import_batches(library_id,created_at)`);
     await q.query(`CREATE INDEX "IDX_superadmin_import_batches_preflight" ON public.superadmin_import_batches(preflight_id,library_id)`);
     await q.query(`CREATE INDEX "IDX_superadmin_import_batches_operator" ON public.superadmin_import_batches(operator_id)`);
+    await q.query(`CREATE INDEX "IDX_superadmin_import_batches_status_time" ON public.superadmin_import_batches(status,created_at)`);
     await q.query(`CREATE TABLE public.superadmin_import_validation_issues (
       id uuid NOT NULL,
       created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,

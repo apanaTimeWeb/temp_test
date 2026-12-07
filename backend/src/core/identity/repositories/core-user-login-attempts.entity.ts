@@ -18,7 +18,7 @@ export class CoreUserLoginAttemptsEntity extends ImmutableBaseEntity {
   @Column({"name":"occurred_at","type":"timestamptz","nullable":false,"comment":"Persisted occurred at value for user_login_attempts records."})
   declare occurredAt: Date;
 
-  @Column({"name":"ip_address","type":"inet","nullable":true,"comment":"Persisted ip address value for user_login_attempts records."})
+  @Column({"name":"ip_address","type":"inet","nullable":true,"select":false,"comment":"Persisted ip address value for user_login_attempts records (excluded from default projections)."})
   declare ipAddress: string | null;
 
   @Column({"name":"device","type":"text","nullable":true,"comment":"Persisted device value for user_login_attempts records."})

@@ -21,6 +21,7 @@ export class SuperadminFeaturesTenantOverridesCreateConditionalOverrides17964772
       CONSTRAINT "CHK_superadmin_tenant_feature_overrides_status" CHECK (override_status IN ('Force_Enabled','Force_Disabled')),
       CONSTRAINT "CHK_superadmin_tenant_feature_overrides_reason" CHECK (length(btrim(reason)) BETWEEN 1 AND 4000),
       CONSTRAINT "CHK_superadmin_tenant_feature_overrides_revision" CHECK (revision >= 0),
+      CONSTRAINT "CHK_sa_tfo_expires_after_created" CHECK (expires_at IS NULL OR expires_at > created_at),
       CONSTRAINT "FK_superadmin_tenant_feature_overrides_library" FOREIGN KEY (library_id) REFERENCES public.libraries(id) ON DELETE RESTRICT,
       CONSTRAINT "FK_superadmin_tenant_feature_overrides_feature" FOREIGN KEY (feature_id) REFERENCES public.feature_definitions(id) ON DELETE RESTRICT,
       CONSTRAINT "FK_superadmin_tenant_feature_overrides_actor" FOREIGN KEY (updated_by_id) REFERENCES public.users(id) ON DELETE RESTRICT

@@ -12,6 +12,7 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Check('CHK_superadmin_plan_feature_entitlements_revision', 'revision >= 0 AND plan_revision >= 0 AND feature_revision >= 0')
 @Index('IDX_superadmin_plan_feature_entitlements_feature', ['featureId'])
 @Index('IDX_superadmin_plan_feature_entitlements_actor', ['updatedById'])
+@Index('IDX_sa_plan_entitlements_plan_active', ['planId', 'allowed'], { where: 'deleted_at IS NULL' })
 export class SuperadminFeaturesOverviewPlanFeatureEntitlementEntity extends BaseMasterEntity {
   @Column({name:'plan_id',type:'uuid',nullable:false,comment:"Persisted plan id value for superadmin_plan_feature_entitlements records."})
   declare planId:string;

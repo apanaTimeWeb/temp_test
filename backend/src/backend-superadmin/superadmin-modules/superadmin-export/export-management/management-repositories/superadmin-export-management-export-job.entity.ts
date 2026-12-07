@@ -21,6 +21,7 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Index('IDX_superadmin_export_jobs_branch', ["libraryId","branchRefId"])
 @Index('IDX_superadmin_export_jobs_actor', ["requestedById"])
 @Index('IDX_superadmin_export_jobs_expiry', ["expiresAt"])
+@Index('IDX_superadmin_export_jobs_status_time', ["status","createdAt"])
 /**
  * Candidate metadata only, no upload parsing, data transfer, rollback or provider authority.
  * All mutations blocked by conditional DDL; no secrets or raw data may be stored.

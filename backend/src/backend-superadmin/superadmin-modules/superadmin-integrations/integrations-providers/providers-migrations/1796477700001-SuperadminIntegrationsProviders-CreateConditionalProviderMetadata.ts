@@ -21,6 +21,7 @@ export class SuperadminIntegrationsProvidersCreateConditionalProviderMetadata179
       CONSTRAINT "CHK_sa_integration_provider_notes" CHECK (notes IS NULL OR length(notes) <= 4000)
     )`);
     await q.query(`CREATE INDEX "IDX_sa_integration_provider_status" ON public.superadmin_integrations_integration_providers(status)`);
+    await q.query(`CREATE INDEX "IDX_sa_integration_provider_cat_env" ON public.superadmin_integrations_integration_providers(category, environment, is_enabled)`);
     await q.query(`CREATE FUNCTION public.block_sa_integration_provider_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Provider authority not activated' USING ERRCODE = '55000'; END; $$`);
     await q.query(`CREATE TRIGGER sa_provider_no_write BEFORE INSERT OR UPDATE OR DELETE ON public.superadmin_integrations_integration_providers FOR EACH STATEMENT EXECUTE FUNCTION public.block_sa_integration_provider_write()`);
     await q.query(`CREATE TRIGGER sa_provider_no_truncate BEFORE TRUNCATE ON public.superadmin_integrations_integration_providers FOR EACH STATEMENT EXECUTE FUNCTION public.block_sa_integration_provider_write()`);

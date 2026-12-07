@@ -7,6 +7,7 @@ import { ImmutableBaseEntity } from '../../../../../core/entities/immutable-base
  */
 @Entity("superadmin_notifications_notification_delivery_attempts")
 @Index("IDX_sa_nt_attempt_0",["attemptedAt"])
+@Index("IDX_sa_nt_attempt_status_time",["status","attemptedAt"])
 @Unique("UQ_sa_nt_attempt_0",["notificationId","channel","attemptNumber"])
 @Check("CHK_sa_nt_attempt_channel","channel IN ('EMAIL','SMS','WHATSAPP')")
 @Check("CHK_sa_nt_attempt_number","attempt_number > 0")

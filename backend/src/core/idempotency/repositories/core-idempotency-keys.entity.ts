@@ -13,6 +13,7 @@ import { BaseMutableEntity } from '../../entities/base-mutable.entity.js';
 @Check("CHK_idempotency_keys_rule_3", "length(btrim(tenant_scope_key)) > 0")
 @Check("CHK_idempotency_keys_rule_4", "length(btrim(endpoint_key)) > 0")
 @Index("IDX_idempotency_keys_actor_id", ["actorId"])
+@Index("IDX_idempotency_keys_expires_at", ["expiresAt"])
 export class CoreIdempotencyKeysEntity extends BaseMutableEntity {
   @Column({"name":"actor_id","type":"uuid","nullable":false,"comment":"Persisted actor id value for idempotency_keys records."})
   declare actorId: string;

@@ -26,6 +26,11 @@ import { CoreIdempotencyCreateDurableIdempotency1796474027911 } from '../idempot
 import { CoreAuditAddChangeEvidence1796478000000 } from '../audit/migrations/master/1796478000000-CoreAudit-AddChangeEvidence.js';
 import { CoreIdentityAddSessionClientMetadata1796479600001 } from '../identity/migrations/master/1796479600001-CoreIdentity-AddSessionClientMetadata.js';
 import { CoreAuditAddDeviceAndDetail1796479600002 } from '../audit/migrations/master/1796479600002-CoreAudit-AddDeviceAndDetail.js';
+import { CoreTenantRegistryAddLibraryUiAndIndexes1796479600003 } from '../tenant-registry/migrations/master/1796479600003-CoreTenantRegistry-AddLibraryUiAndIndexes.js';
+import { CoreIdentityAddUserLockAndSessionIndex1796479600011 } from '../identity/migrations/master/1796479600011-CoreIdentity-AddUserLockAndSessionIndex.js';
+import { CoreAuditAddQueryIndexes1796479600012 } from '../audit/migrations/master/1796479600012-CoreAudit-AddQueryIndexes.js';
+import { CoreEventInfrastructureAddOutboxPollIndex1796479600013 } from '../event-infrastructure/migrations/master/1796479600013-CoreEventInfrastructure-AddOutboxPollIndex.js';
+import { CoreIdempotencyAddExpiryIndex1796479600014 } from '../idempotency/migrations/master/1796479600014-CoreIdempotency-AddExpiryIndex.js';
 
 export const MASTER_CORE_ENTITIES = [
   CoreUsersEntity,
@@ -56,4 +61,9 @@ export const MASTER_CORE_MIGRATIONS = [
   CoreAuditAddChangeEvidence1796478000000,
   CoreIdentityAddSessionClientMetadata1796479600001,
   CoreAuditAddDeviceAndDetail1796479600002,
+  CoreTenantRegistryAddLibraryUiAndIndexes1796479600003,
+  CoreIdentityAddUserLockAndSessionIndex1796479600011,
+  CoreAuditAddQueryIndexes1796479600012,
+  CoreEventInfrastructureAddOutboxPollIndex1796479600013,
+  CoreIdempotencyAddExpiryIndex1796479600014,
 ];

@@ -13,10 +13,16 @@ import { BaseTenantEntity } from '../../../../../core/entities/base-tenant.entit
 @Check('CHK_branches_name', "length(btrim(name)) BETWEEN 2 AND 120")
 @Check('CHK_branches_city', "length(btrim(city)) >= 2")
 @Check('CHK_branches_capacity', "capacity IS NULL OR capacity >= 0")
+@Check('CHK_branches_shifts_count', "shifts_count IS NULL OR shifts_count BETWEEN 1 AND 24")
+@Check('CHK_branches_allowed_modules', "allowed_modules IS NULL OR jsonb_typeof(allowed_modules) = 'object'")
+@Check('CHK_branches_closure_notes', "closure_notes IS NULL OR length(btrim(closure_notes)) >= 5")
 @Check('CHK_branches_status', "status IN ('active','suspended','deactivated','closed')")
 @Check('CHK_branches_revision', "revision >= 0")
 @Index('IDX_branches_gym_id_status', ["gymId","status"])
 @Index('IDX_branches_gym_id_created_at', ["gymId","createdAt"])
+@Index('IDX_branches_gym_active_status', ["gymId","status","createdAt"], { where: "deleted_at IS NULL" })
+@Index('IDX_branches_gym_id_name', ["gymId","name"])
+@Index('IDX_branches_gym_id_city', ["gymId","city"])
 export class SuperadminBranchesOverviewBranchEntity extends BaseTenantEntity {
   @Column({"name":"code","type":"text","nullable":false,"comment":"Persisted code value for branches records."})
   declare code: string;
@@ -53,6 +59,21 @@ export class SuperadminBranchesOverviewBranchEntity extends BaseTenantEntity {
 
   @Column({"name":"capacity","type":"int","nullable":true,"comment":"Persisted capacity value for branches records."})
   declare capacity: number | null;
+
+  @Column({"name":"shifts_count","type":"int","nullable":true,"comment":"Persisted daily operating shifts count for branches records."})
+  declare shiftsCount: number | null;
+
+  @Column({"name":"allowed_modules","type":"jsonb","nullable":true,"comment":"Persisted per-branch enabled operational module flags for branches records."})
+  declare allowedModules: Record<string, boolean> | null;
+
+  @Column({"name":"logo_url","type":"text","nullable":true,"comment":"Persisted branch branding logo URL for branches records."})
+  declare logoUrl: string | null;
+
+  @Column({"name":"closed_at","type":"timestamptz","nullable":true,"comment":"Persisted branch closure timestamp for branches records."})
+  declare closedAt: Date | null;
+
+  @Column({"name":"closure_notes","type":"text","nullable":true,"comment":"Persisted archival and safety clearance notes captured during branch closure."})
+  declare closureNotes: string | null;
 
   @Column({"name":"status","type":"text","nullable":false,"comment":"Persisted status value for branches records."})
   declare status: string;

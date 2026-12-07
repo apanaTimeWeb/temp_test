@@ -12,6 +12,7 @@ import {ImmutableBaseEntity} from '../../../../../core/entities/immutable-base.e
 @Check("CHK_superadmin_accounting_ledger_entries_currency", "currency ~ '^[A-Z]{3}$'")
 @Index("IDX_superadmin_accounting_ledger_entries_journal_scope", ["journalId","gymId","currency"])
 @Index("IDX_superadmin_accounting_ledger_entries_account_scope", ["accountId","gymId","currency"])
+@Index("IDX_sa_ledger_entries_gym_created", ["gymId","createdAt"])
 export class SuperadminAccountingFinancialLedgerEntryEntity extends ImmutableBaseEntity {
   @Column({ ...{"name":"gym_id","type":"uuid","nullable":false} ,comment:"Persisted gymId value for superadmin_accounting_ledger_entries records."})
   declare gymId: string;

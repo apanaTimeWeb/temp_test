@@ -15,6 +15,7 @@ import { BaseMutableEntity } from '../../entities/base-mutable.entity.js';
 @Check("CHK_support_access_grant_time", "updated_at >= created_at")
 @Index("IDX_support_access_grant_ticket_library", ["ticketId", "libraryId"])
 @Index("IDX_support_access_grant_grantee_expiry", ["granteeUserId", "expiresAt"])
+@Index("IDX_support_access_grant_grantor", ["grantorUserId"])
 @Index("IDX_support_access_grant_library", ["libraryId"])
 @Unique("UQ_support_access_grant_audit", ["auditLogId"])
 export class CoreAuthorizationSupportAccessGrantEntity extends BaseMutableEntity {

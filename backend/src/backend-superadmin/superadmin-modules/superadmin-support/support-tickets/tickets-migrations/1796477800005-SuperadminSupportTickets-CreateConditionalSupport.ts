@@ -10,6 +10,8 @@ export class SuperadminSupportTicketsCreateConditionalSupport1796477800005 imple
     await q.query("CREATE INDEX \"IDX_sa_st_ticket_2\" ON public.superadmin_support_tickets(contact_user_id)");
     await q.query("CREATE INDEX \"IDX_sa_st_ticket_3\" ON public.superadmin_support_tickets(resolved_by_id)");
     await q.query("CREATE INDEX \"IDX_sa_st_ticket_4\" ON public.superadmin_support_tickets(status,created_at)");
+    await q.query("CREATE INDEX \"IDX_sa_st_ticket_sla_due\" ON public.superadmin_support_tickets(sla_due_at)");
+    await q.query("CREATE INDEX \"IDX_sa_st_ticket_priority_status\" ON public.superadmin_support_tickets(priority,status)");
     await q.query("CREATE FUNCTION public.block_sa_st_ticket_write() RETURNS trigger LANGUAGE plpgsql AS $ BEGIN RAISE EXCEPTION 'Conditional authority not activated' USING ERRCODE = '55000'; END; $");
     await q.query("CREATE TRIGGER sa_st_ticket_no_write BEFORE INSERT OR UPDATE OR DELETE ON public.superadmin_support_tickets FOR EACH STATEMENT EXECUTE FUNCTION public.block_sa_st_ticket_write()");
     await q.query("CREATE TRIGGER sa_st_ticket_no_truncate BEFORE TRUNCATE ON public.superadmin_support_tickets FOR EACH STATEMENT EXECUTE FUNCTION public.block_sa_st_ticket_write()");

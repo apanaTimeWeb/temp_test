@@ -37,6 +37,7 @@ export class SuperadminDataArchivalRetentionPolicyCreateConditionalResilience179
     await q.query(`COMMENT ON COLUMN public.superadmin_retention_rules.is_enabled IS 'Candidate is enabled; not authoritative until host activation.'`);
     await q.query(`COMMENT ON COLUMN public.superadmin_retention_rules.auto_purge_schedule IS 'Candidate auto purge schedule; not authoritative until host activation.'`);
     await q.query(`COMMENT ON COLUMN public.superadmin_retention_rules.next_run_at IS 'Candidate next run at; not authoritative until host activation.'`);
+    await q.query(`COMMENT ON COLUMN public.superadmin_retention_rules.last_run_at IS 'Last execution timestamp for retention rule parity with RetentionRuleRecord.'`);
     await q.query(`CREATE INDEX "IDX_superadmin_retention_rules_enabled_next" ON public.superadmin_retention_rules(is_enabled,next_run_at)`);
     await q.query(`CREATE TABLE public.superadmin_archive_records (
       id uuid NOT NULL,
@@ -80,6 +81,7 @@ export class SuperadminDataArchivalRetentionPolicyCreateConditionalResilience179
     await q.query(`CREATE INDEX "IDX_superadmin_archive_records_library_time" ON public.superadmin_archive_records(library_id,archived_at)`);
     await q.query(`CREATE INDEX "IDX_superadmin_archive_records_rule" ON public.superadmin_archive_records(retention_rule_id)`);
     await q.query(`CREATE INDEX "IDX_superadmin_archive_records_purge" ON public.superadmin_archive_records(purge_scheduled_at)`);
+    await q.query(`CREATE INDEX "IDX_superadmin_archive_records_type_tier_time" ON public.superadmin_archive_records(entity_type,storage_tier,archived_at)`);
     await q.query(`CREATE TABLE public.superadmin_legal_holds (
       id uuid NOT NULL,
       created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,

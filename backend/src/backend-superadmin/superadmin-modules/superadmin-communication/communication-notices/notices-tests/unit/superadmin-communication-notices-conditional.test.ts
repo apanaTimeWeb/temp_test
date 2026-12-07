@@ -30,7 +30,7 @@ test('entity and migration constraints and indexes agree by name',async()=>{
   const f=runner(true);await new Migration().up(f.q as never);
   const entity=readFileSync(new URL('../../notices-repositories/superadmin-communication-notices-notice.entity.ts',import.meta.url),'utf8');
   const names=[...entity.matchAll(/@Check\('([^']+)'/g),...entity.matchAll(/foreignKeyConstraintName:'([^']+)'/g),...entity.matchAll(/@Index\('([^']+)'/g)].map(m=>m[1]).sort();
-  const ddl=[...f.calls.join('\n').matchAll(/(?:CONSTRAINT|CREATE INDEX) "((?:CHK|FK|IDX)_[^"]+)"/g)].map(m=>m[1]).sort();assert.equal(names.length,8);assert.deepEqual(names,ddl);
+  const ddl=[...f.calls.join('\n').matchAll(/(?:CONSTRAINT|CREATE INDEX) "((?:CHK|FK|IDX)_[^"]+)"/g)].map(m=>m[1]).sort();assert.equal(names.length,9);assert.deepEqual(names,ddl);
 });
 test('rollback locks before emptiness check and refuses nonempty evidence',async()=>{
   const f=runner(true,'Refusing to remove nonempty');await assert.rejects(new Migration().down(f.q as never),/mock failure/);assert.match(f.calls[0],/^LOCK TABLE/);assert.ok(!f.calls.some(s=>s.startsWith('DROP ')));

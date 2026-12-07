@@ -9,6 +9,7 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Entity('superadmin_integrations_integration_providers')
 @Unique('UQ_sa_integration_provider_key_env', ['providerKey', 'environment'])
 @Index('IDX_sa_integration_provider_status', ['status'])
+@Index('IDX_sa_integration_provider_cat_env', ['category', 'environment', 'isEnabled'])
 @Check('CHK_sa_integration_provider_name', 'length(btrim(name)) BETWEEN 1 AND 128')
 @Check('CHK_sa_integration_provider_key', "provider_key ~ '^[a-z][a-z0-9_]{0,63}$'")
 @Check('CHK_sa_integration_provider_category', "category IN ('payment','messaging','email','storage','hardware','biometric')")

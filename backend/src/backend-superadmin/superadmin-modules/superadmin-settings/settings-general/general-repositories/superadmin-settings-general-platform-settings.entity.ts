@@ -42,6 +42,7 @@ export class SuperadminSettingsGeneralPlatformSettingsEntity extends BaseMasterE
   @Column({"name":"upload_restrictions","type":"jsonb","nullable":true,"comment":"Persisted upload restrictions value for superadmin_settings_platform_settings records."}) declare uploadRestrictions: Record<string, unknown> | null;
   @Column({"name":"maintenance_config","type":"jsonb","nullable":true,"comment":"Persisted maintenance config value for superadmin_settings_platform_settings records."}) declare maintenanceConfig: Record<string, unknown> | null;
   @Column({"name":"data_retention_config","type":"jsonb","nullable":true,"comment":"Persisted data retention config value for superadmin_settings_platform_settings records."}) declare dataRetentionConfig: Record<string, unknown> | null;
+  @Column({"name":"subscription_grace_config","type":"jsonb","nullable":true,"comment":"Persisted subscription grace config value for superadmin_settings_platform_settings records."}) declare subscriptionGraceConfig: Record<string, unknown> | null;
   @Column({"name":"api_config","type":"jsonb","nullable":true,"comment":"Persisted api config value for superadmin_settings_platform_settings records."}) declare apiConfig: Record<string, unknown> | null;
   @Column({"name":"revision","type":"integer","comment":"Persisted revision value for superadmin_settings_platform_settings records."}) declare revision: number;
 }

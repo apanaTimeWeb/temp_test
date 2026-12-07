@@ -15,6 +15,7 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Check("CHK_superadmin_saas_promotions_retire", "deleted_at IS NULL OR active = false")
 @Index("IDX_superadmin_saas_promotions_expires_at", ["expiresAt"])
 @Index("IDX_superadmin_saas_promotions_active", ["active"])
+@Index("IDX_sa_promotions_active_expires", ["active", "expiresAt"], { where: "deleted_at IS NULL" })
 export class SuperadminPlansPromotionsPromotionEntity extends BaseMasterEntity {
   @Column({"name":"code","type":"text","nullable":false,"comment":"Persisted code value for superadmin_saas_promotions records."})
   declare code: string;

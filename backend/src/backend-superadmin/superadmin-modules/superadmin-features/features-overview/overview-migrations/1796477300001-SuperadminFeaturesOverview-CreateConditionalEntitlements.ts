@@ -19,6 +19,7 @@ export class SuperadminFeaturesOverviewCreateConditionalEntitlements179647730000
     )`);
     await q.query('CREATE INDEX "IDX_superadmin_plan_feature_entitlements_feature" ON public.superadmin_plan_feature_entitlements(feature_id)');
     await q.query('CREATE INDEX "IDX_superadmin_plan_feature_entitlements_actor" ON public.superadmin_plan_feature_entitlements(updated_by_id)');
+    await q.query('CREATE INDEX "IDX_sa_plan_entitlements_plan_active" ON public.superadmin_plan_feature_entitlements(plan_id, allowed) WHERE deleted_at IS NULL');
     await q.query(`CREATE FUNCTION public.block_plan_feature_entitlement_candidate_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Plan entitlement authority not activated' USING ERRCODE = '55000'; END; $$`);
     await q.query('CREATE TRIGGER candidate_no_write BEFORE INSERT OR UPDATE OR DELETE ON public.superadmin_plan_feature_entitlements FOR EACH STATEMENT EXECUTE FUNCTION public.block_plan_feature_entitlement_candidate_write()');
     await q.query('CREATE TRIGGER candidate_no_truncate BEFORE TRUNCATE ON public.superadmin_plan_feature_entitlements FOR EACH STATEMENT EXECUTE FUNCTION public.block_plan_feature_entitlement_candidate_write()');

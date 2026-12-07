@@ -15,10 +15,14 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Check("CHK_superadmin_saas_subscriptions_discount", "discount_percent IS NULL OR (discount_percent >= 0 AND discount_percent <= 100)")
 @Check("CHK_superadmin_saas_subscriptions_revision", "revision >= 0")
 @Check("CHK_superadmin_saas_subscriptions_retire", "deleted_at IS NULL OR status IN ('CANCELLED','EXPIRED')")
+@Check("CHK_sa_subs_cancelled", "cancelled_at IS NULL OR status IN ('CANCELLED','EXPIRED')")
 @Index("IDX_superadmin_saas_subscriptions_library_id", ["libraryId"])
 @Index("IDX_superadmin_saas_subscriptions_plan_id", ["planId"])
 @Index("IDX_superadmin_saas_subscriptions_status", ["status"])
 @Index("IDX_superadmin_saas_subscriptions_expires_at", ["expiresAt"])
+@Index("IDX_sa_subs_status_expires", ["status", "expiresAt"], { where: "deleted_at IS NULL" })
+@Index("IDX_sa_subs_library_created", ["libraryId", "createdAt"], { where: "deleted_at IS NULL" })
+@Index("IDX_sa_subs_renewal_date", ["renewalDate"], { where: "deleted_at IS NULL" })
 @Index("UQ_superadmin_saas_subscriptions_current_library", ["libraryId"], {"unique":true,"where":"deleted_at IS NULL AND status IN ('TRIAL','ACTIVE','PAST_DUE','GRACE_PERIOD','SUSPENDED')"})
 @Unique("UQ_superadmin_saas_subscriptions_id_library_id", ["id","libraryId"])
 export class SuperadminSubscriptionsOverviewSubscriptionEntity extends BaseMasterEntity {
@@ -57,6 +61,12 @@ export class SuperadminSubscriptionsOverviewSubscriptionEntity extends BaseMaste
 
   @Column({"name":"discount_percent","type":"numeric","nullable":true,"precision":7,"scale":4,"comment":"Persisted discount percent value for superadmin_saas_subscriptions records."})
   declare discountPercent: string | null;
+
+  @Column({"name":"cancelled_at","type":"timestamptz","nullable":true,"comment":"Persisted cancellation timestamp for superadmin_saas_subscriptions records."})
+  declare cancelledAt: Date | null;
+
+  @Column({"name":"cancellation_reason","type":"text","nullable":true,"comment":"Persisted cancellation or suspension audit reason for superadmin_saas_subscriptions records."})
+  declare cancellationReason: string | null;
 
   @Column({"name":"revision","type":"integer","nullable":false,"comment":"Persisted revision value for superadmin_saas_subscriptions records."})
   declare revision: number;

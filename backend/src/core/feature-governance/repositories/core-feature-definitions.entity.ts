@@ -15,6 +15,7 @@ import {BaseMasterEntity} from '../../entities/base-master.entity.js';
 @Check('CHK_feature_definitions_revision', "revision >= 0")
 @Unique('UQ_feature_definitions_key', ["featureKey"])
 @Index('IDX_feature_definitions_category', ["category"])
+@Index('IDX_feature_defs_active_cat', ["category","minimumPlanTier"], { where: "deleted_at IS NULL" })
 
 export class CoreFeatureDefinitionsEntity extends BaseMasterEntity {
   @Column({"name":"feature_key","type":"text","nullable":false,"comment":"Persisted feature key value for feature_definitions records."})

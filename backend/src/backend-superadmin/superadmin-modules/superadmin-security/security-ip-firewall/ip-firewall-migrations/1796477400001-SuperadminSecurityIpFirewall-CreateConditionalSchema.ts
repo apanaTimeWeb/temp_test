@@ -22,6 +22,7 @@ export class SuperadminSecurityIpFirewallCreateConditionalSchema1796477400001 im
     )`);
     await q.query('CREATE INDEX "IDX_superadmin_security_ip_rules_actor" ON public.superadmin_security_ip_rules(added_by_id)');
     await q.query('CREATE INDEX "IDX_superadmin_security_ip_rules_created" ON public.superadmin_security_ip_rules(created_at)');
+    await q.query('CREATE INDEX "IDX_sa_sec_ip_rules_type_active" ON public.superadmin_security_ip_rules(rule_type,created_at) WHERE deleted_at IS NULL');
     await q.query('CREATE UNIQUE INDEX "UQ_superadmin_security_ip_rules_active_range" ON public.superadmin_security_ip_rules(ip_range) WHERE deleted_at IS NULL');
     await q.query(`CREATE FUNCTION public.block_superadmin_security_ip_rules_candidate_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Security authority not activated' USING ERRCODE = '55000'; END; $$`);
     await q.query('CREATE TRIGGER candidate_no_write BEFORE INSERT OR UPDATE OR DELETE ON public.superadmin_security_ip_rules FOR EACH STATEMENT EXECUTE FUNCTION public.block_superadmin_security_ip_rules_candidate_write()');

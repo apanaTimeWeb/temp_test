@@ -28,6 +28,7 @@ export class CoreFeatureGovernanceCreateConditionalDefinitions1796477200001 impl
       CONSTRAINT "UQ_feature_definitions_key" UNIQUE (feature_key)
     )`);
     await q.query('CREATE INDEX "IDX_feature_definitions_category" ON public.feature_definitions(category)');
+    await q.query('CREATE INDEX "IDX_feature_defs_active_cat" ON public.feature_definitions(category, minimum_plan_tier) WHERE deleted_at IS NULL');
 
     await q.query(`CREATE FUNCTION public.block_feature_definitions_candidate_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Feature authority not activated' USING ERRCODE = '55000'; END; $$`);
     await q.query('CREATE TRIGGER candidate_no_write BEFORE INSERT OR UPDATE OR DELETE ON public.feature_definitions FOR EACH STATEMENT EXECUTE FUNCTION public.block_feature_definitions_candidate_write()');

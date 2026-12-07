@@ -12,6 +12,7 @@ import { BaseMasterEntity } from '../../entities/base-master.entity.js';
 @Index("IDX_user_sessions_status", ["status"])
 @Index("IDX_user_sessions_created_at", ["createdAt"])
 @Index("IDX_user_sessions_expires_at", ["expiresAt"])
+@Index("IDX_user_sessions_user_active", ["userId","status","expiresAt"], { where: "deleted_at IS NULL" })
 export class CoreUserSessionsEntity extends BaseMasterEntity {
   @Column({"name":"user_id","type":"uuid","nullable":false,"comment":"Persisted user id value for user_sessions records."})
   declare userId: string;
@@ -19,7 +20,7 @@ export class CoreUserSessionsEntity extends BaseMasterEntity {
   @Column({"name":"device","type":"text","nullable":false,"comment":"Persisted device value for user_sessions records."})
   declare device: string;
 
-  @Column({"name":"ip_address","type":"varchar","length":64,"nullable":true,"comment":"Persisted ip address value for user_sessions records."})
+  @Column({"name":"ip_address","type":"varchar","length":64,"nullable":true,"select":false,"comment":"Persisted ip address value for user_sessions records (excluded from default projections)."})
   declare ipAddress: string | null;
 
   @Column({"name":"browser","type":"text","nullable":true,"comment":"Persisted browser value for user_sessions records."})

@@ -9,6 +9,7 @@ import {BaseMasterEntity} from '../../../../../core/entities/base-master.entity.
 @Check('CHK_superadmin_tenant_feature_overrides_status', "override_status IN ('Force_Enabled','Force_Disabled')")
 @Check('CHK_superadmin_tenant_feature_overrides_reason', "length(btrim(reason)) BETWEEN 1 AND 4000")
 @Check('CHK_superadmin_tenant_feature_overrides_revision', "revision >= 0")
+@Check('CHK_sa_tfo_expires_after_created', "expires_at IS NULL OR expires_at > created_at")
 
 @Index('IDX_superadmin_tenant_feature_overrides_library_feature', ["libraryId","featureId"])
 @Index('IDX_superadmin_tenant_feature_overrides_branch', ["branchRefId"])

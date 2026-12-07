@@ -19,6 +19,7 @@ export class SuperadminCommunicationNoticesCreateConditionalNotices1796477800001
     )`);
     await q.query('CREATE INDEX "IDX_sa_notice_created" ON public.superadmin_communication_notices(created_at)');
     await q.query('CREATE INDEX "IDX_sa_notice_actor" ON public.superadmin_communication_notices(posted_by_id)');
+    await q.query('CREATE INDEX "IDX_sa_notice_valid_till" ON public.superadmin_communication_notices(valid_till)');
     await q.query(`CREATE FUNCTION public.block_sa_notice_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Notice authority not activated' USING ERRCODE = '55000'; END; $$`);
     await q.query('CREATE TRIGGER sa_notice_no_write BEFORE INSERT OR UPDATE OR DELETE ON public.superadmin_communication_notices FOR EACH STATEMENT EXECUTE FUNCTION public.block_sa_notice_write()');
     await q.query('CREATE TRIGGER sa_notice_no_truncate BEFORE TRUNCATE ON public.superadmin_communication_notices FOR EACH STATEMENT EXECUTE FUNCTION public.block_sa_notice_write()');

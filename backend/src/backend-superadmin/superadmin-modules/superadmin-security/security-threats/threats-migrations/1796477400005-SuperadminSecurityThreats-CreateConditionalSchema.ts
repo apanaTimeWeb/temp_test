@@ -14,6 +14,9 @@ export class SuperadminSecurityThreatsCreateConditionalSchema1796477400005 imple
       detected_at timestamptz NOT NULL,
       status text NOT NULL,
       reported_by_id uuid NOT NULL,
+      source_ip inet NULL,
+      target_user_id uuid NULL,
+      reason text NULL,
       revision integer NOT NULL,
       CONSTRAINT "PK_superadmin_security_threat_records" PRIMARY KEY (id),
       CONSTRAINT "CHK_superadmin_security_threat_records_category" CHECK (length(btrim(category)) BETWEEN 1 AND 128),
@@ -21,11 +24,15 @@ export class SuperadminSecurityThreatsCreateConditionalSchema1796477400005 imple
       CONSTRAINT "CHK_superadmin_security_threat_records_status" CHECK (length(btrim(status)) BETWEEN 1 AND 64),
       CONSTRAINT "CHK_superadmin_security_threat_records_revision" CHECK (revision >= 0),
       CONSTRAINT "CHK_superadmin_security_threat_records_not_deleted" CHECK (deleted_at IS NULL),
-      CONSTRAINT "FK_superadmin_security_threat_records_actor" FOREIGN KEY (reported_by_id) REFERENCES public.users(id) ON DELETE RESTRICT
+      CONSTRAINT "CHK_sa_sec_threat_reason" CHECK (reason IS NULL OR length(btrim(reason)) BETWEEN 1 AND 1000),
+      CONSTRAINT "FK_superadmin_security_threat_records_actor" FOREIGN KEY (reported_by_id) REFERENCES public.users(id) ON DELETE RESTRICT,
+      CONSTRAINT "FK_sa_sec_threat_target_user" FOREIGN KEY (target_user_id) REFERENCES public.users(id) ON DELETE RESTRICT
     )`);
     await q.query('CREATE INDEX "IDX_superadmin_security_threat_records_actor" ON public.superadmin_security_threat_records(reported_by_id)');
     await q.query('CREATE INDEX "IDX_superadmin_security_threat_records_status_time" ON public.superadmin_security_threat_records(status,detected_at)');
     await q.query('CREATE INDEX "IDX_superadmin_security_threat_records_detected" ON public.superadmin_security_threat_records(detected_at)');
+    await q.query('CREATE INDEX "IDX_sa_sec_threat_severity_status" ON public.superadmin_security_threat_records(severity,status,detected_at)');
+    await q.query('CREATE INDEX "IDX_sa_sec_threat_target_user" ON public.superadmin_security_threat_records(target_user_id)');
 
     await q.query(`CREATE FUNCTION public.block_superadmin_security_threat_records_candidate_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Security authority not activated' USING ERRCODE = '55000'; END; $$`);
     await q.query('CREATE TRIGGER candidate_no_write BEFORE INSERT OR UPDATE OR DELETE ON public.superadmin_security_threat_records FOR EACH STATEMENT EXECUTE FUNCTION public.block_superadmin_security_threat_records_candidate_write()');

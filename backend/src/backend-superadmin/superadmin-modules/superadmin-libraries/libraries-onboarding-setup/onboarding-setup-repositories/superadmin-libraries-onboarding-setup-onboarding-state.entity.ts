@@ -18,6 +18,7 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Check('CHK_superadmin_libraries_onboarding_setups_workflow', "workflow_view = 'overview'")
 @Index('IDX_superadmin_libraries_onboarding_setups_library_id', ["libraryId"])
 @Index('IDX_superadmin_libraries_onboarding_setups_created_by_id', ["createdById"])
+@Index('IDX_sa_lib_onboarding_creator_active', ["createdById", "createdAt"], { where: "library_id IS NULL AND deleted_at IS NULL" })
 export class SuperadminLibrariesOnboardingSetupOnboardingStateEntity extends BaseMasterEntity {
   @Column({"name":"library_id","type":"uuid","nullable":true,"comment":"Persisted library id value for superadmin_libraries_onboarding_setups records."})
   declare libraryId: string | null;

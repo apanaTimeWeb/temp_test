@@ -12,6 +12,7 @@ import { BaseMutableEntity } from '../../entities/base-mutable.entity.js';
 @Check("CHK_outbox_events_rule_2", "schema_version>0")
 @Index("IDX_outbox_events_status", ["status"])
 @Index("IDX_outbox_events_created_at", ["createdAt"])
+@Index("IDX_outbox_events_status_available", ["status", "availableAt"])
 export class CoreOutboxEventsEntity extends BaseMutableEntity {
   @Column({"name":"event_id","type":"uuid","nullable":false,"comment":"Persisted event id value for outbox_events records."})
   declare eventId: string;

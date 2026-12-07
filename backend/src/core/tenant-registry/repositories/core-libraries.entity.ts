@@ -16,6 +16,9 @@ import { BaseMasterEntity } from '../../entities/base-master.entity.js';
 @Check("CHK_libraries_rule_6", "length(btrim(city)) > 0")
 @Index("IDX_libraries_status", ["status"])
 @Index("IDX_libraries_created_at", ["createdAt"])
+@Index("IDX_libraries_active_status_created", ["status", "createdAt"], { where: "deleted_at IS NULL" })
+@Index("IDX_libraries_city_active", ["city"], { where: "deleted_at IS NULL" })
+@Check("CHK_libraries_manager_modules", "manager_modules IS NULL OR jsonb_typeof(manager_modules) = 'object'")
 export class CoreLibrariesEntity extends BaseMasterEntity {
   @Column({"name":"code","type":"text","nullable":false,"comment":"Persisted code value for libraries records."})
   declare code: string;
@@ -64,6 +67,15 @@ export class CoreLibrariesEntity extends BaseMasterEntity {
 
   @Column({"name":"website_url","type":"text","nullable":true,"comment":"Persisted website url value for libraries records."})
   declare websiteUrl: string | null;
+
+  @Column({"name":"logo_url","type":"text","nullable":true,"comment":"Persisted logo URL value for libraries records."})
+  declare logoUrl: string | null;
+
+  @Column({"name":"admin_panel_enabled","type":"boolean","nullable":false,"default":true,"comment":"Persisted admin panel enabled flag for multi-branch vs manager desk mode on libraries records."})
+  declare adminPanelEnabled: boolean;
+
+  @Column({"name":"manager_modules","type":"jsonb","nullable":true,"comment":"Persisted delegated manager module permission map for libraries records."})
+  declare managerModules: Record<string, boolean> | null;
 
   @OneToMany("CoreTenantDatabaseRegistriesEntity", "libraryIdRelation")
   declare databaseRegistries: unknown[];

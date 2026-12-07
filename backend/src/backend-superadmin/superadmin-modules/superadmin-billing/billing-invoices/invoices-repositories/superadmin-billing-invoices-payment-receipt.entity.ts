@@ -17,6 +17,7 @@ import {ImmutableBaseEntity} from '../../../../../core/entities/immutable-base.e
 @Unique("UQ_superadmin_billing_payment_receipts_journal", ["journalId"])
 @Index("IDX_superadmin_billing_payment_receipts_invoice_scope", ["invoiceId","libraryId","currency"])
 @Index("IDX_superadmin_billing_payment_receipts_library_time", ["libraryId","occurredAt"])
+@Index("IDX_sa_billing_receipts_provider_time", ["providerKey","occurredAt"])
 export class SuperadminBillingInvoicesPaymentReceiptEntity extends ImmutableBaseEntity {
   @Column({"name":"invoice_id","type":"uuid","nullable":false,"comment":"Persisted invoice id value for superadmin_billing_payment_receipts records."})
   declare invoiceId: string;

@@ -34,6 +34,12 @@ export class CoreUsersEntity extends BaseMasterEntity {
   @Column({"name":"password_hash","type":"text","nullable":true,"select":false,"comment":"Persisted password hash value for users records (excluded from default projections)."})
   declare passwordHash: string | null;
 
+  @Column({"name":"locked_at","type":"timestamptz","nullable":true,"comment":"Persisted account lock timestamp for users security control."})
+  declare lockedAt: Date | null;
+
+  @Column({"name":"lock_reason","type":"text","nullable":true,"select":false,"comment":"Persisted security lock reason for users records (excluded from default projections)."})
+  declare lockReason: string | null;
+
   @OneToMany("CoreUserInvitationsEntity", "userIdRelation")
   declare invitations: unknown[];
 

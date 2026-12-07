@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Conditional owner-local metadata; no outbound or retry authority.
-import { Entity, Column, Check, Unique, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
 import { ImmutableBaseEntity } from '../../../../../core/entities/immutable-base.entity.js';
 /**
  * Conditional owner-local metadata; no outbound or retry authority.
@@ -7,6 +7,7 @@ import { ImmutableBaseEntity } from '../../../../../core/entities/immutable-base
  */
 @Entity('superadmin_webhook_deliveries_webhook_delivery_attempts')
 @Unique('UQ_sa_wh_attempt',["deliveryId","attemptNumber"])
+@Index('IDX_sa_wh_attempt_delivery_time',["deliveryId","attemptedAt"])
 @Check('CHK_sa_wh_attempt_number',"attempt_number > 0")
 @Check('CHK_sa_wh_attempt_code',"status_code IS NULL OR status_code BETWEEN 100 AND 599")
 @Check('CHK_sa_wh_attempt_error',"error_code IS NULL OR error_code IN ('TRANSPORT_FAILURE','HTTP_FAILURE','TIMEOUT','POLICY_DENIED')")

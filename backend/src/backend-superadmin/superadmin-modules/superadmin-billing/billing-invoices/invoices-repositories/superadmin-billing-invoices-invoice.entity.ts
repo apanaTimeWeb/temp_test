@@ -12,9 +12,12 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Check("CHK_superadmin_billing_invoices_amounts", "subtotal_minor >= 0 AND discount_minor >= 0 AND discount_minor <= subtotal_minor AND tax_minor >= 0 AND amount_minor >= 0 AND amount_minor::numeric = subtotal_minor::numeric - discount_minor::numeric + tax_minor::numeric")
 @Check("CHK_superadmin_billing_invoices_tax", "(cgst_minor IS NULL AND sgst_minor IS NULL AND igst_minor IS NULL) OR (cgst_minor IS NOT NULL AND sgst_minor IS NOT NULL AND igst_minor IS NULL AND cgst_minor >= 0 AND sgst_minor >= 0 AND cgst_minor::numeric + sgst_minor::numeric = tax_minor::numeric) OR (cgst_minor IS NULL AND sgst_minor IS NULL AND igst_minor IS NOT NULL AND igst_minor >= 0 AND igst_minor = tax_minor)")
 @Check("CHK_superadmin_billing_invoices_revision", "revision >= 0")
+@Check("CHK_sa_invoices_billing_cycle", "billing_cycle IS NULL OR billing_cycle IN ('MONTHLY','HALF_YEARLY','YEARLY')")
 @Unique("UQ_superadmin_billing_invoices_id_library_id_currency", ["id","libraryId","currency"])
 @Index("IDX_superadmin_billing_invoices_library_created", ["libraryId","createdAt"])
 @Index("IDX_superadmin_billing_invoices_subscription_library", ["subscriptionId","libraryId"])
+@Index("IDX_sa_invoices_due_date_active", ["dueDate"], { where: "deleted_at IS NULL" })
+@Index("IDX_sa_invoices_library_created_active", ["libraryId","createdAt"], { where: "deleted_at IS NULL" })
 export class SuperadminBillingInvoicesInvoiceEntity extends BaseMasterEntity {
   @Column({"name":"library_id","type":"uuid","nullable":false,"comment":"Persisted library id value for superadmin_billing_invoices records."})
   declare libraryId: string;
@@ -39,6 +42,9 @@ export class SuperadminBillingInvoicesInvoiceEntity extends BaseMasterEntity {
 
   @Column({"name":"due_date","type":"date","nullable":true,"comment":"Persisted due date value for superadmin_billing_invoices records."})
   declare dueDate: string | null;
+
+  @Column({"name":"billing_cycle","type":"text","nullable":true,"comment":"Persisted billing cycle context (MONTHLY, HALF_YEARLY, YEARLY) for superadmin_billing_invoices records."})
+  declare billingCycle: string | null;
 
   @Column({"name":"subtotal_minor","type":"bigint","nullable":false,"comment":"Persisted subtotal minor value for superadmin_billing_invoices records."})
   declare subtotalMinor: string;

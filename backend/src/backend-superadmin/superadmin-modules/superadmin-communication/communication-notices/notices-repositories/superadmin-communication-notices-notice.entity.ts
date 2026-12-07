@@ -14,6 +14,7 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Check('CHK_sa_notice_times', 'updated_at >= created_at AND (deleted_at IS NULL OR deleted_at >= created_at)')
 @Index('IDX_sa_notice_created', ['createdAt'])
 @Index('IDX_sa_notice_actor', ['postedById'])
+@Index('IDX_sa_notice_valid_till', ['validTill'])
 export class SuperadminCommunicationNoticesNoticeEntity extends BaseMasterEntity {
   @Column({name:'title',type:'text',comment:"Persisted title value for superadmin_communication_notices records."}) declare title: string;
   @Column({name:'message',type:'text',comment:"Persisted message value for superadmin_communication_notices records."}) declare message: string;

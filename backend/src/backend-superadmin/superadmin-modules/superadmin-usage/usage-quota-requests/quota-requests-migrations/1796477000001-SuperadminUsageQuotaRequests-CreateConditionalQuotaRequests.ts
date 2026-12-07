@@ -38,6 +38,7 @@ export class SuperadminUsageQuotaRequestsCreateConditionalQuotaRequests179647700
     await q.query('CREATE INDEX "IDX_superadmin_usage_quota_requests_library_status" ON public.superadmin_usage_quota_requests(library_id,status,submitted_at)');
     await q.query('CREATE INDEX "IDX_superadmin_usage_quota_requests_submitter" ON public.superadmin_usage_quota_requests(submitted_by_id)');
     await q.query('CREATE INDEX "IDX_superadmin_usage_quota_requests_reviewer" ON public.superadmin_usage_quota_requests(reviewed_by_id)');
+    await q.query('CREATE INDEX "IDX_sa_quota_requests_status_res_time" ON public.superadmin_usage_quota_requests(status,resource_type,submitted_at)');
     await q.query(`CREATE FUNCTION public.block_superadmin_quota_candidate_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Quota authority not activated' USING ERRCODE = '55000'; END; $$`);
     await q.query('CREATE TRIGGER quota_candidate_no_write BEFORE INSERT OR UPDATE OR DELETE ON public.superadmin_usage_quota_requests FOR EACH STATEMENT EXECUTE FUNCTION public.block_superadmin_quota_candidate_write()');
     await q.query('CREATE TRIGGER quota_candidate_no_truncate BEFORE TRUNCATE ON public.superadmin_usage_quota_requests FOR EACH STATEMENT EXECUTE FUNCTION public.block_superadmin_quota_candidate_write()');

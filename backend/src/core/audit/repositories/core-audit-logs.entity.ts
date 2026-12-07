@@ -11,6 +11,9 @@ import { ImmutableBaseEntity } from '../../entities/immutable-base.entity.js';
 @Index("IDX_audit_logs_library_id", ["libraryId"])
 @Index("IDX_audit_logs_occurred_at", ["occurredAt"])
 @Index("IDX_audit_logs_created_at", ["createdAt"])
+@Index("IDX_audit_logs_operation_occurred", ["operation", "occurredAt"])
+@Index("IDX_audit_logs_resource_type_id", ["resourceType", "resourceId"])
+@Index("IDX_audit_logs_request_id", ["requestId"])
 export class CoreAuditLogsEntity extends ImmutableBaseEntity {
   @Column({"name":"actor_id","type":"uuid","nullable":true,"comment":"Persisted actor id value for audit_logs records."})
   declare actorId: string | null;

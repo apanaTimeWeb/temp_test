@@ -62,6 +62,7 @@ export class SuperadminExportManagementCreateConditionalTransfer1796477600002 im
     await q.query(`CREATE INDEX "IDX_superadmin_export_jobs_branch" ON public.superadmin_export_jobs(library_id,branch_ref_id)`);
     await q.query(`CREATE INDEX "IDX_superadmin_export_jobs_actor" ON public.superadmin_export_jobs(requested_by_id)`);
     await q.query(`CREATE INDEX "IDX_superadmin_export_jobs_expiry" ON public.superadmin_export_jobs(expires_at)`);
+    await q.query(`CREATE INDEX "IDX_superadmin_export_jobs_status_time" ON public.superadmin_export_jobs(status,created_at)`);
     await q.query(`CREATE FUNCTION public.block_superadmin_export_candidate_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Transfer authority not activated' USING ERRCODE = '55000'; END; $$`);
     await q.query(`CREATE TRIGGER export_candidate_no_write BEFORE INSERT OR UPDATE OR DELETE ON public.superadmin_export_jobs FOR EACH STATEMENT EXECUTE FUNCTION public.block_superadmin_export_candidate_write()`);
     await q.query(`CREATE TRIGGER export_candidate_no_truncate BEFORE TRUNCATE ON public.superadmin_export_jobs FOR EACH STATEMENT EXECUTE FUNCTION public.block_superadmin_export_candidate_write()`);

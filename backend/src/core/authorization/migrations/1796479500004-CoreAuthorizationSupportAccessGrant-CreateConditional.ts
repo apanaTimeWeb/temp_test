@@ -34,6 +34,7 @@ export class CoreAuthorizationSupportAccessGrantCreateConditional1796479500004 i
     )`);
     await q.query('CREATE INDEX "IDX_support_access_grant_ticket_library" ON public.support_access_grants(ticket_id,library_id)');
     await q.query('CREATE INDEX "IDX_support_access_grant_grantee_expiry" ON public.support_access_grants(grantee_user_id,expires_at)');
+    await q.query('CREATE INDEX "IDX_support_access_grant_grantor" ON public.support_access_grants(grantor_user_id)');
     await q.query('CREATE INDEX "IDX_support_access_grant_library" ON public.support_access_grants(library_id)');
     await q.query(`CREATE FUNCTION public.block_support_access_grant_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Conditional authority not activated' USING ERRCODE = '55000'; END; $$`);
     await q.query('CREATE TRIGGER support_access_grant_no_write BEFORE INSERT OR UPDATE OR DELETE ON public.support_access_grants FOR EACH STATEMENT EXECUTE FUNCTION public.block_support_access_grant_write()');

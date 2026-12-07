@@ -14,6 +14,7 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 
 @Index('IDX_superadmin_security_ip_rules_actor', ["addedById"])
 @Index('IDX_superadmin_security_ip_rules_created', ["createdAt"])
+@Index('IDX_sa_sec_ip_rules_type_active', ["ruleType","createdAt"], {where:"deleted_at IS NULL"})
 @Index('UQ_superadmin_security_ip_rules_active_range', ["ipRange"], {unique:true,where:"deleted_at IS NULL"})
 export class SuperadminSecurityIpFirewallIpRuleEntity extends BaseMasterEntity {
   @Column({"name":"ip_range","type":"cidr","nullable":false,"comment":"Persisted ip range value for superadmin_security_ip_rules records."})

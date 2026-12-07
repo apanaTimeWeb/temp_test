@@ -305,6 +305,13 @@
     "src/core/identity/repositories/core-identity-session-revoke.repository.ts",
     "src/core/identity/repositories/core-identity-security-history.repository.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-services/superadmin-users-security-accounts-history-query.service.ts",
-    "src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-services/superadmin-users-security-accounts-session-revoke.service.ts"
+    "src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-services/superadmin-users-security-accounts-session-revoke.service.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-migrations/1796479600004-SuperadminLibrariesOnboardingSetup-AddCreatorActiveIndex.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796479600005-SuperadminBranchesOverview-AddFieldsAndIndexes.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-migrations/1796479600006-SuperadminPlansPricingCatalog-AddCatalogIndexes.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/1796479600007-SuperadminPlansPromotions-AddActiveExpiryIndex.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/1796479600008-SuperadminSubscriptionsOverview-AddLifecycleAndIndexes.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796479600009-SuperadminBillingInvoices-AddBillingCycleAndIndexes.ts",
+    "src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-migrations/1796479600010-SuperadminAccountingFinancialLedger-AddTenantEntryIndex.ts"
   ]
 }

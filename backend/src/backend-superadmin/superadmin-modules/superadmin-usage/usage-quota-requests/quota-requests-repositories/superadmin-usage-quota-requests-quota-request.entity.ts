@@ -15,6 +15,7 @@ import {BaseMasterEntity} from '../../../../../core/entities/base-master.entity.
 @Index('IDX_superadmin_usage_quota_requests_library_status', ['libraryId','status','submittedAt'])
 @Index('IDX_superadmin_usage_quota_requests_submitter', ['submittedById'])
 @Index('IDX_superadmin_usage_quota_requests_reviewer', ['reviewedById'])
+@Index('IDX_sa_quota_requests_status_res_time', ['status','resourceType','submittedAt'])
 export class SuperadminUsageQuotaRequestsQuotaRequestEntity extends BaseMasterEntity {
   @Column({"name":"library_id","type":"uuid","nullable":false,"comment":"Persisted library id value for superadmin_usage_quota_requests records."})
   declare libraryId: string;

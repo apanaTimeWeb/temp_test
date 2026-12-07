@@ -16,6 +16,7 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Index('IDX_superadmin_import_batches_library_time', ["libraryId","createdAt"])
 @Index('IDX_superadmin_import_batches_preflight', ["preflightId","libraryId"])
 @Index('IDX_superadmin_import_batches_operator', ["operatorId"])
+@Index('IDX_superadmin_import_batches_status_time', ["status","createdAt"])
 /**
  * Candidate metadata only, no upload parsing, data transfer, rollback or provider authority.
  * All mutations blocked by conditional DDL; no secrets or raw data may be stored.

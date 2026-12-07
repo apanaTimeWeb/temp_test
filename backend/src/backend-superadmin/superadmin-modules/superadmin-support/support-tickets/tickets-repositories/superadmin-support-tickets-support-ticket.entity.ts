@@ -13,6 +13,8 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
 @Index("IDX_sa_st_ticket_2",["contactUserId"])
 @Index("IDX_sa_st_ticket_3",["resolvedById"])
 @Index("IDX_sa_st_ticket_4",["status","createdAt"])
+@Index("IDX_sa_st_ticket_sla_due",["slaDueAt"])
+@Index("IDX_sa_st_ticket_priority_status",["priority","status"])
 @Check("CHK_sa_st_ticket_subject","length(btrim(subject)) BETWEEN 1 AND 300")
 @Check("CHK_sa_st_ticket_description","length(btrim(description)) BETWEEN 1 AND 20000")
 @Check("CHK_sa_st_ticket_priority","priority IN ('Urgent','High','Medium','Low')")

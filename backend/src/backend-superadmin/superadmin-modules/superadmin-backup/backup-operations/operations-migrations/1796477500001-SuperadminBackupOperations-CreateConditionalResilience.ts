@@ -81,6 +81,7 @@ export class SuperadminBackupOperationsCreateConditionalResilience1796477500001 
     await q.query(`CREATE INDEX "IDX_superadmin_backup_executions_schedule_time" ON public.superadmin_backup_executions(schedule_id,started_at)`);
     await q.query(`CREATE INDEX "IDX_superadmin_backup_executions_library_time" ON public.superadmin_backup_executions(library_id,started_at)`);
     await q.query(`CREATE INDEX "IDX_superadmin_backup_executions_actor" ON public.superadmin_backup_executions(requested_by_id)`);
+    await q.query(`CREATE INDEX "IDX_superadmin_backup_executions_status_time" ON public.superadmin_backup_executions(status,started_at)`);
     await q.query(`CREATE TABLE public.superadmin_backup_snapshots (
       id uuid NOT NULL,
       created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -131,6 +132,7 @@ export class SuperadminBackupOperationsCreateConditionalResilience1796477500001 
     await q.query(`CREATE INDEX "IDX_superadmin_backup_snapshots_execution" ON public.superadmin_backup_snapshots(execution_id)`);
     await q.query(`CREATE INDEX "IDX_superadmin_backup_snapshots_library_time" ON public.superadmin_backup_snapshots(library_id,created_at)`);
     await q.query(`CREATE INDEX "IDX_superadmin_backup_snapshots_expiry" ON public.superadmin_backup_snapshots(retention_expires_at)`);
+    await q.query(`CREATE INDEX "IDX_superadmin_backup_snapshots_verify_time" ON public.superadmin_backup_snapshots(verification_status,created_at)`);
     await q.query(`CREATE FUNCTION public.block_superadmin_backup_candidate_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Resilience authority not activated' USING ERRCODE = '55000'; END; $$`);
     await q.query(`CREATE TRIGGER backup_candidate_no_write BEFORE INSERT OR UPDATE OR DELETE ON public.superadmin_backup_schedules FOR EACH STATEMENT EXECUTE FUNCTION public.block_superadmin_backup_candidate_write()`);
     await q.query(`CREATE TRIGGER backup_candidate_no_truncate BEFORE TRUNCATE ON public.superadmin_backup_schedules FOR EACH STATEMENT EXECUTE FUNCTION public.block_superadmin_backup_candidate_write()`);

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Conditional owner-local metadata; no outbound or retry authority.
-import { Entity, Column, Check, Unique, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
+import { Entity, Column, Check, Index, Unique, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 /**
  * Conditional owner-local metadata; no outbound or retry authority.
@@ -7,6 +7,8 @@ import { BaseMasterEntity } from '../../../../../core/entities/base-master.entit
  */
 @Entity('superadmin_webhook_deliveries_webhook_deliveries')
 @Unique('UQ_sa_wh_delivery',["webhookId","eventId"])
+@Index('IDX_sa_wh_delivery_webhook_time',["webhookId","createdAt"])
+@Index('IDX_sa_wh_delivery_next_retry',["nextRetryAt"])
 @Check('CHK_sa_wh_delivery_counts',"max_attempts > 0 AND attempt_count BETWEEN 0 AND max_attempts")
 @Check('CHK_sa_wh_delivery_code',"status_code IS NULL OR status_code BETWEEN 100 AND 599")
 @Check('CHK_sa_wh_delivery_event',"event_name IN ('tenant.created','tenant.suspended','branch.created','subscription.renewed','subscription.expired','payment.success','payment.failed','attendance.checkin','attendance.biometric_sync','invoice.generated','invoice.overdue','member.admitted','member.expired')")

@@ -9,6 +9,7 @@ import { ImmutableBaseEntity } from '../../../../../core/entities/immutable-base
 @Unique("UQ_sa_promo_redemption_0",["libraryId","idempotencyKey"])
 @Index("IDX_sa_promo_redemption_0",["promotionId"])
 @Index("IDX_sa_promo_redemption_1",["subscriptionId","libraryId"])
+@Index("IDX_sa_promo_redemption_promo_lib",["promotionId","libraryId"])
 @Check("CHK_sa_promo_redemption_redeemed_at","redeemed_at <= created_at")
 export class SuperadminPlansPromotionsPromotionRedemptionEntity extends ImmutableBaseEntity {
   @Column({"name":"promotion_id","type":"uuid","comment":"Persisted promotion id value for superadmin_plans_promotion_redemptions records."}) declare promotionId: string;

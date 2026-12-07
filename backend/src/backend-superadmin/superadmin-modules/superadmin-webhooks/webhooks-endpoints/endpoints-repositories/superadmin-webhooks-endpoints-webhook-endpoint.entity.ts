@@ -1,11 +1,12 @@
 // RESPONSIBILITY: Conditional owner-local metadata; no outbound or retry authority.
-import { Entity, Column, Check } from 'typeorm';
+import { Entity, Column, Check, Index } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 /**
  * Conditional owner-local metadata; no outbound or retry authority.
  * Maps persistence table `superadmin_webhooks_webhook_endpoints`.
  */
 @Entity('superadmin_webhooks_webhook_endpoints')
+@Index('IDX_sa_wh_endpoint_active', ['isActive', 'createdAt'])
 @Check('CHK_sa_wh_endpoint_events',"cardinality(event_names) BETWEEN 1 AND 13 AND array_position(event_names, NULL) IS NULL AND event_names <@ ARRAY['tenant.created','tenant.suspended','branch.created','subscription.renewed','subscription.expired','payment.success','payment.failed','attendance.checkin','attendance.biometric_sync','invoice.generated','invoice.overdue','member.admitted','member.expired']::text[] AND cardinality(event_names) = (CASE WHEN 'tenant.created' = ANY(event_names) THEN 1 ELSE 0 END) + (CASE WHEN 'tenant.suspended' = ANY(event_names) THEN 1 ELSE 0 END) + (CASE WHEN 'branch.created' = ANY(event_names) THEN 1 ELSE 0 END) + (CASE WHEN 'subscription.renewed' = ANY(event_names) THEN 1 ELSE 0 END) + (CASE WHEN 'subscription.expired' = ANY(event_names) THEN 1 ELSE 0 END) + (CASE WHEN 'payment.success' = ANY(event_names) THEN 1 ELSE 0 END) + (CASE WHEN 'payment.failed' = ANY(event_names) THEN 1 ELSE 0 END) + (CASE WHEN 'attendance.checkin' = ANY(event_names) THEN 1 ELSE 0 END) + (CASE WHEN 'attendance.biometric_sync' = ANY(event_names) THEN 1 ELSE 0 END) + (CASE WHEN 'invoice.generated' = ANY(event_names) THEN 1 ELSE 0 END) + (CASE WHEN 'invoice.overdue' = ANY(event_names) THEN 1 ELSE 0 END) + (CASE WHEN 'member.admitted' = ANY(event_names) THEN 1 ELSE 0 END) + (CASE WHEN 'member.expired' = ANY(event_names) THEN 1 ELSE 0 END)")
 @Check('CHK_sa_wh_endpoint_url',"length(url) BETWEEN 1 AND 2048 AND url LIKE 'https://%' AND url !~ '[?#@]'")
 @Check('CHK_sa_wh_endpoint_description',"length(btrim(description)) BETWEEN 1 AND 512")
