@@ -1,4 +1,21 @@
-// RESPONSIBILITY: Reserve the proposed conditional implementation artifact path superadmin-billing-invoices-payment-failure-policy-update-request.dto.ts.
-// FLOW: No runtime execution or registration. Implement only after applicability, ownership and contracts are verified.
-// STRUCTURAL_RESERVATION_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Rule 67: PENDING. Do not infer an API, table, provider, permission or migration from this filename.
+import { z } from 'zod';
+
+export const SuperadminBillingInvoicesPaymentFailurePolicyUpdateSchema = z
+  .object({
+    maxRetries: z.coerce.number().int().min(1).max(10),
+    retryIntervalHours: z.coerce.number().int().min(1).max(168),
+    graceDaysBeforeSuspension: z.coerce.number().int().min(0).max(60),
+    autoSuspendOnFinalFailure: z.boolean(),
+    notifyWhatsappOnFailure: z.boolean(),
+    notifyEmailOnFailure: z.boolean(),
+  })
+  .strict();
+
+export class SuperadminBillingInvoicesPaymentFailurePolicyUpdateRequestDto {
+  declare maxRetries: number;
+  declare retryIntervalHours: number;
+  declare graceDaysBeforeSuspension: number;
+  declare autoSuspendOnFinalFailure: boolean;
+  declare notifyWhatsappOnFailure: boolean;
+  declare notifyEmailOnFailure: boolean;
+}

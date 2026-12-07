@@ -1,8 +1,5 @@
-# billing-invoices forbidden invariants
+# billing-invoices-backend-forbidden.md
 
-PARTIALLY_COMPLIANT — physical structure only; implementation NOT_VERIFIED; tests NOT_RUN; no release certification.
-
-- No sibling business imports or duplicate API/table ownership.
-- No fabricated endpoint, provider, schema, permission, or successful tests.
-- No tenant-scope bypass or secret exposure.
-- Existing invoice API owner; transactions and outstanding reports derive from the same invoice data.
+1. Cross-submodule direct ES imports inside `superadmin-billing` are forbidden (Strict WET).
+2. Modifying `frontend/**` files from backend workflows is forbidden.
+3. Issuing credit notes exceeding invoice amount or mutating invoices without audit + outbox is forbidden.

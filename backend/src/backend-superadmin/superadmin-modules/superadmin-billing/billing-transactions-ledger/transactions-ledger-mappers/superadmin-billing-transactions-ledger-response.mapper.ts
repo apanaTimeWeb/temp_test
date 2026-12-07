@@ -1,4 +1,16 @@
-// RESPONSIBILITY: Reserved structural artifact superadmin-billing-transactions-ledger-response.mapper.ts.
-// FLOW: Transactions tab renders liveInvoices from the existing invoice query; separate read projection, no new transaction endpoint.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Injectable } from '@nestjs/common';
+import { computeTransactionsLedgerProjection } from '../transactions-ledger-domain/superadmin-billing-transactions-ledger-read-model.domain.ts';
+import type { SuperadminBillingTransactionsLedgerProjectionResponseDto } from '../transactions-ledger-dto/superadmin-billing-transactions-ledger-projection-response.dto.ts';
+import type { SuperadminPaymentTransactionRecord } from '../transactions-ledger-types/superadmin-billing-transactions-ledger-types.ts';
+
+@Injectable()
+export class SuperadminBillingTransactionsLedgerResponseMapper {
+  toProjectionResponse(
+    items: readonly SuperadminPaymentTransactionRecord[],
+  ): SuperadminBillingTransactionsLedgerProjectionResponseDto {
+    return {
+      projection: computeTransactionsLedgerProjection(items),
+      generatedAt: new Date().toISOString(),
+    };
+  }
+}

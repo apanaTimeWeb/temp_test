@@ -1,3 +1,35 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-billing-invoices-filter.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { z } from 'zod';
+import {
+  SUPERADMIN_BILLING_CYCLES,
+  SUPERADMIN_BILLING_INVOICES_LIMITS,
+  SUPERADMIN_BILLING_INVOICE_STATUSES,
+} from '../invoices-constants/superadmin-billing-invoices-constants.ts';
+
+export const SuperadminBillingInvoicesFilterSchema = z.object({
+  search: z.string().trim().max(120).optional(),
+  status: z.enum([...SUPERADMIN_BILLING_INVOICE_STATUSES, 'ALL']).optional(),
+  billingCycle: z.enum([...SUPERADMIN_BILLING_CYCLES, 'ALL']).optional(),
+  gateway: z.enum(['Razorpay', 'Stripe', 'UPI', 'Direct Transfer', 'ALL']).optional(),
+  page: z.coerce.number().int().min(1).default(SUPERADMIN_BILLING_INVOICES_LIMITS.DEFAULT_PAGE),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(SUPERADMIN_BILLING_INVOICES_LIMITS.MAX_LIMIT)
+    .default(SUPERADMIN_BILLING_INVOICES_LIMITS.DEFAULT_LIMIT),
+  format: z.enum(['json', 'rag']).optional(),
+});
+
+export type SuperadminBillingInvoicesFilterInput = z.infer<
+  typeof SuperadminBillingInvoicesFilterSchema
+>;
+
+export class SuperadminBillingInvoicesFilterDto {
+  search?: string;
+  status?: (typeof SUPERADMIN_BILLING_INVOICE_STATUSES)[number] | 'ALL';
+  billingCycle?: (typeof SUPERADMIN_BILLING_CYCLES)[number] | 'ALL';
+  gateway?: 'Razorpay' | 'Stripe' | 'UPI' | 'Direct Transfer' | 'ALL';
+  page = SUPERADMIN_BILLING_INVOICES_LIMITS.DEFAULT_PAGE;
+  limit = SUPERADMIN_BILLING_INVOICES_LIMITS.DEFAULT_LIMIT;
+  format?: 'json' | 'rag';
+}

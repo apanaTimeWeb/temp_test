@@ -1,3 +1,18 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-billing.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { BillingInvoicesModule } from './billing-invoices/billing-invoices.module.ts';
+import { BillingOutstandingRevenueReportsModule } from './billing-outstanding-revenue-reports/billing-outstanding-revenue-reports.module.ts';
+import { BillingTransactionsLedgerModule } from './billing-transactions-ledger/billing-transactions-ledger.module.ts';
+
+@Module({
+  imports: [
+    BillingInvoicesModule,
+    BillingOutstandingRevenueReportsModule,
+    BillingTransactionsLedgerModule,
+  ],
+  exports: [
+    BillingInvoicesModule,
+    BillingOutstandingRevenueReportsModule,
+    BillingTransactionsLedgerModule,
+  ],
+})
+export class SuperadminBillingModule {}

@@ -1,4 +1,16 @@
-// RESPONSIBILITY: Reserved structural artifact billing-transactions-ledger.module.ts.
-// FLOW: No NestJS module registration until source implementation is authorized and verified.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Module } from '@nestjs/common';
+import { SuperadminBillingTransactionsLedgerQueryController } from './transactions-ledger-controllers/superadmin-billing-transactions-ledger-query.controller.ts';
+import { SuperadminBillingTransactionsLedgerResponseMapper } from './transactions-ledger-mappers/superadmin-billing-transactions-ledger-response.mapper.ts';
+import { SuperadminBillingTransactionsLedgerReadRepository } from './transactions-ledger-repositories/superadmin-billing-transactions-ledger-read.repository.ts';
+import { SuperadminBillingTransactionsLedgerQueryService } from './transactions-ledger-services/superadmin-billing-transactions-ledger-query.service.ts';
+
+@Module({
+  controllers: [SuperadminBillingTransactionsLedgerQueryController],
+  providers: [
+    SuperadminBillingTransactionsLedgerReadRepository,
+    SuperadminBillingTransactionsLedgerResponseMapper,
+    SuperadminBillingTransactionsLedgerQueryService,
+  ],
+  exports: [SuperadminBillingTransactionsLedgerQueryService],
+})
+export class BillingTransactionsLedgerModule {}

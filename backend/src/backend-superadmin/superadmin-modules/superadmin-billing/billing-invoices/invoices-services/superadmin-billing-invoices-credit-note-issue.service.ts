@@ -1,4 +1,103 @@
-// RESPONSIBILITY: Reserve the proposed conditional implementation artifact path superadmin-billing-invoices-credit-note-issue.service.ts.
-// FLOW: No runtime execution or registration. Implement only after applicability, ownership and contracts are verified.
-// STRUCTURAL_RESERVATION_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Rule 67: PENDING. Do not infer an API, table, provider, permission or migration from this filename.
+import { Injectable, Optional } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import {
+  createBillingInvoicesCoreStubs,
+  type BillingInvoicesAuditPort,
+  type BillingInvoicesIdempotencyPort,
+  type BillingInvoicesOutboxPort,
+} from '../contracts/core-contracts.stub.ts';
+import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '../invoices-constants/superadmin-billing-invoices-constants.ts';
+import { SUPERADMIN_BILLING_INVOICES_EVENTS } from '../invoices-constants/superadmin-billing-invoices-events.constants.ts';
+import type { SuperadminBillingInvoicesCommandResponseDto } from '../invoices-dto/superadmin-billing-invoices-command-response.dto.ts';
+import { SuperadminBillingInvoicesCreditNoteIssueSchema } from '../invoices-dto/superadmin-billing-invoices-credit-note-issue-request.dto.ts';
+import {
+  SuperadminBillingInvoicesNotFoundException,
+  SuperadminBillingInvoicesValidationException,
+} from '../invoices-exceptions/superadmin-billing-invoices-exceptions.ts';
+import { SuperadminBillingInvoicesResponseMapper } from '../invoices-mappers/superadmin-billing-invoices-response.mapper.ts';
+import { SuperadminBillingInvoicesSearchRepository } from '../invoices-repositories/superadmin-billing-invoices-search.repository.ts';
+import type {
+  SuperadminBillingActorContext,
+  SuperadminBillingInvoiceRecord,
+} from '../invoices-types/superadmin-billing-invoices-types.ts';
+import { SuperadminBillingInvoicesAuthorizationService } from './superadmin-billing-invoices-authorization.service.ts';
+
+@Injectable()
+export class SuperadminBillingInvoicesCreditNoteIssueService {
+  private readonly stubs = createBillingInvoicesCoreStubs();
+
+  constructor(
+    private readonly auth: SuperadminBillingInvoicesAuthorizationService,
+    private readonly repository: SuperadminBillingInvoicesSearchRepository,
+    private readonly responseMapper: SuperadminBillingInvoicesResponseMapper,
+    @Optional() private readonly idempotency?: BillingInvoicesIdempotencyPort,
+    @Optional() private readonly audit?: BillingInvoicesAuditPort,
+    @Optional() private readonly outbox?: BillingInvoicesOutboxPort,
+  ) {}
+
+  async execute(
+    actor: SuperadminBillingActorContext,
+    rawInput: unknown,
+    idempotencyKey?: string,
+  ): Promise<SuperadminBillingInvoicesCommandResponseDto> {
+    this.auth.assertAuthorized(actor, SUPERADMIN_BILLING_INVOICES_PERMISSIONS.CREDIT_NOTE_ISSUE);
+    const parsed = SuperadminBillingInvoicesCreditNoteIssueSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      throw new SuperadminBillingInvoicesValidationException(parsed.error.message);
+    }
+
+    const input = parsed.data;
+    const key = idempotencyKey?.trim() || `${input.invoiceId}:cn:${randomUUID()}`;
+    const runner = this.idempotency ?? this.stubs.idempotency;
+
+    return runner.execute(key, 'billing.invoices.credit_note', async () => {
+      const existing = this.repository.findByIdOrNumber(input.invoiceId);
+      if (!existing) {
+        throw new SuperadminBillingInvoicesNotFoundException(input.invoiceId);
+      }
+      if (input.creditAmount > existing.amount) {
+        throw new SuperadminBillingInvoicesValidationException(
+          'BILLING.INVOICES.CREDIT_EXCEEDS_INVOICE_AMOUNT',
+        );
+      }
+
+      const creditNoteId = `CN-2026-${String(Math.floor(1000 + Math.random() * 9000))}`;
+      const nextBalance = Math.max(
+        0,
+        Math.round((existing.balanceDue - input.creditAmount) * 100) / 100,
+      );
+      const nextRevision = existing.revision + 1;
+      const now = new Date().toISOString();
+
+      const updated: SuperadminBillingInvoiceRecord = Object.freeze({
+        ...existing,
+        creditNoteId,
+        balanceDue: nextBalance,
+        status: nextBalance === 0 && input.creditAmount === existing.amount ? 'Refunded' : existing.status,
+        revision: nextRevision,
+        updatedAt: now,
+      });
+
+      this.repository.save(updated);
+
+      await (this.audit ?? this.stubs.audit).record({
+        actor,
+        operation: SUPERADMIN_BILLING_INVOICES_EVENTS.CREDIT_NOTE_ISSUED,
+        resourceId: existing.id,
+        payload: { creditNoteId, creditAmount: input.creditAmount, reason: input.reason },
+      });
+      await (this.outbox ?? this.stubs.outbox).publish(
+        SUPERADMIN_BILLING_INVOICES_EVENTS.CREDIT_NOTE_ISSUED,
+        existing.id,
+        { creditNoteId, revision: nextRevision },
+      );
+
+      return this.responseMapper.toCommandResponse({
+        operation: 'credit_note_issue',
+        invoice: updated,
+        idempotencyKey: key,
+        eventType: SUPERADMIN_BILLING_INVOICES_EVENTS.CREDIT_NOTE_ISSUED,
+      });
+    });
+  }
+}

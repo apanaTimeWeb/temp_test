@@ -1,4 +1,16 @@
-// RESPONSIBILITY: Reserved structural artifact superadmin-billing-outstanding-revenue-reports-response.mapper.ts.
-// FLOW: Reports tab receives liveInvoices; separate read projection without a new reporting endpoint.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Injectable } from '@nestjs/common';
+import { computeOutstandingRevenueProjection } from '../outstanding-revenue-reports-domain/superadmin-billing-outstanding-revenue-reports-read-model.domain.ts';
+import type { SuperadminBillingOutstandingRevenueReportsProjectionResponseDto } from '../outstanding-revenue-reports-dto/superadmin-billing-outstanding-revenue-reports-projection-response.dto.ts';
+import type { OutstandingRevenueBucketRecord } from '../outstanding-revenue-reports-types/superadmin-billing-outstanding-revenue-reports-types.ts';
+
+@Injectable()
+export class SuperadminBillingOutstandingRevenueReportsResponseMapper {
+  toProjectionResponse(
+    items: readonly OutstandingRevenueBucketRecord[],
+  ): SuperadminBillingOutstandingRevenueReportsProjectionResponseDto {
+    return {
+      projection: computeOutstandingRevenueProjection(items),
+      generatedAt: new Date().toISOString(),
+    };
+  }
+}

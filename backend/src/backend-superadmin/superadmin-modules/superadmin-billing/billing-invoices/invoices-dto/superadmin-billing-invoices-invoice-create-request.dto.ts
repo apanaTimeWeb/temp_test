@@ -1,3 +1,58 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-billing-invoices-invoice-create-request.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { z } from 'zod';
+import {
+  SUPERADMIN_BILLING_CYCLES,
+  SUPERADMIN_BILLING_INVOICES_LIMITS,
+  SUPERADMIN_BILLING_INVOICE_STATUSES,
+  SUPERADMIN_BILLING_TAX_TYPES,
+} from '../invoices-constants/superadmin-billing-invoices-constants.ts';
+
+export const SuperadminBillingInvoicesCreateRequestSchema = z
+  .object({
+    invoiceId: z
+      .string()
+      .trim()
+      .regex(/^INV-2026-\d{4}$/, 'Invoice format must be INV-2026-XXXX'),
+    tenant: z.string().trim().min(2).max(SUPERADMIN_BILLING_INVOICES_LIMITS.MAX_TENANT_LENGTH),
+    legalName: z.string().trim().max(SUPERADMIN_BILLING_INVOICES_LIMITS.MAX_LEGAL_NAME_LENGTH).optional(),
+    billingAddress: z
+      .string()
+      .trim()
+      .max(SUPERADMIN_BILLING_INVOICES_LIMITS.MAX_ADDRESS_LENGTH)
+      .optional(),
+    cityStatePin: z.string().trim().max(100).optional(),
+    gst: z.string().trim().length(SUPERADMIN_BILLING_INVOICES_LIMITS.GSTIN_LENGTH).optional(),
+    subtotal: z.coerce.number().positive(),
+    discount: z.coerce.number().nonnegative().default(0),
+    taxType: z.enum(SUPERADMIN_BILLING_TAX_TYPES),
+    method: z.string().trim().min(1),
+    status: z.enum(SUPERADMIN_BILLING_INVOICE_STATUSES),
+    billingCycle: z.enum(SUPERADMIN_BILLING_CYCLES),
+    email: z.string().trim().email().optional(),
+    phone: z.string().trim().max(30).optional(),
+    libraryId: z.string().uuid().optional(),
+    gateway: z.enum(['Razorpay', 'Stripe', 'UPI', 'Direct Transfer']).optional(),
+  })
+  .strict();
+
+export type SuperadminBillingInvoicesCreateRequestInput = z.infer<
+  typeof SuperadminBillingInvoicesCreateRequestSchema
+>;
+
+export class SuperadminBillingInvoicesInvoiceCreateRequestDto {
+  declare invoiceId: string;
+  declare tenant: string;
+  legalName?: string;
+  billingAddress?: string;
+  cityStatePin?: string;
+  gst?: string;
+  declare subtotal: number;
+  discount = 0;
+  declare taxType: 'intra' | 'inter';
+  declare method: string;
+  declare status: (typeof SUPERADMIN_BILLING_INVOICE_STATUSES)[number];
+  declare billingCycle: (typeof SUPERADMIN_BILLING_CYCLES)[number];
+  email?: string;
+  phone?: string;
+  libraryId?: string;
+  gateway?: 'Razorpay' | 'Stripe' | 'UPI' | 'Direct Transfer';
+}

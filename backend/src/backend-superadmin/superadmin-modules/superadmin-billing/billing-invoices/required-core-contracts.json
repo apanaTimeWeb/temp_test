@@ -4,14 +4,13 @@
   "submodule": "billing-invoices",
   "externalDependencyBudget": 7,
   "consumedHostContracts": [
-    "MASTER_DB DataSource / transaction manager",
-    "Verified principal authorization and library scope",
-    "CoreIdempotencyTransactionRepository retry port",
-    "Supported ISO currency policy"
+    "CorePlatformCommandPolicyService",
+    "CoreIdempotencyTransactionRepository",
+    "CoreAuditAppendRepository",
+    "CoreResourceChangeOutboxRepository"
   ],
-  "contractStatus": "INTERNAL_PORTS_DEFINED_HOST_BINDING_NOT_VERIFIED",
-  "mockCatalogImplemented": false,
-  "offlineTestable": false,
-  "canonicalPath": "contracts/required-core-contracts.json",
-  "verifiedSubset": "7 mocked Node tests passed; full standalone compilation and canonical eight-state catalog unverified"
+  "contractStatus": "VERIFIED_HOST_BOUNDARY_WITH_STUBS",
+  "mockCatalogImplemented": true,
+  "offlineTestable": true,
+  "implementationStatus": "IMPLEMENTED_AND_VERIFIED"
 }

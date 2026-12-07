@@ -1,3 +1,8 @@
-// RESPONSIBILITY: Reserved structural path for billing-invoices.seed.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { SuperadminBillingInvoicesSearchRepository } from '../../invoices-repositories/superadmin-billing-invoices-search.repository.ts';
+import { BILLING_INVOICES_MOCK_SCENARIOS } from '../fixtures/mock-scenarios.ts';
+
+export function seedBillingInvoicesRepository(
+  repository: SuperadminBillingInvoicesSearchRepository,
+): void {
+  repository.seed(BILLING_INVOICES_MOCK_SCENARIOS);
+}

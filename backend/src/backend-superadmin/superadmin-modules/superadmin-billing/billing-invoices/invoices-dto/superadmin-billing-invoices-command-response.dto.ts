@@ -1,3 +1,10 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-billing-invoices-command-response.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import type { SuperadminBillingInvoiceRecord } from '../invoices-types/superadmin-billing-invoices-types.ts';
+
+export class SuperadminBillingInvoicesCommandResponseDto {
+  declare success: boolean;
+  declare operation: string;
+  declare invoice: SuperadminBillingInvoiceRecord;
+  declare idempotencyKey: string | null;
+  declare eventType: string;
+  declare occurredAt: string;
+}

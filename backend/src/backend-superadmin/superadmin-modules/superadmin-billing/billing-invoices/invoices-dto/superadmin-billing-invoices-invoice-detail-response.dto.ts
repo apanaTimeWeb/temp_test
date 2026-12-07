@@ -1,3 +1,8 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-billing-invoices-invoice-detail-response.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import type { BillingInvoiceLedgerEntryProjection } from '../invoices-domain/superadmin-billing-invoices-financial-ledger-entry.domain.ts';
+import type { SuperadminBillingInvoiceRecord } from '../invoices-types/superadmin-billing-invoices-types.ts';
+
+export class SuperadminBillingInvoicesInvoiceDetailResponseDto {
+  declare invoice: SuperadminBillingInvoiceRecord;
+  declare ledgerEntries: readonly BillingInvoiceLedgerEntryProjection[];
+  declare generatedAt: string;
+}

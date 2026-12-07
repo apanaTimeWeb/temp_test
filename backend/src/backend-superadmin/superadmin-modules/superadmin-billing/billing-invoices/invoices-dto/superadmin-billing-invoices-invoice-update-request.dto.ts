@@ -1,3 +1,24 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-billing-invoices-invoice-update-request.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { z } from 'zod';
+import { SUPERADMIN_BILLING_INVOICE_STATUSES } from '../invoices-constants/superadmin-billing-invoices-constants.ts';
+
+export const SuperadminBillingInvoicesUpdateRequestSchema = z
+  .object({
+    status: z.enum(SUPERADMIN_BILLING_INVOICE_STATUSES).optional(),
+    paidAmount: z.coerce.number().min(0).optional(),
+    method: z.string().trim().min(1).optional(),
+    gateway: z.enum(['Razorpay', 'Stripe', 'UPI', 'Direct Transfer']).optional(),
+    failureReason: z.string().trim().max(500).optional(),
+    webhookVerified: z.boolean().optional(),
+    expectedRevision: z.coerce.number().int().min(0).optional(),
+  })
+  .strict();
+
+export class SuperadminBillingInvoicesInvoiceUpdateRequestDto {
+  status?: (typeof SUPERADMIN_BILLING_INVOICE_STATUSES)[number];
+  paidAmount?: number;
+  method?: string;
+  gateway?: 'Razorpay' | 'Stripe' | 'UPI' | 'Direct Transfer';
+  failureReason?: string;
+  webhookVerified?: boolean;
+  expectedRevision?: number;
+}

@@ -1,3 +1,13 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-billing-invoices-invoice-list-response.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import type {
+  SuperadminBillingInvoiceRecord,
+  SuperadminBillingInvoicesKpiSummary,
+} from '../invoices-types/superadmin-billing-invoices-types.ts';
+
+export class SuperadminBillingInvoicesInvoiceListResponseDto {
+  declare items: readonly SuperadminBillingInvoiceRecord[];
+  declare total: number;
+  declare page: number;
+  declare limit: number;
+  declare summary: SuperadminBillingInvoicesKpiSummary;
+  declare generatedAt: string;
+}

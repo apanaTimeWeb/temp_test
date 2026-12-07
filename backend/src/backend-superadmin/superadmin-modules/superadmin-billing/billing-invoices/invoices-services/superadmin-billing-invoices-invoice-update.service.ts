@@ -1,3 +1,114 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-billing-invoices-invoice-update.service.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Injectable, Optional } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import {
+  createBillingInvoicesCoreStubs,
+  type BillingInvoicesAuditPort,
+  type BillingInvoicesIdempotencyPort,
+  type BillingInvoicesOutboxPort,
+} from '../contracts/core-contracts.stub.ts';
+import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '../invoices-constants/superadmin-billing-invoices-constants.ts';
+import { SUPERADMIN_BILLING_INVOICES_EVENTS } from '../invoices-constants/superadmin-billing-invoices-events.constants.ts';
+import type { SuperadminBillingInvoicesCommandResponseDto } from '../invoices-dto/superadmin-billing-invoices-command-response.dto.ts';
+import { SuperadminBillingInvoicesUpdateRequestSchema } from '../invoices-dto/superadmin-billing-invoices-invoice-update-request.dto.ts';
+import {
+  SuperadminBillingInvoicesConflictException,
+  SuperadminBillingInvoicesNotFoundException,
+  SuperadminBillingInvoicesValidationException,
+} from '../invoices-exceptions/superadmin-billing-invoices-exceptions.ts';
+import { SuperadminBillingInvoicesResponseMapper } from '../invoices-mappers/superadmin-billing-invoices-response.mapper.ts';
+import { SuperadminBillingInvoicesSearchRepository } from '../invoices-repositories/superadmin-billing-invoices-search.repository.ts';
+import type {
+  SuperadminBillingActorContext,
+  SuperadminBillingInvoiceRecord,
+} from '../invoices-types/superadmin-billing-invoices-types.ts';
+import { SuperadminBillingInvoicesAuthorizationService } from './superadmin-billing-invoices-authorization.service.ts';
+
+@Injectable()
+export class SuperadminBillingInvoicesInvoiceUpdateService {
+  private readonly stubs = createBillingInvoicesCoreStubs();
+
+  constructor(
+    private readonly auth: SuperadminBillingInvoicesAuthorizationService,
+    private readonly repository: SuperadminBillingInvoicesSearchRepository,
+    private readonly responseMapper: SuperadminBillingInvoicesResponseMapper,
+    @Optional() private readonly idempotency?: BillingInvoicesIdempotencyPort,
+    @Optional() private readonly audit?: BillingInvoicesAuditPort,
+    @Optional() private readonly outbox?: BillingInvoicesOutboxPort,
+  ) {}
+
+  async execute(
+    actor: SuperadminBillingActorContext,
+    invoiceId: string,
+    rawInput: unknown,
+    idempotencyKey?: string,
+  ): Promise<SuperadminBillingInvoicesCommandResponseDto> {
+    this.auth.assertAuthorized(actor, SUPERADMIN_BILLING_INVOICES_PERMISSIONS.UPDATE);
+    const parsed = SuperadminBillingInvoicesUpdateRequestSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      throw new SuperadminBillingInvoicesValidationException(parsed.error.message);
+    }
+
+    const input = parsed.data;
+    const key = idempotencyKey?.trim() || `${invoiceId}:${randomUUID()}`;
+    const runner = this.idempotency ?? this.stubs.idempotency;
+
+    return runner.execute(key, 'billing.invoices.update', async () => {
+      const existing = this.repository.findByIdOrNumber(invoiceId.trim());
+      if (!existing) {
+        throw new SuperadminBillingInvoicesNotFoundException(invoiceId);
+      }
+      if (
+        typeof input.expectedRevision === 'number' &&
+        input.expectedRevision !== existing.revision
+      ) {
+        throw new SuperadminBillingInvoicesConflictException(
+          `BILLING.INVOICES.REVISION_MISMATCH:expected=${input.expectedRevision}:actual=${existing.revision}`,
+        );
+      }
+
+      const paidAmount =
+        typeof input.paidAmount === 'number'
+          ? Math.min(existing.amount, input.paidAmount)
+          : input.status === 'Paid'
+            ? existing.amount
+            : existing.paidAmount;
+      const balanceDue = Math.max(0, Math.round((existing.amount - paidAmount) * 100) / 100);
+      const nextRevision = existing.revision + 1;
+      const now = new Date().toISOString();
+
+      const updated: SuperadminBillingInvoiceRecord = Object.freeze({
+        ...existing,
+        status: input.status ?? existing.status,
+        paidAmount,
+        balanceDue,
+        method: input.method ?? existing.method,
+        gateway: input.gateway ?? existing.gateway,
+        failureReason: input.failureReason ?? existing.failureReason,
+        webhookVerified: input.webhookVerified ?? existing.webhookVerified,
+        revision: nextRevision,
+        updatedAt: now,
+      });
+
+      this.repository.save(updated);
+
+      await (this.audit ?? this.stubs.audit).record({
+        actor,
+        operation: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_UPDATED,
+        resourceId: existing.id,
+        payload: { revision: nextRevision, status: updated.status },
+      });
+      await (this.outbox ?? this.stubs.outbox).publish(
+        SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_UPDATED,
+        existing.id,
+        { revision: nextRevision },
+      );
+
+      return this.responseMapper.toCommandResponse({
+        operation: 'update',
+        invoice: updated,
+        idempotencyKey: key,
+        eventType: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_UPDATED,
+      });
+    });
+  }
+}

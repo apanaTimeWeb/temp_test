@@ -1,4 +1,16 @@
-// RESPONSIBILITY: Reserved structural artifact billing-outstanding-revenue-reports.module.ts.
-// FLOW: No NestJS module registration until source implementation is authorized and verified.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Module } from '@nestjs/common';
+import { SuperadminBillingOutstandingRevenueReportsQueryController } from './outstanding-revenue-reports-controllers/superadmin-billing-outstanding-revenue-reports-query.controller.ts';
+import { SuperadminBillingOutstandingRevenueReportsResponseMapper } from './outstanding-revenue-reports-mappers/superadmin-billing-outstanding-revenue-reports-response.mapper.ts';
+import { SuperadminBillingOutstandingRevenueReportsReadRepository } from './outstanding-revenue-reports-repositories/superadmin-billing-outstanding-revenue-reports-read.repository.ts';
+import { SuperadminBillingOutstandingRevenueReportsQueryService } from './outstanding-revenue-reports-services/superadmin-billing-outstanding-revenue-reports-query.service.ts';
+
+@Module({
+  controllers: [SuperadminBillingOutstandingRevenueReportsQueryController],
+  providers: [
+    SuperadminBillingOutstandingRevenueReportsReadRepository,
+    SuperadminBillingOutstandingRevenueReportsResponseMapper,
+    SuperadminBillingOutstandingRevenueReportsQueryService,
+  ],
+  exports: [SuperadminBillingOutstandingRevenueReportsQueryService],
+})
+export class BillingOutstandingRevenueReportsModule {}

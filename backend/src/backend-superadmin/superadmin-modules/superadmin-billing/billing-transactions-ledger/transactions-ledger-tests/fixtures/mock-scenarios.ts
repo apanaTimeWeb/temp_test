@@ -1,4 +1,44 @@
-// RESPONSIBILITY: Reserved structural artifact mock-scenarios.ts.
-// FLOW: Standalone behavioral verification pending; no mocked pass.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import type { SuperadminPaymentTransactionRecord } from '../../transactions-ledger-types/superadmin-billing-transactions-ledger-types.ts';
+
+export const TRANSACTIONS_LEDGER_MOCK_SCENARIOS: readonly SuperadminPaymentTransactionRecord[] = [
+  {
+    id: 'TXN-2026-0001',
+    invoiceId: 'INV-2026-0001',
+    tenant: 'Takshila Central Library',
+    date: '2026-06-01T10:00:00.000Z',
+    amount: 5900,
+    fee: 118,
+    netAmount: 5782,
+    method: 'UPI',
+    gateway: 'Razorpay',
+    utr: 'UTR600001',
+    status: 'Success',
+  },
+  {
+    id: 'TXN-2026-0002',
+    invoiceId: 'INV-2026-0005',
+    tenant: 'Chanakya Civil Desk',
+    date: '2026-06-12T10:00:00.000Z',
+    amount: 2360,
+    fee: 0,
+    netAmount: 0,
+    method: 'Card',
+    gateway: 'Razorpay',
+    utr: 'UTR600002',
+    status: 'Failed',
+    failureReason: 'INSUFFICIENT_FUNDS',
+  },
+  {
+    id: 'TXN-2026-0003',
+    invoiceId: 'INV-2026-0006',
+    tenant: 'Aryabhatta Study Zone',
+    date: '2026-05-25T10:00:00.000Z',
+    amount: 1180,
+    fee: 24,
+    netAmount: 1156,
+    method: 'Card',
+    gateway: 'Stripe',
+    utr: 'UTR600003',
+    status: 'Refunded',
+  },
+];

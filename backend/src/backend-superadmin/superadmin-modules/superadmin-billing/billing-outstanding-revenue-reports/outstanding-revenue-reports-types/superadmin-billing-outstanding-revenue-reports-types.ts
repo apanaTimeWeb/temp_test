@@ -1,0 +1,20 @@
+export interface OutstandingRevenueBucketRecord {
+  readonly libraryId: string;
+  readonly tenant: string;
+  readonly invoiceId: string;
+  readonly dueDate: string;
+  readonly daysOverdue: number;
+  readonly agingBucket: '0-7d' | '8-30d' | '31-60d' | '60+d';
+  readonly outstandingAmount: number;
+  readonly status: 'Overdue' | 'Partially Paid' | 'Failed';
+}
+
+export interface OutstandingRevenueProjection {
+  readonly totalOutstandingAmount: number;
+  readonly overdueAccountsCount: number;
+  readonly bucket0To7Days: number;
+  readonly bucket8To30Days: number;
+  readonly bucket31To60Days: number;
+  readonly bucket60PlusDays: number;
+  readonly items: readonly OutstandingRevenueBucketRecord[];
+}

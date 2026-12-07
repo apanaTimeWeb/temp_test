@@ -1,0 +1,26 @@
+import { Injectable } from '@nestjs/common';
+
+export interface AccountingLedgerJournalSummary {
+  readonly journalId: string;
+  readonly libraryId: string;
+  readonly referenceType: string;
+  readonly referenceId: string;
+  readonly totalDebitMinor: string;
+  readonly totalCreditMinor: string;
+  readonly currency: string;
+  readonly postedAt: string;
+}
+
+@Injectable()
+export class SuperadminAccountingFinancialLedgerReadRepository {
+  private journals: AccountingLedgerJournalSummary[] = [];
+
+  seed(journals: readonly AccountingLedgerJournalSummary[]): void {
+    this.journals = [...journals];
+  }
+
+  listJournals(libraryId?: string): readonly AccountingLedgerJournalSummary[] {
+    if (!libraryId) return this.journals;
+    return this.journals.filter((j) => j.libraryId === libraryId);
+  }
+}

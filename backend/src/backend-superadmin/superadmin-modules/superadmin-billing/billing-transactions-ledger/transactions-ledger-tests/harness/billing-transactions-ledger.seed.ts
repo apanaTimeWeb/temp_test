@@ -1,4 +1,8 @@
-// RESPONSIBILITY: Reserved structural artifact billing-transactions-ledger.seed.ts.
-// FLOW: Standalone behavioral verification pending; no mocked pass.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { SuperadminBillingTransactionsLedgerReadRepository } from '../../transactions-ledger-repositories/superadmin-billing-transactions-ledger-read.repository.ts';
+import { TRANSACTIONS_LEDGER_MOCK_SCENARIOS } from '../fixtures/mock-scenarios.ts';
+
+export function seedTransactionsLedgerRepository(
+  repository: SuperadminBillingTransactionsLedgerReadRepository,
+): void {
+  repository.seed(TRANSACTIONS_LEDGER_MOCK_SCENARIOS);
+}

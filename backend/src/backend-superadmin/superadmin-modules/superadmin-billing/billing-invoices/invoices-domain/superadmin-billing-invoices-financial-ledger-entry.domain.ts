@@ -1,4 +1,37 @@
-// RESPONSIBILITY: Reserve the proposed conditional implementation artifact path superadmin-billing-invoices-financial-ledger-entry.domain.ts.
-// FLOW: No runtime execution or registration. Implement only after applicability, ownership and contracts are verified.
-// STRUCTURAL_RESERVATION_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Rule 67: PENDING. Do not infer an API, table, provider, permission or migration from this filename.
+export interface BillingInvoiceLedgerEntryProjection {
+  readonly entryId: string;
+  readonly invoiceId: string;
+  readonly accountCode: string;
+  readonly direction: 'DEBIT' | 'CREDIT';
+  readonly amountMinor: string;
+  readonly currency: string;
+  readonly postedAt: string;
+}
+
+export function buildInvoiceLedgerEntries(input: {
+  invoiceId: string;
+  amount: number;
+  postedAt: string;
+}): readonly BillingInvoiceLedgerEntryProjection[] {
+  const minor = String(Math.round(input.amount * 100));
+  return Object.freeze([
+    {
+      entryId: `${input.invoiceId}:ar-debit`,
+      invoiceId: input.invoiceId,
+      accountCode: '1100_ACCOUNTS_RECEIVABLE',
+      direction: 'DEBIT',
+      amountMinor: minor,
+      currency: 'INR',
+      postedAt: input.postedAt,
+    },
+    {
+      entryId: `${input.invoiceId}:rev-credit`,
+      invoiceId: input.invoiceId,
+      accountCode: '4000_SUBSCRIPTION_REVENUE',
+      direction: 'CREDIT',
+      amountMinor: minor,
+      currency: 'INR',
+      postedAt: input.postedAt,
+    },
+  ]);
+}
