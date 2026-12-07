@@ -6,10 +6,11 @@ import type {DataSource} from 'typeorm';
 import {CoreHostHealthController} from './core/host/controllers/core-host-health.controller.ts';
 import {readPlansHostConfig} from './core/host/config/core-plans-host.config.ts';
 import {CoreHostReadinessService} from './core/host/services/core-host-readiness.service.ts';
+import {BackendPublicAuthModule} from './backend-public-auth/backend-public-auth.module.ts';
 @Module({})
 export class AppModule {
  static register(source:DataSource,plans:DynamicModule,readiness:CoreHostReadinessService,libraries?:DynamicModule):DynamicModule {
   if(!source.isInitialized||source.options.type!=='postgres')throw Error('HOST.DATABASE.UNAVAILABLE');
-  return {module:AppModule,imports:[ConfigModule.forRoot({ignoreEnvFile:true,cache:true,validate:env=>{readPlansHostConfig(env);return env;}}),TypeOrmModule.forRootAsync({useFactory:()=>source.options,dataSourceFactory:async()=>source}),plans,...(libraries?[libraries]:[])],controllers:[CoreHostHealthController],providers:[{provide:CoreHostReadinessService,useValue:readiness}]};
+  return {module:AppModule,imports:[ConfigModule.forRoot({ignoreEnvFile:true,cache:true,validate:env=>{readPlansHostConfig(env);return env;}}),TypeOrmModule.forRootAsync({useFactory:()=>source.options,dataSourceFactory:async()=>source}),plans,BackendPublicAuthModule,...(libraries?[libraries]:[])],controllers:[CoreHostHealthController],providers:[{provide:CoreHostReadinessService,useValue:readiness}]};
  }
 }

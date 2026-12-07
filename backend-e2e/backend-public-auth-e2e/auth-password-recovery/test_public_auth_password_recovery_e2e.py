@@ -5,7 +5,7 @@ import pytest
 import requests
 
 BASE_URL = os.getenv("E2E_API_BASE_URL", "http://127.0.0.1:4000")
-ENDPOINT = f"{BASE_URL}/api/v1/auth/forgot-password"
+ENDPOINT = f"{BASE_URL}/auth/forgot-password"
 
 
 class TestPublicAuthPasswordRecoveryE2E:

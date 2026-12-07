@@ -8,7 +8,7 @@ export class CoreApiExceptionFilter implements ExceptionFilter {
   const response=host.switchToHttp().getResponse<{headersSent:boolean;status(code:number):{json(body:unknown):void};setHeader(name:string,value:string):void}>();
   if(response.headersSent)return;
   const requestId=newRequestId();let error=exception;
-  if(exception instanceof HttpException){const status=exception.getStatus();error=new Error(status===400?'VALIDATION.DTO.FAILED':status===401?'AUTH.TOKEN.INVALID':status===403?'AUTH.PLATFORM.FORBIDDEN':status===404?'PLANS.RESOURCE.NOT_FOUND':status===429?'RATE_LIMIT.REQUEST.EXCEEDED':status===413?'HTTP.BODY.TOO_LARGE':'SYSTEM.REQUEST.FAILED');}
+  if(exception instanceof HttpException){const status=exception.getStatus();error=new Error(status===400?'VALIDATION.DTO.FAILED':status===401?'AUTH.TOKEN.INVALID':status===403?'AUTH.PLATFORM.FORBIDDEN':status===404?'PLANS.RESOURCE.NOT_FOUND':status===409?'PLANS.REVISION.CONFLICT':status===429?'RATE_LIMIT.REQUEST.EXCEEDED':status===413?'HTTP.BODY.TOO_LARGE':status===503?'RATE_LIMIT.BACKEND.UNAVAILABLE':'SYSTEM.REQUEST.FAILED');}
   const body=apiFailure(error,requestId);response.setHeader('Cache-Control','no-store');response.setHeader('X-Request-Id',requestId);response.status(body.statusCode).json(body);
  }
 }
