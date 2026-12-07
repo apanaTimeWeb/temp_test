@@ -70,7 +70,15 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
         app.use((req: { method?: string; originalUrl?: string; url?: string }, res: { statusCode?: number; on?(ev: string, cb: () => void): void }, next: () => void) => {
             const startedAt = Date.now();
             res.on?.('finish', () => {
-                httpLogger.log(`${req.method ?? 'GET'} ${req.originalUrl ?? req.url ?? '/'} ${res.statusCode ?? 200} - ${Date.now() - startedAt}ms`);
+                const status = res.statusCode ?? 200;
+                const msg = `${req.method ?? 'GET'} ${req.originalUrl ?? req.url ?? '/'} ${status} - ${Date.now() - startedAt}ms`;
+                if (status >= 500) {
+                    httpLogger.error(msg);
+                } else if (status >= 400) {
+                    httpLogger.warn(msg);
+                } else {
+                    httpLogger.log(msg);
+                }
             });
             next();
         });
