@@ -1,3 +1,8 @@
-// RESPONSIBILITY: Reserved structural path for subscriptions-active-subscribers.seed.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { SuperadminSubscriptionsActiveSubscribersReadRepository } from '../../active-subscribers-repositories/superadmin-subscriptions-active-subscribers-read.repository.ts';
+import { ACTIVE_SUBSCRIBERS_MOCK_SCENARIOS } from '../fixtures/mock-scenarios.ts';
+
+export function seedActiveSubscribersRepository(
+  repository: SuperadminSubscriptionsActiveSubscribersReadRepository,
+): void {
+  repository.seed(ACTIVE_SUBSCRIBERS_MOCK_SCENARIOS);
+}

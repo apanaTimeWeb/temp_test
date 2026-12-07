@@ -1,4 +1,29 @@
-// RESPONSIBILITY: Reserve the proposed conditional implementation artifact path superadmin-subscriptions-active-subscribers-bulk-whatsapp-dispatch-request.dto.ts.
-// FLOW: No runtime execution or registration. Implement only after applicability, ownership and contracts are verified.
-// STRUCTURAL_RESERVATION_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Rule 67: PENDING. Do not infer an API, table, provider, permission or migration from this filename.
+import { z } from 'zod';
+import { SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS } from '../active-subscribers-constants/superadmin-subscriptions-active-subscribers-constants.ts';
+
+export const SuperadminActiveSubscribersBulkWhatsappDispatchSchema = z
+  .object({
+    subscriberIds: z
+      .array(z.string().trim().min(1))
+      .min(1)
+      .max(SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.MAX_BULK_RECIPIENTS),
+    templateKey: z.string().trim().min(1).max(80),
+    message: z
+      .string()
+      .trim()
+      .min(1)
+      .max(SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.MAX_MESSAGE_LENGTH),
+    includeOverdueOnly: z.boolean().default(false),
+  })
+  .strict();
+
+export type SuperadminActiveSubscribersBulkWhatsappDispatchInput = z.infer<
+  typeof SuperadminActiveSubscribersBulkWhatsappDispatchSchema
+>;
+
+export class SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchRequestDto {
+  declare subscriberIds: string[];
+  declare templateKey: string;
+  declare message: string;
+  includeOverdueOnly = false;
+}

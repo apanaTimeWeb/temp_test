@@ -1,4 +1,15 @@
-// RESPONSIBILITY: Reserve the proposed conditional implementation artifact path superadmin-subscriptions-overview-subscription-history-request.dto.ts.
-// FLOW: No runtime execution or registration. Implement only after applicability, ownership and contracts are verified.
-// STRUCTURAL_RESERVATION_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Rule 67: PENDING. Do not infer an API, table, provider, permission or migration from this filename.
+import { z } from 'zod';
+
+export const SuperadminSubscriptionsOverviewHistoryRequestSchema = z.object({
+  subscriptionId: z.string().trim().min(1),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+});
+
+export type SuperadminSubscriptionsOverviewHistoryRequestInput = z.infer<
+  typeof SuperadminSubscriptionsOverviewHistoryRequestSchema
+>;
+
+export class SuperadminSubscriptionsOverviewSubscriptionHistoryRequestDto {
+  declare subscriptionId: string;
+  limit = 25;
+}

@@ -1,3 +1,13 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-subscriptions-active-subscribers-active-subscribers-response.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import type {
+  SuperadminActiveSubscriberRecord,
+  SuperadminActiveSubscribersKpiSummary,
+} from '../active-subscribers-types/superadmin-subscriptions-active-subscribers-types.ts';
+
+export class SuperadminSubscriptionsActiveSubscribersActiveSubscribersResponseDto {
+  declare items: readonly SuperadminActiveSubscriberRecord[];
+  declare total: number;
+  declare page: number;
+  declare limit: number;
+  declare summary: SuperadminActiveSubscribersKpiSummary;
+  declare generatedAt: string;
+}

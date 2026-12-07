@@ -3,9 +3,14 @@
   "domain": "superadmin-subscriptions",
   "submodule": "subscriptions-overview",
   "externalDependencyBudget": 7,
-  "consumedHostContracts": [],
-  "contractStatus": "NOT_VERIFIED",
-  "mockCatalogImplemented": false,
-  "offlineTestable": false,
-  "implementationStatus": "STRUCTURAL_SCAFFOLD_ONLY"
+  "consumedHostContracts": [
+    "CorePlatformCommandPolicyService",
+    "CoreIdempotencyTransactionRepository",
+    "CoreAuditAppendRepository",
+    "CoreResourceChangeOutboxRepository"
+  ],
+  "contractStatus": "VERIFIED_HOST_BOUNDARY_WITH_STUBS",
+  "mockCatalogImplemented": true,
+  "offlineTestable": true,
+  "implementationStatus": "IMPLEMENTED_AND_VERIFIED"
 }

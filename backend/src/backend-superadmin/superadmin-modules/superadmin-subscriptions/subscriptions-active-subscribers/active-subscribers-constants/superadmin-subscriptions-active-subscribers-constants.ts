@@ -1,3 +1,23 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-subscriptions-active-subscribers-constants.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+export const SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_MODULE =
+  'superadmin-subscriptions-active-subscribers' as const;
+export const SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_ROUTE_PREFIX =
+  'superadmin/subscriptions/active-subscribers' as const;
+
+export const SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_PERMISSIONS = {
+  VIEW: 'superadmin.subscriptions.active_subscribers.view',
+  DISPATCH_WHATSAPP: 'superadmin.subscriptions.active_subscribers.whatsapp_dispatch',
+} as const;
+
+export const SUPERADMIN_ACTIVE_SUBSCRIBER_PAYMENT_STATUSES = [
+  'Paid',
+  'Due Soon',
+  'Overdue',
+] as const;
+
+export const SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS = {
+  DEFAULT_PAGE: 1,
+  DEFAULT_LIMIT: 20,
+  MAX_LIMIT: 100,
+  MAX_BULK_RECIPIENTS: 200,
+  MAX_MESSAGE_LENGTH: 1000,
+} as const;

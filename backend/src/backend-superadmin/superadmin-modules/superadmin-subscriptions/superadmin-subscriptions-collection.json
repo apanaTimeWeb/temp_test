@@ -1,8 +1,70 @@
 {
   "info": {
-    "name": "superadmin-subscriptions",
-    "description": "Structural reservation only. No routes or runnable requests until Rule 67 contract freeze.",
+    "name": "Superadmin Subscriptions API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "item": []
+  "item": [
+    {
+      "name": "Overview - List Subscriptions",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/superadmin/subscriptions/overview?page=1&limit=20"
+      }
+    },
+    {
+      "name": "Overview - List Subscriptions (RAG)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/superadmin/subscriptions/overview?format=rag"
+      }
+    },
+    {
+      "name": "Overview - KPI Summary",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/superadmin/subscriptions/overview/summary"
+      }
+    },
+    {
+      "name": "Overview - Create Subscription",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "x-idempotency-key", "value": "{{$guid}}" }],
+        "url": "{{baseUrl}}/superadmin/subscriptions/overview",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenant\":\"Nalanda Hub\",\"email\":\"billing@nalanda.org\",\"plan\":\"Pro\",\"cycle\":\"Monthly\",\"customPrice\":1999,\"branchesCount\":3,\"isTrial\":false}"
+        }
+      }
+    },
+    {
+      "name": "Overview - Apply Lifecycle Action",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/superadmin/subscriptions/overview/actions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"subscriptionId\":\"10000000-0000-4000-8000-000000000001\",\"plan\":\"Enterprise\",\"cycle\":\"Yearly\",\"mrr\":4999,\"status\":\"Grace Period\",\"gracePeriodDays\":10,\"autoRenewal\":true}"
+        }
+      }
+    },
+    {
+      "name": "Active Subscribers - List",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/superadmin/subscriptions/active-subscribers?page=1&limit=20"
+      }
+    },
+    {
+      "name": "Active Subscribers - Bulk WhatsApp Dispatch",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/superadmin/subscriptions/active-subscribers/whatsapp-dispatch",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"subscriberIds\":[\"sub-act-03\",\"sub-act-07\"],\"templateKey\":\"OVERDUE_REMINDER_V1\",\"message\":\"Payment overdue reminder\",\"includeOverdueOnly\":true}"
+        }
+      }
+    }
+  ]
 }

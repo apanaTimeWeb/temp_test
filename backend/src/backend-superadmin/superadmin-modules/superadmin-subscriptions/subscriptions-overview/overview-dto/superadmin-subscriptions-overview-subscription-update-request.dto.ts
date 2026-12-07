@@ -1,3 +1,44 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-subscriptions-overview-subscription-update-request.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { z } from 'zod';
+import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS } from '../overview-constants/superadmin-subscriptions-overview-constants.ts';
+
+export const SuperadminSubscriptionsOverviewUpdateRequestSchema = z
+  .object({
+    plan: z.string().trim().min(1).max(80).optional(),
+    cycle: z.enum(['Monthly', 'Yearly']).optional(),
+    mrr: z.coerce.number().min(0).optional(),
+    gracePeriodDays: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_GRACE_PERIOD_DAYS)
+      .optional(),
+    autoRenewal: z.boolean().optional(),
+    discountPercent: z.coerce
+      .number()
+      .min(0)
+      .max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_DISCOUNT_PERCENT)
+      .optional(),
+    branchesCount: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.MAX_BRANCHES_COUNT)
+      .optional(),
+    expectedRevision: z.coerce.number().int().min(0).optional(),
+  })
+  .strict();
+
+export type SuperadminSubscriptionsOverviewUpdateRequestInput = z.infer<
+  typeof SuperadminSubscriptionsOverviewUpdateRequestSchema
+>;
+
+export class SuperadminSubscriptionsOverviewSubscriptionUpdateRequestDto {
+  plan?: string;
+  cycle?: 'Monthly' | 'Yearly';
+  mrr?: number;
+  gracePeriodDays?: number;
+  autoRenewal?: boolean;
+  discountPercent?: number;
+  branchesCount?: number;
+  expectedRevision?: number;
+}

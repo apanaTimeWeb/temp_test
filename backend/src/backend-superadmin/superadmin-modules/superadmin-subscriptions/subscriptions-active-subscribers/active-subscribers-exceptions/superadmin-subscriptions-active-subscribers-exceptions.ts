@@ -1,3 +1,13 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-subscriptions-active-subscribers-exceptions.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
+
+export class SuperadminActiveSubscribersForbiddenException extends ForbiddenException {
+  constructor(message = 'SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.FORBIDDEN') {
+    super(message);
+  }
+}
+
+export class SuperadminActiveSubscribersValidationException extends BadRequestException {
+  constructor(message = 'SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.VALIDATION_FAILED') {
+    super(message);
+  }
+}
