@@ -1,3 +1,10 @@
-// RESPONSIBILITY: Reserved structural path for communication-notices.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { SuperadminCommunicationNoticesController } from './notices-controllers/superadmin-communication-notices.controller.ts';
+import { SuperadminCommunicationNoticesService } from './notices-services/superadmin-communication-notices.service.ts';
+
+@Module({
+  controllers: [SuperadminCommunicationNoticesController],
+  providers: [SuperadminCommunicationNoticesService],
+  exports: [SuperadminCommunicationNoticesService],
+})
+export class CommunicationNoticesModule {}

@@ -1,4 +1,21 @@
-// RESPONSIBILITY: Reserved structural artifact superadmin-notifications.module.ts.
-// FLOW: Pure aggregator registration pending; no runtime wiring.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Module } from '@nestjs/common';
+import { NotificationsDeliveryLogsModule } from './notifications-delivery-logs/notifications-delivery-logs.module.ts';
+import { NotificationsOverviewDispatchModule } from './notifications-overview-dispatch/notifications-overview-dispatch.module.ts';
+import { NotificationsTemplatesModule } from './notifications-templates/notifications-templates.module.ts';
+import { NotificationsUsageModule } from './notifications-usage/notifications-usage.module.ts';
+
+@Module({
+  imports: [
+    NotificationsOverviewDispatchModule,
+    NotificationsTemplatesModule,
+    NotificationsDeliveryLogsModule,
+    NotificationsUsageModule,
+  ],
+  exports: [
+    NotificationsOverviewDispatchModule,
+    NotificationsTemplatesModule,
+    NotificationsDeliveryLogsModule,
+    NotificationsUsageModule,
+  ],
+})
+export class SuperadminNotificationsModule {}

@@ -1,4 +1,10 @@
-// RESPONSIBILITY: Reserved structural artifact notifications-overview-dispatch.module.ts.
-// FLOW: No NestJS module registration until source implementation is authorized and verified.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Module } from '@nestjs/common';
+import { SuperadminNotificationsOverviewDispatchController } from './overview-dispatch-controllers/superadmin-notifications-overview-dispatch.controller.ts';
+import { SuperadminNotificationsOverviewDispatchService } from './overview-dispatch-services/superadmin-notifications-overview-dispatch.service.ts';
+
+@Module({
+  controllers: [SuperadminNotificationsOverviewDispatchController],
+  providers: [SuperadminNotificationsOverviewDispatchService],
+  exports: [SuperadminNotificationsOverviewDispatchService],
+})
+export class NotificationsOverviewDispatchModule {}

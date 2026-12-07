@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { SuperadminCommunicationNoticesService } from '../../notices-services/superadmin-communication-notices.service.ts';
+
+test('communication-notices publishes notice, lists, and emits RAG output', () => {
+  const service = new SuperadminCommunicationNoticesService();
+  const actor = {
+    actorId: 'superadmin-1',
+    roleId: 'SUPERADMIN',
+    permissions: ['superadmin.communication.notices.view', 'superadmin.communication.notices.create'],
+  };
+
+  const published = service.publish(actor, {
+    title: 'Scheduled Maintenance Window',
+    message: 'Platform maintenance will occur Sunday 2 AM IST.',
+    validTill: '2026-12-31',
+    targetLibrariesCount: 42,
+  });
+  assert.equal(published.status, 'ACTIVE');
+
+  const rag = service.list(actor, 'rag');
+  assert.ok('format' in rag && rag.format === 'rag');
+  assert.match(rag.document, /Scheduled Maintenance Window/);
+});

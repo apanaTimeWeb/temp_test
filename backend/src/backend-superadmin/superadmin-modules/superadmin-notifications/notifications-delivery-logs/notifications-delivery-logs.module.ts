@@ -1,4 +1,10 @@
-// RESPONSIBILITY: Reserved structural artifact notifications-delivery-logs.module.ts.
-// FLOW: No NestJS module registration until source implementation is authorized and verified.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Module } from '@nestjs/common';
+import { SuperadminNotificationsDeliveryLogsController } from './delivery-logs-controllers/superadmin-notifications-delivery-logs.controller.ts';
+import { SuperadminNotificationsDeliveryLogsService } from './delivery-logs-services/superadmin-notifications-delivery-logs.service.ts';
+
+@Module({
+  controllers: [SuperadminNotificationsDeliveryLogsController],
+  providers: [SuperadminNotificationsDeliveryLogsService],
+  exports: [SuperadminNotificationsDeliveryLogsService],
+})
+export class NotificationsDeliveryLogsModule {}

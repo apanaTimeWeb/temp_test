@@ -1,4 +1,10 @@
-// RESPONSIBILITY: Reserved structural artifact notifications-templates.module.ts.
-// FLOW: No NestJS module registration until source implementation is authorized and verified.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Module } from '@nestjs/common';
+import { SuperadminNotificationsTemplatesController } from './templates-controllers/superadmin-notifications-templates.controller.ts';
+import { SuperadminNotificationsTemplatesService } from './templates-services/superadmin-notifications-templates.service.ts';
+
+@Module({
+  controllers: [SuperadminNotificationsTemplatesController],
+  providers: [SuperadminNotificationsTemplatesService],
+  exports: [SuperadminNotificationsTemplatesService],
+})
+export class NotificationsTemplatesModule {}
