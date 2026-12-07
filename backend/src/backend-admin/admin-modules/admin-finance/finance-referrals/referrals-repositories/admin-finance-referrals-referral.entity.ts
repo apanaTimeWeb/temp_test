@@ -2,6 +2,7 @@
 // FLOW: AdminFinanceReferralsRepository -> AdminFinanceReferralsReferralEntity -> PostgreSQL (admin_referrals).
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { AdminMembersDirectoryMemberEntity } from '../../../admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 import { AdminFinanceReferralsPayoutVoucherEntity } from './admin-finance-referrals-payout-voucher.entity.js';
 
@@ -12,6 +13,10 @@ import { AdminFinanceReferralsPayoutVoucherEntity } from './admin-finance-referr
 @Index('IDX_adm_refr_gym_member', ['gymId', 'referrerMemberId'])
 @Check('CHK_adm_refr_bal_nonneg', 'bonus_earned_minor >= 0 AND redeemed_minor >= 0 AND balance_minor >= 0')
 export class AdminFinanceReferralsReferralEntity extends BaseBranchScopedEntity {
+  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_refr_branch_id' })
+  declare branch?: SuperadminBranchesOverviewBranchEntity;
+
   @Column({ name: 'referrer_member_id', type: 'uuid', comment: 'Referrer member FK.' })
   declare referrerMemberId: string;
 

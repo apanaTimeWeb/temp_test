@@ -33,6 +33,10 @@ export class AdminStaffDirectoryStaffEntity extends BaseBranchScopedEntity {
   @ManyToOne(() => SuperadminBranchesOverviewManagerAssignmentEntity, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'branch_manager_assignment_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_staff_mgr_assign_id' })
   declare branchManagerAssignment?: SuperadminBranchesOverviewManagerAssignmentEntity | null;
+
+  @Column({ name: 'staff_code', type: 'varchar', length: 32, nullable: true, comment: 'Human-readable staff code (e.g., MGR-001, STF-001).' })
+  declare staffCode: string | null;
+
   @Column({ name: 'name', type: 'varchar', length: 120, comment: 'Staff full name.' })
   declare name: string;
 
@@ -56,4 +60,10 @@ export class AdminStaffDirectoryStaffEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'currency', type: 'varchar', length: 3, default: 'INR', comment: 'ISO 4217 currency code.' })
   declare currency: string;
+
+  @Column({ name: 'last_active_at', type: 'timestamptz', nullable: true, comment: 'Last recorded staff activity timestamp.' })
+  declare lastActiveAt: Date | null;
+
+  @Column({ name: 'bank_details', type: 'jsonb', nullable: true, comment: 'Masked payout bank details { accountNoMasked, ifsc, bankName }.' })
+  declare bankDetails: Record<string, string> | null;
 }

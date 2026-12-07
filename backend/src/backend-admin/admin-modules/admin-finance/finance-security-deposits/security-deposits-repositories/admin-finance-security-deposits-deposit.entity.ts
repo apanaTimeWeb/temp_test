@@ -2,6 +2,7 @@
 // FLOW: AdminFinanceSecurityDepositsRepository -> AdminFinanceSecurityDepositsDepositEntity -> PostgreSQL (admin_security_deposits).
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { AdminMembersDirectoryMemberEntity } from '../../../admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 
 export enum AdminSecurityDepositStatus {
@@ -17,6 +18,10 @@ export enum AdminSecurityDepositStatus {
 @Index('IDX_adm_sec_dep_gym_status', ['gymId', 'branchId', 'status'])
 @Check('CHK_adm_sec_dep_amt_nonneg', 'deposit_amount_minor >= 0 AND deduction_amount_minor >= 0')
 export class AdminFinanceSecurityDepositsDepositEntity extends BaseBranchScopedEntity {
+  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_sec_dep_branch_id' })
+  declare branch?: SuperadminBranchesOverviewBranchEntity;
+
   @Column({ name: 'member_id', type: 'uuid', comment: 'Member FK.' })
   declare memberId: string;
 
@@ -44,6 +49,9 @@ export class AdminFinanceSecurityDepositsDepositEntity extends BaseBranchScopedE
 
   @Column({ name: 'refunded_date', type: 'date', nullable: true, comment: 'YYYY-MM-DD refund date.' })
   declare refundedDate: string | null;
+
+  @Column({ name: 'seat_code', type: 'varchar', length: 32, nullable: true, comment: 'Seat code snapshot at collection time.' })
+  declare seatCode: string | null;
 
   @Column({ name: 'status', type: 'enum', enum: AdminSecurityDepositStatus, default: AdminSecurityDepositStatus.HELD, comment: 'Deposit status.' })
   declare status: AdminSecurityDepositStatus;

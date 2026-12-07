@@ -38,6 +38,9 @@ export class AdminMembersPlansPlanEntity extends BaseTenantEntity {
   @Column({ name: 'shift_rates_minor', type: 'jsonb', nullable: true, comment: 'Optional morning/afternoon/evening/night/fullDay minor-unit rates.' })
   declare shiftRatesMinor: Record<string, number> | null;
 
+  @Column({ name: 'multi_shift_discount', type: 'varchar', length: 32, nullable: true, comment: 'Optional multi-shift bundle discount rule.' })
+  declare multiShiftDiscount: string | null;
+
   @Column({ name: 'branch_applicability', type: 'varchar', length: 120, nullable: true, comment: 'ALL or specific branch IDs.' })
   declare branchApplicability: string | null;
 

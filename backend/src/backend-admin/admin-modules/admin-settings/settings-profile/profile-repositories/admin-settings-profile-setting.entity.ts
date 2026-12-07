@@ -37,6 +37,18 @@ export class AdminSettingsProfileSettingEntity extends BaseTenantEntity {
   @Column({ name: 'logo_url', type: 'varchar', length: 512, nullable: true, comment: 'Optimized library logo URL.' })
   declare logoUrl: string | null;
 
+  @Column({ name: 'initials', type: 'varchar', length: 8, nullable: true, comment: 'Admin avatar initials.' })
+  declare initials: string | null;
+
+  @Column({ name: 'bio', type: 'text', nullable: true, comment: 'Admin/library bio summary.' })
+  declare bio: string | null;
+
+  @Column({ name: 'license_key', type: 'varchar', length: 64, nullable: true, comment: 'SuperAdmin SaaS license key.' })
+  declare licenseKey: string | null;
+
+  @Column({ name: 'saas_subscription_status', type: 'varchar', length: 32, default: 'Active', comment: 'Cached SaaS subscription status from SuperAdmin.' })
+  declare saasSubscriptionStatus: string;
+
   @Column({ name: 'revision', type: 'integer', default: 0, comment: 'Optimistic lock revision.' })
   declare revision: number;
 }

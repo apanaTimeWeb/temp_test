@@ -8,6 +8,7 @@ export enum AdminLockerStatus {
   FREE = 'FREE',
   OCCUPIED = 'OCCUPIED',
   MAINTENANCE = 'MAINTENANCE',
+  UNKNOWN = 'UNKNOWN',
 }
 
 /**
@@ -28,6 +29,12 @@ export class AdminLockersMatrixLockerEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'allotted_by_staff_id', type: 'uuid', nullable: true, comment: 'Staff user ID who allotted the locker.' })
   declare allottedByStaffId: string | null;
+
+  @Column({ name: 'allotted_by_manager', type: 'varchar', length: 120, nullable: true, comment: 'Manager name snapshot who allotted the locker.' })
+  declare allottedByManager: string | null;
+
+  @Column({ name: 'allotted_member_id', type: 'uuid', nullable: true, comment: 'Currently allotted member ID (from admin_members).' })
+  declare allottedMemberId: string | null;
 
   @Column({ name: 'allotted_date', type: 'date', nullable: true, comment: 'YYYY-MM-DD allotment date (Rule 71).' })
   declare allottedDate: string | null;

@@ -20,6 +20,12 @@ export class AdminCommunicationWhatsappTemplatesTemplateEntity extends BaseTenan
   @Column({ name: 'title', type: 'varchar', length: 120, comment: 'Display title.' })
   declare title: string;
 
+  @Column({ name: 'category', type: 'varchar', length: 64, nullable: true, comment: 'Template category (e.g., Onboarding, Announcements).' })
+  declare category: string | null;
+
+  @Column({ name: 'icon', type: 'varchar', length: 16, nullable: true, comment: 'Optional emoji or icon key.' })
+  declare icon: string | null;
+
   @Column({ name: 'body', type: 'text', comment: 'Message body with placeholder tokens.' })
   declare body: string;
 

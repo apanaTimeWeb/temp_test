@@ -10,6 +10,7 @@ export enum AdminSeatStatus {
   OCCUPIED = 'OCCUPIED',
   EXPIRING = 'EXPIRING',
   MAINTENANCE = 'MAINTENANCE',
+  BROKEN = 'BROKEN',
 }
 
 /**
@@ -40,4 +41,7 @@ export class AdminSeatsManagementSeatEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'maintenance_note', type: 'varchar', length: 255, nullable: true, comment: 'Optional maintenance reason.' })
   declare maintenanceNote: string | null;
+
+  @Column({ name: 'last_maintenance_date', type: 'date', nullable: true, comment: 'YYYY-MM-DD last maintenance date (Rule 71).' })
+  declare lastMaintenanceDate: string | null;
 }

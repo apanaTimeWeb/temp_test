@@ -43,6 +43,9 @@ export class AdminAccountingDailySettlementRecordEntity extends BaseBranchScoped
   @JoinColumn({ name: 'manager_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_settle_manager_id' })
   declare manager?: AdminStaffDirectoryStaffEntity;
 
+  @Column({ name: 'manager_name', type: 'varchar', length: 120, nullable: true, comment: 'Snapshot of submitting manager name.' })
+  declare managerName: string | null;
+
   @Column({ name: 'opening_cash_minor', type: 'bigint', default: '0', comment: 'Opening drawer cash in minor units.' })
   declare openingCashMinor: string;
 
@@ -67,8 +70,17 @@ export class AdminAccountingDailySettlementRecordEntity extends BaseBranchScoped
   @Column({ name: 'currency', type: 'varchar', length: 3, default: 'INR', comment: 'ISO 4217 currency code.' })
   declare currency: string;
 
+  @Column({ name: 'bank_deposit_slip_url', type: 'text', nullable: true, comment: 'Uploaded bank deposit / transfer slip URL.' })
+  declare bankDepositSlipUrl: string | null;
+
   @Column({ name: 'bank_reference_number', type: 'varchar', length: 120, nullable: true, comment: 'Bank deposit reference.' })
   declare bankReferenceNumber: string | null;
+
+  @Column({ name: 'manager_notes', type: 'text', nullable: true, comment: 'Notes submitted by branch manager.' })
+  declare managerNotes: string | null;
+
+  @Column({ name: 'admin_notes', type: 'text', nullable: true, comment: 'Verification / audit notes from admin.' })
+  declare adminNotes: string | null;
 
   @Column({ name: 'status', type: 'enum', enum: AdminDailySettlementStatus, default: AdminDailySettlementStatus.PENDING_APPROVAL, comment: 'Approval status.' })
   declare status: AdminDailySettlementStatus;
@@ -78,4 +90,7 @@ export class AdminAccountingDailySettlementRecordEntity extends BaseBranchScoped
 
   @Column({ name: 'approved_by', type: 'varchar', length: 120, nullable: true, comment: 'Admin approving settlement.' })
   declare approvedBy: string | null;
+
+  @Column({ name: 'approved_at', type: 'timestamptz', nullable: true, comment: 'Timestamp when settlement was approved.' })
+  declare approvedAt: Date | null;
 }

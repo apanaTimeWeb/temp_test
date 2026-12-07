@@ -1,7 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for prospective student enquiries / leads.
 // FLOW: AdminMembersEnquiriesRepository -> AdminMembersEnquiriesEnquiryEntity -> PostgreSQL (admin_enquiries).
-import { Column, Entity, Index, OneToMany } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { AdminMembersEnquiriesFollowUpEntity } from './admin-members-enquiries-follow-up.entity.js';
 
 export enum AdminEnquiryStatus {
@@ -18,6 +19,10 @@ export enum AdminEnquiryStatus {
 @Entity('admin_enquiries')
 @Index('IDX_adm_enq_gym_branch_status', ['gymId', 'branchId', 'status'])
 export class AdminMembersEnquiriesEnquiryEntity extends BaseBranchScopedEntity {
+  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_enq_branch_id' })
+  declare branch?: SuperadminBranchesOverviewBranchEntity;
+
   @Column({ name: 'name', type: 'varchar', length: 120, comment: 'Prospective member full name.' })
   declare name: string;
 
@@ -41,6 +46,12 @@ export class AdminMembersEnquiriesEnquiryEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'notes', type: 'text', nullable: true, comment: 'General enquiry notes.' })
   declare notes: string | null;
+
+  @Column({ name: 'enquiry_date', type: 'date', nullable: true, comment: 'YYYY-MM-DD walk-in/enquiry date (Rule 71).' })
+  declare enquiryDate: string | null;
+
+  @Column({ name: 'converted_member_id', type: 'uuid', nullable: true, comment: 'Resulting member ID when CONVERTED.' })
+  declare convertedMemberId: string | null;
 
   @OneToMany(() => AdminMembersEnquiriesFollowUpEntity, (fu) => fu.enquiry)
   declare followUps?: AdminMembersEnquiriesFollowUpEntity[];

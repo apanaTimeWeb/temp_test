@@ -31,11 +31,20 @@ export class AdminSettingsSupportTicketEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'superadmin_ticket_id', type: 'uuid', nullable: true, comment: 'Logical cross-DB reference to MASTER_DB.superadmin_support_tickets.id (Rule 39B).' })
   declare superadminTicketId: string | null;
+  @Column({ name: 'ticket_code', type: 'varchar', length: 32, nullable: true, comment: 'Human-readable ticket code (e.g., TKT-1042).' })
+  declare ticketCode: string | null;
+
+  @Column({ name: 'category', type: 'varchar', length: 64, default: 'GENERAL', comment: 'Ticket category (BUG, FEATURE, BILLING).' })
+  declare category: string;
+
   @Column({ name: 'subject', type: 'varchar', length: 180, comment: 'Ticket subject.' })
   declare subject: string;
 
   @Column({ name: 'description', type: 'text', comment: 'Detailed issue description.' })
   declare description: string;
+
+  @Column({ name: 'replies_count', type: 'integer', default: 0, comment: 'Cached reply count.' })
+  declare repliesCount: number;
 
   @Column({ name: 'priority', type: 'enum', enum: AdminSupportTicketPriority, default: AdminSupportTicketPriority.MEDIUM, comment: 'Ticket priority.' })
   declare priority: AdminSupportTicketPriority;

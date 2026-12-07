@@ -6,6 +6,7 @@ import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-s
 import { AdminLockersMatrixLockerEntity } from '../../../admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix-locker.entity.js';
 import { AdminSeatsManagementSeatEntity } from '../../../admin-seats/seats-management/management-repositories/admin-seats-management-seat.entity.js';
 import { AdminShiftsManagementShiftEntity } from '../../../admin-shifts/shifts-management/management-repositories/admin-shifts-management-shift.entity.js';
+import { AdminMembersEnquiriesEnquiryEntity } from '../../members-enquiries/enquiries-repositories/admin-members-enquiries-enquiry.entity.js';
 import { AdminMembersPlansPlanEntity } from '../../members-plans/plans-repositories/admin-members-plans-plan.entity.js';
 
 export enum AdminMemberStatus {
@@ -36,6 +37,10 @@ export class AdminMembersDirectoryMemberEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'master_user_id', type: 'uuid', nullable: true, comment: 'Logical cross-DB reference to MASTER_DB.users.id (Rule 39B).' })
   declare masterUserId: string | null;
+
+  @Column({ name: 'member_code', type: 'varchar', length: 32, nullable: true, comment: 'Human-readable member code / Smart ID (e.g., MEM-001).' })
+  declare memberCode: string | null;
+
   @Column({ name: 'name', type: 'varchar', length: 120, comment: 'Member full name.' })
   declare name: string;
 
@@ -96,4 +101,17 @@ export class AdminMembersDirectoryMemberEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'consecutive_absent_days', type: 'integer', default: 0, comment: 'Used by auto-suspend rules.' })
   declare consecutiveAbsentDays: number;
+
+  @Column({ name: 'category', type: 'varchar', length: 64, nullable: true, comment: 'Member category (Student, Professional, VIP Member).' })
+  declare category: string | null;
+
+  @Column({ name: 'department', type: 'varchar', length: 80, nullable: true, comment: 'Academic or organizational department.' })
+  declare department: string | null;
+
+  @Column({ name: 'enquiry_id', type: 'uuid', nullable: true, comment: 'Optional originating enquiry FK when converted.' })
+  declare enquiryId: string | null;
+
+  @ManyToOne(() => AdminMembersEnquiriesEnquiryEntity, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'enquiry_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_members_enquiry_id' })
+  declare enquiry?: AdminMembersEnquiriesEnquiryEntity | null;
 }
