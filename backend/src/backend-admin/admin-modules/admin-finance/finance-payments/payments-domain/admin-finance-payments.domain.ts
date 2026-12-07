@@ -1,0 +1,19 @@
+// RESPONSIBILITY: Pure domain model for member fee payments (Rule 89).
+export interface AdminFinancePaymentDomain {
+  readonly id: string;
+  readonly gymId: string;
+  readonly branchId: string;
+  readonly receiptNumber: string;
+  readonly memberId: string;
+  readonly couponId: string | null;
+  readonly paymentDate: string;
+  readonly amountMinor: string;
+  readonly lateFeeMinor: string;
+  readonly currency: string;
+  readonly mode: string;
+  readonly txnId: string | null;
+  readonly receivedBy: string | null;
+  readonly status: string;
+  readonly remark: string | null;
+  readonly createdAt: string;
+}

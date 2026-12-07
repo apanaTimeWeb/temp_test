@@ -1,0 +1,136 @@
+// RESPONSIBILITY: Repository for TENANT_DB admin_payments + member ledger sync (Rule 7).
+import { Injectable } from '@nestjs/common';
+import { randomInt, randomUUID } from 'node:crypto';
+import type { EntityManager } from 'typeorm';
+import type { AdminFinancePaymentDomain } from '../payments-domain/admin-finance-payments.domain.ts';
+import {
+  AdminFinancePaymentsMapper,
+  type AdminPaymentDbRow,
+} from '../payments-mappers/admin-finance-payments.mapper.ts';
+
+@Injectable()
+export class AdminFinancePaymentsRepository {
+  constructor(private readonly mapper: AdminFinancePaymentsMapper) {}
+
+  /**
+   * [Scope: TENANT_DB] Lists payments for tenant/branch.
+   */
+  async listByGymId(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminFinancePaymentDomain[]> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, receipt_number,
+              member_id::text AS member_id, coupon_id::text AS coupon_id, payment_date::text AS payment_date,
+              amount_minor::text AS amount_minor, late_fee_minor::text AS late_fee_minor, currency,
+              mode, txn_id, received_by, status, remark, created_at
+       FROM public.admin_payments
+       WHERE gym_id = $1::uuid
+         AND ($2::uuid IS NULL OR branch_id = $2::uuid)
+         AND deleted_at IS NULL
+       ORDER BY payment_date DESC, created_at DESC LIMIT 500`,
+      [gymId, branchId ?? null],
+    )) as AdminPaymentDbRow[];
+    return rows.map((r) => this.mapper.toDomain(r));
+  }
+
+  /**
+   * [Scope: TENANT_DB] Verifies member belongs to tenant & branch.
+   */
+  async memberExists(manager: EntityManager, gymId: string, branchId: string, memberId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id FROM public.admin_members
+       WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
+      [gymId, branchId, memberId],
+    )) as Array<{ id: string }>;
+    return Boolean(rows[0]);
+  }
+
+  /**
+   * [Scope: TENANT_DB] Records a payment and updates member total_paid_minor / due_fee_minor / coupon count.
+   */
+  async createPayment(
+    manager: EntityManager,
+    input: {
+      gymId: string;
+      branchId: string;
+      memberId: string;
+      couponId: string | null;
+      paymentDate: string;
+      amountMinor: number;
+      lateFeeMinor: number;
+      currency: string;
+      mode: string;
+      txnId: string | null;
+      receivedBy: string | null;
+      remark: string | null;
+    },
+  ): Promise<AdminFinancePaymentDomain> {
+    const receiptNumber = `REC-${new Date().getUTCFullYear()}-${randomInt(10000, 99999)}`;
+    const rows = (await manager.query(
+      `INSERT INTO public.admin_payments
+        (id, gym_id, branch_id, receipt_number, member_id, coupon_id, payment_date, amount_minor, late_fee_minor,
+         currency, mode, txn_id, received_by, status, remark, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::uuid, $7::date, $8::bigint, $9::bigint,
+               $10, $11, $12, $13, 'PAID', $14, 0)
+       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, receipt_number,
+                 member_id::text AS member_id, coupon_id::text AS coupon_id, payment_date::text AS payment_date,
+                 amount_minor::text AS amount_minor, late_fee_minor::text AS late_fee_minor, currency,
+                 mode, txn_id, received_by, status, remark, created_at`,
+      [
+        randomUUID(),
+        input.gymId,
+        input.branchId,
+        receiptNumber,
+        input.memberId,
+        input.couponId,
+        input.paymentDate,
+        String(input.amountMinor),
+        String(input.lateFeeMinor),
+        input.currency,
+        input.mode,
+        input.txnId,
+        input.receivedBy,
+        input.remark,
+      ],
+    )) as AdminPaymentDbRow[];
+
+    if (!rows[0]) throw new Error('PAYMENT_INSERT_EMPTY_RESULT');
+
+    await manager.query(
+      `UPDATE public.admin_members
+       SET total_paid_minor = total_paid_minor + $3::bigint,
+           due_fee_minor = GREATEST(0, due_fee_minor - $3::bigint),
+           fee_status = CASE WHEN GREATEST(0, due_fee_minor - $3::bigint) = 0 THEN 'PAID' ELSE 'DUE' END,
+           revision = revision + 1,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [input.gymId, input.memberId, String(input.amountMinor)],
+    );
+
+    if (input.couponId) {
+      await manager.query(
+        `UPDATE public.admin_coupons
+         SET used_count = used_count + 1, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+         WHERE gym_id = $1::uuid AND id = $2::uuid AND used_count < max_uses AND deleted_at IS NULL`,
+        [input.gymId, input.couponId],
+      );
+    }
+
+    return this.mapper.toDomain(rows[0]);
+  }
+
+  /**
+   * [Scope: TENANT_DB] Reverses a payment record scoped to gymId.
+   */
+  async reversePayment(manager: EntityManager, gymId: string, paymentId: string): Promise<AdminFinancePaymentDomain | null> {
+    const rows = (await manager.query(
+      `UPDATE public.admin_payments
+       SET status = 'REVERSED', revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND status IN ('PAID', 'COMPLETED') AND deleted_at IS NULL
+       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, receipt_number,
+                 member_id::text AS member_id, coupon_id::text AS coupon_id, payment_date::text AS payment_date,
+                 amount_minor::text AS amount_minor, late_fee_minor::text AS late_fee_minor, currency,
+                 mode, txn_id, received_by, status, remark, created_at`,
+      [gymId, paymentId],
+    )) as AdminPaymentDbRow[];
+    return rows[0] ? this.mapper.toDomain(rows[0]) : null;
+  }
+}
