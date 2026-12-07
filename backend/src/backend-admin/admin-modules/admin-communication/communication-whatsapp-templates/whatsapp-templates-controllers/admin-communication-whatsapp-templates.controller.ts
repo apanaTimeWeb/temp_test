@@ -1,0 +1,73 @@
+// RESPONSIBILITY: Query & command controllers for WhatsApp message templates (Rule 48).
+import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ADMIN_WA_TEMPLATES_RATE_TIER } from '../whatsapp-templates-constants/admin-communication-whatsapp-templates.constants.ts';
+import type { AdminCommunicationWhatsappTemplateDomain } from '../whatsapp-templates-domain/admin-communication-whatsapp-templates.domain.ts';
+import {
+  AdminCommunicationWhatsappTemplateCreateDto,
+  AdminCommunicationWhatsappTemplateUpdateDto,
+} from '../whatsapp-templates-dto/admin-communication-whatsapp-templates.dto.ts';
+import { AdminCommunicationWhatsappTemplatesService } from '../whatsapp-templates-services/admin-communication-whatsapp-templates.service.ts';
+
+@ApiTags('Admin Communication - WhatsApp Templates')
+@Controller('api/v1/admin/communication/whatsapp/templates')
+export class AdminCommunicationWhatsappTemplatesQueryController {
+  constructor(private readonly service: AdminCommunicationWhatsappTemplatesService) {}
+
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_WA_TEMPLATES_RATE_TIER)
+  @ApiOperation({ summary: 'List customizable WhatsApp templates' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  listTemplates(
+    @Headers('x-gym-id') gymId?: string,
+  ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain[]>> {
+    return this.service.listTemplates(gymId);
+  }
+}
+
+@ApiTags('Admin Communication - WhatsApp Templates')
+@Controller('api/v1/admin/communication/whatsapp/templates')
+export class AdminCommunicationWhatsappTemplatesCommandController {
+  constructor(private readonly service: AdminCommunicationWhatsappTemplatesService) {}
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @SetMetadata('rateLimitTier', ADMIN_WA_TEMPLATES_RATE_TIER)
+  @ApiOperation({ summary: 'Create a customizable WhatsApp template' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  createTemplate(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Body() body: AdminCommunicationWhatsappTemplateCreateDto,
+  ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain>> {
+    return this.service.createTemplate(gymId, body);
+  }
+
+  @Patch(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_WA_TEMPLATES_RATE_TIER)
+  @ApiOperation({ summary: 'Update a WhatsApp template body or dispatch mode' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  updateTemplate(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Param('id') id: string,
+    @Body() body: AdminCommunicationWhatsappTemplateUpdateDto,
+  ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain>> {
+    return this.service.updateTemplate(gymId, id, body);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_WA_TEMPLATES_RATE_TIER)
+  @ApiOperation({ summary: 'Soft-delete a WhatsApp template' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  deleteTemplate(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Param('id') id: string,
+  ): Promise<ApiSuccess<{ id: string }>> {
+    return this.service.deleteTemplate(gymId, id);
+  }
+}

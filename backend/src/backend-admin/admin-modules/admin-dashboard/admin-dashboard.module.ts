@@ -1,2 +1,9 @@
-// RESPONSIBILITY: Pure aggregator NestJS module for admin-dashboard.
-// STRUCTURAL_SCAFFOLD_ONLY
+import { Module } from '@nestjs/common';
+import { DashboardOverviewModule } from './dashboard-overview/dashboard-overview.module.ts';
+import { DashboardReportsModule } from './dashboard-reports/dashboard-reports.module.ts';
+
+@Module({
+  imports: [DashboardOverviewModule, DashboardReportsModule],
+  exports: [DashboardOverviewModule, DashboardReportsModule],
+})
+export class AdminDashboardDomainModule {}

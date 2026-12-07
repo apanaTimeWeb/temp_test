@@ -1,0 +1,139 @@
+// RESPONSIBILITY: Parameterized SQL repository for admin_complaints.
+import { Injectable } from '@nestjs/common';
+import type { EntityManager } from 'typeorm';
+import type {
+  AdminCommunicationComplaintDomain,
+  AdminComplaintPriorityType,
+  AdminComplaintStatusType,
+} from '../complaints-domain/admin-communication-complaints.domain.ts';
+import {
+  AdminCommunicationComplaintsNotFoundException,
+  AdminCommunicationComplaintsValidationException,
+} from '../complaints-exceptions/admin-communication-complaints.exceptions.ts';
+import { type AdminComplaintSqlRow, mapAdminComplaintRow } from '../complaints-mappers/admin-communication-complaints.mapper.ts';
+
+@Injectable()
+export class AdminCommunicationComplaintsRepository {
+  async listComplaints(
+    manager: EntityManager,
+    gymId: string,
+    branchId?: string,
+    status?: string,
+    priority?: string,
+    escalated?: boolean,
+  ): Promise<AdminCommunicationComplaintDomain[]> {
+    const params: unknown[] = [gymId];
+    let sql = `
+      SELECT c.*, b.name AS branch_name
+        FROM public.admin_complaints c
+        LEFT JOIN public.branches b ON b.id = c.branch_id AND b.deleted_at IS NULL
+       WHERE c.gym_id = $1::uuid AND c.deleted_at IS NULL
+    `;
+    if (branchId) {
+      params.push(branchId);
+      sql += ` AND c.branch_id = $${params.length}::uuid`;
+    }
+    if (status) {
+      params.push(status);
+      sql += ` AND c.status = $${params.length}`;
+    }
+    if (priority) {
+      params.push(priority);
+      sql += ` AND c.priority = $${params.length}`;
+    }
+    if (escalated !== undefined) {
+      params.push(escalated);
+      sql += ` AND c.is_escalated_to_hq = $${params.length}`;
+    }
+    sql += ` ORDER BY c.created_at DESC`;
+
+    const rows = (await manager.query(sql, params)) as AdminComplaintSqlRow[];
+    return rows.map(mapAdminComplaintRow);
+  }
+
+  async createComplaint(
+    manager: EntityManager,
+    input: {
+      gymId: string;
+      branchId: string;
+      memberId: string | null;
+      anonymous: boolean;
+      subject: string;
+      description: string;
+      priority: AdminComplaintPriorityType;
+      category: string | null;
+      seatNumber: string | null;
+      studentPhone: string | null;
+    },
+  ): Promise<AdminCommunicationComplaintDomain> {
+    const branchCheck = (await manager.query(
+      `SELECT id FROM public.branches WHERE id = $1::uuid AND gym_id = $2::uuid AND deleted_at IS NULL`,
+      [input.branchId, input.gymId],
+    )) as Array<{ id: string }>;
+    if (branchCheck.length === 0) {
+      throw new AdminCommunicationComplaintsValidationException('Referenced branchId does not exist for this gym');
+    }
+
+    const rows = (await manager.query(
+      `INSERT INTO public.admin_complaints (
+        gym_id, branch_id, member_id, anonymous, subject, description,
+        status, priority, category, seat_number, student_phone
+      ) VALUES (
+        $1::uuid, $2::uuid, $3::uuid, $4, $5, $6,
+        'OPEN', $7, $8, $9, $10
+      ) RETURNING *`,
+      [
+        input.gymId,
+        input.branchId,
+        input.anonymous ? null : input.memberId,
+        input.anonymous,
+        input.subject,
+        input.description,
+        input.priority,
+        input.category,
+        input.seatNumber,
+        input.anonymous ? null : input.studentPhone,
+      ],
+    )) as AdminComplaintSqlRow[];
+    return mapAdminComplaintRow(rows[0]!);
+  }
+
+  async updateStatus(
+    manager: EntityManager,
+    gymId: string,
+    id: string,
+    input: {
+      status: AdminComplaintStatusType;
+      isEscalatedToHq?: boolean;
+      resolvedBy?: string | null;
+      resolvedNote?: string | null;
+    },
+  ): Promise<AdminCommunicationComplaintDomain> {
+    const sets: string[] = ['status = $3', 'updated_at = NOW()', 'revision = revision + 1'];
+    const params: unknown[] = [gymId, id, input.status];
+
+    if (input.status === 'RESOLVED') {
+      sets.push(`resolved_date = CURRENT_DATE`);
+    }
+    if (input.isEscalatedToHq !== undefined) {
+      params.push(input.isEscalatedToHq);
+      sets.push(`is_escalated_to_hq = $${params.length}`);
+    }
+    if (input.resolvedBy !== undefined) {
+      params.push(input.resolvedBy);
+      sets.push(`resolved_by = $${params.length}`);
+    }
+    if (input.resolvedNote !== undefined) {
+      params.push(input.resolvedNote);
+      sets.push(`resolved_note = $${params.length}`);
+    }
+
+    const rows = (await manager.query(
+      `UPDATE public.admin_complaints SET ${sets.join(', ')}
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL RETURNING *`,
+      params,
+    )) as AdminComplaintSqlRow[];
+    if (rows.length === 0) throw new AdminCommunicationComplaintsNotFoundException();
+    return mapAdminComplaintRow(rows[0]!);
+  }
+}

@@ -1,0 +1,44 @@
+// RESPONSIBILITY: Validated DTOs with Swagger metadata for notification center.
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { ADMIN_NOTIFICATION_PRIORITY_VALUES } from '../notification-center-constants/admin-communication-notification-center.constants.ts';
+import type { AdminNotificationPriorityType } from '../notification-center-domain/admin-communication-notification-center.domain.ts';
+
+export class AdminCommunicationNotificationCreateDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  branchId!: string;
+
+  @ApiProperty({ example: 'Fee Payment Overdue Alert' })
+  @IsString()
+  @MaxLength(160)
+  title!: string;
+
+  @ApiProperty({ example: '3 members have overdue monthly renewals.' })
+  @IsString()
+  @MaxLength(4000)
+  message!: string;
+
+  @ApiPropertyOptional({ example: 'Finance' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  category?: string;
+
+  @ApiPropertyOptional({ enum: ADMIN_NOTIFICATION_PRIORITY_VALUES })
+  @IsOptional()
+  @IsIn(ADMIN_NOTIFICATION_PRIORITY_VALUES)
+  priority?: AdminNotificationPriorityType;
+
+  @ApiPropertyOptional({ example: '💰' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  icon?: string;
+
+  @ApiPropertyOptional({ example: '/admin/admin_finance/finance_payments' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  actionLink?: string;
+}

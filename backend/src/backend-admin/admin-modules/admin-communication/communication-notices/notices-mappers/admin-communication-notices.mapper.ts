@@ -1,0 +1,37 @@
+// RESPONSIBILITY: Pure mapper transforming admin_notices rows to AdminCommunicationNoticeDomain.
+import type {
+  AdminCommunicationNoticeDomain,
+  AdminNoticePriorityType,
+} from '../notices-domain/admin-communication-notices.domain.ts';
+
+export interface AdminNoticeSqlRow {
+  id: string;
+  gym_id: string;
+  branch_id: string;
+  branch_name?: string | null;
+  superadmin_notice_id: string | null;
+  title: string;
+  message: string;
+  valid_till: string;
+  priority: string;
+  channels: string[];
+  created_at: Date | string;
+  updated_at: Date | string;
+}
+
+export function mapAdminNoticeRow(row: AdminNoticeSqlRow): AdminCommunicationNoticeDomain {
+  return {
+    id: row.id,
+    gymId: row.gym_id,
+    branchId: row.branch_id,
+    branchName: row.branch_name ?? null,
+    superadminNoticeId: row.superadmin_notice_id,
+    title: row.title,
+    message: row.message,
+    validTill: String(row.valid_till).slice(0, 10),
+    priority: row.priority as AdminNoticePriorityType,
+    channels: Array.isArray(row.channels) ? row.channels : [],
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
+  };
+}

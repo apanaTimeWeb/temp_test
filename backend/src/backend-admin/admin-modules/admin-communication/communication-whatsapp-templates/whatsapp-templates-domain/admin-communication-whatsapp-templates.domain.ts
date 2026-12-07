@@ -1,0 +1,16 @@
+// RESPONSIBILITY: Pure domain model for WhatsApp message templates.
+export type AdminWhatsappDispatchModeType = 'AUTO_API_SINGLE' | 'MANUAL_FREE_WEB';
+
+export interface AdminCommunicationWhatsappTemplateDomain {
+  readonly id: string;
+  readonly gymId: string;
+  readonly templateKey: string;
+  readonly title: string;
+  readonly category: string | null;
+  readonly icon: string | null;
+  readonly body: string;
+  readonly triggerEvent: string | null;
+  readonly dispatchMode: AdminWhatsappDispatchModeType;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
