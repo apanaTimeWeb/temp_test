@@ -66,6 +66,14 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
             libraries = LibrariesOverviewModule.register(identity, requests, runtime);
         }
         app = await NestFactory.create<NestExpressApplication>(AppModule.register(source, plans, readiness, libraries), { bodyParser: false, abortOnError: false, logger: ['error', 'warn', 'log'] });
+        const httpLogger = new Logger('HTTP');
+        app.use((req: { method?: string; originalUrl?: string; url?: string }, res: { statusCode?: number; on?(ev: string, cb: () => void): void }, next: () => void) => {
+            const startedAt = Date.now();
+            res.on?.('finish', () => {
+                httpLogger.log(`${req.method ?? 'GET'} ${req.originalUrl ?? req.url ?? '/'} ${res.statusCode ?? 200} - ${Date.now() - startedAt}ms`);
+            });
+            next();
+        });
         app.set('trust proxy', false); app.use(helmet());
         app.use((req: IngressRequest, res: IngressResponse, next: () => void) => { void gate.handle(req, res, next); });
         app.useBodyParser('json', { limit: '128kb', strict: true }); app.useGlobalFilters(new CoreApiExceptionFilter());
