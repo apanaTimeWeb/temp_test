@@ -1,0 +1,101 @@
+// RESPONSIBILITY: Request DTOs for daily settlements (Rule 37, Rule 116).
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, MinLength } from 'class-validator';
+
+export class AdminAccountingDailySettlementCreateDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  declare branchId: string;
+
+  @ApiProperty({ example: '2026-11-01' })
+  @IsDateString()
+  declare settlementDate: string;
+
+  @ApiProperty({ example: 'Morning Shift', maxLength: 80 })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(80)
+  declare shiftName: string;
+
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  declare managerId: string;
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare managerName?: string;
+
+  @ApiProperty({ minimum: 0 })
+  @IsInt()
+  @Min(0)
+  declare openingCashMinor: number;
+
+  @ApiProperty({ minimum: 0 })
+  @IsInt()
+  @Min(0)
+  declare cashCollectedMinor: number;
+
+  @ApiProperty({ minimum: 0 })
+  @IsInt()
+  @Min(0)
+  declare upiCollectedMinor: number;
+
+  @ApiProperty({ minimum: 0 })
+  @IsInt()
+  @Min(0)
+  declare expensesPaidMinor: number;
+
+  @ApiProperty({ minimum: 0 })
+  @IsInt()
+  @Min(0)
+  declare actualHandoverCashMinor: number;
+
+  @ApiPropertyOptional({ default: 'INR' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^[A-Z]{3}$/)
+  declare currency?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  declare bankDepositSlipUrl?: string;
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare bankReferenceNumber?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  declare managerNotes?: string;
+}
+
+export class AdminAccountingDailySettlementVerifyDto {
+  @ApiProperty({ enum: ['APPROVED', 'DISCREPANCY_FLAGGED'] })
+  @IsIn(['APPROVED', 'DISCREPANCY_FLAGGED'])
+  declare status: 'APPROVED' | 'DISCREPANCY_FLAGGED';
+
+  @ApiPropertyOptional({ enum: ['DEDUCT_SALARY', 'CARRY_FORWARD', 'IMMEDIATE_DEPOSIT', 'WRITE_OFF'] })
+  @IsOptional()
+  @IsIn(['DEDUCT_SALARY', 'CARRY_FORWARD', 'IMMEDIATE_DEPOSIT', 'WRITE_OFF'])
+  declare resolutionAction?: 'DEDUCT_SALARY' | 'CARRY_FORWARD' | 'IMMEDIATE_DEPOSIT' | 'WRITE_OFF';
+
+  @ApiProperty({ maxLength: 120 })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  declare approvedBy: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  declare adminNotes?: string;
+}

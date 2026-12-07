@@ -1,2 +1,8 @@
-// RESPONSIBILITY: Pure aggregator NestJS module for admin-assets.
-// STRUCTURAL_SCAFFOLD_ONLY
+import { Module } from '@nestjs/common';
+import { AssetsRegisterModule } from './assets-register/assets-register.module.ts';
+
+@Module({
+  imports: [AssetsRegisterModule],
+  exports: [AssetsRegisterModule],
+})
+export class AdminAssetsDomainModule {}

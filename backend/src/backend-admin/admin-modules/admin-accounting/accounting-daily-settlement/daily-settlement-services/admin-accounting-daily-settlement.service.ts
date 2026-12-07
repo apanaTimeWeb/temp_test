@@ -1,0 +1,119 @@
+// RESPONSIBILITY: Service orchestrating daily cash settlement submission & audit approval.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { AdminAccountingDailySettlementDomain } from '../daily-settlement-domain/admin-accounting-daily-settlement.domain.ts';
+import {
+  AdminAccountingDailySettlementCreateDto,
+  AdminAccountingDailySettlementVerifyDto,
+} from '../daily-settlement-dto/admin-accounting-daily-settlement.dto.ts';
+import {
+  AdminAccountingSettlementConflictException,
+  AdminAccountingSettlementDatabaseUnavailableException,
+  AdminAccountingSettlementNotFoundException,
+  AdminAccountingSettlementTransactionFailedException,
+  AdminAccountingSettlementValidationException,
+} from '../daily-settlement-exceptions/admin-accounting-daily-settlement.exceptions.ts';
+import { AdminAccountingDailySettlementRepository } from '../daily-settlement-repositories/admin-accounting-daily-settlement.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class AdminAccountingDailySettlementService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: AdminAccountingDailySettlementRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const t = val?.trim().toLowerCase();
+    if (!t || !UUID_RE.test(t)) throw new AdminAccountingSettlementValidationException(`Valid ${field} UUID is required`);
+    return t;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) throw new AdminAccountingSettlementDatabaseUnavailableException();
+    return this.dataSource;
+  }
+
+  async listSettlements(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminAccountingDailySettlementDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const items = await this.repository.listByGymId(ds.manager, validGymId, validBranchId);
+      return { success: true, message: 'ADMIN.DAILY_SETTLEMENTS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminAccountingSettlementTransactionFailedException();
+    }
+  }
+
+  async createSettlement(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminAccountingSettlementValidationException('Invalid settlement payload');
+    const dto = plainToInstance(AdminAccountingDailySettlementCreateDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) throw new AdminAccountingSettlementValidationException('Validation failed');
+
+    const ds = this.assertDb();
+    try {
+      const created = await this.repository.createSettlement(ds.manager, {
+        gymId: validGymId,
+        branchId: dto.branchId.toLowerCase(),
+        settlementDate: dto.settlementDate.slice(0, 10),
+        shiftName: dto.shiftName.trim(),
+        managerId: dto.managerId.toLowerCase(),
+        managerName: dto.managerName?.trim() ?? null,
+        openingCashMinor: dto.openingCashMinor,
+        cashCollectedMinor: dto.cashCollectedMinor,
+        upiCollectedMinor: dto.upiCollectedMinor,
+        expensesPaidMinor: dto.expensesPaidMinor,
+        actualHandoverCashMinor: dto.actualHandoverCashMinor,
+        currency: dto.currency ?? 'INR',
+        bankDepositSlipUrl: dto.bankDepositSlipUrl?.trim() ?? null,
+        bankReferenceNumber: dto.bankReferenceNumber?.trim() ?? null,
+        managerNotes: dto.managerNotes?.trim() ?? null,
+      });
+      return { success: true, message: 'ADMIN.DAILY_SETTLEMENT_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      if ((err as { code?: string })?.code === '23505') throw new AdminAccountingSettlementConflictException();
+      throw new AdminAccountingSettlementTransactionFailedException();
+    }
+  }
+
+  async verifySettlement(
+    gymId: string | undefined,
+    id: string,
+    rawInput: unknown,
+  ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(id, 'settlementId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminAccountingSettlementValidationException('Invalid verification payload');
+    const dto = plainToInstance(AdminAccountingDailySettlementVerifyDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) throw new AdminAccountingSettlementValidationException('Validation failed');
+
+    const ds = this.assertDb();
+    try {
+      const updated = await this.repository.verifySettlement(ds.manager, validGymId, validId, {
+        status: dto.status,
+        resolutionAction: dto.resolutionAction ?? null,
+        approvedBy: dto.approvedBy.trim(),
+        adminNotes: dto.adminNotes?.trim() ?? null,
+      });
+      if (!updated) throw new AdminAccountingSettlementNotFoundException();
+      return { success: true, message: 'ADMIN.DAILY_SETTLEMENT_VERIFIED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminAccountingSettlementTransactionFailedException();
+    }
+  }
+}

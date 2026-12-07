@@ -1,0 +1,98 @@
+// RESPONSIBILITY: Request DTOs for accounting expenses (Rule 37, Rule 116).
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsBoolean, IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, MinLength } from 'class-validator';
+
+export class AdminAccountingExpenseCreateDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  declare branchId: string;
+
+  @ApiProperty({ example: '2026-11-01' })
+  @IsDateString()
+  declare expenseDate: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare categoryId?: string;
+
+  @ApiProperty({ example: 'Electricity', maxLength: 80 })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(80)
+  declare categoryName: string;
+
+  @ApiProperty({ example: 'Monthly electricity bill', maxLength: 255 })
+  @IsString()
+  @MinLength(3)
+  @MaxLength(255)
+  declare description: string;
+
+  @ApiProperty({ example: 520000 })
+  @IsInt()
+  @Min(1)
+  declare amountMinor: number;
+
+  @ApiPropertyOptional({ default: 'INR' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^[A-Z]{3}$/)
+  declare currency?: string;
+
+  @ApiProperty({ example: 'Satyam Gupta (Admin)', maxLength: 120 })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  declare paidBy: string;
+
+  @ApiProperty({ enum: ['CASH', 'UPI', 'CARD', 'BANK'] })
+  @IsIn(['CASH', 'UPI', 'CARD', 'BANK'])
+  declare mode: 'CASH' | 'UPI' | 'CARD' | 'BANK';
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare vendorName?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  declare receiptUrl?: string;
+
+  @ApiPropertyOptional({ default: false })
+  @IsOptional()
+  @IsBoolean()
+  declare isPettyCashRequest?: boolean;
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare requestedBy?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  declare notes?: string;
+}
+
+export class AdminAccountingExpenseApprovalDto {
+  @ApiProperty({ enum: ['APPROVED', 'REJECTED'] })
+  @IsIn(['APPROVED', 'REJECTED'])
+  declare status: 'APPROVED' | 'REJECTED';
+
+  @ApiProperty({ maxLength: 120 })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  declare approvedBy: string;
+
+  @ApiPropertyOptional({ maxLength: 255 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  declare rejectionReason?: string;
+}
