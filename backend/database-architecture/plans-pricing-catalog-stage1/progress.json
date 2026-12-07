@@ -4,7 +4,7 @@
   "source_revision": "02c94c16b76c5f6ed0c7d7fdc2200ad98ad0dba3",
   "baseline_evidence_commit": "02c94c16b76c5f6ed0c7d7fdc2200ad98ad0dba3",
   "global_discovery_commit": "8c912425d15fefd76f7bb291ec04766ccabb1921",
-  "status": "OBSERVED_FRONTEND_BASELINE_FROZEN_FORMAL_STAGE1_GATE_OPEN",
+  "status": "PRODUCT_POLICIES_AND_ACTIVE_OWNERSHIP_APPROVED_FORMAL_GATE_OPEN",
   "evidence_snapshot": {
     "immutable_by_git_commit": true,
     "frontend_files_retrieved": 48,
@@ -26,7 +26,7 @@
     {
       "id": 1,
       "status": "PARTIAL",
-      "reason": "Documentary route and ownership overlay reconciliation completed: 42 routes / 57 distinct mapped leaves / 2 unmapped internal leaves; 76 candidates / 75 source overlays / 1 recorded no-table; 23 scope-label differences and owner approvals remain open. See globalOwnershipReconciliation."
+      "reason": "Global documentary map reconciled; active catalog and read-only subscription ownership boundary approved. Unrelated 23 scope-label differences, 3 missing scope labels and 2 unmapped internal leaf classifications remain open; no whole-role approval inferred."
     },
     {
       "id": 2,
@@ -88,34 +88,37 @@
     {
       "id": "C03",
       "title": "Cycle fallback and rounding",
-      "status": "OWNER_DECISION_REQUIRED",
+      "status": "PRODUCT_POLICY_APPROVED_FRONTEND_CHANGE_REQUIRED",
       "decision": "Keep explicit stored cycle prices; propose omitted optional cycle = null/unavailable, not automatic sellable price. Preview fallback remains evidence, not approved production pricing. Confirm rounding and discount/absence semantics.",
       "evidence": [
         "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:55–61",
         "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:7–9",
         "backend/database-architecture/entity-phase1/phase13/plans-approved-metadata-activation-verification.json"
-      ]
+      ],
+      "approvalRef": "f19d063f44381d49ce49a13bff4dd51f52030d08"
     },
     {
       "id": "C04",
       "title": "Quota and price bounds",
-      "status": "OWNER_DECISION_REQUIRED",
+      "status": "PRODUCT_POLICY_APPROVED_FRONTEND_CHANGE_REQUIRED",
       "decision": "Recommend preserving current UI positive branch/member and price bounds at public boundary unless owner approves distinct unlimited/free semantics; null versus zero cannot be silently equated. Exact cross-field and currency-specific caps require agreement.",
       "evidence": [
         "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:7–16",
         "backend/database-architecture/entity-phase1/phase13/plans-approved-metadata-activation-verification.json"
-      ]
+      ],
+      "approvalRef": "f19d063f44381d49ce49a13bff4dd51f52030d08"
     },
     {
       "id": "C05",
       "title": "Storage unit",
-      "status": "OWNER_DECISION_REQUIRED",
+      "status": "PRODUCT_POLICY_APPROVED_FRONTEND_CHANGE_REQUIRED",
       "decision": "Retain approved exact storage bigint string wire. Recommend explicit decimal GB (1 GB=10^9 bytes) only if owner agrees; text, GiB, zero, null/unlimited and conversion behavior not mutually frozen.",
       "evidence": [
         "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:12",
         "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModalLimits.tsx:72–77",
         "backend/database-architecture/entity-phase1/phase13/plans-approved-metadata-activation-verification.json"
-      ]
+      ],
+      "approvalRef": "f19d063f44381d49ce49a13bff4dd51f52030d08"
     },
     {
       "id": "C06",
@@ -130,23 +133,25 @@
     {
       "id": "C07",
       "title": "Popularity/KPI scope",
-      "status": "OWNER_DECISION_REQUIRED",
+      "status": "PRODUCT_POLICY_APPROVED_FRONTEND_CHANGE_REQUIRED",
       "decision": "Flag is configured metadata, not actual usage. Recommend nullable no popular result, deterministic ordering if multiple, exact active/all aggregate scope; no fabricated Standard or zero entry price. Confirm policy.",
       "evidence": [
         "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogHeaderKpis.tsx:24–26,99",
         "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogPageClient.tsx:72"
-      ]
+      ],
+      "approvalRef": "f19d063f44381d49ce49a13bff4dd51f52030d08"
     },
     {
       "id": "C08",
       "title": "Trial and tier semantics",
-      "status": "OWNER_DECISION_REQUIRED",
+      "status": "PRODUCT_POLICY_APPROVED_FRONTEND_CHANGE_REQUIRED",
       "decision": "Schema shows 0–90 days and four tiers; no direct control for duration/tier beyond defaults/presets. Recommend retain explicit values, define freeTrial false / 0 / null rules; no silent defaults or automatic trial activation.",
       "evidence": [
         "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema.ts:22–24",
         "frontend/src/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/components/SuperadminPlansPricingCatalogModal.tsx:51–52,108–154",
         "backend/database-architecture/entity-phase1/phase13/plans-approved-metadata-activation-verification.json"
-      ]
+      ],
+      "approvalRef": "f19d063f44381d49ce49a13bff4dd51f52030d08"
     },
     {
       "id": "C09",
@@ -184,12 +189,13 @@
     {
       "id": "C12",
       "title": "Global ownership and stale docs",
-      "status": "EVIDENCE_RECONCILED_GLOBAL_GATE_OPEN",
+      "status": "ACTIVE_OWNER_APPROVED_GLOBAL_AUTHORITY_OPEN",
       "decision": "42 mapped routes exist; 59 backend leaves, accounting and resilience posture not independently mapped; 27 historical registered owners and 76 candidate owners. Preserve existing plan owner MASTER_DB; no competing table or DDL. Whole-role owner approval not established.",
       "evidence": [
         "backend/database-architecture/data-architecture-registry.json",
         "backend/database-architecture/plans-pricing-catalog-stage1/global-discovery-and-rule-inventory.json"
-      ]
+      ],
+      "approvalRef": "f19d063f44381d49ce49a13bff4dd51f52030d08"
     },
     {
       "id": "C13",
@@ -712,16 +718,58 @@
   ],
   "approvalCheckpoint": {
     "retained": "Historical user-approved backend metadata design in backend/database-architecture/entity-phase1/phase13/plans-approved-metadata-activation-verification.json; no repeated approval for same backend semantics.",
-    "newDecisions": [
-      "C03 cycle absence/rounding and discount policy",
-      "C04 free plan and quota zero/unlimited policy",
-      "C05 storage conversion and absence policy",
-      "C07 popularity/aggregate scope and empty semantics",
-      "C08 free-trial/tier policy"
-    ],
-    "crossLayerGate": "Approve exact full public transport/field mapping, auth permission evidence and contract amendments; frontend remains read-only by user instruction. No unilateral claim of mutual freeze. A separate frontend-owner contract update or authoritative approval artifact is required.",
+    "newDecisions": [],
+    "crossLayerGate": "Product policy approval is complete. Canonical frontend-owner commit/PR and mirror, exact aggregate envelope, verified host permission mapping/currency configuration and contract source remain missing. Section 2A read-only frontend.",
     "globalGate": "Reconcile current global ownership approval and unmapped internal leaves without expanding active business scope.",
-    "next": "Reconcile relevant global ownership authority and historical restart gate. Then formal read-only Stage 2 comparison of frozen observed baseline vs backend. Mutual Rule 67 required before further implementation, with canonical owner agreement. No repeat frontend discovery unless evidence amendment."
+    "next": "Obtain and verify owner-controlled canonical contract evidence; reconcile remaining applicable Stage 1 gate conditions; perform formal Stage 2 audit and publish one consolidated RBG plan. No repeat of approved decisions.",
+    "productPolicyApproval": {
+      "status": "APPROVED",
+      "date": "2026-12-07",
+      "decisionIds": [
+        "C03",
+        "C04",
+        "C05",
+        "C07",
+        "C08"
+      ],
+      "additionalCreatePolicies": [
+        "explicit verified currency selection",
+        "active true on deliberate create",
+        "isPopular false on create, preserved on edit"
+      ],
+      "ownership": "C12 active catalog and separate subscription owner",
+      "evidenceCommit": "f19d063f44381d49ce49a13bff4dd51f52030d08",
+      "handoff": "backend/database-architecture/plans-pricing-catalog-stage1/FRONTEND_CHANGE_REQUIRED.md",
+      "handoffBlob": "0f01ee463c457940c64d67bf7381ab60b1e60294",
+      "approvalText": "Approve all recommended Module 1 contract and ownership decisions. Prepare the exact frontend-owner handoff under Section 2A, resolve remaining mandatory gates, and execute all permitted backend work without repetitive pauses. Complete Module 1 before starting Module 2.",
+      "priorDecisions": [
+        {
+          "id": "C03",
+          "priorStatus": "OWNER_DECISION_REQUIRED",
+          "priorDecision": "Keep explicit stored cycle prices; propose omitted optional cycle = null/unavailable, not automatic sellable price. Preview fallback remains evidence, not approved production pricing. Confirm rounding and discount/absence semantics."
+        },
+        {
+          "id": "C04",
+          "priorStatus": "OWNER_DECISION_REQUIRED",
+          "priorDecision": "Recommend preserving current UI positive branch/member and price bounds at public boundary unless owner approves distinct unlimited/free semantics; null versus zero cannot be silently equated. Exact cross-field and currency-specific caps require agreement."
+        },
+        {
+          "id": "C05",
+          "priorStatus": "OWNER_DECISION_REQUIRED",
+          "priorDecision": "Retain approved exact storage bigint string wire. Recommend explicit decimal GB (1 GB=10^9 bytes) only if owner agrees; text, GiB, zero, null/unlimited and conversion behavior not mutually frozen."
+        },
+        {
+          "id": "C07",
+          "priorStatus": "OWNER_DECISION_REQUIRED",
+          "priorDecision": "Flag is configured metadata, not actual usage. Recommend nullable no popular result, deterministic ordering if multiple, exact active/all aggregate scope; no fabricated Standard or zero entry price. Confirm policy."
+        },
+        {
+          "id": "C08",
+          "priorStatus": "OWNER_DECISION_REQUIRED",
+          "priorDecision": "Schema shows 0–90 days and four tiers; no direct control for duration/tier beyond defaults/presets. Recommend retain explicit values, define freeTrial false / 0 / null rules; no silent defaults or automatic trial activation."
+        }
+      ]
+    }
   },
   "sourceWrites": {
     "frontend": 0,
@@ -1254,7 +1302,12 @@
             "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts"
           }
         ],
-        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN",
+        "activeModuleApproval": {
+          "status": "APPROVED_FOR_ACTIVE_MODULE_BOUNDARY_ONLY",
+          "ref": "f19d063f44381d49ce49a13bff4dd51f52030d08",
+          "authority": "sole existing catalog write/DDL owner; no new DDL authorized"
+        }
       },
       {
         "logical": "saas_promotions",
@@ -1288,7 +1341,12 @@
             "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-subscription.entity.ts"
           }
         ],
-        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN",
+        "activeModuleApproval": {
+          "status": "APPROVED_FOR_ACTIVE_MODULE_BOUNDARY_ONLY",
+          "ref": "f19d063f44381d49ce49a13bff4dd51f52030d08",
+          "authority": "separate subscriptions owner; catalog read-only dependency"
+        }
       },
       {
         "logical": "platform_invoices",
@@ -2450,12 +2508,14 @@
       "C08",
       "C12"
     ],
-    "activeModuleAuthority": "Preserve existing registered source owner plans-pricing-catalog / MASTER_DB / PLATFORM_SCOPED / superadmin_saas_plans; subscriptions-overview is separate registered source owner. Do not create competing schema. Conditional plan entitlements remain blocked.",
+    "activeModuleAuthority": "USER_APPROVED: sole catalog owner MASTER_DB PLATFORM_SCOPED public.superadmin_saas_plans; separate subscriptions owner read-only dependency. No global unrelated ownership approval or DDL activation.",
     "frontendGate": {
       "canonicalBlocked": true,
       "networkDisabled": true,
       "contractFreeze": false,
-      "ownerApprovalRecorded": false
+      "ownerApprovalRecorded": false,
+      "productOwnerApprovalRecorded": true,
+      "ownerApprovalQualification": "Canonical frontend owner revision absent; product owner approval is recorded separately."
     },
     "closure": {
       "stage1GatePassed": false,
@@ -2467,6 +2527,25 @@
       "testsExecutedThisPass": 0,
       "liveRuntime": "NOT_RUN",
       "nextModuleStarted": false
-    }
+    },
+    "activeModuleApprovalRef": "f19d063f44381d49ce49a13bff4dd51f52030d08"
+  },
+  "currentApprovalVerification": {
+    "sourceRevision": "f19d063f44381d49ce49a13bff4dd51f52030d08",
+    "baselineBlob": "681834cd8d61f9c8e9f9f8e2ebb7d1a4d281e48e",
+    "baselineCount": 59,
+    "immutableRequirementIds": true,
+    "approvedDecisionCount": 5,
+    "canonicalFrontendBlob": "43125760d7c015b6832a44b285db7aaea6dd7ed5",
+    "canonicalStillBlocked": true,
+    "apiBlob": "777159767fd1fadeb3e8a93121eda15158e53a1d",
+    "apiDisabled": true,
+    "mutualRule67": "NOT_VERIFIED",
+    "formalStage1Passed": false,
+    "stage2Started": false,
+    "businessCodeWrites": 0,
+    "frontendWrites": 0,
+    "testsExecuted": 0,
+    "nextModuleStarted": false
   }
 }
