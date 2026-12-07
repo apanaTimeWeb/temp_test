@@ -17,13 +17,15 @@ export class AdminSeatsManagementReadRepository {
   async listByGymId(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminSeatsManagementDomain[]> {
     const rows = (await manager.query(
       branchId
-        ? `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, seat_code, floor_label,
-                  seat_type, status, last_maintenance_date::text AS last_maintenance_date, created_at
+        ? `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, seat_code, zone_label,
+                  shift_id::text AS shift_id, status, maintenance_note,
+                  last_maintenance_date::text AS last_maintenance_date, created_at
            FROM public.admin_seats
            WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
            ORDER BY seat_code ASC`
-        : `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, seat_code, floor_label,
-                  seat_type, status, last_maintenance_date::text AS last_maintenance_date, created_at
+        : `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, seat_code, zone_label,
+                  shift_id::text AS shift_id, status, maintenance_note,
+                  last_maintenance_date::text AS last_maintenance_date, created_at
            FROM public.admin_seats
            WHERE gym_id = $1::uuid AND deleted_at IS NULL
            ORDER BY seat_code ASC`,

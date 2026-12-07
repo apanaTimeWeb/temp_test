@@ -15,30 +15,30 @@ export class AdminSeatsMatrixRepository {
   ): Promise<AdminSeatsMatrixCellDomain[]> {
     const rows = (await manager.query(
       branchId
-        ? `SELECT s.id::text AS id, s.seat_code, s.floor_label, s.seat_type, s.branch_id::text AS branch_id,
+        ? `SELECT s.id::text AS id, s.seat_code, s.zone_label, s.shift_id::text AS shift_id, s.branch_id::text AS branch_id,
                   s.status AS hardware_status, m.name AS student_name, m.member_code, sh.name AS shift_name,
                   m.expiry_date::text AS expiry_date
            FROM public.admin_seats s
            LEFT JOIN public.admin_members m
              ON m.seat_id = s.id AND m.gym_id = s.gym_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
-           LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
+           LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(m.shift_id, s.shift_id) AND sh.deleted_at IS NULL
            WHERE s.gym_id = $1::uuid AND s.branch_id = $2::uuid AND s.deleted_at IS NULL
            ORDER BY s.seat_code ASC`
-        : `SELECT s.id::text AS id, s.seat_code, s.floor_label, s.seat_type, s.branch_id::text AS branch_id,
+        : `SELECT s.id::text AS id, s.seat_code, s.zone_label, s.shift_id::text AS shift_id, s.branch_id::text AS branch_id,
                   s.status AS hardware_status, m.name AS student_name, m.member_code, sh.name AS shift_name,
                   m.expiry_date::text AS expiry_date
            FROM public.admin_seats s
            LEFT JOIN public.admin_members m
              ON m.seat_id = s.id AND m.gym_id = s.gym_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
-           LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
+           LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(m.shift_id, s.shift_id) AND sh.deleted_at IS NULL
            WHERE s.gym_id = $1::uuid AND s.deleted_at IS NULL
            ORDER BY s.seat_code ASC`,
       branchId ? [gymId, branchId] : [gymId],
     )) as Array<{
       id: string;
       seat_code: string;
-      floor_label: string;
-      seat_type: string;
+      zone_label: string | null;
+      shift_id: string | null;
       branch_id: string;
       hardware_status: string;
       student_name: string | null;
@@ -50,17 +50,19 @@ export class AdminSeatsMatrixRepository {
     const nowMs = Date.now();
     return rows.map((r) => {
       let occupancyStatus: AdminSeatsMatrixCellDomain['occupancyStatus'] = 'free';
-      if (r.hardware_status !== 'WORKING') {
+      if (r.hardware_status === 'MAINTENANCE' || r.hardware_status === 'BROKEN') {
         occupancyStatus = 'maintenance';
-      } else if (r.student_name) {
+      } else if (r.hardware_status === 'EXPIRING') {
+        occupancyStatus = 'expiring';
+      } else if (r.student_name || r.hardware_status === 'OCCUPIED') {
         const expMs = r.expiry_date ? Date.parse(r.expiry_date) : NaN;
         occupancyStatus = Number.isFinite(expMs) && expMs - nowMs <= 7 * 86400_000 ? 'expiring' : 'occupied';
       }
       return {
         id: r.id,
         seatCode: r.seat_code,
-        floorLabel: r.floor_label,
-        seatType: r.seat_type,
+        zoneLabel: r.zone_label,
+        shiftId: r.shift_id,
         branchId: r.branch_id,
         hardwareStatus: r.hardware_status,
         occupancyStatus,

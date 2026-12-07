@@ -2,8 +2,10 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsIn } from 'class-validator';
 
+const SEAT_MATRIX_STATUS_VALUES = ['FREE', 'OCCUPIED', 'EXPIRING', 'MAINTENANCE', 'BROKEN'] as const;
+
 export class AdminSeatsMatrixStatusUpdateDto {
-  @ApiProperty({ enum: ['WORKING', 'MAINTENANCE', 'BROKEN'] })
-  @IsIn(['WORKING', 'MAINTENANCE', 'BROKEN'])
-  declare status: 'WORKING' | 'MAINTENANCE' | 'BROKEN';
+  @ApiProperty({ enum: SEAT_MATRIX_STATUS_VALUES })
+  @IsIn(SEAT_MATRIX_STATUS_VALUES)
+  declare status: (typeof SEAT_MATRIX_STATUS_VALUES)[number];
 }

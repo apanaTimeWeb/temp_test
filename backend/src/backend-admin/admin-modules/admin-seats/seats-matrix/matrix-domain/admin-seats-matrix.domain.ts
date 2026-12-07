@@ -2,8 +2,8 @@
 export interface AdminSeatsMatrixCellDomain {
   readonly id: string;
   readonly seatCode: string;
-  readonly floorLabel: string;
-  readonly seatType: string;
+  readonly zoneLabel: string | null;
+  readonly shiftId: string | null;
   readonly branchId: string;
   readonly hardwareStatus: string;
   readonly occupancyStatus: 'free' | 'occupied' | 'expiring' | 'maintenance';

@@ -4,9 +4,10 @@ export interface AdminSeatsManagementDomain {
   readonly gymId: string;
   readonly branchId: string;
   readonly seatCode: string;
-  readonly floorLabel: string;
-  readonly seatType: string;
+  readonly zoneLabel: string | null;
+  readonly shiftId: string | null;
   readonly status: string;
+  readonly maintenanceNote: string | null;
   readonly lastMaintenanceDate: string | null;
   readonly createdAt: string;
 }

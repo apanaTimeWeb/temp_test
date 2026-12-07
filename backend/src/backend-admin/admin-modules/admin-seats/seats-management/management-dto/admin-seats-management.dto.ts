@@ -2,6 +2,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 
+const SEAT_STATUS_VALUES = ['FREE', 'OCCUPIED', 'EXPIRING', 'MAINTENANCE', 'BROKEN'] as const;
+
 export class AdminSeatsCreateRequestDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()
@@ -13,16 +15,33 @@ export class AdminSeatsCreateRequestDto {
   @MaxLength(32)
   declare seatCode: string;
 
-  @ApiPropertyOptional({ example: 'Ground Floor', default: 'Ground Floor', maxLength: 40 })
+  @ApiPropertyOptional({ example: 'Ground Floor', maxLength: 64 })
   @IsOptional()
   @IsString()
-  @MaxLength(40)
+  @MaxLength(64)
+  declare zoneLabel?: string;
+
+  @ApiPropertyOptional({ example: 'Ground Floor', maxLength: 64, description: 'Alias for zoneLabel' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
   declare floorLabel?: string;
 
-  @ApiPropertyOptional({ enum: ['STANDARD', 'CABIN', 'POWER_DESK'], default: 'STANDARD' })
+  @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsIn(['STANDARD', 'CABIN', 'POWER_DESK'])
-  declare seatType?: 'STANDARD' | 'CABIN' | 'POWER_DESK';
+  @IsUUID()
+  declare shiftId?: string;
+
+  @ApiPropertyOptional({ enum: SEAT_STATUS_VALUES, default: 'FREE' })
+  @IsOptional()
+  @IsIn(SEAT_STATUS_VALUES)
+  declare status?: (typeof SEAT_STATUS_VALUES)[number];
+
+  @ApiPropertyOptional({ maxLength: 255 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  declare maintenanceNote?: string;
 }
 
 export class AdminSeatsUpdateRequestDto {
@@ -33,21 +52,33 @@ export class AdminSeatsUpdateRequestDto {
   @MaxLength(32)
   declare seatCode?: string;
 
-  @ApiPropertyOptional({ maxLength: 40 })
+  @ApiPropertyOptional({ maxLength: 64 })
   @IsOptional()
   @IsString()
-  @MaxLength(40)
+  @MaxLength(64)
+  declare zoneLabel?: string;
+
+  @ApiPropertyOptional({ maxLength: 64, description: 'Alias for zoneLabel' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
   declare floorLabel?: string;
 
-  @ApiPropertyOptional({ enum: ['STANDARD', 'CABIN', 'POWER_DESK'] })
+  @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsIn(['STANDARD', 'CABIN', 'POWER_DESK'])
-  declare seatType?: 'STANDARD' | 'CABIN' | 'POWER_DESK';
+  @IsUUID()
+  declare shiftId?: string;
 
-  @ApiPropertyOptional({ enum: ['WORKING', 'MAINTENANCE', 'BROKEN'] })
+  @ApiPropertyOptional({ enum: SEAT_STATUS_VALUES })
   @IsOptional()
-  @IsIn(['WORKING', 'MAINTENANCE', 'BROKEN'])
-  declare status?: 'WORKING' | 'MAINTENANCE' | 'BROKEN';
+  @IsIn(SEAT_STATUS_VALUES)
+  declare status?: (typeof SEAT_STATUS_VALUES)[number];
+
+  @ApiPropertyOptional({ maxLength: 255 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  declare maintenanceNote?: string;
 
   @ApiPropertyOptional({ example: '2026-11-01' })
   @IsOptional()

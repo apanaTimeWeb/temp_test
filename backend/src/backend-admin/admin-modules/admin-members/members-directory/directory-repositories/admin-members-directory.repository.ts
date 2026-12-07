@@ -140,6 +140,15 @@ export class AdminMembersDirectoryRepository {
 
     if (!rows[0]) throw new Error('MEMBER_INSERT_EMPTY_RESULT');
 
+    if (input.seatId) {
+      await manager.query(
+        `UPDATE public.admin_seats
+         SET status = 'OCCUPIED', revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+         WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [input.gymId, input.seatId],
+      );
+    }
+
     if (input.lockerId) {
       await manager.query(
         `UPDATE public.admin_lockers

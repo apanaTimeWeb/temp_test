@@ -7,9 +7,10 @@ export interface AdminSeatDbRow {
   readonly gym_id: string;
   readonly branch_id: string;
   readonly seat_code: string;
-  readonly floor_label: string;
-  readonly seat_type: string;
+  readonly zone_label: string | null;
+  readonly shift_id: string | null;
   readonly status: string;
+  readonly maintenance_note: string | null;
   readonly last_maintenance_date: string | null;
   readonly created_at: Date | string;
 }
@@ -22,9 +23,10 @@ export class AdminSeatsManagementMapper {
       gymId: row.gym_id,
       branchId: row.branch_id,
       seatCode: row.seat_code,
-      floorLabel: row.floor_label,
-      seatType: row.seat_type,
+      zoneLabel: row.zone_label,
+      shiftId: row.shift_id,
       status: row.status,
+      maintenanceNote: row.maintenance_note,
       lastMaintenanceDate: row.last_maintenance_date,
       createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
     };

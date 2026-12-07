@@ -17,14 +17,23 @@ export class AdminSeatsManagementWriteRepository {
    */
   async createSeat(
     manager: EntityManager,
-    input: { gymId: string; branchId: string; seatCode: string; floorLabel: string; seatType: string },
+    input: {
+      gymId: string;
+      branchId: string;
+      seatCode: string;
+      zoneLabel: string | null;
+      shiftId: string | null;
+      status: string;
+      maintenanceNote: string | null;
+    },
   ): Promise<AdminSeatsManagementDomain> {
     const rows = (await manager.query(
-      `INSERT INTO public.admin_seats (id, gym_id, branch_id, seat_code, floor_label, seat_type, status, revision)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, 'WORKING', 0)
-       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, seat_code, floor_label,
-                 seat_type, status, last_maintenance_date::text AS last_maintenance_date, created_at`,
-      [randomUUID(), input.gymId, input.branchId, input.seatCode, input.floorLabel, input.seatType],
+      `INSERT INTO public.admin_seats (id, gym_id, branch_id, seat_code, zone_label, shift_id, status, maintenance_note, revision)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6::uuid, $7, $8, 0)
+       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, seat_code, zone_label,
+                 shift_id::text AS shift_id, status, maintenance_note,
+                 last_maintenance_date::text AS last_maintenance_date, created_at`,
+      [randomUUID(), input.gymId, input.branchId, input.seatCode, input.zoneLabel, input.shiftId, input.status, input.maintenanceNote],
     )) as AdminSeatDbRow[];
 
     if (!rows[0]) throw new Error('SEAT_INSERT_EMPTY_RESULT');
@@ -38,27 +47,37 @@ export class AdminSeatsManagementWriteRepository {
     manager: EntityManager,
     gymId: string,
     seatId: string,
-    patch: { seatCode?: string; floorLabel?: string; seatType?: string; status?: string; lastMaintenanceDate?: string },
+    patch: {
+      seatCode?: string;
+      zoneLabel?: string;
+      shiftId?: string;
+      status?: string;
+      maintenanceNote?: string;
+      lastMaintenanceDate?: string;
+    },
   ): Promise<AdminSeatsManagementDomain | null> {
     const rows = (await manager.query(
       `UPDATE public.admin_seats
        SET seat_code = COALESCE($3, seat_code),
-           floor_label = COALESCE($4, floor_label),
-           seat_type = COALESCE($5, seat_type),
+           zone_label = COALESCE($4, zone_label),
+           shift_id = COALESCE($5::uuid, shift_id),
            status = COALESCE($6, status),
-           last_maintenance_date = COALESCE($7::date, last_maintenance_date),
+           maintenance_note = COALESCE($7, maintenance_note),
+           last_maintenance_date = COALESCE($8::date, last_maintenance_date),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, seat_code, floor_label,
-                 seat_type, status, last_maintenance_date::text AS last_maintenance_date, created_at`,
+       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, seat_code, zone_label,
+                 shift_id::text AS shift_id, status, maintenance_note,
+                 last_maintenance_date::text AS last_maintenance_date, created_at`,
       [
         gymId,
         seatId,
         patch.seatCode ?? null,
-        patch.floorLabel ?? null,
-        patch.seatType ?? null,
+        patch.zoneLabel ?? null,
+        patch.shiftId ?? null,
         patch.status ?? null,
+        patch.maintenanceNote ?? null,
         patch.lastMaintenanceDate ?? null,
       ],
     )) as AdminSeatDbRow[];

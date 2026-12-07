@@ -41,7 +41,7 @@ export class AdminAccountingSeatGapReportRepository {
         sh.name AS shift_name,
         s.zone_label AS floor_label,
         COALESCE(
-          (SELECT MAX(m.end_date)::text
+          (SELECT MAX(m.expiry_date)::text
              FROM public.admin_members m
             WHERE m.gym_id = s.gym_id
               AND m.seat_id = s.id
@@ -51,7 +51,7 @@ export class AdminAccountingSeatGapReportRepository {
         GREATEST(
           0,
           (CURRENT_DATE - COALESCE(
-            (SELECT MAX(m.end_date)::date
+            (SELECT MAX(m.expiry_date)::date
                FROM public.admin_members m
               WHERE m.gym_id = s.gym_id
                 AND m.seat_id = s.id

@@ -66,6 +66,84 @@ export class AdminAccountingDailySettlementRepository {
   }
 
   /**
+   * [Scope: TENANT_DB] Loads single settlement by ID.
+   */
+  async getById(manager: EntityManager, gymId: string, settlementId: string): Promise<AdminAccountingDailySettlementDomain | null> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, settlement_date::text AS settlement_date,
+              shift_name, manager_id::text AS manager_id, manager_name, opening_cash_minor::text AS opening_cash_minor,
+              cash_collected_minor::text AS cash_collected_minor, upi_collected_minor::text AS upi_collected_minor,
+              expenses_paid_minor::text AS expenses_paid_minor, expected_closing_cash_minor::text AS expected_closing_cash_minor,
+              actual_handover_cash_minor::text AS actual_handover_cash_minor, difference_minor::text AS difference_minor,
+              currency, bank_deposit_slip_url, bank_reference_number, manager_notes, admin_notes,
+              status, resolution_action, approved_by, approved_at, created_at
+       FROM public.admin_daily_settlements
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [gymId, settlementId],
+    )) as SettlementRow[];
+    return rows[0] ? this.mapRow(rows[0]) : null;
+  }
+
+  /**
+   * [Scope: TENANT_DB] Aggregates daily settlement KPIs for a gym/branch.
+   */
+  async getKpis(
+    manager: EntityManager,
+    gymId: string,
+    branchId?: string,
+  ): Promise<{
+    totalSettlements: number;
+    pendingApprovalCount: number;
+    approvedCount: number;
+    discrepancyCount: number;
+    totalCashCollectedMinor: string;
+    totalUpiCollectedMinor: string;
+    totalDifferenceMinor: string;
+    currency: string;
+  }> {
+    const rows = (await manager.query(
+      `SELECT
+         COUNT(*)::int AS total_settlements,
+         COUNT(*) FILTER (WHERE status = 'PENDING_APPROVAL')::int AS pending_approval_count,
+         COUNT(*) FILTER (WHERE status = 'APPROVED')::int AS approved_count,
+         COUNT(*) FILTER (WHERE status = 'DISCREPANCY_FLAGGED')::int AS discrepancy_count,
+         COALESCE(SUM(cash_collected_minor), 0)::text AS total_cash_collected_minor,
+         COALESCE(SUM(upi_collected_minor), 0)::text AS total_upi_collected_minor,
+         COALESCE(SUM(difference_minor), 0)::text AS total_difference_minor
+       FROM public.admin_daily_settlements
+       WHERE gym_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL`,
+      [gymId, branchId ?? null],
+    )) as Array<{
+      total_settlements: number;
+      pending_approval_count: number;
+      approved_count: number;
+      discrepancy_count: number;
+      total_cash_collected_minor: string;
+      total_upi_collected_minor: string;
+      total_difference_minor: string;
+    }>;
+    const r = rows[0] ?? {
+      total_settlements: 0,
+      pending_approval_count: 0,
+      approved_count: 0,
+      discrepancy_count: 0,
+      total_cash_collected_minor: '0',
+      total_upi_collected_minor: '0',
+      total_difference_minor: '0',
+    };
+    return {
+      totalSettlements: r.total_settlements,
+      pendingApprovalCount: r.pending_approval_count,
+      approvedCount: r.approved_count,
+      discrepancyCount: r.discrepancy_count,
+      totalCashCollectedMinor: r.total_cash_collected_minor,
+      totalUpiCollectedMinor: r.total_upi_collected_minor,
+      totalDifferenceMinor: r.total_difference_minor,
+      currency: 'INR',
+    };
+  }
+
+  /**
    * [Scope: TENANT_DB] Creates a daily cash settlement record and computes expected closing & difference server-side.
    */
   async createSettlement(

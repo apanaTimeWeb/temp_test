@@ -88,8 +88,10 @@ export class AdminSeatsManagementService {
           gymId: validGymId,
           branchId: dto.branchId.toLowerCase(),
           seatCode: dto.seatCode.trim().toUpperCase(),
-          floorLabel: (dto.floorLabel ?? 'Ground Floor').trim(),
-          seatType: dto.seatType ?? 'STANDARD',
+          zoneLabel: (dto.zoneLabel ?? dto.floorLabel)?.trim() ?? null,
+          shiftId: dto.shiftId?.toLowerCase() ?? null,
+          status: dto.status ?? 'FREE',
+          maintenanceNote: dto.maintenanceNote?.trim() ?? null,
         });
         return { success: true, message: 'ADMIN.SEAT_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
       });
@@ -122,9 +124,10 @@ export class AdminSeatsManagementService {
     try {
       const updated = await this.writeRepository.updateSeat(ds.manager, validGymId, validSeatId, {
         seatCode: dto.seatCode?.trim().toUpperCase(),
-        floorLabel: dto.floorLabel?.trim(),
-        seatType: dto.seatType,
+        zoneLabel: (dto.zoneLabel ?? dto.floorLabel)?.trim(),
+        shiftId: dto.shiftId?.toLowerCase(),
         status: dto.status,
+        maintenanceNote: dto.maintenanceNote?.trim(),
         lastMaintenanceDate: dto.lastMaintenanceDate,
       });
       if (!updated) throw new AdminSeatsManagementNotFoundException();

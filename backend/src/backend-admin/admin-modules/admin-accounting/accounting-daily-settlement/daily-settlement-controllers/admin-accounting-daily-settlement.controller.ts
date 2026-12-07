@@ -11,7 +11,7 @@ import {
 import { AdminAccountingDailySettlementService } from '../daily-settlement-services/admin-accounting-daily-settlement.service.ts';
 
 @ApiTags('Admin Accounting - Daily Settlement')
-@Controller('api/v1/admin/accounting/daily-settlement')
+@Controller(['api/v1/admin/accounting/daily-settlement', 'api/v1/admin/accounts/daily-settlements'])
 export class AdminAccountingDailySettlementQueryController {
   constructor(private readonly service: AdminAccountingDailySettlementService) {}
 
@@ -27,10 +27,36 @@ export class AdminAccountingDailySettlementQueryController {
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain[]>> {
     return this.service.listSettlements(gymId, branchId);
   }
+
+  @Get('kpis')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
+  @ApiOperation({ summary: 'Get daily settlement KPI summary' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiQuery({ name: 'branchId', required: false })
+  getKpis(
+    @Headers('x-gym-id') gymId?: string,
+    @Query('branchId') branchId?: string,
+  ): Promise<ApiSuccess<Record<string, unknown>>> {
+    return this.service.getKpis(gymId, branchId) as Promise<ApiSuccess<Record<string, unknown>>>;
+  }
+
+  @Get(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
+  @ApiOperation({ summary: 'Get single daily cash settlement detail' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  getSettlementById(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Param('id') id: string,
+  ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
+    return this.service.getSettlementById(gymId, id);
+  }
 }
 
 @ApiTags('Admin Accounting - Daily Settlement')
-@Controller('api/v1/admin/accounting/daily-settlement')
+@Controller(['api/v1/admin/accounting/daily-settlement', 'api/v1/admin/accounts/daily-settlements'])
 export class AdminAccountingDailySettlementCommandController {
   constructor(private readonly service: AdminAccountingDailySettlementService) {}
 
@@ -58,5 +84,33 @@ export class AdminAccountingDailySettlementCommandController {
     @Body() body: AdminAccountingDailySettlementVerifyDto,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
     return this.service.verifySettlement(gymId, id, body);
+  }
+
+  @Patch(':id/approve')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
+  @ApiOperation({ summary: 'Approve a pending daily cash settlement' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  approveSettlement(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Param('id') id: string,
+    @Body() body: AdminAccountingDailySettlementVerifyDto,
+  ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
+    return this.service.verifySettlement(gymId, id, { ...body, status: 'APPROVED' });
+  }
+
+  @Patch(':id/flag-discrepancy')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
+  @ApiOperation({ summary: 'Flag cash discrepancy on a daily cash settlement' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  flagDiscrepancy(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Param('id') id: string,
+    @Body() body: AdminAccountingDailySettlementVerifyDto,
+  ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
+    return this.service.verifySettlement(gymId, id, { ...body, status: 'DISCREPANCY_FLAGGED' });
   }
 }

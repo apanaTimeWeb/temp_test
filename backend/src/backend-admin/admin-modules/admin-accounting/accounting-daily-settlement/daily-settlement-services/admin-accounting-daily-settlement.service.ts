@@ -89,6 +89,47 @@ export class AdminAccountingDailySettlementService {
     }
   }
 
+  async getKpis(
+    gymId?: string,
+    branchId?: string,
+  ): Promise<
+    ApiSuccess<{
+      totalSettlements: number;
+      pendingApprovalCount: number;
+      approvedCount: number;
+      discrepancyCount: number;
+      totalCashCollectedMinor: string;
+      totalUpiCollectedMinor: string;
+      totalDifferenceMinor: string;
+      currency: string;
+    }>
+  > {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const kpis = await this.repository.getKpis(ds.manager, validGymId, validBranchId);
+      return { success: true, message: 'ADMIN.DAILY_SETTLEMENTS_KPIS', data: kpis, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminAccountingSettlementTransactionFailedException();
+    }
+  }
+
+  async getSettlementById(gymId: string | undefined, id: string): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(id, 'settlementId');
+    const ds = this.assertDb();
+    try {
+      const item = await this.repository.getById(ds.manager, validGymId, validId);
+      if (!item) throw new AdminAccountingSettlementNotFoundException();
+      return { success: true, message: 'ADMIN.DAILY_SETTLEMENT_RETRIEVED', data: item, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminAccountingSettlementTransactionFailedException();
+    }
+  }
+
   async verifySettlement(
     gymId: string | undefined,
     id: string,
