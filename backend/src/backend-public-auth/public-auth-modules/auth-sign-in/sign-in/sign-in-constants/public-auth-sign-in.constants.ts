@@ -25,6 +25,9 @@ export const PUBLIC_AUTH_SIGN_IN_LOCKOUT_MAX_ATTEMPTS = 5;
 /** Lockout observation window in minutes. */
 export const PUBLIC_AUTH_SIGN_IN_LOCKOUT_WINDOW_MINUTES = 15;
 
+/** Centralized public-auth rate-limit tier identifier (ISSUE-132). */
+export const PUBLIC_AUTH_SIGN_IN_RATE_TIER = 'PUBLIC_AUTH_STRICT' as const;
+
 /** Default authenticated session lifetime in hours. */
 export const PUBLIC_AUTH_SIGN_IN_SESSION_TTL_HOURS = 8;
 
@@ -59,6 +62,16 @@ export const PUBLIC_AUTH_SIGN_IN_ERRORS = {
     error: 'SERVICE_UNAVAILABLE',
     errorCode: 'AUTH.SIGN_IN.DATABASE_UNAVAILABLE',
     messageKey: 'errors.auth_sign_in.databaseUnavailable',
+  },
+  IDEMPOTENCY_CONFLICT: {
+    error: 'CONFLICT',
+    errorCode: 'AUTH.SIGN_IN.IDEMPOTENCY_CONFLICT',
+    messageKey: 'errors.auth_sign_in.idempotencyConflict',
+  },
+  TRANSACTION_FAILED: {
+    error: 'INTERNAL_ERROR',
+    errorCode: 'AUTH.SIGN_IN.TRANSACTION_FAILED',
+    messageKey: 'errors.auth_sign_in.transactionFailed',
   },
 } as const;
 

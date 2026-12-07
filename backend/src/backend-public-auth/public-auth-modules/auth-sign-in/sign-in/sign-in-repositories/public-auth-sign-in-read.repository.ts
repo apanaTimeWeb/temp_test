@@ -7,6 +7,7 @@ import {
   PublicAuthSignInMapper,
   type PublicAuthSignInUserDbRow,
 } from '../sign-in-mappers/public-auth-sign-in.mapper.ts';
+import type { SignInIdempotencyRecord } from '../sign-in-types/public-auth-sign-in.types.ts';
 
 /**
  * Parameterized read repository querying `public.users`, `public.role_user_assignments`,
@@ -68,5 +69,43 @@ export class PublicAuthSignInReadRepository {
     )) as Array<{ role_name: string }>;
 
     return roleRows.map((row) => row.role_name);
+  }
+
+  /**
+   * [Scope: MASTER_DB] Looks up an existing idempotency record for `/auth/login`.
+   */
+  async findIdempotencyRecord(
+    manager: EntityManager,
+    idempotencyKey: string,
+  ): Promise<SignInIdempotencyRecord | null> {
+    const rows = (await manager.query(
+      `SELECT idempotency_key::text AS idempotency_key,
+              btrim(request_fingerprint) AS request_fingerprint,
+              status,
+              response_status,
+              response_payload
+       FROM public.idempotency_keys
+       WHERE endpoint_key = 'POST:/auth/login'
+         AND idempotency_key = $1::uuid
+         AND (expires_at IS NULL OR expires_at > clock_timestamp())
+       LIMIT 1`,
+      [idempotencyKey],
+    )) as Array<{
+      idempotency_key: string;
+      request_fingerprint: string;
+      status: string;
+      response_status: number | null;
+      response_payload: unknown;
+    }>;
+
+    const row = rows[0];
+    if (!row) return null;
+    return {
+      idempotencyKey: row.idempotency_key,
+      requestFingerprint: row.request_fingerprint,
+      status: row.status,
+      responseStatus: row.response_status,
+      responsePayload: row.response_payload,
+    };
   }
 }

@@ -36,6 +36,7 @@ export class PublicAuthSignInMapper {
   toResponseDto(domain: PublicAuthSignInSessionDomain): PublicAuthSignInResponseDto {
     return {
       sessionId: domain.sessionId,
+      accessToken: domain.accessToken,
       userId: domain.userId,
       email: domain.email,
       displayName: domain.displayName,

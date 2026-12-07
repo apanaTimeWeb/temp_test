@@ -1,0 +1,8 @@
+{
+  "AUTH": {
+    "PASSWORD_RECOVERY_ACCEPTED": "यदि इस पहचान से कोई खाता मेल खाता है, तो रिकवरी कोड भेज दिया गया है।",
+    "VALIDATION_FAILED": "रिकवरी अनुरोध सत्यापन विफल रहा।",
+    "IDEMPOTENCY_CONFLICT": "Idempotency-Key पहले ही किसी अन्य पहचान के साथ उपयोग की जा चुकी है।",
+    "DATABASE_UNAVAILABLE": "रिकवरी डेटाबेस उपलब्ध नहीं है।"
+  }
+}

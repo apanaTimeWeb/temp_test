@@ -3,19 +3,13 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
+import type {
+  CreateSignInSessionInput,
+  RecordSignInAttemptInput,
+  SignInOutboxEventInput,
+} from '../sign-in-types/public-auth-sign-in.types.ts';
 
-export interface CreateSignInSessionInput {
-  readonly sessionId: string;
-  readonly userId: string;
-  readonly expiresAtIso: string;
-  readonly sessionTokenHash: string;
-}
-
-export interface RecordSignInAttemptInput {
-  readonly userId: string | null;
-  readonly status: 'SUCCESS' | 'FAILED';
-  readonly failureReason: string | null;
-}
+const PUBLIC_AUTH_SYSTEM_ACTOR_ID = '00000000-0000-0000-0000-000000000000';
 
 /**
  * Parameterized write repository persisting login attempts and user sessions.
@@ -48,6 +42,52 @@ export class PublicAuthSignInWriteRepository {
         'ACTIVE',
         input.expiresAtIso,
         input.sessionTokenHash,
+      ],
+    );
+  }
+
+  /**
+   * [Scope: MASTER_DB] Stores a committed idempotency response bound to request_fingerprint.
+   */
+  async saveIdempotencyRecord(
+    manager: EntityManager,
+    input: {
+      idempotencyKey: string;
+      actorId: string;
+      requestFingerprint: string;
+      responseStatus: number;
+      responsePayload: unknown;
+    },
+  ): Promise<void> {
+    await manager.query(
+      `INSERT INTO public.idempotency_keys
+        (id, actor_id, tenant_scope_key, endpoint_key, idempotency_key, request_fingerprint, status, response_status, response_payload, expires_at, created_at, updated_at)
+       VALUES ($1::uuid, $2::uuid, 'MASTER', 'POST:/auth/login', $3::uuid, $4, 'COMPLETED', $5, $6::jsonb, clock_timestamp() + interval '24 hours', clock_timestamp(), clock_timestamp())`,
+      [
+        randomUUID(),
+        input.actorId || PUBLIC_AUTH_SYSTEM_ACTOR_ID,
+        input.idempotencyKey,
+        input.requestFingerprint,
+        input.responseStatus,
+        JSON.stringify(input.responsePayload),
+      ],
+    );
+  }
+
+  /**
+   * [Scope: MASTER_DB] Appends a durable domain event to `public.outbox_events`.
+   */
+  async insertOutboxEvent(manager: EntityManager, input: SignInOutboxEventInput): Promise<void> {
+    await manager.query(
+      `INSERT INTO public.outbox_events
+        (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status, created_at, updated_at)
+       VALUES ($1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb, 1, clock_timestamp(), 0, 'PENDING', clock_timestamp(), clock_timestamp())`,
+      [
+        randomUUID(),
+        randomUUID(),
+        input.eventType,
+        input.aggregateId || PUBLIC_AUTH_SYSTEM_ACTOR_ID,
+        JSON.stringify(input.payload),
       ],
     );
   }

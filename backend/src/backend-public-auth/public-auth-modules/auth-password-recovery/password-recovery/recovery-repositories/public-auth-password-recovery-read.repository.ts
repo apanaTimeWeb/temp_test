@@ -7,6 +7,7 @@ import {
   PublicAuthPasswordRecoveryMapper,
   type PublicAuthPasswordRecoveryIdentityDbRow,
 } from '../recovery-mappers/public-auth-password-recovery.mapper.ts';
+import type { RecoveryIdempotencyRecord } from '../recovery-types/public-auth-password-recovery.types.ts';
 
 @Injectable()
 export class PublicAuthPasswordRecoveryReadRepository {
@@ -28,5 +29,40 @@ export class PublicAuthPasswordRecoveryReadRepository {
     )) as PublicAuthPasswordRecoveryIdentityDbRow[];
 
     return rows[0] ? this.mapper.toIdentityMatchDomain(rows[0]) : null;
+  }
+
+  /**
+   * [Scope: MASTER_DB] Looks up an idempotency record for `POST:/auth/forgot-password`.
+   */
+  async findIdempotencyRecord(
+    manager: EntityManager,
+    idempotencyKey: string,
+  ): Promise<RecoveryIdempotencyRecord | null> {
+    const rows = (await manager.query(
+      `SELECT idempotency_key::text AS idempotency_key,
+              btrim(request_fingerprint) AS request_fingerprint,
+              response_status,
+              response_payload
+       FROM public.idempotency_keys
+       WHERE endpoint_key = 'POST:/auth/forgot-password'
+         AND idempotency_key = $1::uuid
+         AND (expires_at IS NULL OR expires_at > clock_timestamp())
+       LIMIT 1`,
+      [idempotencyKey],
+    )) as Array<{
+      idempotency_key: string;
+      request_fingerprint: string;
+      response_status: number | null;
+      response_payload: unknown;
+    }>;
+
+    const row = rows[0];
+    if (!row) return null;
+    return {
+      idempotencyKey: row.idempotency_key,
+      requestFingerprint: row.request_fingerprint,
+      responseStatus: row.response_status,
+      responsePayload: row.response_payload,
+    };
   }
 }

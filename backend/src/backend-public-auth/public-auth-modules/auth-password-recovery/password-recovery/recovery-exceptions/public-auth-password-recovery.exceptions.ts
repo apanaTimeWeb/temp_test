@@ -6,12 +6,13 @@ import { PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS } from '../recovery-constants/publ
 export class PublicAuthPasswordRecoveryValidationException extends HttpException {
   readonly errorCode = PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS.VALIDATION_FAILED.errorCode;
 
-  constructor(detail?: string) {
+  constructor(detail?: string, fieldErrors?: Record<string, string[]>) {
     super(
       {
         error: PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS.VALIDATION_FAILED.error,
         errorCode: PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS.VALIDATION_FAILED.errorCode,
         message: detail ?? PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS.VALIDATION_FAILED.messageKey,
+        ...(fieldErrors ? { fieldErrors } : {}),
       },
       HttpStatus.BAD_REQUEST,
     );
@@ -29,6 +30,36 @@ export class PublicAuthPasswordRecoveryDatabaseUnavailableException extends Http
         message: 'AUTH.DATABASE_UNAVAILABLE',
       },
       HttpStatus.SERVICE_UNAVAILABLE,
+    );
+  }
+}
+
+export class PublicAuthPasswordRecoveryIdempotencyConflictException extends HttpException {
+  readonly errorCode = PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS.IDEMPOTENCY_CONFLICT.errorCode;
+
+  constructor() {
+    super(
+      {
+        error: PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS.IDEMPOTENCY_CONFLICT.error,
+        errorCode: PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS.IDEMPOTENCY_CONFLICT.errorCode,
+        message: 'AUTH.IDEMPOTENCY_CONFLICT',
+      },
+      HttpStatus.CONFLICT,
+    );
+  }
+}
+
+export class PublicAuthPasswordRecoveryTransactionFailedException extends HttpException {
+  readonly errorCode = PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS.TRANSACTION_FAILED.errorCode;
+
+  constructor() {
+    super(
+      {
+        error: PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS.TRANSACTION_FAILED.error,
+        errorCode: PUBLIC_AUTH_PASSWORD_RECOVERY_ERRORS.TRANSACTION_FAILED.errorCode,
+        message: 'AUTH.PASSWORD_RECOVERY_TRANSACTION_FAILED',
+      },
+      HttpStatus.INTERNAL_SERVER_ERROR,
     );
   }
 }

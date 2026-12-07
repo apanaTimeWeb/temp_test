@@ -1,6 +1,9 @@
 // RESPONSIBILITY: Defines status enums, error codes, and domain events for account registration.
 // FLOW: PublicAuthRegistrationConstants -> DTOs / Exceptions / Services / Repositories
 
+/** Centralized public-auth rate-limit tier identifier (ISSUE-132). */
+export const PUBLIC_AUTH_REGISTRATION_RATE_TIER = 'PUBLIC_AUTH_STRICT' as const;
+
 /** Lifecycle status values for `public.public_auth_registrations`. */
 export enum PublicAuthRegistrationStatus {
   PENDING_WIZARD = 'PENDING_WIZARD',
@@ -30,6 +33,21 @@ export const PUBLIC_AUTH_REGISTRATION_ERRORS = {
     error: 'SERVICE_UNAVAILABLE',
     errorCode: 'AUTH.REGISTRATION.DATABASE_UNAVAILABLE',
     messageKey: 'errors.auth_account_registration.databaseUnavailable',
+  },
+  IDEMPOTENCY_CONFLICT: {
+    error: 'CONFLICT',
+    errorCode: 'AUTH.REGISTRATION.IDEMPOTENCY_CONFLICT',
+    messageKey: 'errors.auth_account_registration.idempotencyConflict',
+  },
+  ROLE_PROVISIONING_FAILED: {
+    error: 'INTERNAL_ERROR',
+    errorCode: 'AUTH.REGISTRATION.ROLE_PROVISIONING_FAILED',
+    messageKey: 'errors.auth_account_registration.roleProvisioningFailed',
+  },
+  TRANSACTION_FAILED: {
+    error: 'INTERNAL_ERROR',
+    errorCode: 'AUTH.REGISTRATION.TRANSACTION_FAILED',
+    messageKey: 'errors.auth_account_registration.transactionFailed',
   },
 } as const;
 

@@ -9,12 +9,13 @@ import { PUBLIC_AUTH_SIGN_IN_ERRORS } from '../sign-in-constants/public-auth-sig
 export class PublicAuthSignInValidationException extends HttpException {
   readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.VALIDATION_FAILED.errorCode;
 
-  constructor(detail?: string) {
+  constructor(detail?: string, fieldErrors?: Record<string, string[]>) {
     super(
       {
         error: PUBLIC_AUTH_SIGN_IN_ERRORS.VALIDATION_FAILED.error,
         errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.VALIDATION_FAILED.errorCode,
         message: detail ?? PUBLIC_AUTH_SIGN_IN_ERRORS.VALIDATION_FAILED.messageKey,
+        ...(fieldErrors ? { fieldErrors } : {}),
       },
       HttpStatus.BAD_REQUEST,
     );
@@ -107,6 +108,42 @@ export class PublicAuthSignInDatabaseUnavailableException extends HttpException 
         message: 'AUTH.DATABASE_UNAVAILABLE',
       },
       HttpStatus.SERVICE_UNAVAILABLE,
+    );
+  }
+}
+
+/**
+ * Thrown when an Idempotency-Key is reused with a different sign-in request payload.
+ */
+export class PublicAuthSignInIdempotencyConflictException extends HttpException {
+  readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.IDEMPOTENCY_CONFLICT.errorCode;
+
+  constructor() {
+    super(
+      {
+        error: PUBLIC_AUTH_SIGN_IN_ERRORS.IDEMPOTENCY_CONFLICT.error,
+        errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.IDEMPOTENCY_CONFLICT.errorCode,
+        message: 'AUTH.IDEMPOTENCY_CONFLICT',
+      },
+      HttpStatus.CONFLICT,
+    );
+  }
+}
+
+/**
+ * Thrown when the sign-in database transaction fails unexpectedly.
+ */
+export class PublicAuthSignInTransactionFailedException extends HttpException {
+  readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.TRANSACTION_FAILED.errorCode;
+
+  constructor() {
+    super(
+      {
+        error: PUBLIC_AUTH_SIGN_IN_ERRORS.TRANSACTION_FAILED.error,
+        errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.TRANSACTION_FAILED.errorCode,
+        message: 'AUTH.SIGN_IN_TRANSACTION_FAILED',
+      },
+      HttpStatus.INTERNAL_SERVER_ERROR,
     );
   }
 }

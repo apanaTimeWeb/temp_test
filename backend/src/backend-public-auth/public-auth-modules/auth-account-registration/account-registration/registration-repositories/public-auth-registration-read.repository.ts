@@ -7,6 +7,7 @@ import {
   PublicAuthRegistrationMapper,
   type PublicAuthRegistrationDbRow,
 } from '../registration-mappers/public-auth-registration.mapper.ts';
+import type { RegistrationIdempotencyRecord } from '../registration-types/public-auth-registration.types.ts';
 
 @Injectable()
 export class PublicAuthRegistrationReadRepository {
@@ -44,6 +45,9 @@ export class PublicAuthRegistrationReadRepository {
     return Boolean(rows[0]);
   }
 
+  /**
+   * [Scope: MASTER_DB] Finds the authoritative `admin` role ID.
+   */
   async findAdminRoleId(manager: EntityManager): Promise<string | null> {
     const rows = (await manager.query(
       `SELECT id::text AS id FROM public.roles
@@ -51,5 +55,40 @@ export class PublicAuthRegistrationReadRepository {
        LIMIT 1`,
     )) as Array<{ id: string }>;
     return rows[0]?.id ?? null;
+  }
+
+  /**
+   * [Scope: MASTER_DB] Looks up an idempotency record bound to `POST:/auth/signup`.
+   */
+  async findIdempotencyRecord(
+    manager: EntityManager,
+    idempotencyKey: string,
+  ): Promise<RegistrationIdempotencyRecord | null> {
+    const rows = (await manager.query(
+      `SELECT idempotency_key::text AS idempotency_key,
+              btrim(request_fingerprint) AS request_fingerprint,
+              response_status,
+              response_payload
+       FROM public.idempotency_keys
+       WHERE endpoint_key = 'POST:/auth/signup'
+         AND idempotency_key = $1::uuid
+         AND (expires_at IS NULL OR expires_at > clock_timestamp())
+       LIMIT 1`,
+      [idempotencyKey],
+    )) as Array<{
+      idempotency_key: string;
+      request_fingerprint: string;
+      response_status: number | null;
+      response_payload: unknown;
+    }>;
+
+    const row = rows[0];
+    if (!row) return null;
+    return {
+      idempotencyKey: row.idempotency_key,
+      requestFingerprint: row.request_fingerprint,
+      responseStatus: row.response_status,
+      responsePayload: row.response_payload,
+    };
   }
 }

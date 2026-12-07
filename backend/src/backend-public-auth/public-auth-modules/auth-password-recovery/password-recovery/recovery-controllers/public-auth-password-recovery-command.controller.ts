@@ -1,8 +1,9 @@
 // RESPONSIBILITY: Command controller for public password recovery requests (Rule 48, Rule 116).
 // FLOW: HTTP POST /auth/forgot-password -> PublicAuthPasswordRecoveryCommandController -> Service
-import { Body, Controller, Headers, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { Body, Controller, Headers, HttpCode, HttpStatus, Post, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { PUBLIC_AUTH_PASSWORD_RECOVERY_RATE_TIER } from '../recovery-constants/public-auth-password-recovery.constants.ts';
 import { PublicAuthPasswordRecoveryRequestDto } from '../recovery-dto/public-auth-password-recovery-request.dto.ts';
 import { PublicAuthPasswordRecoveryResponseDto } from '../recovery-dto/public-auth-password-recovery-response.dto.ts';
 import { PublicAuthPasswordRecoveryService } from '../recovery-services/public-auth-password-recovery.service.ts';
@@ -14,6 +15,7 @@ export class PublicAuthPasswordRecoveryCommandController {
 
   @Post('forgot-password')
   @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', PUBLIC_AUTH_PASSWORD_RECOVERY_RATE_TIER)
   @ApiOperation({ summary: 'Request enumeration-safe password recovery OTP' })
   @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'UUIDv4 idempotency key' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Recovery request accepted', type: PublicAuthPasswordRecoveryResponseDto })

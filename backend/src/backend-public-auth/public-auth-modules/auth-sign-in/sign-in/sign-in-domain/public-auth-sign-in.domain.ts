@@ -18,6 +18,7 @@ export interface PublicAuthSignInUserDomain {
  */
 export interface PublicAuthSignInSessionDomain {
   readonly sessionId: string;
+  readonly accessToken: string;
   readonly userId: string;
   readonly email: string;
   readonly displayName: string;

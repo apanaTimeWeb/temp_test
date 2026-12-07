@@ -1,0 +1,12 @@
+{
+  "AUTH": {
+    "REGISTRATION_CREATED": "खाता सफलतापूर्वक पंजीकृत हो गया।",
+    "REGISTRATION_REPLAYED": "खाता पंजीकरण सफलतापूर्वक पुनः प्राप्त किया गया।",
+    "VALIDATION_FAILED": "पंजीकरण डेटा सत्यापन विफल रहा।",
+    "EMAIL_ALREADY_REGISTERED": "इस ईमेल के साथ एक खाता पहले से मौजूद है।",
+    "PHONE_ALREADY_REGISTERED": "इस फ़ोन नंबर के साथ एक खाता पहले से मौजूद है।",
+    "IDEMPOTENCY_CONFLICT": "Idempotency-Key पहले ही किसी अन्य पंजीकरण डेटा के साथ उपयोग की जा चुकी है।",
+    "ROLE_PROVISIONING_FAILED": "आवश्यक डिफ़ॉल्ट एडमिन भूमिका असाइन नहीं की जा सकी।",
+    "DATABASE_UNAVAILABLE": "पंजीकरण डेटाबेस उपलब्ध नहीं है।"
+  }
+}

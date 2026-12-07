@@ -10,6 +10,9 @@ export class PublicAuthSignInResponseDto {
   @ApiProperty({ format: 'uuid', description: 'Newly created user session identifier.' })
   declare sessionId: string;
 
+  @ApiProperty({ description: 'Signed bearer access token bound to the newly created session.' })
+  declare accessToken: string;
+
   @ApiProperty({ format: 'uuid', description: 'Authenticated user UUID.' })
   declare userId: string;
 
