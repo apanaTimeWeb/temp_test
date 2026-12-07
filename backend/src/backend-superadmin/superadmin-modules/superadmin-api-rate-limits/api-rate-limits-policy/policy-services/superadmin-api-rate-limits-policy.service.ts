@@ -1,5 +1,6 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import { z } from 'zod';
+import { SuperadminApiRateLimitsPolicyRepository } from '../policy-repositories/superadmin-api-rate-limits-policy.repository.ts';
 
 export const ApiRateLimitPolicySchema = z
   .object({
@@ -18,13 +19,18 @@ export interface ApiRateLimitPolicyRecord {
 
 @Injectable()
 export class SuperadminApiRateLimitsPolicyService {
-  private readonly policies = new Map<string, ApiRateLimitPolicyRecord>();
+  private readonly repo: SuperadminApiRateLimitsPolicyRepository;
+
+  constructor(@Optional() repository?: SuperadminApiRateLimitsPolicyRepository) {
+    this.repo = repository ?? new SuperadminApiRateLimitsPolicyRepository();
+  }
 
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.api_rate_limits.view')) {
       throw new ForbiddenException('API_RATE_LIMITS.FORBIDDEN');
     }
-    return { total: this.policies.size, items: Array.from(this.policies.values()) };
+    const items = this.repo.findAll();
+    return { total: items.length, items };
   }
 
   upsert(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
@@ -37,7 +43,6 @@ export class SuperadminApiRateLimitsPolicyService {
       ...parsed.data,
       updatedAt: new Date().toISOString(),
     };
-    this.policies.set(record.planCode, record);
-    return record;
+    return this.repo.save(record);
   }
 }

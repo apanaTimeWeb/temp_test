@@ -1,4 +1,5 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { SuperadminWebhookDeliveriesRetriesRepository } from '../retries-repositories/superadmin-webhook-deliveries-retries.repository.ts';
 
 export interface WebhookDeliveryRecord {
   readonly id: string;
@@ -11,25 +12,29 @@ export interface WebhookDeliveryRecord {
 
 @Injectable()
 export class SuperadminWebhookDeliveriesRetriesService {
-  private readonly deliveries = new Map<string, WebhookDeliveryRecord>();
+  private readonly repo: SuperadminWebhookDeliveriesRetriesRepository;
+
+  constructor(@Optional() repository?: SuperadminWebhookDeliveriesRetriesRepository) {
+    this.repo = repository ?? new SuperadminWebhookDeliveriesRetriesRepository();
+  }
 
   seed(items: readonly WebhookDeliveryRecord[]): void {
-    this.deliveries.clear();
-    for (const d of items) this.deliveries.set(d.id, d);
+    this.repo.seed(items);
   }
 
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.webhook_deliveries.view')) {
       throw new ForbiddenException('WEBHOOK_DELIVERIES.FORBIDDEN');
     }
-    return { total: this.deliveries.size, items: Array.from(this.deliveries.values()) };
+    const items = this.repo.findAll();
+    return { total: items.length, items };
   }
 
   retry(actor: { actorId: string; roleId: string; permissions: readonly string[] }, deliveryId: string) {
     if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.webhook_deliveries.retry')) {
       throw new ForbiddenException('WEBHOOK_DELIVERIES.FORBIDDEN');
     }
-    const existing = this.deliveries.get(deliveryId);
+    const existing = this.repo.findById(deliveryId);
     if (!existing) throw new NotFoundException(`WEBHOOK_DELIVERIES.NOT_FOUND:${deliveryId}`);
     const retried: WebhookDeliveryRecord = {
       ...existing,
@@ -37,7 +42,6 @@ export class SuperadminWebhookDeliveriesRetriesService {
       attemptCount: existing.attemptCount + 1,
       lastAttemptAt: new Date().toISOString(),
     };
-    this.deliveries.set(deliveryId, retried);
-    return retried;
+    return this.repo.save(retried);
   }
 }

@@ -13,8 +13,10 @@ export const SUPERADMIN_SECURITY_LOGIN_SECURITY_ROUTES = {
   SUPERADMIN_SECURITY_LOGIN_SECURITY_URLS: SUPERADMIN_SECURITY_LOGIN_SECURITY_URLS
 } as const;
 
-/** No verified API endpoint constants were supplied in this URL config. */
-export const SUPERADMIN_SECURITY_LOGIN_SECURITY_API = {} as const;
+export const SUPERADMIN_SECURITY_LOGIN_SECURITY_API = {
+  GET: '/api/v1/superadmin/security/login-security',
+  UPDATE: '/api/v1/superadmin/security/login-security',
+} as const;
 
 /** Leaf-local navigation route map copied verbatim from this page client. Route values are source-observed and must not imply backend behavior. */
 export const SUPERADMIN_NAVIGATION_ROUTES = {

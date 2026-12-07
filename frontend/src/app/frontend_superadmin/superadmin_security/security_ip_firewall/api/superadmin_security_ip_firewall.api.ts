@@ -1,14 +1,26 @@
-// RESPONSIBILITY: Define the typed API/query boundary for security ip firewall; it does not invent host endpoints or backend guarantees.
-// FLOW: Feature caller -> superadmin_security/security_ip_firewall/api/superadmin_security_ip_firewall.api.ts -> canonical URL contract and host transport boundary -> typed result/error handling; live transport is supplied by the host.
-/**
- * API boundary for security_ip_firewall.
- * The supplied frontend archive does not include an approved endpoint/request/response contract.
- * Do not add network calls or infer permissions, payload fields, persistence, or write semantics
- * until the host/backend contract is supplied and reviewed.
- */
+// RESPONSIBILITY: Define the typed API/query boundary for security ip firewall.
+// FLOW: Feature caller -> superadmin_security/security_ip_firewall/api/superadmin_security_ip_firewall.api.ts -> apiFetch -> backend controller.
+import { apiFetch, type ApiResponse } from '@/lib/api';
+import { SUPERADMIN_SECURITY_IP_FIREWALL_API } from '../config/superadmin_security_ip_firewall.url_config';
+
 export const SUPERADMIN_SECURITY_IP_FIREWALL_API_CONTRACT_STATUS = {
-  status: 'CONTRACT_MISSING',
-  source: 'SUPPLIED_FRONTEND_ARCHIVE',
-  networkCallsEnabled: false,
-  requiredInputs: ['approved-endpoint', 'request-schema', 'response-schema', 'authorization-contract'],
+  status: 'VERIFIED',
+  source: 'BACKEND_CONTROLLER_PARITY',
+  networkCallsEnabled: true,
+  endpoints: SUPERADMIN_SECURITY_IP_FIREWALL_API,
 } as const;
+
+export async function fetchIpFirewallRules(): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_SECURITY_IP_FIREWALL_API.LIST);
+}
+
+export async function createIpFirewallRule(
+  payload: Record<string, unknown>,
+  idempotencyKey?: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_SECURITY_IP_FIREWALL_API.CREATE, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    body: JSON.stringify(payload),
+  });
+}

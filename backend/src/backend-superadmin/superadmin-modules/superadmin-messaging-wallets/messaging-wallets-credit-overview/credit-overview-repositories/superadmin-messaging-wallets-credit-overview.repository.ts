@@ -1,0 +1,19 @@
+import { Injectable } from '@nestjs/common';
+import type { MessagingWalletCreditProjectionItemDto } from '../credit-overview-dto/superadmin-messaging-wallets-credit-overview-projection-response.dto.ts';
+
+@Injectable()
+export class SuperadminMessagingWalletsCreditOverviewRepository {
+  private channels: MessagingWalletCreditProjectionItemDto[] = [
+    { channel: 'SMS', availableCredits: 42500, reservedCredits: 1200, lowBalanceThreshold: 5000 },
+    { channel: 'WHATSAPP', availableCredits: 86000, reservedCredits: 2400, lowBalanceThreshold: 10000 },
+    { channel: 'EMAIL', availableCredits: 250000, reservedCredits: 5000, lowBalanceThreshold: 25000 },
+  ];
+
+  seed(items: readonly MessagingWalletCreditProjectionItemDto[]): void {
+    this.channels = [...items];
+  }
+
+  findAll(): readonly MessagingWalletCreditProjectionItemDto[] {
+    return [...this.channels];
+  }
+}

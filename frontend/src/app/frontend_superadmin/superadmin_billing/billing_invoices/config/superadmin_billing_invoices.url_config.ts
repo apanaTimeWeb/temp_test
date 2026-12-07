@@ -17,7 +17,15 @@ export const SUPERADMIN_BILLING_INVOICES_ROUTES = {
   SUPERADMIN_BILLING_INVOICES_WORKFLOW_URLS: SUPERADMIN_BILLING_INVOICES_WORKFLOW_URLS,
 } as const;
 
-export const SUPERADMIN_BILLING_INVOICES_API = {} as const;
+/** Verified backend API endpoints for `SuperadminBillingInvoicesQueryController` & `CommandController`. */
+export const SUPERADMIN_BILLING_INVOICES_API = {
+  list: '/api/v1/superadmin/billing/invoices',
+  detail: (invoiceId: string) => `/api/v1/superadmin/billing/invoices/${invoiceId}`,
+  failurePolicy: '/api/v1/superadmin/billing/invoices/failure-policy',
+  create: '/api/v1/superadmin/billing/invoices',
+  update: (invoiceId: string) => `/api/v1/superadmin/billing/invoices/${invoiceId}`,
+  creditNotes: '/api/v1/superadmin/billing/invoices/credit-notes',
+} as const;
 
 export const SUPERADMIN_NAVIGATION_ROUTES = {
   billing_invoices: '/superadmin/superadmin_billing/billing_invoices',

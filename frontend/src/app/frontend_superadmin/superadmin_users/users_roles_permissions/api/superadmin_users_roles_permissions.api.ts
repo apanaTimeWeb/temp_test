@@ -1,14 +1,33 @@
-// RESPONSIBILITY: Define the typed API/query boundary for users roles permissions; it does not invent host endpoints or backend guarantees.
-// FLOW: Feature caller -> superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api.ts -> canonical URL contract and host transport boundary -> typed result/error handling; live transport is supplied by the host.
-/**
- * API boundary for users_roles_permissions.
- * The supplied frontend archive does not include an approved endpoint/request/response contract.
- * Do not add network calls or infer permissions, payload fields, persistence, or write semantics
- * until the host/backend contract is supplied and reviewed.
- */
+// RESPONSIBILITY: Define the typed API/query boundary for users roles permissions.
+// FLOW: Feature caller -> superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api.ts -> apiFetch -> backend controller.
+import { apiFetch, type ApiResponse } from '@/lib/api';
+import { SUPERADMIN_USERS_ROLES_PERMISSIONS_API } from '../config/superadmin_users_roles_permissions.url_config';
+
 export const SUPERADMIN_USERS_ROLES_PERMISSIONS_API_CONTRACT_STATUS = {
-  status: 'CONTRACT_MISSING',
-  source: 'SUPPLIED_FRONTEND_ARCHIVE',
-  networkCallsEnabled: false,
-  requiredInputs: ['approved-endpoint', 'request-schema', 'response-schema', 'authorization-contract'],
+  status: 'VERIFIED',
+  source: 'BACKEND_CONTROLLER_PARITY',
+  networkCallsEnabled: true,
+  endpoints: SUPERADMIN_USERS_ROLES_PERMISSIONS_API,
 } as const;
+
+export async function fetchRolesAndPermissions(): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.LIST);
+}
+
+export async function createRole(
+  payload: Record<string, unknown>,
+  idempotencyKey?: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.CREATE_ROLE, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateRoleMatrix(payload: Record<string, unknown>): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.UPDATE_MATRIX, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}

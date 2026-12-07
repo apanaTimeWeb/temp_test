@@ -13,8 +13,9 @@ export const SUPERADMIN_SECURITY_OVERVIEW_ROUTES = {
   SUPERADMIN_SECURITY_OVERVIEW_URLS: SUPERADMIN_SECURITY_OVERVIEW_URLS
 } as const;
 
-/** No verified API endpoint constants were supplied in this URL config. */
-export const SUPERADMIN_SECURITY_OVERVIEW_API = {} as const;
+export const SUPERADMIN_SECURITY_OVERVIEW_API = {
+  GET: '/api/v1/superadmin/security/overview',
+} as const;
 
 /** Leaf-local navigation route map copied verbatim from this page client. Route values are source-observed and must not imply backend behavior. */
 export const SUPERADMIN_NAVIGATION_ROUTES = {

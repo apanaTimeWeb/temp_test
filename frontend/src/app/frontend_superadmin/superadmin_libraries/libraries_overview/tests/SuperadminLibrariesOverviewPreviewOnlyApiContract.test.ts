@@ -1,13 +1,12 @@
-// RESPONSIBILITY: Define source-level test coverage for libraries overview using declared fixtures/contracts; it does not claim host runtime execution.
-// FLOW: Test runner -> superadmin_libraries/libraries_overview/tests/SuperadminLibrariesOverviewPreviewOnlyApiContract.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
-import { SUPERADMINLIBRARIESOVERVIEW_API_CONTRACT_STATUS as contractStatus0 } from '../api/superadmin_libraries_overview.api';
 import { describe, expect, it } from 'vitest';
+import { SUPERADMIN_LIBRARIES_OVERVIEW_API_CONTRACT_STATUS } from '../api/superadmin_libraries_overview.api';
+import { SUPERADMIN_LIBRARIES_OVERVIEW_API } from '../config/superadmin_libraries_overview.url_config';
 
-describe('superadmin_libraries/libraries_overview preview-only API contract', () => {
-  it('fails closed until an approved backend contract is supplied', () => {
-    expect(contractStatus0.status).toMatch(/^(unavailable|CONTRACT_MISSING)$/);
-    expect(contractStatus0.networkCallsEnabled).toBe(false);
-    expect(contractStatus0.source).toBe('SUPPLIED_FRONTEND_ARCHIVE');
-    expect(contractStatus0.requiredInputs).toEqual(['approved-endpoint', 'request-schema', 'response-schema', 'authorization-contract']);
+describe('superadmin_libraries/libraries_overview live API contract', () => {
+  it('exposes verified backend directory endpoints', () => {
+    expect(SUPERADMIN_LIBRARIES_OVERVIEW_API_CONTRACT_STATUS.status).toBe('VERIFIED');
+    expect(SUPERADMIN_LIBRARIES_OVERVIEW_API_CONTRACT_STATUS.networkCallsEnabled).toBe(true);
+    expect(SUPERADMIN_LIBRARIES_OVERVIEW_API.list).toBe('/api/v1/superadmin/libraries/directory');
+    expect(SUPERADMIN_LIBRARIES_OVERVIEW_API.setStatus('lib-1')).toBe('/api/v1/superadmin/libraries/directory/lib-1/status');
   });
 });

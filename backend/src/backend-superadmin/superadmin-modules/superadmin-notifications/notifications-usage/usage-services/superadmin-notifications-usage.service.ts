@@ -1,4 +1,5 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
+import { SuperadminNotificationsUsageRepository } from '../usage-repositories/superadmin-notifications-usage.repository.ts';
 
 export interface NotificationChannelUsageSummary {
   readonly emailSent: number;
@@ -10,16 +11,16 @@ export interface NotificationChannelUsageSummary {
 
 @Injectable()
 export class SuperadminNotificationsUsageService {
+  private readonly repo: SuperadminNotificationsUsageRepository;
+
+  constructor(@Optional() repository?: SuperadminNotificationsUsageRepository) {
+    this.repo = repository ?? new SuperadminNotificationsUsageRepository();
+  }
+
   getUsage(actor: { actorId: string; roleId: string; permissions: readonly string[] }): NotificationChannelUsageSummary {
     if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.notifications.usage.view')) {
       throw new ForbiddenException('NOTIFICATIONS.USAGE.FORBIDDEN');
     }
-    return {
-      emailSent: 12450,
-      smsSent: 4320,
-      whatsappSent: 9810,
-      deliveryRatePercent: 98.4,
-      generatedAt: new Date().toISOString(),
-    };
+    return this.repo.getSummary();
   }
 }

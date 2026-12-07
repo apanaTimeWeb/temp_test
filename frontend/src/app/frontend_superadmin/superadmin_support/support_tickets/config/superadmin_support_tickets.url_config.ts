@@ -13,5 +13,9 @@ export const SUPERADMIN_SUPPORT_TICKETS_ROUTES = {
   SUPERADMIN_SUPPORT_TICKETS_OVERVIEW_URLS: SUPERADMIN_SUPPORT_TICKETS_OVERVIEW_URLS
 } as const;
 
-/** No verified API endpoint constants were supplied in this URL config. */
-export const SUPERADMIN_SUPPORT_TICKETS_API = {} as const;
+export const SUPERADMIN_SUPPORT_TICKETS_API = {
+  LIST: '/api/v1/superadmin/support/tickets',
+  CREATE: '/api/v1/superadmin/support/tickets',
+  TRANSITION: (ticketId: string) =>
+    `/api/v1/superadmin/support/tickets/${encodeURIComponent(ticketId)}/transition`,
+} as const;

@@ -1,16 +1,27 @@
-// RESPONSIBILITY: Define the typed API/query boundary for libraries onboarding setup; it does not invent host endpoints or backend guarantees.
-// FLOW: Feature caller -> superadmin_libraries/libraries_onboarding_setup/api/superadmin_libraries_onboarding_setup.api.ts -> canonical URL contract and host transport boundary -> typed result/error handling; live transport is supplied by the host.
-/**
- * API contract boundary for libraries_onboarding_setup.
- *
- * No verified backend endpoint, request schema, response schema, permission contract, or write semantics
- * were supplied for this feature. This module intentionally performs no network request and invents no URL.
- * Replace this status-only contract with typed request functions only after an approved backend contract is supplied.
- */
-export const SUPERADMINSETUPWIZARDOVERVIEW_API_CONTRACT_STATUS = {
-  status: 'unavailable',
-  requiredInputs: ['approved-endpoint', 'request-schema', 'response-schema', 'authorization-contract'],
-  source: 'SUPPLIED_FRONTEND_ARCHIVE',
-  networkCallsEnabled: false,
-  reason: 'No verified API contract was supplied for this feature module.',
+// RESPONSIBILITY: Typed API client for libraries_onboarding_setup wired to backend /api/v1/superadmin/libraries/onboarding.
+// FLOW: Feature caller -> superadmin_libraries_onboarding_setup.api.ts -> apiFetch -> backend OnboardingSetup controllers
+import { apiFetch, type ApiResponse } from '@/lib/api';
+import { SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_API } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/config/superadmin_libraries_onboarding_setup.url_config';
+
+export const SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_API_CONTRACT_STATUS = {
+  status: 'VERIFIED',
+  source: 'BACKEND_SUPERADMIN_LIBRARIES_ONBOARDING_SETUP',
+  networkCallsEnabled: true,
+  endpoints: SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_API,
 } as const;
+
+export async function fetchOnboardingState(libraryId: string): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_API.getState(libraryId), { method: 'GET' });
+}
+
+export async function saveOnboardingStep(
+  payload: Record<string, unknown>,
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_API.saveStep, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+  });
+}

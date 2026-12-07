@@ -1,5 +1,6 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import { z } from 'zod';
+import { SuperadminUsersSecurityAccountsGovernanceRepository } from '../security-accounts-repositories/superadmin-users-security-accounts-governance.repository.ts';
 
 export const SuperadminAccountLockSchema = z
   .object({
@@ -19,11 +20,11 @@ export const SuperadminAccountTempElevationSchema = z
 
 @Injectable()
 export class SuperadminUsersSecurityAccountsGovernanceService {
-  private readonly lockedAccounts = new Map<string, { userId: string; reason: string; lockedAt: string }>();
-  private readonly elevations = new Map<
-    string,
-    { userId: string; elevatedRole: string; expiresAt: string; justification: string }
-  >();
+  private readonly repo: SuperadminUsersSecurityAccountsGovernanceRepository;
+
+  constructor(@Optional() repository?: SuperadminUsersSecurityAccountsGovernanceRepository) {
+    this.repo = repository ?? new SuperadminUsersSecurityAccountsGovernanceRepository();
+  }
 
   private assertAuth(actor: { actorId: string; roleId: string; permissions: readonly string[] }, perm: string) {
     if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes(perm)) {
@@ -40,8 +41,7 @@ export class SuperadminUsersSecurityAccountsGovernanceService {
       reason: parsed.data.reason,
       lockedAt: new Date().toISOString(),
     };
-    this.lockedAccounts.set(parsed.data.userId, entry);
-    return entry;
+    return this.repo.saveLock(entry);
   }
 
   grantTempElevation(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
@@ -55,7 +55,6 @@ export class SuperadminUsersSecurityAccountsGovernanceService {
       expiresAt,
       justification: parsed.data.justification,
     };
-    this.elevations.set(parsed.data.userId, entry);
-    return entry;
+    return this.repo.saveElevation(entry);
   }
 }

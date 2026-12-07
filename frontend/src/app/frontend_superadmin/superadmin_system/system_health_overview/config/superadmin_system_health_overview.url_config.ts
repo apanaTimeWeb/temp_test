@@ -13,5 +13,6 @@ export const SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_ROUTES = {
   SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_URLS: SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_URLS
 } as const;
 
-/** No verified API endpoint constants were supplied in this URL config. */
-export const SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_API = {} as const;
+export const SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_API = {
+  GET: '/api/v1/superadmin/system/health-overview',
+} as const;

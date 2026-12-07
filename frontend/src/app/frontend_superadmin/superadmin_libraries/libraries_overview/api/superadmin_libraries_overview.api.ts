@@ -1,16 +1,87 @@
-// RESPONSIBILITY: Define the typed API/query boundary for libraries overview; it does not invent host endpoints or backend guarantees.
-// FLOW: Feature caller -> superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api.ts -> canonical URL contract and host transport boundary -> typed result/error handling; live transport is supplied by the host.
-/**
- * API contract boundary for libraries_overview.
- *
- * No verified backend endpoint, request schema, response schema, permission contract, or write semantics
- * were supplied for this feature. This module intentionally performs no network request and invents no URL.
- * Replace this status-only contract with typed request functions only after an approved backend contract is supplied.
- */
-export const SUPERADMINLIBRARIESOVERVIEW_API_CONTRACT_STATUS = {
-  status: 'unavailable',
-  requiredInputs: ['approved-endpoint', 'request-schema', 'response-schema', 'authorization-contract'],
-  source: 'SUPPLIED_FRONTEND_ARCHIVE',
-  networkCallsEnabled: false,
-  reason: 'No verified API contract was supplied for this feature module.',
+// RESPONSIBILITY: Typed API client for libraries_overview wired to backend /api/v1/superadmin/libraries/directory.
+// FLOW: Feature caller -> superadmin_libraries_overview.api.ts -> apiFetch -> backend LibraryDirectory controllers
+import { apiFetch, type ApiResponse } from '@/lib/api';
+import { SUPERADMIN_LIBRARIES_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/config/superadmin_libraries_overview.url_config';
+
+export const SUPERADMIN_LIBRARIES_OVERVIEW_API_CONTRACT_STATUS = {
+  status: 'VERIFIED',
+  source: 'BACKEND_SUPERADMIN_LIBRARIES_OVERVIEW',
+  networkCallsEnabled: true,
+  endpoints: SUPERADMIN_LIBRARIES_OVERVIEW_API,
 } as const;
+
+export async function fetchLibrariesDirectory(
+  params?: Record<string, string | number | boolean | undefined>,
+): Promise<ApiResponse<unknown[]>> {
+  const qs = params
+    ? new URLSearchParams(
+        Object.entries(params)
+          .filter(([, v]) => v !== undefined)
+          .map(([k, v]) => [k, String(v)]),
+      ).toString()
+    : '';
+  const url = qs ? `${SUPERADMIN_LIBRARIES_OVERVIEW_API.list}?${qs}` : SUPERADMIN_LIBRARIES_OVERVIEW_API.list;
+  return apiFetch<unknown[]>(url, { method: 'GET' });
+}
+
+export async function fetchLibraryPlans(): Promise<ApiResponse<unknown[]>> {
+  return apiFetch<unknown[]>(SUPERADMIN_LIBRARIES_OVERVIEW_API.plans, { method: 'GET' });
+}
+
+export async function fetchLibraryOrganization(libraryId: string): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_OVERVIEW_API.organization(libraryId), { method: 'GET' });
+}
+
+export async function createLibraryDirectoryEntry(
+  payload: Record<string, unknown>,
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_OVERVIEW_API.create, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+  });
+}
+
+export async function updateLibraryDirectoryEntry(
+  id: string,
+  payload: Record<string, unknown>,
+  idempotencyKey: string,
+  ifMatchRevision: number,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_OVERVIEW_API.replace(id), {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey, 'If-Match': `"${ifMatchRevision}"` },
+  });
+}
+
+export async function updateLibraryStatus(
+  id: string,
+  payload: Record<string, unknown>,
+  idempotencyKey: string,
+  ifMatchRevision: number,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_OVERVIEW_API.setStatus(id), {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey, 'If-Match': `"${ifMatchRevision}"` },
+  });
+}
+
+export async function updateLibrarySettings(
+  id: string,
+  payload: Record<string, unknown>,
+  idempotencyKey: string,
+  ifMatchRevision: number,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_OVERVIEW_API.setSettings(id), {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey, 'If-Match': `"${ifMatchRevision}"` },
+  });
+}

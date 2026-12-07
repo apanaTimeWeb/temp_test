@@ -32,4 +32,13 @@ export const SUPERADMIN_LIBRARIES_OVERVIEW_ROUTES = {
   SUPERADMIN_LIBRARIES_OVERVIEW_WORKFLOW_URLS: SUPERADMIN_LIBRARIES_OVERVIEW_WORKFLOW_URLS,
 } as const;
 
-export const SUPERADMIN_LIBRARIES_OVERVIEW_API = {} as const;
+/** Verified backend API endpoints for `LibraryDirectoryQueryController` & `CommandController`. */
+export const SUPERADMIN_LIBRARIES_OVERVIEW_API = {
+  list: '/api/v1/superadmin/libraries/directory',
+  plans: '/api/v1/superadmin/libraries/directory/plans',
+  organization: (libraryId: string) => `/api/v1/superadmin/libraries/directory/${libraryId}/organization`,
+  create: '/api/v1/superadmin/libraries/directory',
+  replace: (id: string) => `/api/v1/superadmin/libraries/directory/${id}`,
+  setStatus: (id: string) => `/api/v1/superadmin/libraries/directory/${id}/status`,
+  setSettings: (id: string) => `/api/v1/superadmin/libraries/directory/${id}/settings`,
+} as const;

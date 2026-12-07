@@ -13,5 +13,6 @@ export const SUPERADMIN_SYSTEM_AUDIT_LOGS_ROUTES = {
   SUPERADMIN_AUDIT_LOGS_OVERVIEW_URLS: SUPERADMIN_AUDIT_LOGS_OVERVIEW_URLS
 } as const;
 
-/** No verified API endpoint constants were supplied in this URL config. */
-export const SUPERADMIN_SYSTEM_AUDIT_LOGS_API = {} as const;
+export const SUPERADMIN_SYSTEM_AUDIT_LOGS_API = {
+  LIST: '/api/v1/superadmin/system/audit-logs',
+} as const;

@@ -1,4 +1,30 @@
-// RESPONSIBILITY: Reserved structural artifact superadmin-messaging-wallets-credit-overview-query.service.ts.
-// FLOW: Wallet tab is a display projection; frontend calculates balances/credits and simulates top-up using notification dispatch. No authoritative balance, ledger or top-up operation is established. Do not create financial mutation endpoints, schema or infer currency conversion.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
+import type { SuperadminMessagingWalletsCreditOverviewProjectionResponseDto } from '../credit-overview-dto/superadmin-messaging-wallets-credit-overview-projection-response.dto.ts';
+import { SuperadminMessagingWalletsCreditOverviewRepository } from '../credit-overview-repositories/superadmin-messaging-wallets-credit-overview.repository.ts';
+
+@Injectable()
+export class SuperadminMessagingWalletsCreditOverviewQueryService {
+  private readonly repo: SuperadminMessagingWalletsCreditOverviewRepository;
+
+  constructor(@Optional() repository?: SuperadminMessagingWalletsCreditOverviewRepository) {
+    this.repo = repository ?? new SuperadminMessagingWalletsCreditOverviewRepository();
+  }
+
+  getOverview(actor: {
+    actorId: string;
+    roleId: string;
+    permissions: readonly string[];
+  }): SuperadminMessagingWalletsCreditOverviewProjectionResponseDto {
+    if (
+      !actor?.actorId ||
+      (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') ||
+      !actor.permissions.includes('superadmin.messaging_wallets.view')
+    ) {
+      throw new ForbiddenException('MESSAGING_WALLETS.FORBIDDEN');
+    }
+    return {
+      generatedAt: new Date().toISOString(),
+      channels: this.repo.findAll(),
+    };
+  }
+}

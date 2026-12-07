@@ -1,13 +1,13 @@
-// RESPONSIBILITY: Define source-level test coverage for system health overview using declared fixtures/contracts; it does not claim host runtime execution.
-// FLOW: Test runner -> superadmin_system/system_health_overview/tests/SuperadminSystemHealthOverviewPreviewOnlyApiContract.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
+// RESPONSIBILITY: Define source-level test coverage for system health overview using declared fixtures/contracts.
+// FLOW: Test runner -> superadmin_system/system_health_overview/tests/SuperadminSystemHealthOverviewPreviewOnlyApiContract.test.ts -> assertions.
 import { SUPERADMINSYSTEMHEALTHOVERVIEW_API_CONTRACT_STATUS as contractStatus0 } from '../api/superadmin_system_health_overview.api';
+import { SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_API } from '../config/superadmin_system_health_overview.url_config';
 import { describe, expect, it } from 'vitest';
 
-describe('superadmin_system/system_health_overview preview-only API contract', () => {
-  it('fails closed until an approved backend contract is supplied', () => {
-    expect(contractStatus0.status).toMatch(/^(unavailable|CONTRACT_MISSING)$/);
-    expect(contractStatus0.networkCallsEnabled).toBe(false);
-    expect(contractStatus0.source).toBe('SUPPLIED_FRONTEND_ARCHIVE');
-    expect(contractStatus0.requiredInputs).toEqual(['approved-endpoint', 'request-schema', 'response-schema', 'authorization-contract']);
+describe('superadmin_system/system_health_overview live API contract', () => {
+  it('exposes verified backend endpoints with live transport enabled', () => {
+    expect(contractStatus0.status).toBe('VERIFIED');
+    expect(contractStatus0.networkCallsEnabled).toBe(true);
+    expect(SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_API.GET).toBe('/api/v1/superadmin/system/health-overview');
   });
 });

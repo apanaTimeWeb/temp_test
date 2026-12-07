@@ -6,3 +6,15 @@ export const SUPERADMIN_BRANCHES_OVERVIEW_URLS = {
   LIBRARIES_OVERVIEW: '/superadmin/superadmin_libraries/libraries_overview',
   DASHBOARD: '/superadmin/superadmin_dashboard/dashboard_overview',
 } as const;
+
+export const SUPERADMIN_BRANCHES_OVERVIEW_ROUTES = {
+  SUPERADMIN_BRANCHES_OVERVIEW_URLS: SUPERADMIN_BRANCHES_OVERVIEW_URLS,
+} as const;
+
+/** Verified backend API endpoints for `SuperadminBranchesOverviewQueryController` & `CommandController`. */
+export const SUPERADMIN_BRANCHES_OVERVIEW_API = {
+  list: '/api/v1/superadmin/branches',
+  create: '/api/v1/superadmin/branches',
+  close: '/api/v1/superadmin/branches/close',
+  transferManager: '/api/v1/superadmin/branches/transfer-manager',
+} as const;

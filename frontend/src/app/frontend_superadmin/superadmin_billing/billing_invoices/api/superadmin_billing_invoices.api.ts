@@ -1,14 +1,76 @@
-// RESPONSIBILITY: Define the typed API/query boundary for billing invoices; it does not invent host endpoints or backend guarantees.
-// FLOW: Feature caller -> superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api.ts -> canonical URL contract and host transport boundary -> typed result/error handling; live transport is supplied by the host.
-/**
- * API boundary for billing_invoices.
- * The supplied frontend archive does not include an approved endpoint/request/response contract.
- * Do not add network calls or infer permissions, payload fields, persistence, or write semantics
- * until the host/backend contract is supplied and reviewed.
- */
+// RESPONSIBILITY: Typed API client for billing_invoices wired to backend /api/v1/superadmin/billing/invoices.
+// FLOW: Feature caller -> superadmin_billing_invoices.api.ts -> apiFetch -> backend BillingInvoices controllers
+import { apiFetch, type ApiResponse } from '@/lib/api';
+import { SUPERADMIN_BILLING_INVOICES_API } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/config/superadmin_billing_invoices.url_config';
+
 export const SUPERADMIN_BILLING_INVOICES_API_CONTRACT_STATUS = {
-  status: 'CONTRACT_MISSING',
-  source: 'SUPPLIED_FRONTEND_ARCHIVE',
-  networkCallsEnabled: false,
-  requiredInputs: ['approved-endpoint', 'request-schema', 'response-schema', 'authorization-contract'],
+  status: 'VERIFIED',
+  source: 'BACKEND_SUPERADMIN_BILLING_INVOICES',
+  networkCallsEnabled: true,
+  endpoints: SUPERADMIN_BILLING_INVOICES_API,
 } as const;
+
+export async function fetchBillingInvoices(
+  params?: Record<string, string | number | boolean | undefined>,
+): Promise<ApiResponse<unknown[]>> {
+  const qs = params
+    ? new URLSearchParams(
+        Object.entries(params)
+          .filter(([, v]) => v !== undefined)
+          .map(([k, v]) => [k, String(v)]),
+      ).toString()
+    : '';
+  const url = qs ? `${SUPERADMIN_BILLING_INVOICES_API.list}?${qs}` : SUPERADMIN_BILLING_INVOICES_API.list;
+  return apiFetch<unknown[]>(url, { method: 'GET' });
+}
+
+export async function fetchBillingInvoiceById(invoiceId: string): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.detail(invoiceId), { method: 'GET' });
+}
+
+export async function fetchPaymentFailurePolicy(): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.failurePolicy, { method: 'GET' });
+}
+
+export async function createBillingInvoice(payload: Record<string, unknown>, idempotencyKey: string): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.create, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+  });
+}
+
+export async function updateBillingInvoice(
+  invoiceId: string,
+  payload: Record<string, unknown>,
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_BILLING_INVOICES_API.update(invoiceId), {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+  });
+}
+
+export async function issueCreditNote(payload: Record<string, unknown>, idempotencyKey: string): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_BILLING_INVOICES_API.creditNotes, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+  });
+}
+
+export async function updatePaymentFailurePolicy(
+  payload: Record<string, unknown>,
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_BILLING_INVOICES_API.failurePolicy, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+  });
+}

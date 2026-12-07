@@ -1,5 +1,6 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import { z } from 'zod';
+import { SuperadminNotificationsTemplatesRepository } from '../templates-repositories/superadmin-notifications-templates.repository.ts';
 
 export const SuperadminNotificationTemplateUpdateSchema = z
   .object({
@@ -20,18 +21,22 @@ export interface NotificationTemplateRecord {
 
 @Injectable()
 export class SuperadminNotificationsTemplatesService {
-  private readonly templates = new Map<string, NotificationTemplateRecord>();
+  private readonly repo: SuperadminNotificationsTemplatesRepository;
+
+  constructor(@Optional() repository?: SuperadminNotificationsTemplatesRepository) {
+    this.repo = repository ?? new SuperadminNotificationsTemplatesRepository();
+  }
 
   seed(items: readonly NotificationTemplateRecord[]): void {
-    this.templates.clear();
-    for (const item of items) this.templates.set(item.id, item);
+    this.repo.seed(items);
   }
 
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.notifications.templates.view')) {
       throw new ForbiddenException('NOTIFICATIONS.TEMPLATES.FORBIDDEN');
     }
-    return { total: this.templates.size, items: Array.from(this.templates.values()) };
+    const items = this.repo.findAll();
+    return { total: items.length, items };
   }
 
   upsert(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
@@ -41,7 +46,6 @@ export class SuperadminNotificationsTemplatesService {
     const parsed = SuperadminNotificationTemplateUpdateSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
     const record: NotificationTemplateRecord = { ...parsed.data, updatedAt: new Date().toISOString() };
-    this.templates.set(record.id, record);
-    return record;
+    return this.repo.save(record);
   }
 }

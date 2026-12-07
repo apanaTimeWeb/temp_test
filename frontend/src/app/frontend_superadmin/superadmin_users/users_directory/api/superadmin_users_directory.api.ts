@@ -1,14 +1,48 @@
-// RESPONSIBILITY: Define the typed API/query boundary for users directory; it does not invent host endpoints or backend guarantees.
-// FLOW: Feature caller -> superadmin_users/users_directory/api/superadmin_users_directory.api.ts -> canonical URL contract and host transport boundary -> typed result/error handling; live transport is supplied by the host.
-/**
- * API boundary for users_directory.
- * The supplied frontend archive does not include an approved endpoint/request/response contract.
- * Do not add network calls or infer permissions, payload fields, persistence, or write semantics
- * until the host/backend contract is supplied and reviewed.
- */
+// RESPONSIBILITY: Define the typed API/query boundary for users directory.
+// FLOW: Feature caller -> superadmin_users/users_directory/api/superadmin_users_directory.api.ts -> apiFetch -> backend controller.
+import { apiFetch, type ApiResponse } from '@/lib/api';
+import { SUPERADMIN_USERS_DIRECTORY_API } from '../config/superadmin_users_directory.url_config';
+
 export const SUPERADMIN_USERS_DIRECTORY_API_CONTRACT_STATUS = {
-  status: 'CONTRACT_MISSING',
-  source: 'SUPPLIED_FRONTEND_ARCHIVE',
-  networkCallsEnabled: false,
-  requiredInputs: ['approved-endpoint', 'request-schema', 'response-schema', 'authorization-contract'],
+  status: 'VERIFIED',
+  source: 'BACKEND_CONTROLLER_PARITY',
+  networkCallsEnabled: true,
+  endpoints: SUPERADMIN_USERS_DIRECTORY_API,
 } as const;
+
+export interface SuperadminDirectoryUserDto {
+  readonly id: string;
+  readonly name: string;
+  readonly email: string;
+  readonly role: 'SuperAdmin' | 'Admin' | 'Manager' | string;
+  readonly status?: string;
+}
+
+export async function fetchUsersDirectory(query?: { search?: string }): Promise<ApiResponse<unknown>> {
+  const params = new URLSearchParams();
+  if (query?.search) params.set('search', query.search);
+  const qs = params.toString();
+  return apiFetch<unknown>(`${SUPERADMIN_USERS_DIRECTORY_API.LIST}${qs ? `?${qs}` : ''}`);
+}
+
+export async function createDirectoryUser(
+  payload: Record<string, unknown>,
+  idempotencyKey?: string,
+): Promise<ApiResponse<SuperadminDirectoryUserDto>> {
+  return apiFetch<SuperadminDirectoryUserDto>(SUPERADMIN_USERS_DIRECTORY_API.CREATE, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function dispatchDirectoryUserWhatsapp(
+  payload: Record<string, unknown>,
+  idempotencyKey?: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_USERS_DIRECTORY_API.WHATSAPP_DISPATCH, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    body: JSON.stringify(payload),
+  });
+}

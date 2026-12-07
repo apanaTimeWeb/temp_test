@@ -13,8 +13,10 @@ export const SUPERADMIN_SECURITY_IP_FIREWALL_ROUTES = {
   SUPERADMIN_SECURITY_IP_FIREWALL_URLS: SUPERADMIN_SECURITY_IP_FIREWALL_URLS
 } as const;
 
-/** No verified API endpoint constants were supplied in this URL config. */
-export const SUPERADMIN_SECURITY_IP_FIREWALL_API = {} as const;
+export const SUPERADMIN_SECURITY_IP_FIREWALL_API = {
+  LIST: '/api/v1/superadmin/security/ip-firewall',
+  CREATE: '/api/v1/superadmin/security/ip-firewall',
+} as const;
 
 /** Leaf-local navigation route map copied verbatim from this page client. Route values are source-observed and must not imply backend behavior. */
 export const SUPERADMIN_NAVIGATION_ROUTES = {
