@@ -93,9 +93,5 @@ export class SuperadminBillingInvoicesInvoiceEntity extends BaseMasterEntity {
   @OneToMany("SuperadminBillingInvoicesInvoiceLineItemEntity", "invoiceRelation")
   declare lineItems: unknown[];
 
-  @OneToMany("SuperadminBillingInvoicesPaymentReceiptEntity", "invoiceRelation")
-  declare paymentReceipts: unknown[];
 
-  @OneToMany("SuperadminBillingInvoicesCreditNoteEntity", "invoiceRelation")
-  declare creditNotes: unknown[];
 }

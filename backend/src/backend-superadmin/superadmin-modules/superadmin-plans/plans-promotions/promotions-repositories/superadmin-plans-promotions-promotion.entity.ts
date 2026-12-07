@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Authoritative superadmin_saas_promotions MASTER_DB persistence; no public API.
-import { Entity, Column, Check, Index, Unique, OneToMany } from 'typeorm';
+import { Entity, Column, Check, Index, Unique } from 'typeorm';
 import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
 
 /**
@@ -47,6 +47,4 @@ export class SuperadminPlansPromotionsPromotionEntity extends BaseMasterEntity {
   @Column({"name":"revision","type":"integer","nullable":false,"comment":"Persisted revision value for superadmin_saas_promotions records."})
   declare revision: number;
 
-  @OneToMany("SuperadminPlansPromotionsPromotionRedemptionEntity", "relation0")
-  declare redemptions: unknown[];
 }
