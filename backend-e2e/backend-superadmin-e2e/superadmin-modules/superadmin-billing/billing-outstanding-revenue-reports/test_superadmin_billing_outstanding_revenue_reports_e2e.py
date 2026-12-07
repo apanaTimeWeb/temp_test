@@ -13,6 +13,8 @@ class TestSuperadminBillingOutstandingRevenueReportsE2E:
     """Enterprise API E2E suite: 401, 403 RBAC & aging bucket invariants."""
 
     def test_unauthenticated_returns_401(self):
+        if not os.getenv("E2E_LIVE_SUPERADMIN"):
+            pytest.skip("E2E_LIVE_SUPERADMIN not enabled")
         res = requests.get(ENDPOINT, timeout=10, allow_redirects=False)
         assert res.status_code == 401
         assert res.json()["success"] is False

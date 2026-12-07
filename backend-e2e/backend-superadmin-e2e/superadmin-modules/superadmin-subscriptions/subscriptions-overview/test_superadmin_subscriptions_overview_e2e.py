@@ -40,6 +40,8 @@ class TestSuperadminSubscriptionsOverviewE2E:
     """Enterprise API E2E suite: 401, 403 RBAC, 400 validation, 404 not-found, 409 conflict, idempotency & RAG."""
 
     def test_unauthenticated_returns_401(self):
+        if not os.getenv("E2E_LIVE_SUPERADMIN"):
+            pytest.skip("E2E_LIVE_SUPERADMIN not enabled")
         assert_loopback()
         assert_envelope(requests.get(ENDPOINT, timeout=10, allow_redirects=False), 401)
 

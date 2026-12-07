@@ -17,6 +17,8 @@ class TestSuperadminSubscriptionsActiveSubscribersE2E:
     """Enterprise API E2E suite: 401, 403 RBAC, 400 validation, bulk WhatsApp & RAG."""
 
     def test_unauthenticated_returns_401(self):
+        if not os.getenv("E2E_LIVE_SUPERADMIN"):
+            pytest.skip("E2E_LIVE_SUPERADMIN not enabled")
         res = requests.get(ENDPOINT, timeout=10, allow_redirects=False)
         assert res.status_code == 401
         assert res.json()["success"] is False
@@ -52,3 +54,16 @@ class TestSuperadminSubscriptionsActiveSubscribersE2E:
         rag = requests.get(f"{ENDPOINT}?status=Overdue&format=rag", headers=auth_headers(TOKEN), timeout=10)
         assert rag.status_code == 200
         assert rag.json()["format"] == "rag"
+
+    def test_whatsapp_dispatch_with_idempotency(self):
+        if not os.getenv("E2E_LIVE_SUPERADMIN") or not TOKEN:
+            pytest.skip("E2E_LIVE_SUPERADMIN or SUPERADMIN_E2E_TOKEN not configured")
+        from uuid import uuid4
+        headers = {**auth_headers(TOKEN), "Idempotency-Key": str(uuid4())}
+        res = requests.post(
+            f"{ENDPOINT}/whatsapp-dispatch",
+            json={"subscriberIds": ["sub-1"], "templateKey": "RENEWAL_REMINDER", "message": "Renew today"},
+            headers=headers,
+            timeout=10,
+        )
+        assert res.status_code in (200, 201)
