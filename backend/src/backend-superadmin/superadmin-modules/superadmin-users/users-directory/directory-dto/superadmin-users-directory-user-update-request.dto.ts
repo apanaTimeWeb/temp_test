@@ -1,3 +1,20 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-users-directory-user-update-request.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { z } from 'zod';
+import { SUPERADMIN_USERS_ROLE_VALUES } from '../directory-constants/superadmin-users-directory-constants.ts';
+
+export const SuperadminUsersDirectoryUserUpdateSchema = z
+  .object({
+    name: z.string().trim().min(1).max(120).optional(),
+    role: z.enum(SUPERADMIN_USERS_ROLE_VALUES).optional(),
+    branch: z.string().trim().min(1).max(120).optional(),
+    twoFactor: z.boolean().optional(),
+    status: z.enum(['Active', 'Locked', 'Suspended']).optional(),
+  })
+  .strict();
+
+export class SuperadminUsersDirectoryUserUpdateRequestDto {
+  name?: string;
+  role?: (typeof SUPERADMIN_USERS_ROLE_VALUES)[number];
+  branch?: string;
+  twoFactor?: boolean;
+  status?: 'Active' | 'Locked' | 'Suspended';
+}

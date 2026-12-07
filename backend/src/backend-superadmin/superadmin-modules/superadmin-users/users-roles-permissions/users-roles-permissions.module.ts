@@ -1,4 +1,10 @@
-// RESPONSIBILITY: Reserved structural artifact users-roles-permissions.module.ts.
-// FLOW: No NestJS module registration until source implementation is authorized and verified.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Module } from '@nestjs/common';
+import { SuperadminUsersRolesPermissionsController } from './roles-permissions-controllers/superadmin-users-roles-permissions.controller.ts';
+import { SuperadminUsersRolesPermissionsRoleCreateService } from './roles-permissions-services/superadmin-users-roles-permissions-role-create.service.ts';
+
+@Module({
+  controllers: [SuperadminUsersRolesPermissionsController],
+  providers: [SuperadminUsersRolesPermissionsRoleCreateService],
+  exports: [SuperadminUsersRolesPermissionsRoleCreateService],
+})
+export class UsersRolesPermissionsModule {}

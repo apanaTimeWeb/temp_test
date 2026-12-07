@@ -1,3 +1,5 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-users-directory-events.constants.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+export const SUPERADMIN_USERS_DIRECTORY_EVENTS = {
+  USER_CREATED: 'USERS.DIRECTORY.USER_CREATED',
+  USER_UPDATED: 'USERS.DIRECTORY.USER_UPDATED',
+  WHATSAPP_DISPATCHED: 'USERS.DIRECTORY.WHATSAPP_DISPATCHED',
+} as const;

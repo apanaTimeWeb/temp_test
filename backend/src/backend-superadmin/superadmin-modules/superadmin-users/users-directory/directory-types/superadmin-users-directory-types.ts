@@ -1,3 +1,31 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-users-directory-types.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+export type SuperadminDirectoryRole = 'SuperAdmin' | 'Admin' | 'Manager';
+export type SuperadminUserStatus = 'Active' | 'Locked' | 'Suspended';
+
+export interface SuperadminDirectoryUserRecord {
+  readonly id: string;
+  readonly name: string;
+  readonly username: string;
+  readonly email: string;
+  readonly phone?: string;
+  readonly role: SuperadminDirectoryRole;
+  readonly branch: string;
+  readonly twoFactor: boolean;
+  readonly status: SuperadminUserStatus;
+  readonly lastLoginAt?: string;
+  readonly updatedAt: string;
+}
+
+export interface UsersDirectoryKpiSummary {
+  readonly totalUsers: number;
+  readonly activeCount: number;
+  readonly lockedCount: number;
+  readonly twoFactorEnabledCount: number;
+  readonly superAdminCount: number;
+}
+
+export interface UsersDirectoryActorContext {
+  readonly actorId: string;
+  readonly roleId: string;
+  readonly permissions: readonly string[];
+  readonly requestId: string;
+}

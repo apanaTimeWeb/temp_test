@@ -1,3 +1,10 @@
-// RESPONSIBILITY: Reserved structural path for security-mfa.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { SuperadminSecurityMfaController } from './mfa-controllers/superadmin-security-mfa.controller.ts';
+import { SuperadminSecurityMfaService } from './mfa-services/superadmin-security-mfa.service.ts';
+
+@Module({
+  controllers: [SuperadminSecurityMfaController],
+  providers: [SuperadminSecurityMfaService],
+  exports: [SuperadminSecurityMfaService],
+})
+export class SecurityMfaModule {}

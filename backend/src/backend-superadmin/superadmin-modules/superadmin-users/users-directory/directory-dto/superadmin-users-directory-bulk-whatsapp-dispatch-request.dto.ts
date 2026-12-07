@@ -1,4 +1,13 @@
-// RESPONSIBILITY: Reserve the proposed conditional implementation artifact path superadmin-users-directory-bulk-whatsapp-dispatch-request.dto.ts.
-// FLOW: No runtime execution or registration. Implement only after applicability, ownership and contracts are verified.
-// STRUCTURAL_RESERVATION_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Rule 67: PENDING. Do not infer an API, table, provider, permission or migration from this filename.
+import { z } from 'zod';
+
+export const SuperadminUsersDirectoryBulkWhatsappDispatchSchema = z
+  .object({
+    userIds: z.array(z.string().trim().min(1)).min(1).max(200),
+    message: z.string().trim().min(1).max(1000),
+  })
+  .strict();
+
+export class SuperadminUsersDirectoryBulkWhatsappDispatchRequestDto {
+  declare userIds: string[];
+  declare message: string;
+}

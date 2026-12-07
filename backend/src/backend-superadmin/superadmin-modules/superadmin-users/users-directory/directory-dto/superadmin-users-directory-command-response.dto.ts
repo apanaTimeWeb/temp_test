@@ -1,3 +1,9 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-users-directory-command-response.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import type { SuperadminDirectoryUserRecord } from '../directory-types/superadmin-users-directory-types.ts';
+
+export class SuperadminUsersDirectoryCommandResponseDto {
+  declare success: boolean;
+  declare operation: string;
+  declare user: SuperadminDirectoryUserRecord;
+  declare eventType: string;
+  declare occurredAt: string;
+}

@@ -1,3 +1,13 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-users-directory-user-directory-response.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import type {
+  SuperadminDirectoryUserRecord,
+  UsersDirectoryKpiSummary,
+} from '../directory-types/superadmin-users-directory-types.ts';
+
+export class SuperadminUsersDirectoryUserDirectoryResponseDto {
+  declare items: readonly SuperadminDirectoryUserRecord[];
+  declare total: number;
+  declare page: number;
+  declare limit: number;
+  declare summary: UsersDirectoryKpiSummary;
+  declare generatedAt: string;
+}

@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { SuperadminSecurityThreatsService } from '../../threats-services/superadmin-security-threats.service.ts';
+
+test('security-threats reports and lists threats', () => {
+  const service = new SuperadminSecurityThreatsService();
+  const actor = {
+    actorId: 'superadmin-1',
+    roleId: 'SUPERADMIN',
+    permissions: ['superadmin.security.threats.view', 'superadmin.security.threats.create'],
+  };
+
+  const reported = service.report(actor, {
+    severity: 'HIGH',
+    sourceIp: '203.0.113.42',
+    description: 'Credential stuffing burst detected on login endpoint',
+  });
+  assert.equal(reported.status, 'OPEN');
+  assert.equal(service.list(actor).total, 1);
+});

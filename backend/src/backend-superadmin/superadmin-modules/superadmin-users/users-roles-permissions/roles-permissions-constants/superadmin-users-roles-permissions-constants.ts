@@ -1,3 +1,6 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-users-roles-permissions-constants.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+export const SUPERADMIN_USERS_ROLES_ROUTE_PREFIX = 'superadmin/users/roles-permissions' as const;
+export const SUPERADMIN_USERS_ROLES_PERMISSIONS = {
+  VIEW: 'superadmin.users.roles.view',
+  CREATE: 'superadmin.users.roles.create',
+  UPDATE: 'superadmin.users.roles.update',
+} as const;

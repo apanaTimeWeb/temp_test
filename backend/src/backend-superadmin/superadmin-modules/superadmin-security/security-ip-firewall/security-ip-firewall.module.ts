@@ -1,3 +1,10 @@
-// RESPONSIBILITY: Reserved structural path for security-ip-firewall.module.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Module } from '@nestjs/common';
+import { SuperadminSecurityIpFirewallController } from './ip-firewall-controllers/superadmin-security-ip-firewall.controller.ts';
+import { SuperadminSecurityIpFirewallService } from './ip-firewall-services/superadmin-security-ip-firewall.service.ts';
+
+@Module({
+  controllers: [SuperadminSecurityIpFirewallController],
+  providers: [SuperadminSecurityIpFirewallService],
+  exports: [SuperadminSecurityIpFirewallService],
+})
+export class SecurityIpFirewallModule {}

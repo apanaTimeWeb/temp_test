@@ -1,8 +1,16 @@
 {
   "info": {
-    "name": "superadmin-security",
-    "description": "Structural reservation only. No routes or runnable requests until Rule 67 contract freeze.",
+    "name": "Superadmin Security Governance API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "item": []
+  "item": [
+    { "name": "Security Overview", "request": { "method": "GET", "url": "{{baseUrl}}/superadmin/security/overview" } },
+    { "name": "Login Security", "request": { "method": "GET", "url": "{{baseUrl}}/superadmin/security/login-security" } },
+    { "name": "Password Policy", "request": { "method": "GET", "url": "{{baseUrl}}/superadmin/security/password-policy" } },
+    { "name": "MFA Policy", "request": { "method": "GET", "url": "{{baseUrl}}/superadmin/security/mfa" } },
+    { "name": "IP Firewall", "request": { "method": "GET", "url": "{{baseUrl}}/superadmin/security/ip-firewall" } },
+    { "name": "Active Sessions", "request": { "method": "GET", "url": "{{baseUrl}}/superadmin/security/active-sessions" } },
+    { "name": "Threats", "request": { "method": "GET", "url": "{{baseUrl}}/superadmin/security/threats" } },
+    { "name": "Audit Logs", "request": { "method": "GET", "url": "{{baseUrl}}/superadmin/security/audit-logs" } }
+  ]
 }

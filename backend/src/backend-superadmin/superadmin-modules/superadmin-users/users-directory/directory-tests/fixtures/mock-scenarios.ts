@@ -1,3 +1,39 @@
-// RESPONSIBILITY: Reserved structural path for mock-scenarios.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import type { SuperadminDirectoryUserRecord } from '../../directory-types/superadmin-users-directory-types.ts';
+
+export const USERS_DIRECTORY_MOCK_SCENARIOS: readonly SuperadminDirectoryUserRecord[] = [
+  {
+    id: 'usr-001',
+    name: 'Aarav Mehta',
+    username: 'aarav.mehta',
+    email: 'aarav@libraryos.in',
+    phone: '+919811111101',
+    role: 'SuperAdmin',
+    branch: 'HQ Platform',
+    twoFactor: true,
+    status: 'Active',
+    updatedAt: '2026-06-01T00:00:00.000Z',
+  },
+  {
+    id: 'usr-002',
+    name: 'Priya Sharma',
+    username: 'priya.sharma',
+    email: 'priya@takshila.org',
+    phone: '+919811111102',
+    role: 'Admin',
+    branch: 'Takshila Main',
+    twoFactor: true,
+    status: 'Active',
+    updatedAt: '2026-06-02T00:00:00.000Z',
+  },
+  {
+    id: 'usr-003',
+    name: 'Rohan Verma',
+    username: 'rohan.verma',
+    email: 'rohan@nalanda.org',
+    role: 'Manager',
+    branch: 'Nalanda North',
+    twoFactor: false,
+    status: 'Locked',
+    updatedAt: '2026-06-03T00:00:00.000Z',
+  },
+];

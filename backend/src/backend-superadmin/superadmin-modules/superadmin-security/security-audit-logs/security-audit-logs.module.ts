@@ -1,4 +1,10 @@
-// RESPONSIBILITY: Reserved structural artifact security-audit-logs.module.ts.
-// FLOW: No NestJS module registration until source implementation is authorized and verified.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Module } from '@nestjs/common';
+import { SuperadminSecurityAuditLogsController } from './audit-logs-controllers/superadmin-security-audit-logs.controller.ts';
+import { SuperadminSecurityAuditLogsService } from './audit-logs-services/superadmin-security-audit-logs.service.ts';
+
+@Module({
+  controllers: [SuperadminSecurityAuditLogsController],
+  providers: [SuperadminSecurityAuditLogsService],
+  exports: [SuperadminSecurityAuditLogsService],
+})
+export class SecurityAuditLogsModule {}

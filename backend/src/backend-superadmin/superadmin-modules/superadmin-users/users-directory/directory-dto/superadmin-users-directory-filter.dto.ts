@@ -1,3 +1,20 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-users-directory-filter.dto.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { z } from 'zod';
+import { SUPERADMIN_USERS_ROLE_VALUES } from '../directory-constants/superadmin-users-directory-constants.ts';
+
+export const SuperadminUsersDirectoryFilterSchema = z.object({
+  search: z.string().trim().max(120).optional(),
+  role: z.enum([...SUPERADMIN_USERS_ROLE_VALUES, 'ALL']).optional(),
+  status: z.enum(['Active', 'Locked', 'Suspended', 'ALL']).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  format: z.enum(['json', 'rag']).optional(),
+});
+
+export class SuperadminUsersDirectoryFilterDto {
+  search?: string;
+  role?: (typeof SUPERADMIN_USERS_ROLE_VALUES)[number] | 'ALL';
+  status?: 'Active' | 'Locked' | 'Suspended' | 'ALL';
+  page = 1;
+  limit = 20;
+  format?: 'json' | 'rag';
+}

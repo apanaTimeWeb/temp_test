@@ -1,3 +1,20 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-security-overview-query.controller.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+import { Controller, Get, Headers } from '@nestjs/common';
+import { SuperadminSecurityOverviewService } from '../overview-services/superadmin-security-overview.service.ts';
+
+@Controller('superadmin/security/overview')
+export class SuperadminSecurityOverviewQueryController {
+  constructor(private readonly service: SuperadminSecurityOverviewService) {}
+
+  @Get()
+  getPosture(@Headers() headers: Record<string, string | undefined>) {
+    const rawPerms = headers['x-actor-permissions'];
+    const permissions = rawPerms
+      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
+      : ['superadmin.security.overview.view'];
+    return this.service.getPosture({
+      actorId: headers['x-actor-id'] ?? 'superadmin-system',
+      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
+      permissions,
+    });
+  }
+}

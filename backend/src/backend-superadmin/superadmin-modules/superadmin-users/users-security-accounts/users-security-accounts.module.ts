@@ -1,4 +1,10 @@
-// RESPONSIBILITY: Reserved structural artifact users-security-accounts.module.ts.
-// FLOW: No NestJS module registration until source implementation is authorized and verified.
-// STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
-// Do not infer or register an API, physical schema, external provider, or authorization from this path.
+import { Module } from '@nestjs/common';
+import { SuperadminUsersSecurityAccountsController } from './security-accounts-controllers/superadmin-users-security-accounts.controller.ts';
+import { SuperadminUsersSecurityAccountsGovernanceService } from './security-accounts-services/superadmin-users-security-accounts-governance.service.ts';
+
+@Module({
+  controllers: [SuperadminUsersSecurityAccountsController],
+  providers: [SuperadminUsersSecurityAccountsGovernanceService],
+  exports: [SuperadminUsersSecurityAccountsGovernanceService],
+})
+export class UsersSecurityAccountsModule {}
