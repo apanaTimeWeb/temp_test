@@ -721,7 +721,7 @@
     "newDecisions": [],
     "crossLayerGate": "Product policy approval is complete. Canonical frontend-owner commit/PR and mirror, exact aggregate envelope, verified host permission mapping/currency configuration and contract source remain missing. Section 2A read-only frontend.",
     "globalGate": "Reconcile current global ownership approval and unmapped internal leaves without expanding active business scope.",
-    "next": "Obtain and verify owner-controlled canonical contract evidence; reconcile remaining applicable Stage 1 gate conditions; perform formal Stage 2 audit and publish one consolidated RBG plan. No repeat of approved decisions.",
+    "next": "Read-only source comparison against immutable observed baseline; separate independently actionable findings from Rule 67/host constraints. No implementation until applicable gates cleared.",
     "productPolicyApproval": {
       "status": "APPROVED",
       "date": "2026-12-07",
@@ -777,7 +777,7 @@
     "migrations": 0,
     "dependencies": 0
   },
-  "stage2": "NOT_STARTED_IN_RESTARTED_PASS",
+  "stage2": "READ_ONLY_COMPARISON_AUTHORIZED_BOUNDED_NOT_FORMAL_CLOSURE",
   "runtime": "NOT_RUN",
   "notes": "Stage 1 does not require live services to read source; open gate is contract/owner evidence, not environment.",
   "recovery": {
@@ -2547,5 +2547,47 @@
     "frontendWrites": 0,
     "testsExecuted": 0,
     "nextModuleStarted": false
+  },
+  "readOnlyAuditTransition": {
+    "date": "2026-12-07",
+    "sourceRevision": "ba6685c503e7d3dd2ba6a63aa976bb48e33211ab",
+    "status": "OBSERVED_BASELINE_DISCOVERY_COMPLETE_FOR_READ_ONLY_COMPARISON",
+    "authority": "Execution V6.4 lines 4101–4115 and 4253–4275 distinguish frontend baseline extraction from Stage 2 comparison; Architecture V1 Rule 67 blocks implementation until mutual agreement. No blanket approval of unrelated owners or new business writes.",
+    "frontendTreeHashesMatched": 48,
+    "frontendFiles": 48,
+    "requirementsLocked": 59,
+    "globalRouteInventory": {
+      "frontendPages": 61,
+      "leafRoutes": 42,
+      "mappedBackendLeaves": 57,
+      "internalUnmappedLeaves": [
+        {
+          "name": "accounting-financial-ledger",
+          "classification": "Internal accounting owner documented in its dependencies.md; not a catalog endpoint or DDL owner."
+        },
+        {
+          "name": "data-resilience-posture",
+          "classification": "Unmapped backend-only leaf by tree metadata; no repository/entity/migration in leaf tree, no frontend contract inferred; outside active catalog."
+        }
+      ]
+    },
+    "database": {
+      "candidates": 76,
+      "master": 74,
+      "tenant": 2,
+      "documentaryOverlays": 75,
+      "noSeparateTable": 1,
+      "scopeDifferences": 23,
+      "missingScopeLabels": 3,
+      "qualification": "All owner/placement candidates mapped; discrepancies remain in global ledger for their respective owners. Active plan/subscription boundary approved; no global physical schema or unrelated lifecycle certification."
+    },
+    "historicalOrdering": "Prior violations remain recorded, not retroactively validated. Current pre-audit work inspected frontend, tree metadata, stack manifest and ownership documentation only; locked baseline and user approval persisted before implementation source comparison.",
+    "decision": "Proceed with bounded read-only Stage 2 comparison to surface actual gaps; do not execute any implementation fixes, create a fake contract mirror, or claim full global formal gate closure while owner evidence is open. User request explicitly authorizes permitted audit.",
+    "rule67": "NOT_VERIFIED_FRONTEND_CHANGE_REQUIRED",
+    "implementationGate": "BLOCKED_BY_SUPPLIED_SCOPE",
+    "globalFormalClosure": false,
+    "stage1FormalClosure": false,
+    "frontendWrites": 0,
+    "businessWrites": 0
   }
 }
