@@ -1,0 +1,28 @@
+// RESPONSIBILITY: Pure domain models for staff payroll and salary slip.
+export type AdminPayrollDisbursalStatus = 'PENDING' | 'DISBURSED' | 'ON_HOLD';
+
+export interface AdminStaffPayrollDomain {
+  readonly id: string;
+  readonly gymId: string;
+  readonly branchId: string;
+  readonly branchName: string | null;
+  readonly staffId: string;
+  readonly staffName: string | null;
+  readonly staffCode: string | null;
+  readonly roleLabel: string | null;
+  readonly payrollMonth: string;
+  readonly grossAmountMinor: string;
+  readonly allowancesMinor: string;
+  readonly deductionsMinor: string;
+  readonly advanceSalaryDeductionMinor: string;
+  readonly netAmountMinor: string;
+  readonly currency: string;
+  readonly status: AdminPayrollDisbursalStatus;
+  readonly paymentMethod: string | null;
+  readonly transactionRef: string | null;
+  readonly attendanceStats: Record<string, number> | null;
+  readonly disbursedAt: string | null;
+  readonly revision: number;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}

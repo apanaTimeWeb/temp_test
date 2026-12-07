@@ -1,0 +1,92 @@
+// RESPONSIBILITY: Query & command controllers for staff directory (Rule 48).
+import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ADMIN_STAFF_DIRECTORY_RATE_TIER } from '../directory-constants/admin-staff-directory.constants.ts';
+import type { AdminStaffDirectoryDomain } from '../directory-domain/admin-staff-directory.domain.ts';
+import {
+  AdminStaffDirectoryCreateDto,
+  AdminStaffDirectoryUpdateDto,
+} from '../directory-dto/admin-staff-directory.dto.ts';
+import { AdminStaffDirectoryService } from '../directory-services/admin-staff-directory.service.ts';
+
+@ApiTags('Admin Staff - Directory')
+@Controller(['api/v1/admin/staff_users', 'api/v1/admin/staff'])
+export class AdminStaffDirectoryQueryController {
+  constructor(private readonly service: AdminStaffDirectoryService) {}
+
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
+  @ApiOperation({ summary: 'List branch staff & managers' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'status', required: false })
+  @ApiQuery({ name: 'roleLabel', required: false })
+  listStaff(
+    @Headers('x-gym-id') gymId?: string,
+    @Query('branchId') branchId?: string,
+    @Query('status') status?: string,
+    @Query('roleLabel') roleLabel?: string,
+  ): Promise<ApiSuccess<AdminStaffDirectoryDomain[]>> {
+    return this.service.listStaff(gymId, branchId, status, roleLabel);
+  }
+
+  @Get(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
+  @ApiOperation({ summary: 'Get single staff member details' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  getStaffById(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Param('id') id: string,
+  ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
+    return this.service.getStaffById(gymId, id);
+  }
+}
+
+@ApiTags('Admin Staff - Directory')
+@Controller(['api/v1/admin/staff_users', 'api/v1/admin/staff'])
+export class AdminStaffDirectoryCommandController {
+  constructor(private readonly service: AdminStaffDirectoryService) {}
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
+  @ApiOperation({ summary: 'Create a staff / branch manager profile' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  createStaff(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Body() body: AdminStaffDirectoryCreateDto,
+  ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
+    return this.service.createStaff(gymId, body);
+  }
+
+  @Patch(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
+  @ApiOperation({ summary: 'Update staff profile, salary, bank details, or status' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  updateStaff(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Param('id') id: string,
+    @Body() body: AdminStaffDirectoryUpdateDto,
+  ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
+    return this.service.updateStaff(gymId, id, body);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
+  @ApiOperation({ summary: 'Deactivate & soft-delete a staff member' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  deleteStaff(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Param('id') id: string,
+  ): Promise<ApiSuccess<{ id: string }>> {
+    return this.service.deleteStaff(gymId, id);
+  }
+}
