@@ -757,5 +757,44 @@
     "newBusinessCodeWrites": 0,
     "frontendWrites": 0,
     "nextModuleStarted": false
+  },
+  "latestVerification": {
+    "sourceRevision": "5d3301b84ace56c4c86d3967552ac2b682ad0bdb",
+    "date": "2026-12-07",
+    "status": "ISOLATED_STRICT_TYPECHECK_AND_REGRESSIONS_PASSED",
+    "regression": {
+      "executed": 10,
+      "passed": 10,
+      "failed": 0,
+      "scope": "Actual local hash-matched parser/mapper and search repository with SQL doubles"
+    },
+    "typecheck": {
+      "status": "PASS",
+      "exitCode": 0,
+      "command": "tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --allowImportingTsExtensions <snapshot.domain.ts> <transport.domain.ts> <rag.mapper.ts> <search.repository.ts> <core/utils/pagination.utils.ts>",
+      "sourceFiles": 5,
+      "transitiveTypeFiles": 2,
+      "initialAttempt": "TS2307 due to two absent local type dependencies; restored exact existing source copies; rerun passed, no repository source modifications"
+    },
+    "gitBlobMatches": {
+      "snapshot.domain.ts": "3ac56b9c41053ca33ac9d150465ccd4cf22be2bd",
+      "transport.domain.ts": "dac6472dd8d60fe5a8272647daddb2f7897bd47e",
+      "rag.mapper.ts": "584d360d3ce61a818ba97ea2b37ae9c65ba45c72",
+      "search.repository.ts": "1cae56c24f89884f337febd4cf453bcb8b7a718d",
+      "types.ts": "53449d91fb271e0674467c6f630f6be18a778903",
+      "projection-regression.test.mjs": "1018204f81953d511f6ece1251069fd7bfb8e721",
+      "search.repository.test.mjs": "27a38aff2cdfc8753c3a00bbfdb5ba602fe8da30",
+      "core/types/pagination.types.ts": "46308d82d81c9f814074479580d03fce8e9121e2",
+      "core/utils/pagination.utils.ts": "fb3c265f3eeacc70f5706349b818ad90452b94ec"
+    },
+    "fullBuild": "NOT_RUN",
+    "liveDb": "NOT_RUN",
+    "liveRedis": "NOT_RUN",
+    "liveHttp": "NOT_RUN",
+    "checkout": "FAILED_DNS: Could not resolve host github.com",
+    "githubWorkflowFiles": 0,
+    "frontendContractUnchanged": true,
+    "qualification": "V6.4 lines 4101–4115 distinguish Stage 1 frontend-derived baseline freeze from Stage 2 mutual alignment. Missing API alone does not prohibit extraction of an observed frontend baseline. Stage 1 gate remains incomplete because exhaustive per-element semantic coverage and locked requirements denominator, global ownership discovery reconciliation and prior-order recovery are not fully evidenced. V1 Rule 67 still prohibits new implementation/DTO contract changes before mutual freeze. Earlier repairs retained, not certified. No new business policy, code edits or phase closure asserted.",
+    "nextAction": "Complete outstanding Stage 1 evidence and owner-approved canonical contract based on existing FRONTEND_CHANGE_REQUIRED.md; no new implementation before applicable gates. No other module started."
   }
 }
