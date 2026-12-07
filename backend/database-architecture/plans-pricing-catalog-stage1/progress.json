@@ -26,7 +26,7 @@
     {
       "id": 1,
       "status": "PARTIAL",
-      "reason": "42 route map and 76 candidate owner/placement rows established; authoritative global ownership decisions still open"
+      "reason": "Documentary route and ownership overlay reconciliation completed: 42 routes / 57 distinct mapped leaves / 2 unmapped internal leaves; 76 candidates / 75 source overlays / 1 recorded no-table; 23 scope-label differences and owner approvals remain open. See globalOwnershipReconciliation."
     },
     {
       "id": 2,
@@ -817,5 +817,1656 @@
     },
     "uiDataRequirements": 25,
     "qualification": "Freeze observed requirements including missing/incomplete contract evidence; not mutual API agreement or complete global ownership. No new business edits."
+  },
+  "globalOwnershipReconciliation": {
+    "date": "2026-12-07",
+    "sourceRevision": "ceb9da961ecaa9d77e12d44b7bdbf1e08e325bca",
+    "status": "DOCUMENTARY_INVENTORY_RECONCILED_OWNER_APPROVAL_OPEN",
+    "scope": "Global lightweight documentary map only; no unrelated business implementation opened, no DDL or live schema inspected",
+    "evidence": {
+      "globalInventory": {
+        "path": "backend/database-architecture/plans-pricing-catalog-stage1/global-discovery-and-rule-inventory.json",
+        "blob": "a23df452062899528318032c51b9a9c463f6275e"
+      },
+      "registry": {
+        "path": "backend/database-architecture/data-architecture-registry.json",
+        "blob": "f3ae150ac356cc0283952c9545349c4f1cd77a5d"
+      },
+      "architecture": {
+        "path": "frontend/Ai_Web_Mobile_project_development_instruction_documentation/BACKEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md",
+        "blob": "a3397c843163bb72461c6801e0cd3c67f333d79a",
+        "rules": [
+          "39A",
+          "39B",
+          "67"
+        ]
+      },
+      "frontendApiBlob": "777159767fd1fadeb3e8a93121eda15158e53a1d",
+      "frontendCanonicalBlob": "43125760d7c015b6832a44b285db7aaea6dd7ed5"
+    },
+    "routeCoverage": {
+      "pages": 61,
+      "leafRoutes": 42,
+      "mappedUniqueBackendLeaves": 57,
+      "duplicateMappings": 0,
+      "totalBackendLeaves": 59,
+      "unmappedInternalLeaves": [
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger",
+        "backend/src/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-posture"
+      ],
+      "unmappedDisposition": "Do not invent frontend routes or authorize internal capabilities; owner classification open."
+    },
+    "ownershipCoverage": {
+      "candidates": 76,
+      "candidateMaster": 74,
+      "candidateTenant": 2,
+      "registeredSource": 27,
+      "conditionalSource": 48,
+      "statuses": {
+        "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN": 75,
+        "NO_SEPARATE_TABLE_RECORDED": 1
+      },
+      "duplicatePhysicalOverlayKeys": [],
+      "orphanOverlayRows": [],
+      "scopeLabelDifferences": [
+        {
+          "logical": "tenant_database_registries",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "tenant_provisioning_attempts",
+          "candidateScope": "IMMUTABLE_AUDIT",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "user_login_attempts",
+          "candidateScope": "IMMUTABLE_AUDIT",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "platform_invoices",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "PLATFORM_SCOPED_LIBRARY_LINKED"
+        },
+        {
+          "logical": "platform_invoice_items",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "PLATFORM_SCOPED_LIBRARY_LINKED"
+        },
+        {
+          "logical": "ledger_journals",
+          "candidateScope": "IMMUTABLE_AUDIT",
+          "sourceScope": "PLATFORM_SCOPED"
+        },
+        {
+          "logical": "ledger_entries",
+          "candidateScope": "IMMUTABLE_AUDIT",
+          "sourceScope": "PLATFORM_SCOPED"
+        },
+        {
+          "logical": "platform_feature_defaults",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "security_ip_rules",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "security_login_policies",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "security_password_policies",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "security_mfa_policies",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "security_threat_records",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "backup_schedules",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "restore_drills",
+          "candidateScope": "IMMUTABLE_AUDIT",
+          "sourceScope": "PLATFORM_SCOPED"
+        },
+        {
+          "logical": "retention_rules",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "legal_holds",
+          "candidateScope": "IMMUTABLE_AUDIT",
+          "sourceScope": "PLATFORM_SCOPED"
+        },
+        {
+          "logical": "audit_logs",
+          "candidateScope": "IMMUTABLE_AUDIT",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "events_log",
+          "candidateScope": "IMMUTABLE_AUDIT",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "outbox_events",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "idempotency_keys",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "user_invitations",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        },
+        {
+          "logical": "plan_feature_entitlements",
+          "candidateScope": "PLATFORM_SCOPED",
+          "sourceScope": "MASTER_GLOBAL"
+        }
+      ],
+      "scopeMissing": [
+        "payment_transaction_receipts",
+        "quota_requests",
+        "credit_notes"
+      ],
+      "qualification": "No duplicate physical keys within this documentary inventory, not a proof across all source or runtime. Scope label discrepancies require owner review; lifecycle labels and placement scopes need not be semantically identical."
+    },
+    "ownershipRows": [
+      {
+        "logical": "users",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "MASTER_GLOBAL",
+        "candidateOwner": "core:identity",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "users",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/identity",
+            "entity": "backend/src/core/identity/repositories/core-users.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "libraries",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "MASTER_GLOBAL",
+        "candidateOwner": "core:tenant-registry",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "libraries",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/tenant-registry",
+            "entity": "backend/src/core/tenant-registry/repositories/core-libraries.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "tenant_database_registries",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "core:tenant-registry",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "tenant_database_registries",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/tenant-registry",
+            "entity": "backend/src/core/tenant-registry/repositories/core-tenant-database-registries.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "tenant_provisioning_attempts",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "core:tenant-registry",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "tenant_provisioning_attempts",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/tenant-registry",
+            "entity": "backend/src/core/tenant-registry/repositories/core-tenant-provisioning-attempts.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "library_profiles",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "libraries-profile-configuration",
+        "source": [],
+        "status": "NO_SEPARATE_TABLE_RECORDED"
+      },
+      {
+        "logical": "onboarding_setups",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "libraries-onboarding-setup",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "superadmin_libraries_onboarding_setups",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/libraries-onboarding-setup",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-repositories/superadmin-libraries-onboarding-setup-onboarding-state.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "branches",
+        "candidateDb": "TENANT_DB",
+        "candidateScope": "GYM_SCOPED",
+        "candidateOwner": "external:tenant-branch-owner",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "branches",
+            "db": "TENANT_DB",
+            "scope": "GYM_SCOPED",
+            "owner": "superadmin/branches-overview",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "branch_manager_assignments",
+        "candidateDb": "TENANT_DB",
+        "candidateScope": "BRANCH_SCOPED",
+        "candidateOwner": "external:tenant-identity-branch-owner",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "branch_manager_assignments",
+            "db": "TENANT_DB",
+            "scope": "BRANCH_SCOPED",
+            "owner": "superadmin/branches-overview",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-manager-assignment.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "roles",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "MASTER_GLOBAL",
+        "candidateOwner": "core:authorization",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "roles",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/authorization",
+            "entity": "backend/src/core/authorization/repositories/core-roles.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "permissions",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "MASTER_GLOBAL",
+        "candidateOwner": "core:authorization",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "permissions",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/authorization",
+            "entity": "backend/src/core/authorization/repositories/core-permissions.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "permission_role_assignments",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "MASTER_GLOBAL",
+        "candidateOwner": "core:authorization",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "permission_role_assignments",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/authorization",
+            "entity": "backend/src/core/authorization/repositories/core-permission-role-assignments.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "role_user_assignments",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "MASTER_GLOBAL",
+        "candidateOwner": "core:authorization",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "role_user_assignments",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/authorization",
+            "entity": "backend/src/core/authorization/repositories/core-role-user-assignments.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "user_sessions",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "MASTER_GLOBAL",
+        "candidateOwner": "core:identity",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "user_sessions",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/identity",
+            "entity": "backend/src/core/identity/repositories/core-user-sessions.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "user_login_attempts",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "core:identity",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "user_login_attempts",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/identity",
+            "entity": "backend/src/core/identity/repositories/core-user-login-attempts.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "user_mfa_enrollments",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "MASTER_GLOBAL",
+        "candidateOwner": "core:identity",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "user_mfa_enrollments",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/identity",
+            "entity": "backend/src/core/identity/repositories/core-user-mfa-enrollments.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "saas_plans",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "plans-pricing-catalog",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "superadmin_saas_plans",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/plans-pricing-catalog",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-pricing-plan.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "saas_promotions",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "plans-promotions",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "superadmin_saas_promotions",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/plans-promotions",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-promotion.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "saas_subscriptions",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "subscriptions-overview",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "superadmin_saas_subscriptions",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/subscriptions-overview",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-subscription.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "platform_invoices",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "billing-invoices",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "superadmin_billing_invoices",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED_LIBRARY_LINKED",
+            "owner": "superadmin/billing-invoices",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-invoice.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "platform_invoice_items",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "billing-invoices",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "superadmin_billing_invoice_items",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED_LIBRARY_LINKED",
+            "owner": "superadmin/billing-invoices",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-invoice-line-item.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "ledger_accounts",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "core:platform-financial-ledger",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "superadmin_accounting_ledger_accounts",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/accounting-financial-ledger",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-account.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "ledger_journals",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "core:platform-financial-ledger",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "superadmin_accounting_ledger_journals",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/accounting-financial-ledger",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-journal.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "ledger_entries",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "core:platform-financial-ledger",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "superadmin_accounting_ledger_entries",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/accounting-financial-ledger",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-entry.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "payment_transaction_receipts",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "billing-invoices",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_billing_payment_receipts",
+            "db": "MASTER_DB",
+            "scope": null,
+            "owner": "superadmin/billing-invoices",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-payment-receipt.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "feature_definitions",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "MASTER_GLOBAL",
+        "candidateOwner": "core:feature-governance",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "feature_definitions",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/feature-governance",
+            "entity": "backend/src/core/feature-governance/repositories/core-feature-definitions.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "platform_feature_defaults",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "features-overview",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_platform_feature_defaults",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "superadmin/features-overview",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-platform-feature-default.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "tenant_feature_overrides",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "features-tenant-overrides",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_tenant_feature_overrides",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/features-tenant-overrides",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-repositories/superadmin-features-tenant-overrides-tenant-feature-override.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "quota_requests",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "usage-quota-requests",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_usage_quota_requests",
+            "db": "MASTER_DB",
+            "scope": null,
+            "owner": "superadmin/usage-quota-requests",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-quota-request.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "security_ip_rules",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "security-ip-firewall",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_security_ip_rules",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "superadmin/security-ip-firewall",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-repositories/superadmin-security-ip-firewall-ip-rule.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "security_login_policies",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "security-login-security",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_security_login_policies",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "superadmin/security-login-security",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-repositories/superadmin-security-login-security-login-policy.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "security_password_policies",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "security-password-policy",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_security_password_policies",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "superadmin/security-password-policy",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-repositories/superadmin-security-password-policy-password-policy.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "security_mfa_policies",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "security-mfa",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_security_mfa_policies",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "superadmin/security-mfa",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-repositories/superadmin-security-mfa-mfa-policy.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "security_threat_records",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "security-threats",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_security_threat_records",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "superadmin/security-threats",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-repositories/superadmin-security-threats-threat-record.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "backup_schedules",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "backup-operations",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_backup_schedules",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "superadmin/backup-operations",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-schedule.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "backup_executions",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "backup-operations",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_backup_executions",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/backup-operations",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-execution.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "backup_snapshots",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "backup-operations",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_backup_snapshots",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/backup-operations",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-repositories/superadmin-backup-operations-backup-snapshot.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "restore_executions",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "restore-operations",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_restore_executions",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/restore-operations",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-repositories/superadmin-restore-operations-restore-execution.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "restore_drills",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "restore-operations",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_restore_drills",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/restore-operations",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-repositories/superadmin-restore-operations-restore-drill.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "import_preflights",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "import-migration",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_import_preflights",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/import-migration",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-preflight.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "import_batches",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "import-migration",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_import_batches",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/import-migration",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-batch.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "import_validation_issues",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "import-migration",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_import_validation_issues",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/import-migration",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-import-validation-issue.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "export_jobs",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "export-management",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_export_jobs",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/export-management",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-repositories/superadmin-export-management-export-job.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "retention_rules",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "data-archival-retention-policy",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_retention_rules",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "superadmin/data-archival-retention-policy",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-repositories/superadmin-data-archival-retention-policy-retention-rule.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "archive_records",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "data-archival-retention-policy",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_archive_records",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/data-archival-retention-policy",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-repositories/superadmin-data-archival-retention-policy-archive-record.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "legal_holds",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "data-archival-retention-policy",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_legal_holds",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/data-archival-retention-policy",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-repositories/superadmin-data-archival-retention-policy-legal-hold.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "integration_providers",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "integrations-providers",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_integrations_integration_providers",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/integrations-providers",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-repositories/superadmin-integrations-providers-provider.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "plan_provider_entitlements",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "integration-entitlements-plan-access",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_integration_entitlements_plan_provider_entitlements",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/integration-entitlements-plan-access",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-repositories/superadmin-integration-entitlements-plan-access-entitlement.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "api_keys",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "api-access-keys",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_api_access_api_keys",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/api-access-keys",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-repositories/superadmin-api-access-keys-api-key.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "api_rate_limit_policies",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "api-rate-limits-policy",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_api_rate_limits_api_rate_limit_policies",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/api-rate-limits-policy",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-repositories/superadmin-api-rate-limits-policy-api-rate-limit-policy.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "webhook_endpoints",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "webhooks-endpoints",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_webhooks_webhook_endpoints",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/webhooks-endpoints",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-repositories/superadmin-webhooks-endpoints-webhook-endpoint.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "webhook_deliveries",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "webhook-deliveries-retries",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_webhook_deliveries_webhook_deliveries",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/webhook-deliveries-retries",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries-webhook-delivery.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "webhook_delivery_attempts",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "webhook-deliveries-retries",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_webhook_deliveries_webhook_delivery_attempts",
+            "db": "MASTER_DB",
+            "scope": "IMMUTABLE_AUDIT",
+            "owner": "superadmin/webhook-deliveries-retries",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries-webhook-delivery-attempt.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "integration_diagnostic_events",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "core:observability",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "integration_diagnostic_events",
+            "db": "MASTER_DB",
+            "scope": "IMMUTABLE_AUDIT",
+            "owner": "core:observability",
+            "entity": "backend/src/core/observability/repositories/core-observability-integration-diagnostic-event.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "notices",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "communication-notices",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_communication_notices",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/communication-notices",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-notice.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "notice_audiences",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "communication-notices",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_communication_notice_audiences",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/communication-notices",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-notice-audience.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "notifications",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "notifications-overview-dispatch",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_notifications_notifications",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/notifications-overview-dispatch",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-repositories/superadmin-notifications-overview-dispatch-notification.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "notification_templates",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "notifications-templates",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_notifications_notification_templates",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/notifications-templates",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-repositories/superadmin-notifications-templates-notification-template.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "notification_template_channels",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "notifications-templates",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_notifications_notification_template_channels",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/notifications-templates",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-repositories/superadmin-notifications-templates-notification-template-channel.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "notification_delivery_attempts",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "notifications-delivery-logs",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_notifications_notification_delivery_attempts",
+            "db": "MASTER_DB",
+            "scope": "IMMUTABLE_AUDIT",
+            "owner": "superadmin/notifications-delivery-logs",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-repositories/superadmin-notifications-delivery-logs-notification-delivery-attempt.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "support_tickets",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "support-tickets",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_support_tickets",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/support-tickets",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "support_ticket_messages",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "support-tickets",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_support_ticket_messages",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/support-tickets",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket-message.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "support_ticket_attachments",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "support-tickets",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_support_ticket_attachments",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/support-tickets",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket-attachment.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "support_ticket_escalations",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "support-tickets",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_support_ticket_escalations",
+            "db": "MASTER_DB",
+            "scope": "IMMUTABLE_AUDIT",
+            "owner": "superadmin/support-tickets",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-support-ticket-escalation.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "audit_logs",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "core:audit",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "audit_logs",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/audit",
+            "entity": "backend/src/core/audit/repositories/core-audit-logs.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "events_log",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "IMMUTABLE_AUDIT",
+        "candidateOwner": "core:event-infrastructure",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "events_log",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/event-infrastructure",
+            "entity": "backend/src/core/event-infrastructure/repositories/core-events-log.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "outbox_events",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "core:event-infrastructure",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "outbox_events",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/event-infrastructure",
+            "entity": "backend/src/core/event-infrastructure/repositories/core-outbox-events.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "platform_settings",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "settings-general",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_settings_platform_settings",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/settings-general",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-repositories/superadmin-settings-general-platform-settings.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "branding_settings",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "settings-branding",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_settings_branding_settings",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/settings-branding",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-repositories/superadmin-settings-branding-branding-settings.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "library_configuration_defaults",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "settings-library-configuration",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_settings_library_configuration_defaults",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/settings-library-configuration",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-repositories/superadmin-settings-library-configuration-library-configuration-default.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "idempotency_keys",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "core:idempotency",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "idempotency_keys",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/idempotency",
+            "entity": "backend/src/core/idempotency/repositories/core-idempotency-keys.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "credit_notes",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "billing-invoices",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_billing_credit_notes",
+            "db": "MASTER_DB",
+            "scope": null,
+            "owner": "superadmin/billing-invoices",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-credit-note.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "promotion_redemptions",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "plans-promotions",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_plans_promotion_redemptions",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/plans-promotions",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-promotion-redemption.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "user_invitations",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "core:identity",
+        "source": [
+          {
+            "kind": "REGISTERED_SOURCE",
+            "physical": "user_invitations",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "src/core/identity",
+            "entity": "backend/src/core/identity/repositories/core-user-invitations.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "support_access_grants",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "core:authorization",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "support_access_grants",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "core:authorization",
+            "entity": "backend/src/core/authorization/repositories/core-authorization-support-access-grant.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "notification_recipients",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "notifications-overview-dispatch",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_notifications_notification_recipients",
+            "db": "MASTER_DB",
+            "scope": "PLATFORM_SCOPED",
+            "owner": "superadmin/notifications-overview-dispatch",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-repositories/superadmin-notifications-overview-dispatch-notification-recipient.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      },
+      {
+        "logical": "plan_feature_entitlements",
+        "candidateDb": "MASTER_DB",
+        "candidateScope": "PLATFORM_SCOPED",
+        "candidateOwner": "features-overview",
+        "source": [
+          {
+            "kind": "CONDITIONAL_SOURCE",
+            "physical": "superadmin_plan_feature_entitlements",
+            "db": "MASTER_DB",
+            "scope": "MASTER_GLOBAL",
+            "owner": "superadmin/features-overview",
+            "entity": "backend/src/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-plan-feature-entitlement.entity.ts"
+          }
+        ],
+        "status": "PLACEMENT_MATCH_OWNER_APPROVAL_OPEN"
+      }
+    ],
+    "crossDbReferences": [
+      {
+        "from": "branches",
+        "to": "libraries",
+        "column": "gym_id",
+        "sourceDb": "TENANT_DB",
+        "targetDb": "MASTER_DB",
+        "sourceCandidateDb": "TENANT_DB",
+        "targetCandidateDb": "MASTER_DB",
+        "relation": "INDEXED_LOGICAL_UUID",
+        "constraintName": null,
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "from": "branch_manager_assignments",
+        "to": "libraries",
+        "column": "gym_id",
+        "sourceDb": "TENANT_DB",
+        "targetDb": "MASTER_DB",
+        "sourceCandidateDb": "TENANT_DB",
+        "targetCandidateDb": "MASTER_DB",
+        "relation": "INDEXED_LOGICAL_UUID",
+        "constraintName": null,
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "from": "branch_manager_assignments",
+        "to": "users",
+        "column": "user_id",
+        "sourceDb": "TENANT_DB",
+        "targetDb": "MASTER_DB",
+        "sourceCandidateDb": "TENANT_DB",
+        "targetCandidateDb": "MASTER_DB",
+        "relation": "INDEXED_LOGICAL_UUID",
+        "constraintName": null,
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "from": "role_user_assignments",
+        "to": "branches",
+        "column": "branch_ref_id",
+        "sourceDb": "MASTER_DB",
+        "targetDb": "TENANT_DB",
+        "sourceCandidateDb": "MASTER_DB",
+        "targetCandidateDb": "TENANT_DB",
+        "relation": "INDEXED_LOGICAL_UUID",
+        "constraintName": null,
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "from": "tenant_feature_overrides",
+        "to": "branches",
+        "column": "branch_ref_id",
+        "sourceDb": "MASTER_DB",
+        "targetDb": "TENANT_DB",
+        "sourceCandidateDb": "MASTER_DB",
+        "targetCandidateDb": "TENANT_DB",
+        "relation": "INDEXED_LOGICAL_UUID",
+        "constraintName": null,
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "from": "export_jobs",
+        "to": "branches",
+        "column": "branch_ref_id",
+        "sourceDb": "MASTER_DB",
+        "targetDb": "TENANT_DB",
+        "sourceCandidateDb": "MASTER_DB",
+        "targetCandidateDb": "TENANT_DB",
+        "relation": "INDEXED_LOGICAL_UUID",
+        "constraintName": null,
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "from": "notice_audiences",
+        "to": "branches",
+        "column": "branch_ref_id",
+        "sourceDb": "MASTER_DB",
+        "targetDb": "TENANT_DB",
+        "sourceCandidateDb": "MASTER_DB",
+        "targetCandidateDb": "TENANT_DB",
+        "relation": "INDEXED_LOGICAL_UUID",
+        "constraintName": null,
+        "status": "NOT_VERIFIED"
+      }
+    ],
+    "crossDbDocumentaryConsistency": true,
+    "crossDbQualification": "Registry representation only; actual indexed columns, application validation, same-database FKs and migration execution unverified.",
+    "openOwnerDecisions": [
+      {
+        "id": "D01",
+        "title": "Canonical tenant identity",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D02",
+        "title": "Global identity / RBAC",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D03",
+        "title": "Branch ownership",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D04",
+        "title": "SaaS billing",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D05",
+        "title": "Feature & settings ownership",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D06",
+        "title": "Shared notices / notifications",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D07",
+        "title": "Support and data resilience",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D08",
+        "title": "Integration/API keys/webhooks",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D09",
+        "title": "Analytics / usage",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D10",
+        "title": "Tenant operational dependencies",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D11",
+        "title": "Schema detail freeze",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D12",
+        "title": "Foundation / dependency approval",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D13",
+        "title": "Rule 102 names",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D14",
+        "title": "Rule 103 idempotency storage",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "id": "D15",
+        "title": "Conditional additions",
+        "status": "NOT_VERIFIED"
+      }
+    ],
+    "activeModuleDecisionIds": [
+      "C03",
+      "C04",
+      "C05",
+      "C07",
+      "C08",
+      "C12"
+    ],
+    "activeModuleAuthority": "Preserve existing registered source owner plans-pricing-catalog / MASTER_DB / PLATFORM_SCOPED / superadmin_saas_plans; subscriptions-overview is separate registered source owner. Do not create competing schema. Conditional plan entitlements remain blocked.",
+    "frontendGate": {
+      "canonicalBlocked": true,
+      "networkDisabled": true,
+      "contractFreeze": false,
+      "ownerApprovalRecorded": false
+    },
+    "closure": {
+      "stage1GatePassed": false,
+      "stage2Started": false,
+      "rule67": "NOT_VERIFIED_FRONTEND_CHANGE_REQUIRED",
+      "frontendWrites": 0,
+      "businessCodeWrites": 0,
+      "migrationWrites": 0,
+      "testsExecutedThisPass": 0,
+      "liveRuntime": "NOT_RUN",
+      "nextModuleStarted": false
+    }
   }
 }
