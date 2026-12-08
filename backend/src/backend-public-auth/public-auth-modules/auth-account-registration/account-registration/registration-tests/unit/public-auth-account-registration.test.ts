@@ -6,8 +6,8 @@ import {
   PublicAuthRegistrationEmailConflictException,
   PublicAuthRegistrationIdempotencyConflictException,
   PublicAuthRegistrationPhoneConflictException,
-} from '../../registration-exceptions/public-auth-registration.exceptions.ts';
-import { PublicAuthAccountRegistrationService } from '../../registration-services/public-auth-account-registration.service.ts';
+} from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-exceptions/public-auth-registration.exceptions.js';
+import { PublicAuthAccountRegistrationService } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-services/public-auth-account-registration.service.js';
 
 function createRegistrationDataSource() {
   const usersByEmail = new Map<string, { id: string; email: string; phone: string }>();

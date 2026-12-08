@@ -8,7 +8,7 @@ import { SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService } f
 import type { SuperadminActiveSubscribersActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
 
 @Controller(SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_ROUTE_PREFIX)
-export class SuperadminSubscriptionsActiveSubscribersQueryController {
+export class SuperadminSubscriptionsActiveSubscribersQueryQueryController {
   constructor(
     private readonly queryService: SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService,
     private readonly bulkWhatsappService: SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService,
@@ -21,6 +21,33 @@ export class SuperadminSubscriptionsActiveSubscribersQueryController {
   ) {
     return this.queryService.execute(this.extractActor(headers), query);
   }
+
+  private extractActor(
+    headers: Record<string, string | undefined>,
+  ): SuperadminActiveSubscribersActorContext {
+    const rawPerms = headers['x-actor-permissions'];
+    const permissions = rawPerms
+      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
+      : [
+          SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_PERMISSIONS.VIEW,
+          SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_PERMISSIONS.DISPATCH_WHATSAPP,
+        ];
+    return {
+      actorId: headers['x-actor-id'] ?? 'superadmin-system',
+      sessionId: headers['x-session-id'] ?? 'session-default',
+      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
+      permissions,
+      requestId: headers['x-request-id'] ?? 'req-default',
+    };
+  }
+}
+
+@Controller(SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_ROUTE_PREFIX)
+export class SuperadminSubscriptionsActiveSubscribersQueryCommandController {
+  constructor(
+    private readonly queryService: SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService,
+    private readonly bulkWhatsappService: SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService,
+  ) {}
 
   @Post('whatsapp-dispatch')
   dispatchWhatsapp(

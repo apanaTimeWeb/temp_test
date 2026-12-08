@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Translates raw master DB registration rows into domain models and response DTOs (Rule 89).
 // FLOW: Repository -> PublicAuthRegistrationMapper -> Domain / ResponseDto
 import { Injectable } from '@nestjs/common';
-import type { PublicAuthRegistrationStatus } from '../registration-constants/public-auth-registration.constants.ts';
-import type { PublicAuthRegistrationDomain } from '../registration-domain/public-auth-registration.domain.ts';
-import type { PublicAuthRegistrationResponseDto } from '../registration-dto/public-auth-registration-response.dto.ts';
+import type { PublicAuthRegistrationStatus } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-constants/public-auth-registration.constants.js';
+import type { PublicAuthRegistrationDomain } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-domain/public-auth-registration.domain.js';
+import type { PublicAuthRegistrationResponseDto } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-dto/public-auth-registration-response.dto.js';
 
 export interface PublicAuthRegistrationDbRow {
   readonly id: string;

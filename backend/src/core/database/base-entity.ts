@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Legacy compile-time aliases and smoke-test descriptors only.
 // Canonical ORM classes live in core/entities; this file never defines competing runtime entity classes.
-export type {ImmutableBaseEntity} from '../entities/immutable-base.entity.js';
-export type {BaseMasterEntity as BaseEntity} from '../entities/base-master.entity.js';
+export type {ImmutableBaseEntity} from '@/core/entities/immutable-base.entity.js';
+export type {BaseMasterEntity as BaseEntity} from '@/core/entities/base-master.entity.js';
 // Compatibility descriptors retained for dependency-free foundation smoke checks; not ORM metadata.
 export const immutableColumns = Object.freeze({
   id: Object.freeze({name:'id',type:'uuid',primary:true}),

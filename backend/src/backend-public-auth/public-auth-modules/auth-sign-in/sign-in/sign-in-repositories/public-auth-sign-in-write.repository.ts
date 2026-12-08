@@ -7,7 +7,7 @@ import type {
   CreateSignInSessionInput,
   RecordSignInAttemptInput,
   SignInOutboxEventInput,
-} from '../sign-in-types/public-auth-sign-in.types.ts';
+} from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-types/public-auth-sign-in.types.js';
 
 const PUBLIC_AUTH_SYSTEM_ACTOR_ID = '00000000-0000-0000-0000-000000000000';
 

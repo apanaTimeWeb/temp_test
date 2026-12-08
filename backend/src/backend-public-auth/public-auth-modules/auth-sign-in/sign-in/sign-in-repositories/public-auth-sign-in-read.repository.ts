@@ -2,12 +2,12 @@
 // FLOW: PublicAuthSignInService -> PublicAuthSignInReadRepository -> Master PostgreSQL DataSource
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
-import type { PublicAuthSignInUserDomain } from '../sign-in-domain/public-auth-sign-in.domain.ts';
+import type { PublicAuthSignInUserDomain } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in.domain.js';
 import {
   PublicAuthSignInMapper,
   type PublicAuthSignInUserDbRow,
-} from '../sign-in-mappers/public-auth-sign-in.mapper.ts';
-import type { SignInIdempotencyRecord } from '../sign-in-types/public-auth-sign-in.types.ts';
+} from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-mappers/public-auth-sign-in.mapper.js';
+import type { SignInIdempotencyRecord } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-types/public-auth-sign-in.types.js';
 
 /**
  * Parameterized read repository querying `public.users`, `public.role_user_assignments`,

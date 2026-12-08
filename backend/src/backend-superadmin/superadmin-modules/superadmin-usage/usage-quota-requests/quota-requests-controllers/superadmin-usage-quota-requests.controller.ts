@@ -7,7 +7,7 @@ import { SuperadminUsageQuotaRequestsOrchestratorService } from '@/backend-super
 import type { QuotaRequestsActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
 
 @Controller(SUPERADMIN_USAGE_QUOTA_REQUESTS_ROUTE_PREFIX)
-export class SuperadminUsageQuotaRequestsController {
+export class SuperadminUsageQuotaRequestsQueryController {
   constructor(private readonly orchestrator: SuperadminUsageQuotaRequestsOrchestratorService) {}
 
   @Get()
@@ -23,6 +23,23 @@ export class SuperadminUsageQuotaRequestsController {
   kpis(@Headers() headers: Record<string, string | undefined>) {
     return this.orchestrator.kpis(this.extractActor(headers));
   }
+
+  private extractActor(headers: Record<string, string | undefined>): QuotaRequestsActorContext {
+    const rawPerms = headers['x-actor-permissions'];
+    const permissions = rawPerms
+      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
+      : Object.values(SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS);
+    return {
+      actorId: headers['x-actor-id'] ?? 'superadmin-system',
+      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
+      permissions,
+    };
+  }
+}
+
+@Controller(SUPERADMIN_USAGE_QUOTA_REQUESTS_ROUTE_PREFIX)
+export class SuperadminUsageQuotaRequestsCommandController {
+  constructor(private readonly orchestrator: SuperadminUsageQuotaRequestsOrchestratorService) {}
 
   @Post('approve')
   approve(@Headers() headers: Record<string, string | undefined>, @Body() body: unknown) {

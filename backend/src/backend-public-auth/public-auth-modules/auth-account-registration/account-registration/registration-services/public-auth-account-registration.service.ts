@@ -6,10 +6,10 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { createHash, randomBytes, randomUUID, scryptSync } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { PUBLIC_AUTH_REGISTRATION_EVENTS } from '../registration-constants/public-auth-registration-events.constants.ts';
-import { PublicAuthRegistrationRequestDto } from '../registration-dto/public-auth-registration-request.dto.ts';
-import type { PublicAuthRegistrationResponseDto } from '../registration-dto/public-auth-registration-response.dto.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { PUBLIC_AUTH_REGISTRATION_EVENTS } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-constants/public-auth-registration-events.constants.js';
+import { PublicAuthRegistrationRequestDto } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-dto/public-auth-registration-request.dto.js';
+import type { PublicAuthRegistrationResponseDto } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-dto/public-auth-registration-response.dto.js';
 import {
   PublicAuthRegistrationDatabaseUnavailableException,
   PublicAuthRegistrationEmailConflictException,
@@ -18,10 +18,10 @@ import {
   PublicAuthRegistrationRoleProvisioningException,
   PublicAuthRegistrationTransactionFailedException,
   PublicAuthRegistrationValidationException,
-} from '../registration-exceptions/public-auth-registration.exceptions.ts';
-import { PublicAuthRegistrationMapper } from '../registration-mappers/public-auth-registration.mapper.ts';
-import { PublicAuthRegistrationReadRepository } from '../registration-repositories/public-auth-registration-read.repository.ts';
-import { PublicAuthRegistrationWriteRepository } from '../registration-repositories/public-auth-registration-write.repository.ts';
+} from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-exceptions/public-auth-registration.exceptions.js';
+import { PublicAuthRegistrationMapper } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-mappers/public-auth-registration.mapper.js';
+import { PublicAuthRegistrationReadRepository } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-repositories/public-auth-registration-read.repository.js';
+import { PublicAuthRegistrationWriteRepository } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-repositories/public-auth-registration-write.repository.js';
 
 const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 

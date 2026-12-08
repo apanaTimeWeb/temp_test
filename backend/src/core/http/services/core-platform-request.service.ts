@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Derive platform actor exclusively from verified Bearer credentials and trusted socket IP.
 import {randomUUID} from 'node:crypto';
 import {isIP} from 'node:net';
-import {uuid} from '../../database/database-policy.ts';
-import type {VerifiedPlatformIdentityPort} from '../../authorization/services/core-platform-command-policy.service.ts';
+import {uuid} from '@/core/database/database-policy.js';
+import type {VerifiedPlatformIdentityPort} from '@/core/authorization/services/core-platform-command-policy.service.js';
 export interface PlatformRequest {readonly actorId:string;readonly accessToken:string;readonly requestId:string;readonly ipAddress:string|null}
 export interface RequestRateLimit {consume(tier:'read'|'write',actorId:string,ipAddress:string|null):Promise<void>}
 export function newRequestId():string{return randomUUID();}

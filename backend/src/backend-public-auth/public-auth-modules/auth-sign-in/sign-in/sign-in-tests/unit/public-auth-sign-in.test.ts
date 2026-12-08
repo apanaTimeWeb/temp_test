@@ -7,8 +7,8 @@ import {
   PublicAuthSignInIdempotencyConflictException,
   PublicAuthSignInInvalidCredentialsException,
   PublicAuthSignInRoleNotAssignedException,
-} from '../../sign-in-exceptions/public-auth-sign-in.exceptions.ts';
-import { PublicAuthSignInService } from '../../sign-in-services/public-auth-sign-in.service.ts';
+} from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-exceptions/public-auth-sign-in.exceptions.js';
+import { PublicAuthSignInService } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-services/public-auth-sign-in.service.js';
 
 function createSignInDataSource(initialFailedCount = 0) {
   const attempts: Array<{ userId: string | null; status: string; reason: string | null }> = [];

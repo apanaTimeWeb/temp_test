@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Pure domain model for public auth account registration (Rule 89).
 // FLOW: PublicAuthRegistrationMapper -> PublicAuthRegistrationDomain -> Service
-import type { PublicAuthRegistrationStatus } from '../registration-constants/public-auth-registration.constants.ts';
+import type { PublicAuthRegistrationStatus } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-constants/public-auth-registration.constants.js';
 
 export interface PublicAuthRegistrationDomain {
   readonly registrationId: string;

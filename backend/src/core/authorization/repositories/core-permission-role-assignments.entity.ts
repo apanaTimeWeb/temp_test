@@ -1,6 +1,6 @@
 // RESPONSIBILITY: MASTER_DB persistence schema for permission_role_assignments; owned exclusively by platform authorization.
 import { Entity, Column, Unique, Index, ManyToOne, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../entities/base-master.entity.js';
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**
  * MASTER_DB persistence schema for permission_role_assignments; owned exclusively by platform authorization.

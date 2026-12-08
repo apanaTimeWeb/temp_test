@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CoreAuthorizationGrantReadRepository } from '../repositories/core-authorization-grant-read.repository.ts';
-import type { PermissionTransaction } from '../repositories/core-platform-permission-evidence.repository.ts';
+import { CoreAuthorizationGrantReadRepository } from '@/core/authorization/repositories/core-authorization-grant-read.repository.js';
+import type { PermissionTransaction } from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
 const owner='11111111-1111-4111-8111-111111111111', first='22222222-2222-4222-8222-222222222222', second='33333333-3333-4333-8333-333333333333';
 const repo=new CoreAuthorizationGrantReadRepository('master_test');
 const matrix={owner_id:owner,permission_id:first,permission_key:'members.view',module_key:'members',action_key:'view',granted:true};

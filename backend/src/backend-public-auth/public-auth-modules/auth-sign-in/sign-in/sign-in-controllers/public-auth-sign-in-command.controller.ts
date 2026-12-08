@@ -2,11 +2,11 @@
 // FLOW: HTTP POST /auth/login -> PublicAuthSignInCommandController -> PublicAuthSignInService
 import { Body, Controller, Headers, HttpCode, HttpStatus, Post, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { PUBLIC_AUTH_SIGN_IN_RATE_TIER } from '../sign-in-constants/public-auth-sign-in.constants.ts';
-import { PublicAuthSignInRequestDto } from '../sign-in-dto/public-auth-sign-in-request.dto.ts';
-import { PublicAuthSignInResponseDto } from '../sign-in-dto/public-auth-sign-in-response.dto.ts';
-import { PublicAuthSignInService } from '../sign-in-services/public-auth-sign-in.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { PUBLIC_AUTH_SIGN_IN_RATE_TIER } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
+import { PublicAuthSignInRequestDto } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-dto/public-auth-sign-in-request.dto.js';
+import { PublicAuthSignInResponseDto } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-dto/public-auth-sign-in-response.dto.js';
+import { PublicAuthSignInService } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-services/public-auth-sign-in.service.js';
 
 /**
  * Handles public sign-in authentication commands.

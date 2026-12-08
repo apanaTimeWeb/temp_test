@@ -2,11 +2,11 @@
 // FLOW: HTTP POST /auth/forgot-password -> PublicAuthPasswordRecoveryCommandController -> Service
 import { Body, Controller, Headers, HttpCode, HttpStatus, Post, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { PUBLIC_AUTH_PASSWORD_RECOVERY_RATE_TIER } from '../recovery-constants/public-auth-password-recovery.constants.ts';
-import { PublicAuthPasswordRecoveryRequestDto } from '../recovery-dto/public-auth-password-recovery-request.dto.ts';
-import { PublicAuthPasswordRecoveryResponseDto } from '../recovery-dto/public-auth-password-recovery-response.dto.ts';
-import { PublicAuthPasswordRecoveryService } from '../recovery-services/public-auth-password-recovery.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { PUBLIC_AUTH_PASSWORD_RECOVERY_RATE_TIER } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-constants/public-auth-password-recovery.constants.js';
+import { PublicAuthPasswordRecoveryRequestDto } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-dto/public-auth-password-recovery-request.dto.js';
+import { PublicAuthPasswordRecoveryResponseDto } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-dto/public-auth-password-recovery-response.dto.js';
+import { PublicAuthPasswordRecoveryService } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-services/public-auth-password-recovery.service.js';
 
 @ApiTags('Public Auth - Password Recovery')
 @Controller('auth')

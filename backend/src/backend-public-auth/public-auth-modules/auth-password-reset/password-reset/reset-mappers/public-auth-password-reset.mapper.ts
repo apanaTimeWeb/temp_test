@@ -4,8 +4,8 @@ import { Injectable } from '@nestjs/common';
 import type {
   PublicAuthPasswordResetOtpDomain,
   PublicAuthPasswordResetResultDomain,
-} from '../reset-domain/public-auth-password-reset.domain.ts';
-import type { PublicAuthPasswordResetResponseDto } from '../reset-dto/public-auth-password-reset-response.dto.ts';
+} from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-domain/public-auth-password-reset.domain.js';
+import type { PublicAuthPasswordResetResponseDto } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-dto/public-auth-password-reset-response.dto.js';
 
 export interface PublicAuthPasswordResetOtpDbRow {
   readonly id: string;

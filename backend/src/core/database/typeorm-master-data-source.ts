@@ -1,10 +1,10 @@
 // RESPONSIBILITY: Construct a MASTER_DB TypeORM DataSource; no implicit initialization, DDL or credentials.
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
-import { validatePolicy, invariant, type DatabasePolicy } from './database-policy.js';
-import { MASTER_CORE_ENTITIES, MASTER_CORE_MIGRATIONS } from './master-schema.registry.js';
-import { MASTER_SUPERADMIN_ENTITIES, MASTER_SUPERADMIN_MIGRATIONS } from './master-superadmin-schema.registry.js';
-import { CanonicalConstraintNamingStrategy } from './canonical-constraint-naming.strategy.js';
+import { validatePolicy, invariant, type DatabasePolicy } from '@/core/database/database-policy.js';
+import { MASTER_CORE_ENTITIES, MASTER_CORE_MIGRATIONS } from '@/core/database/master-schema.registry.js';
+import { MASTER_SUPERADMIN_ENTITIES, MASTER_SUPERADMIN_MIGRATIONS } from '@/core/database/master-superadmin-schema.registry.js';
+import { CanonicalConstraintNamingStrategy } from '@/core/database/canonical-constraint-naming.strategy.js';
 
 export interface MasterConnectionSettings {
   host: string;

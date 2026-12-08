@@ -3,7 +3,7 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { ResetOutboxEventInput } from '../reset-types/public-auth-password-reset.types.ts';
+import type { ResetOutboxEventInput } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-types/public-auth-password-reset.types.js';
 
 @Injectable()
 export class PublicAuthPasswordResetWriteRepository {

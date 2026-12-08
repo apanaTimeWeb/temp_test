@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Canonical identity owner for self-profile display metadata. No credential/contact mutation or arbitrary account selection.
-import {databaseName,invariant,uuid} from '../../database/database-policy.ts';
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
 export interface ProfileTx {readonly queryRunner?:{readonly isTransactionActive:boolean}|null;query(sql:string,args?:unknown[]):Promise<unknown>}
 export interface SelfProfile {readonly id:string;readonly revision:number;readonly fullName:string;readonly email:string;readonly phone:string|null}
 export function snapshotDisplayName(input:unknown):string{invariant(input&&typeof input==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(input))&&Reflect.ownKeys(input).length===1,'IDENTITY.PROFILE.INVALID');const d=Object.getOwnPropertyDescriptor(input,'fullName');invariant(d&&'value' in d&&typeof d.value==='string','IDENTITY.PROFILE.INVALID');const v=d.value.trim();invariant(v.length>=2&&v.length<=120&&d.value.length<=120&&!/[\x00-\x1f\x7f]/.test(v),'IDENTITY.PROFILE.INVALID');return v;}

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Typed HTTP exceptions for password reset (Rule 6, Rule 64).
 // FLOW: PublicAuthPasswordResetService -> Exceptions -> ApiFailure
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { PUBLIC_AUTH_PASSWORD_RESET_ERRORS } from '../reset-constants/public-auth-password-reset.constants.ts';
+import { PUBLIC_AUTH_PASSWORD_RESET_ERRORS } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-constants/public-auth-password-reset.constants.js';
 
 export class PublicAuthPasswordResetValidationException extends HttpException {
   readonly errorCode = PUBLIC_AUTH_PASSWORD_RESET_ERRORS.VALIDATION_FAILED.errorCode;

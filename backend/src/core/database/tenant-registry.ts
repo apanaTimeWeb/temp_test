@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Enforce the master-owned tenant registry lifecycle without inventing host storage.
-import {databaseName,invariant,uuid,type DatabasePolicy} from './database-policy.ts';
-import {assertRegistryTransition,isAllowedTenantTransition,isRegistryRevision,isTenantStatus,isVerifiedRegistryTimestamp,MAX_REGISTRY_REVISION} from './tenant-registry-transition.policy.ts';
+import {databaseName,invariant,uuid,type DatabasePolicy} from '@/core/database/database-policy.js';
+import {assertRegistryTransition,isAllowedTenantTransition,isRegistryRevision,isTenantStatus,isVerifiedRegistryTimestamp,MAX_REGISTRY_REVISION} from '@/core/database/tenant-registry-transition.policy.js';
 export type TenantStatus = 'REQUESTED'|'PROVISIONING'|'MIGRATING'|'VERIFYING'|'ACTIVE'|'PROVISIONING_FAILED'|'MIGRATION_FAILED'|'SUSPENDED'|'DELETION_PENDING';
 export interface TenantRecord {
   libraryId: string; databaseIdentifier: string; schemaVersion: string|null;

@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Autonomous NestJS sub-module wiring for auth-sign-in.
 // FLOW: AuthSignInDomainModule -> AuthSignInModule -> CommandController + Service + Repositories + Mapper
 import { Module } from '@nestjs/common';
-import { PublicAuthSignInCommandController } from './sign-in-controllers/public-auth-sign-in-command.controller.ts';
-import { PublicAuthSignInMapper } from './sign-in-mappers/public-auth-sign-in.mapper.ts';
-import { PublicAuthSignInReadRepository } from './sign-in-repositories/public-auth-sign-in-read.repository.ts';
-import { PublicAuthSignInWriteRepository } from './sign-in-repositories/public-auth-sign-in-write.repository.ts';
-import { PublicAuthSignInService } from './sign-in-services/public-auth-sign-in.service.ts';
+import { PublicAuthSignInCommandController } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-controllers/public-auth-sign-in-command.controller.js';
+import { PublicAuthSignInMapper } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-mappers/public-auth-sign-in.mapper.js';
+import { PublicAuthSignInReadRepository } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-repositories/public-auth-sign-in-read.repository.js';
+import { PublicAuthSignInWriteRepository } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-repositories/public-auth-sign-in-write.repository.js';
+import { PublicAuthSignInService } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-services/public-auth-sign-in.service.js';
 
 @Module({
   controllers: [PublicAuthSignInCommandController],

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Execute only the reviewed tenant migration manifest and verify durable database evidence.
 // FLOW: Trusted exclusive provisioning worker -> registry recheck -> owned, budgeted source -> manifest/history -> physical verification.
-import {databaseName,invariant,uuid} from './database-policy.ts';
-import type {TenantRecord} from './tenant-registry.ts';
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
+import type {TenantRecord} from '@/core/database/tenant-registry.js';
 export interface MigrationSource {
  readonly isInitialized:boolean;readonly options:{readonly type:string;readonly database?:unknown};
  readonly migrations:readonly {readonly name?:string}[];

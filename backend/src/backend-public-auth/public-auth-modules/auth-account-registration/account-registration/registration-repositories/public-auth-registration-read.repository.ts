@@ -2,12 +2,12 @@
 // FLOW: Service -> PublicAuthRegistrationReadRepository -> Master PostgreSQL
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
-import type { PublicAuthRegistrationDomain } from '../registration-domain/public-auth-registration.domain.ts';
+import type { PublicAuthRegistrationDomain } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-domain/public-auth-registration.domain.js';
 import {
   PublicAuthRegistrationMapper,
   type PublicAuthRegistrationDbRow,
-} from '../registration-mappers/public-auth-registration.mapper.ts';
-import type { RegistrationIdempotencyRecord } from '../registration-types/public-auth-registration.types.ts';
+} from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-mappers/public-auth-registration.mapper.js';
+import type { RegistrationIdempotencyRecord } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-types/public-auth-registration.types.js';
 
 @Injectable()
 export class PublicAuthRegistrationReadRepository {

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Central internal-command policy over verified host identity and authoritative permission evidence.
 // A host must bind a genuine JWT verifier and approved permission registry; no route is activated here.
-import { invariant, uuid } from '../../database/database-policy.ts';
-import { CorePlatformPermissionEvidenceRepository, type PermissionTransaction, type PlatformPermissionCriteria } from '../repositories/core-platform-permission-evidence.repository.ts';
+import { invariant, uuid } from '@/core/database/database-policy.js';
+import { CorePlatformPermissionEvidenceRepository, type PermissionTransaction, type PlatformPermissionCriteria } from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
 export interface VerifiedPlatformIdentity { readonly actorId: string; readonly sessionId: string; readonly expiresAtMs: number; }
 export interface VerifiedPlatformIdentityPort { verifyAccessToken(token: string): Promise<unknown>; }
 export interface PlatformPolicyConfiguration {

@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Shared tenant-scoped, same-connection read transaction using an existing routed pool.
 // FLOW: Trusted context -> registry binding -> pool lease -> read-only transaction -> identity -> work -> recheck -> cleanup.
-import {databaseName as dbName,uuid} from './database-policy.ts';
+import {databaseName as dbName,uuid} from '@/core/database/database-policy.js';
 export interface ReadQuery {query(sql:string,parameters?:unknown[]):Promise<unknown>}
 export interface ReadRunner extends ReadQuery {
   readonly isTransactionActive:boolean; readonly isReleased:boolean;

@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Identity-owned, target-bound session revocation primitive; no direct HTTP or token issuance.
-import { databaseName,invariant,uuid } from '../../database/database-policy.ts';
-import type { PermissionTransaction } from '../../authorization/repositories/core-platform-permission-evidence.repository.ts';
+import { databaseName,invariant,uuid } from '@/core/database/database-policy.js';
+import type { PermissionTransaction } from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
 export class CoreIdentitySessionRevokeRepository {
  constructor(private readonly db:string){invariant(databaseName(db),'IDENTITY.SESSION_REVOKE.INVALID');}
  async revoke(tx:PermissionTransaction,userId:string,sessionId:string,revision:number){

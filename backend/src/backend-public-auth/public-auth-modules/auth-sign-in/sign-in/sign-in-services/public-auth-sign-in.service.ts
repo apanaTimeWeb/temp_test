@@ -6,15 +6,15 @@ import { createHash, createHmac, randomBytes, randomUUID, scryptSync, timingSafe
 import type { DataSource } from 'typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { PUBLIC_AUTH_SIGN_IN_EVENTS } from '../sign-in-constants/public-auth-sign-in-events.constants.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { PUBLIC_AUTH_SIGN_IN_EVENTS } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in-events.constants.js';
 import {
   PUBLIC_AUTH_SIGN_IN_LOCKOUT_MAX_ATTEMPTS,
   PUBLIC_AUTH_SIGN_IN_LOCKOUT_WINDOW_MINUTES,
   PUBLIC_AUTH_SIGN_IN_SESSION_TTL_HOURS,
-} from '../sign-in-constants/public-auth-sign-in.constants.ts';
-import { PublicAuthSignInRequestDto } from '../sign-in-dto/public-auth-sign-in-request.dto.ts';
-import type { PublicAuthSignInResponseDto } from '../sign-in-dto/public-auth-sign-in-response.dto.ts';
+} from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
+import { PublicAuthSignInRequestDto } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-dto/public-auth-sign-in-request.dto.js';
+import type { PublicAuthSignInResponseDto } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-dto/public-auth-sign-in-response.dto.js';
 import {
   PublicAuthSignInAccountInactiveException,
   PublicAuthSignInAccountLockedException,
@@ -24,10 +24,10 @@ import {
   PublicAuthSignInRoleNotAssignedException,
   PublicAuthSignInTransactionFailedException,
   PublicAuthSignInValidationException,
-} from '../sign-in-exceptions/public-auth-sign-in.exceptions.ts';
-import { PublicAuthSignInMapper } from '../sign-in-mappers/public-auth-sign-in.mapper.ts';
-import { PublicAuthSignInReadRepository } from '../sign-in-repositories/public-auth-sign-in-read.repository.ts';
-import { PublicAuthSignInWriteRepository } from '../sign-in-repositories/public-auth-sign-in-write.repository.ts';
+} from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-exceptions/public-auth-sign-in.exceptions.js';
+import { PublicAuthSignInMapper } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-mappers/public-auth-sign-in.mapper.js';
+import { PublicAuthSignInReadRepository } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-repositories/public-auth-sign-in-read.repository.js';
+import { PublicAuthSignInWriteRepository } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-repositories/public-auth-sign-in-write.repository.js';
 
 const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 

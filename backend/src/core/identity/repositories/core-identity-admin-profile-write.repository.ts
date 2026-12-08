@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Identity-owned revision-guarded administrative display-name mutation.
-import { databaseName, invariant, uuid } from '../../database/database-policy.ts';
-import type { PermissionTransaction } from '../../authorization/repositories/core-platform-permission-evidence.repository.ts';
+import { databaseName, invariant, uuid } from '@/core/database/database-policy.js';
+import type { PermissionTransaction } from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
 const invalid = 'IDENTITY.ADMIN_PROFILE.INVALID';
 export function snapshotAdminDisplayName(value: unknown): string {
   invariant(typeof value === 'string' && value.length <= 120 && value.trim().length >= 2 && !/[\x00-\x1f\x7f]/.test(value), invalid);

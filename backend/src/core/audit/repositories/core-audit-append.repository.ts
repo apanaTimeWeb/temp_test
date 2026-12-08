@@ -2,8 +2,8 @@
 // Not an authentication, authorization, retention or tenant-local audit implementation.
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
-import { databaseName, invariant, uuid } from '../../database/database-policy.ts';
-import { compileAuditProjection, type AuditProjectionPolicy } from '../domain/core-audit-projection.domain.ts';
+import { databaseName, invariant, uuid } from '@/core/database/database-policy.js';
+import { compileAuditProjection, type AuditProjectionPolicy } from '@/core/audit/domain/core-audit-projection.domain.js';
 export interface AuditTransaction {
   readonly queryRunner?: { readonly isTransactionActive: boolean } | null;
   query(sql: string, parameters?: unknown[]): Promise<unknown>;

@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {TenantSchemaMigrationRunner as Runner,type MigrationSource,type TenantMigrationManifest} from '../tenant-schema-migration-runner.ts';import type {TenantRecord} from '../tenant-registry.ts';
+import {TenantSchemaMigrationRunner as Runner,type MigrationSource,type TenantMigrationManifest} from '@/core/database/tenant-schema-migration-runner.js';import type {TenantRecord} from '@/core/database/tenant-registry.js';
 const id='10000000-0000-4000-8000-000000000000',attempt='20000000-0000-4000-8000-000000000000';
 const names=['CreateBranches1796475552645','EnforceTenant1796476031685'];
 const manifest:TenantMigrationManifest={version:'v1',migrations:names,tables:[{table:'branches',constraints:['PK_branches','CHK_bound'],indexes:['IDX_branch'],triggers:['TRG_history']}]};

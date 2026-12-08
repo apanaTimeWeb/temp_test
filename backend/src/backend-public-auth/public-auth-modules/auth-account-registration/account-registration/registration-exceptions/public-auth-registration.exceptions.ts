@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Typed HTTP exceptions for account registration (Rule 6, Rule 64).
 // FLOW: PublicAuthAccountRegistrationService -> Exceptions -> ApiFailure
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { PUBLIC_AUTH_REGISTRATION_ERRORS } from '../registration-constants/public-auth-registration.constants.ts';
+import { PUBLIC_AUTH_REGISTRATION_ERRORS } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-constants/public-auth-registration.constants.js';
 
 export class PublicAuthRegistrationValidationException extends HttpException {
   readonly errorCode = PUBLIC_AUTH_REGISTRATION_ERRORS.VALIDATION_FAILED.errorCode;

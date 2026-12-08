@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Common persistence metadata for soft-deletable MASTER_DB rows.
 import { DeleteDateColumn } from 'typeorm';
-import { BaseMutableEntity } from './base-mutable.entity.js';
+import { BaseMutableEntity } from '@/core/entities/base-mutable.entity.js';
 
 /**
  * Common persistence metadata for soft-deletable MASTER_DB rows.

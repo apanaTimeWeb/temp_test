@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Verify access tokens using the host's approved @nestjs/jwt JwtService.
 // No decode-only trust, no algorithm/key fallback, no client-supplied role claims.
 import {createPublicKey} from 'node:crypto';
-import {uuid} from '../../database/database-policy.ts';
-import type {VerifiedPlatformIdentity,VerifiedPlatformIdentityPort} from '../../authorization/services/core-platform-command-policy.service.ts';
+import {uuid} from '@/core/database/database-policy.js';
+import type {VerifiedPlatformIdentity,VerifiedPlatformIdentityPort} from '@/core/authorization/services/core-platform-command-policy.service.js';
 export interface JwtVerifyPort {verifyAsync(token:string,options:{publicKey:string;algorithms:['RS256'];issuer:string;audience:string;clockTolerance:0;ignoreExpiration:false;ignoreNotBefore:false}):Promise<unknown>}
 export interface PlatformTokenConfig {readonly publicKey:string;readonly issuer:string;readonly audience:string;readonly maxLifetimeSeconds:number}
 export class CorePlatformAccessTokenService implements VerifiedPlatformIdentityPort {

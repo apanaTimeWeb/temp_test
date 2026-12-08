@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Regression tests for shared pool configuration and routing boundaries.
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {validatePolicy,type DatabasePolicy} from '../database-policy.ts';
-import {TenantPoolBudget} from '../tenant-pool-budget.ts';
-import {DataSourceRouter,type ManagedDataSource,type DataSourceFactory} from '../data-source-router.ts';
-import type {TenantContext,TenantScope} from '../tenant-context.ts';
-import type {TenantRegistry,TenantRecord} from '../tenant-registry.ts';
+import {validatePolicy,type DatabasePolicy} from '@/core/database/database-policy.js';
+import {TenantPoolBudget} from '@/core/database/tenant-pool-budget.js';
+import {DataSourceRouter,type ManagedDataSource,type DataSourceFactory} from '@/core/database/data-source-router.js';
+import type {TenantContext,TenantScope} from '@/core/database/tenant-context.js';
+import type {TenantRegistry,TenantRecord} from '@/core/database/tenant-registry.js';
 const policy:DatabasePolicy={masterDatabase:'library_master',schemaVersion:'v1',totalConnections:4,masterPool:2,tenantPool:2,maxTenantPools:1,acquireMs:100,idleMs:1000,statementMs:100,transactionMs:200};
 const gymId='11111111-1111-4111-8111-111111111111';
 function fixture(){

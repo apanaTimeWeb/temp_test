@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Required branch identity for BRANCH_SCOPED tenant rows.
 import { Column } from 'typeorm';
-import { BaseTenantEntity } from './base-tenant.entity.js';
+import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
 /**
  * Required branch identity for BRANCH_SCOPED tenant rows.
  */

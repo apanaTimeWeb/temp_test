@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CoreFeatureFlagService,type FeatureFlagQuery} from '../core-feature-flag.service.ts';
+import {CoreFeatureFlagService,type FeatureFlagQuery} from '@/core/feature-governance/core-feature-flag.service.js';
 const query={libraryId:'11111111-1111-4111-8111-111111111111',featureKey:'feature',branchRefId:'22222222-2222-4222-8222-222222222222'};
 test('unbound service denies',async()=>assert.equal(await new CoreFeatureFlagService().isEnabled(query),false));
 test('provider failure denies',async()=>assert.equal(await new CoreFeatureFlagService({evaluate:async()=>{throw Error('unavailable')}}).isEnabled(query),false));

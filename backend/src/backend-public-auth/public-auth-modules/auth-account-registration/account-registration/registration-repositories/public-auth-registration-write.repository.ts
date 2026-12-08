@@ -3,15 +3,15 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { PublicAuthRegistrationDomain } from '../registration-domain/public-auth-registration.domain.ts';
+import type { PublicAuthRegistrationDomain } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-domain/public-auth-registration.domain.js';
 import {
   PublicAuthRegistrationMapper,
   type PublicAuthRegistrationDbRow,
-} from '../registration-mappers/public-auth-registration.mapper.ts';
+} from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-mappers/public-auth-registration.mapper.js';
 import type {
   CreateRegistrationRecordInput,
   CreateRegistrationUserInput,
-} from '../registration-types/public-auth-registration.types.ts';
+} from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-types/public-auth-registration.types.js';
 
 const PUBLIC_AUTH_SYSTEM_ACTOR_ID = '00000000-0000-0000-0000-000000000000';
 

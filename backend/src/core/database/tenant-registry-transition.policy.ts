@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Shared tenant provisioning lifecycle and persisted integer revision contract.
 // FLOW: Validate immutable identity, legal transition and verification evidence before owner CAS.
-import {databaseName,invariant,uuid} from './database-policy.ts';
-import type {TenantRecord,TenantStatus} from './tenant-registry.ts';
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
+import type {TenantRecord,TenantStatus} from '@/core/database/tenant-registry.js';
 const transitions:Readonly<Record<TenantStatus,readonly TenantStatus[]>>=Object.freeze({
   REQUESTED:['PROVISIONING'],PROVISIONING:['MIGRATING','PROVISIONING_FAILED'],
   MIGRATING:['VERIFYING','MIGRATION_FAILED'],VERIFYING:['ACTIVE','MIGRATION_FAILED'],

@@ -1,6 +1,6 @@
 // RESPONSIBILITY: MASTER_DB persistence schema for tenant_provisioning_attempts; owned exclusively by platform tenant-registry.
 import { Entity, Column, Unique, Index, ManyToOne, JoinColumn } from 'typeorm';
-import { ImmutableBaseEntity } from '../../entities/immutable-base.entity.js';
+import { ImmutableBaseEntity } from '@/core/entities/immutable-base.entity.js';
 
 /**
  * MASTER_DB persistence schema for tenant_provisioning_attempts; owned exclusively by platform tenant-registry.

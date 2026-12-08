@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Snapshot validated command inputs and derive stable retry identity. No HTTP contract is declared here.
 import { createHash } from 'node:crypto';
-import { invariant, uuid } from '../../database/database-policy.ts';
+import { invariant, uuid } from '@/core/database/database-policy.js';
 export interface IdempotencyScope { readonly actorId:string; readonly scopeKey:string; readonly operation:string; readonly key:string; }
 export interface IdempotencyIdentity extends IdempotencyScope { readonly fingerprint:string; }
 export type CommandJson = null | boolean | number | string | readonly CommandJson[] | {readonly [key:string]:CommandJson};

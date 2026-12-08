@@ -1,6 +1,6 @@
 // Internal authorization-owned role catalog; no inferred permission matrix or grant mutation.
-import {databaseName,invariant,uuid} from '../../database/database-policy.ts';
-import type {PermissionTransaction} from './core-platform-permission-evidence.repository.ts';
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
+import type {PermissionTransaction} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
 const error='AUTH.ROLE_READ.INVALID';
 function own(row:unknown,key:string):unknown{const d=row&&typeof row==='object'?Object.getOwnPropertyDescriptor(row,key):undefined;invariant(d&&'value'in d,error);return d.value;}
 export class CoreAuthorizationRoleReadRepository{

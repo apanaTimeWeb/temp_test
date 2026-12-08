@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Distributed retry lease; PostgreSQL remains the durable authority even after lease expiry.
 import {createHash,randomUUID} from 'node:crypto';
-import {invariant} from '../../database/database-policy.ts';
-import {snapshotIdempotencyScope,type IdempotencyScope} from '../domain/core-idempotency-request.domain.ts';
+import {invariant} from '@/core/database/database-policy.js';
+import {snapshotIdempotencyScope,type IdempotencyScope} from '@/core/idempotency/domain/core-idempotency-request.domain.js';
 // Host adapter must send these commands unchanged to the configured Redis primary; no implicit client dependency.
 export interface RedisLeaseCommandPort { sendCommand(command:readonly string[]):Promise<unknown>; }
 export interface RetryLease {readonly release:()=>Promise<'RELEASED'|'NOT_OWNER'>;}

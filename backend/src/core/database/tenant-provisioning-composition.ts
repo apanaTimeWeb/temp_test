@@ -1,17 +1,17 @@
 // RESPONSIBILITY: Compose the existing provisioning state machine and registered TypeORM tenant migrations.
 // No privileged database creator, exclusive lease, ownership proof, runtime binding or production activation is fabricated.
 import type {DataSource} from 'typeorm';
-import {TenantPoolBudget,withProvisioningPool} from './tenant-pool-budget.ts';
-import {verifyBranchTenantIntegrity} from '../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/superadmin-branches-overview-tenant-integrity.ts';
-import {TypeOrmMasterRegistryStore} from '../tenant-registry/repositories/core-master-tenant-registry.repository.ts';
-import {TenantProvisioningRecoveryWorker,type ProvisioningSignal} from './tenant-provisioning-recovery.worker.ts';
-import {validatePolicy,invariant,type DatabasePolicy} from './database-policy.ts';
-import {MigrationOrchestrator,type MigrationPort} from './migration-orchestrator.ts';
-import {TenantRegistry,type TenantRecord} from './tenant-registry.ts';
-import {TenantSchemaMigrationRunner,type MigrationSource,type OwnedMigrationAccess} from './tenant-schema-migration-runner.ts';
-import {createTenantMigrationManifest} from './tenant-schema.registry.js';
-import {createTenantDataSource} from './typeorm-tenant-data-source.js';
-import type {MasterConnectionSettings} from './typeorm-master-data-source.js';
+import {TenantPoolBudget,withProvisioningPool} from '@/core/database/tenant-pool-budget.js';
+import {verifyBranchTenantIntegrity} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/superadmin-branches-overview-tenant-integrity.js';
+import {TypeOrmMasterRegistryStore} from '@/core/tenant-registry/repositories/core-master-tenant-registry.repository.js';
+import {TenantProvisioningRecoveryWorker,type ProvisioningSignal} from '@/core/database/tenant-provisioning-recovery.worker.js';
+import {validatePolicy,invariant,type DatabasePolicy} from '@/core/database/database-policy.js';
+import {MigrationOrchestrator,type MigrationPort} from '@/core/database/migration-orchestrator.js';
+import {TenantRegistry,type TenantRecord} from '@/core/database/tenant-registry.js';
+import {TenantSchemaMigrationRunner,type MigrationSource,type OwnedMigrationAccess} from '@/core/database/tenant-schema-migration-runner.js';
+import {createTenantMigrationManifest} from '@/core/database/tenant-schema.registry.js';
+import {createTenantDataSource} from '@/core/database/typeorm-tenant-data-source.js';
+import type {MasterConnectionSettings} from '@/core/database/typeorm-master-data-source.js';
 export interface TenantProvisioningHost extends Pick<MigrationPort,'withExclusive'|'createOrVerifyTenant'|'migrateMaster'|'verifyMaster'>{
  // Mandatory same-process ledger shared with DataSourceRouter; host additionally allocates cross-process capacity.
  readonly localPoolBudget:TenantPoolBudget;

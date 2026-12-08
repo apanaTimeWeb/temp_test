@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { SuperadminIntegrationEntitlementsPlanAccessController } from '@/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-controllers/superadmin-integration-entitlements-plan-access.controller.js';
+import { SuperadminIntegrationEntitlementsPlanAccessQueryController, SuperadminIntegrationEntitlementsPlanAccessCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-controllers/superadmin-integration-entitlements-plan-access.controller.js';
 import { SuperadminIntegrationEntitlementsPlanAccessService } from '@/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-services/superadmin-integration-entitlements-plan-access.service.js';
 
 @Module({
-  controllers: [SuperadminIntegrationEntitlementsPlanAccessController],
+  controllers: [SuperadminIntegrationEntitlementsPlanAccessQueryController, SuperadminIntegrationEntitlementsPlanAccessCommandController],
   providers: [SuperadminIntegrationEntitlementsPlanAccessService],
   exports: [SuperadminIntegrationEntitlementsPlanAccessService],
 })

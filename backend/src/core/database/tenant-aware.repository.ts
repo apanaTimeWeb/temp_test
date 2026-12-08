@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Enforce tenant/branch equality predicates and explicit soft-delete semantics for reads.
-import {invariant,uuid} from './database-policy.ts';
-import {TenantContext} from './tenant-context.ts';
-import {DataSourceRouter,type ManagedDataSource} from './data-source-router.ts';
+import {invariant,uuid} from '@/core/database/database-policy.js';
+import {TenantContext} from '@/core/database/tenant-context.js';
+import {DataSourceRouter,type ManagedDataSource} from '@/core/database/data-source-router.js';
 export type Scalar=string|number|boolean;
 export type Predicate=Readonly<{field:string;op:'eq';value:Scalar}|{field:string;op:'is-null'}>;
 // Adapter MUST AND every predicate, bind values, use real IsNull(), and never silently skip a predicate.

@@ -4,8 +4,8 @@ import { Injectable } from '@nestjs/common';
 import type {
   PublicAuthPasswordRecoveryIdentityMatchDomain,
   PublicAuthPasswordRecoveryResultDomain,
-} from '../recovery-domain/public-auth-password-recovery.domain.ts';
-import type { PublicAuthPasswordRecoveryResponseDto } from '../recovery-dto/public-auth-password-recovery-response.dto.ts';
+} from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-domain/public-auth-password-recovery.domain.js';
+import type { PublicAuthPasswordRecoveryResponseDto } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-dto/public-auth-password-recovery-response.dto.js';
 
 export interface PublicAuthPasswordRecoveryIdentityDbRow {
   readonly id: string;

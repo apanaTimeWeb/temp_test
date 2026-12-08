@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { SuperadminSubscriptionsActiveSubscribersQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-controllers/superadmin-subscriptions-active-subscribers-query.controller.js';
+import { SuperadminSubscriptionsActiveSubscribersQueryQueryController, SuperadminSubscriptionsActiveSubscribersQueryCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-controllers/superadmin-subscriptions-active-subscribers-query.controller.js';
 import { SuperadminSubscriptionsActiveSubscribersRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-mappers/superadmin-subscriptions-active-subscribers-rag.mapper.js';
 import { SuperadminSubscriptionsActiveSubscribersResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-mappers/superadmin-subscriptions-active-subscribers-response.mapper.js';
 import { SuperadminSubscriptionsActiveSubscribersReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-repositories/superadmin-subscriptions-active-subscribers-read.repository.js';
@@ -9,7 +9,7 @@ import { SuperadminSubscriptionsActiveSubscribersAuthorizationService } from '@/
 import { SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-services/superadmin-subscriptions-active-subscribers-bulk-whatsapp-dispatch.service.js';
 
 @Module({
-  controllers: [SuperadminSubscriptionsActiveSubscribersQueryController],
+  controllers: [SuperadminSubscriptionsActiveSubscribersQueryQueryController, SuperadminSubscriptionsActiveSubscribersQueryCommandController],
   providers: [
     SuperadminSubscriptionsActiveSubscribersReadRepository,
     SuperadminSubscriptionsActiveSubscribersSearchRepository,

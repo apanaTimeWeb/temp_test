@@ -6,8 +6,8 @@ import {
   PublicAuthPasswordResetDatabaseUnavailableException,
   PublicAuthPasswordResetOtpInvalidException,
   PublicAuthPasswordResetValidationException,
-} from '../../reset-exceptions/public-auth-password-reset.exceptions.ts';
-import { PublicAuthPasswordResetService } from '../../reset-services/public-auth-password-reset.service.ts';
+} from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-exceptions/public-auth-password-reset.exceptions.js';
+import { PublicAuthPasswordResetService } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-services/public-auth-password-reset.service.js';
 
 test('auth-password-reset consumes identity-bound OTP, updates user password, revokes sessions, and emits outbox events', async () => {
   const expectedDigest = createHash('sha256').update('482910').digest('hex');

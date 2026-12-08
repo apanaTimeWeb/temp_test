@@ -18,7 +18,7 @@ test('malformed queries fail closed without host access',async()=>{
  assert.equal(calls,0);
 });
 test('throwing query getter fails closed',async()=>{
- assert.equal(await provider().evaluate({...query,get libraryId(){throw Error('invalid');}}),false);
+ assert.equal(await provider().evaluate({...query,get libraryId():string{throw Error('invalid');}}),false);
 });
 test('snapshot read once; checked denial cannot switch to another snapshot',async()=>{
  let reads=0;const returned={...row,get snapshot(){return ++reads===1?{...snapshot,platformDefault:false}:snapshot;}};

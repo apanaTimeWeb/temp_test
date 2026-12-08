@@ -2,11 +2,11 @@
 // FLOW: Validate state transition and database identity before any mutation; verify returned row before audit.
 import { randomUUID } from 'node:crypto';
 import type { DataSource, EntityManager } from 'typeorm';
-import { databaseName, invariant, uuid } from '../../database/database-policy.ts';
-import type { MasterRegistryStore, TenantRecord } from '../../database/tenant-registry.ts';
-import { assertRegistryTransition,isRegistryRevision,isTenantStatus } from '../../database/tenant-registry-transition.policy.ts';
+import { databaseName, invariant, uuid } from '@/core/database/database-policy.js';
+import type { MasterRegistryStore, TenantRecord } from '@/core/database/tenant-registry.js';
+import { assertRegistryTransition,isRegistryRevision,isTenantStatus } from '@/core/database/tenant-registry-transition.policy.js';
 
-import {prepareProvisioningRetry,RETRY_CONFLICT} from '../../database/tenant-provisioning-retry.policy.ts';
+import {prepareProvisioningRetry,RETRY_CONFLICT} from '@/core/database/tenant-provisioning-retry.policy.js';
 
 type Row = Record<string, unknown>;
 function rows(value: unknown): Row[] {

@@ -6,7 +6,7 @@ import {
   PublicAuthRoleIds,
   PublicAuthSignInRole,
   type PublicAuthRole,
-} from '../sign-in-constants/public-auth-sign-in.constants.ts';
+} from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
 
 export { PublicAuthRoleIds, type PublicAuthRole };
 

@@ -1,10 +1,10 @@
 // RESPONSIBILITY: Prove quarantined pool entries cannot be reused or closed while leased.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DataSourceRouter,type ManagedDataSource,type DataSourceFactory} from '../data-source-router.ts';
-import {TenantRegistry,type TenantRecord} from '../tenant-registry.ts';
-import {TenantContext} from '../tenant-context.ts';
-import type {DatabasePolicy} from '../database-policy.ts';
+import {DataSourceRouter,type ManagedDataSource,type DataSourceFactory} from '@/core/database/data-source-router.js';
+import {TenantRegistry,type TenantRecord} from '@/core/database/tenant-registry.js';
+import {TenantContext} from '@/core/database/tenant-context.js';
+import type {DatabasePolicy} from '@/core/database/database-policy.js';
 const library='11111111-1111-4111-8111-111111111111',actor='22222222-2222-4222-8222-222222222222';
 const p:DatabasePolicy={masterDatabase:'master_db',schemaVersion:'v1',totalConnections:4,masterPool:2,tenantPool:2,maxTenantPools:1,acquireMs:100,idleMs:10000,statementMs:100,transactionMs:200};
 class Source implements ManagedDataSource {isQuarantined=false;closed=false;constructor(readonly databaseIdentifier:string){} async close(){this.closed=true;}}

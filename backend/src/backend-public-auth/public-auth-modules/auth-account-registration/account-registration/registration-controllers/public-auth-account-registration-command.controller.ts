@@ -2,11 +2,11 @@
 // FLOW: HTTP POST /auth/signup -> PublicAuthAccountRegistrationCommandController -> Service
 import { Body, Controller, Headers, HttpCode, HttpStatus, Post, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { PUBLIC_AUTH_REGISTRATION_RATE_TIER } from '../registration-constants/public-auth-registration.constants.ts';
-import { PublicAuthRegistrationRequestDto } from '../registration-dto/public-auth-registration-request.dto.ts';
-import { PublicAuthRegistrationResponseDto } from '../registration-dto/public-auth-registration-response.dto.ts';
-import { PublicAuthAccountRegistrationService } from '../registration-services/public-auth-account-registration.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { PUBLIC_AUTH_REGISTRATION_RATE_TIER } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-constants/public-auth-registration.constants.js';
+import { PublicAuthRegistrationRequestDto } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-dto/public-auth-registration-request.dto.js';
+import { PublicAuthRegistrationResponseDto } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-dto/public-auth-registration-response.dto.js';
+import { PublicAuthAccountRegistrationService } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-services/public-auth-account-registration.service.js';
 
 @ApiTags('Public Auth - Account Registration')
 @Controller('auth')

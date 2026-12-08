@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Append registered resource-change metadata to events_log and outbox_events atomically.
 // Caller owns the transaction. No direct Redis publication or consumer registration.
 import {randomUUID} from 'node:crypto';
-import {databaseName,invariant,uuid} from '../../database/database-policy.ts';
-import {assertRegisteredEvent,isResourceChangeEvent,isLibraryScopedResourceEvent,type ResourceChangeEventType} from '../../event-registry.constants.ts';
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
+import {assertRegisteredEvent,isResourceChangeEvent,isLibraryScopedResourceEvent,type ResourceChangeEventType} from '@/core/event-registry.constants.js';
 export interface EventWriteTransaction {
  readonly queryRunner?: {readonly isTransactionActive:boolean}|null;
  query(sql:string,parameters?:unknown[]):Promise<unknown>;

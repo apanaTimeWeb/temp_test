@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {TenantPoolBudget,withProvisioningPool} from '../tenant-pool-budget.ts';
-import type {DatabasePolicy} from '../database-policy.ts';
+import {TenantPoolBudget,withProvisioningPool} from '@/core/database/tenant-pool-budget.js';
+import type {DatabasePolicy} from '@/core/database/database-policy.js';
 const policy:DatabasePolicy={masterDatabase:'master_db',schemaVersion:'v1',totalConnections:6,masterPool:2,tenantPool:2,maxTenantPools:2,acquireMs:100,idleMs:1000,statementMs:100,transactionMs:200};
 test('routed and provisioning reservations consume the same total connection allocation',()=>{const b=new TenantPoolBudget(policy),a=b.reserve('tenant_a','ROUTED'),p=b.reserve('tenant_b','PROVISIONING');assert.deepEqual(b.snapshot(),{tenantPools:2,availableTenantPools:0,reservedConnections:6});assert.throws(()=>b.reserve('tenant_c','ROUTED'),/CAPACITY/);p.releaseAfterClose();assert.equal(b.available,1);a.releaseAfterClose();assert.equal(b.snapshot().reservedConnections,2);});
 test('same database cannot have a routed and provisioning pool concurrently',()=>{const b=new TenantPoolBudget(policy),a=b.reserve('tenant_a','ROUTED');assert.throws(()=>b.reserve('tenant_a','PROVISIONING'),/RESERVATION_EXISTS/);a.releaseAfterClose();const p=b.reserve('tenant_a','PROVISIONING');assert.throws(()=>a.releaseAfterClose(),/RESERVATION_STALE/);assert.equal(b.available,1);p.releaseAfterClose();});

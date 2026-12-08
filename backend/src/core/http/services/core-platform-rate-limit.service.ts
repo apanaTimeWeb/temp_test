@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Atomic Redis fixed-window limits on actor and peer IP, centrally configured.
 import {createHash} from 'node:crypto';
-import {uuid} from '../../database/database-policy.ts';
-import type {RedisLeaseCommandPort} from '../../idempotency/services/core-idempotency-redis-lease.service.ts';
-import type {RequestRateLimit} from './core-platform-request.service.ts';
+import {uuid} from '@/core/database/database-policy.js';
+import type {RedisLeaseCommandPort} from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
+import type {RequestRateLimit} from '@/core/http/services/core-platform-request.service.js';
 export interface RateTier{readonly actorLimit:number;readonly ipLimit:number;readonly windowMs:number}
 const script="local a=redis.call('INCR',KEYS[1]); if a==1 then redis.call('PEXPIRE',KEYS[1],ARGV[1]) end; local b=redis.call('INCR',KEYS[2]); if b==1 then redis.call('PEXPIRE',KEYS[2],ARGV[1]) end; if a>tonumber(ARGV[2]) or b>tonumber(ARGV[3]) then return 0 end; return 1";
 export class CorePlatformRateLimitService implements RequestRateLimit {

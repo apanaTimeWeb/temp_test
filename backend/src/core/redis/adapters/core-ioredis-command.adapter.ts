@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Adapt an explicitly configured ioredis primary client to the shared command port.
 // No offline queuing or implicit resend of non-idempotent XADD/lease operations.
-import type {RedisLeaseCommandPort} from '../../idempotency/services/core-idempotency-redis-lease.service.ts';
+import type {RedisLeaseCommandPort} from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
 export interface IoredisCommandClient {
  readonly status:string;
  readonly options:{readonly commandTimeout?:number;readonly enableOfflineQueue?:boolean;readonly autoResendUnfulfilledCommands?:boolean;readonly maxRetriesPerRequest?:number|null};

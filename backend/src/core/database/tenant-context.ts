@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Create request-local tenant scope only after verified JWT and server authorization.
 import {AsyncLocalStorage} from 'node:async_hooks';
-import {invariant,uuid} from './database-policy.ts';
-import {TenantRegistry} from './tenant-registry.ts';
+import {invariant,uuid} from '@/core/database/database-policy.js';
+import {TenantRegistry} from '@/core/database/tenant-registry.js';
 export interface VerifiedTenantClaims {subject:string;gymId:string;branchId?:string;expiresAtMs:number}
 // Trusted host integration port: implementation MUST verify signature, issuer, audience, expiry and revocation.
 export interface TenantAuthPort {

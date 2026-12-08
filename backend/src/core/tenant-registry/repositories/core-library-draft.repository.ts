@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Shared library owner; only DRAFT metadata, never tenant provisioning or activation.
 import {randomUUID} from 'node:crypto';
-import {databaseName,invariant,uuid} from '../../database/database-policy.ts';
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
 export interface LibraryTx {readonly queryRunner?:{readonly isTransactionActive:boolean}|null;query(sql:string,params?:unknown[]):Promise<unknown>}
 export interface LibraryDraft {readonly code:string;readonly name:string;readonly city:string}
 export interface LibraryReceipt {readonly id:string;readonly revision:number}

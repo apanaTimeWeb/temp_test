@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Read authoritative platform permission evidence from the existing MASTER_DB schema.
 // No JWT verification, role seeding, tenant fallback or grant decision in this repository.
-import { databaseName, invariant, uuid } from '../../database/database-policy.ts';
+import { databaseName, invariant, uuid } from '@/core/database/database-policy.js';
 export interface PermissionTransaction {
   readonly queryRunner?: { readonly isTransactionActive: boolean } | null;
   query(sql: string, parameters?: unknown[]): Promise<unknown>;

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Canonical sanitized errors from Nest guards and controller dispatch.
 import {Catch,HttpException,Logger,type ArgumentsHost,type ExceptionFilter} from '@nestjs/common';
-import {apiFailure} from '../services/core-api-error.service.ts';
-import {newRequestId} from '../services/core-platform-request.service.ts';
+import {apiFailure} from '@/core/http/services/core-api-error.service.js';
+import {newRequestId} from '@/core/http/services/core-platform-request.service.js';
 @Catch()
 export class CoreApiExceptionFilter implements ExceptionFilter {
  private readonly logger=new Logger('ExceptionFilter');

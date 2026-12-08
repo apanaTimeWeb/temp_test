@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {assertRegistryTransition,isRegistryRevision,isAllowedTenantTransition,MAX_REGISTRY_REVISION} from '../tenant-registry-transition.policy.ts';
-import {TenantRegistry,type TenantRecord,type MasterRegistryStore} from '../tenant-registry.ts';
-import {MigrationOrchestrator,type MigrationPort} from '../migration-orchestrator.ts';
-import {validatePolicy} from '../database-policy.ts';
+import {assertRegistryTransition,isRegistryRevision,isAllowedTenantTransition,MAX_REGISTRY_REVISION} from '@/core/database/tenant-registry-transition.policy.js';
+import {TenantRegistry,type TenantRecord,type MasterRegistryStore} from '@/core/database/tenant-registry.js';
+import {MigrationOrchestrator,type MigrationPort} from '@/core/database/migration-orchestrator.js';
+import {validatePolicy} from '@/core/database/database-policy.js';
 const base:TenantRecord={libraryId:'11111111-1111-4111-8111-111111111111',attemptId:'22222222-2222-4222-8222-222222222222',databaseIdentifier:'tenant_a',status:'REQUESTED',schemaVersion:null,verifiedAt:null,revision:0};
 const policy=validatePolicy({masterDatabase:'master_db',schemaVersion:'v1',totalConnections:4,masterPool:2,tenantPool:1,maxTenantPools:2,acquireMs:10,idleMs:10,statementMs:10,transactionMs:20});
 const verification={schemaVersion:'v1',verifiedAt:'2026-01-01T00:00:00Z'};

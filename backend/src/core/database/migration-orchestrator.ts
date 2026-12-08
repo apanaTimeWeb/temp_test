@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Resume tenant provisioning and verify migrations before activation; no live DDL here.
-import {invariant,uuid,type DatabasePolicy} from './database-policy.ts';
-import type {TenantRegistry,TenantRecord} from './tenant-registry.ts';
-import {TenantPoolContentionError} from './tenant-pool-budget.ts';
+import {invariant,uuid,type DatabasePolicy} from '@/core/database/database-policy.js';
+import type {TenantRegistry,TenantRecord} from '@/core/database/tenant-registry.js';
+import {TenantPoolContentionError} from '@/core/database/tenant-pool-budget.js';
 // Production adapters MUST provide distributed exclusivity, idempotent creation and separate migration manifests.
 export interface MigrationPort {
   withExclusive<T>(key:string,work:()=>Promise<T>):Promise<T>;

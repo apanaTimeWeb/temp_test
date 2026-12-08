@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {TypeOrmMasterRegistryStore} from '../repositories/core-master-tenant-registry.repository.ts';
-import type {TenantRecord} from '../../database/tenant-registry.ts';
+import {TypeOrmMasterRegistryStore} from '@/core/tenant-registry/repositories/core-master-tenant-registry.repository.js';
+import type {TenantRecord} from '@/core/database/tenant-registry.js';
 const previous:TenantRecord={libraryId:'11111111-1111-4111-8111-111111111111',attemptId:'22222222-2222-4222-8222-222222222222',databaseIdentifier:'tenant_a',status:'REQUESTED',revision:0,schemaVersion:null,verifiedAt:null};
 const next:TenantRecord={...previous,status:'PROVISIONING',revision:1};
 const toRow=(r:TenantRecord)=>({library_id:r.libraryId,database_identifier:r.databaseIdentifier,provisioning_attempt_id:r.attemptId,status:r.status,revision:r.revision,schema_version:r.schemaVersion,verified_at:r.verifiedAt});

@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Separate master and tenant connections; bound process-wide pools and lease lifetimes.
-import {invariant,validatePolicy,type DatabasePolicy} from './database-policy.ts';
-import {TenantPoolBudget,type TenantPoolReservation} from './tenant-pool-budget.ts';
-import type {TenantContext} from './tenant-context.ts';
-import type {TenantRegistry} from './tenant-registry.ts';
+import {invariant,validatePolicy,type DatabasePolicy} from '@/core/database/database-policy.js';
+import {TenantPoolBudget,type TenantPoolReservation} from '@/core/database/tenant-pool-budget.js';
+import type {TenantContext} from '@/core/database/tenant-context.js';
+import type {TenantRegistry} from '@/core/database/tenant-registry.js';
 export interface ManagedDataSource {readonly databaseIdentifier:string; readonly isQuarantined?:boolean; close():Promise<void>}
 // New adapter port: verify connected database, apply exact installed driver options, disable synchronize.
 export interface DataSourceFactory<S extends ManagedDataSource> {

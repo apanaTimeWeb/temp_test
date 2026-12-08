@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Construct tenant PostgreSQL DataSource for a trusted registry record, not HTTP input.
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
-import { validatePolicy,invariant,databaseName,uuid,type DatabasePolicy } from './database-policy.js';
-import { TENANT_ENTITIES,TENANT_MIGRATIONS } from './tenant-schema.registry.js';
-import { CanonicalConstraintNamingStrategy } from './canonical-constraint-naming.strategy.js';
-import type { TenantRecord } from './tenant-registry.js';
-import type { MasterConnectionSettings } from './typeorm-master-data-source.js';
+import { validatePolicy,invariant,databaseName,uuid,type DatabasePolicy } from '@/core/database/database-policy.js';
+import { TENANT_ENTITIES,TENANT_MIGRATIONS } from '@/core/database/tenant-schema.registry.js';
+import { CanonicalConstraintNamingStrategy } from '@/core/database/canonical-constraint-naming.strategy.js';
+import type { TenantRecord } from '@/core/database/tenant-registry.js';
+import type { MasterConnectionSettings } from '@/core/database/typeorm-master-data-source.js';
 export function createTenantDataSource(policyInput:DatabasePolicy,record:Readonly<TenantRecord>,connection:MasterConnectionSettings):DataSource {
   const p=validatePolicy(policyInput);
   invariant(uuid(record.libraryId)&&databaseName(record.databaseIdentifier)&&record.databaseIdentifier!==p.masterDatabase,'TENANT.REGISTRY.INVALID');

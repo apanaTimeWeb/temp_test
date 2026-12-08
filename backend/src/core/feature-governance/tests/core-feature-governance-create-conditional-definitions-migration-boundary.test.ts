@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CoreFeatureGovernanceCreateConditionalDefinitions1796477200001} from '../migrations/master/1796477200001-CoreFeatureGovernance-CreateConditionalDefinitions.ts';
+import {CoreFeatureGovernanceCreateConditionalDefinitions1796477200001} from '@/core/feature-governance/migrations/master/1796477200001-CoreFeatureGovernance-CreateConditionalDefinitions.js';
 const table='public.feature_definitions';
 const collect=(active:boolean)=>{const queries:string[]=[];return {queries,runner:{isTransactionActive:active,query:async(sql:string)=>{queries.push(sql);return [];}} as never};};
 test('candidate up and down reject inactive transactions before SQL',async()=>{const {queries,runner}=collect(false);const migration=new CoreFeatureGovernanceCreateConditionalDefinitions1796477200001();await assert.rejects(migration.up(runner),/requires transaction/);await assert.rejects(migration.down(runner),/requires transaction/);assert.deepEqual(queries,[]);});

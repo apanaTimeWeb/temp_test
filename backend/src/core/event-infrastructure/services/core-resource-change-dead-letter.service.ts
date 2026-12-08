@@ -1,17 +1,17 @@
 // RESPONSIBILITY: Bind internal DLQ inspection/retry to verified platform RBAC, durable replay and audit; no public route.
 import type {DataSource} from 'typeorm';
 import {isIP} from 'node:net';
-import {invariant,uuid} from '../../database/database-policy.ts';
-import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '../../authorization/services/core-platform-command-policy.service.ts';
-import {CorePlatformPermissionEvidenceRepository} from '../../authorization/repositories/core-platform-permission-evidence.repository.ts';
-import {CoreIdempotencyTransactionRepository,type IdempotencyReplay} from '../../idempotency/repositories/core-idempotency-transaction.repository.ts';
-import {prepareIdempotentCommand} from '../../idempotency/domain/core-idempotency-request.domain.ts';
-import type {MutationResponse} from '../../idempotency/domain/core-idempotency-response.domain.ts';
-import {withIdempotencyLease} from '../../idempotency/services/core-idempotency-command.service.ts';
-import {CoreIdempotencyRedisLeaseService,type RedisLeaseCommandPort} from '../../idempotency/services/core-idempotency-redis-lease.service.ts';
-import {CoreAuditAppendRepository} from '../../audit/repositories/core-audit-append.repository.ts';
-import {CoreResourceChangeDeadLetterRepository,deadLetterVersion,deadLetterPageInput,type DeadLetterView,type DeadLetterPage} from '../repositories/core-resource-change-dead-letter.repository.ts';
-import type {EventWriteTransaction} from '../repositories/core-resource-change-outbox.repository.ts';
+import {invariant,uuid} from '@/core/database/database-policy.js';
+import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import {CorePlatformPermissionEvidenceRepository} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
+import {CoreIdempotencyTransactionRepository,type IdempotencyReplay} from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
+import {prepareIdempotentCommand} from '@/core/idempotency/domain/core-idempotency-request.domain.js';
+import type {MutationResponse} from '@/core/idempotency/domain/core-idempotency-response.domain.js';
+import {withIdempotencyLease} from '@/core/idempotency/services/core-idempotency-command.service.js';
+import {CoreIdempotencyRedisLeaseService,type RedisLeaseCommandPort} from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
+import {CoreAuditAppendRepository} from '@/core/audit/repositories/core-audit-append.repository.js';
+import {CoreResourceChangeDeadLetterRepository,deadLetterVersion,deadLetterPageInput,type DeadLetterView,type DeadLetterPage} from '@/core/event-infrastructure/repositories/core-resource-change-dead-letter.repository.js';
+import type {EventWriteTransaction} from '@/core/event-infrastructure/repositories/core-resource-change-outbox.repository.js';
 export interface DeadLetterConfig {readonly masterDatabase:string;readonly scopeKey:string;readonly platform:PlatformPolicyConfiguration;readonly inspectPermission:string;readonly retryPermission:string;readonly redis:{namespace:string;ttlMs:number}}
 export interface DeadLetterContext {readonly token:string;readonly requestId:string;readonly ipAddress:string|null}
 export interface DeadLetterOperations {list(page:number,limit:number):Promise<Readonly<DeadLetterPage>>;inspect(id:string):Promise<Readonly<DeadLetterView>|null>;retry(id:string,attempts:number,version:string,key:string):Promise<IdempotencyReplay<Readonly<MutationResponse>>>}

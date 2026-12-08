@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {CoreIdentityPendingUserRepository,snapshotPendingUser} from '../repositories/core-identity-pending-user.repository.ts';
-import {CoreLibraryPendingRoleAssignmentRepository} from '../../authorization/repositories/core-library-pending-role-assignment.repository.ts';
+import {CoreIdentityPendingUserRepository,snapshotPendingUser} from '@/core/identity/repositories/core-identity-pending-user.repository.js';
+import {CoreLibraryPendingRoleAssignmentRepository} from '@/core/authorization/repositories/core-library-pending-role-assignment.repository.js';
 const library='11111111-1111-4111-8111-111111111111',user='22222222-2222-4222-8222-222222222222',role='33333333-3333-4333-8333-333333333333';
 const cfg={roleId:role,roleScope:'LIBRARY',pendingStatus:'INVITED',platformScope:'PLATFORM',activeStatus:'ACTIVE'},input={displayName:'New Admin',email:'ADMIN@example.com',phone:null};
 function fixture(kind:'user'|'role',fail=0){const calls:{sql:string;params:unknown[]}[]=[],runner={isTransactionActive:true};const tx={queryRunner:runner,async query(sql:string,params:unknown[]=[]){calls.push({sql,params});if(calls.length===fail)return [];if(calls.length===1)return [{name:'master_db',isolation:'read committed',read_only:'off'}];if(calls.length===2)return [{id:library}];if(kind==='user')return [{id:params[0],revision:0,status:'INVITED',no_password:true}];if(calls.length===3)return [{user_id:user,role_id:role}];return [{id:params[0],role_id:role,user_id:user,library_id:library,branch_ref_id:null}];}};return {calls,tx,runner};}

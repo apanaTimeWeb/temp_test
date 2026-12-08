@@ -2,12 +2,12 @@
 // FLOW: Service -> PublicAuthPasswordRecoveryReadRepository -> Master PostgreSQL
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
-import type { PublicAuthPasswordRecoveryIdentityMatchDomain } from '../recovery-domain/public-auth-password-recovery.domain.ts';
+import type { PublicAuthPasswordRecoveryIdentityMatchDomain } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-domain/public-auth-password-recovery.domain.js';
 import {
   PublicAuthPasswordRecoveryMapper,
   type PublicAuthPasswordRecoveryIdentityDbRow,
-} from '../recovery-mappers/public-auth-password-recovery.mapper.ts';
-import type { RecoveryIdempotencyRecord } from '../recovery-types/public-auth-password-recovery.types.ts';
+} from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-mappers/public-auth-password-recovery.mapper.js';
+import type { RecoveryIdempotencyRecord } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-types/public-auth-password-recovery.types.js';
 
 @Injectable()
 export class PublicAuthPasswordRecoveryReadRepository {

@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { SuperadminUsageQuotaRequestsController } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-controllers/superadmin-usage-quota-requests.controller.js';
+import { SuperadminUsageQuotaRequestsQueryController, SuperadminUsageQuotaRequestsCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-controllers/superadmin-usage-quota-requests.controller.js';
 import { SuperadminUsageQuotaRequestsRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-mappers/superadmin-usage-quota-requests-rag.mapper.js';
 import { SuperadminUsageQuotaRequestsResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-mappers/superadmin-usage-quota-requests-response.mapper.js';
 import { SuperadminUsageQuotaRequestsSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-search.repository.js';
@@ -11,7 +11,7 @@ import { SuperadminUsageQuotaRequestsQuotaRequestListQueryService } from '@/back
 import { SuperadminUsageQuotaRequestsQuotaRequestRejectService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-quota-request-reject.service.js';
 
 @Module({
-  controllers: [SuperadminUsageQuotaRequestsController],
+  controllers: [SuperadminUsageQuotaRequestsQueryController, SuperadminUsageQuotaRequestsCommandController],
   providers: [
     SuperadminUsageQuotaRequestsSearchRepository,
     SuperadminUsageQuotaRequestsResponseMapper,

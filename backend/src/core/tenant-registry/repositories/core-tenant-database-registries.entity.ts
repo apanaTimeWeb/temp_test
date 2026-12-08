@@ -1,6 +1,6 @@
 // RESPONSIBILITY: MASTER_DB persistence schema for tenant_database_registries; owned exclusively by platform tenant-registry.
 import { Entity, Column, Unique, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
-import { BaseMutableEntity } from '../../entities/base-mutable.entity.js';
+import { BaseMutableEntity } from '@/core/entities/base-mutable.entity.js';
 
 /**
  * MASTER_DB persistence schema for tenant_database_registries; owned exclusively by platform tenant-registry.

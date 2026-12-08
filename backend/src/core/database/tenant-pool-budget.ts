@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Count cached and provisioning tenant pools against one explicit process allocation.
 // Host must allocate cluster capacity across processes and bind the same ledger to every local pool owner.
-import {DatabaseBoundaryError,databaseName,invariant,validatePolicy,type DatabasePolicy} from './database-policy.ts';
+import {DatabaseBoundaryError,databaseName,invariant,validatePolicy,type DatabasePolicy} from '@/core/database/database-policy.js';
 export class TenantPoolContentionError extends DatabaseBoundaryError {
  constructor(code:'DATABASE.POOL.CAPACITY'|'DATABASE.POOL.RESERVATION_EXISTS'){super(code);this.name='TenantPoolContentionError';}
 }

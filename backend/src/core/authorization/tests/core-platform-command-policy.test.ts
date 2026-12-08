@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CorePlatformPermissionEvidenceRepository, type PermissionTransaction } from '../repositories/core-platform-permission-evidence.repository.ts';
-import { CorePlatformCommandPolicyService } from '../services/core-platform-command-policy.service.ts';
+import { CorePlatformPermissionEvidenceRepository, type PermissionTransaction } from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
+import { CorePlatformCommandPolicyService } from '@/core/authorization/services/core-platform-command-policy.service.js';
 const actorId='11111111-1111-4111-8111-111111111111',sessionId='22222222-2222-4222-8222-222222222222',roleId='33333333-3333-4333-8333-333333333333',assignmentId='44444444-4444-4444-8444-444444444444',permissionId='55555555-5555-4555-8555-555555555555';
 const key='fixture.plan.write', config={activeUserStatus:'ACTIVE',activeSessionStatus:'ACTIVE',platformRoleScope:'PLATFORM',permissions:[key]};
 const criteria={actorId,sessionId,permissionKey:key,...config};

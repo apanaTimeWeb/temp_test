@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Typed HTTP exceptions with structured errorCode for public auth sign-in.
 // FLOW: PublicAuthSignInService -> PublicAuthSignInExceptions -> Global ExceptionFilter -> ApiFailure
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { PUBLIC_AUTH_SIGN_IN_ERRORS } from '../sign-in-constants/public-auth-sign-in.constants.ts';
+import { PUBLIC_AUTH_SIGN_IN_ERRORS } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
 
 /**
  * Thrown when the sign-in request payload fails DTO schema/class-validator validation.

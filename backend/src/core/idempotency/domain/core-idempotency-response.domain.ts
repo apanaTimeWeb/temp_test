@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Validate and snapshot a complete, approved mutation response for durable replay.
 // This is a persistence boundary, not a second API envelope or a public response interceptor.
-import { invariant, uuid } from '../../database/database-policy.js';
+import { invariant, uuid } from '@/core/database/database-policy.js';
 export type ReplayJson = null | boolean | number | string | readonly ReplayJson[] | { readonly [key: string]: ReplayJson };
 export interface MutationResponse { readonly statusCode: number; readonly body: ReplayJson; }
 export interface ResponseReplayPolicy {

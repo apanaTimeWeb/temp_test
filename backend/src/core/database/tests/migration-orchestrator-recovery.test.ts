@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {MigrationOrchestrator,type MigrationPort} from '../migration-orchestrator.ts';
-import type {TenantRegistry,TenantRecord,TenantStatus} from '../tenant-registry.ts';
-import {TenantPoolContentionError} from '../tenant-pool-budget.ts';
-import type {DatabasePolicy} from '../database-policy.ts';
+import {MigrationOrchestrator,type MigrationPort} from '@/core/database/migration-orchestrator.js';
+import type {TenantRegistry,TenantRecord,TenantStatus} from '@/core/database/tenant-registry.js';
+import {TenantPoolContentionError} from '@/core/database/tenant-pool-budget.js';
+import type {DatabasePolicy} from '@/core/database/database-policy.js';
 const libraryId='11111111-1111-4111-8111-111111111111',attemptId='22222222-2222-4222-8222-222222222222';
 function fixture(status:TenantStatus,error?:Error){let r:TenantRecord={libraryId,attemptId,databaseIdentifier:'tenant_x',status,revision:2,schemaVersion:null,verifiedAt:null};const steps:string[]=[];let locked=false;const registry={async get(){assert.ok(locked);return r;},async active(){return r;},async transition(_r:TenantRecord,next:TenantStatus,v?:{schemaVersion:string;verifiedAt:string}){assert.ok(locked);steps.push(next);r={...r,status:next,revision:r.revision+1,...v};return r;}} as unknown as TenantRegistry;const port:MigrationPort={async withExclusive(key,work){assert.equal(key,'tenant-provisioning:'+libraryId);locked=true;try{return await work();}finally{locked=false;}},async createOrVerifyTenant(){steps.push('create');},async migrateTenant(){steps.push('migrate');if(error)throw error;},async verifyTenant(){steps.push('verify');return {schemaVersion:'v1',verifiedAt:'2026-01-01T00:00:00Z'};},async migrateMaster(){},async verifyMaster(){return true;}};return {service:new MigrationOrchestrator(registry,port,{masterDatabase:'master_db',schemaVersion:'v1'} as DatabasePolicy),steps};}
 test('stale recovery candidate cannot resume failed provisioning or migration under lease',async()=>{for(const status of ['PROVISIONING_FAILED','MIGRATION_FAILED'] as const){const f=fixture(status);await assert.rejects(f.service.resumePendingTenant(libraryId,attemptId),/EXPLICIT_RETRY_REQUIRED/);assert.deepEqual(f.steps,[]);}});

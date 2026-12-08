@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Common TENANT_DB gym scope; root branches have no redundant branch_id.
 import { Column } from 'typeorm';
-import { BaseMasterEntity } from './base-master.entity.js';
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 /**
  * Common TENANT_DB gym scope; root branches have no redundant branch_id.
  */

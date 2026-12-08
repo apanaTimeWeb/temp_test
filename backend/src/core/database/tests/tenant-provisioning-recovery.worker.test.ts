@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {TenantProvisioningRecoveryWorker as Worker,type ProvisioningCandidate} from '../tenant-provisioning-recovery.worker.ts';
-import type {TenantRecord} from '../tenant-registry.ts';
+import {TenantProvisioningRecoveryWorker as Worker,type ProvisioningCandidate} from '@/core/database/tenant-provisioning-recovery.worker.js';
+import type {TenantRecord} from '@/core/database/tenant-registry.js';
 const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222',C='33333333-3333-4333-8333-333333333333',T='44444444-4444-4444-8444-444444444444';
 const candidate=(libraryId:string)=>({libraryId,attemptId:T});
 const record=(libraryId:string,attemptId:string):TenantRecord=>({libraryId,attemptId,databaseIdentifier:'tenant_x',status:'ACTIVE',revision:4,schemaVersion:'v1',verifiedAt:'2026-01-01T00:00:00Z'});

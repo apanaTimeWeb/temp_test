@@ -1,10 +1,10 @@
 // RESPONSIBILITY: Drain one committed registered resource-change outbox event into Redis Streams.
 // At-least-once: a crash after XADD but before DB commit may redeliver the same event_id.
 // No direct side effect in business transactions, no implicit consumers, no automatic stream trim.
-import {databaseName,invariant} from '../../database/database-policy.ts';
-import {CoreResourceChangeDispatchRepository} from '../repositories/core-resource-change-dispatch.repository.ts';
-import type {RedisLeaseCommandPort} from '../../idempotency/services/core-idempotency-redis-lease.service.ts';
-import type {EventWriteTransaction} from '../repositories/core-resource-change-outbox.repository.ts';
+import {databaseName,invariant} from '@/core/database/database-policy.js';
+import {CoreResourceChangeDispatchRepository} from '@/core/event-infrastructure/repositories/core-resource-change-dispatch.repository.js';
+import type {RedisLeaseCommandPort} from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
+import type {EventWriteTransaction} from '@/core/event-infrastructure/repositories/core-resource-change-outbox.repository.js';
 interface Source {readonly isInitialized:boolean;readonly options:{readonly type:string};transaction<T>(isolation:'READ COMMITTED',work:(tx:EventWriteTransaction)=>Promise<T>):Promise<T>}
 export interface OutboxDispatchConfig {readonly masterDatabase:string;readonly streamKey:string;readonly maxAttempts:number;readonly retryBaseMs:number;readonly retryMaxMs:number}
 export type DispatchResult = 'EMPTY'|'PUBLISHED'|'RETRY_SCHEDULED'|'DEAD_LETTER';

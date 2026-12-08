@@ -1,6 +1,6 @@
 // RESPONSIBILITY: MASTER_DB persistence schema for user_mfa_enrollments; owned exclusively by platform identity.
 import { Entity, Column, Unique, Index, ManyToOne, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../entities/base-master.entity.js';
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**
  * MASTER_DB persistence schema for user_mfa_enrollments; owned exclusively by platform identity.

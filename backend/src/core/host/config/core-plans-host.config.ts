@@ -1,13 +1,13 @@
 // RESPONSIBILITY: Validate explicit host-only environment configuration (Rule 0G-A). No defaults for secrets or permissions.
-import type { LibraryRuntimeConfig } from '../../../backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-runtime.factory.ts';
+import type { LibraryRuntimeConfig } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-runtime.factory.js';
 import {z} from 'zod';
-import {validatePolicy} from '../../database/database-policy.ts';
-import type {DatabasePolicy} from '../../database/database-policy.ts';
-import type {MasterConnectionSettings} from '../../database/typeorm-master-data-source.ts';
-import type {PlatformTokenConfig} from '../../identity/services/core-platform-access-token.service.ts';
-import type {PlatformPolicyConfiguration} from '../../authorization/services/core-platform-command-policy.service.ts';
-import type {RateTier} from '../../http/services/core-platform-rate-limit.service.ts';
-import type {OutboxDispatchConfig} from '../../event-infrastructure/services/core-resource-change-outbox-dispatch.service.ts';
+import {validatePolicy} from '@/core/database/database-policy.js';
+import type {DatabasePolicy} from '@/core/database/database-policy.js';
+import type {MasterConnectionSettings} from '@/core/database/typeorm-master-data-source.js';
+import type {PlatformTokenConfig} from '@/core/identity/services/core-platform-access-token.service.js';
+import type {PlatformPolicyConfiguration} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import type {RateTier} from '@/core/http/services/core-platform-rate-limit.service.js';
+import type {OutboxDispatchConfig} from '@/core/event-infrastructure/services/core-resource-change-outbox-dispatch.service.js';
 const integer=(min:number,max:number)=>z.number().int().min(min).max(max);
 const key=z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/);
 const namespace=z.string().regex(/^[a-z][a-z0-9:_-]{0,63}$/);
