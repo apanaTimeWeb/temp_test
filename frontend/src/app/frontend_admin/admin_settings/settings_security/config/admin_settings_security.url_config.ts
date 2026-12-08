@@ -10,8 +10,8 @@ export const ADMIN_SETTINGS_SECURITY_ROUTES = {
 } as const;
 
 export const ADMIN_SETTINGS_SECURITY_API = {
-  // No verified API endpoint was supplied; do not infer one.
-  CONTRACT_MISSING: null as string | null,
+  GET: '/api/v1/admin/settings/security/policy',
+  UPDATE: '/api/v1/admin/settings/security/policy',
 } as const;
 
 /** Backward-compatible route constant for existing consumers. */

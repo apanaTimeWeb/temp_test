@@ -4,7 +4,8 @@ import AdminProfileEditForm from '@/app/frontend_admin/admin_settings/settings_p
 import AdminProfilePasswordForm from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfilePasswordForm';
 import AdminSettingsProfileReadOnlyPanels from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileReadOnlyPanels';
 import AdminSettingsProfileUnsavedChangesDialog from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileUnsavedChangesDialog';
-import { ADMIN_PROFILE_NAVIGATION_ITEMS } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.url_config';
+import { ADMIN_PROFILE_NAVIGATION_ITEMS, ADMIN_SETTINGS_PROFILE_API } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.url_config';
+import { apiFetch } from '@/lib/api';
 import useAdminSettingsProfileUnsavedChangesGuard from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileUnsavedChangesGuard';
 import type { AdminProfileNavigationItem, AdminProfileTab } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
 import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
@@ -19,6 +20,17 @@ export default function AdminSettingsProfileMain() {
   const isDemoMode = isFrontendDemoModeEnabled();
   const [profileDraftDirty, setProfileDraftDirty] = useState(false);
   const [pendingNavigationHref, setPendingNavigationHref] = useState<string | null>(null);
+  const [, setRemoteProfile] = useState<unknown>(null);
+
+  useEffect(() => {
+    let active = true;
+    void apiFetch<unknown>(ADMIN_SETTINGS_PROFILE_API.GET, { method: 'GET' }).then((res) => {
+      if (active && res.success && res.data) {
+        setRemoteProfile(res.data);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();

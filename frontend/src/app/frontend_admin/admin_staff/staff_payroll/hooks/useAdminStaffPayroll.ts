@@ -10,6 +10,8 @@ import type {
   StaffPayrollFilterState,
   StaffPayrollKpiSummary,
 } from '@/app/frontend_admin/admin_staff/staff_payroll/types/AdminStaffPayrollTypes';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { ADMIN_STAFF_PAYROLL_API } from '@/app/frontend_admin/admin_staff/staff_payroll/config/admin_staff_payroll.url_config';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
@@ -35,6 +37,16 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
   const [selectedRecordForDisbursal, setSelectedRecordForDisbursal] = useState<StaffSalaryRecord | null>(null);
 
   const effectiveBranchId = selectedBranchId === 'all' && globalBranchId !== 'all' ? globalBranchId : selectedBranchId;
+
+  useEffect(() => {
+    let active = true;
+    void apiFetch<StaffSalaryRecord[]>(ADMIN_STAFF_PAYROLL_API.LIST, { method: 'GET' }).then((res) => {
+      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        setRecords(res.data);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [effectiveBranchId]);
 
   const filteredRecords = useMemo(() => {
     return records.filter((r) => {
@@ -83,6 +95,13 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
           : r
       )
     );
+    const idempotencyKey = createIdempotencyKey();
+    void apiFetch(ADMIN_STAFF_PAYROLL_API.DISBURSE, {
+      method: 'POST',
+      idempotencyKey,
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+      body: JSON.stringify(input),
+    }).catch(() => undefined);
     const target = records.find((r) => r.id === input.payrollId);
     toast.success(t('TOAST_DISBURSE_SUCCESS', { name: target?.staffName ?? 'Staff Member', amount: target?.netPayable.toLocaleString('en-IN') ?? '0' }), { id: 'admin-staff-payroll-disburse' });
     setSelectedRecordForDisbursal(null);

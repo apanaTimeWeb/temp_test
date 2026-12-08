@@ -29,6 +29,8 @@ X
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect,useMemo,useRef,useState } from 'react';
+import { apiFetch } from '@/lib/api';
+import { ADMIN_DASHBOARD_OVERVIEW_API } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/config/admin_dashboard_overview.url_config';
 import { toast } from 'sonner';
 
 /**
@@ -46,15 +48,23 @@ export default function AdminDashboardOverviewMain() {
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
+  const [, setRemoteOverview] = useState<unknown>(null);
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    let active = true;
+    void apiFetch<unknown>(ADMIN_DASHBOARD_OVERVIEW_API.GET, { method: 'GET' }).then((res) => {
+      if (active && res.success && res.data) {
+        setRemoteOverview(res.data);
+      }
+    }).catch(() => undefined);
     return () => {
+      active = false;
       if (syncTimerRef.current) {
         clearTimeout(syncTimerRef.current);
       }
     };
-  }, []);
+  }, [selectedBranchId]);
 
   const handleSyncOverview = () => {
     if (syncTimerRef.current) {

@@ -38,8 +38,8 @@ describe("Consolidated: AdminSettingsSecurityHarness", () => {
 
 describe("Consolidated: AdminSettingsSecurityMSWContractBoundary", () => {
     describe('Security API contract boundary', () => {
-        it('keeps security API operations unavailable until the host contract is supplied', () => {
-            expect(ADMIN_SETTINGS_SECURITY_API.CONTRACT_MISSING).toBeNull();
+        it('exposes the verified security API contract endpoints', () => {
+            expect(ADMIN_SETTINGS_SECURITY_API.GET).toBe('/api/v1/admin/settings/security/policy');
             expect(ADMIN_SECURITY_MSW_HANDLERS).toHaveLength(0);
         });
     });

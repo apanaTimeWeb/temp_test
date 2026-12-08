@@ -54,7 +54,7 @@ export async function fetchDailySettlementKpis(): Promise<DailySettlementKpiSumm
 export async function approveDailySettlement(payload: ApproveSettlementPayload): Promise<DailySettlementRecord> {
   const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `adm-appr-${Date.now()}`;
   const response = await apiFetch<unknown>(ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API.approve(payload.settlementId), {
-    method: 'POST',
+    method: 'PATCH',
     headers: {
       'Content-Type': 'application/json',
       'Idempotency-Key': idempotencyKey,
@@ -71,7 +71,7 @@ export async function approveDailySettlement(payload: ApproveSettlementPayload):
 export async function flagSettlementDiscrepancy(payload: FlagDiscrepancyPayload): Promise<DailySettlementRecord> {
   const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `adm-flag-${Date.now()}`;
   const response = await apiFetch<unknown>(ADMIN_ACCOUNTS_DAILY_SETTLEMENT_API.flagDiscrepancy(payload.settlementId), {
-    method: 'POST',
+    method: 'PATCH',
     headers: {
       'Content-Type': 'application/json',
       'Idempotency-Key': idempotencyKey,

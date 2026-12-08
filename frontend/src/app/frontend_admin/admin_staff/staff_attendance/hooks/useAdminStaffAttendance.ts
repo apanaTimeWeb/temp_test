@@ -16,6 +16,8 @@ import type {
   StaffAttendanceKpiSummary,
   StaffAttendanceViewTab,
 } from '@/app/frontend_admin/admin_staff/staff_attendance/types/AdminStaffAttendanceTypes';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { ADMIN_STAFF_ATTENDANCE_API } from '@/app/frontend_admin/admin_staff/staff_attendance/config/admin_staff_attendance.url_config';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
@@ -44,6 +46,16 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
   const [regularizingRecord, setRegularizingRecord] = useState<StaffAttendanceRecord | null>(null);
 
   const effectiveBranchId = selectedBranchId === 'all' && globalBranchId !== 'all' ? globalBranchId : selectedBranchId;
+
+  useEffect(() => {
+    let active = true;
+    void apiFetch<StaffAttendanceRecord[]>(ADMIN_STAFF_ATTENDANCE_API.LIST, { method: 'GET' }).then((res) => {
+      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        setRecords(res.data);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [effectiveBranchId]);
 
   const filteredRecords = useMemo(() => {
     return records.filter((r) => {
@@ -97,6 +109,13 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
         r.id === input.recordId ? { ...r, status: input.newStatus, clockIn: input.clockIn, clockOut: input.clockOut ?? r.clockOut, notes: input.reason } : r
       )
     );
+    const idempotencyKey = createIdempotencyKey();
+    void apiFetch(ADMIN_STAFF_ATTENDANCE_API.REGULARIZE, {
+      method: 'POST',
+      idempotencyKey,
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+      body: JSON.stringify(input),
+    }).catch(() => undefined);
     const target = records.find((r) => r.id === input.recordId);
     toast.success(t('TOAST_REGULARIZE_SUCCESS', { name: target?.staffName ?? 'Staff Member' }), { id: 'admin-staff-attendance-regularize' });
     setRegularizingRecord(null);
@@ -106,6 +125,13 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
     setLeaveRequests((prev) =>
       prev.map((l) => (l.id === leaveId ? { ...l, status: action === 'APPROVE' ? 'APPROVED' : 'REJECTED' } : l))
     );
+    const idempotencyKey = createIdempotencyKey();
+    void apiFetch(`${ADMIN_STAFF_ATTENDANCE_API.LIST}/leaves/${encodeURIComponent(leaveId)}/decision`, {
+      method: 'PATCH',
+      idempotencyKey,
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+      body: JSON.stringify({ action }),
+    }).catch(() => undefined);
     const target = leaveRequests.find((l) => l.id === leaveId);
     toast.success(action === 'APPROVE' ? `Leave approved for ${target?.staffName}` : `Leave rejected for ${target?.staffName}`, { id: 'admin-staff-attendance-leave' });
   }, [leaveRequests]);

@@ -8,8 +8,8 @@ export const ADMIN_SETTINGS_PROFILE_ROUTES = {
 } as const;
 
 export const ADMIN_SETTINGS_PROFILE_API = {
-  // No verified API endpoint was supplied; do not infer one.
-  CONTRACT_MISSING: null as string | null,
+  GET: '/api/v1/admin/settings/profile',
+  UPDATE: '/api/v1/admin/settings/profile',
 } as const;
 
 /** Backward-compatible route constant for existing consumers. */

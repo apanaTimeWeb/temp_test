@@ -7,11 +7,22 @@ import { ADMIN_SETTINGS_BRANCHES_DEMO_DATA } from '@/app/frontend_admin/admin_se
 import type { AdminBranchSortField, AdminSettingsBranchRecord } from '@/app/frontend_admin/admin_settings/settings_branches/types/AdminSettingsBranchesTypes';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { Building2, Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { apiFetch } from '@/lib/api';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function AdminSettingsBranchesPanel() {
   const [branches, setBranches] = useState<AdminSettingsBranchRecord[]>(() => ADMIN_SETTINGS_BRANCHES_DEMO_DATA);
+
+  useEffect(() => {
+    let active = true;
+    void apiFetch<AdminSettingsBranchRecord[]>('/api/v1/admin/settings/branches', { method: 'GET' }).then((res) => {
+      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        setBranches(res.data);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
   const [search, setSearch] = useState('');
   const [sortField, setSortField] = useState<AdminBranchSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
