@@ -1,5 +1,11 @@
 // RESPONSIBILITY: Query controller for accounting financial P&L reports (Rule 48).
-import { Controller, Get, Headers, HttpCode, HttpStatus, Query, SetMetadata } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { mapAdminAccountingFinancialReportsListToRag } from '@/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/financial-reports-mappers/admin-accounting-financial-reports-rag.mapper.js';
+import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_ACCOUNTING_FINANCIAL_REPORTS_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/financial-reports-constants/admin-accounting-financial-reports.constants.js';
@@ -7,6 +13,8 @@ import type { AdminAccountingFinancialReportDomain } from '@/backend-admin/admin
 import { AdminAccountingFinancialReportsService } from '@/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/financial-reports-services/admin-accounting-financial-reports.service.js';
 
 @ApiTags('Admin Accounting - Financial Reports')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/accounting/reports/financial')
 export class AdminAccountingFinancialReportsQueryController {
   constructor(private readonly service: AdminAccountingFinancialReportsService) {}
@@ -20,7 +28,7 @@ export class AdminAccountingFinancialReportsQueryController {
   @ApiQuery({ name: 'startDate', required: false, description: 'YYYY-MM-DD' })
   @ApiQuery({ name: 'endDate', required: false, description: 'YYYY-MM-DD' })
   getFinancialReport(
-    @Headers('x-library-id') gymId?: string,
+    @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,

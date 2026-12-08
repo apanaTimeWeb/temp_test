@@ -1,5 +1,11 @@
 // RESPONSIBILITY: Query & Command controllers for manager fee collection (Rule 48).
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { mapManagerFinanceCollectFeeListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-mappers/manager-finance-collect-fee-rag.mapper.js';
+import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
+import { Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
@@ -16,6 +22,8 @@ import {
 import { ManagerFinanceCollectFeeService } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-services/manager-finance-collect-fee.service.js';
 
 @ApiTags('Manager Finance - Collect Fee')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('MANAGER', 'BRANCH_MANAGER', 'ADMIN')
 @Controller('api/v1/manager/finance/collect-fee')
 export class ManagerFinanceCollectFeeQueryController {
   constructor(private readonly service: ManagerFinanceCollectFeeService) {}
@@ -55,10 +63,14 @@ export class ManagerFinanceCollectFeeQueryController {
 }
 
 @ApiTags('Manager Finance - Collect Fee')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('MANAGER', 'BRANCH_MANAGER', 'ADMIN')
 @Controller('api/v1/manager/finance/collect-fee')
 export class ManagerFinanceCollectFeeCommandController {
   constructor(private readonly service: ManagerFinanceCollectFeeService) {}
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', MANAGER_COLLECT_FEE_RATE_TIERS.WRITE)

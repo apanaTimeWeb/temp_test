@@ -1,9 +1,10 @@
 // RESPONSIBILITY: Validated DTOs for manager branch asset register.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { Type } from 'class-transformer';
 import { IsDateString, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Min } from 'class-validator';
 
-export class ManagerAssetsRegisterQueryDto {
+export class ManagerAssetsRegisterQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsUUID('4')

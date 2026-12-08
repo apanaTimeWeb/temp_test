@@ -1,6 +1,10 @@
 // RESPONSIBILITY: Command controller for admin profile settings mutations (Rule 48, Rule 116).
 // FLOW: PATCH /api/v1/admin/settings/profile -> AdminSettingsProfileCommandController -> Service
-import { Body, Controller, Headers, HttpCode, HttpStatus, Patch, SetMetadata } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Patch, SetMetadata, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_SETTINGS_PROFILE_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile.constants.js';
@@ -9,6 +13,8 @@ import { AdminSettingsProfileUpdateRequestDto } from '@/backend-admin/admin-modu
 import { AdminSettingsProfileService } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-services/admin-settings-profile.service.js';
 
 @ApiTags('Admin Settings - Profile')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/settings/profile')
 export class AdminSettingsProfileCommandController {
   constructor(private readonly service: AdminSettingsProfileService) {}
@@ -20,7 +26,7 @@ export class AdminSettingsProfileCommandController {
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Tenant library UUID' })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsProfileResponseDto })
   updateProfile(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminSettingsProfileUpdateRequestDto,
   ): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
     return this.service.updateProfile(gymId, body);

@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating staff attendance marking, regularization, roster & leaves.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
@@ -27,6 +28,9 @@ import { AdminStaffAttendanceRepository } from '@/backend-admin/admin-modules/ad
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * admin-staff-attendance.service implementation.
+ */
 @Injectable()
 export class AdminStaffAttendanceService {
   constructor(

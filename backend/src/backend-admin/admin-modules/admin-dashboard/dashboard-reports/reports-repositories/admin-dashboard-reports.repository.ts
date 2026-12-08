@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository aggregating revenue, expenses, shift occupancy, branch summary, and student growth.
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {
@@ -36,6 +37,9 @@ interface MonthlyRow {
   new_members: number;
 }
 
+/**
+ * [Scope: TENANT_DB] admin-dashboard-reports.repository implementation.
+ */
 @Injectable()
 export class AdminDashboardReportsRepository {
   private getRangeStartExpression(range: AdminDashboardReportRange): string {

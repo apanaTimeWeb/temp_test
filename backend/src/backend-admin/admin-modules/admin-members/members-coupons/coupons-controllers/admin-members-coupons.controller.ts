@@ -1,5 +1,12 @@
 // RESPONSIBILITY: Query & command controllers for member coupons (Rule 48).
-import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { mapAdminMembersCouponsListToRag } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-mappers/admin-members-coupons-rag.mapper.js';
+import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_MEMBERS_COUPONS_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-constants/admin-members-coupons.constants.js';
@@ -8,6 +15,8 @@ import { AdminMembersCouponCreateDto, AdminMembersCouponUpdateDto } from '@/back
 import { AdminMembersCouponsService } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-services/admin-members-coupons.service.js';
 
 @ApiTags('Admin Members - Coupons')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/members/coupons')
 export class AdminMembersCouponsQueryController {
   constructor(private readonly service: AdminMembersCouponsService) {}
@@ -17,23 +26,27 @@ export class AdminMembersCouponsQueryController {
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_COUPONS_RATE_TIER)
   @ApiOperation({ summary: 'List discount coupons for tenant' })
   @ApiHeader({ name: 'x-library-id', required: true })
-  listCoupons(@Headers('x-library-id') gymId?: string): Promise<ApiSuccess<AdminMembersCouponDomain[]>> {
+  listCoupons(@AdminTenantId() gymId?: string): Promise<ApiSuccess<AdminMembersCouponDomain[]>> {
     return this.service.listCoupons(gymId);
   }
 }
 
 @ApiTags('Admin Members - Coupons')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/members/coupons')
 export class AdminMembersCouponsCommandController {
   constructor(private readonly service: AdminMembersCouponsService) {}
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_COUPONS_RATE_TIER)
   @ApiOperation({ summary: 'Create a discount coupon' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createCoupon(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminMembersCouponCreateDto,
   ): Promise<ApiSuccess<AdminMembersCouponDomain>> {
     return this.service.createCoupon(gymId, body);
@@ -46,7 +59,7 @@ export class AdminMembersCouponsCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateCoupon(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminMembersCouponUpdateDto,
   ): Promise<ApiSuccess<AdminMembersCouponDomain>> {
@@ -60,7 +73,7 @@ export class AdminMembersCouponsCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteCoupon(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
     return this.service.deleteCoupon(gymId, id);

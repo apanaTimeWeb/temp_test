@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service for seat gap & estimated revenue loss report.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
@@ -17,6 +18,9 @@ import { AdminAccountingSeatGapReportRepository } from '@/backend-admin/admin-mo
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * admin-accounting-seat-gap-report.service implementation.
+ */
 @Injectable()
 export class AdminAccountingSeatGapReportService {
   constructor(

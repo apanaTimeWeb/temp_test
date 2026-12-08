@@ -1,5 +1,12 @@
 // RESPONSIBILITY: Query & command controllers for security deposits (Rule 48).
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { mapAdminFinanceSecurityDepositsListToRag } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-mappers/admin-finance-security-deposits-rag.mapper.js';
+import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_FINANCE_SECURITY_DEPOSITS_RATE_TIER } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-constants/admin-finance-security-deposits.constants.js';
@@ -11,6 +18,8 @@ import {
 import { AdminFinanceSecurityDepositsService } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-services/admin-finance-security-deposits.service.js';
 
 @ApiTags('Admin Finance - Security Deposits')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/finance/security-deposits')
 export class AdminFinanceSecurityDepositsQueryController {
   constructor(private readonly service: AdminFinanceSecurityDepositsService) {}
@@ -22,7 +31,7 @@ export class AdminFinanceSecurityDepositsQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   listDeposits(
-    @Headers('x-library-id') gymId?: string,
+    @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain[]>> {
     return this.service.listDeposits(gymId, branchId);
@@ -30,17 +39,21 @@ export class AdminFinanceSecurityDepositsQueryController {
 }
 
 @ApiTags('Admin Finance - Security Deposits')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/finance/security-deposits')
 export class AdminFinanceSecurityDepositsCommandController {
   constructor(private readonly service: AdminFinanceSecurityDepositsService) {}
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_SECURITY_DEPOSITS_RATE_TIER)
   @ApiOperation({ summary: 'Collect a refundable security deposit' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createDeposit(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminFinanceSecurityDepositCreateDto,
   ): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
     return this.service.createDeposit(gymId, body);
@@ -53,7 +66,7 @@ export class AdminFinanceSecurityDepositsCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   settleDeposit(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminFinanceSecurityDepositSettleDto,
   ): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {

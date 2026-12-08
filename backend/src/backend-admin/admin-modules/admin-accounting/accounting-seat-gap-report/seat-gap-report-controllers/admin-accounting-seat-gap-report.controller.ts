@@ -1,5 +1,11 @@
 // RESPONSIBILITY: Query controller for seat gap & revenue loss reports (Rule 48).
-import { Controller, Get, Headers, HttpCode, HttpStatus, Query, SetMetadata } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { mapAdminAccountingSeatGapReportListToRag } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-mappers/admin-accounting-seat-gap-report-rag.mapper.js';
+import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_ACCOUNTING_SEAT_GAP_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-constants/admin-accounting-seat-gap-report.constants.js';
@@ -7,6 +13,8 @@ import type { AdminAccountingSeatGapSummaryDomain } from '@/backend-admin/admin-
 import { AdminAccountingSeatGapReportService } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-services/admin-accounting-seat-gap-report.service.js';
 
 @ApiTags('Admin Accounting - Seat Gap Report')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/accounting/reports/seat-gap')
 export class AdminAccountingSeatGapReportQueryController {
   constructor(private readonly service: AdminAccountingSeatGapReportService) {}
@@ -20,7 +28,7 @@ export class AdminAccountingSeatGapReportQueryController {
   @ApiQuery({ name: 'shift', required: false })
   @ApiQuery({ name: 'status', required: false, enum: ['all', 'vacant', 'maintenance'] })
   getSeatGapReport(
-    @Headers('x-library-id') gymId?: string,
+    @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('shift') shift?: string,
     @Query('status') status?: string,

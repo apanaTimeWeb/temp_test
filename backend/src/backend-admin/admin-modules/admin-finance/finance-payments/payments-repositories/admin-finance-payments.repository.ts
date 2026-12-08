@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_payments + member ledger sync (Rule 7).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';

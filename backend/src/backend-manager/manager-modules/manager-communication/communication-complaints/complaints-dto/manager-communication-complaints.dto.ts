@@ -1,9 +1,10 @@
 // RESPONSIBILITY: Validated DTOs for manager member complaints.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsBoolean, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
 import { MANAGER_COMPLAINT_STATUSES } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-constants/manager-communication-complaints.constants.js';
 
-export class ManagerComplaintsQueryDto {
+export class ManagerComplaintsQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsUUID('4')

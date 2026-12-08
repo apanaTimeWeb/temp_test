@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating manager notification center reads, mark-read, and clear-all.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
@@ -14,6 +15,9 @@ import { ManagerCommunicationNotificationCenterRepository } from '@/backend-mana
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * manager-communication-notification-center.service implementation.
+ */
 @Injectable()
 export class ManagerCommunicationNotificationCenterService {
   constructor(

@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager QR attendance check-in/out.
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -9,6 +10,7 @@ import {
   ManagerAttendanceQrScannerNotFoundException,
   ManagerAttendanceQrScannerValidationException,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-exceptions/manager-attendance-qr-scanner.exceptions.js';
+import { ManagerAttendanceQrScannerRepositoryBase } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-repositories/manager-attendance-qr-scanner-base.repository.js';
 
 interface ScanRow {
   id: string;
@@ -23,49 +25,11 @@ interface ScanRow {
   out_time: string | null;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-attendance-qr-scanner.repository implementation.
+ */
 @Injectable()
-export class ManagerAttendanceQrScannerRepository {
-  async listRecentScans(
-    manager: EntityManager,
-    gymId: string,
-    branchId?: string,
-  ): Promise<ManagerQrScanResultDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `a.gym_id = $1::uuid AND a.attendance_date = CURRENT_DATE AND a.deleted_at IS NULL AND a.check_in_method = 'QR_SCAN'`;
-    if (branchId) {
-      params.push(branchId);
-      where += ` AND a.branch_id = $${params.length}::uuid`;
-    }
-
-    const rows = (await manager.query(
-      `SELECT
-        a.id, a.member_id, m.member_code, m.name AS student_name,
-        sh.name AS shift_name, s.seat_code, a.attendance_date::text,
-        a.status, a.in_time, a.out_time
-       FROM public.manager_member_attendances a
-       JOIN public.admin_members m ON m.id = a.member_id AND m.deleted_at IS NULL
-       LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(a.shift_id, m.shift_id) AND sh.deleted_at IS NULL
-       LEFT JOIN public.admin_seats s ON s.id = COALESCE(a.seat_id, m.seat_id) AND s.deleted_at IS NULL
-      WHERE ${where}
-      ORDER BY a.updated_at DESC
-      LIMIT 30`,
-      params,
-    )) as ScanRow[];
-
-    return rows.map((r) => ({
-      id: r.id,
-      memberId: r.member_id,
-      smartId: r.member_code,
-      studentName: r.student_name,
-      shift: r.shift_name ?? 'Full Day',
-      seat: r.seat_code ?? 'Unassigned',
-      attendanceDate: r.attendance_date,
-      action: r.status === 'CHECKED_OUT' ? 'CHECK_OUT' : 'CHECK_IN',
-      status: r.status,
-      inTime: r.in_time,
-      outTime: r.out_time,
-    }));
-  }
+export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrScannerRepositoryBase {
 
   async processScan(
     manager: EntityManager,

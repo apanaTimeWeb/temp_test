@@ -1,10 +1,14 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager branch info (admin_branch_settings + branches).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type { ManagerBranchInfoDomain } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-domain/manager-settings-branch-info.domain.js';
 import type { UpdateManagerBranchInfoDto } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-dto/manager-settings-branch-info.dto.js';
 import { ManagerSettingsBranchInfoNotFoundException } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-exceptions/manager-settings-branch-info.exceptions.js';
 
+/**
+ * [Scope: TENANT_DB] manager-settings-branch-info.repository implementation.
+ */
 @Injectable()
 export class ManagerSettingsBranchInfoRepository {
   async getBranchInfo(

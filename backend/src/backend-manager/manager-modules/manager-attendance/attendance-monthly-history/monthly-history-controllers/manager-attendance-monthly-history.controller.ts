@@ -1,5 +1,10 @@
 // RESPONSIBILITY: Query controller for manager monthly attendance history (Rule 48).
-import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { mapManagerAttendanceMonthlyHistoryListToRag } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-mappers/manager-attendance-monthly-history-rag.mapper.js';
+import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
+import { Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
@@ -9,6 +14,8 @@ import { ManagerAttendanceMonthlyHistoryQueryDto } from '@/backend-manager/manag
 import { ManagerAttendanceMonthlyHistoryService } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-services/manager-attendance-monthly-history.service.js';
 
 @ApiTags('Manager Attendance - Monthly History')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('MANAGER', 'BRANCH_MANAGER', 'ADMIN')
 @Controller('api/v1/manager/attendance/monthly-history')
 export class ManagerAttendanceMonthlyHistoryQueryController {
   constructor(private readonly service: ManagerAttendanceMonthlyHistoryService) {}

@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Read repository for TENANT_DB admin_branch_settings (Rule 7, 39A).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type { AdminSettingsBranchDomain } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-domain/admin-settings-branches.domain.js';

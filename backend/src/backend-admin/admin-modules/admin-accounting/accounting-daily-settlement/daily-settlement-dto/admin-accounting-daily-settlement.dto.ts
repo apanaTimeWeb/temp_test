@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Request DTOs for daily settlements (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, MinLength } from 'class-validator';
 
 export class AdminAccountingDailySettlementCreateDto {
@@ -99,3 +100,5 @@ export class AdminAccountingDailySettlementVerifyDto {
   @MaxLength(2000)
   declare adminNotes?: string;
 }
+
+export class AdminAccountingDailySettlementListQueryDto extends PaginationQueryDto {}

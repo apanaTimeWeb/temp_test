@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Validated DTOs with Swagger metadata for staff payroll generation & disbursal.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsIn, IsObject, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 import { ADMIN_PAYROLL_PAYMENT_METHODS } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-constants/admin-staff-payroll.constants.js';
 
@@ -67,3 +68,5 @@ export class AdminStaffPayrollDisburseDto {
   @MaxLength(120)
   transactionRef?: string;
 }
+
+export class AdminStaffPayrollListQueryDto extends PaginationQueryDto {}

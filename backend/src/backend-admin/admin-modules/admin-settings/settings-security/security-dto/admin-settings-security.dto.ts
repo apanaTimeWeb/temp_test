@@ -1,5 +1,6 @@
 // RESPONSIBILITY: DTOs for admin security policy & fraud alerts (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsArray, IsBoolean, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 
 export class AdminSettingsSecurityPolicyUpsertDto {
@@ -62,3 +63,5 @@ export class AdminSettingsSecurityPolicyResponseDto {
   @ApiProperty({ format: 'date-time' })
   declare updatedAt: string;
 }
+
+export class AdminSettingsSecurityListQueryDto extends PaginationQueryDto {}

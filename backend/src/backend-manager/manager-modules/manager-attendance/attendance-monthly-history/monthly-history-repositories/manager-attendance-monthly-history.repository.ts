@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository aggregating monthly attendance calendars and summaries.
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {
@@ -24,6 +25,9 @@ interface DayLogRow {
   check_in_method: string | null;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-attendance-monthly-history.repository implementation.
+ */
 @Injectable()
 export class ManagerAttendanceMonthlyHistoryRepository {
   private mapDayStatus(raw: string): 'present' | 'absent' | 'late' | 'holiday' {

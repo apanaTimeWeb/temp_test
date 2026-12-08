@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL aggregation for P&L across admin_payments, admin_expenses, and admin_refunds.
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {
@@ -24,6 +25,9 @@ interface CategoryRow {
   amount_minor: string;
 }
 
+/**
+ * [Scope: TENANT_DB] admin-accounting-financial-reports.repository implementation.
+ */
 @Injectable()
 export class AdminAccountingFinancialReportsRepository {
   async getFinancialReport(

@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Write repository for TENANT_DB admin_support_tickets (Rule 7, 99).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';

@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating auto-suspend policies & execution.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
@@ -17,6 +18,9 @@ import { AdminFinanceAutoSuspendRepository } from '@/backend-admin/admin-modules
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * admin-finance-auto-suspend.service implementation.
+ */
 @Injectable()
 export class AdminFinanceAutoSuspendService {
   constructor(

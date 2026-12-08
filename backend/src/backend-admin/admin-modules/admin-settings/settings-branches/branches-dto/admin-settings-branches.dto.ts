@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Request & response DTOs for branch settings (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 export class AdminSettingsBranchUpsertRequestDto {
@@ -59,3 +60,5 @@ export class AdminSettingsBranchResponseDto {
   @ApiProperty({ format: 'date-time' })
   declare updatedAt: string;
 }
+
+export class AdminSettingsBranchesListQueryDto extends PaginationQueryDto {}

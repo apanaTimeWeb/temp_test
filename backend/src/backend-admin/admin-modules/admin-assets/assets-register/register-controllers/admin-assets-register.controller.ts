@@ -1,5 +1,12 @@
 // RESPONSIBILITY: Query & command controllers for assets register (Rule 48).
-import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { mapAdminAssetsRegisterListToRag } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-mappers/admin-assets-register-rag.mapper.js';
+import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_ASSETS_REGISTER_RATE_TIER } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-constants/admin-assets-register.constants.js';
@@ -15,6 +22,8 @@ import {
 import { AdminAssetsRegisterService } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-services/admin-assets-register.service.js';
 
 @ApiTags('Admin Assets - Register')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/assets')
 export class AdminAssetsRegisterQueryController {
   constructor(private readonly service: AdminAssetsRegisterService) {}
@@ -29,7 +38,7 @@ export class AdminAssetsRegisterQueryController {
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'amcStatus', required: false })
   listAssets(
-    @Headers('x-library-id') gymId?: string,
+    @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('category') category?: string,
     @Query('status') status?: string,
@@ -45,7 +54,7 @@ export class AdminAssetsRegisterQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   getKpis(
-    @Headers('x-library-id') gymId?: string,
+    @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminAssetsRegisterKpisDomain>> {
     return this.service.getKpis(gymId, branchId);
@@ -58,7 +67,7 @@ export class AdminAssetsRegisterQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   getAssetById(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminAssetDomain>> {
     return this.service.getAssetById(gymId, id);
@@ -66,17 +75,21 @@ export class AdminAssetsRegisterQueryController {
 }
 
 @ApiTags('Admin Assets - Register')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/assets')
 export class AdminAssetsRegisterCommandController {
   constructor(private readonly service: AdminAssetsRegisterService) {}
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_ASSETS_REGISTER_RATE_TIER)
   @ApiOperation({ summary: 'Register a new branch asset' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createAsset(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminAssetsRegisterCreateDto,
   ): Promise<ApiSuccess<AdminAssetDomain>> {
     return this.service.createAsset(gymId, body);
@@ -89,7 +102,7 @@ export class AdminAssetsRegisterCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateAsset(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminAssetsRegisterUpdateDto,
   ): Promise<ApiSuccess<AdminAssetDomain>> {
@@ -103,7 +116,7 @@ export class AdminAssetsRegisterCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateAmc(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminAssetsRegisterUpdateAmcDto,
   ): Promise<ApiSuccess<AdminAssetDomain>> {
@@ -117,7 +130,7 @@ export class AdminAssetsRegisterCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteAsset(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
     return this.service.deleteAsset(gymId, id);

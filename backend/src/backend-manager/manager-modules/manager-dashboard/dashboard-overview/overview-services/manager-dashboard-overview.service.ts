@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating manager dashboard overview with tenant/branch validation and standardized envelope.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
@@ -14,6 +15,9 @@ import { ManagerDashboardOverviewRepository } from '@/backend-manager/manager-mo
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * manager-dashboard-overview.service implementation.
+ */
 @Injectable()
 export class ManagerDashboardOverviewService {
   constructor(

@@ -1,5 +1,10 @@
 // RESPONSIBILITY: Command controller for admin branch settings mutations (Rule 48, Rule 116).
-import { Body, Controller, Headers, HttpCode, HttpStatus, Param, Put, SetMetadata } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Body, Controller, HttpCode, HttpStatus, Param, Put, SetMetadata, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_SETTINGS_BRANCHES_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-constants/admin-settings-branches.constants.js';
@@ -10,6 +15,8 @@ import {
 import { AdminSettingsBranchesService } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-services/admin-settings-branches.service.js';
 
 @ApiTags('Admin Settings - Branches')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/settings/branches')
 export class AdminSettingsBranchesCommandController {
   constructor(private readonly service: AdminSettingsBranchesService) {}
@@ -22,7 +29,7 @@ export class AdminSettingsBranchesCommandController {
   @ApiParam({ name: 'branchId', format: 'uuid' })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsBranchResponseDto })
   upsertBranch(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Param('branchId') branchId: string,
     @Body() body: AdminSettingsBranchUpsertRequestDto,
   ): Promise<ApiSuccess<AdminSettingsBranchResponseDto>> {

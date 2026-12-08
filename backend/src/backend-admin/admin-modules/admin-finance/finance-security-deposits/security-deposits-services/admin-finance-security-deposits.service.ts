@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating security deposits collection & settlement.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
@@ -21,6 +22,9 @@ import { AdminFinanceSecurityDepositsRepository } from '@/backend-admin/admin-mo
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * admin-finance-security-deposits.service implementation.
+ */
 @Injectable()
 export class AdminFinanceSecurityDepositsService {
   constructor(

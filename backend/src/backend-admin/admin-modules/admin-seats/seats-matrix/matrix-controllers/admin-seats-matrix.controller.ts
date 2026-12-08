@@ -1,5 +1,11 @@
 // RESPONSIBILITY: Query & command controllers for seat matrix (Rule 48).
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Query, SetMetadata } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { mapAdminSeatsMatrixListToRag } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-mappers/admin-seats-matrix-rag.mapper.js';
+import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_SEATS_MATRIX_RATE_TIER } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
@@ -8,6 +14,8 @@ import { AdminSeatsMatrixStatusUpdateDto } from '@/backend-admin/admin-modules/a
 import { AdminSeatsMatrixService } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-services/admin-seats-matrix.service.js';
 
 @ApiTags('Admin Seats - Matrix')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/seats_shifts_lockers/seat-matrix')
 export class AdminSeatsMatrixQueryController {
   constructor(private readonly service: AdminSeatsMatrixService) {}
@@ -19,7 +27,7 @@ export class AdminSeatsMatrixQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   getMatrix(
-    @Headers('x-library-id') gymId?: string,
+    @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminSeatsMatrixCellDomain[]>> {
     return this.service.getMatrix(gymId, branchId);
@@ -27,6 +35,8 @@ export class AdminSeatsMatrixQueryController {
 }
 
 @ApiTags('Admin Seats - Matrix')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/seats_shifts_lockers/seat-matrix')
 export class AdminSeatsMatrixCommandController {
   constructor(private readonly service: AdminSeatsMatrixService) {}
@@ -38,7 +48,7 @@ export class AdminSeatsMatrixCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateStatus(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminSeatsMatrixStatusUpdateDto,
   ): Promise<ApiSuccess<{ id: string; status: string }>> {

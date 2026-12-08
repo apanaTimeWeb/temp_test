@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating fee payments & reversals.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
@@ -19,6 +20,9 @@ import { AdminFinancePaymentsRepository } from '@/backend-admin/admin-modules/ad
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * admin-finance-payments.service implementation.
+ */
 @Injectable()
 export class AdminFinancePaymentsService {
   constructor(

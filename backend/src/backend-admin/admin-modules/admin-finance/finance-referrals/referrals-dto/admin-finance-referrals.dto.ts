@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Request DTOs for referrals and payout vouchers (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsArray, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, MaxLength, Min } from 'class-validator';
 
 export class AdminFinanceReferralCreateDto {
@@ -58,3 +59,5 @@ export class AdminFinanceReferralVoucherCreateDto {
   @MaxLength(500)
   declare notes?: string;
 }
+
+export class AdminFinanceReferralsListQueryDto extends PaginationQueryDto {}

@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager security deposits (admin_security_deposits).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -14,6 +15,9 @@ import {
   ManagerFinanceSecurityDepositsValidationException,
 } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-exceptions/manager-finance-security-deposits.exceptions.js';
 
+/**
+ * [Scope: TENANT_DB] manager-finance-security-deposits.repository implementation.
+ */
 @Injectable()
 export class ManagerFinanceSecurityDepositsRepository {
   async listDeposits(

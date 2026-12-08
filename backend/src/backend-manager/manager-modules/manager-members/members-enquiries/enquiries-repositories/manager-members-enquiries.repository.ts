@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager CRM enquiries and follow-ups.
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -12,6 +13,7 @@ import type {
   UpdateManagerEnquiryStatusDto,
 } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-dto/manager-members-enquiries.dto.js';
 import { ManagerMembersEnquiriesNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-exceptions/manager-members-enquiries.exceptions.js';
+import { ManagerMembersEnquiriesRepositoryBase } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-repositories/manager-members-enquiries-base.repository.js';
 
 interface EnquiryRow {
   id: string;
@@ -37,111 +39,11 @@ interface FollowUpRow {
   remark: string;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-members-enquiries.repository implementation.
+ */
 @Injectable()
-export class ManagerMembersEnquiriesRepository {
-  private mapEnquiry(row: EnquiryRow, followUps: ManagerEnquiryFollowUpDomain[]): ManagerEnquiryDomain {
-    return {
-      id: row.id,
-      branchId: row.branch_id,
-      name: row.name,
-      phone: row.phone,
-      preferredShift: row.preferred_shift,
-      source: row.source,
-      handledBy: row.handled_by,
-      status: row.status,
-      lostReason: row.lost_reason,
-      notes: row.notes,
-      enquiryDate: row.enquiry_date,
-      convertedMemberId: row.converted_member_id,
-      createdAt: row.created_at,
-      followUps,
-    };
-  }
-
-  async listEnquiries(
-    manager: EntityManager,
-    gymId: string,
-    filters: { branchId?: string; status?: string },
-  ): Promise<ManagerEnquiryDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `gym_id = $1::uuid AND deleted_at IS NULL`;
-    if (filters.branchId) {
-      params.push(filters.branchId);
-      where += ` AND branch_id = $${params.length}::uuid`;
-    }
-    if (filters.status) {
-      params.push(filters.status);
-      where += ` AND status = $${params.length}`;
-    }
-
-    const rows = (await manager.query(
-      `SELECT id, branch_id, name, phone, preferred_shift, source, handled_by,
-              status, lost_reason, notes, enquiry_date::text, converted_member_id, created_at::text
-         FROM public.admin_enquiries
-        WHERE ${where}
-        ORDER BY created_at DESC`,
-      params,
-    )) as EnquiryRow[];
-
-    if (rows.length === 0) return [];
-
-    const enquiryIds = rows.map((r) => r.id);
-    const fuRows = (await manager.query(
-      `SELECT id, enquiry_id, follow_up_date::text, by_staff_name, remark
-         FROM public.admin_enquiry_follow_ups
-        WHERE gym_id = $1::uuid AND enquiry_id = ANY($2::uuid[]) AND deleted_at IS NULL
-        ORDER BY follow_up_date DESC, created_at DESC`,
-      [gymId, enquiryIds],
-    )) as FollowUpRow[];
-
-    const byEnquiry = new Map<string, ManagerEnquiryFollowUpDomain[]>();
-    for (const fu of fuRows) {
-      const list = byEnquiry.get(fu.enquiry_id) ?? [];
-      list.push({
-        id: fu.id,
-        date: fu.follow_up_date,
-        by: fu.by_staff_name ?? 'Manager',
-        remark: fu.remark,
-      });
-      byEnquiry.set(fu.enquiry_id, list);
-    }
-
-    return rows.map((r) => this.mapEnquiry(r, byEnquiry.get(r.id) ?? []));
-  }
-
-  async getEnquiryById(
-    manager: EntityManager,
-    gymId: string,
-    id: string,
-  ): Promise<ManagerEnquiryDomain> {
-    const rows = (await manager.query(
-      `SELECT id, branch_id, name, phone, preferred_shift, source, handled_by,
-              status, lost_reason, notes, enquiry_date::text, converted_member_id, created_at::text
-         FROM public.admin_enquiries
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, id],
-    )) as EnquiryRow[];
-
-    if (!rows[0]) throw new ManagerMembersEnquiriesNotFoundException('Enquiry not found');
-
-    const fuRows = (await manager.query(
-      `SELECT id, enquiry_id, follow_up_date::text, by_staff_name, remark
-         FROM public.admin_enquiry_follow_ups
-        WHERE gym_id = $1::uuid AND enquiry_id = $2::uuid AND deleted_at IS NULL
-        ORDER BY follow_up_date DESC, created_at DESC`,
-      [gymId, id],
-    )) as FollowUpRow[];
-
-    return this.mapEnquiry(
-      rows[0],
-      fuRows.map((fu) => ({
-        id: fu.id,
-        date: fu.follow_up_date,
-        by: fu.by_staff_name ?? 'Manager',
-        remark: fu.remark,
-      })),
-    );
-  }
+export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRepositoryBase {
 
   async createEnquiry(
     manager: EntityManager,
@@ -171,6 +73,7 @@ export class ManagerMembersEnquiriesRepository {
 
     return this.getEnquiryById(manager, gymId, id);
   }
+
 
   async addFollowUp(
     manager: EntityManager,
@@ -211,6 +114,7 @@ export class ManagerMembersEnquiriesRepository {
 
     return this.getEnquiryById(manager, gymId, enquiryId);
   }
+
 
   async updateStatus(
     manager: EntityManager,

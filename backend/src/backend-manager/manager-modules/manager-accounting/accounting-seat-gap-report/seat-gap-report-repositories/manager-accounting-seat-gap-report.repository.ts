@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository computing shift-wise seat capacity vs occupancy revenue gap.
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type { ManagerSeatGapReportRowDomain } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-domain/manager-accounting-seat-gap-report.domain.js';
@@ -14,6 +15,9 @@ interface ShiftGapSqlRow {
   currency: string;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-accounting-seat-gap-report.repository implementation.
+ */
 @Injectable()
 export class ManagerAccountingSeatGapReportRepository {
   async getSeatGapReport(

@@ -1,0 +1,19 @@
+// RESPONSIBILITY: Pure domain-persistence mapper for manager-finance-payment-promises (Rule 89).
+// FLOW: Repository Entity <-> Mapper <-> Domain Model
+
+export interface ManagerFinancePaymentPromisesRecord {
+  readonly id?: string;
+  readonly gymId?: string;
+  readonly gym_id?: string;
+  readonly [key: string]: unknown;
+}
+
+export class ManagerFinancePaymentPromisesMapper {
+  static toDomain<T extends Record<string, unknown>>(entity: T): T {
+    return { ...entity };
+  }
+
+  static toEntity<T extends Record<string, unknown>>(domain: T): T {
+    return { ...domain };
+  }
+}

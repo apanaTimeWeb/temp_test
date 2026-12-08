@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager daily attendance (manager_member_attendances).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -28,6 +29,9 @@ interface AttendanceRow {
   leave_reason: string | null;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-attendance-daily.repository implementation.
+ */
 @Injectable()
 export class ManagerAttendanceDailyRepository {
   private mapRow(row: AttendanceRow): ManagerAttendanceDailyRecordDomain {

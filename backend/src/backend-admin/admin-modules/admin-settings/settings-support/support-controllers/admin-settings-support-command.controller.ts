@@ -1,5 +1,11 @@
 // RESPONSIBILITY: Command controller for admin support tickets (Rule 48, Rule 116).
-import { Body, Controller, Headers, HttpCode, HttpStatus, Post, SetMetadata } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Body, Controller, HttpCode, HttpStatus, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_SETTINGS_SUPPORT_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-constants/admin-settings-support.constants.js';
@@ -8,17 +14,21 @@ import { AdminSettingsSupportCreateTicketDto } from '@/backend-admin/admin-modul
 import { AdminSettingsSupportService } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-services/admin-settings-support.service.js';
 
 @ApiTags('Admin Settings - Support')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/support')
 export class AdminSettingsSupportCommandController {
   constructor(private readonly service: AdminSettingsSupportService) {}
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
   @ApiOperation({ summary: 'Create a support ticket for HQ escalation' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createTicket(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminSettingsSupportCreateTicketDto,
   ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
     return this.service.createTicket(gymId, body);

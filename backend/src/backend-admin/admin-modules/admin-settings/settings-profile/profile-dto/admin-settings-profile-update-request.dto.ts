@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Validated request DTO for updating admin profile settings (Rule 37, Rule 116).
 // FLOW: HTTP Body -> AdminSettingsProfileUpdateRequestDto -> Controller -> Service
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsEmail, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
 export class AdminSettingsProfileUpdateRequestDto {
@@ -64,3 +65,5 @@ export class AdminSettingsProfileUpdateRequestDto {
   @MaxLength(1000)
   declare bio?: string;
 }
+
+export class AdminSettingsProfileUpdateRequestListQueryDto extends PaginationQueryDto {}

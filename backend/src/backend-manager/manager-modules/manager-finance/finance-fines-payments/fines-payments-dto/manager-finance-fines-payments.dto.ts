@@ -1,9 +1,10 @@
 // RESPONSIBILITY: Validated DTOs for manager fines and payments.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { Type } from 'class-transformer';
 import { IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Min } from 'class-validator';
 
-export class ManagerFinesPaymentsQueryDto {
+export class ManagerFinesPaymentsQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsUUID('4')

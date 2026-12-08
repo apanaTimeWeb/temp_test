@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Request DTOs for auto-suspend rules & execution (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsBoolean, IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
 
 export class AdminFinanceAutoSuspendUpsertDto {
@@ -31,3 +32,5 @@ export class AdminFinanceAutoSuspendUpsertDto {
   @IsBoolean()
   declare releaseSeatOnSuspend?: boolean;
 }
+
+export class AdminFinanceAutoSuspendListQueryDto extends PaginationQueryDto {}

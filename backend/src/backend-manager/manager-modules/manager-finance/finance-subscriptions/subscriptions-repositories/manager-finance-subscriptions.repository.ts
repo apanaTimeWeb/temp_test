@@ -1,10 +1,14 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager member subscriptions (manager_member_subscriptions).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type { ManagerFinanceSubscriptionDomain } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-domain/manager-finance-subscriptions.domain.js';
 import type { ManagerFinanceSubscriptionsQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-dto/manager-finance-subscriptions.dto.js';
 import { ManagerFinanceSubscriptionsNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-exceptions/manager-finance-subscriptions.exceptions.js';
 
+/**
+ * [Scope: TENANT_DB] manager-finance-subscriptions.repository implementation.
+ */
 @Injectable()
 export class ManagerFinanceSubscriptionsRepository {
   async listSubscriptions(

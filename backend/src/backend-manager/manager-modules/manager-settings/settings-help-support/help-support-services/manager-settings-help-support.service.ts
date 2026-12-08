@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating manager support tickets, announcements, and system status.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
@@ -22,6 +23,9 @@ import { ManagerSettingsHelpSupportRepository } from '@/backend-manager/manager-
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * manager-settings-help-support.service implementation.
+ */
 @Injectable()
 export class ManagerSettingsHelpSupportService {
   constructor(

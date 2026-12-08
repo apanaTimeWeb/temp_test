@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Transactional SQL repository for manager fee collection, student lookup, and plan details.
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -13,6 +14,9 @@ import type {
 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-dto/manager-finance-collect-fee.dto.js';
 import { ManagerFinanceCollectFeeNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
 
+/**
+ * [Scope: TENANT_DB] manager-finance-collect-fee.repository implementation.
+ */
 @Injectable()
 export class ManagerFinanceCollectFeeRepository {
   async lookupStudents(

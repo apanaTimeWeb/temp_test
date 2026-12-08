@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Read repository for TENANT_DB admin_security_policies & admin_security_fraud_alerts (Rule 7, 39A).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {

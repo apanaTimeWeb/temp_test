@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating member complaint listing, submission & resolution.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
@@ -20,6 +21,9 @@ import { AdminCommunicationComplaintsRepository } from '@/backend-admin/admin-mo
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * admin-communication-complaints.service implementation.
+ */
 @Injectable()
 export class AdminCommunicationComplaintsService {
   constructor(

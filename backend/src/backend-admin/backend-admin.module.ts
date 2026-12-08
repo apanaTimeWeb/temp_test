@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AdminCoreModule } from '@/backend-admin/admin-core/admin-core.module.js';
 import { AdminAccountingDomainModule } from '@/backend-admin/admin-modules/admin-accounting/admin-accounting.module.js';
 import { AdminAssetsDomainModule } from '@/backend-admin/admin-modules/admin-assets/admin-assets.module.js';
 import { AdminCommunicationDomainModule } from '@/backend-admin/admin-modules/admin-communication/admin-communication.module.js';
@@ -13,6 +14,7 @@ import { AdminStaffDomainModule } from '@/backend-admin/admin-modules/admin-staf
 
 @Module({
   imports: [
+    AdminCoreModule,
     AdminSettingsDomainModule,
     AdminShiftsDomainModule,
     AdminSeatsDomainModule,
@@ -26,6 +28,7 @@ import { AdminStaffDomainModule } from '@/backend-admin/admin-modules/admin-staf
     AdminDashboardDomainModule,
   ],
   exports: [
+    AdminCoreModule,
     AdminSettingsDomainModule,
     AdminShiftsDomainModule,
     AdminSeatsDomainModule,

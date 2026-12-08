@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating daily cash settlement submission & audit approval.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
@@ -22,6 +23,9 @@ import { AdminAccountingDailySettlementRepository } from '@/backend-admin/admin-
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * admin-accounting-daily-settlement.service implementation.
+ */
 @Injectable()
 export class AdminAccountingDailySettlementService {
   constructor(

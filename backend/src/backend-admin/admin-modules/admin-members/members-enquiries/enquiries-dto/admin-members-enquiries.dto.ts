@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Request DTOs for member enquiries & follow-ups (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 
 export class AdminMembersEnquiryCreateDto {
@@ -83,3 +84,5 @@ export class AdminMembersEnquiryFollowUpDto {
   @MaxLength(120)
   declare byStaff: string;
 }
+
+export class AdminMembersEnquiriesListQueryDto extends PaginationQueryDto {}

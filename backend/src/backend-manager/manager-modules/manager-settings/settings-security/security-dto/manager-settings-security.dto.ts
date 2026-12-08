@@ -1,9 +1,10 @@
 // RESPONSIBILITY: Validated DTOs for manager security settings.
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { Type } from 'class-transformer';
 import { IsBoolean, IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
 
-export class ManagerSettingsSecurityQueryDto {
+export class ManagerSettingsSecurityQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsUUID('4')

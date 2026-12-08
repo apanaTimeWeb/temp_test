@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager branch asset register (admin_assets).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -10,6 +11,9 @@ import type {
 } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-dto/manager-assets-register.dto.js';
 import { ManagerAssetsRegisterNotFoundException } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-exceptions/manager-assets-register.exceptions.js';
 
+/**
+ * [Scope: TENANT_DB] manager-assets-register.repository implementation.
+ */
 @Injectable()
 export class ManagerAssetsRegisterRepository {
   async listAssets(

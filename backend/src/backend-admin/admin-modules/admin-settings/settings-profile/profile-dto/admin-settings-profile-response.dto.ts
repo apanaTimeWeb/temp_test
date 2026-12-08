@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Response DTO for admin profile settings (Rule 116).
 // FLOW: Mapper -> AdminSettingsProfileResponseDto -> ApiSuccess
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
 export class AdminSettingsProfileResponseDto {
   @ApiProperty({ format: 'uuid' })
@@ -51,3 +52,5 @@ export class AdminSettingsProfileResponseDto {
   @ApiProperty({ format: 'date-time' })
   declare updatedAt: string;
 }
+
+export class AdminSettingsProfileResponseListQueryDto extends PaginationQueryDto {}

@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Request DTOs for membership plans (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsArray, IsIn, IsInt, IsObject, IsOptional, IsString, Matches, MaxLength, Min, MinLength } from 'class-validator';
 
 export class AdminMembersPlanCreateDto {
@@ -103,3 +104,5 @@ export class AdminMembersPlanUpdateDto {
   @IsIn(['ACTIVE', 'INACTIVE'])
   declare status?: 'ACTIVE' | 'INACTIVE';
 }
+
+export class AdminMembersPlansListQueryDto extends PaginationQueryDto {}

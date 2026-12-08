@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating manager members directory reads, CSV export, and updates.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
@@ -18,6 +19,9 @@ import { ManagerMembersDirectoryRepository } from '@/backend-manager/manager-mod
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * manager-members-directory.service implementation.
+ */
 @Injectable()
 export class ManagerMembersDirectoryService {
   constructor(

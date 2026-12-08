@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager absentee report and parent notification logging.
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type { ManagerAbsenteeReportRowDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-domain/manager-attendance-absentee-report.domain.js';
@@ -17,6 +18,9 @@ interface AbsenteeRow {
   parent_notified: boolean;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-attendance-absentee-report.repository implementation.
+ */
 @Injectable()
 export class ManagerAttendanceAbsenteeReportRepository {
   async listAbsentees(

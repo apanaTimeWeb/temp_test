@@ -1,10 +1,14 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager member trust scores (manager_member_trust_scores).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type { ManagerFinanceTrustScoreDomain } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-domain/manager-finance-trust-scores.domain.js';
 import type { ManagerTrustScoresQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-dto/manager-finance-trust-scores.dto.js';
 import { ManagerFinanceTrustScoresNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-exceptions/manager-finance-trust-scores.exceptions.js';
 
+/**
+ * [Scope: TENANT_DB] manager-finance-trust-scores.repository implementation.
+ */
 @Injectable()
 export class ManagerFinanceTrustScoresRepository {
   async listTrustScores(

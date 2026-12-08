@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_complaints.
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {
@@ -12,6 +13,9 @@ import {
 } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-exceptions/admin-communication-complaints.exceptions.js';
 import { type AdminComplaintSqlRow, mapAdminComplaintRow } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-mappers/admin-communication-complaints.mapper.js';
 
+/**
+ * [Scope: TENANT_DB] admin-communication-complaints.repository implementation.
+ */
 @Injectable()
 export class AdminCommunicationComplaintsRepository {
   async listComplaints(

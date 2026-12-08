@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating dashboard analytics reports.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
@@ -18,6 +19,9 @@ import { AdminDashboardReportsRepository } from '@/backend-admin/admin-modules/a
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * admin-dashboard-reports.service implementation.
+ */
 @Injectable()
 export class AdminDashboardReportsService {
   constructor(

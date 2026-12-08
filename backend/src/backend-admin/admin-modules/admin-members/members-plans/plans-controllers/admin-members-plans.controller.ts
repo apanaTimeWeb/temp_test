@@ -1,5 +1,12 @@
 // RESPONSIBILITY: Query & command controllers for membership plans (Rule 48).
-import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { mapAdminMembersPlansListToRag } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-mappers/admin-members-plans-rag.mapper.js';
+import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_MEMBERS_PLANS_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-constants/admin-members-plans.constants.js';
@@ -8,6 +15,8 @@ import { AdminMembersPlanCreateDto, AdminMembersPlanUpdateDto } from '@/backend-
 import { AdminMembersPlansService } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-services/admin-members-plans.service.js';
 
 @ApiTags('Admin Members - Plans')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/members/plans')
 export class AdminMembersPlansQueryController {
   constructor(private readonly service: AdminMembersPlansService) {}
@@ -17,23 +26,27 @@ export class AdminMembersPlansQueryController {
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_PLANS_RATE_TIER)
   @ApiOperation({ summary: 'List membership plans for tenant' })
   @ApiHeader({ name: 'x-library-id', required: true })
-  listPlans(@Headers('x-library-id') gymId?: string): Promise<ApiSuccess<AdminMembersPlanDomain[]>> {
+  listPlans(@AdminTenantId() gymId?: string): Promise<ApiSuccess<AdminMembersPlanDomain[]>> {
     return this.service.listPlans(gymId);
   }
 }
 
 @ApiTags('Admin Members - Plans')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/members/plans')
 export class AdminMembersPlansCommandController {
   constructor(private readonly service: AdminMembersPlansService) {}
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_PLANS_RATE_TIER)
   @ApiOperation({ summary: 'Create a membership plan' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createPlan(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminMembersPlanCreateDto,
   ): Promise<ApiSuccess<AdminMembersPlanDomain>> {
     return this.service.createPlan(gymId, body);
@@ -46,7 +59,7 @@ export class AdminMembersPlansCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updatePlan(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminMembersPlanUpdateDto,
   ): Promise<ApiSuccess<AdminMembersPlanDomain>> {
@@ -60,7 +73,7 @@ export class AdminMembersPlansCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deletePlan(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
     return this.service.deletePlan(gymId, id);

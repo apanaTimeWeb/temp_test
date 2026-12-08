@@ -1,5 +1,6 @@
 // RESPONSIBILITY: DTOs for member discount coupons (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsDateString, IsIn, IsInt, IsOptional, IsString, Matches, MaxLength, Min, MinLength } from 'class-validator';
 
 export class AdminMembersCouponCreateDto {
@@ -58,3 +59,5 @@ export class AdminMembersCouponUpdateDto {
   @IsDateString()
   declare validUntil?: string;
 }
+
+export class AdminMembersCouponsListQueryDto extends PaginationQueryDto {}

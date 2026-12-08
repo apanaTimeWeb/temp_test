@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_coupons (Rule 7).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';

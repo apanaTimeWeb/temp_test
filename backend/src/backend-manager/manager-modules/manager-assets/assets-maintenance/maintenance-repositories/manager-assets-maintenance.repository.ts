@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager asset maintenance logs (manager_asset_maintenance_logs + admin_assets + admin_expenses).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -10,6 +11,9 @@ import type {
 } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-dto/manager-assets-maintenance.dto.js';
 import { ManagerAssetsMaintenanceNotFoundException } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-exceptions/manager-assets-maintenance.exceptions.js';
 
+/**
+ * [Scope: TENANT_DB] manager-assets-maintenance.repository implementation.
+ */
 @Injectable()
 export class ManagerAssetsMaintenanceRepository {
   async listLogs(

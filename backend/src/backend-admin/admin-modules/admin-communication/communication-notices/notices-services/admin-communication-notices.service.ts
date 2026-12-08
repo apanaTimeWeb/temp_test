@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating branch notice listing, creation & deletion.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
@@ -17,6 +18,9 @@ import { AdminCommunicationNoticesRepository } from '@/backend-admin/admin-modul
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * admin-communication-notices.service implementation.
+ */
 @Injectable()
 export class AdminCommunicationNoticesService {
   constructor(

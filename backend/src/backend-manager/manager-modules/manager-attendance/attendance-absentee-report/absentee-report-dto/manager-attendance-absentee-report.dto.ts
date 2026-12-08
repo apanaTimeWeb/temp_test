@@ -1,9 +1,10 @@
 // RESPONSIBILITY: Validated DTOs for manager absentee report.
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, IsString, IsUUID, Min } from 'class-validator';
 
-export class ManagerAbsenteeReportQueryDto {
+export class ManagerAbsenteeReportQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsUUID('4')

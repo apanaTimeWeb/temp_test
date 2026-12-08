@@ -1,5 +1,11 @@
 // RESPONSIBILITY: Query controller for dashboard reports (Rule 48).
-import { Controller, Get, Headers, HttpCode, HttpStatus, Query, SetMetadata } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { mapAdminDashboardReportsListToRag } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-mappers/admin-dashboard-reports-rag.mapper.js';
+import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_DASHBOARD_REPORTS_RATE_TIER } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-constants/admin-dashboard-reports.constants.js';
@@ -7,6 +13,8 @@ import type { AdminDashboardReportsDomain } from '@/backend-admin/admin-modules/
 import { AdminDashboardReportsService } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-services/admin-dashboard-reports.service.js';
 
 @ApiTags('Admin Dashboard - Reports')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller(['api/v1/admin/reports', 'api/v1/admin/dashboard/reports'])
 export class AdminDashboardReportsQueryController {
   constructor(private readonly service: AdminDashboardReportsService) {}
@@ -19,7 +27,7 @@ export class AdminDashboardReportsQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'range', required: false, enum: ['thisMonth', 'last3Months', 'thisYear'] })
   getReports(
-    @Headers('x-library-id') gymId?: string,
+    @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('range') range?: string,
   ): Promise<ApiSuccess<AdminDashboardReportsDomain>> {

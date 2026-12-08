@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating manager fee collection, student lookup, and payment modes.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
@@ -23,6 +24,9 @@ import { ManagerFinanceCollectFeeRepository } from '@/backend-manager/manager-mo
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * manager-finance-collect-fee.service implementation.
+ */
 @Injectable()
 export class ManagerFinanceCollectFeeService {
   constructor(

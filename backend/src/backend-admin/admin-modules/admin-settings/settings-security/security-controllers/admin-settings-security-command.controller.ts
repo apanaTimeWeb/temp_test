@@ -1,5 +1,10 @@
 // RESPONSIBILITY: Command controller for admin security policy mutations (Rule 48).
-import { Body, Controller, Headers, HttpCode, HttpStatus, Put, SetMetadata } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Body, Controller, HttpCode, HttpStatus, Put, SetMetadata, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_SETTINGS_SECURITY_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-constants/admin-settings-security.constants.js';
@@ -11,6 +16,8 @@ import {
 import { AdminSettingsSecurityService } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-services/admin-settings-security.service.js';
 
 @ApiTags('Admin Settings - Security')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/settings/security')
 export class AdminSettingsSecurityCommandController {
   constructor(private readonly service: AdminSettingsSecurityService) {}
@@ -22,7 +29,7 @@ export class AdminSettingsSecurityCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsSecurityPolicyResponseDto })
   upsertPolicy(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminSettingsSecurityPolicyUpsertDto,
   ): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain>> {
     return this.service.upsertPolicy(gymId, body);

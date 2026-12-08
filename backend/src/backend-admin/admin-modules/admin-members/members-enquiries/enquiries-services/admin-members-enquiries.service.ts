@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating CRM enquiries & follow-ups.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
@@ -25,6 +26,9 @@ import { AdminMembersEnquiriesRepository } from '@/backend-admin/admin-modules/a
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * admin-members-enquiries.service implementation.
+ */
 @Injectable()
 export class AdminMembersEnquiriesService {
   constructor(

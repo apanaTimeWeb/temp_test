@@ -1,5 +1,10 @@
 // RESPONSIBILITY: Query controller for manager dashboard overview (Rule 48).
-import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { mapManagerDashboardOverviewListToRag } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-mappers/manager-dashboard-overview-rag.mapper.js';
+import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
+import { Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
@@ -9,6 +14,8 @@ import { ManagerDashboardOverviewQueryDto } from '@/backend-manager/manager-modu
 import { ManagerDashboardOverviewService } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-services/manager-dashboard-overview.service.js';
 
 @ApiTags('Manager Dashboard - Overview')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('MANAGER', 'BRANCH_MANAGER', 'ADMIN')
 @Controller(['api/v1/manager/dashboard/overview', 'api/v1/manager/overview', 'api/v1/manager/dashboard'])
 export class ManagerDashboardOverviewQueryController {
   constructor(private readonly service: ManagerDashboardOverviewService) {}

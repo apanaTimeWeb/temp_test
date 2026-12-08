@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating WhatsApp dispatch logs & status updates.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
@@ -20,6 +21,9 @@ import { AdminCommunicationWhatsappLogsRepository } from '@/backend-admin/admin-
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * admin-communication-whatsapp-logs.service implementation.
+ */
 @Injectable()
 export class AdminCommunicationWhatsappLogsService {
   constructor(

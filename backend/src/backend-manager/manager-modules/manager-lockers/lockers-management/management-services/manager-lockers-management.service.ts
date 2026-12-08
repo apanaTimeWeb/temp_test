@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating manager lockers listing, allotment, release, and lost-key reporting.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
@@ -19,6 +20,9 @@ import { ManagerLockersManagementRepository } from '@/backend-manager/manager-mo
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * manager-lockers-management.service implementation.
+ */
 @Injectable()
 export class ManagerLockersManagementService {
   constructor(

@@ -1,0 +1,39 @@
+// RESPONSIBILITY: SQL row interfaces extracted for Rule 75 compliance.
+
+export interface PlanLookupRow {
+  id: string;
+  price_minor: string;
+  duration_days: number;
+  currency: string;
+}
+
+export interface SeatLookupRow {
+  id: string;
+  status: string;
+}
+
+export interface LockerLookupRow {
+  id: string;
+  status: string;
+}
+
+export interface InsertedMemberRow {
+  id: string;
+  member_code: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  branch_id: string;
+  shift_id: string | null;
+  seat_id: string | null;
+  locker_id: string | null;
+  plan_id: string | null;
+  status: string;
+  fee_status: string;
+  join_date: string;
+  expiry_date: string | null;
+  total_paid_minor: string;
+  due_fee_minor: string;
+  currency: string;
+}
+

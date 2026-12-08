@@ -1,5 +1,10 @@
 // RESPONSIBILITY: Query controller for manager seat allocation history (Rule 48).
-import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { mapManagerSeatsHistoryListToRag } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-mappers/manager-seats-history-rag.mapper.js';
+import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
+import { Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
@@ -9,6 +14,8 @@ import { ManagerSeatsHistoryQueryDto } from '@/backend-manager/manager-modules/m
 import { ManagerSeatsHistoryService } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-services/manager-seats-history.service.js';
 
 @ApiTags('Manager Seats - History')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('MANAGER', 'BRANCH_MANAGER', 'ADMIN')
 @Controller('api/v1/manager/seats/history')
 export class ManagerSeatsHistoryQueryController {
   constructor(private readonly service: ManagerSeatsHistoryService) {}

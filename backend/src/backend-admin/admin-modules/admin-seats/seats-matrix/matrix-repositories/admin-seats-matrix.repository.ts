@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Repository for real-time seat matrix joining admin_seats, admin_members, and admin_shifts (Rule 7).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type { AdminSeatsMatrixCellDomain } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-domain/admin-seats-matrix.domain.js';

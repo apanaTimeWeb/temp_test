@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating manager branch expenses CRUD and CSV export.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
@@ -18,6 +19,9 @@ import { ManagerAccountingExpensesRepository } from '@/backend-manager/manager-m
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * manager-accounting-expenses.service implementation.
+ */
 @Injectable()
 export class ManagerAccountingExpensesService {
   constructor(

@@ -1,0 +1,19 @@
+// RESPONSIBILITY: Extracts verified TenantContext libraryId from JWT claims (Rule 0G, Rule 83).
+import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
+
+export interface AdminTenantContext {
+  readonly libraryId: string;
+  readonly actorId?: string;
+  readonly branchId?: string;
+  readonly roles: readonly string[];
+}
+
+export const AdminTenantId = createParamDecorator(
+  (_data: unknown, ctx: ExecutionContext): string | undefined => {
+    const request = ctx.switchToHttp().getRequest<{
+      tenantContext?: AdminTenantContext;
+      user?: { libraryId?: string; tenantId?: string };
+    }>();
+    return request?.tenantContext?.libraryId ?? request?.user?.libraryId ?? request?.user?.tenantId;
+  },
+);

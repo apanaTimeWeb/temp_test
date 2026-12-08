@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating manager payment promises CRUD, CSV export, and fulfillment.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
@@ -19,6 +20,9 @@ import { ManagerFinancePaymentPromisesRepository } from '@/backend-manager/manag
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * manager-finance-payment-promises.service implementation.
+ */
 @Injectable()
 export class ManagerFinancePaymentPromisesService {
   constructor(

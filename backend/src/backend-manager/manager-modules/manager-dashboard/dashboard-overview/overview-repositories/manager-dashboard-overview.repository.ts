@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository aggregating manager dashboard overview KPIs, seat map, action items, recent admissions, and enquiries.
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {
@@ -38,6 +39,9 @@ interface RecentEnquiryRow {
   status: string;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-dashboard-overview.repository implementation.
+ */
 @Injectable()
 export class ManagerDashboardOverviewRepository {
   private mapSeatStatus(rawStatus: string, isExpiring: boolean): ManagerDashboardOverviewSeatStatus {

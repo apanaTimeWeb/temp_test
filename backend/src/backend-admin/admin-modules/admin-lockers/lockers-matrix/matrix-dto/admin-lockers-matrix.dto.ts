@@ -1,5 +1,6 @@
 // RESPONSIBILITY: DTOs for lockers matrix CRUD & allotment (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 
 export class AdminLockersCreateDto {
@@ -41,3 +42,5 @@ export class AdminLockersUpdateDto {
   @IsDateString()
   declare expiryDate?: string;
 }
+
+export class AdminLockersMatrixListQueryDto extends PaginationQueryDto {}

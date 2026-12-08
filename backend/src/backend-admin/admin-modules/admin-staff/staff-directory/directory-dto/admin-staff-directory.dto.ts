@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Validated DTOs with Swagger metadata for staff directory CRUD.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { Type } from 'class-transformer';
 import {
   IsEmail,
@@ -107,45 +108,4 @@ export class AdminStaffDirectoryCreateDto {
   bankDetails?: AdminStaffBankDetailsDto;
 }
 
-export class AdminStaffDirectoryUpdateDto {
-  @ApiPropertyOptional({ format: 'uuid' })
-  @IsOptional()
-  @IsUUID()
-  branchId?: string;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  @MaxLength(120)
-  name?: string;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  @MaxLength(32)
-  phone?: string;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  @MaxLength(40)
-  roleLabel?: string;
-
-  @ApiPropertyOptional({ enum: ADMIN_STAFF_STATUS_VALUES })
-  @IsOptional()
-  @IsIn(ADMIN_STAFF_STATUS_VALUES)
-  status?: AdminStaffAccountStatus;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  @Matches(/^\d{1,18}$/)
-  baseSalaryMinor?: string;
-
-  @ApiPropertyOptional({ type: AdminStaffBankDetailsDto })
-  @IsOptional()
-  @IsObject()
-  @ValidateNested()
-  @Type(() => AdminStaffBankDetailsDto)
-  bankDetails?: AdminStaffBankDetailsDto;
-}
+export { AdminStaffDirectoryUpdateDto, AdminStaffDirectoryListQueryDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory-extra.dto.js';

@@ -1,0 +1,104 @@
+// RESPONSIBILITY: Parameterized SQL builder helpers for Rule 75 compliance.
+
+export const buildSqlQuery1 = (branchFilter: string | number, startExpr: string | number): string => `SELECT
+        (SELECT COUNT(*)::int FROM public.admin_members
+          WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'${branchFilter}) AS total_students,
+        COALESCE((
+          SELECT ROUND(
+            (COUNT(*) FILTER (WHERE status IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'OVERSTAY'))::numeric
+              / NULLIF(COUNT(*), 0)) * 100
+          )::int
+          FROM public.manager_member_attendances
+          WHERE gym_id = $1::uuid AND deleted_at IS NULL AND attendance_date >= ${startExpr}${branchFilter}
+        ), 0) AS avg_attendance_pct,
+        (SELECT COUNT(*)::int FROM public.admin_members
+          WHERE gym_id = $1::uuid AND deleted_at IS NULL AND join_date >= ${startExpr}${branchFilter}) AS new_admissions,
+        (SELECT COUNT(*)::int FROM public.admin_enquiries
+          WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status IN ('NEW', 'FOLLOW_UP', 'VISITED')${branchFilter}) AS open_enquiries`;
+
+export const buildSqlQuery2 = (branchFilterAliasSh: string | number): string => `SELECT
+        sh.name AS shift_name,
+        sh.start_time,
+        sh.end_time,
+        COALESCE(sh.capacity, 0)::int AS capacity,
+        COALESCE(sh.monthly_price_minor, 0)::text AS monthly_price_minor,
+        COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL AND m.status = 'ACTIVE')::int AS students_count,
+        COUNT(m.id) FILTER (WHERE m.deleted_at IS NULL AND m.status = 'ACTIVE' AND m.fee_status = 'PAID')::int AS paid_students
+       FROM public.admin_shifts sh
+       LEFT JOIN public.admin_members m ON m.shift_id = sh.id AND m.gym_id = sh.gym_id
+      WHERE sh.gym_id = $1::uuid AND sh.deleted_at IS NULL${branchFilterAliasSh}
+      GROUP BY sh.id, sh.name, sh.start_time, sh.end_time, sh.capacity, sh.monthly_price_minor
+      ORDER BY sh.start_time ASC`;
+
+export const buildSqlQuery3 = (branchFilter: string | number, startExpr: string | number): string => `SELECT
+        TO_CHAR(d::date, 'DD Mon') AS period_label,
+        (SELECT COUNT(*)::int FROM public.admin_members
+          WHERE gym_id = $1::uuid AND deleted_at IS NULL AND join_date = d::date${branchFilter}) AS joined,
+        (SELECT COUNT(*)::int FROM public.admin_members
+          WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status IN ('EXPIRED', 'SUSPENDED')
+            AND expiry_date = d::date${branchFilter}) AS exited
+       FROM generate_series(${startExpr}, CURRENT_DATE, INTERVAL '1 day') d
+      ORDER BY d::date DESC
+      LIMIT 7`;
+
+export const buildSqlQuery4 = (branchFilter: string | number): string => `SELECT
+        TO_CHAR(d::date, 'Dy') AS day_label,
+        COALESCE((
+          SELECT ROUND(
+            (COUNT(*) FILTER (WHERE status IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'OVERSTAY'))::numeric
+              / NULLIF(COUNT(*), 0)) * 100
+          )::int
+          FROM public.manager_member_attendances
+          WHERE gym_id = $1::uuid AND deleted_at IS NULL AND attendance_date = d::date${branchFilter}
+        ), 0) AS avg_pct
+       FROM generate_series((CURRENT_DATE - INTERVAL '6 days')::date, CURRENT_DATE, INTERVAL '1 day') d
+      ORDER BY d::date ASC`;
+
+export const buildSqlQuery5 = (branchFilterAliasM: string | number): string => `SELECT
+        m.name,
+        m.member_code,
+        sh.name AS shift_name,
+        COALESCE(m.consecutive_absent_days, 0)::int AS consecutive_absent_days,
+        (SELECT MAX(a.attendance_date)::text
+           FROM public.manager_member_attendances a
+          WHERE a.gym_id = m.gym_id AND a.member_id = m.id AND a.deleted_at IS NULL
+            AND a.status IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT')) AS last_present
+       FROM public.admin_members m
+       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
+      WHERE m.gym_id = $1::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE'
+        AND m.consecutive_absent_days > 0${branchFilterAliasM}
+      ORDER BY m.consecutive_absent_days DESC, m.name ASC
+      LIMIT 10`;
+
+export const buildSqlQuery6 = (branchFilter: string | number): string => `SELECT COALESCE(NULLIF(BTRIM(category), ''), 'General') AS category, COUNT(*)::int AS total
+         FROM public.admin_complaints
+        WHERE gym_id = $1::uuid AND deleted_at IS NULL${branchFilter}
+        GROUP BY 1
+        ORDER BY total DESC`;
+
+export const buildSqlQuery7 = (branchFilter: string | number): string => `SELECT
+        TO_CHAR(date_trunc('month', COALESCE(enquiry_date, created_at::date)), 'Mon YYYY') AS month_label,
+        COUNT(*)::int AS new_enq,
+        COUNT(*) FILTER (WHERE status = 'CONVERTED')::int AS converted
+       FROM public.admin_enquiries
+      WHERE gym_id = $1::uuid AND deleted_at IS NULL${branchFilter}
+      GROUP BY date_trunc('month', COALESCE(enquiry_date, created_at::date))
+      ORDER BY date_trunc('month', COALESCE(enquiry_date, created_at::date)) DESC
+      LIMIT 6`;
+
+export const buildSqlQuery8 = (branchFilter: string | number): string => `SELECT
+        COUNT(*)::int AS total,
+        COUNT(*) FILTER (WHERE status IN ('OCCUPIED', 'ALLOTTED'))::int AS occupied
+       FROM public.admin_lockers
+      WHERE gym_id = $1::uuid AND deleted_at IS NULL${branchFilter}`;
+
+export const buildSqlQuery9 = (branchFilterAliasLog: string | number): string => `SELECT
+        COALESCE(a.name, l.issue) AS item_name,
+        a.location_within_branch AS location_name,
+        l.reported_date::text AS reported_date,
+        l.status
+       FROM public.manager_asset_maintenance_logs l
+       LEFT JOIN public.admin_assets a ON a.id = l.asset_id AND a.deleted_at IS NULL
+      WHERE l.gym_id = $1::uuid AND l.deleted_at IS NULL${branchFilterAliasLog}
+      ORDER BY l.reported_date DESC
+      LIMIT 10`;

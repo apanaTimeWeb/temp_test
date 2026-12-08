@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating manager security overview and policy updates.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
@@ -15,6 +16,9 @@ import { ManagerSettingsSecurityRepository } from '@/backend-manager/manager-mod
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * manager-settings-security.service implementation.
+ */
 @Injectable()
 export class ManagerSettingsSecurityService {
   constructor(

@@ -1,8 +1,9 @@
 // RESPONSIBILITY: Validated DTOs for manager finance auto-suspend.
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsOptional, IsString, IsUUID } from 'class-validator';
 
-export class ManagerAutoSuspendQueryDto {
+export class ManagerAutoSuspendQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsUUID('4')

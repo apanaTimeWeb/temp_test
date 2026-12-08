@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager branch expenses (admin_expenses).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -9,6 +10,9 @@ import type {
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-dto/manager-accounting-expenses.dto.js';
 import { ManagerAccountingExpensesNotFoundException } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-exceptions/manager-accounting-expenses.exceptions.js';
 
+/**
+ * [Scope: TENANT_DB] manager-accounting-expenses.repository implementation.
+ */
 @Injectable()
 export class ManagerAccountingExpensesRepository {
   async listExpenses(

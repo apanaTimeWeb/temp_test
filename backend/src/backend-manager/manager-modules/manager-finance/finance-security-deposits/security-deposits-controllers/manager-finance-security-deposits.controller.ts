@@ -1,5 +1,11 @@
 // RESPONSIBILITY: Query & Command controllers for manager security deposits (Rule 48).
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { mapManagerFinanceSecurityDepositsListToRag } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-mappers/manager-finance-security-deposits-rag.mapper.js';
+import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
+import { Roles } from '@/backend-manager/manager-core/manager-decorators/manager-roles.decorator.js';
+import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
@@ -13,6 +19,8 @@ import {
 import { ManagerFinanceSecurityDepositsService } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-services/manager-finance-security-deposits.service.js';
 
 @ApiTags('Manager Finance - Security Deposits')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('MANAGER', 'BRANCH_MANAGER', 'ADMIN')
 @Controller('api/v1/manager/finance/security-deposits')
 export class ManagerFinanceSecurityDepositsQueryController {
   constructor(private readonly service: ManagerFinanceSecurityDepositsService) {}
@@ -43,10 +51,14 @@ export class ManagerFinanceSecurityDepositsQueryController {
 }
 
 @ApiTags('Manager Finance - Security Deposits')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('MANAGER', 'BRANCH_MANAGER', 'ADMIN')
 @Controller('api/v1/manager/finance/security-deposits')
 export class ManagerFinanceSecurityDepositsCommandController {
   constructor(private readonly service: ManagerFinanceSecurityDepositsService) {}
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post(':id/deduct')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SECURITY_DEPOSITS_RATE_TIERS.WRITE)
@@ -60,6 +72,8 @@ export class ManagerFinanceSecurityDepositsCommandController {
     return this.service.deductDeposit(gymId, id, dto);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post(':id/refund')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SECURITY_DEPOSITS_RATE_TIERS.WRITE)

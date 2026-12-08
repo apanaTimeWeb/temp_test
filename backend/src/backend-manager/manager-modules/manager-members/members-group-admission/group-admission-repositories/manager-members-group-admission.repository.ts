@@ -1,5 +1,8 @@
 // RESPONSIBILITY: Transactional SQL repository for group admissions (manager_admission_groups + linked admin_members, seats, subscriptions, payments).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
+import { buildSqlQuery1 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-sql.helper.js';
+import { SQL_QUERY_1, SQL_QUERY_2, SQL_QUERY_3, SQL_QUERY_4, SQL_QUERY_5, SQL_QUERY_6, SQL_QUERY_7 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-sql.constants.js';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type {
@@ -11,6 +14,8 @@ import {
   ManagerGroupAdmissionConflictException,
   ManagerGroupAdmissionNotFoundException,
 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-exceptions/manager-members-group-admission.exceptions.js';
+import { ManagerMembersGroupAdmissionRepositoryBase } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-base.repository.js';
+import { ManagerMembersGroupAdmissionRepositoryMid } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-mid.repository.js';
 
 interface GroupRow {
   id: string;
@@ -27,74 +32,11 @@ interface GroupRow {
   status: string;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-members-group-admission.repository implementation.
+ */
 @Injectable()
-export class ManagerMembersGroupAdmissionRepository {
-  private mapGroup(row: GroupRow, members?: ManagerGroupAdmissionMemberSummary[]): ManagerGroupAdmissionDomain {
-    return {
-      id: row.id,
-      branchId: row.branch_id,
-      groupName: row.group_name,
-      organizationName: row.organization_name,
-      coordinatorName: row.coordinator_name,
-      coordinatorPhone: row.coordinator_phone,
-      planId: row.plan_id,
-      memberCount: row.member_count,
-      discountMinor: Number(row.discount_minor),
-      totalFeeMinor: Number(row.total_fee_minor),
-      currency: row.currency,
-      status: row.status,
-      ...(members ? { members } : {}),
-    };
-  }
-
-  async listGroups(
-    manager: EntityManager,
-    gymId: string,
-    branchId?: string,
-  ): Promise<ManagerGroupAdmissionDomain[]> {
-    const params: unknown[] = [gymId];
-    const branchFilter = branchId ? ` AND branch_id = $2::uuid` : '';
-    if (branchId) params.push(branchId);
-
-    const rows = (await manager.query(
-      `SELECT id, branch_id, group_name, organization_name, coordinator_name, coordinator_phone,
-              plan_id, member_count, discount_minor::text, total_fee_minor::text, currency, status
-         FROM public.manager_admission_groups
-        WHERE gym_id = $1::uuid AND deleted_at IS NULL${branchFilter}
-        ORDER BY created_at DESC`,
-      params,
-    )) as GroupRow[];
-
-    return rows.map((r) => this.mapGroup(r));
-  }
-
-  async getGroupById(
-    manager: EntityManager,
-    gymId: string,
-    groupId: string,
-  ): Promise<ManagerGroupAdmissionDomain> {
-    const rows = (await manager.query(
-      `SELECT id, branch_id, group_name, organization_name, coordinator_name, coordinator_phone,
-              plan_id, member_count, discount_minor::text, total_fee_minor::text, currency, status
-         FROM public.manager_admission_groups
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, groupId],
-    )) as GroupRow[];
-
-    const group = rows[0];
-    if (!group) throw new ManagerGroupAdmissionNotFoundException('Group admission batch not found');
-
-    const members = (await manager.query(
-      `SELECT id, member_code AS "smartId", name, phone, seat_id AS "seatId", shift_id AS "shiftId", status
-         FROM public.admin_members
-        WHERE gym_id = $1::uuid AND admission_group_id = $2::uuid AND deleted_at IS NULL
-        ORDER BY created_at ASC`,
-      [gymId, groupId],
-    )) as ManagerGroupAdmissionMemberSummary[];
-
-    return this.mapGroup(group, members);
-  }
-
+export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupAdmissionRepositoryMid {
   async createGroupAdmission(
     manager: EntityManager,
     gymId: string,
@@ -116,10 +58,7 @@ export class ManagerMembersGroupAdmissionRepository {
     }
 
     const seatRows = (await manager.query(
-      `SELECT id, status
-         FROM public.admin_seats
-        WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND id = ANY($3::uuid[]) AND deleted_at IS NULL
-        FOR UPDATE`,
+      SQL_QUERY_3,
       [gymId, dto.branchId, seatIds],
     )) as Array<{ id: string; status: string }>;
 
@@ -140,15 +79,7 @@ export class ManagerMembersGroupAdmissionRepository {
     const expiryDate = expiryDt.toISOString().slice(0, 10);
 
     const insertedGroupRows = (await manager.query(
-      `INSERT INTO public.manager_admission_groups (
-        id, gym_id, branch_id, group_name, organization_name, coordinator_name,
-        coordinator_phone, plan_id, member_count, discount_minor, total_fee_minor, currency, status
-      ) VALUES (
-        $1::uuid, $2::uuid, $3::uuid, $4, $5, $6,
-        $7, $8::uuid, $9, $10::bigint, $11::bigint, $12, 'COMPLETED'
-      )
-      RETURNING id, branch_id, group_name, organization_name, coordinator_name, coordinator_phone,
-                plan_id, member_count, discount_minor::text, total_fee_minor::text, currency, status`,
+      SQL_QUERY_4,
       [
         groupId,
         gymId,
@@ -173,15 +104,7 @@ export class ManagerMembersGroupAdmissionRepository {
       const memberCode = `SM-${Math.floor(100000 + Math.random() * 900000)}`;
 
       await manager.query(
-        `INSERT INTO public.admin_members (
-          id, gym_id, branch_id, member_code, name, email, phone,
-          plan_id, shift_id, seat_id, locker_id, status, fee_status,
-          join_date, expiry_date, total_paid_minor, due_fee_minor, currency, admission_group_id
-        ) VALUES (
-          $1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7,
-          $8::uuid, $9::uuid, $10::uuid, $11::uuid, 'ACTIVE', 'PAID',
-          $12::date, $13::date, $14::bigint, 0, $15, $16::uuid
-        )`,
+        SQL_QUERY_5,
         [
           memberId,
           gymId,
@@ -226,10 +149,7 @@ export class ManagerMembersGroupAdmissionRepository {
       );
 
       await manager.query(
-        `INSERT INTO public.manager_member_subscriptions (
-          id, gym_id, branch_id, member_id, plan_id, shift_id, start_date, end_date,
-          base_amount_minor, discount_minor, total_amount_minor, paid_amount_minor, due_amount_minor, currency, status
-        ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::date, $8::date, $9::bigint, 0, $9::bigint, $9::bigint, 0, $10, 'ACTIVE')`,
+        SQL_QUERY_6,
         [
           randomUUID(),
           gymId,
@@ -257,10 +177,7 @@ export class ManagerMembersGroupAdmissionRepository {
 
     if (enrolledMembers.length > 0) {
       await manager.query(
-        `INSERT INTO public.admin_payments (
-          id, gym_id, branch_id, receipt_number, member_id, payment_date, amount_minor,
-          late_fee_minor, currency, mode, status, remark
-        ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, $7::bigint, 0, $8, $9, 'PAID', $10)`,
+        SQL_QUERY_7,
         [
           randomUUID(),
           gymId,
@@ -279,3 +196,4 @@ export class ManagerMembersGroupAdmissionRepository {
     return this.mapGroup(insertedGroupRows[0], enrolledMembers);
   }
 }
+

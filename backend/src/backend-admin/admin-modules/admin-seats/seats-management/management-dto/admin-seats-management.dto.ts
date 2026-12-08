@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Request DTOs for seats management (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 
 const SEAT_STATUS_VALUES = ['FREE', 'OCCUPIED', 'EXPIRING', 'MAINTENANCE', 'BROKEN'] as const;
@@ -85,3 +86,5 @@ export class AdminSeatsUpdateRequestDto {
   @IsDateString()
   declare lastMaintenanceDate?: string;
 }
+
+export class AdminSeatsManagementListQueryDto extends PaginationQueryDto {}

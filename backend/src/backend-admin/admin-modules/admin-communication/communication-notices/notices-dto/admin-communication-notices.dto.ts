@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Validated DTOs with Swagger metadata for communication notices.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsArray, IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import { ADMIN_NOTICE_PRIORITY_VALUES } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-constants/admin-communication-notices.constants.js';
 import type { AdminNoticePriorityType } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-domain/admin-communication-notices.domain.js';
@@ -39,3 +40,5 @@ export class AdminCommunicationNoticeCreateDto {
   @IsString({ each: true })
   channels?: string[];
 }
+
+export class AdminCommunicationNoticesListQueryDto extends PaginationQueryDto {}

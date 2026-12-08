@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Request DTOs for finance refunds (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, MinLength } from 'class-validator';
 
 export class AdminFinanceRefundCreateDto {
@@ -79,3 +80,5 @@ export class AdminFinanceRefundStatusDto {
   @MaxLength(255)
   declare rejectionReason?: string;
 }
+
+export class AdminFinanceRefundsListQueryDto extends PaginationQueryDto {}

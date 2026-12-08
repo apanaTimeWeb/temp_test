@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Validated DTOs with Swagger metadata for WhatsApp templates.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 import { ADMIN_WA_DISPATCH_MODE_VALUES } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-constants/admin-communication-whatsapp-templates.constants.js';
 import type { AdminWhatsappDispatchModeType } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-domain/admin-communication-whatsapp-templates.domain.js';
@@ -80,3 +81,5 @@ export class AdminCommunicationWhatsappTemplateUpdateDto {
   @IsIn(ADMIN_WA_DISPATCH_MODE_VALUES)
   dispatchMode?: AdminWhatsappDispatchModeType;
 }
+
+export class AdminCommunicationWhatsappTemplatesListQueryDto extends PaginationQueryDto {}

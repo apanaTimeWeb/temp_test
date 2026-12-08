@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Validated DTOs with Swagger metadata for member complaints.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import {
   ADMIN_COMPLAINT_PRIORITY_VALUES,
@@ -81,3 +82,5 @@ export class AdminCommunicationComplaintUpdateStatusDto {
   @MaxLength(1000)
   resolvedNote?: string;
 }
+
+export class AdminCommunicationComplaintsListQueryDto extends PaginationQueryDto {}

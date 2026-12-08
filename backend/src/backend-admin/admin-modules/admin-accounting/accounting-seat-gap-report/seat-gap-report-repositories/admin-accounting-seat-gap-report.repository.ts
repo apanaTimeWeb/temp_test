@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository calculating vacant/maintenance seat gap days & estimated revenue loss.
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {
@@ -21,6 +22,9 @@ interface SeatGapSqlRow {
   seat_status: string;
 }
 
+/**
+ * [Scope: TENANT_DB] admin-accounting-seat-gap-report.repository implementation.
+ */
 @Injectable()
 export class AdminAccountingSeatGapReportRepository {
   async getSeatGapReport(

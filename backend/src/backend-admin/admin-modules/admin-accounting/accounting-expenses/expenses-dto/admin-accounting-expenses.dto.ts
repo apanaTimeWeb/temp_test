@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Request DTOs for accounting expenses (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsBoolean, IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, MinLength } from 'class-validator';
 
 export class AdminAccountingExpenseCreateDto {
@@ -96,3 +97,5 @@ export class AdminAccountingExpenseApprovalDto {
   @MaxLength(255)
   declare rejectionReason?: string;
 }
+
+export class AdminAccountingExpensesListQueryDto extends PaginationQueryDto {}

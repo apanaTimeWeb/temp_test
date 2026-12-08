@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_whatsapp_logs.
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {
@@ -14,6 +15,9 @@ import {
   mapAdminWhatsappLogRow,
 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-mappers/admin-communication-whatsapp-logs.mapper.js';
 
+/**
+ * [Scope: TENANT_DB] admin-communication-whatsapp-logs.repository implementation.
+ */
 @Injectable()
 export class AdminCommunicationWhatsappLogsRepository {
   async listLogs(

@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager alumni records (manager_alumni_records).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -23,6 +24,9 @@ interface AlumniRow {
   currency: string;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-members-alumni.repository implementation.
+ */
 @Injectable()
 export class ManagerMembersAlumniRepository {
   private mapRow(row: AlumniRow): ManagerMembersAlumniDomain {

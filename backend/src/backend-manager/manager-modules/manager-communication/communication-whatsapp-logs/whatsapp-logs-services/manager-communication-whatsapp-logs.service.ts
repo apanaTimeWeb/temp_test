@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating manager WhatsApp delivery logs, CSV export, and resend.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
@@ -15,6 +16,9 @@ import { ManagerCommunicationWhatsappLogsRepository } from '@/backend-manager/ma
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * manager-communication-whatsapp-logs.service implementation.
+ */
 @Injectable()
 export class ManagerCommunicationWhatsappLogsService {
   constructor(

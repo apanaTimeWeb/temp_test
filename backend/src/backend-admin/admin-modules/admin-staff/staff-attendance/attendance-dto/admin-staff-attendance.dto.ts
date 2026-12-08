@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Validated DTOs with Swagger metadata for staff attendance, roster & leave requests.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import {
   ArrayNotEmpty,
   IsArray,
@@ -129,40 +130,4 @@ export class AdminStaffRosterUpsertDto {
   daysActive!: string[];
 }
 
-export class AdminStaffLeaveCreateDto {
-  @ApiProperty({ format: 'uuid' })
-  @IsUUID()
-  branchId!: string;
-
-  @ApiProperty({ format: 'uuid' })
-  @IsUUID()
-  staffId!: string;
-
-  @ApiProperty({ example: '2026-12-10' })
-  @IsDateString()
-  fromDate!: string;
-
-  @ApiProperty({ example: '2026-12-12' })
-  @IsDateString()
-  toDate!: string;
-
-  @ApiProperty({ enum: ADMIN_STAFF_LEAVE_TYPE_VALUES })
-  @IsIn(ADMIN_STAFF_LEAVE_TYPE_VALUES)
-  leaveType!: AdminStaffLeaveType;
-
-  @ApiProperty({ example: 3 })
-  @IsInt()
-  @Min(1)
-  daysCount!: number;
-
-  @ApiProperty({ example: 'Family function out of station' })
-  @IsString()
-  @MaxLength(255)
-  reason!: string;
-}
-
-export class AdminStaffLeaveDecisionDto {
-  @ApiProperty({ enum: ADMIN_STAFF_LEAVE_DECISION_VALUES })
-  @IsIn(ADMIN_STAFF_LEAVE_DECISION_VALUES)
-  status!: 'APPROVED' | 'REJECTED';
-}
+export { AdminStaffLeaveCreateDto, AdminStaffLeaveDecisionDto, AdminStaffAttendanceListQueryDto } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-dto/admin-staff-attendance-extra.dto.js';

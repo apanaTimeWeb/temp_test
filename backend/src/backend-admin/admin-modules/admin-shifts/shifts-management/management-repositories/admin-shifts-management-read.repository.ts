@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Read repository for TENANT_DB admin_shifts (Rule 7, 39A).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type { AdminShiftsManagementDomain } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-domain/admin-shifts-management.domain.js';

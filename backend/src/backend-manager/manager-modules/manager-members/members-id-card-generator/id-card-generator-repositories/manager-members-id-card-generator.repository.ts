@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager member ID cards (manager_member_id_cards).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -24,6 +25,9 @@ interface IdCardRow {
   status: string;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-members-id-card-generator.repository implementation.
+ */
 @Injectable()
 export class ManagerMembersIdCardGeneratorRepository {
   private mapRow(row: IdCardRow): ManagerMemberIdCardDomain {

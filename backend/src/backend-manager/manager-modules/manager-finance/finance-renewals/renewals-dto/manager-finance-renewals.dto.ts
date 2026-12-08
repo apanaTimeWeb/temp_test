@@ -1,9 +1,10 @@
 // RESPONSIBILITY: Validated DTOs for manager membership renewals.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { Type } from 'class-transformer';
 import { IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Min } from 'class-validator';
 
-export class ManagerFinanceRenewalsListQueryDto {
+export class ManagerFinanceRenewalsListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsUUID('4')

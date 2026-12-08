@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating member blacklist & ban revocation.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
@@ -18,6 +19,9 @@ import { AdminMembersBlacklistRepository } from '@/backend-admin/admin-modules/a
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * admin-members-blacklist.service implementation.
+ */
 @Injectable()
 export class AdminMembersBlacklistService {
   constructor(

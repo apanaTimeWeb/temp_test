@@ -1,5 +1,12 @@
 // RESPONSIBILITY: Query & command controllers for accounting expenses (Rule 48).
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { mapAdminAccountingExpensesListToRag } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-mappers/admin-accounting-expenses-rag.mapper.js';
+import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_ACCOUNTING_EXPENSES_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-constants/admin-accounting-expenses.constants.js';
@@ -14,6 +21,8 @@ import {
 import { AdminAccountingExpensesService } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-services/admin-accounting-expenses.service.js';
 
 @ApiTags('Admin Accounting - Expenses')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/accounting/expenses')
 export class AdminAccountingExpensesQueryController {
   constructor(private readonly service: AdminAccountingExpensesService) {}
@@ -25,7 +34,7 @@ export class AdminAccountingExpensesQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   listExpenses(
-    @Headers('x-library-id') gymId?: string,
+    @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain[]>> {
     return this.service.listExpenses(gymId, branchId);
@@ -36,23 +45,27 @@ export class AdminAccountingExpensesQueryController {
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
   @ApiOperation({ summary: 'List expense categories' })
   @ApiHeader({ name: 'x-library-id', required: true })
-  listCategories(@Headers('x-library-id') gymId?: string): Promise<ApiSuccess<AdminAccountingExpenseCategoryDomain[]>> {
+  listCategories(@AdminTenantId() gymId?: string): Promise<ApiSuccess<AdminAccountingExpenseCategoryDomain[]>> {
     return this.service.listCategories(gymId);
   }
 }
 
 @ApiTags('Admin Accounting - Expenses')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/accounting/expenses')
 export class AdminAccountingExpensesCommandController {
   constructor(private readonly service: AdminAccountingExpensesService) {}
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
   @ApiOperation({ summary: 'Record an operating expense' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createExpense(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminAccountingExpenseCreateDto,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
     return this.service.createExpense(gymId, body);
@@ -65,7 +78,7 @@ export class AdminAccountingExpensesCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   approveOrReject(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminAccountingExpenseApprovalDto,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {

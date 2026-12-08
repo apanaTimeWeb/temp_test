@@ -1,8 +1,10 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_daily_settlements (Rule 7).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminAccountingDailySettlementDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-domain/admin-accounting-daily-settlement.domain.js';
+import { AdminAccountingDailySettlementRepositoryBase } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement-base.repository.js';
 
 interface SettlementRow {
   id: string; gym_id: string; branch_id: string; settlement_date: string; shift_name: string;
@@ -15,133 +17,7 @@ interface SettlementRow {
 }
 
 @Injectable()
-export class AdminAccountingDailySettlementRepository {
-  private mapRow(r: SettlementRow): AdminAccountingDailySettlementDomain {
-    return {
-      id: r.id,
-      gymId: r.gym_id,
-      branchId: r.branch_id,
-      settlementDate: r.settlement_date,
-      shiftName: r.shift_name,
-      managerId: r.manager_id,
-      managerName: r.manager_name,
-      openingCashMinor: String(r.opening_cash_minor),
-      cashCollectedMinor: String(r.cash_collected_minor),
-      upiCollectedMinor: String(r.upi_collected_minor),
-      expensesPaidMinor: String(r.expenses_paid_minor),
-      expectedClosingCashMinor: String(r.expected_closing_cash_minor),
-      actualHandoverCashMinor: String(r.actual_handover_cash_minor),
-      differenceMinor: String(r.difference_minor),
-      currency: r.currency,
-      bankDepositSlipUrl: r.bank_deposit_slip_url,
-      bankReferenceNumber: r.bank_reference_number,
-      managerNotes: r.manager_notes,
-      adminNotes: r.admin_notes,
-      status: r.status,
-      resolutionAction: r.resolution_action,
-      approvedBy: r.approved_by,
-      approvedAt: r.approved_at ? (r.approved_at instanceof Date ? r.approved_at.toISOString() : String(r.approved_at)) : null,
-      createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
-    };
-  }
-
-  /**
-   * [Scope: TENANT_DB] Lists daily settlements for tenant/branch.
-   */
-  async listByGymId(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminAccountingDailySettlementDomain[]> {
-    const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, settlement_date::text AS settlement_date,
-              shift_name, manager_id::text AS manager_id, manager_name, opening_cash_minor::text AS opening_cash_minor,
-              cash_collected_minor::text AS cash_collected_minor, upi_collected_minor::text AS upi_collected_minor,
-              expenses_paid_minor::text AS expenses_paid_minor, expected_closing_cash_minor::text AS expected_closing_cash_minor,
-              actual_handover_cash_minor::text AS actual_handover_cash_minor, difference_minor::text AS difference_minor,
-              currency, bank_deposit_slip_url, bank_reference_number, manager_notes, admin_notes,
-              status, resolution_action, approved_by, approved_at, created_at
-       FROM public.admin_daily_settlements
-       WHERE gym_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
-       ORDER BY settlement_date DESC, created_at DESC LIMIT 200`,
-      [gymId, branchId ?? null],
-    )) as SettlementRow[];
-    return rows.map((r) => this.mapRow(r));
-  }
-
-  /**
-   * [Scope: TENANT_DB] Loads single settlement by ID.
-   */
-  async getById(manager: EntityManager, gymId: string, settlementId: string): Promise<AdminAccountingDailySettlementDomain | null> {
-    const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, settlement_date::text AS settlement_date,
-              shift_name, manager_id::text AS manager_id, manager_name, opening_cash_minor::text AS opening_cash_minor,
-              cash_collected_minor::text AS cash_collected_minor, upi_collected_minor::text AS upi_collected_minor,
-              expenses_paid_minor::text AS expenses_paid_minor, expected_closing_cash_minor::text AS expected_closing_cash_minor,
-              actual_handover_cash_minor::text AS actual_handover_cash_minor, difference_minor::text AS difference_minor,
-              currency, bank_deposit_slip_url, bank_reference_number, manager_notes, admin_notes,
-              status, resolution_action, approved_by, approved_at, created_at
-       FROM public.admin_daily_settlements
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, settlementId],
-    )) as SettlementRow[];
-    return rows[0] ? this.mapRow(rows[0]) : null;
-  }
-
-  /**
-   * [Scope: TENANT_DB] Aggregates daily settlement KPIs for a gym/branch.
-   */
-  async getKpis(
-    manager: EntityManager,
-    gymId: string,
-    branchId?: string,
-  ): Promise<{
-    totalSettlements: number;
-    pendingApprovalCount: number;
-    approvedCount: number;
-    discrepancyCount: number;
-    totalCashCollectedMinor: string;
-    totalUpiCollectedMinor: string;
-    totalDifferenceMinor: string;
-    currency: string;
-  }> {
-    const rows = (await manager.query(
-      `SELECT
-         COUNT(*)::int AS total_settlements,
-         COUNT(*) FILTER (WHERE status = 'PENDING_APPROVAL')::int AS pending_approval_count,
-         COUNT(*) FILTER (WHERE status = 'APPROVED')::int AS approved_count,
-         COUNT(*) FILTER (WHERE status = 'DISCREPANCY_FLAGGED')::int AS discrepancy_count,
-         COALESCE(SUM(cash_collected_minor), 0)::text AS total_cash_collected_minor,
-         COALESCE(SUM(upi_collected_minor), 0)::text AS total_upi_collected_minor,
-         COALESCE(SUM(difference_minor), 0)::text AS total_difference_minor
-       FROM public.admin_daily_settlements
-       WHERE gym_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL`,
-      [gymId, branchId ?? null],
-    )) as Array<{
-      total_settlements: number;
-      pending_approval_count: number;
-      approved_count: number;
-      discrepancy_count: number;
-      total_cash_collected_minor: string;
-      total_upi_collected_minor: string;
-      total_difference_minor: string;
-    }>;
-    const r = rows[0] ?? {
-      total_settlements: 0,
-      pending_approval_count: 0,
-      approved_count: 0,
-      discrepancy_count: 0,
-      total_cash_collected_minor: '0',
-      total_upi_collected_minor: '0',
-      total_difference_minor: '0',
-    };
-    return {
-      totalSettlements: r.total_settlements,
-      pendingApprovalCount: r.pending_approval_count,
-      approvedCount: r.approved_count,
-      discrepancyCount: r.discrepancy_count,
-      totalCashCollectedMinor: r.total_cash_collected_minor,
-      totalUpiCollectedMinor: r.total_upi_collected_minor,
-      totalDifferenceMinor: r.total_difference_minor,
-      currency: 'INR',
-    };
-  }
+export class AdminAccountingDailySettlementRepository extends AdminAccountingDailySettlementRepositoryBase {
 
   /**
    * [Scope: TENANT_DB] Creates a daily cash settlement record and computes expected closing & difference server-side.
@@ -183,6 +59,7 @@ export class AdminAccountingDailySettlementRepository {
     if (!rows[0]) throw new Error('SETTLEMENT_INSERT_EMPTY_RESULT');
     return this.mapRow(rows[0]);
   }
+
 
   /**
    * [Scope: TENANT_DB] Verifies and approves/flags a settlement record.

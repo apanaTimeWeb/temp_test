@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager members directory queries, CSV export, and updates.
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {
@@ -33,6 +34,9 @@ interface MemberRow {
   documents: ManagerMembersDirectoryDocumentDomain[] | null;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-members-directory.repository implementation.
+ */
 @Injectable()
 export class ManagerMembersDirectoryRepository {
   private mapStatus(raw: string): ManagerMembersDirectoryUiStatus {

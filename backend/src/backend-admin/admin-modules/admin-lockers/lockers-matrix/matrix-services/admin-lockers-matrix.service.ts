@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating locker matrix queries & allotments.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
@@ -19,6 +20,9 @@ import { AdminLockersMatrixRepository } from '@/backend-admin/admin-modules/admi
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * admin-lockers-matrix.service implementation.
+ */
 @Injectable()
 export class AdminLockersMatrixService {
   constructor(

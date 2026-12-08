@@ -1,5 +1,6 @@
 // RESPONSIBILITY: DTOs for admin support tickets (Rule 37, Rule 116).
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 
 export class AdminSettingsSupportCreateTicketDto {
@@ -28,3 +29,5 @@ export class AdminSettingsSupportCreateTicketDto {
   @IsIn(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'])
   declare priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 }
+
+export class AdminSettingsSupportListQueryDto extends PaginationQueryDto {}

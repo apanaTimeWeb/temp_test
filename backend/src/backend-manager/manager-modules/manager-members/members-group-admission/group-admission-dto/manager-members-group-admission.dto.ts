@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Validated DTOs for manager group admission.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
@@ -94,7 +95,7 @@ export class CreateManagerGroupAdmissionDto {
   members!: GroupAdmissionMemberItemDto[];
 }
 
-export class ManagerGroupAdmissionListQueryDto {
+export class ManagerGroupAdmissionListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsUUID('4')

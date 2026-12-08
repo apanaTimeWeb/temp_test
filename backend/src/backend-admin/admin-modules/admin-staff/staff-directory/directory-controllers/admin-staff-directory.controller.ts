@@ -1,5 +1,12 @@
 // RESPONSIBILITY: Query & command controllers for staff directory (Rule 48).
-import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { mapAdminStaffDirectoryListToRag } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-mappers/admin-staff-directory-rag.mapper.js';
+import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_STAFF_DIRECTORY_RATE_TIER } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
@@ -11,6 +18,8 @@ import {
 import { AdminStaffDirectoryService } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-services/admin-staff-directory.service.js';
 
 @ApiTags('Admin Staff - Directory')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller(['api/v1/admin/staff_users', 'api/v1/admin/staff'])
 export class AdminStaffDirectoryQueryController {
   constructor(private readonly service: AdminStaffDirectoryService) {}
@@ -24,7 +33,7 @@ export class AdminStaffDirectoryQueryController {
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'roleLabel', required: false })
   listStaff(
-    @Headers('x-library-id') gymId?: string,
+    @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('status') status?: string,
     @Query('roleLabel') roleLabel?: string,
@@ -39,7 +48,7 @@ export class AdminStaffDirectoryQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   getStaffById(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
     return this.service.getStaffById(gymId, id);
@@ -47,17 +56,21 @@ export class AdminStaffDirectoryQueryController {
 }
 
 @ApiTags('Admin Staff - Directory')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller(['api/v1/admin/staff_users', 'api/v1/admin/staff'])
 export class AdminStaffDirectoryCommandController {
   constructor(private readonly service: AdminStaffDirectoryService) {}
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Create a staff / branch manager profile' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createStaff(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminStaffDirectoryCreateDto,
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
     return this.service.createStaff(gymId, body);
@@ -70,7 +83,7 @@ export class AdminStaffDirectoryCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateStaff(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminStaffDirectoryUpdateDto,
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
@@ -84,7 +97,7 @@ export class AdminStaffDirectoryCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteStaff(
-    @Headers('x-library-id') gymId: string | undefined,
+    @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
     return this.service.deleteStaff(gymId, id);

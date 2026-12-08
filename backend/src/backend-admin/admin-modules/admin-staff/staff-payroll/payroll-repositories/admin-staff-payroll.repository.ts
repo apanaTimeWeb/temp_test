@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Parameterized SQL repository for monthly staff payroll generation, slips & disbursal.
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type { AdminStaffPayrollDomain } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-domain/admin-staff-payroll.domain.js';
@@ -9,6 +10,9 @@ import {
 } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-exceptions/admin-staff-payroll.exceptions.js';
 import { type AdminStaffPayrollSqlRow, mapAdminPayrollRowToDomain } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-mappers/admin-staff-payroll.mapper.js';
 
+/**
+ * [Scope: TENANT_DB] admin-staff-payroll.repository implementation.
+ */
 @Injectable()
 export class AdminStaffPayrollRepository {
   async listPayrolls(

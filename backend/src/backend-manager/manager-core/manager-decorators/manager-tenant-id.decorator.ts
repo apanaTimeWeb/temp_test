@@ -1,12 +1,19 @@
-// RESPONSIBILITY: Extracts tenant UUID strictly from the x-library-id header.
+// RESPONSIBILITY: Extracts verified TenantContext libraryId from JWT claims (Rule 0G, Rule 83).
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
+
+export interface ManagerTenantContext {
+  readonly libraryId: string;
+  readonly actorId?: string;
+  readonly branchId?: string;
+  readonly roles: readonly string[];
+}
 
 export const ManagerTenantId = createParamDecorator(
   (_data: unknown, ctx: ExecutionContext): string | undefined => {
     const request = ctx.switchToHttp().getRequest<{
-      headers?: Record<string, string | string[] | undefined>;
+      tenantContext?: ManagerTenantContext;
+      user?: { libraryId?: string; tenantId?: string };
     }>();
-    const raw = request?.headers?.['x-library-id'];
-    return Array.isArray(raw) ? raw[0] : raw;
+    return request?.tenantContext?.libraryId ?? request?.user?.libraryId ?? request?.user?.tenantId;
   },
 );

@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating seat CRUD & validation.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
@@ -23,6 +24,9 @@ import { AdminSeatsManagementWriteRepository } from '@/backend-admin/admin-modul
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * admin-seats-management.service implementation.
+ */
 @Injectable()
 export class AdminSeatsManagementService {
   constructor(

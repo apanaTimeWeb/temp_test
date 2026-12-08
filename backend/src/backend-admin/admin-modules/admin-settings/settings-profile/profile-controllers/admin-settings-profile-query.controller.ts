@@ -1,6 +1,11 @@
 // RESPONSIBILITY: Query controller for admin profile settings (Rule 48, Rule 116).
 // FLOW: GET /api/v1/admin/settings/profile -> AdminSettingsProfileQueryController -> Service
-import { Controller, Get, Headers, HttpCode, HttpStatus, SetMetadata } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { mapAdminSettingsProfileListToRag } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-mappers/admin-settings-profile-rag.mapper.js';
+import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
+import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
+import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
+import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_SETTINGS_PROFILE_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile.constants.js';
@@ -8,6 +13,8 @@ import { AdminSettingsProfileResponseDto } from '@/backend-admin/admin-modules/a
 import { AdminSettingsProfileService } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-services/admin-settings-profile.service.js';
 
 @ApiTags('Admin Settings - Profile')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'LIBRARY_OWNER')
 @Controller('api/v1/admin/settings/profile')
 export class AdminSettingsProfileQueryController {
   constructor(private readonly service: AdminSettingsProfileService) {}
@@ -18,7 +25,7 @@ export class AdminSettingsProfileQueryController {
   @ApiOperation({ summary: 'Get admin library profile and SaaS subscription metadata' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Tenant library UUID' })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsProfileResponseDto })
-  getProfile(@Headers('x-library-id') gymId?: string): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
+  getProfile(@AdminTenantId() gymId?: string): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
     return this.service.getProfile(gymId);
   }
 }

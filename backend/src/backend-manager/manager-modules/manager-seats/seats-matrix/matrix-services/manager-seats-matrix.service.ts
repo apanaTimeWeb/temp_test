@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Service orchestrating manager seats matrix reads, allocations, and releases.
+// FLOW: Controller -> Service -> Repository
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
@@ -21,6 +22,9 @@ import { ManagerSeatsMatrixRepository } from '@/backend-manager/manager-modules/
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * manager-seats-matrix.service implementation.
+ */
 @Injectable()
 export class ManagerSeatsMatrixService {
   constructor(

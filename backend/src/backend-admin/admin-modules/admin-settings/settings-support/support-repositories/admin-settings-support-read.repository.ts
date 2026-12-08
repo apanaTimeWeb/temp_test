@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Read repository for TENANT_DB admin_support_tickets (Rule 7, 39A).
+// FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type { AdminSettingsSupportTicketDomain } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-domain/admin-settings-support.domain.js';
