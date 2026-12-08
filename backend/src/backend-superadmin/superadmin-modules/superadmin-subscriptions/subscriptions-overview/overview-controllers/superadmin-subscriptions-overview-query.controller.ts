@@ -1,5 +1,7 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
-import { Controller, Get, Headers, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, Query, Req, UseGuards } from '@nestjs/common';
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -14,6 +16,7 @@ import type { SuperadminActorContext } from '@/backend-superadmin/superadmin-mod
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@ApiTags('Superadmin - subscriptions-overview')
 @Controller(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX)
 export class SuperadminSubscriptionsOverviewQueryController {
   constructor(
@@ -22,59 +25,48 @@ export class SuperadminSubscriptionsOverviewQueryController {
     private readonly historyService: SuperadminSubscriptionsOverviewSubscriptionHistoryService,
   ) {}
 
+  @ApiOperation({ summary: 'GET subscriptions-overview (root)' })
   @Get()
   list(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Query() query: Record<string, unknown>,
   
     @Query('format') format?: string) {
     if (format === 'rag') {
-      return Promise.resolve(this.listQueryService.execute(this.extractActor(headers), query)).then((res) => ({ format: 'rag', data: res }));
+      return Promise.resolve(this.listQueryService.execute(this.extractActor(req), query)).then((res) => ({ format: 'rag', data: res }));
     }
-    return this.listQueryService.execute(this.extractActor(headers), query);
+    return this.listQueryService.execute(this.extractActor(req), query);
   }
 
+  @ApiOperation({ summary: 'GET subscriptions-overview (summary)' })
   @Get('summary')
-  summary(@Headers() headers: Record<string, string | undefined>) {
-    return this.summaryQueryService.execute(this.extractActor(headers));
+  summary(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return this.summaryQueryService.execute(this.extractActor(req));
   }
 
+  @ApiOperation({ summary: 'GET subscriptions-overview (:subscriptionId)' })
   @Get(':subscriptionId')
   detail(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Param('subscriptionId') subscriptionId: string,
   ) {
-    return this.listQueryService.findDetail(this.extractActor(headers), subscriptionId);
+    return this.listQueryService.findDetail(this.extractActor(req), subscriptionId);
   }
 
+  @ApiOperation({ summary: 'GET subscriptions-overview (:subscriptionId/history)' })
   @Get(':subscriptionId/history')
   history(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Param('subscriptionId') subscriptionId: string,
     @Query('limit') limit?: string,
   ) {
-    return this.historyService.execute(this.extractActor(headers), {
+    return this.historyService.execute(this.extractActor(req), {
       subscriptionId,
       limit: limit ? Number(limit) : 25,
     });
   }
 
-  private extractActor(headers: Record<string, string | undefined>): SuperadminActorContext {
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : [
-          SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.VIEW,
-          SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.DETAIL,
-          SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.HISTORY,
-        ];
-    return {
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      sessionId: headers['x-session-id'] ?? 'session-default',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-      requestId: headers['x-request-id'] ?? 'req-default',
-      ipAddress: headers['x-forwarded-for'] ?? null,
-    };
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
   }
 }

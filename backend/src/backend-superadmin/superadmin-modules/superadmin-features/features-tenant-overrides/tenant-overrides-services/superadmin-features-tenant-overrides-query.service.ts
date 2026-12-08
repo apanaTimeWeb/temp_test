@@ -1,3 +1,4 @@
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 // FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
@@ -22,16 +23,10 @@ export class SuperadminFeaturesTenantOverridesQueryService {
   constructor(private readonly repository: SuperadminFeaturesTenantOverridesSearchRepository) {}
 
   private assertAuth(actor: TenantOverridesActorContext, perm: string): void {
-    if (
-      !actor?.actorId ||
-      (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') ||
-      !actor.permissions.includes(perm)
-    ) {
-      throw new SuperadminTenantOverridesForbiddenException();
-    }
+    assertSuperadminActor(actor, perm, 'FEATURES.TENANT_OVERRIDES.FORBIDDEN');
   }
 
-  list(actor: TenantOverridesActorContext, tenantId?: string) {
+  list(actor: TenantOverridesActorContext, tenantId?: string): { total: number; items: readonly TenantModuleOverrideRecord[] } {
     this.assertAuth(actor, SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS.VIEW);
     const items = this.repository.list(tenantId);
     return { total: items.length, items };

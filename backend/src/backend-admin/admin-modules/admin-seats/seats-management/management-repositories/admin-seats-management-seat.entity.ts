@@ -1,8 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for physical study seats and shift association.
 // FLOW: AdminSeatsManagementRepository -> AdminSeatsManagementSeatEntity -> PostgreSQL (admin_seats).
-import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
+import { Column, Entity, Index, Unique } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { AdminShiftsManagementShiftEntity } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-repositories/admin-shifts-management-shift.entity.js';
 
 export enum AdminSeatStatus {
   FREE = 'FREE',
@@ -28,9 +27,6 @@ export class AdminSeatsManagementSeatEntity extends BaseBranchScopedEntity {
   @Column({ name: 'shift_id', type: 'uuid', nullable: true, comment: 'Optional default shift reference.' })
   declare shiftId: string | null;
 
-  @ManyToOne(() => AdminShiftsManagementShiftEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'shift_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_seats_shift_id' })
-  declare shift?: AdminShiftsManagementShiftEntity | null;
 
   @Column({ name: 'status', type: 'enum', enum: AdminSeatStatus, default: AdminSeatStatus.FREE, comment: 'Current seat occupancy status.' })
   declare status: AdminSeatStatus;

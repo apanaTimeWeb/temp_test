@@ -1,3 +1,4 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
 ﻿import { Body, Controller, Header, Inject, InternalServerErrorException, Param, Post, Put, Req, Res, UseFilters, UseGuards } from '@nestjs/common';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -12,6 +13,7 @@ type Request = { headers: Record<string, string|undefined>; socket: { remoteAddr
 type Response = { setHeader(key: string,value: string): void };
 
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@ApiTags('Superadmin - libraries-overview')
 @Controller('api/v1/superadmin/libraries/directory')
 @UseGuards(CorePlatformJwtGuard)
 @UseFilters(CoreApiExceptionFilter)
@@ -41,24 +43,28 @@ export class LibraryDirectoryCommandController {
     }
   }
 
+  @ApiOperation({ summary: 'POST libraries-overview (root)' })
   @Post()
   @Header('Cache-Control','no-store')
   create(@Req() req: Request,@Body() body: unknown,@Res({passthrough:true}) res: Response) {
     return this.execute('create',undefined,req,body,res);
   }
 
+  @ApiOperation({ summary: 'PUT libraries-overview (:id)' })
   @Put(':id')
   @Header('Cache-Control','no-store')
   replace(@Param('id') id: string,@Req() req: Request,@Body() body: unknown,@Res({passthrough:true}) res: Response) {
     return this.execute('replace',id,req,body,res);
   }
 
+  @ApiOperation({ summary: 'PUT libraries-overview (:id/status)' })
   @Put(':id/status')
   @Header('Cache-Control','no-store')
   setStatus(@Param('id') id: string,@Req() req: Request,@Body() body: unknown,@Res({passthrough:true}) res: Response) {
     return this.execute('status',id,req,body,res);
   }
 
+  @ApiOperation({ summary: 'PUT libraries-overview (:id/settings)' })
   @Put(':id/settings')
   @Header('Cache-Control','no-store')
   setSettings(@Param('id') id: string,@Req() req: Request,@Body() body: unknown,@Res({passthrough:true}) res: Response) {

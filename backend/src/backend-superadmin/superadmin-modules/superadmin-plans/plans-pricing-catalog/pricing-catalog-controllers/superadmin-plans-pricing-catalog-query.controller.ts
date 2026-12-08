@@ -1,3 +1,4 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // RESPONSIBILITY: Nest CQRS query routes; delegates all logic to the owner boundary.
 // FLOW: HTTP -> Controller -> Service
 import { Controller, Get, Inject, Param, Query, Req, Res, UseFilters, UseGuards } from '@nestjs/common';
@@ -8,11 +9,14 @@ import {SuperadminPlansPricingCatalogHttpBoundary} from '@/backend-superadmin/su
 type Request={headers:Record<string,unknown>;socket:{remoteAddress?:string}};
 type Response={setHeader(name:string,value:string):void;status(code:number):{json(body:unknown):void;send(body:string):void}};
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@ApiTags('Superadmin - plans-pricing-catalog')
 @Controller('api/v1/superadmin/plans/catalog')
 @UseGuards(CorePlatformJwtGuard)
 @UseFilters(CoreApiExceptionFilter)
 export class SuperadminPlansPricingCatalogQueryController {
  constructor(@Inject(SuperadminPlansPricingCatalogHttpBoundary) private readonly boundary:SuperadminPlansPricingCatalogHttpBoundary){}
+ @ApiOperation({ summary: 'GET plans-pricing-catalog (root)' })
  @Get() async list(@Req() req:Request,@Query() query:unknown,@Res() res:Response):Promise<void>{const result=await this.boundary.list({authorization:req.headers.authorization,peerIp:req.socket.remoteAddress},query);for(const [name,value] of Object.entries(result.headers))res.setHeader(name,value);const response=res.status(result.statusCode);if(typeof result.body==='string')response.send(result.body);else response.json(result.body);}
+ @ApiOperation({ summary: 'GET plans-pricing-catalog (:id)' })
  @Get(':id') async detail(@Req() req:Request,@Param('id') id:string,@Query() query:unknown,@Res() res:Response):Promise<void>{const result=await this.boundary.detail({authorization:req.headers.authorization,peerIp:req.socket.remoteAddress},id,query);for(const [name,value] of Object.entries(result.headers))res.setHeader(name,value);const response=res.status(result.statusCode);if(typeof result.body==='string')response.send(result.body);else response.json(result.body);}
 }

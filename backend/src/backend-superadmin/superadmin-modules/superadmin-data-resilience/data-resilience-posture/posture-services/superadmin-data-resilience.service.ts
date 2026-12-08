@@ -1,3 +1,4 @@
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 // FLOW: Controller -> Service -> Repository
 import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import {
@@ -21,13 +22,7 @@ export class SuperadminDataResilienceService {
     roleId: string;
     permissions: readonly string[];
   }): DataResiliencePostureRecord {
-    if (
-      !actor?.actorId ||
-      (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') ||
-      !actor.permissions.includes('superadmin.data_resilience.view')
-    ) {
-      throw new ForbiddenException('DATA_RESILIENCE.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.data_resilience.view', 'DATA_RESILIENCE.FORBIDDEN');
     return this.repo.getPosture();
   }
 }

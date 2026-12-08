@@ -1,3 +1,4 @@
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 // FLOW: Controller -> Service -> Repository
 import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import type { SuperadminSecurityAuditLogItemDto } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-dto/superadmin-security-audit-logs-query.dto.js';
@@ -22,13 +23,7 @@ export class SuperadminSecurityAuditLogsService {
   }
 
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }, format?: 'json' | 'rag') {
-    if (
-      !actor?.actorId ||
-      (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') ||
-      !actor.permissions.includes('superadmin.security.audit_logs.view')
-    ) {
-      throw new ForbiddenException('SECURITY.AUDIT_LOGS.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.security.audit_logs.view', 'SECURITY.AUDIT_LOGS.FORBIDDEN');
     return mapSecurityAuditLogsResponse(this.store.findAll(), format);
   }
 }

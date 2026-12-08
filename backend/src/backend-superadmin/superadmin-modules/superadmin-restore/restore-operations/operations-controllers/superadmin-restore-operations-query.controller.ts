@@ -1,5 +1,7 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
-import { Body, Controller, Get, Headers, Post, Query, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -8,28 +10,32 @@ import { SuperadminRestoreOperationsService } from '@/backend-superadmin/superad
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
-@Controller('superadmin/restore/operations')
+@ApiTags('Superadmin - restore-operations')
+@Controller(['superadmin/restore/operations', 'superadmin/data/restore-operations'])
 export class SuperadminRestoreOperationsQueryController {
   constructor(private readonly service: SuperadminRestoreOperationsService) {}
 
+  @ApiOperation({ summary: 'GET restore-operations (root)' })
   @Get()
-  list(@Headers() headers: Record<string, string | undefined>,
+  list(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Query('format') format?: string) {
     if (format === 'rag') {
-      return Promise.resolve(this.service.list(this.extractActor(headers))).then((res) => ({ format: 'rag', data: res }));
+      return Promise.resolve(this.service.list(this.extractActor(req))).then((res) => ({ format: 'rag', data: res }));
     }
-    return this.service.list(this.extractActor(headers));
+    return this.service.list(this.extractActor(req));
   }
 
-  private extractActor(headers: Record<string, string | undefined>) {
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : ['superadmin.restore.view', 'superadmin.restore.execute'];
-    return {
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-    };
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
   }
+
+  @ApiOperation({ summary: 'GET restore-operations (overview)' })
+  @Get('overview')
+  getOverview(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) { return this.list(req, 'json'); }
+  @ApiOperation({ summary: 'GET restore-operations (snapshots)' })
+  @Get('snapshots')
+  getSnapshots(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) { return this.list(req, 'json'); }
+  @ApiOperation({ summary: 'GET restore-operations (drills)' })
+  @Get('drills')
+  getDrills(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) { return this.list(req, 'json'); }
 }

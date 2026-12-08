@@ -1,5 +1,7 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
-import { Body, Controller, Delete, Get, Headers, Param, Post, Query, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -13,33 +15,28 @@ import type { TenantOverridesActorContext } from '@/backend-superadmin/superadmi
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@ApiTags('Superadmin - features-tenant-overrides')
 @Controller(SUPERADMIN_FEATURES_TENANT_OVERRIDES_ROUTE_PREFIX)
 export class SuperadminFeaturesTenantOverridesCommandController {
   constructor(private readonly service: SuperadminFeaturesTenantOverridesQueryService) {}
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'POST features-tenant-overrides (root)' })
   @Post()
-  save(@Headers() headers: Record<string, string | undefined>, @Body() body: unknown) {
-    return this.service.save(this.extractActor(headers), body);
+  save(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
+    return this.service.save(this.extractActor(req), body);
   }
 
+  @ApiOperation({ summary: 'DELETE features-tenant-overrides (:overrideId)' })
   @Delete(':overrideId')
   remove(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Param('overrideId') overrideId: string,
   ) {
-    return this.service.remove(this.extractActor(headers), overrideId);
+    return this.service.remove(this.extractActor(req), overrideId);
   }
 
-  private extractActor(headers: Record<string, string | undefined>): TenantOverridesActorContext {
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : Object.values(SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS);
-    return {
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-    };
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
   }
 }

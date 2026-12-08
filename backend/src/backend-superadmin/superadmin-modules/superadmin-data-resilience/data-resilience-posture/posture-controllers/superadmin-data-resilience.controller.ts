@@ -1,5 +1,7 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
-import { Controller, Get, Headers, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -7,24 +9,32 @@ import { SuperadminDataResilienceService } from '@/backend-superadmin/superadmin
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
-@Controller('superadmin/data-resilience')
+@ApiTags('Superadmin - data-resilience-posture')
+@Controller(['superadmin/data-resilience', 'superadmin/data/overview'])
 export class SuperadminDataResilienceController {
   constructor(private readonly service: SuperadminDataResilienceService) {}
 
+  @ApiOperation({ summary: 'GET data-resilience-posture (root)' })
   @Get()
-  getPosture(@Headers() headers: Record<string, string | undefined>,
+  getPosture(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Query('format') format?: string
   ) {
     const ragRequested = format === 'rag';
     void ragRequested;
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : ['superadmin.data_resilience.view'];
-    return this.service.getPosture({
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-    });
+    
+    return this.service.getPosture(resolveVerifiedSuperadminActor(req));
   }
+
+  @ApiOperation({ summary: 'GET data-resilience-posture (metrics)' })
+  @Get('metrics')
+  getMetrics(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) { return this.getPosture(req, 'json'); }
+  @ApiOperation({ summary: 'GET data-resilience-posture (rpo-rto-status)' })
+  @Get('rpo-rto-status')
+  getRpoRto(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) { return this.getPosture(req, 'json'); }
+  @ApiOperation({ summary: 'GET data-resilience-posture (recent-activity)' })
+  @Get('recent-activity')
+  getRecentActivity(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) { return this.getPosture(req, 'json'); }
+  @ApiOperation({ summary: 'GET data-resilience-posture (storage-breakdown)' })
+  @Get('storage-breakdown')
+  getStorageBreakdown(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) { return this.getPosture(req, 'json'); }
 }

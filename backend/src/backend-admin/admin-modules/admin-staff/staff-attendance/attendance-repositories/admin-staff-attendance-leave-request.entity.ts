@@ -1,8 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for staff leave requests.
 // FLOW: AdminStaffAttendanceRepository -> AdminStaffAttendanceLeaveRequestEntity -> PostgreSQL (admin_staff_leave_requests).
-import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { AdminStaffDirectoryStaffEntity } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-staff.entity.js';
 
 export enum AdminStaffLeaveStatus {
   PENDING = 'PENDING',
@@ -28,9 +27,6 @@ export class AdminStaffAttendanceLeaveRequestEntity extends BaseBranchScopedEnti
   @Column({ name: 'staff_id', type: 'uuid', comment: 'Staff member FK.' })
   declare staffId: string;
 
-  @ManyToOne(() => AdminStaffDirectoryStaffEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'staff_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_stf_lv_staff_id' })
-  declare staff?: AdminStaffDirectoryStaffEntity;
 
   @Column({ name: 'from_date', type: 'date', comment: 'YYYY-MM-DD leave start date.' })
   declare fromDate: string;

@@ -1,5 +1,7 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
-import { Controller, Get, Headers, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -12,32 +14,25 @@ import type { UsersDirectoryActorContext } from '@/backend-superadmin/superadmin
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@ApiTags('Superadmin - users-directory')
 @Controller(SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX)
 export class SuperadminUsersDirectoryQueryController {
   constructor(private readonly service: SuperadminUsersDirectoryUserCreateService) {}
 
+  @ApiOperation({ summary: 'GET users-directory (root)' })
   @Get()
   list(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Query() query: Record<string, unknown>,
   
     @Query('format') format?: string) {
     if (format === 'rag') {
-      return Promise.resolve(this.service.list(this.extractActor(headers), query)).then((res) => ({ format: 'rag', data: res }));
+      return Promise.resolve(this.service.list(this.extractActor(req), query)).then((res) => ({ format: 'rag', data: res }));
     }
-    return this.service.list(this.extractActor(headers), query);
+    return this.service.list(this.extractActor(req), query);
   }
 
-  private extractActor(headers: Record<string, string | undefined>): UsersDirectoryActorContext {
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : [SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.VIEW];
-    return {
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-      requestId: headers['x-request-id'] ?? 'req-default',
-    };
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
   }
 }

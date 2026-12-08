@@ -1,5 +1,7 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
-import { Controller, Get, Headers, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, Query, Req, UseGuards } from '@nestjs/common';
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -14,7 +16,8 @@ import type { UsageOverviewActorContext } from '@/backend-superadmin/superadmin-
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
-@Controller(SUPERADMIN_USAGE_OVERVIEW_ROUTE_PREFIX)
+@ApiTags('Superadmin - usage-overview')
+@Controller([SUPERADMIN_USAGE_OVERVIEW_ROUTE_PREFIX, 'superadmin/usage'])
 export class SuperadminUsageOverviewQueryController {
   constructor(
     private readonly listQuery: SuperadminUsageOverviewUsageListQueryService,
@@ -22,43 +25,44 @@ export class SuperadminUsageOverviewQueryController {
     private readonly summaryQuery: SuperadminUsageOverviewSystemUsageSummaryQueryService,
   ) {}
 
+  @ApiOperation({ summary: 'GET usage-overview (root)' })
   @Get()
   list(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Query() query: Record<string, unknown>,
   
     @Query('format') format?: string) {
     if (format === 'rag') {
-      return Promise.resolve(this.listQuery.execute(this.extractActor(headers), query)).then((res) => ({ format: 'rag', data: res }));
+      return Promise.resolve(this.listQuery.execute(this.extractActor(req), query)).then((res) => ({ format: 'rag', data: res }));
     }
-    return this.listQuery.execute(this.extractActor(headers), query);
+    return this.listQuery.execute(this.extractActor(req), query);
   }
 
+  @ApiOperation({ summary: 'GET usage-overview (summary)' })
   @Get('summary')
-  summary(@Headers() headers: Record<string, string | undefined>) {
-    return this.summaryQuery.execute(this.extractActor(headers));
+  summary(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return this.summaryQuery.execute(this.extractActor(req));
   }
 
-  @Get(':libraryId')
-  detail(
-    @Headers() headers: Record<string, string | undefined>,
+  @ApiOperation({ summary: 'GET usage-overview (libraries/:libraryId)' })
+  @Get('libraries/:libraryId')
+  libraryDetail(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Param('libraryId') libraryId: string,
   ) {
-    return this.detailQuery.execute(this.extractActor(headers), libraryId);
+    return this.detailQuery.execute(this.extractActor(req), libraryId);
   }
 
-  private extractActor(headers: Record<string, string | undefined>): UsageOverviewActorContext {
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : [
-          SUPERADMIN_USAGE_OVERVIEW_PERMISSIONS.VIEW,
-          SUPERADMIN_USAGE_OVERVIEW_PERMISSIONS.DETAIL,
-        ];
-    return {
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-    };
+  @ApiOperation({ summary: 'GET usage-overview (:libraryId)' })
+  @Get(':libraryId')
+  detail(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Param('libraryId') libraryId: string,
+  ) {
+    return this.detailQuery.execute(this.extractActor(req), libraryId);
+  }
+
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
   }
 }

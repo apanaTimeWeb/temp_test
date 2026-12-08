@@ -1,3 +1,4 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // RESPONSIBILITY: Nest CQRS query routes for branches-overview (Rule 48 & Rule 117).
 // FLOW: HTTP GET -> superadmin-branches-overview-query.controller.ts -> BranchDirectoryQueryService.
 
@@ -9,12 +10,14 @@ import { SuperadminBranchesOverviewBranchDirectoryQueryService } from '@/backend
 import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/contracts/core-contracts.stub.js';
 
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@ApiTags('Superadmin - branches-overview')
 @Controller('api/v1/superadmin/branches')
 @UseGuards(CorePlatformJwtGuard)
 @UseFilters(CoreApiExceptionFilter)
 export class SuperadminBranchesOverviewQueryController {
   constructor(private readonly queryService: SuperadminBranchesOverviewBranchDirectoryQueryService) {}
 
+  @ApiOperation({ summary: 'GET branches-overview (root)' })
   @Get()
   async list(
     @Req() req: { user?: StandalonePlatformActorContext },

@@ -1,5 +1,7 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
-import { Body, Controller, Delete, Get, Headers, Param, Post, Query, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -8,34 +10,33 @@ import { SuperadminApiAccessKeysService } from '@/backend-superadmin/superadmin-
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
-@Controller('superadmin/api-access/keys')
+@ApiTags('Superadmin - api-access-keys')
+@Controller(['superadmin/api-access/keys', 'superadmin/integrations/api-keys'])
 export class SuperadminApiAccessKeysCommandController {
   constructor(private readonly service: SuperadminApiAccessKeysService) {}
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'POST api-access-keys (root)' })
   @Post()
-  issue(@Headers() headers: Record<string, string | undefined>, @Body() body: unknown) {
-    return this.service.issue(this.extractActor(headers), body);
+  issue(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
+    return this.service.issue(this.extractActor(req), body);
   }
 
+  @ApiOperation({ summary: 'DELETE api-access-keys (:keyId)' })
   @Delete(':keyId')
-  revoke(@Headers() headers: Record<string, string | undefined>, @Param('keyId') keyId: string) {
-    return this.service.revoke(this.extractActor(headers), keyId);
+  revoke(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('keyId') keyId: string) {
+    return this.service.revoke(this.extractActor(req), keyId);
   }
 
-  private extractActor(headers: Record<string, string | undefined>) {
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : [
-          'superadmin.api_access.keys.view',
-          'superadmin.api_access.keys.create',
-          'superadmin.api_access.keys.revoke',
-        ];
-    return {
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-    };
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
+  }
+
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'POST api-access-keys (:keyId/rotate)' })
+  @Post(':keyId/rotate')
+  rotate(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('keyId') keyId: string, @Body() body: unknown) {
+    const payload = body && typeof body === 'object' ? { ...(body as Record<string, unknown>), rotateKeyId: keyId } : { rotateKeyId: keyId };
+    return this.service.issue(this.extractActor(req), payload);
   }
 }

@@ -1,3 +1,4 @@
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 // FLOW: Controller -> Service -> Repository
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import {
@@ -20,13 +21,7 @@ export class SuperadminAccountingFinancialLedgerQueryService {
     readonly items: readonly AccountingLedgerJournalSummary[];
     readonly balancedCount: number;
   } {
-    if (
-      !actor?.actorId ||
-      (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') ||
-      !actor.permissions.includes('superadmin.accounting.ledger.view')
-    ) {
-      throw new ForbiddenException('ACCOUNTING.LEDGER.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.accounting.ledger.view', 'ACCOUNTING.LEDGER.FORBIDDEN');
 
     const items = this.readRepo.listJournals(libraryId);
     const balancedCount = items.filter((j) => j.totalDebitMinor === j.totalCreditMinor).length;

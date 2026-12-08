@@ -1,5 +1,7 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
-import { Body, Controller, Get, Headers, Post, Query, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -13,33 +15,28 @@ import type { QuotaRequestsActorContext } from '@/backend-superadmin/superadmin-
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@ApiTags('Superadmin - usage-quota-requests')
 @Controller(SUPERADMIN_USAGE_QUOTA_REQUESTS_ROUTE_PREFIX)
 export class SuperadminUsageQuotaRequestsQueryController {
   constructor(private readonly orchestrator: SuperadminUsageQuotaRequestsOrchestratorService) {}
 
+  @ApiOperation({ summary: 'GET usage-quota-requests (root)' })
   @Get()
   list(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Query('status') status?: string,
     @Query('format') format?: 'json' | 'rag',
   ) {
-    return this.orchestrator.list(this.extractActor(headers), { status, format });
+    return this.orchestrator.list(this.extractActor(req), { status, format });
   }
 
+  @ApiOperation({ summary: 'GET usage-quota-requests (kpis)' })
   @Get('kpis')
-  kpis(@Headers() headers: Record<string, string | undefined>) {
-    return this.orchestrator.kpis(this.extractActor(headers));
+  kpis(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return this.orchestrator.kpis(this.extractActor(req));
   }
 
-  private extractActor(headers: Record<string, string | undefined>): QuotaRequestsActorContext {
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : Object.values(SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS);
-    return {
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-    };
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
   }
 }

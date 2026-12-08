@@ -1,5 +1,6 @@
 // FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SUPERADMIN_BILLING_OUTSTANDING_REPORTS_PERMISSION } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-constants/superadmin-billing-outstanding-revenue-reports-constants.js';
 import type { SuperadminBillingOutstandingRevenueReportsProjectionResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-dto/superadmin-billing-outstanding-revenue-reports-projection-response.dto.js';
 import { SuperadminOutstandingRevenueReportsForbiddenException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-exceptions/superadmin-billing-outstanding-revenue-reports-exceptions.js';
@@ -21,13 +22,7 @@ export class SuperadminBillingOutstandingRevenueReportsQueryService {
     roleId: string;
     permissions: readonly string[];
   }): Promise<SuperadminBillingOutstandingRevenueReportsProjectionResponseDto> {
-    if (
-      !actor?.actorId ||
-      (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') ||
-      !actor.permissions.includes(SUPERADMIN_BILLING_OUTSTANDING_REPORTS_PERMISSION)
-    ) {
-      throw new SuperadminOutstandingRevenueReportsForbiddenException();
-    }
+    assertSuperadminActor(actor, SUPERADMIN_BILLING_OUTSTANDING_REPORTS_PERMISSION, 'BILLING.OUTSTANDING_REPORTS.FORBIDDEN');
     const items = await this.repository.listOutstanding();
     return this.responseMapper.toProjectionResponse(items);
   }

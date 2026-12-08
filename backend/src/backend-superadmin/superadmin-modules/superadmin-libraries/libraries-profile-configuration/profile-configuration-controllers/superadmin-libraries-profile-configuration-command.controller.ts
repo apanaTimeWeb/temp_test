@@ -1,3 +1,4 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // RESPONSIBILITY: Nest CQRS command routes for libraries-profile-configuration (Rule 48 & Rule 103).
 // FLOW: HTTP PATCH -> superadmin-libraries-profile-configuration-command.controller.ts -> LibraryProfileUpdateService.
 
@@ -10,12 +11,14 @@ import type { StandalonePlatformActorContext } from '@/backend-superadmin/supera
 import type { SuperadminLibrariesProfileConfigurationCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-dto/superadmin-libraries-profile-configuration-command-response.dto.js';
 
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@ApiTags('Superadmin - libraries-profile-configuration')
 @Controller('api/v1/superadmin/libraries/profile')
 @UseGuards(CorePlatformJwtGuard)
 @UseFilters(CoreApiExceptionFilter)
 export class SuperadminLibrariesProfileConfigurationCommandController {
   constructor(private readonly updateService: SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService) {}
 
+  @ApiOperation({ summary: 'PATCH libraries-profile-configuration (root)' })
   @Patch()
   async updateProfile(
     @Req() req: { user?: StandalonePlatformActorContext },

@@ -1,5 +1,6 @@
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { z } from 'zod';
 
 export const SuperadminLibraryConfigurationDefaultsSchema = z
@@ -55,16 +56,12 @@ export class SuperadminSettingsLibraryConfigurationService {
   };
 
   getDefaults(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.settings.library_config.view')) {
-      throw new ForbiddenException('SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.settings.library_config.view', 'SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
     return this.defaults;
   }
 
   updateDefaults(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.settings.library_config.update')) {
-      throw new ForbiddenException('SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.settings.library_config.update', 'SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
     const parsed = SuperadminLibraryConfigurationDefaultsSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
     this.defaults = { ...parsed.data, updatedAt: new Date().toISOString() };

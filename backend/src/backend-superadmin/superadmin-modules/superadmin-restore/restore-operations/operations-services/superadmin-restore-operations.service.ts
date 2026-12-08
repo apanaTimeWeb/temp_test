@@ -1,12 +1,14 @@
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { SuperadminRestoreOperationsStoreRepository } from '@/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-repositories/superadmin-restore-operations-store.repository.js';
 
 export const RestoreRequestSchema = z
   .object({
-    snapshotId: z.string().trim().min(1),
-    targetLibraryId: z.string().trim().min(1),
+    snapshotId: z.string().uuid(),
+    targetLibraryId: z.string().uuid(),
     reason: z.string().trim().min(5).max(300),
   })
   .strict();
@@ -16,23 +18,24 @@ export const RestoreRequestSchema = z
  */
 @Injectable()
 export class SuperadminRestoreOperationsService {
-  private readonly jobs: Array<{ id: string; snapshotId: string; status: string; createdAt: string }> = [];
+  constructor(
+    @Optional()
+    private readonly repository: SuperadminRestoreOperationsStoreRepository = new SuperadminRestoreOperationsStoreRepository(),
+  ) {}
 
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.restore.view')) {
-      throw new ForbiddenException('RESTORE.OPERATIONS.FORBIDDEN');
-    }
-    return { total: this.jobs.length, items: this.jobs };
+    assertSuperadminActor(actor, 'superadmin.restore.view', 'RESTORE.OPERATIONS.FORBIDDEN');
+    const items = this.repository.list();
+    return { total: items.length, items };
   }
 
   executeRestore(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.restore.execute')) {
-      throw new ForbiddenException('RESTORE.OPERATIONS.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.restore.execute', 'RESTORE.OPERATIONS.FORBIDDEN');
     const parsed = RestoreRequestSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
-    const job = { id: randomUUID(), snapshotId: parsed.data.snapshotId, status: 'RESTORED', createdAt: new Date().toISOString() };
-    this.jobs.unshift(job);
+    // Never claim RESTORED without verified snapshot lookup, checksum, and recovery execution (ISSUE-134).
+    const job = { id: randomUUID(), snapshotId: parsed.data.snapshotId, status: 'PENDING_VERIFICATION', createdAt: new Date().toISOString() };
+    this.repository.save(job);
     return job;
   }
 }

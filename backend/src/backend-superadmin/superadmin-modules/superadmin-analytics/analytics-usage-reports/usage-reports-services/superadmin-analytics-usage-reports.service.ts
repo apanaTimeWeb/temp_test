@@ -1,5 +1,6 @@
 // FLOW: Controller -> Service -> Repository
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
 /**
  * superadmin-analytics-usage-reports.service implementation.
@@ -7,9 +8,7 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 @Injectable()
 export class SuperadminAnalyticsUsageReportsService {
   getReport(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.analytics.view')) {
-      throw new ForbiddenException('ANALYTICS.USAGE_REPORTS.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.analytics.view', 'ANALYTICS.USAGE_REPORTS.FORBIDDEN');
     return { totalApiCalls30d: 4820000, totalStorageUsedGb: 812.4, generatedAt: new Date().toISOString() };
   }
 }

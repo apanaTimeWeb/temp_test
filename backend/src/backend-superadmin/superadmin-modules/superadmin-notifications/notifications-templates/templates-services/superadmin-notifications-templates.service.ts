@@ -1,5 +1,6 @@
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, ForbiddenException, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { z } from 'zod';
 import { SuperadminNotificationsTemplatesRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-repositories/superadmin-notifications-templates.repository.js';
 
@@ -36,17 +37,13 @@ export class SuperadminNotificationsTemplatesService {
   }
 
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.notifications.templates.view')) {
-      throw new ForbiddenException('NOTIFICATIONS.TEMPLATES.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.notifications.templates.view', 'NOTIFICATIONS.TEMPLATES.FORBIDDEN');
     const items = this.repo.findAll();
     return { total: items.length, items };
   }
 
   upsert(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.notifications.templates.update')) {
-      throw new ForbiddenException('NOTIFICATIONS.TEMPLATES.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.notifications.templates.update', 'NOTIFICATIONS.TEMPLATES.FORBIDDEN');
     const parsed = SuperadminNotificationTemplateUpdateSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
     const record: NotificationTemplateRecord = { ...parsed.data, updatedAt: new Date().toISOString() };

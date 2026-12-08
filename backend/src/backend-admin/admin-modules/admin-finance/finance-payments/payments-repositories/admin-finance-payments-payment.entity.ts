@@ -1,9 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for member fee payments & receipts.
 // FLOW: AdminFinancePaymentsRepository -> AdminFinancePaymentsPaymentEntity -> PostgreSQL (admin_payments).
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
+import { Check, Column, Entity, Index, Unique } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { AdminMembersCouponsCouponEntity } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-repositories/admin-members-coupons-coupon.entity.js';
-import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 
 export enum AdminPaymentMode {
   CASH = 'CASH',
@@ -36,16 +34,10 @@ export class AdminFinancePaymentsPaymentEntity extends BaseBranchScopedEntity {
   @Column({ name: 'member_id', type: 'uuid', comment: 'Paying member FK.' })
   declare memberId: string;
 
-  @ManyToOne(() => AdminMembersDirectoryMemberEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'member_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_pay_member_id' })
-  declare member?: AdminMembersDirectoryMemberEntity;
 
   @Column({ name: 'coupon_id', type: 'uuid', nullable: true, comment: 'Optional applied coupon FK.' })
   declare couponId: string | null;
 
-  @ManyToOne(() => AdminMembersCouponsCouponEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'coupon_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_pay_coupon_id' })
-  declare coupon?: AdminMembersCouponsCouponEntity | null;
 
   @Column({ name: 'payment_date', type: 'date', comment: 'YYYY-MM-DD payment date (Rule 71).' })
   declare paymentDate: string;

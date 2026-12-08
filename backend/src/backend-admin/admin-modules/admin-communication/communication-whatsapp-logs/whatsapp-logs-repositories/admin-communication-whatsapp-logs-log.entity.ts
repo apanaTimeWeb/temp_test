@@ -1,9 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for WhatsApp dispatch delivery logs.
 // FLOW: AdminCommunicationWhatsappLogsRepository -> AdminCommunicationWhatsappLogsLogEntity -> PostgreSQL (admin_whatsapp_logs).
-import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
-import { AdminCommunicationWhatsappTemplatesTemplateEntity } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-repositories/admin-communication-whatsapp-templates-template.entity.js';
 
 export enum AdminWhatsappDeliveryStatus {
   QUEUED = 'QUEUED',
@@ -22,16 +20,10 @@ export class AdminCommunicationWhatsappLogsLogEntity extends BaseBranchScopedEnt
   @Column({ name: 'member_id', type: 'uuid', nullable: true, comment: 'Target member FK.' })
   declare memberId: string | null;
 
-  @ManyToOne(() => AdminMembersDirectoryMemberEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'member_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_wa_log_member_id' })
-  declare member?: AdminMembersDirectoryMemberEntity | null;
 
   @Column({ name: 'template_id', type: 'uuid', nullable: true, comment: 'Used template FK.' })
   declare templateId: string | null;
 
-  @ManyToOne(() => AdminCommunicationWhatsappTemplatesTemplateEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'template_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_wa_log_template_id' })
-  declare template?: AdminCommunicationWhatsappTemplatesTemplateEntity | null;
 
   @Column({ name: 'recipient_phone', type: 'varchar', length: 32, comment: 'Normalized recipient phone.' })
   declare recipientPhone: string;

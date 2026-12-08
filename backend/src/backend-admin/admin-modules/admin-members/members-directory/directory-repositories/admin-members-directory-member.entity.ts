@@ -2,11 +2,6 @@
 // FLOW: AdminMembersDirectoryRepository -> AdminMembersDirectoryMemberEntity -> PostgreSQL (admin_members).
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { AdminLockersMatrixLockerEntity } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix-locker.entity.js';
-import { AdminSeatsManagementSeatEntity } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-repositories/admin-seats-management-seat.entity.js';
-import { AdminShiftsManagementShiftEntity } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-repositories/admin-shifts-management-shift.entity.js';
-import { AdminMembersEnquiriesEnquiryEntity } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-repositories/admin-members-enquiries-enquiry.entity.js';
-import { AdminMembersPlansPlanEntity } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-repositories/admin-members-plans-plan.entity.js';
 export enum AdminMemberStatus {
   ACTIVE = 'ACTIVE',
   EXPIRED = 'EXPIRED',
@@ -41,24 +36,12 @@ export class AdminMembersDirectoryMemberEntity extends BaseBranchScopedEntity {
   declare phone: string;
   @Column({ name: 'plan_id', type: 'uuid', nullable: true, comment: 'Subscribed membership plan FK.' })
   declare planId: string | null;
-  @ManyToOne(() => AdminMembersPlansPlanEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'plan_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_members_plan_id' })
-  declare plan?: AdminMembersPlansPlanEntity | null;
   @Column({ name: 'shift_id', type: 'uuid', nullable: true, comment: 'Assigned shift FK.' })
   declare shiftId: string | null;
-  @ManyToOne(() => AdminShiftsManagementShiftEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'shift_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_members_shift_id' })
-  declare shift?: AdminShiftsManagementShiftEntity | null;
   @Column({ name: 'seat_id', type: 'uuid', nullable: true, comment: 'Allocated seat FK.' })
   declare seatId: string | null;
-  @ManyToOne(() => AdminSeatsManagementSeatEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'seat_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_members_seat_id' })
-  declare seat?: AdminSeatsManagementSeatEntity | null;
   @Column({ name: 'locker_id', type: 'uuid', nullable: true, comment: 'Allotted locker FK.' })
   declare lockerId: string | null;
-  @ManyToOne(() => AdminLockersMatrixLockerEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'locker_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_members_locker_id' })
-  declare locker?: AdminLockersMatrixLockerEntity | null;
   @Column({ name: 'status', type: 'enum', enum: AdminMemberStatus, default: AdminMemberStatus.ACTIVE, comment: 'Member lifecycle status.' })
   declare status: AdminMemberStatus;
   @Column({ name: 'fee_status', type: 'enum', enum: AdminMemberFeeStatus, default: AdminMemberFeeStatus.PAID, comment: 'Fee settlement badge.' })
@@ -102,7 +85,4 @@ export class AdminMembersDirectoryMemberEntity extends BaseBranchScopedEntity {
   declare documents: Array<Record<string, string>>;
   @Column({ name: 'enquiry_id', type: 'uuid', nullable: true, comment: 'Optional originating enquiry FK when converted.' })
   declare enquiryId: string | null;
-  @ManyToOne(() => AdminMembersEnquiriesEnquiryEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'enquiry_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_members_enquiry_id' })
-  declare enquiry?: AdminMembersEnquiriesEnquiryEntity | null;
 }

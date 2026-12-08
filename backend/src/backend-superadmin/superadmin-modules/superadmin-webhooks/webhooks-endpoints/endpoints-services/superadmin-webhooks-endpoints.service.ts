@@ -1,5 +1,6 @@
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 
@@ -29,16 +30,12 @@ export class SuperadminWebhooksEndpointsService {
   private readonly endpoints = new Map<string, WebhookEndpointRecord>();
 
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.webhooks.endpoints.view')) {
-      throw new ForbiddenException('WEBHOOKS.ENDPOINTS.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.webhooks.endpoints.view', 'WEBHOOKS.ENDPOINTS.FORBIDDEN');
     return { total: this.endpoints.size, items: Array.from(this.endpoints.values()) };
   }
 
   register(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.webhooks.endpoints.manage')) {
-      throw new ForbiddenException('WEBHOOKS.ENDPOINTS.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.webhooks.endpoints.manage', 'WEBHOOKS.ENDPOINTS.FORBIDDEN');
     const parsed = WebhookEndpointCreateSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
     const record: WebhookEndpointRecord = {

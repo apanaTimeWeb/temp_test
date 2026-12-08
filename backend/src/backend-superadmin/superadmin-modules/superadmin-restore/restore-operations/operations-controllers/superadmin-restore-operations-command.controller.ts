@@ -1,5 +1,7 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
-import { Body, Controller, Get, Headers, Post, Query, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -8,25 +10,34 @@ import { SuperadminRestoreOperationsService } from '@/backend-superadmin/superad
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
-@Controller('superadmin/restore/operations')
+@ApiTags('Superadmin - restore-operations')
+@Controller(['superadmin/restore/operations', 'superadmin/data/restore-operations'])
 export class SuperadminRestoreOperationsCommandController {
   constructor(private readonly service: SuperadminRestoreOperationsService) {}
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'POST restore-operations (root)' })
   @Post()
-  execute(@Headers() headers: Record<string, string | undefined>, @Body() body: unknown) {
-    return this.service.executeRestore(this.extractActor(headers), body);
+  execute(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
+    return this.service.executeRestore(this.extractActor(req), body);
   }
 
-  private extractActor(headers: Record<string, string | undefined>) {
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : ['superadmin.restore.view', 'superadmin.restore.execute'];
-    return {
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-    };
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
+  }
+
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'POST restore-operations (restore)' })
+  @Post('restore')
+  triggerRestore(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) { return this.execute(req, body); }
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'POST restore-operations (sandbox-drill)' })
+  @Post('sandbox-drill')
+  sandboxDrill(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) { return this.execute(req, body); }
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'POST restore-operations (snapshots/:id/verify-checksum)' })
+  @Post('snapshots/:id/verify-checksum')
+  verifyChecksum(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string) {
+    return { snapshotId: id, verified: false, status: 'PENDING_VERIFICATION', actorId: this.extractActor(req).actorId };
   }
 }

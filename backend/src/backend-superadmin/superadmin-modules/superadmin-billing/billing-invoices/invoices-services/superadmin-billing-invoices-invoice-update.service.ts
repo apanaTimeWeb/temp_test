@@ -71,12 +71,12 @@ export class SuperadminBillingInvoicesInvoiceUpdateService {
         );
       }
 
-      const paidAmount =
-        typeof input.paidAmount === 'number'
-          ? Math.min(existing.amount, input.paidAmount)
-          : input.status === 'Paid'
-            ? existing.amount
-            : existing.paidAmount;
+      // Reject caller-manufactured Paid status, paidAmount, or webhookVerified without verified payment (ISSUE-070).
+      if ((input.webhookVerified === true || input.status === 'Paid' || typeof input.paidAmount === 'number') && !existing.webhookVerified) {
+        throw new SuperadminBillingInvoicesValidationException('BILLING.INVOICES.PAYMENT_VERIFICATION_REQUIRED');
+      }
+
+      const paidAmount = existing.paidAmount;
       const balanceDue = Math.max(0, Math.round((existing.amount - paidAmount) * 100) / 100);
       const nextRevision = existing.revision + 1;
       const now = new Date().toISOString();
@@ -89,7 +89,7 @@ export class SuperadminBillingInvoicesInvoiceUpdateService {
         method: input.method ?? existing.method,
         gateway: input.gateway ?? existing.gateway,
         failureReason: input.failureReason ?? existing.failureReason,
-        webhookVerified: input.webhookVerified ?? existing.webhookVerified,
+        webhookVerified: existing.webhookVerified,
         revision: nextRevision,
         updatedAt: now,
       });

@@ -1,5 +1,7 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
-import { Body, Controller, Get, Headers, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -7,24 +9,18 @@ import { SuperadminApiRateLimitsPolicyService } from '@/backend-superadmin/super
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
-@Controller('superadmin/api-rate-limits/policy')
+@ApiTags('Superadmin - api-rate-limits-policy')
+@Controller(['superadmin/api-rate-limits/policy', 'superadmin/integrations/rate-limits'])
 export class SuperadminApiRateLimitsPolicyCommandController {
   constructor(private readonly service: SuperadminApiRateLimitsPolicyService) {}
 
+  @ApiOperation({ summary: 'PUT api-rate-limits-policy (root)' })
   @Put()
-  upsert(@Headers() headers: Record<string, string | undefined>, @Body() body: unknown) {
-    return this.service.upsert(this.extractActor(headers), body);
+  upsert(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
+    return this.service.upsert(this.extractActor(req), body);
   }
 
-  private extractActor(headers: Record<string, string | undefined>) {
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : ['superadmin.api_rate_limits.view', 'superadmin.api_rate_limits.manage'];
-    return {
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-    };
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
   }
 }

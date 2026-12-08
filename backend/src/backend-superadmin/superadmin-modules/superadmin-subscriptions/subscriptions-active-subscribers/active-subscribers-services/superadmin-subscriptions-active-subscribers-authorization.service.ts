@@ -1,3 +1,4 @@
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 // FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import { SuperadminActiveSubscribersForbiddenException } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-exceptions/superadmin-subscriptions-active-subscribers-exceptions.js';
@@ -17,11 +18,9 @@ export class SuperadminSubscriptionsActiveSubscribersAuthorizationService {
         'SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.ACTOR_MISSING',
       );
     }
-    if (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') {
-      throw new SuperadminActiveSubscribersForbiddenException(
+    assertSuperadminActor(actor, undefined, 
         'SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.ROLE_DENIED',
       );
-    }
     if (!Array.isArray(actor.permissions) || !actor.permissions.includes(requiredPermission)) {
       throw new SuperadminActiveSubscribersForbiddenException(
         `SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.PERMISSION_DENIED:${requiredPermission}`,

@@ -1,7 +1,9 @@
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { SuperadminImportMigrationStoreRepository } from '@/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-repositories/superadmin-import-migration-store.repository.js';
 
 export const ImportBatchSchema = z
   .object({
@@ -16,23 +18,23 @@ export const ImportBatchSchema = z
  */
 @Injectable()
 export class SuperadminImportMigrationService {
-  private readonly batches: Array<{ id: string; libraryId: string; entityType: string; rowCount: number; status: string }> = [];
+  constructor(
+    @Optional()
+    private readonly repository: SuperadminImportMigrationStoreRepository = new SuperadminImportMigrationStoreRepository(),
+  ) {}
 
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.import.view')) {
-      throw new ForbiddenException('IMPORT.MIGRATION.FORBIDDEN');
-    }
-    return { total: this.batches.length, items: this.batches };
+    assertSuperadminActor(actor, 'superadmin.import.view', 'IMPORT.MIGRATION.FORBIDDEN');
+    const items = this.repository.list();
+    return { total: items.length, items };
   }
 
   submit(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.import.create')) {
-      throw new ForbiddenException('IMPORT.MIGRATION.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.import.create', 'IMPORT.MIGRATION.FORBIDDEN');
     const parsed = ImportBatchSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
     const batch = { id: randomUUID(), ...parsed.data, status: 'VALIDATED' };
-    this.batches.unshift(batch);
+    this.repository.save(batch);
     return batch;
   }
 }

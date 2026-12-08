@@ -1,10 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for fee refunds.
 // FLOW: AdminFinanceRefundsRepository -> AdminFinanceRefundsRefundEntity -> PostgreSQL (admin_refunds).
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Check, Column, Entity, Index } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
-import { AdminFinancePaymentsPaymentEntity } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-repositories/admin-finance-payments-payment.entity.js';
-import { AdminFinanceSecurityDepositsDepositEntity } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-repositories/admin-finance-security-deposits-deposit.entity.js';
 
 export enum AdminRefundStatus {
   PENDING = 'PENDING',
@@ -26,23 +23,14 @@ export class AdminFinanceRefundsRefundEntity extends BaseBranchScopedEntity {
   @Column({ name: 'member_id', type: 'uuid', comment: 'Member FK.' })
   declare memberId: string;
 
-  @ManyToOne(() => AdminMembersDirectoryMemberEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'member_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_ref_member_id' })
-  declare member?: AdminMembersDirectoryMemberEntity;
 
   @Column({ name: 'payment_id', type: 'uuid', nullable: true, comment: 'Original payment FK.' })
   declare paymentId: string | null;
 
-  @ManyToOne(() => AdminFinancePaymentsPaymentEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'payment_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_ref_payment_id' })
-  declare payment?: AdminFinancePaymentsPaymentEntity | null;
 
   @Column({ name: 'security_deposit_id', type: 'uuid', nullable: true, comment: 'Optional refunded security deposit FK.' })
   declare securityDepositId: string | null;
 
-  @ManyToOne(() => AdminFinanceSecurityDepositsDepositEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'security_deposit_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_ref_sec_dep_id' })
-  declare securityDeposit?: AdminFinanceSecurityDepositsDepositEntity | null;
 
   @Column({ name: 'exit_date', type: 'date', nullable: true, comment: 'YYYY-MM-DD member exit date (Rule 71).' })
   declare exitDate: string | null;

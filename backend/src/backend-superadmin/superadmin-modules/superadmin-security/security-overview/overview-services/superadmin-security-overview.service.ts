@@ -1,5 +1,6 @@
 // FLOW: Controller -> Service -> Repository
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
 export interface SecurityOverviewPosture {
   readonly securityScore: number;
@@ -16,9 +17,7 @@ export interface SecurityOverviewPosture {
 @Injectable()
 export class SuperadminSecurityOverviewService {
   getPosture(actor: { actorId: string; roleId: string; permissions: readonly string[] }): SecurityOverviewPosture {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.security.overview.view')) {
-      throw new ForbiddenException('SECURITY.OVERVIEW.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.security.overview.view', 'SECURITY.OVERVIEW.FORBIDDEN');
     return {
       securityScore: 94,
       activeSessionsCount: 18,

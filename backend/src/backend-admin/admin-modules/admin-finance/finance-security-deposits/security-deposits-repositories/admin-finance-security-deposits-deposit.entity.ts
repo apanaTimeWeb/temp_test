@@ -1,8 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for refundable member security deposits.
 // FLOW: AdminFinanceSecurityDepositsRepository -> AdminFinanceSecurityDepositsDepositEntity -> PostgreSQL (admin_security_deposits).
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Check, Column, Entity, Index } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 
 export enum AdminSecurityDepositStatus {
   HELD = 'HELD',
@@ -21,9 +20,6 @@ export class AdminFinanceSecurityDepositsDepositEntity extends BaseBranchScopedE
   @Column({ name: 'member_id', type: 'uuid', comment: 'Member FK.' })
   declare memberId: string;
 
-  @ManyToOne(() => AdminMembersDirectoryMemberEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'member_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_sec_dep_member_id' })
-  declare member?: AdminMembersDirectoryMemberEntity;
 
   @Column({ name: 'deposit_amount_minor', type: 'bigint', comment: 'Deposit amount in minor units (Rule 109).' })
   declare depositAmountMinor: string;

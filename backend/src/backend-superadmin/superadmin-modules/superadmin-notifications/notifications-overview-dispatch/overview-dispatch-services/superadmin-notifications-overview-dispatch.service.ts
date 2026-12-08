@@ -1,5 +1,6 @@
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 
@@ -48,9 +49,7 @@ export class SuperadminNotificationsOverviewDispatchService {
   private readonly dispatches = new Map<string, NotificationDispatchRecord>();
 
   private assertAuth(actor: { actorId: string; roleId: string; permissions: readonly string[] }, perm: string) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes(perm)) {
-      throw new ForbiddenException('NOTIFICATIONS.DISPATCH.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, perm, 'NOTIFICATIONS.DISPATCH.FORBIDDEN');
   }
 
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {

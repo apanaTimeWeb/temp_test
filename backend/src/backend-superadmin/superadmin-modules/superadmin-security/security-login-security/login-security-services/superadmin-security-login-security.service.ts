@@ -1,5 +1,6 @@
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { z } from 'zod';
 
 export const SuperadminSecurityLoginPolicySchema = z
@@ -29,16 +30,12 @@ export class SuperadminSecurityLoginSecurityService {
   };
 
   getPolicy(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.security.login.view')) {
-      throw new ForbiddenException('SECURITY.LOGIN.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.security.login.view', 'SECURITY.LOGIN.FORBIDDEN');
     return this.policy;
   }
 
   updatePolicy(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.security.login.update')) {
-      throw new ForbiddenException('SECURITY.LOGIN.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.security.login.update', 'SECURITY.LOGIN.FORBIDDEN');
     const parsed = SuperadminSecurityLoginPolicySchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
     this.policy = { ...parsed.data, updatedAt: new Date().toISOString() };

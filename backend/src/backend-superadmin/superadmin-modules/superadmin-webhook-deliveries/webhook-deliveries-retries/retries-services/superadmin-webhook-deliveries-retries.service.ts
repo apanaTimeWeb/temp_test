@@ -1,5 +1,6 @@
 // FLOW: Controller -> Service -> Repository
-import { ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminWebhookDeliveriesRetriesRepository } from '@/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries.repository.js';
 
 export interface WebhookDeliveryRecord {
@@ -27,17 +28,13 @@ export class SuperadminWebhookDeliveriesRetriesService {
   }
 
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.webhook_deliveries.view')) {
-      throw new ForbiddenException('WEBHOOK_DELIVERIES.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.webhook_deliveries.view', 'WEBHOOK_DELIVERIES.FORBIDDEN');
     const items = this.repo.findAll();
     return { total: items.length, items };
   }
 
   retry(actor: { actorId: string; roleId: string; permissions: readonly string[] }, deliveryId: string) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.webhook_deliveries.retry')) {
-      throw new ForbiddenException('WEBHOOK_DELIVERIES.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.webhook_deliveries.retry', 'WEBHOOK_DELIVERIES.FORBIDDEN');
     const existing = this.repo.findById(deliveryId);
     if (!existing) throw new NotFoundException(`WEBHOOK_DELIVERIES.NOT_FOUND:${deliveryId}`);
     const retried: WebhookDeliveryRecord = {

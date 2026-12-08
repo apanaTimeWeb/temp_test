@@ -69,14 +69,20 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
         taxType: input.taxType,
       });
       const now = new Date().toISOString();
-      const paidAmount = input.status === 'Paid' ? tax.totalAmount : 0;
-      const balanceDue = Math.max(0, Math.round((tax.totalAmount - paidAmount) * 100) / 100);
+      // Never trust caller-manufactured Paid status or webhookVerified on invoice creation (ISSUE-070).
+      const initialStatus = input.status === 'Paid' ? 'Pending' : input.status;
+      const paidAmount = 0;
+      const balanceDue = tax.totalAmount;
       const id = randomUUID();
+
+      if (!input.libraryId) {
+        throw new SuperadminBillingInvoicesValidationException('BILLING.INVOICES.LIBRARY_ID_REQUIRED');
+      }
 
       const record: SuperadminBillingInvoiceRecord = Object.freeze({
         id,
         invoiceNumber: input.invoiceId,
-        libraryId: input.libraryId ?? randomUUID(),
+        libraryId: input.libraryId,
         tenant: input.tenant,
         legalName: input.legalName,
         billingAddress: input.billingAddress,
@@ -89,7 +95,7 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
         sgst: tax.sgst,
         igst: tax.igst,
         taxType: input.taxType,
-        status: input.status,
+        status: initialStatus,
         method: input.method,
         gateway: input.gateway ?? 'Razorpay',
         gst: input.gst ?? '27AABCU9603R1ZM',
@@ -99,7 +105,7 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
         paidAmount,
         balanceDue,
         retryCount: 0,
-        webhookVerified: input.status === 'Paid',
+        webhookVerified: false,
         items: [
           {
             description: `${input.billingCycle} Platform Subscription`,

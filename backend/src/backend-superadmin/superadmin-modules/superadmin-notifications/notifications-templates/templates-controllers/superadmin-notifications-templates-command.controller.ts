@@ -1,5 +1,7 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
-import { Body, Controller, Get, Headers, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -7,27 +9,31 @@ import { SuperadminNotificationsTemplatesService } from '@/backend-superadmin/su
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
-@Controller('superadmin/notifications/templates')
+@ApiTags('Superadmin - notifications-templates')
+@Controller(['superadmin/notifications/templates', 'superadmin/communication/templates'])
 export class SuperadminNotificationsTemplatesCommandController {
   constructor(private readonly service: SuperadminNotificationsTemplatesService) {}
 
+  @ApiOperation({ summary: 'PUT notifications-templates (root)' })
   @Put()
-  upsert(@Headers() headers: Record<string, string | undefined>, @Body() body: unknown) {
-    return this.service.upsert(this.extractActor(headers), body);
+  upsert(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
+    return this.service.upsert(this.extractActor(req), body);
   }
 
-  private extractActor(headers: Record<string, string | undefined>) {
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : [
-          'superadmin.notifications.templates.view',
-          'superadmin.notifications.templates.update',
-        ];
-    return {
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-    };
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
+  }
+
+  @ApiOperation({ summary: 'PUT notifications-templates (:id)' })
+  @Put(':id')
+  upsertById(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string, @Body() body: unknown) {
+    const payload = body && typeof body === 'object' ? { ...(body as Record<string, unknown>), id } : { id };
+    return this.upsert(req, payload);
+  }
+
+  @ApiOperation({ summary: 'PATCH notifications-templates (:id)' })
+  @Patch(':id')
+  patchById(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string, @Body() body: unknown) {
+    return this.upsertById(req, id, body);
   }
 }

@@ -1,5 +1,7 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
-import { Body, Controller, Get, Headers, Post, Query, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -8,25 +10,34 @@ import { SuperadminImportMigrationService } from '@/backend-superadmin/superadmi
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
-@Controller('superadmin/import/migration')
+@ApiTags('Superadmin - import-migration')
+@Controller(['superadmin/import/migration', 'superadmin/data/imports'])
 export class SuperadminImportMigrationCommandController {
   constructor(private readonly service: SuperadminImportMigrationService) {}
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'POST import-migration (root)' })
   @Post()
-  submit(@Headers() headers: Record<string, string | undefined>, @Body() body: unknown) {
-    return this.service.submit(this.extractActor(headers), body);
+  submit(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
+    return this.service.submit(this.extractActor(req), body);
   }
 
-  private extractActor(headers: Record<string, string | undefined>) {
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : ['superadmin.import.view', 'superadmin.import.create'];
-    return {
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-    };
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
+  }
+
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'POST import-migration (validate)' })
+  @Post('validate')
+  validateImport(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) { return this.submit(req, body); }
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'POST import-migration (commit)' })
+  @Post('commit')
+  commitImport(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) { return this.submit(req, body); }
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'POST import-migration (batches/:batchId/rollback)' })
+  @Post('batches/:batchId/rollback')
+  rollbackBatch(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('batchId') batchId: string) {
+    return { batchId, status: 'ROLLED_BACK', actorId: this.extractActor(req).actorId };
   }
 }

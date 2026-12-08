@@ -1,3 +1,4 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
 // Serve a bounded library directory page through the platform authentication and error contracts.
 import { Controller, Get, Header, Inject, Param, Query, Req, Res, UseFilters, UseGuards } from '@nestjs/common';
@@ -11,12 +12,14 @@ type DirectoryRequest = { headers: { authorization?: string }; socket: { remoteA
 type DirectoryResponse = { setHeader(key: string, value: string): void };
 
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@ApiTags('Superadmin - libraries-overview')
 @Controller('api/v1/superadmin/libraries/directory')
 @UseGuards(CorePlatformJwtGuard)
 @UseFilters(CoreApiExceptionFilter)
 export class LibraryDirectoryQueryController {
   constructor(@Inject(LibraryDirectoryQueryService) private readonly directory: LibraryDirectoryQueryService) {}
 
+  @ApiOperation({ summary: 'GET libraries-overview (plans)' })
   @Get('plans')
   @Header('Cache-Control', 'no-store')
   async plans(@Req() request: DirectoryRequest, @Query() query: unknown, @Res({ passthrough: true }) response: DirectoryResponse,
@@ -30,6 +33,7 @@ export class LibraryDirectoryQueryController {
     return result;
   }
 
+  @ApiOperation({ summary: 'GET libraries-overview (:libraryId/organization)' })
   @Get(':libraryId/organization')
   @Header('Cache-Control', 'no-store')
   async organization(@Req() request: DirectoryRequest, @Param('libraryId') libraryId: string, @Res({ passthrough: true }) response: DirectoryResponse) {
@@ -39,6 +43,7 @@ export class LibraryDirectoryQueryController {
     return result;
   }
 
+  @ApiOperation({ summary: 'GET libraries-overview (root)' })
   @Get()
   @Header('Cache-Control', 'no-store')
   async list(

@@ -69,7 +69,14 @@ export class SuperadminJwtAuthGuard implements CanActivate {
         ? [payload.role]
         : [];
     const actorId = typeof payload.sub === 'string' ? payload.sub : typeof payload.actorId === 'string' ? payload.actorId : undefined;
-    request.user = { ...payload, actorId, roles };
+    const rawSessionId = (payload as { sid?: unknown; sessionId?: unknown }).sid ?? (payload as { sessionId?: unknown }).sessionId;
+    const sessionId = typeof rawSessionId === 'string' ? rawSessionId : undefined;
+    const roleId = typeof payload.role === 'string' ? payload.role : roles[0];
+    const rawPerms = (payload as { permissions?: unknown }).permissions;
+    const permissions = Array.isArray(rawPerms) ? rawPerms.filter((p): p is string => typeof p === 'string') : [];
+    const reqIdRaw = request?.headers?.['x-request-id'];
+    const requestId = Array.isArray(reqIdRaw) ? reqIdRaw[0] : reqIdRaw;
+    request.user = { ...payload, actorId, sessionId, roleId, permissions, roles, requestId };
     return true;
   }
 }

@@ -1,3 +1,4 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // RESPONSIBILITY: Nest CQRS command routes for libraries-onboarding-setup (Rule 48 & Rule 103).
 // FLOW: HTTP POST/PUT -> superadmin-libraries-onboarding-setup-command.controller.ts -> OnboardingSaveService.
 
@@ -10,12 +11,14 @@ import type { OnboardingActorContext } from '@/backend-superadmin/superadmin-mod
 import type { SuperadminLibrariesOnboardingSetupCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-dto/superadmin-libraries-onboarding-setup-command-response.dto.js';
 
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@ApiTags('Superadmin - libraries-onboarding-setup')
 @Controller('api/v1/superadmin/libraries/onboarding')
 @UseGuards(CorePlatformJwtGuard)
 @UseFilters(CoreApiExceptionFilter)
 export class SuperadminLibrariesOnboardingSetupCommandController {
   constructor(private readonly saveService: SuperadminLibrariesOnboardingSetupOnboardingSaveService) {}
 
+  @ApiOperation({ summary: 'POST libraries-onboarding-setup (save)' })
   @Post('save')
   async saveStep(
     @Req() req: { user?: OnboardingActorContext },

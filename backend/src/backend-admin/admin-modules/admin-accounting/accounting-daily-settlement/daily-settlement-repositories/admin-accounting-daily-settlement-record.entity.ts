@@ -1,8 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for end-of-day branch cash settlement & handover verification.
 // FLOW: AdminAccountingDailySettlementRepository -> AdminAccountingDailySettlementRecordEntity -> PostgreSQL (admin_daily_settlements).
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
+import { Check, Column, Entity, Index, Unique } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { AdminStaffDirectoryStaffEntity } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-staff.entity.js';
 
 export enum AdminDailySettlementStatus {
   PENDING_APPROVAL = 'PENDING_APPROVAL',
@@ -35,9 +34,6 @@ export class AdminAccountingDailySettlementRecordEntity extends BaseBranchScoped
   @Column({ name: 'manager_id', type: 'uuid', comment: 'Submitting manager staff FK.' })
   declare managerId: string;
 
-  @ManyToOne(() => AdminStaffDirectoryStaffEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'manager_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_settle_manager_id' })
-  declare manager?: AdminStaffDirectoryStaffEntity;
 
   @Column({ name: 'manager_name', type: 'varchar', length: 120, nullable: true, comment: 'Snapshot of submitting manager name.' })
   declare managerName: string | null;

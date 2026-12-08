@@ -1,3 +1,4 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // RESPONSIBILITY: Nest CQRS command routes for branches-overview (Rule 48 & Rule 103).
 // FLOW: HTTP POST/PATCH -> superadmin-branches-overview-command.controller.ts -> Create/Close/Transfer Services.
 
@@ -12,6 +13,7 @@ import type { StandalonePlatformActorContext } from '@/backend-superadmin/supera
 import type { SuperadminBranchesOverviewCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-command-response.dto.js';
 
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@ApiTags('Superadmin - branches-overview')
 @Controller('api/v1/superadmin/branches')
 @UseGuards(CorePlatformJwtGuard)
 @UseFilters(CoreApiExceptionFilter)
@@ -22,6 +24,7 @@ export class SuperadminBranchesOverviewCommandController {
     private readonly transferService: SuperadminBranchesOverviewManagerTransferService,
   ) {}
 
+  @ApiOperation({ summary: 'POST branches-overview (root)' })
   @Post()
   async create(
     @Req() req: { user?: StandalonePlatformActorContext },
@@ -31,6 +34,7 @@ export class SuperadminBranchesOverviewCommandController {
     return this.createService.execute(req.user as StandalonePlatformActorContext, idempotencyKey, body);
   }
 
+  @ApiOperation({ summary: 'POST branches-overview (close)' })
   @Post('close')
   async closeSafely(
     @Req() req: { user?: StandalonePlatformActorContext },
@@ -40,6 +44,7 @@ export class SuperadminBranchesOverviewCommandController {
     return this.closeService.execute(req.user as StandalonePlatformActorContext, idempotencyKey, body);
   }
 
+  @ApiOperation({ summary: 'POST branches-overview (transfer-manager)' })
   @Post('transfer-manager')
   async transferManager(
     @Req() req: { user?: StandalonePlatformActorContext },

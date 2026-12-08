@@ -1,5 +1,6 @@
 // FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_PERMISSION } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-constants/superadmin-billing-transactions-ledger-constants.js';
 import type { SuperadminBillingTransactionsLedgerProjectionResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-dto/superadmin-billing-transactions-ledger-projection-response.dto.js';
 import { SuperadminTransactionsLedgerForbiddenException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-exceptions/superadmin-billing-transactions-ledger-exceptions.js';
@@ -21,13 +22,7 @@ export class SuperadminBillingTransactionsLedgerQueryService {
     roleId: string;
     permissions: readonly string[];
   }): Promise<SuperadminBillingTransactionsLedgerProjectionResponseDto> {
-    if (
-      !actor?.actorId ||
-      (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') ||
-      !actor.permissions.includes(SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_PERMISSION)
-    ) {
-      throw new SuperadminTransactionsLedgerForbiddenException();
-    }
+    assertSuperadminActor(actor, SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_PERMISSION, 'BILLING.TRANSACTIONS_LEDGER.FORBIDDEN');
     const items = await this.repository.listTransactions();
     return this.responseMapper.toProjectionResponse(items);
   }

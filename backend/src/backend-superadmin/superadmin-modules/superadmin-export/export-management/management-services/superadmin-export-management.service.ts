@@ -1,7 +1,9 @@
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { SuperadminExportManagementStoreRepository } from '@/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-repositories/superadmin-export-management-store.repository.js';
 
 export const ExportJobRequestSchema = z
   .object({
@@ -15,23 +17,24 @@ export const ExportJobRequestSchema = z
  */
 @Injectable()
 export class SuperadminExportManagementService {
-  private readonly exportsList: Array<{ id: string; dataset: string; format: string; status: string }> = [];
+  constructor(
+    @Optional()
+    private readonly repository: SuperadminExportManagementStoreRepository = new SuperadminExportManagementStoreRepository(),
+  ) {}
 
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.export.view')) {
-      throw new ForbiddenException('EXPORT.MANAGEMENT.FORBIDDEN');
-    }
-    return { total: this.exportsList.length, items: this.exportsList };
+    assertSuperadminActor(actor, 'superadmin.export.view', 'EXPORT.MANAGEMENT.FORBIDDEN');
+    const items = this.repository.list();
+    return { total: items.length, items };
   }
 
   requestExport(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.export.create')) {
-      throw new ForbiddenException('EXPORT.MANAGEMENT.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.export.create', 'EXPORT.MANAGEMENT.FORBIDDEN');
     const parsed = ExportJobRequestSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
-    const job = { id: randomUUID(), ...parsed.data, status: 'READY' };
-    this.exportsList.unshift(job);
+    // Never mark READY without generated artifact, checksum, and storage confirmation (ISSUE-129).
+    const job = { id: randomUUID(), ...parsed.data, status: 'QUEUED' };
+    this.repository.save(job);
     return job;
   }
 }

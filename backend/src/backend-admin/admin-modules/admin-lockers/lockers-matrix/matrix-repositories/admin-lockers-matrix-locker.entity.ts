@@ -1,9 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for physical lockers inside a branch.
 // FLOW: AdminLockersMatrixRepository -> AdminLockersMatrixLockerEntity -> PostgreSQL (admin_lockers).
-import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
+import { Column, Entity, Index, Unique } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { AdminStaffDirectoryStaffEntity } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-staff.entity.js';
-import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 
 export enum AdminLockerStatus {
   FREE = 'FREE',
@@ -29,9 +27,6 @@ export class AdminLockersMatrixLockerEntity extends BaseBranchScopedEntity {
   @Column({ name: 'allotted_by_staff_id', type: 'uuid', nullable: true, comment: 'Staff user ID who allotted the locker.' })
   declare allottedByStaffId: string | null;
 
-  @ManyToOne(() => AdminStaffDirectoryStaffEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'allotted_by_staff_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_lockers_staff_id' })
-  declare allottedByStaff?: AdminStaffDirectoryStaffEntity | null;
 
   @Column({ name: 'allotted_by_manager', type: 'varchar', length: 120, nullable: true, comment: 'Manager name snapshot who allotted the locker.' })
   declare allottedByManager: string | null;
@@ -39,9 +34,6 @@ export class AdminLockersMatrixLockerEntity extends BaseBranchScopedEntity {
   @Column({ name: 'allotted_member_id', type: 'uuid', nullable: true, comment: 'Currently allotted member ID (from admin_members).' })
   declare allottedMemberId: string | null;
 
-  @ManyToOne(() => AdminMembersDirectoryMemberEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'allotted_member_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_lockers_member_id' })
-  declare allottedMember?: AdminMembersDirectoryMemberEntity | null;
 
   @Column({ name: 'allotted_date', type: 'date', nullable: true, comment: 'YYYY-MM-DD allotment date (Rule 71).' })
   declare allottedDate: string | null;

@@ -1,5 +1,6 @@
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 
@@ -29,16 +30,12 @@ export class SuperadminApiAccessKeysService {
   private readonly keys = new Map<string, ApiAccessKeyMetadataRecord>();
 
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.api_access.keys.view')) {
-      throw new ForbiddenException('API_ACCESS.KEYS.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.api_access.keys.view', 'API_ACCESS.KEYS.FORBIDDEN');
     return { total: this.keys.size, items: Array.from(this.keys.values()) };
   }
 
   issue(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.api_access.keys.create')) {
-      throw new ForbiddenException('API_ACCESS.KEYS.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.api_access.keys.create', 'API_ACCESS.KEYS.FORBIDDEN');
     const parsed = ApiAccessKeyCreateSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
     const keyPrefix = `libos_${randomBytes(4).toString('hex')}`;
@@ -54,9 +51,7 @@ export class SuperadminApiAccessKeysService {
   }
 
   revoke(actor: { actorId: string; roleId: string; permissions: readonly string[] }, keyId: string) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.api_access.keys.revoke')) {
-      throw new ForbiddenException('API_ACCESS.KEYS.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.api_access.keys.revoke', 'API_ACCESS.KEYS.FORBIDDEN');
     const existing = this.keys.get(keyId);
     if (!existing) throw new NotFoundException(`API_ACCESS.KEYS.NOT_FOUND:${keyId}`);
     const revoked: ApiAccessKeyMetadataRecord = { ...existing, status: 'REVOKED' };

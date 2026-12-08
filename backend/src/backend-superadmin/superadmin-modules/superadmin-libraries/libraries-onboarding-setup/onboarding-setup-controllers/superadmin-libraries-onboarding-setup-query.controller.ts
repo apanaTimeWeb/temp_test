@@ -1,3 +1,4 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // RESPONSIBILITY: Nest CQRS query routes for libraries-onboarding-setup (Rule 48 & Rule 117).
 // FLOW: HTTP GET -> superadmin-libraries-onboarding-setup-query.controller.ts -> OnboardingStateQueryService.
 
@@ -9,12 +10,14 @@ import { SuperadminLibrariesOnboardingSetupOnboardingStateQueryService } from '@
 import type { OnboardingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-authorization.service.js';
 
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@ApiTags('Superadmin - libraries-onboarding-setup')
 @Controller('api/v1/superadmin/libraries/onboarding')
 @UseGuards(CorePlatformJwtGuard)
 @UseFilters(CoreApiExceptionFilter)
 export class SuperadminLibrariesOnboardingSetupQueryController {
   constructor(private readonly queryService: SuperadminLibrariesOnboardingSetupOnboardingStateQueryService) {}
 
+  @ApiOperation({ summary: 'GET libraries-onboarding-setup (:libraryId)' })
   @Get(':libraryId')
   async getState(
     @Req() req: { user?: OnboardingActorContext },

@@ -1,5 +1,7 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
-import { Body, Controller, Get, Headers, Post, Query, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -14,6 +16,7 @@ import type { SuperadminActiveSubscribersActorContext } from '@/backend-superadm
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@ApiTags('Superadmin - subscriptions-active-subscribers')
 @Controller(SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_ROUTE_PREFIX)
 export class SuperadminSubscriptionsActiveSubscribersQueryQueryController {
   constructor(
@@ -21,34 +24,20 @@ export class SuperadminSubscriptionsActiveSubscribersQueryQueryController {
     private readonly bulkWhatsappService: SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService,
   ) {}
 
+  @ApiOperation({ summary: 'GET subscriptions-active-subscribers (root)' })
   @Get()
   list(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Query() query: Record<string, unknown>,
   
     @Query('format') format?: string) {
     if (format === 'rag') {
-      return Promise.resolve(this.queryService.execute(this.extractActor(headers), query)).then((res) => ({ format: 'rag', data: res }));
+      return Promise.resolve(this.queryService.execute(this.extractActor(req), query)).then((res) => ({ format: 'rag', data: res }));
     }
-    return this.queryService.execute(this.extractActor(headers), query);
+    return this.queryService.execute(this.extractActor(req), query);
   }
 
-  private extractActor(
-    headers: Record<string, string | undefined>,
-  ): SuperadminActiveSubscribersActorContext {
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : [
-          SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_PERMISSIONS.VIEW,
-          SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_PERMISSIONS.DISPATCH_WHATSAPP,
-        ];
-    return {
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      sessionId: headers['x-session-id'] ?? 'session-default',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-      requestId: headers['x-request-id'] ?? 'req-default',
-    };
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
   }
 }

@@ -1,5 +1,7 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
-import { Body, Controller, Headers, Post, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Post, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -14,6 +16,7 @@ import type { UsersDirectoryActorContext } from '@/backend-superadmin/superadmin
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@ApiTags('Superadmin - users-directory')
 @Controller(SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX)
 export class SuperadminUsersDirectoryCommandController {
   constructor(
@@ -22,30 +25,20 @@ export class SuperadminUsersDirectoryCommandController {
   ) {}
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'POST users-directory (root)' })
   @Post()
-  create(@Headers() headers: Record<string, string | undefined>, @Body() body: unknown) {
-    return this.createService.create(this.extractActor(headers), body);
+  create(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
+    return this.createService.create(this.extractActor(req), body);
   }
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'POST users-directory (whatsapp-dispatch)' })
   @Post('whatsapp-dispatch')
-  dispatchWhatsapp(@Headers() headers: Record<string, string | undefined>, @Body() body: unknown) {
-    return this.whatsappService.execute(this.extractActor(headers), body);
+  dispatchWhatsapp(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
+    return this.whatsappService.execute(this.extractActor(req), body);
   }
 
-  private extractActor(headers: Record<string, string | undefined>): UsersDirectoryActorContext {
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : [
-          SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.CREATE,
-          SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.WHATSAPP_DISPATCH,
-        ];
-    return {
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-      requestId: headers['x-request-id'] ?? 'req-default',
-    };
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
   }
 }

@@ -1,5 +1,7 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
-import { Body, Controller, Headers, Param, Patch, Post, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Param, Patch, Post, Put, Req, UseGuards } from '@nestjs/common';
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -15,6 +17,7 @@ import type { SuperadminBillingActorContext } from '@/backend-superadmin/superad
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@ApiTags('Superadmin - billing-invoices')
 @Controller(SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX)
 export class SuperadminBillingInvoicesCommandController {
   constructor(
@@ -24,68 +27,57 @@ export class SuperadminBillingInvoicesCommandController {
     private readonly failurePolicyService: SuperadminBillingInvoicesPaymentFailurePolicyUpdateService,
   ) {}
 
+  @ApiOperation({ summary: 'POST billing-invoices (root)' })
   @Post()
   create(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Body() body: unknown,
   ) {
     return this.createService.execute(
-      this.extractActor(headers),
+      this.extractActor(req),
       body,
-      headers['x-idempotency-key'],
+      req.headers?.['x-idempotency-key'],
     );
   }
 
+  @ApiOperation({ summary: 'PATCH billing-invoices (:invoiceId)' })
   @Patch(':invoiceId')
   update(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Param('invoiceId') invoiceId: string,
     @Body() body: unknown,
   ) {
     return this.updateService.execute(
-      this.extractActor(headers),
+      this.extractActor(req),
       invoiceId,
       body,
-      headers['x-idempotency-key'],
+      req.headers?.['x-idempotency-key'],
     );
   }
 
+  @ApiOperation({ summary: 'POST billing-invoices (credit-notes)' })
   @Post('credit-notes')
   issueCreditNote(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Body() body: unknown,
   ) {
     return this.creditNoteService.execute(
-      this.extractActor(headers),
+      this.extractActor(req),
       body,
-      headers['x-idempotency-key'],
+      req.headers?.['x-idempotency-key'],
     );
   }
 
+  @ApiOperation({ summary: 'PUT billing-invoices (failure-policy)' })
   @Put('failure-policy')
   updateFailurePolicy(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Body() body: unknown,
   ) {
-    return this.failurePolicyService.execute(this.extractActor(headers), body);
+    return this.failurePolicyService.execute(this.extractActor(req), body);
   }
 
-  private extractActor(headers: Record<string, string | undefined>): SuperadminBillingActorContext {
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : [
-          SUPERADMIN_BILLING_INVOICES_PERMISSIONS.CREATE,
-          SUPERADMIN_BILLING_INVOICES_PERMISSIONS.UPDATE,
-          SUPERADMIN_BILLING_INVOICES_PERMISSIONS.CREDIT_NOTE_ISSUE,
-          SUPERADMIN_BILLING_INVOICES_PERMISSIONS.FAILURE_POLICY_UPDATE,
-        ];
-    return {
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      sessionId: headers['x-session-id'] ?? 'session-default',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-      requestId: headers['x-request-id'] ?? 'req-default',
-    };
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
   }
 }

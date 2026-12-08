@@ -1,8 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for weekly staff shift roster assignments.
 // FLOW: AdminStaffAttendanceRepository -> AdminStaffAttendanceRosterSlotEntity -> PostgreSQL (admin_staff_roster_slots).
-import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { AdminStaffDirectoryStaffEntity } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-staff.entity.js';
 
 /**
  * TENANT_DB schema for recurring weekly staff shift roster slots.
@@ -14,9 +13,6 @@ export class AdminStaffAttendanceRosterSlotEntity extends BaseBranchScopedEntity
   @Column({ name: 'staff_id', type: 'uuid', comment: 'Assigned staff member FK.' })
   declare staffId: string;
 
-  @ManyToOne(() => AdminStaffDirectoryStaffEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'staff_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_stf_ros_staff_id' })
-  declare staff?: AdminStaffDirectoryStaffEntity;
 
   @Column({ name: 'shift_type', type: 'varchar', length: 32, comment: 'Shift slot type (MORNING, EVENING, NIGHT).' })
   declare shiftType: string;

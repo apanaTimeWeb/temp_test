@@ -1,5 +1,6 @@
 // FLOW: Controller -> Service -> Repository
-import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminNotificationsDeliveryLogsRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-repositories/superadmin-notifications-delivery-logs.repository.js';
 
 export interface NotificationDeliveryLogRecord {
@@ -26,9 +27,7 @@ export class SuperadminNotificationsDeliveryLogsService {
   }
 
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }, channel?: string) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.notifications.delivery_logs.view')) {
-      throw new ForbiddenException('NOTIFICATIONS.DELIVERY_LOGS.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.notifications.delivery_logs.view', 'NOTIFICATIONS.DELIVERY_LOGS.FORBIDDEN');
     const items = this.repo.findByChannel(channel);
     return { total: items.length, items };
   }

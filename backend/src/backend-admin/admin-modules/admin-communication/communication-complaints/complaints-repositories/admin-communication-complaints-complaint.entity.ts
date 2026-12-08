@@ -1,8 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for member complaints & resolution tracking.
 // FLOW: AdminCommunicationComplaintsRepository -> AdminCommunicationComplaintsComplaintEntity -> PostgreSQL (admin_complaints).
-import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 
 export enum AdminComplaintStatus {
   OPEN = 'OPEN',
@@ -27,9 +26,6 @@ export class AdminCommunicationComplaintsComplaintEntity extends BaseBranchScope
   @Column({ name: 'member_id', type: 'uuid', nullable: true, comment: 'Optional member FK (null if anonymous).' })
   declare memberId: string | null;
 
-  @ManyToOne(() => AdminMembersDirectoryMemberEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'member_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_comp_member_id' })
-  declare member?: AdminMembersDirectoryMemberEntity | null;
 
   @Column({ name: 'anonymous', type: 'boolean', default: false, comment: 'Whether identity is hidden.' })
   declare anonymous: boolean;

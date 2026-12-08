@@ -1,8 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for member referral bonuses.
 // FLOW: AdminFinanceReferralsRepository -> AdminFinanceReferralsReferralEntity -> PostgreSQL (admin_referrals).
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
+import { Check, Column, Entity, Index, OneToMany } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 import { AdminFinanceReferralsPayoutVoucherEntity } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-repositories/admin-finance-referrals-payout-voucher.entity.js';
 
 /**
@@ -16,9 +15,6 @@ export class AdminFinanceReferralsReferralEntity extends BaseBranchScopedEntity 
   @Column({ name: 'referrer_member_id', type: 'uuid', comment: 'Referrer member FK.' })
   declare referrerMemberId: string;
 
-  @ManyToOne(() => AdminMembersDirectoryMemberEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'referrer_member_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_refr_member_id' })
-  declare referrerMember?: AdminMembersDirectoryMemberEntity;
 
   @Column({ name: 'referred_member_names', type: 'jsonb', default: () => "'[]'", comment: 'Referred member display names.' })
   declare referredMemberNames: string[];

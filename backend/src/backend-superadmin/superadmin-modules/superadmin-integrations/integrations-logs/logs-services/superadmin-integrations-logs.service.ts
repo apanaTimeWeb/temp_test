@@ -1,29 +1,30 @@
 // FLOW: Controller -> Service -> Repository
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import {
+  SuperadminIntegrationsLogsStoreRepository,
+  type IntegrationDiagnosticLog,
+} from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-logs/logs-repositories/superadmin-integrations-logs-store.repository.js';
 
-export interface IntegrationDiagnosticLog {
-  readonly id: string;
-  readonly providerKey: string;
-  readonly statusCode: number;
-  readonly latencyMs: number;
-  readonly occurredAt: string;
-}
+export type { IntegrationDiagnosticLog };
 
 /**
  * superadmin-integrations-logs.service implementation.
  */
 @Injectable()
 export class SuperadminIntegrationsLogsService {
-  private logs: IntegrationDiagnosticLog[] = [];
+  constructor(
+    @Optional()
+    private readonly repository: SuperadminIntegrationsLogsStoreRepository = new SuperadminIntegrationsLogsStoreRepository(),
+  ) {}
 
   seed(items: readonly IntegrationDiagnosticLog[]): void {
-    this.logs = [...items];
+    this.repository.seed(items);
   }
 
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.integrations.logs.view')) {
-      throw new ForbiddenException('INTEGRATIONS.LOGS.FORBIDDEN');
-    }
-    return { total: this.logs.length, items: this.logs };
+    assertSuperadminActor(actor, 'superadmin.integrations.logs.view', 'INTEGRATIONS.LOGS.FORBIDDEN');
+    const items = this.repository.list();
+    return { total: items.length, items };
   }
 }

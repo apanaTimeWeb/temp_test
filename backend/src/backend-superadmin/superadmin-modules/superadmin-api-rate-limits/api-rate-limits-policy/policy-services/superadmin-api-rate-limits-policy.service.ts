@@ -1,5 +1,6 @@
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, ForbiddenException, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { z } from 'zod';
 import { SuperadminApiRateLimitsPolicyRepository } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-repositories/superadmin-api-rate-limits-policy.repository.js';
 
@@ -30,17 +31,13 @@ export class SuperadminApiRateLimitsPolicyService {
   }
 
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.api_rate_limits.view')) {
-      throw new ForbiddenException('API_RATE_LIMITS.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.api_rate_limits.view', 'API_RATE_LIMITS.FORBIDDEN');
     const items = this.repo.findAll();
     return { total: items.length, items };
   }
 
   upsert(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.api_rate_limits.manage')) {
-      throw new ForbiddenException('API_RATE_LIMITS.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.api_rate_limits.manage', 'API_RATE_LIMITS.FORBIDDEN');
     const parsed = ApiRateLimitPolicySchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
     const record: ApiRateLimitPolicyRecord = {

@@ -1,5 +1,6 @@
 // FLOW: Controller -> Service -> Repository
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
 export interface ActiveSessionRecord {
   readonly sessionId: string;
@@ -23,9 +24,7 @@ export class SuperadminSecurityActiveSessionsService {
   }
 
   private assertAuth(actor: { actorId: string; roleId: string; permissions: readonly string[] }, perm: string) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes(perm)) {
-      throw new ForbiddenException('SECURITY.ACTIVE_SESSIONS.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, perm, 'SECURITY.ACTIVE_SESSIONS.FORBIDDEN');
   }
 
   list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {

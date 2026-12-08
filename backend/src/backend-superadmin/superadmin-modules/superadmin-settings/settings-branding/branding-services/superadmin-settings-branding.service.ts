@@ -1,5 +1,6 @@
 // FLOW: Controller -> Service -> Repository
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { z } from 'zod';
 
 const sixDigitHex = z.string().trim().regex(/^#[0-9a-fA-F]{6}$/);
@@ -31,16 +32,12 @@ export class SuperadminSettingsBrandingService {
   };
 
   getBranding(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.settings.branding.view')) {
-      throw new ForbiddenException('SETTINGS.BRANDING.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.settings.branding.view', 'SETTINGS.BRANDING.FORBIDDEN');
     return this.state;
   }
 
   updateBranding(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.settings.branding.update')) {
-      throw new ForbiddenException('SETTINGS.BRANDING.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.settings.branding.update', 'SETTINGS.BRANDING.FORBIDDEN');
     const parsed = SuperadminSettingsBrandingSchema.safeParse(rawInput);
     if (!parsed.success) throw new BadRequestException(parsed.error.message);
     this.state = { ...parsed.data, updatedAt: new Date().toISOString() };

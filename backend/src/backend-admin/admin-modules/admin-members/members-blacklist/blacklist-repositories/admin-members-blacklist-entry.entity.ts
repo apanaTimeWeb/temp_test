@@ -1,8 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for blacklisted / banned members.
 // FLOW: AdminMembersBlacklistRepository -> AdminMembersBlacklistEntryEntity -> PostgreSQL (admin_blacklist_entries).
-import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
 import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
-import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 
 export enum AdminBlacklistCategory {
   THEFT_STOLEN_PROPERTY = 'THEFT_STOLEN_PROPERTY',
@@ -42,9 +41,6 @@ export class AdminMembersBlacklistEntryEntity extends BaseTenantEntity {
   @Column({ name: 'member_id', type: 'uuid', nullable: true, comment: 'Optional linked member FK.' })
   declare memberId: string | null;
 
-  @ManyToOne(() => AdminMembersDirectoryMemberEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'member_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_blk_member_id' })
-  declare member?: AdminMembersDirectoryMemberEntity | null;
 
   @Column({ name: 'branch_id', type: 'uuid', nullable: true, comment: 'Optional originating branch.' })
   declare branchId: string | null;

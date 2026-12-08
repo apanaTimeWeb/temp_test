@@ -1,5 +1,7 @@
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
-import { Body, Controller, Headers, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -14,6 +16,7 @@ import type { SuperadminActorContext } from '@/backend-superadmin/superadmin-mod
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@ApiTags('Superadmin - subscriptions-overview')
 @Controller(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX)
 export class SuperadminSubscriptionsOverviewCommandController {
   constructor(
@@ -22,60 +25,48 @@ export class SuperadminSubscriptionsOverviewCommandController {
     private readonly actionService: SuperadminSubscriptionsOverviewSubscriptionActionService,
   ) {}
 
+  @ApiOperation({ summary: 'POST subscriptions-overview (root)' })
   @Post()
   create(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Body() body: unknown,
   ) {
     return this.createService.execute(
-      this.extractActor(headers),
+      this.extractActor(req),
       body,
-      headers['x-idempotency-key'],
+      req.headers?.['x-idempotency-key'],
     );
   }
 
+  @ApiOperation({ summary: 'PATCH subscriptions-overview (:subscriptionId)' })
   @Patch(':subscriptionId')
   update(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Param('subscriptionId') subscriptionId: string,
     @Body() body: unknown,
   ) {
     return this.updateService.execute(
-      this.extractActor(headers),
+      this.extractActor(req),
       subscriptionId,
       body,
-      headers['x-idempotency-key'],
+      req.headers?.['x-idempotency-key'],
     );
   }
 
+  @ApiOperation({ summary: 'POST subscriptions-overview (actions)' })
   @Post('actions')
   applyAction(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Body() body: unknown,
   ) {
     return this.actionService.execute(
-      this.extractActor(headers),
+      this.extractActor(req),
       body,
-      headers['x-idempotency-key'],
+      req.headers?.['x-idempotency-key'],
     );
   }
 
-  private extractActor(headers: Record<string, string | undefined>): SuperadminActorContext {
-    const rawPerms = headers['x-actor-permissions'];
-    const permissions = rawPerms
-      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
-      : [
-          SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.CREATE,
-          SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.UPDATE,
-          SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.ACTION,
-        ];
-    return {
-      actorId: headers['x-actor-id'] ?? 'superadmin-system',
-      sessionId: headers['x-session-id'] ?? 'session-default',
-      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
-      permissions,
-      requestId: headers['x-request-id'] ?? 'req-default',
-      ipAddress: headers['x-forwarded-for'] ?? null,
-    };
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return resolveVerifiedSuperadminActor(req);
   }
 }

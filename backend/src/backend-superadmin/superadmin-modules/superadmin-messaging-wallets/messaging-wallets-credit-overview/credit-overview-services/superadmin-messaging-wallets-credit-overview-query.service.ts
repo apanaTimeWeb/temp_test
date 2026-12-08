@@ -1,3 +1,4 @@
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 // FLOW: Controller -> Service -> Repository
 import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import type { SuperadminMessagingWalletsCreditOverviewProjectionResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-messaging-wallets/messaging-wallets-credit-overview/credit-overview-dto/superadmin-messaging-wallets-credit-overview-projection-response.dto.js';
@@ -19,13 +20,7 @@ export class SuperadminMessagingWalletsCreditOverviewQueryService {
     roleId: string;
     permissions: readonly string[];
   }): SuperadminMessagingWalletsCreditOverviewProjectionResponseDto {
-    if (
-      !actor?.actorId ||
-      (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') ||
-      !actor.permissions.includes('superadmin.messaging_wallets.view')
-    ) {
-      throw new ForbiddenException('MESSAGING_WALLETS.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.messaging_wallets.view', 'MESSAGING_WALLETS.FORBIDDEN');
     return {
       generatedAt: new Date().toISOString(),
       channels: this.repo.findAll(),

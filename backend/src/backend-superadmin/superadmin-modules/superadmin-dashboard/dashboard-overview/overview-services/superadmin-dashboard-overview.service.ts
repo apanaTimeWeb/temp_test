@@ -1,5 +1,6 @@
 // FLOW: Controller -> Service -> Repository
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
 /**
  * superadmin-dashboard-overview.service implementation.
@@ -7,9 +8,7 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 @Injectable()
 export class SuperadminDashboardOverviewService {
   getOverview(actor: { actorId: string; roleId: string; permissions: readonly string[] }, format?: 'json' | 'rag') {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.dashboard.overview.view')) {
-      throw new ForbiddenException('DASHBOARD.OVERVIEW.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.dashboard.overview.view', 'DASHBOARD.OVERVIEW.FORBIDDEN');
     const payload = {
       activeLibraries: 128,
       activeSubscriptions: 124,

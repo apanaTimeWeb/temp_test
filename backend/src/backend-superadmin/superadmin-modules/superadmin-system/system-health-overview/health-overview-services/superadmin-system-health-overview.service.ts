@@ -1,5 +1,6 @@
 // FLOW: Controller -> Service -> Repository
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
 /**
  * superadmin-system-health-overview.service implementation.
@@ -7,9 +8,7 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 @Injectable()
 export class SuperadminSystemHealthOverviewService {
   getHealth(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    if (!actor?.actorId || (actor.roleId !== 'SUPERADMIN' && actor.roleId !== 'PLATFORM_SUPERADMIN') || !actor.permissions.includes('superadmin.system.health.view')) {
-      throw new ForbiddenException('SYSTEM.HEALTH.FORBIDDEN');
-    }
+    assertSuperadminActor(actor, 'superadmin.system.health.view', 'SYSTEM.HEALTH.FORBIDDEN');
     return {
       status: 'HEALTHY',
       postgresMaster: 'UP',
