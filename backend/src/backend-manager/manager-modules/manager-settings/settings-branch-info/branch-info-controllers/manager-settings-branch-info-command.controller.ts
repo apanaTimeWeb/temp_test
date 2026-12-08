@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Query & Command controllers for manager branch info (Rule 48).
 // FLOW: HTTP -> Controller -> Service
-import { Body, Controller, Get, HttpCode, HttpStatus, Patch, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Patch, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
 import { mapManagerSettingsBranchInfoListToRag } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-mappers/manager-settings-branch-info-rag.mapper.js';
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
@@ -23,6 +24,8 @@ import { ManagerSettingsBranchInfoService } from '@/backend-manager/manager-modu
 export class ManagerSettingsBranchInfoCommandController {
   constructor(private readonly service: ManagerSettingsBranchInfoService) {}
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Patch()
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_BRANCH_INFO_RATE_TIERS.WRITE)
