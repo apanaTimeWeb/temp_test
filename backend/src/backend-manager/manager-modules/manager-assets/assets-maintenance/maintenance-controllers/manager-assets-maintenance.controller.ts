@@ -1,0 +1,73 @@
+// RESPONSIBILITY: Query & Command controllers for manager asset maintenance logs (Rule 48).
+import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { MANAGER_ASSETS_MAINTENANCE_RATE_TIERS } from '../maintenance-constants/manager-assets-maintenance.constants.ts';
+import type { ManagerAssetMaintenanceDomain } from '../maintenance-domain/manager-assets-maintenance.domain.ts';
+import {
+  CreateManagerAssetMaintenanceDto,
+  ManagerAssetsMaintenanceQueryDto,
+  UpdateManagerAssetMaintenanceStatusDto,
+} from '../maintenance-dto/manager-assets-maintenance.dto.ts';
+import { ManagerAssetsMaintenanceService } from '../maintenance-services/manager-assets-maintenance.service.ts';
+
+@ApiTags('Manager Assets - Maintenance')
+@Controller('api/v1/manager/assets/maintenance')
+export class ManagerAssetsMaintenanceQueryController {
+  constructor(private readonly service: ManagerAssetsMaintenanceService) {}
+
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_ASSETS_MAINTENANCE_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List asset maintenance tickets and logs' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  listLogs(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Query() query: ManagerAssetsMaintenanceQueryDto,
+  ): Promise<ApiSuccess<ManagerAssetMaintenanceDomain[]>> {
+    return this.service.listLogs(gymId, query);
+  }
+
+  @Get('export-csv')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_ASSETS_MAINTENANCE_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Export asset maintenance logs as CSV' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  exportCsv(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Query() query: ManagerAssetsMaintenanceQueryDto,
+  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
+    return this.service.exportCsv(gymId, query);
+  }
+}
+
+@ApiTags('Manager Assets - Maintenance')
+@Controller('api/v1/manager/assets/maintenance')
+export class ManagerAssetsMaintenanceCommandController {
+  constructor(private readonly service: ManagerAssetsMaintenanceService) {}
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @SetMetadata('rateLimitTier', MANAGER_ASSETS_MAINTENANCE_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Report an asset issue and mark asset under maintenance' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  createLog(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Body() dto: CreateManagerAssetMaintenanceDto,
+  ): Promise<ApiSuccess<ManagerAssetMaintenanceDomain>> {
+    return this.service.createLog(gymId, dto);
+  }
+
+  @Patch(':id/status')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_ASSETS_MAINTENANCE_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Update maintenance log status, link expense, and restore asset to WORKING when completed' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  updateStatus(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Param('id') id: string,
+    @Body() dto: UpdateManagerAssetMaintenanceStatusDto,
+  ): Promise<ApiSuccess<ManagerAssetMaintenanceDomain>> {
+    return this.service.updateStatus(gymId, id, dto);
+  }
+}

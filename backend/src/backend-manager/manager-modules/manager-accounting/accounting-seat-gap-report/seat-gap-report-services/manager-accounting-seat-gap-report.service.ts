@@ -1,0 +1,105 @@
+// RESPONSIBILITY: Service orchestrating manager seat gap report and CSV export.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ManagerSeatGapReportRowDomain } from '../seat-gap-report-domain/manager-accounting-seat-gap-report.domain.ts';
+import {
+  ManagerAccountingSeatGapDatabaseUnavailableException,
+  ManagerAccountingSeatGapTransactionFailedException,
+  ManagerAccountingSeatGapValidationException,
+} from '../seat-gap-report-exceptions/manager-accounting-seat-gap-report.exceptions.ts';
+import { ManagerAccountingSeatGapReportRepository } from '../seat-gap-report-repositories/manager-accounting-seat-gap-report.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class ManagerAccountingSeatGapReportService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: ManagerAccountingSeatGapReportRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const trimmed = val?.trim().toLowerCase();
+    if (!trimmed || !UUID_RE.test(trimmed)) {
+      throw new ManagerAccountingSeatGapValidationException(`Valid ${field} UUID is required`);
+    }
+    return trimmed;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new ManagerAccountingSeatGapDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async getReport(
+    gymId?: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<ManagerSeatGapReportRowDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.getSeatGapReport(ds.manager, validGymId, validBranchId);
+      return {
+        success: true,
+        message: 'MANAGER.SEAT_GAP_REPORT_LOADED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerAccountingSeatGapTransactionFailedException();
+    }
+  }
+
+  async exportCsv(
+    gymId?: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+
+    try {
+      const rows = await this.repository.getSeatGapReport(ds.manager, validGymId, validBranchId);
+      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+      const header = ['Shift', 'Timing', 'Capacity', 'Occupied', 'Vacant', 'Occupancy %', 'Actual Revenue', 'Potential Revenue', 'Revenue Gap'].join(',');
+      const lines = rows.map((r) =>
+        [
+          escape(r.shiftName),
+          escape(r.timing),
+          String(r.totalCapacity),
+          String(r.occupiedSeats),
+          String(r.vacantSeats),
+          `${r.occupancyPct}%`,
+          String(r.actualRevenueMinor),
+          String(r.potentialRevenueMinor),
+          String(r.revenueGapMinor),
+        ].join(','),
+      );
+      return {
+        success: true,
+        message: 'MANAGER.SEAT_GAP_REPORT_EXPORTED',
+        data: {
+          filename: `manager-seat-gap-report-${new Date().toISOString().slice(0, 10)}.csv`,
+          csv: [header, ...lines].join('\n'),
+          count: rows.length,
+        },
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerAccountingSeatGapTransactionFailedException();
+    }
+  }
+}

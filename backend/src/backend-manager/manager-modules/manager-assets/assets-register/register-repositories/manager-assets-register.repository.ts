@@ -1,0 +1,136 @@
+// RESPONSIBILITY: Parameterized SQL repository for manager branch asset register (admin_assets).
+import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import type { EntityManager } from 'typeorm';
+import type { ManagerAssetRegisterDomain } from '../register-domain/manager-assets-register.domain.ts';
+import type {
+  CreateManagerAssetDto,
+  ManagerAssetsRegisterQueryDto,
+  UpdateManagerAssetDto,
+} from '../register-dto/manager-assets-register.dto.ts';
+import { ManagerAssetsRegisterNotFoundException } from '../register-exceptions/manager-assets-register.exceptions.ts';
+
+@Injectable()
+export class ManagerAssetsRegisterRepository {
+  async listAssets(
+    manager: EntityManager,
+    gymId: string,
+    query: ManagerAssetsRegisterQueryDto,
+  ): Promise<ManagerAssetRegisterDomain[]> {
+    const params: unknown[] = [gymId];
+    let where = `gym_id = $1::uuid AND deleted_at IS NULL`;
+    if (query.branchId) {
+      params.push(query.branchId);
+      where += ` AND branch_id = $${params.length}::uuid`;
+    }
+    if (query.status?.trim()) {
+      params.push(query.status.trim().toUpperCase());
+      where += ` AND status = $${params.length}`;
+    }
+
+    const rows = (await manager.query(
+      `SELECT
+        id, branch_id AS "branchId", asset_code AS "assetCode", name, category,
+        location_within_branch AS "locationWithinBranch",
+        purchase_date::text AS "purchaseDate",
+        purchase_cost_minor::int AS "purchaseCostMinor",
+        current_book_value_minor::int AS "currentBookValueMinor",
+        currency, vendor_name AS "vendorName",
+        warranty_expiry_date::text AS "warrantyExpiryDate",
+        amc_status AS "amcStatus", status, serial_number AS "serialNumber", notes
+       FROM public.admin_assets
+      WHERE ${where}
+      ORDER BY created_at DESC`,
+      params,
+    )) as ManagerAssetRegisterDomain[];
+
+    return rows;
+  }
+
+  async createAsset(
+    manager: EntityManager,
+    gymId: string,
+    dto: CreateManagerAssetDto,
+  ): Promise<ManagerAssetRegisterDomain> {
+    const id = randomUUID();
+    const assetCode = `AST-${Math.floor(10000 + Math.random() * 90000)}`;
+    const purchaseDate = dto.purchaseDate ? dto.purchaseDate.slice(0, 10) : new Date().toISOString().slice(0, 10);
+
+    await manager.query(
+      `INSERT INTO public.admin_assets (
+        id, gym_id, branch_id, asset_code, name, category, location_within_branch,
+        purchase_date, purchase_cost_minor, current_book_value_minor, currency,
+        vendor_name, amc_status, status, serial_number, notes
+      ) VALUES (
+        $1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7,
+        $8::date, $9::bigint, $9::bigint, 'INR',
+        $10, 'NONE', 'WORKING', $11, $12
+      )`,
+      [
+        id,
+        gymId,
+        dto.branchId,
+        assetCode,
+        dto.name.trim(),
+        dto.category.trim(),
+        dto.locationWithinBranch?.trim() ?? null,
+        purchaseDate,
+        dto.purchaseCostMinor,
+        dto.vendorName?.trim() ?? null,
+        dto.serialNumber?.trim() ?? null,
+        dto.notes?.trim() ?? null,
+      ],
+    );
+
+    const list = await this.listAssets(manager, gymId, { branchId: dto.branchId });
+    const created = list.find((a) => a.id === id);
+    if (!created) throw new ManagerAssetsRegisterNotFoundException('Created asset not found');
+    return created;
+  }
+
+  async updateAsset(
+    manager: EntityManager,
+    gymId: string,
+    id: string,
+    dto: UpdateManagerAssetDto,
+  ): Promise<ManagerAssetRegisterDomain> {
+    const updated = (await manager.query(
+      `UPDATE public.admin_assets
+          SET name = COALESCE($3, name),
+              location_within_branch = COALESCE($4, location_within_branch),
+              status = COALESCE($5, status),
+              notes = COALESCE($6, notes),
+              updated_at = NOW()
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        RETURNING branch_id`,
+      [
+        gymId,
+        id,
+        dto.name?.trim() ?? null,
+        dto.locationWithinBranch?.trim() ?? null,
+        dto.status?.trim().toUpperCase() ?? null,
+        dto.notes?.trim() ?? null,
+      ],
+    )) as Array<{ branch_id: string }>;
+
+    if (!updated[0]) throw new ManagerAssetsRegisterNotFoundException('Asset not found');
+    const list = await this.listAssets(manager, gymId, { branchId: updated[0].branch_id });
+    return list.find((a) => a.id === id)!;
+  }
+
+  async softDeleteAsset(
+    manager: EntityManager,
+    gymId: string,
+    id: string,
+  ): Promise<{ id: string; deleted: boolean }> {
+    const updated = (await manager.query(
+      `UPDATE public.admin_assets SET deleted_at = NOW(), updated_at = NOW()
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        RETURNING id`,
+      [gymId, id],
+    )) as Array<{ id: string }>;
+
+    if (!updated[0]) throw new ManagerAssetsRegisterNotFoundException('Asset not found');
+    return { id, deleted: true };
+  }
+}

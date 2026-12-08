@@ -1,0 +1,107 @@
+// RESPONSIBILITY: Parameterized SQL repository for manager branch expenses (admin_expenses).
+import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import type { EntityManager } from 'typeorm';
+import type { ManagerAccountingExpenseDomain } from '../expenses-domain/manager-accounting-expenses.domain.ts';
+import type {
+  CreateManagerExpenseDto,
+  ManagerExpensesQueryDto,
+} from '../expenses-dto/manager-accounting-expenses.dto.ts';
+import { ManagerAccountingExpensesNotFoundException } from '../expenses-exceptions/manager-accounting-expenses.exceptions.ts';
+
+@Injectable()
+export class ManagerAccountingExpensesRepository {
+  async listExpenses(
+    manager: EntityManager,
+    gymId: string,
+    query: ManagerExpensesQueryDto,
+  ): Promise<ManagerAccountingExpenseDomain[]> {
+    const params: unknown[] = [gymId];
+    let where = `gym_id = $1::uuid AND deleted_at IS NULL`;
+    if (query.branchId) {
+      params.push(query.branchId);
+      where += ` AND branch_id = $${params.length}::uuid`;
+    }
+    if (query.status?.trim()) {
+      params.push(query.status.trim().toUpperCase());
+      where += ` AND status = $${params.length}`;
+    }
+
+    const rows = (await manager.query(
+      `SELECT
+        id, branch_id AS "branchId", expense_date::text AS "expenseDate",
+        category_id AS "categoryId", category_name AS "categoryName",
+        description, amount_minor::int AS "amountMinor", currency,
+        paid_by AS "paidBy", mode, vendor_name AS "vendorName",
+        voucher_no AS "voucherNo", receipt_url AS "receiptUrl",
+        is_petty_cash_request AS "isPettyCashRequest",
+        requested_by AS "requestedBy", status, notes
+       FROM public.admin_expenses
+      WHERE ${where}
+      ORDER BY expense_date DESC, created_at DESC`,
+      params,
+    )) as ManagerAccountingExpenseDomain[];
+
+    return rows;
+  }
+
+  async createExpense(
+    manager: EntityManager,
+    gymId: string,
+    dto: CreateManagerExpenseDto,
+  ): Promise<ManagerAccountingExpenseDomain> {
+    const id = randomUUID();
+    const expenseDate = dto.expenseDate ? dto.expenseDate.slice(0, 10) : new Date().toISOString().slice(0, 10);
+
+    await manager.query(
+      `INSERT INTO public.admin_expenses (
+        id, gym_id, branch_id, expense_date, category_id, category_name,
+        description, amount_minor, currency, paid_by, mode, vendor_name,
+        voucher_no, receipt_url, is_petty_cash_request, requested_by, status, notes
+      ) VALUES (
+        $1::uuid, $2::uuid, $3::uuid, $4::date, $5::uuid, $6,
+        $7, $8::bigint, 'INR', $9, $10, $11,
+        $12, $13, $14, $15, 'PENDING', $16
+      )`,
+      [
+        id,
+        gymId,
+        dto.branchId,
+        expenseDate,
+        dto.categoryId ?? null,
+        dto.categoryName.trim(),
+        dto.description.trim(),
+        dto.amountMinor,
+        dto.paidBy?.trim() ?? 'Manager',
+        dto.mode.trim(),
+        dto.vendorName?.trim() ?? null,
+        dto.voucherNo?.trim() ?? `VCH-${Date.now()}`,
+        dto.receiptUrl?.trim() ?? null,
+        dto.isPettyCashRequest ?? false,
+        'Manager',
+        dto.notes?.trim() ?? null,
+      ],
+    );
+
+    const list = await this.listExpenses(manager, gymId, { branchId: dto.branchId });
+    const created = list.find((e) => e.id === id);
+    if (!created) throw new ManagerAccountingExpensesNotFoundException('Created expense not found');
+    return created;
+  }
+
+  async softDeleteExpense(
+    manager: EntityManager,
+    gymId: string,
+    id: string,
+  ): Promise<{ id: string; deleted: boolean }> {
+    const updated = (await manager.query(
+      `UPDATE public.admin_expenses SET deleted_at = NOW(), updated_at = NOW()
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        RETURNING id`,
+      [gymId, id],
+    )) as Array<{ id: string }>;
+
+    if (!updated[0]) throw new ManagerAccountingExpensesNotFoundException('Expense record not found');
+    return { id, deleted: true };
+  }
+}

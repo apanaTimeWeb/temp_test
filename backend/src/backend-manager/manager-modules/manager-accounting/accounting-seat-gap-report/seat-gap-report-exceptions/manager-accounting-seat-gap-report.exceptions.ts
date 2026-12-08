@@ -1,0 +1,48 @@
+// RESPONSIBILITY: Typed exceptions for manager seat gap revenue report.
+import { HttpException, HttpStatus } from '@nestjs/common';
+import { MANAGER_SEAT_GAP_ERRORS } from '../seat-gap-report-constants/manager-accounting-seat-gap-report.constants.ts';
+
+export class ManagerAccountingSeatGapValidationException extends HttpException {
+  readonly errorCode = MANAGER_SEAT_GAP_ERRORS.VALIDATION_FAILED.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_SEAT_GAP_ERRORS.VALIDATION_FAILED.error,
+        errorCode: MANAGER_SEAT_GAP_ERRORS.VALIDATION_FAILED.errorCode,
+        message: detail ?? MANAGER_SEAT_GAP_ERRORS.VALIDATION_FAILED.messageKey,
+      },
+      HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
+export class ManagerAccountingSeatGapDatabaseUnavailableException extends HttpException {
+  readonly errorCode = MANAGER_SEAT_GAP_ERRORS.DATABASE_UNAVAILABLE.errorCode;
+
+  constructor() {
+    super(
+      {
+        error: MANAGER_SEAT_GAP_ERRORS.DATABASE_UNAVAILABLE.error,
+        errorCode: MANAGER_SEAT_GAP_ERRORS.DATABASE_UNAVAILABLE.errorCode,
+        message: MANAGER_SEAT_GAP_ERRORS.DATABASE_UNAVAILABLE.messageKey,
+      },
+      HttpStatus.SERVICE_UNAVAILABLE,
+    );
+  }
+}
+
+export class ManagerAccountingSeatGapTransactionFailedException extends HttpException {
+  readonly errorCode = MANAGER_SEAT_GAP_ERRORS.TRANSACTION_FAILED.errorCode;
+
+  constructor() {
+    super(
+      {
+        error: MANAGER_SEAT_GAP_ERRORS.TRANSACTION_FAILED.error,
+        errorCode: MANAGER_SEAT_GAP_ERRORS.TRANSACTION_FAILED.errorCode,
+        message: MANAGER_SEAT_GAP_ERRORS.TRANSACTION_FAILED.messageKey,
+      },
+      HttpStatus.INTERNAL_SERVER_ERROR,
+    );
+  }
+}

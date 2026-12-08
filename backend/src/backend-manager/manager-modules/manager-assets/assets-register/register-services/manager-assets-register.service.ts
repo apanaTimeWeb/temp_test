@@ -1,0 +1,175 @@
+// RESPONSIBILITY: Service orchestrating manager branch asset register CRUD and CSV export.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ManagerAssetRegisterDomain } from '../register-domain/manager-assets-register.domain.ts';
+import type {
+  CreateManagerAssetDto,
+  ManagerAssetsRegisterQueryDto,
+  UpdateManagerAssetDto,
+} from '../register-dto/manager-assets-register.dto.ts';
+import {
+  ManagerAssetsRegisterDatabaseUnavailableException,
+  ManagerAssetsRegisterTransactionFailedException,
+  ManagerAssetsRegisterValidationException,
+} from '../register-exceptions/manager-assets-register.exceptions.ts';
+import { ManagerAssetsRegisterRepository } from '../register-repositories/manager-assets-register.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class ManagerAssetsRegisterService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: ManagerAssetsRegisterRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const trimmed = val?.trim().toLowerCase();
+    if (!trimmed || !UUID_RE.test(trimmed)) {
+      throw new ManagerAssetsRegisterValidationException(`Valid ${field} UUID is required`);
+    }
+    return trimmed;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new ManagerAssetsRegisterDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async listAssets(
+    gymId: string | undefined,
+    query: ManagerAssetsRegisterQueryDto,
+  ): Promise<ApiSuccess<ManagerAssetRegisterDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listAssets(ds.manager, validGymId, query);
+      return {
+        success: true,
+        message: 'MANAGER.ASSETS_LISTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerAssetsRegisterTransactionFailedException();
+    }
+  }
+
+  async exportCsv(
+    gymId: string | undefined,
+    query: ManagerAssetsRegisterQueryDto,
+  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const rows = await this.repository.listAssets(ds.manager, validGymId, query);
+      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+      const header = ['Asset Code', 'Name', 'Category', 'Location', 'Cost', 'Vendor', 'Status'].join(',');
+      const lines = rows.map((r) =>
+        [
+          escape(r.assetCode),
+          escape(r.name),
+          escape(r.category),
+          escape(r.locationWithinBranch ?? ''),
+          String(r.purchaseCostMinor),
+          escape(r.vendorName ?? ''),
+          escape(r.status),
+        ].join(','),
+      );
+      return {
+        success: true,
+        message: 'MANAGER.ASSETS_EXPORTED',
+        data: {
+          filename: `manager-assets-${new Date().toISOString().slice(0, 10)}.csv`,
+          csv: [header, ...lines].join('\n'),
+          count: rows.length,
+        },
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerAssetsRegisterTransactionFailedException();
+    }
+  }
+
+  async createAsset(
+    gymId: string | undefined,
+    dto: CreateManagerAssetDto,
+  ): Promise<ApiSuccess<ManagerAssetRegisterDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.createAsset(em, validGymId, dto));
+      return {
+        success: true,
+        message: 'MANAGER.ASSET_CREATED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.CREATED,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerAssetsRegisterTransactionFailedException();
+    }
+  }
+
+  async updateAsset(
+    gymId: string | undefined,
+    id: string,
+    dto: UpdateManagerAssetDto,
+  ): Promise<ApiSuccess<ManagerAssetRegisterDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.updateAsset(em, validGymId, validId, dto));
+      return {
+        success: true,
+        message: 'MANAGER.ASSET_UPDATED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerAssetsRegisterTransactionFailedException();
+    }
+  }
+
+  async deleteAsset(
+    gymId: string | undefined,
+    id: string,
+  ): Promise<ApiSuccess<{ id: string; deleted: boolean }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.softDeleteAsset(em, validGymId, validId));
+      return {
+        success: true,
+        message: 'MANAGER.ASSET_DELETED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerAssetsRegisterTransactionFailedException();
+    }
+  }
+}
