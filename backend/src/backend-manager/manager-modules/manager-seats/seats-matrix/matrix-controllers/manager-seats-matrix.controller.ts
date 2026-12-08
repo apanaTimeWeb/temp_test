@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Query & Command controllers for manager seats matrix (Rule 48).
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
 import { MANAGER_SEATS_MATRIX_RATE_TIERS } from '../matrix-constants/manager-seats-matrix.constants.ts';
 import type {
   ManagerSeatMatrixItemDomain,
@@ -22,9 +23,9 @@ export class ManagerSeatsMatrixQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SEATS_MATRIX_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Get visual seat matrix with occupant and expiry status' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getSeatMatrix(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerSeatsMatrixQueryDto,
   ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain[]>> {
     return this.service.getSeatMatrix(gymId, query);
@@ -34,9 +35,9 @@ export class ManagerSeatsMatrixQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SEATS_MATRIX_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List active member seat/shift/locker allocations' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listAllocations(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerSeatsMatrixQueryDto,
   ): Promise<ApiSuccess<ManagerSeatsAllocationRowDomain[]>> {
     return this.service.listAllocations(gymId, query.branchId);
@@ -52,9 +53,9 @@ export class ManagerSeatsMatrixCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SEATS_MATRIX_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Allocate or transfer a seat for a member and log allocation history' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   allocateSeat(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Body() dto: AllocateManagerSeatDto,
   ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
     return this.service.allocateSeat(gymId, dto);
@@ -64,9 +65,9 @@ export class ManagerSeatsMatrixCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SEATS_MATRIX_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Release a seat and close active seat allocation history' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   releaseSeat(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('seatId') seatId: string,
   ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
     return this.service.releaseSeat(gymId, seatId);

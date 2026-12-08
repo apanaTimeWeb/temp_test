@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Query & Command controllers for manager CRM enquiries (Rule 48).
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
 import { MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS } from '../enquiries-constants/manager-members-enquiries.constants.ts';
 import type { ManagerEnquiryDomain } from '../enquiries-domain/manager-members-enquiries.domain.ts';
 import {
@@ -21,9 +22,9 @@ export class ManagerMembersEnquiriesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List CRM enquiries with follow-up history' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listEnquiries(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerEnquiriesListQueryDto,
   ): Promise<ApiSuccess<ManagerEnquiryDomain[]>> {
     return this.service.listEnquiries(gymId, query);
@@ -33,9 +34,9 @@ export class ManagerMembersEnquiriesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Get single CRM enquiry detail with follow-ups' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getEnquiryById(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<ManagerEnquiryDomain>> {
     return this.service.getEnquiryById(gymId, id);
@@ -51,9 +52,9 @@ export class ManagerMembersEnquiriesCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Create a new prospective member enquiry' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   createEnquiry(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Body() dto: CreateManagerEnquiryDto,
   ): Promise<ApiSuccess<ManagerEnquiryDomain>> {
     return this.service.createEnquiry(gymId, dto);
@@ -63,9 +64,9 @@ export class ManagerMembersEnquiriesCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Add a follow-up entry to an enquiry' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   addFollowUp(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() dto: AddManagerEnquiryFollowUpDto,
   ): Promise<ApiSuccess<ManagerEnquiryDomain>> {
@@ -76,9 +77,9 @@ export class ManagerMembersEnquiriesCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Update enquiry status (NEW, FOLLOW_UP, VISITED, CONVERTED, LOST)' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   updateStatus(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() dto: UpdateManagerEnquiryStatusDto,
   ): Promise<ApiSuccess<ManagerEnquiryDomain>> {

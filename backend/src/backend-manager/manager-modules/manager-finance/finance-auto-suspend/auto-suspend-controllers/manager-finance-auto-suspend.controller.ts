@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Query & Command controllers for manager finance auto-suspend (Rule 48).
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
 import { MANAGER_AUTO_SUSPEND_RATE_TIERS } from '../auto-suspend-constants/manager-finance-auto-suspend.constants.ts';
 import type { ManagerFinanceAutoSuspendItemDomain } from '../auto-suspend-domain/manager-finance-auto-suspend.domain.ts';
 import {
@@ -19,9 +20,9 @@ export class ManagerFinanceAutoSuspendQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_AUTO_SUSPEND_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List members flagged for auto-suspend or currently suspended' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listQueue(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerAutoSuspendQueryDto,
   ): Promise<ApiSuccess<ManagerFinanceAutoSuspendItemDomain[]>> {
     return this.service.listQueue(gymId, query);
@@ -31,9 +32,9 @@ export class ManagerFinanceAutoSuspendQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_AUTO_SUSPEND_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Export auto-suspend queue as CSV' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerAutoSuspendQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
     return this.service.exportCsv(gymId, query);
@@ -49,9 +50,9 @@ export class ManagerFinanceAutoSuspendCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_AUTO_SUSPEND_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Suspend a member and apply branch seat-release policy' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   suspendMember(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() _dto: ManagerAutoSuspendActionDto,
   ): Promise<ApiSuccess<ManagerFinanceAutoSuspendItemDomain>> {
@@ -62,9 +63,9 @@ export class ManagerFinanceAutoSuspendCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_AUTO_SUSPEND_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Reinstate a suspended member back to ACTIVE status' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   reinstateMember(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() _dto: ManagerAutoSuspendActionDto,
   ): Promise<ApiSuccess<ManagerFinanceAutoSuspendItemDomain>> {

@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Query & Command controllers for manager WhatsApp delivery logs (Rule 48).
-import { Controller, Get, Headers, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
 import { MANAGER_WHATSAPP_LOGS_RATE_TIERS } from '../whatsapp-logs-constants/manager-communication-whatsapp-logs.constants.ts';
 import type { ManagerWhatsappLogDomain } from '../whatsapp-logs-domain/manager-communication-whatsapp-logs.domain.ts';
 import { ManagerWhatsappLogsQueryDto } from '../whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.ts';
@@ -16,9 +17,9 @@ export class ManagerCommunicationWhatsappLogsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_LOGS_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List WhatsApp delivery logs for branch' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listLogs(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerWhatsappLogsQueryDto,
   ): Promise<ApiSuccess<ManagerWhatsappLogDomain[]>> {
     return this.service.listLogs(gymId, query);
@@ -28,9 +29,9 @@ export class ManagerCommunicationWhatsappLogsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_LOGS_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Export WhatsApp delivery logs as CSV' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerWhatsappLogsQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
     return this.service.exportCsv(gymId, query);
@@ -46,9 +47,9 @@ export class ManagerCommunicationWhatsappLogsCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_LOGS_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Re-queue a failed or sent WhatsApp message' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   resendMessage(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<ManagerWhatsappLogDomain>> {
     return this.service.resendMessage(gymId, id);

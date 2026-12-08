@@ -25,3 +25,7 @@ class TestManagerDashboardOverviewE2E:
         assert isinstance(data["actionItems"], list) and len(data["actionItems"]) == 3
         assert isinstance(data["recentAdmissions"], list)
         assert isinstance(data["recentEnquiries"], list)
+
+    def test_missing_x_library_id_returns_400(self):
+        require_live()
+        assert_envelope(requests.get(ENDPOINT, headers=build_headers(None), timeout=10), HTTPStatus.BAD_REQUEST)

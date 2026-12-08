@@ -7,7 +7,7 @@ import requests
 
 BASE_URL = os.getenv("E2E_API_BASE_URL", "http://127.0.0.1:4000")
 TOKEN = os.getenv("MANAGER_E2E_TOKEN", "")
-GYM_ID = os.getenv("MANAGER_E2E_GYM_ID", str(uuid4()))
+LIBRARY_ID = os.getenv("MANAGER_E2E_LIBRARY_ID", str(uuid4()))
 BRANCH_ID = os.getenv("MANAGER_E2E_BRANCH_ID", "")
 
 
@@ -16,12 +16,12 @@ def require_live() -> None:
         pytest.skip("E2E_LIVE_MANAGER not enabled")
 
 
-def build_headers(gym_id: str | None = GYM_ID) -> dict[str, str]:
+def build_headers(library_id: str | None = LIBRARY_ID) -> dict[str, str]:
     headers = {"Content-Type": "application/json"}
     if TOKEN:
         headers["Authorization"] = f"Bearer {TOKEN}"
-    if gym_id is not None:
-        headers["x-gym-id"] = gym_id
+    if library_id is not None:
+        headers["x-library-id"] = library_id
     return headers
 
 

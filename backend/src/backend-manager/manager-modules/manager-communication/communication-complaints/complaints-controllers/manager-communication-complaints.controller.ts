@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Query & Command controllers for manager member complaints (Rule 48).
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
 import { MANAGER_COMPLAINTS_RATE_TIERS } from '../complaints-constants/manager-communication-complaints.constants.ts';
 import type { ManagerCommunicationComplaintDomain } from '../complaints-domain/manager-communication-complaints.domain.ts';
 import {
@@ -20,9 +21,9 @@ export class ManagerCommunicationComplaintsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_COMPLAINTS_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List member complaints for branch' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listComplaints(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerComplaintsQueryDto,
   ): Promise<ApiSuccess<ManagerCommunicationComplaintDomain[]>> {
     return this.service.listComplaints(gymId, query);
@@ -38,9 +39,9 @@ export class ManagerCommunicationComplaintsCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', MANAGER_COMPLAINTS_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Log a new member complaint' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   createComplaint(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Body() dto: CreateManagerComplaintDto,
   ): Promise<ApiSuccess<ManagerCommunicationComplaintDomain>> {
     return this.service.createComplaint(gymId, dto);
@@ -50,9 +51,9 @@ export class ManagerCommunicationComplaintsCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_COMPLAINTS_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Update or resolve a member complaint' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   resolveComplaint(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() dto: ResolveManagerComplaintDto,
   ): Promise<ApiSuccess<ManagerCommunicationComplaintDomain>> {

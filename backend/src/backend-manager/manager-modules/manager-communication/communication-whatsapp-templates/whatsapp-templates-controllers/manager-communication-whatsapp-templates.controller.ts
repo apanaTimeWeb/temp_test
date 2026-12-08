@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Query controller for manager WhatsApp templates (Rule 48).
-import { Controller, Get, Headers, HttpCode, HttpStatus, Param, Query, SetMetadata } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
 import { MANAGER_WHATSAPP_TEMPLATES_RATE_TIER } from '../whatsapp-templates-constants/manager-communication-whatsapp-templates.constants.ts';
 import type {
   ManagerWhatsappTemplateDomain,
@@ -22,9 +23,9 @@ export class ManagerCommunicationWhatsappTemplatesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_TEMPLATES_RATE_TIER)
   @ApiOperation({ summary: 'List WhatsApp message templates configured for branch' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listTemplates(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerWhatsappTemplatesQueryDto,
   ): Promise<ApiSuccess<ManagerWhatsappTemplateDomain[]>> {
     return this.service.listTemplates(gymId, query);
@@ -34,9 +35,9 @@ export class ManagerCommunicationWhatsappTemplatesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_TEMPLATES_RATE_TIER)
   @ApiOperation({ summary: 'Render a WhatsApp template preview with sample or custom variables' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   previewTemplate(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Query() query: ManagerWhatsappTemplatePreviewQueryDto,
   ): Promise<ApiSuccess<ManagerWhatsappTemplatePreviewDomain>> {

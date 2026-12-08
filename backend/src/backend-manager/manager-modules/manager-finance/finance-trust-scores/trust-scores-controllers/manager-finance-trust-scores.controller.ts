@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Query controller for manager member trust scores (Rule 48).
-import { Controller, Get, Headers, HttpCode, HttpStatus, Param, Query, SetMetadata } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
 import { MANAGER_TRUST_SCORES_RATE_TIER } from '../trust-scores-constants/manager-finance-trust-scores.constants.ts';
 import type { ManagerFinanceTrustScoreDomain } from '../trust-scores-domain/manager-finance-trust-scores.domain.ts';
 import { ManagerTrustScoresQueryDto } from '../trust-scores-dto/manager-finance-trust-scores.dto.ts';
@@ -16,9 +17,9 @@ export class ManagerFinanceTrustScoresQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_TRUST_SCORES_RATE_TIER)
   @ApiOperation({ summary: 'List member trust scores and reliability badges' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listTrustScores(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerTrustScoresQueryDto,
   ): Promise<ApiSuccess<ManagerFinanceTrustScoreDomain[]>> {
     return this.service.listTrustScores(gymId, query);
@@ -28,9 +29,9 @@ export class ManagerFinanceTrustScoresQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_TRUST_SCORES_RATE_TIER)
   @ApiOperation({ summary: 'Export member trust scores as CSV' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerTrustScoresQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
     return this.service.exportCsv(gymId, query);
@@ -40,9 +41,9 @@ export class ManagerFinanceTrustScoresQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_TRUST_SCORES_RATE_TIER)
   @ApiOperation({ summary: 'Get trust score detail by smartId or member UUID' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getBySmartId(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('smartId') smartId: string,
   ): Promise<ApiSuccess<ManagerFinanceTrustScoreDomain>> {
     return this.service.getBySmartId(gymId, smartId);

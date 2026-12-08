@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Query & Command controllers for manager lockers management (Rule 48).
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
 import { MANAGER_LOCKERS_RATE_TIERS } from '../management-constants/manager-lockers-management.constants.ts';
 import type { ManagerLockerItemDomain } from '../management-domain/manager-lockers-management.domain.ts';
 import {
@@ -20,9 +21,9 @@ export class ManagerLockersManagementQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_LOCKERS_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List lockers matrix with occupant, key number, and lost-key status' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listLockers(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerLockersListQueryDto,
   ): Promise<ApiSuccess<ManagerLockerItemDomain[]>> {
     return this.service.listLockers(gymId, query);
@@ -38,9 +39,9 @@ export class ManagerLockersManagementCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_LOCKERS_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Allot an available locker to a member' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   allotLocker(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('lockerId') lockerId: string,
     @Body() dto: AllotManagerLockerDto,
   ): Promise<ApiSuccess<ManagerLockerItemDomain>> {
@@ -51,9 +52,9 @@ export class ManagerLockersManagementCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_LOCKERS_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Release an occupied locker back to available inventory' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   releaseLocker(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('lockerId') lockerId: string,
   ): Promise<ApiSuccess<ManagerLockerItemDomain>> {
     return this.service.releaseLocker(gymId, lockerId);
@@ -63,9 +64,9 @@ export class ManagerLockersManagementCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_LOCKERS_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Report a lost locker key and create an optional fine for the occupant' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   reportLostKey(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('lockerId') lockerId: string,
     @Body() dto: ReportLostLockerKeyDto,
   ): Promise<ApiSuccess<ManagerLockerItemDomain>> {

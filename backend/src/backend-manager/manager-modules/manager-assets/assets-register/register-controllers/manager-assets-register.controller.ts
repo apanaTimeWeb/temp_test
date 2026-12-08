@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Query & Command controllers for manager branch asset register (Rule 48).
-import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
 import { MANAGER_ASSETS_REGISTER_RATE_TIERS } from '../register-constants/manager-assets-register.constants.ts';
 import type { ManagerAssetRegisterDomain } from '../register-domain/manager-assets-register.domain.ts';
 import {
@@ -20,9 +21,9 @@ export class ManagerAssetsRegisterQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ASSETS_REGISTER_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List branch assets in register' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listAssets(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerAssetsRegisterQueryDto,
   ): Promise<ApiSuccess<ManagerAssetRegisterDomain[]>> {
     return this.service.listAssets(gymId, query);
@@ -32,9 +33,9 @@ export class ManagerAssetsRegisterQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ASSETS_REGISTER_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Export branch asset register as CSV' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerAssetsRegisterQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
     return this.service.exportCsv(gymId, query);
@@ -50,9 +51,9 @@ export class ManagerAssetsRegisterCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', MANAGER_ASSETS_REGISTER_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Register a new branch asset' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   createAsset(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Body() dto: CreateManagerAssetDto,
   ): Promise<ApiSuccess<ManagerAssetRegisterDomain>> {
     return this.service.createAsset(gymId, dto);
@@ -62,9 +63,9 @@ export class ManagerAssetsRegisterCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ASSETS_REGISTER_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Update a branch asset record' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   updateAsset(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() dto: UpdateManagerAssetDto,
   ): Promise<ApiSuccess<ManagerAssetRegisterDomain>> {
@@ -75,9 +76,9 @@ export class ManagerAssetsRegisterCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ASSETS_REGISTER_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Soft delete a branch asset record' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   deleteAsset(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string; deleted: boolean }>> {
     return this.service.deleteAsset(gymId, id);

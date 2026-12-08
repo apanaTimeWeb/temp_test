@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Query & Command controllers for manager help and support (Rule 48).
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
 import { MANAGER_HELP_SUPPORT_RATE_TIERS } from '../help-support-constants/manager-settings-help-support.constants.ts';
 import type {
   ManagerSupportAnnouncementDomain,
@@ -23,9 +24,9 @@ export class ManagerSettingsHelpSupportQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_HELP_SUPPORT_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List support tickets raised by branch manager' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listTickets(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerHelpSupportQueryDto,
   ): Promise<ApiSuccess<ManagerSupportTicketDomain[]>> {
     return this.service.listTickets(gymId, query);
@@ -35,9 +36,9 @@ export class ManagerSettingsHelpSupportQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_HELP_SUPPORT_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Get single support ticket detail' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getTicketById(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<ManagerSupportTicketDomain>> {
     return this.service.getTicketById(gymId, id);
@@ -47,9 +48,9 @@ export class ManagerSettingsHelpSupportQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_HELP_SUPPORT_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List active platform and admin announcements' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listAnnouncements(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerHelpSupportQueryDto,
   ): Promise<ApiSuccess<ManagerSupportAnnouncementDomain[]>> {
     return this.service.listAnnouncements(gymId, query.branchId);
@@ -59,9 +60,9 @@ export class ManagerSettingsHelpSupportQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_HELP_SUPPORT_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Get operational system status for manager portal' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getSystemStatus(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
   ): Promise<ApiSuccess<ManagerSystemStatusDomain>> {
     return this.service.getSystemStatus(gymId);
   }
@@ -76,9 +77,9 @@ export class ManagerSettingsHelpSupportCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', MANAGER_HELP_SUPPORT_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Create a new support ticket' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   createTicket(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Body() dto: CreateManagerSupportTicketDto,
   ): Promise<ApiSuccess<ManagerSupportTicketDomain>> {
     return this.service.createTicket(gymId, dto);

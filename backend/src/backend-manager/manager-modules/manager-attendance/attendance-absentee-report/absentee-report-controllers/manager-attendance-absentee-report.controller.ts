@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Query & Command controllers for manager absentee report (Rule 48).
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
 import { MANAGER_ABSENTEE_REPORT_RATE_TIERS } from '../absentee-report-constants/manager-attendance-absentee-report.constants.ts';
 import type { ManagerAbsenteeReportRowDomain } from '../absentee-report-domain/manager-attendance-absentee-report.domain.ts';
 import {
@@ -19,9 +20,9 @@ export class ManagerAttendanceAbsenteeReportQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ABSENTEE_REPORT_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List consecutive absentee members with parent contact and notification status' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listAbsentees(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerAbsenteeReportQueryDto,
   ): Promise<ApiSuccess<ManagerAbsenteeReportRowDomain[]>> {
     return this.service.listAbsentees(gymId, query);
@@ -31,9 +32,9 @@ export class ManagerAttendanceAbsenteeReportQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ABSENTEE_REPORT_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Export consecutive absentee report as CSV' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerAbsenteeReportQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
     return this.service.exportCsv(gymId, query);
@@ -49,9 +50,9 @@ export class ManagerAttendanceAbsenteeReportCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ABSENTEE_REPORT_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Send batch parent notifications for all unnotified absentees' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   sendAlerts(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerAbsenteeReportQueryDto,
   ): Promise<ApiSuccess<{ notifiedCount: number }>> {
     return this.service.sendAlerts(gymId, query);
@@ -61,9 +62,9 @@ export class ManagerAttendanceAbsenteeReportCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ABSENTEE_REPORT_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Mark parent notified for a consecutive absentee member' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   notifyParent(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('memberId') memberId: string,
     @Body() _dto: NotifyAbsenteeParentDto,
   ): Promise<ApiSuccess<ManagerAbsenteeReportRowDomain>> {

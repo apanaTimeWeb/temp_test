@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Query & Command controllers for manager members directory (Rule 48).
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Query, SetMetadata } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
 import { MANAGER_MEMBERS_DIRECTORY_RATE_TIERS } from '../directory-constants/manager-members-directory.constants.ts';
 import type { ManagerMembersDirectoryDomain } from '../directory-domain/manager-members-directory.domain.ts';
 import {
@@ -20,9 +21,9 @@ export class ManagerMembersDirectoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_DIRECTORY_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List members in branch directory with optional filters' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listMembers(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerMembersDirectoryListQueryDto,
   ): Promise<ApiSuccess<ManagerMembersDirectoryDomain[]>> {
     return this.service.listMembers(gymId, query);
@@ -32,9 +33,9 @@ export class ManagerMembersDirectoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_DIRECTORY_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Export filtered members directory as CSV' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerMembersDirectoryListQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
     return this.service.exportCsv(gymId, query);
@@ -44,9 +45,9 @@ export class ManagerMembersDirectoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_DIRECTORY_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Get member profile detail including seat, shift, locker, and KYC documents' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getMemberById(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
     return this.service.getMemberById(gymId, id);
@@ -62,9 +63,9 @@ export class ManagerMembersDirectoryCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_DIRECTORY_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Update member status (ACTIVE, EXPIRED, SUSPENDED, BLOCKED, PENDING)' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   updateStatus(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() dto: UpdateManagerMemberStatusDto,
   ): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
@@ -75,9 +76,9 @@ export class ManagerMembersDirectoryCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_DIRECTORY_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Update member profile details' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   updateProfile(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() dto: UpdateManagerMemberProfileDto,
   ): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {

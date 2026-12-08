@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Query & Command controllers for manager branch expenses (Rule 48).
-import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
 import { MANAGER_EXPENSES_RATE_TIERS } from '../expenses-constants/manager-accounting-expenses.constants.ts';
 import type { ManagerAccountingExpenseDomain } from '../expenses-domain/manager-accounting-expenses.domain.ts';
 import {
@@ -19,9 +20,9 @@ export class ManagerAccountingExpensesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_EXPENSES_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List branch expenses and petty cash requests' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listExpenses(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerExpensesQueryDto,
   ): Promise<ApiSuccess<ManagerAccountingExpenseDomain[]>> {
     return this.service.listExpenses(gymId, query);
@@ -31,9 +32,9 @@ export class ManagerAccountingExpensesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_EXPENSES_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Export branch expenses as CSV' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerExpensesQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
     return this.service.exportCsv(gymId, query);
@@ -49,9 +50,9 @@ export class ManagerAccountingExpensesCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', MANAGER_EXPENSES_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Create a branch expense or petty cash voucher' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   createExpense(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Body() dto: CreateManagerExpenseDto,
   ): Promise<ApiSuccess<ManagerAccountingExpenseDomain>> {
     return this.service.createExpense(gymId, dto);
@@ -61,9 +62,9 @@ export class ManagerAccountingExpensesCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_EXPENSES_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Soft delete a branch expense record' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   deleteExpense(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string; deleted: boolean }>> {
     return this.service.deleteExpense(gymId, id);

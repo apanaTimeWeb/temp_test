@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Query & Command controllers for manager referral bonus (Rule 48).
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
 import { MANAGER_MEMBERS_REFERRAL_BONUS_RATE_TIERS } from '../referral-bonus-constants/manager-members-referral-bonus.constants.ts';
 import type { ManagerReferralBonusDomain } from '../referral-bonus-domain/manager-members-referral-bonus.domain.ts';
 import {
@@ -20,9 +21,9 @@ export class ManagerMembersReferralBonusQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_REFERRAL_BONUS_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List referral bonus records for members' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listReferrals(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerReferralBonusListQueryDto,
   ): Promise<ApiSuccess<ManagerReferralBonusDomain[]>> {
     return this.service.listReferrals(gymId, query.branchId);
@@ -32,9 +33,9 @@ export class ManagerMembersReferralBonusQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_REFERRAL_BONUS_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Export referral bonus ledger as CSV' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerReferralBonusListQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
     return this.service.exportCsv(gymId, query.branchId);
@@ -50,9 +51,9 @@ export class ManagerMembersReferralBonusCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_REFERRAL_BONUS_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Create a referral bonus entry for a referring member' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   createReferralBonus(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Body() dto: CreateManagerReferralBonusDto,
   ): Promise<ApiSuccess<ManagerReferralBonusDomain>> {
     return this.service.createReferralBonus(gymId, dto);
@@ -62,9 +63,9 @@ export class ManagerMembersReferralBonusCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_REFERRAL_BONUS_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Approve and redeem a referral bonus payout' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   approveReferralBonus(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() dto: ApproveManagerReferralBonusDto,
   ): Promise<ApiSuccess<ManagerReferralBonusDomain>> {

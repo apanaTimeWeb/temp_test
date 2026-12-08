@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Query & Command controllers for manager daily attendance (Rule 48).
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Post, Query, SetMetadata } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
 import { MANAGER_ATTENDANCE_DAILY_RATE_TIERS } from '../daily-constants/manager-attendance-daily.constants.ts';
 import type { ManagerAttendanceDailyRecordDomain } from '../daily-domain/manager-attendance-daily.domain.ts';
 import {
@@ -20,9 +21,9 @@ export class ManagerAttendanceDailyQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ATTENDANCE_DAILY_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List daily member attendance records' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listDailyAttendance(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerAttendanceDailyQueryDto,
   ): Promise<ApiSuccess<ManagerAttendanceDailyRecordDomain[]>> {
     return this.service.listDailyAttendance(gymId, query);
@@ -32,9 +33,9 @@ export class ManagerAttendanceDailyQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ATTENDANCE_DAILY_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Export daily attendance register as CSV' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerAttendanceDailyQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
     return this.service.exportCsv(gymId, query);
@@ -50,9 +51,9 @@ export class ManagerAttendanceDailyCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ATTENDANCE_DAILY_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Mark or update daily attendance for a single member' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   markAttendance(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Body() dto: MarkManagerDailyAttendanceDto,
   ): Promise<ApiSuccess<ManagerAttendanceDailyRecordDomain>> {
     return this.service.markAttendance(gymId, dto);
@@ -62,9 +63,9 @@ export class ManagerAttendanceDailyCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ATTENDANCE_DAILY_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Bulk mark daily attendance for multiple members in a single transaction' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   bulkMarkAttendance(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Body() dto: BulkMarkManagerDailyAttendanceDto,
   ): Promise<ApiSuccess<ManagerAttendanceDailyRecordDomain[]>> {
     return this.service.bulkMarkAttendance(gymId, dto);

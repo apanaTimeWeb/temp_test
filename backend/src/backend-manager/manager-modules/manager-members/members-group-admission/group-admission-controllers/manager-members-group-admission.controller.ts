@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Query & Command controllers for manager group admissions (Rule 48).
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
 import { MANAGER_GROUP_ADMISSION_RATE_TIERS } from '../group-admission-constants/manager-members-group-admission.constants.ts';
 import type { ManagerGroupAdmissionDomain } from '../group-admission-domain/manager-members-group-admission.domain.ts';
 import {
@@ -19,9 +20,9 @@ export class ManagerMembersGroupAdmissionQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_GROUP_ADMISSION_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List group admission batches' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listGroups(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerGroupAdmissionListQueryDto,
   ): Promise<ApiSuccess<ManagerGroupAdmissionDomain[]>> {
     return this.service.listGroups(gymId, query.branchId);
@@ -31,9 +32,9 @@ export class ManagerMembersGroupAdmissionQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_GROUP_ADMISSION_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Get group admission batch detail with enrolled members' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getGroupById(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<ManagerGroupAdmissionDomain>> {
     return this.service.getGroupById(gymId, id);
@@ -49,9 +50,9 @@ export class ManagerMembersGroupAdmissionCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', MANAGER_GROUP_ADMISSION_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Create a group admission batch with seat allocation and enrolled members' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   createGroupAdmission(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Body() dto: CreateManagerGroupAdmissionDto,
   ): Promise<ApiSuccess<ManagerGroupAdmissionDomain>> {
     return this.service.createGroupAdmission(gymId, dto);

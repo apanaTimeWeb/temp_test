@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Query & Command controllers for manager payment promises (Rule 48).
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
 import { MANAGER_PAYMENT_PROMISES_RATE_TIERS } from '../payment-promises-constants/manager-finance-payment-promises.constants.ts';
 import type { ManagerFinancePaymentPromiseDomain } from '../payment-promises-domain/manager-finance-payment-promises.domain.ts';
 import {
@@ -20,9 +21,9 @@ export class ManagerFinancePaymentPromisesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_PAYMENT_PROMISES_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List member payment promises (PTPs)' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listPromises(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerPaymentPromisesQueryDto,
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain[]>> {
     return this.service.listPromises(gymId, query);
@@ -32,9 +33,9 @@ export class ManagerFinancePaymentPromisesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_PAYMENT_PROMISES_RATE_TIERS.READ)
   @ApiOperation({ summary: 'Export payment promises ledger as CSV' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Query() query: ManagerPaymentPromisesQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
     return this.service.exportCsv(gymId, query);
@@ -50,9 +51,9 @@ export class ManagerFinancePaymentPromisesCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', MANAGER_PAYMENT_PROMISES_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Create a payment promise for a member' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   createPromise(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Body() dto: CreateManagerPaymentPromiseDto,
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain>> {
     return this.service.createPromise(gymId, dto);
@@ -62,9 +63,9 @@ export class ManagerFinancePaymentPromisesCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_PAYMENT_PROMISES_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Update a payment promise expected date or amount' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   updatePromise(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() dto: UpdateManagerPaymentPromiseDto,
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain>> {
@@ -75,9 +76,9 @@ export class ManagerFinancePaymentPromisesCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_PAYMENT_PROMISES_RATE_TIERS.WRITE)
   @ApiOperation({ summary: 'Mark a payment promise fulfilled and record fee receipt' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   markPaid(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @ManagerTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain>> {
     return this.service.markPaid(gymId, id);
