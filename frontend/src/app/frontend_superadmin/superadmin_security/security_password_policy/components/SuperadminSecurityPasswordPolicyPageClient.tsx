@@ -2,7 +2,11 @@
 import { toast } from 'sonner';
 /** Responsibility: renders the superadmin_security overview route UI; the module Main remains a thin composition boundary. */
 /** Data-Flow: canonical route -> SuperadminSecurityPasswordPolicyPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import {
+  fetchPasswordPolicy,
+  updatePasswordPolicy,
+} from '@/app/frontend_superadmin/superadmin_security/security_password_policy/api/superadmin_security_password_policy.api';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -38,6 +42,19 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
     defaultValues: SUPERADMIN_SECURITY_PASSWORD_PREVIEW_DEFAULTS,
     mode: 'onChange',
   });
+
+  useEffect(() => {
+    let active = true;
+    void fetchPasswordPolicy().then((res) => {
+      if (active && res.success && res.data && typeof res.data === 'object') {
+        passwordForm.reset({
+          ...SUPERADMIN_SECURITY_PASSWORD_PREVIEW_DEFAULTS,
+          ...(res.data as Partial<SuperadminSecurityPasswordPolicy>),
+        });
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [passwordForm]);
   useSuperadminSecurityPasswordPolicyUnsavedChangesGuard(loginForm.formState.isDirty || passwordForm.formState.isDirty, tCopy('COPY.UNSAVED_CHANGES_WARNING'));
   const [twoFA] = useState(SUPERADMIN_SECURITY_MFA_PREVIEW);
 
@@ -48,7 +65,10 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
       return;
     }
     if (activeTab === 'Password Policy') {
-      void passwordForm.handleSubmit(reportPreviewOnly)();
+      void passwordForm.handleSubmit((data) => {
+        void updatePasswordPolicy(data as unknown as Record<string, unknown>).catch(() => undefined);
+        reportPreviewOnly();
+      })();
       return;
     }
     showToast('Validation passed for this local preview. No security policy was changed.');

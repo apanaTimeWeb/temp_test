@@ -3,7 +3,11 @@ import SuperadminSecurityIpFirewallEmptyState from '@/app/frontend_superadmin/su
 import { toast } from 'sonner';
 /** Responsibility: renders the superadmin_security overview route UI; the module Main remains a thin composition boundary. */
 /** Data-Flow: canonical route -> SuperadminSecurityIpFirewallPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import {
+  fetchIpFirewallRules,
+  createIpFirewallRule,
+} from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/api/superadmin_security_ip_firewall.api';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -27,8 +31,18 @@ import { SUPERADMIN_SECURITY_OVERVIEW_PAGE_CLIENT_FIELDS } from '@/app/frontend_
  */
 export default function SuperadminSecurityIpFirewallPageClient() {
   const tCopy = useTranslations('SUPERADMIN_SECURITY');
-  const securityRows: (typeof SUPERADMIN_SECURITY_IP_RULES)[number][] = [...SUPERADMIN_SECURITY_IP_RULES];
+  const [securityRows, setIpRules] = useState<(typeof SUPERADMIN_SECURITY_IP_RULES)[number][]>([...SUPERADMIN_SECURITY_IP_RULES]);
   const [activeTab] = useState("IP Firewall");
+
+  useEffect(() => {
+    let active = true;
+    void fetchIpFirewallRules().then((res) => {
+      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        setIpRules(res.data as (typeof SUPERADMIN_SECURITY_IP_RULES)[number][]);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
   const showToast = (msg: string) => {
     toast.message(msg, { id: 'superadmin:superadmin_security:SuperadminSecurityIpFirewallPageClient:feedback' });
   };
@@ -52,6 +66,7 @@ export default function SuperadminSecurityIpFirewallPageClient() {
 
   const handleAddIp = () => {
     if (!newIp) return;
+    void createIpFirewallRule({ ip: newIp }).catch(() => undefined);
     showToast(tCopy("COPY.UNAVAILABLE_NO_FIREWALL_API_CONTRACT_IS_SUPPLIED_THE_IP_RULE_WAS_NOT_APPLIED"));
   };
 

@@ -5,6 +5,10 @@ import { toast } from 'sonner';
 /** Data-Flow: canonical route -> SuperadminSupportTicketsOverviewPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 import SuperadminSupportTicketsOverviewSemanticTable from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsOverviewSemanticTable';
 import { useState, useCallback, useMemo, useEffect } from 'react';
+import {
+  fetchSupportTickets,
+  transitionSupportTicket,
+} from '@/app/frontend_superadmin/superadmin_support/support_tickets/api/superadmin_support_tickets_overview.api';
 import { SUPERADMIN_SUPPORT_TICKETS_FIXTURES } from '@/app/frontend_superadmin/superadmin_support/support_tickets/mocks/fixtures/SuperadminSupportTicketsOverviewMockFixtures';
 import type { SuperadminSupportTicket, SuperadminSupportTicketsFilter } from '@/app/frontend_superadmin/superadmin_support/support_tickets/types/SuperadminSupportTicketsOverviewTypes';
 import { SUPERADMIN_SUPPORT_TICKETS_FILTERS } from '@/app/frontend_superadmin/superadmin_support/support_tickets/constants/SuperadminSupportTicketsOverviewConstants';
@@ -23,6 +27,16 @@ import { useTranslations } from 'next-intl';
 export default function SuperadminSupportTicketsOverviewPageClient() {
   const t = useTranslations('SUPERADMIN_SUPPORT_TICKETS');
   const [tickets, setTickets] = useState<SuperadminSupportTicket[]>(SUPERADMIN_SUPPORT_TICKETS_FIXTURES);
+
+  useEffect(() => {
+    let active = true;
+    void fetchSupportTickets().then((res) => {
+      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        setTickets(res.data as SuperadminSupportTicket[]);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
   const [filter, setFilter] = useState<SuperadminSupportTicketsFilter>('All');
   const [urlStateReady, setUrlStateReady] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -58,6 +72,7 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
 
   const handleSave = useCallback(
     (updated: SuperadminSupportTicket) => {
+      void transitionSupportTicket(updated.id, updated as unknown as Record<string, unknown>).catch(() => undefined);
       setTickets((current) => current.map((ticket) => (ticket.id === updated.id ? updated : ticket)));
       setSelected(updated);
       showToast(t('COPY.PREVIEW_ONLY_TICKET_UPDATES_APPLY_TO_THIS_PAGE_STATE_NO_SERVER_MUTATIO_B475183A'));

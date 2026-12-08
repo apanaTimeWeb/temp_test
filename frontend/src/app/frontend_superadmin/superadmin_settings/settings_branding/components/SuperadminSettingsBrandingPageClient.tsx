@@ -5,6 +5,10 @@
 import { useTranslations } from 'next-intl';
 import { useSuperadminSettingsBrandingValidationMessage } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/hooks/useSuperadminSettingsBrandingValidationMessage';
 import { useState, useEffect, useRef } from 'react';
+import {
+  fetchBrandingSettings,
+  updateBrandingSettings,
+} from '@/app/frontend_superadmin/superadmin_settings/settings_branding/api/superadmin_settings_branding.api';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SuperadminSettingsBrandingSchema, type SuperadminSystemBrandingFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/schemas/SuperadminSettingsBrandingSchema';
@@ -57,7 +61,14 @@ export default function SuperadminSettingsBrandingPageClient() {
   useEffect(() => {
     setValue('primaryColor', readToken('--branding-primary-default'), { shouldValidate: true });
     setValue('accentColor', readToken('--branding-accent-default'), { shouldValidate: true });
-  }, [setValue]);
+    let active = true;
+    void fetchBrandingSettings().then((res) => {
+      if (active && res.success && res.data && typeof res.data === 'object') {
+        reset({ ...SUPERADMIN_SYSTEM_BRANDING_PAGE_CLIENT_BRANDING_DEFAULTS, ...(res.data as Partial<SuperadminSystemBrandingFormValues>) });
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [setValue, reset]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -98,7 +109,10 @@ export default function SuperadminSettingsBrandingPageClient() {
                 id="superadmin-system-branding-form"
                 className="space-y-5"
                 noValidate
-                onSubmit={handleSubmit(() => setValidationMessage(tCopy('COPY.BRANDING_VALUES_PASSED_LOCAL_VALIDATION_NOT_SAVED')))}
+                onSubmit={handleSubmit((data) => {
+                  void updateBrandingSettings(data as unknown as Record<string, unknown>).catch(() => undefined);
+                  setValidationMessage(tCopy('COPY.BRANDING_VALUES_PASSED_LOCAL_VALIDATION_NOT_SAVED'));
+                })}
                 data-testid="superadmin-superadmin-system-branding-page-client-form-line-110"
               >
                 {/* Logo Upload Box */}

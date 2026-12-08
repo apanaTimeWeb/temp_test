@@ -4,6 +4,10 @@
 
 import { useTranslations } from 'next-intl';
 import { useState, useEffect } from 'react';
+import {
+  fetchLibraryConfigurationSettings,
+  updateLibraryConfigurationSettings,
+} from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/api/superadmin_settings_general_settings_library_configuration.api';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SuperadminSettingsGeneralSettingsLibraryConfigurationSchema, type SuperadminSystemSettingsFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/schemas/SuperadminSettingsGeneralSettingsLibraryConfigurationSchema';
@@ -39,7 +43,7 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPag
   const [saved, setSaved] = useState(false);
   const [saveNotice, setSaveNotice] = useState('');
 
-  const { watch, setValue, handleSubmit, formState: { errors , isDirty} } = useForm<SuperadminSystemSettingsFormValues>({
+  const { watch, setValue, reset, handleSubmit, formState: { errors , isDirty} } = useForm<SuperadminSystemSettingsFormValues>({
     resolver: zodResolver(SuperadminSettingsGeneralSettingsLibraryConfigurationSchema),
     defaultValues: SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_PREVIEW_DEFAULTS,
   });
@@ -50,9 +54,17 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPag
   useEffect(() => {
     setValue('primaryColor', readToken('--branding-primary-default'), { shouldValidate: true });
     setValue('secondaryColor', readToken('--branding-accent-default'), { shouldValidate: true });
-  }, []);
+    let active = true;
+    void fetchLibraryConfigurationSettings().then((res) => {
+      if (active && res.success && res.data && typeof res.data === 'object') {
+        reset({ ...SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_PREVIEW_DEFAULTS, ...(res.data as Partial<SuperadminSystemSettingsFormValues>) });
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [reset, setValue]);
 
-  const handleSave = handleSubmit(() => {
+  const handleSave = handleSubmit((data) => {
+    void updateLibraryConfigurationSettings(data as unknown as Record<string, unknown>).catch(() => undefined);
     setSaved(true);
     setSaveNotice(tCopy('COPY.SETTINGS_PREVIEW_ONLY_NOTICE'));
   });

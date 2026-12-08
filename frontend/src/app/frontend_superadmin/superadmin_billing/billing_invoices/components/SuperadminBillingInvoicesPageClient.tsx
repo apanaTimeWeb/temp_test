@@ -1,6 +1,11 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
+import { createIdempotencyKey } from '@/lib/api';
+import {
+  fetchBillingInvoices,
+  createBillingInvoice,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api';
 import { toast } from 'sonner';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -37,6 +42,16 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
   const urlTab = (searchParams?.get('tab') as BillingTab) || 'invoices';
   const [activeTab, setActiveTab] = useState<BillingTab>(urlTab);
   const [invoices, setInvoices] = useState<SuperadminBillingInvoiceSample[]>(() => [...SUPERADMIN_BILLING_SAMPLE_INVOICES]);
+
+  useEffect(() => {
+    let active = true;
+    void fetchBillingInvoices().then((res) => {
+      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        setInvoices(res.data as SuperadminBillingInvoiceSample[]);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState(initialFilter === 'outstanding' ? 'Overdue' : 'all');
   const [methodFilter, setMethodFilter] = useState('all');
@@ -50,6 +65,7 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
   const handleOpenDetail = useCallback((inv: SuperadminBillingInvoiceSample) => { setSelectedInvoice(inv); setIsDetailOpen(true); }, []);
   const handleCreateInvoice = useCallback((newInv: SuperadminBillingInvoiceSample) => {
     setInvoices((prev) => [newInv, ...prev]);
+    void createBillingInvoice(newInv as unknown as Record<string, unknown>, createIdempotencyKey()).catch(() => undefined);
     showToast(`Created Platform Tax Invoice ${newInv.id} for ${newInv.tenant}`);
   }, [showToast]);
 

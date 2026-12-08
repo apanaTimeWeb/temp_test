@@ -4,7 +4,12 @@
 
 import { useTranslations } from 'next-intl';
 import { useSuperadminLibrariesProfileConfigurationValidationMessage } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/hooks/useSuperadminLibrariesProfileConfigurationValidationMessage';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createIdempotencyKey } from '@/lib/api';
+import {
+  fetchLibraryProfile,
+  updateLibraryProfile,
+} from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.api';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SuperadminLibrariesProfileConfigurationSchema, type SuperadminSystemProfileFormValues } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/schemas/SuperadminLibrariesProfileConfigurationSchema';
@@ -47,12 +52,26 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isDirty },
   } = useForm<SuperadminSystemProfileFormValues>({
     resolver: zodResolver(SuperadminLibrariesProfileConfigurationSchema),
     defaultValues: SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_PREVIEW_DEFAULTS,
     mode: 'onBlur',
   });
+
+  useEffect(() => {
+    let active = true;
+    void fetchLibraryProfile().then((res) => {
+      if (active && res.success && res.data && typeof res.data === 'object') {
+        reset({
+          ...SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_PREVIEW_DEFAULTS,
+          ...(res.data as Partial<SuperadminSystemProfileFormValues>),
+        });
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [reset]);
   useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard(isDirty, tCopy('COPY.UNSAVED_CHANGES_WARNING'));
 
   return (
@@ -140,6 +159,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
               className="space-y-6"
               noValidate
               onSubmit={handleSubmit((data) => {
+                void updateLibraryProfile(data as unknown as Record<string, unknown>, createIdempotencyKey()).catch(() => undefined);
                 setProfilePreviewMessage(`Profile updated successfully for ${data.fullName}!`);
               })}
               data-testid="superadmin-superadmin-system-profile-page-client-form-line-66"

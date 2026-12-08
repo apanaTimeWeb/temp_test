@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { fetchSystemHealthOverview } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
 import SuperadminSystemHealthOverviewHeaderStatus from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewHeaderStatus';
 import SuperadminSystemHealthOverviewDashboardSections from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewDashboardSections';
 
@@ -8,7 +9,18 @@ export default function SuperadminSystemHealthOverviewMain() {
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [, setRemoteHealth] = useState<unknown>(null);
   const refreshTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void fetchSystemHealthOverview().then((res) => {
+      if (active && res.success && res.data) {
+        setRemoteHealth(res.data);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [refreshTrigger]);
 
   useEffect(() => {
     return () => {

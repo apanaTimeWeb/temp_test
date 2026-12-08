@@ -2,7 +2,11 @@
 import { toast } from 'sonner';
 /** Responsibility: renders the superadmin_security overview route UI; the module Main remains a thin composition boundary. */
 /** Data-Flow: canonical route -> SuperadminSecurityMfaPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import {
+  fetchMfaPolicy,
+  updateMfaPolicy,
+} from '@/app/frontend_superadmin/superadmin_security/security_mfa/api/superadmin_security_mfa.api';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -33,6 +37,16 @@ export default function SuperadminSecurityMfaPageClient() {
   const [twoFA, setTwoFA] = useState<MfaPolicyState>(SUPERADMIN_SECURITY_MFA_PREVIEW);
   const [enrollmentAccounts] = useState<MfaEnrollmentAccount[]>(SUPERADMIN_MFA_ACCOUNTS_PREVIEW);
 
+  useEffect(() => {
+    let active = true;
+    void fetchMfaPolicy().then((res) => {
+      if (active && res.success && res.data && typeof res.data === 'object') {
+        setTwoFA((prev) => ({ ...prev, ...(res.data as Partial<MfaPolicyState>) }));
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+
   const loginForm = useForm<SuperadminSecurityLoginRules>({
     resolver: zodResolver(SUPERADMIN_SECURITY_LOGIN_SCHEMA),
     defaultValues: SUPERADMIN_SECURITY_LOGIN_PREVIEW_DEFAULTS,
@@ -46,7 +60,11 @@ export default function SuperadminSecurityMfaPageClient() {
   useSuperadminSecurityMfaUnsavedChangesGuard(loginForm.formState.isDirty || passwordForm.formState.isDirty, tCopy('COPY.UNSAVED_CHANGES_WARNING'));
 
   const handleToggleMfa = (enabled: boolean) => {
-    setTwoFA((prev) => ({ ...prev, enabled }));
+    setTwoFA((prev) => {
+      const next = { ...prev, enabled };
+      void updateMfaPolicy(next as unknown as Record<string, unknown>).catch(() => undefined);
+      return next;
+    });
     toast.success(
       enabled
         ? 'SuperAdmin Mandatory MFA enabled. All privileged sessions will be prompted on next login.'

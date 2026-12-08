@@ -1,12 +1,29 @@
 'use client';
 // RESPONSIBILITY: Own state and lifecycle for Branch Management (Module 03).
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
+import { createIdempotencyKey } from '@/lib/api';
+import {
+  fetchSuperadminBranchesApi,
+  createSuperadminBranchApi,
+  updateSuperadminBranchStatusApi,
+  transferSuperadminBranchManagerApi,
+} from '@/app/frontend_superadmin/superadmin_branches/branches_overview/api/superadmin_branches_overview.api';
 import type { SuperadminBranchRecord, BranchAuditLog, BranchOperatingStatus } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 import { INITIAL_BRANCHES_DATA, INITIAL_BRANCH_AUDIT_LOGS, SUPERADMIN_AVAILABLE_LIBRARIES } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/constants/SuperadminBranchesOverviewData';
 
 export function useSuperadminBranchesOverview() {
   const [branches, setBranches] = useState<SuperadminBranchRecord[]>(INITIAL_BRANCHES_DATA);
   const [auditLogs, setAuditLogs] = useState<BranchAuditLog[]>(INITIAL_BRANCH_AUDIT_LOGS);
+
+  useEffect(() => {
+    let active = true;
+    void fetchSuperadminBranchesApi().then((res) => {
+      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        setBranches(res.data);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
   const [search, setSearch] = useState('');
   const [selectedLibraryId, setSelectedLibraryId] = useState('all');
   const [statusFilter, setStatusFilter] = useState<'all' | BranchOperatingStatus>('all');
@@ -40,6 +57,7 @@ export function useSuperadminBranchesOverview() {
       lastAuditAction: 'Branch Created (SuperAdmin)',
     };
     setBranches((prev) => [newBranch, ...prev]);
+    void createSuperadminBranchApi(data as Omit<SuperadminBranchRecord, 'id' | 'createdAt'>, createIdempotencyKey()).catch(() => undefined);
     recordAudit({
       branchId: newBranch.id, branchCode: newBranch.code, branchName: newBranch.name,
       action: 'CREATE', performedBy: 'SuperAdmin',
@@ -56,6 +74,7 @@ export function useSuperadminBranchesOverview() {
 
   const updateStatus = useCallback((id: string, status: BranchOperatingStatus, action: BranchAuditLog['action'], details: string, reason?: string, isArchived?: boolean) => {
     setBranches((prev) => prev.map((b) => b.id === id ? { ...b, status, ...(isArchived !== undefined ? { isArchived } : {}), lastAuditAction: details } : b));
+    void updateSuperadminBranchStatusApi(id, status, reason, createIdempotencyKey()).catch(() => undefined);
     const target = branches.find((b) => b.id === id);
     if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action, performedBy: 'SuperAdmin', details, reason });
   }, [branches, recordAudit]);
@@ -87,6 +106,7 @@ export function useSuperadminBranchesOverview() {
 
   const transferManager = useCallback((id: string, newManager: { name: string; email: string; phone: string }, reason: string) => {
     setBranches((prev) => prev.map((b) => b.id === id ? { ...b, managerName: newManager.name, managerEmail: newManager.email, managerPhone: newManager.phone, lastAuditAction: `Manager Transferred to ${newManager.name}` } : b));
+    void transferSuperadminBranchManagerApi(id, newManager.name, newManager.email, createIdempotencyKey()).catch(() => undefined);
     const target = branches.find((b) => b.id === id);
     if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action: 'TRANSFER_MANAGER', performedBy: 'SuperAdmin', details: `Manager changed from "${target.managerName}" to "${newManager.name}"`, reason });
   }, [branches, recordAudit]);

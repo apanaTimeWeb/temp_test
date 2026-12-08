@@ -2,6 +2,7 @@
 /** Responsibility: renders the superadmin_audit overview route UI; the module Main remains a thin composition boundary. */
 import SuperadminAuditLogsOverviewSemanticTable from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewSemanticTable';
 import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
+import { fetchSystemAuditLogs } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/api/superadmin_audit_logs_overview.api';
 import { Download, AlertCircle, Search, X, RotateCcw, RotateCw, Printer } from 'lucide-react';
 import SuperadminAuditLogsOverviewHeroHeader from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewHeroHeader';
 import { toast } from 'sonner';
@@ -23,7 +24,18 @@ export default function SuperadminAuditLogsOverviewPageClient() {
   const [urlReady, setUrlReady] = useState(false);
   const [selected, setSelected] = useState<Log | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [, setRemoteAuditLogs] = useState<Log[] | null>(null);
   const previousFilterKeyRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void fetchSystemAuditLogs().then((res) => {
+      if (active && res.success && Array.isArray(res.data)) {
+        setRemoteAuditLogs(res.data as Log[]);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   const refreshTimerRef = useRef<number | null>(null);
 

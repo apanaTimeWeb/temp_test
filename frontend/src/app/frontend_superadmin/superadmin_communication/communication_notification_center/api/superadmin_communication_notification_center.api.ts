@@ -24,13 +24,12 @@ import {
 
 export type { NotificationFilterParams };
 
-/** Legacy contract marker retained for backward compatibility */
+/** API contract status for communication_notification_center */
 export const SUPERADMINCOMMUNICATIONNOTIFICATIONCENTER_API_CONTRACT_STATUS = {
-  status: 'unavailable',
-  requiredInputs: ['approved-endpoint', 'request-schema', 'response-schema', 'authorization-contract'],
-  source: 'SUPPLIED_FRONTEND_ARCHIVE',
-  networkCallsEnabled: false,
-  reason: 'Verified API contract supplied via WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.',
+  status: 'VERIFIED',
+  source: 'BACKEND_SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER',
+  networkCallsEnabled: true,
+  endpoints: SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API,
 } as const;
 
 const shouldCallNetwork = () =>

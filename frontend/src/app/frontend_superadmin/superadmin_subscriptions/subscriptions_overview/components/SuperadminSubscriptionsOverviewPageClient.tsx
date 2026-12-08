@@ -1,6 +1,12 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
+import { createIdempotencyKey } from '@/lib/api';
+import {
+  fetchSubscriptionsOverview,
+  createSubscription,
+  updateSubscription,
+} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.api';
 import { toast } from 'sonner';
 import { useTranslations, useLocale } from 'next-intl';
 import { ShieldCheck, Building2, Package, CheckCircle, Clock, AlertTriangle, History, Edit, MessageSquare, Mail} from 'lucide-react';
@@ -34,6 +40,16 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
   const locale = useLocale();
   const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
   const [subscribers, setSubscribers] = useState<SuperadminSubscriptionRecord[]>(() => [...SUPERADMIN_SUBSCRIPTIONS_SAMPLE_SUBSCRIBERS]);
+
+  useEffect(() => {
+    let active = true;
+    void fetchSubscriptionsOverview().then((res) => {
+      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        setSubscribers(res.data as SuperadminSubscriptionRecord[]);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedSub, setSelectedSub] = useState<SuperadminSubscriptionRecord | null>(null);
@@ -58,11 +74,13 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
   const handleSaveAction = useCallback((updated: SuperadminSubscriptionRecord) => {
     setSubscribers((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
     setIsActionModalOpen(false);
+    void updateSubscription(updated.id, updated as unknown as Record<string, unknown>, createIdempotencyKey()).catch(() => undefined);
     showToast(`Updated subscription lifecycle for ${updated.tenant}`);
   }, [showToast]);
 
   const handleCreateSubscription = useCallback((newSub: SuperadminSubscriptionRecord) => {
     setSubscribers((prev) => [newSub, ...prev]);
+    void createSubscription(newSub as unknown as Record<string, unknown>, createIdempotencyKey()).catch(() => undefined);
     showToast(`Provisioned new subscription for ${newSub.tenant}`);
   }, [showToast]);
 

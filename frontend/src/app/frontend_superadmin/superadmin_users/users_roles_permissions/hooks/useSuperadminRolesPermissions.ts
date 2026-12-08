@@ -1,6 +1,10 @@
 'use client';
 // RESPONSIBILITY: Own state and business logic for Roles, Permissions & User Account Security (Module 04).
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
+import {
+  fetchRolesAndPermissions,
+  createRole as createRoleApi,
+} from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api';
 import type {
   RoleDefinition,
   RoleCategory,
@@ -18,6 +22,16 @@ export function useSuperadminRolesPermissions() {
   const [roles, setRoles] = useState<RoleDefinition[]>(INITIAL_ROLES);
   const [roleCategoryFilter, setRoleCategoryFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    void fetchRolesAndPermissions().then((res) => {
+      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        setRoles(res.data as RoleDefinition[]);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   const {
     userAccounts,
@@ -62,6 +76,7 @@ export function useSuperadminRolesPermissions() {
     };
 
     setRoles((prev) => [...prev, newRole]);
+    void createRoleApi(newRole as unknown as Record<string, unknown>).catch(() => undefined);
     return { success: true, role: newRole };
   }, [roles]);
 

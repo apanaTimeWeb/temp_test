@@ -1,7 +1,11 @@
 'use client';
 import { toast } from 'sonner';
 /** Responsibility: renders the superadmin_security overview route UI; the module Main remains a thin composition boundary. */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import {
+  fetchLoginSecurityPolicy,
+  updateLoginSecurityPolicy,
+} from '@/app/frontend_superadmin/superadmin_security/security_login_security/api/superadmin_security_login_security.api';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -32,6 +36,19 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
     defaultValues: SUPERADMIN_SECURITY_LOGIN_PREVIEW_DEFAULTS,
     mode: 'onChange',
   });
+
+  useEffect(() => {
+    let active = true;
+    void fetchLoginSecurityPolicy().then((res) => {
+      if (active && res.success && res.data && typeof res.data === 'object') {
+        loginForm.reset({
+          ...SUPERADMIN_SECURITY_LOGIN_PREVIEW_DEFAULTS,
+          ...(res.data as Partial<SuperadminSecurityLoginRules>),
+        });
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [loginForm]);
   const passwordForm = useForm<SuperadminSecurityPasswordPolicy>({
     resolver: zodResolver(SUPERADMIN_SECURITY_PASSWORD_SCHEMA),
     defaultValues: SUPERADMIN_SECURITY_PASSWORD_PREVIEW_DEFAULTS,
@@ -49,7 +66,10 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
   const handleSave = () => {
     const reportPreviewOnly = () => showToast(tCopy("COPY.VALIDATION_PASSED_FOR_THIS_LOCAL_PREVIEW_NO_SECURITY_POLICY_WAS_CHANGE_EC57E344"));
     if (activeTab === 'Login Security') {
-      void loginForm.handleSubmit(reportPreviewOnly)();
+      void loginForm.handleSubmit((data) => {
+        void updateLoginSecurityPolicy(data as unknown as Record<string, unknown>).catch(() => undefined);
+        reportPreviewOnly();
+      })();
       return;
     }
     if (activeTab === 'Password Policy') {

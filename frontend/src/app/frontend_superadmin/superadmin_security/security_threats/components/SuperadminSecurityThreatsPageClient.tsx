@@ -1,5 +1,9 @@
 'use client';
 import SuperadminSecurityAuditThreatsEmptyState from '@/app/frontend_superadmin/superadmin_security/security_threats/components/SuperadminSecurityThreatsEmptyState';
+import { useEffect, useState } from 'react';
+import {
+  fetchSecurityThreats,
+} from '@/app/frontend_superadmin/superadmin_security/security_threats/api/superadmin_security_threats.api';
 import { toast } from 'sonner';
 /** Responsibility: renders the Security Threats leaf and its Audit & Threats preview only. */
 /** Data-Flow: canonical route -> SuperadminSecurityThreatsPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
@@ -15,7 +19,17 @@ import { SUPERADMIN_SECURITY_OVERVIEW_PAGE_CLIENT_FIELDS } from '@/app/frontend_
  */
 export default function SuperadminSecurityThreatsPageClient() {
   const tCopy = useTranslations('SUPERADMIN_SECURITY');
-  const securityRows: (typeof SUPERADMIN_SECURITY_FAILED_LOGINS)[number][] = [...SUPERADMIN_SECURITY_FAILED_LOGINS];
+  const [securityRows, setSecurityRows] = useState<(typeof SUPERADMIN_SECURITY_FAILED_LOGINS)[number][]>([...SUPERADMIN_SECURITY_FAILED_LOGINS]);
+
+  useEffect(() => {
+    let active = true;
+    void fetchSecurityThreats().then((res) => {
+      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        setSecurityRows(res.data as (typeof SUPERADMIN_SECURITY_FAILED_LOGINS)[number][]);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
   const activeTab = 'Audit & Threats';
   const showToast = (msg: string) => {
     toast.message(msg, { id: 'superadmin:superadmin_security:SuperadminSecurityThreatsPageClient:feedback' });

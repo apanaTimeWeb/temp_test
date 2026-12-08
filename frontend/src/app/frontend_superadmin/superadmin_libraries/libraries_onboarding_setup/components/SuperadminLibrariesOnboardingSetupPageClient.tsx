@@ -3,7 +3,12 @@
 /** Data-Flow: canonical route -> SuperadminLibrariesOnboardingSetupPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 import { formatSuperadminSetupWizardMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/utils/SuperadminLibrariesOnboardingSetupFormatters';
 import { SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_ROUTES as __SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_ROUTES } from "@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/config/superadmin_libraries_onboarding_setup.url_config";
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { createIdempotencyKey } from '@/lib/api';
+import {
+  fetchOnboardingState,
+  saveOnboardingStep,
+} from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/api/superadmin_libraries_onboarding_setup.api';
 import {
   BookOpen, Check, ChevronRight, ChevronLeft,
   Rocket, SkipForward, Building2, Clock, Armchair,
@@ -48,12 +53,30 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
   const [seats,  setSeats]  = useState<SeatsData>({ count: d.seatCount, prefix: d.seatPrefix });
   const [plans,  setPlans]  = useState<PlansData>({ plans: [...d.plans] });
 
+  useEffect(() => {
+    let active = true;
+    void fetchOnboardingState('default').then((res) => {
+      if (active && res.success && res.data && typeof res.data === 'object') {
+        const remote = res.data as Partial<{ branch: BranchDetailsData; shifts: ShiftsData; seats: SeatsData; plans: PlansData }>;
+        if (remote.branch) setBranch(remote.branch);
+        if (remote.shifts) setShifts(remote.shifts);
+        if (remote.seats) setSeats(remote.seats);
+        if (remote.plans) setPlans(remote.plans);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+
   const progress = ((step - 1) / (STEPS.length - 1)) * 100;
 
-  const nextStep = () => setStep(s => Math.min(STEPS.length, s + 1));
+  const nextStep = () => {
+    void saveOnboardingStep({ step, branch, shifts, seats, plans }, createIdempotencyKey()).catch(() => undefined);
+    setStep(s => Math.min(STEPS.length, s + 1));
+  };
   const prevStep = () => setStep(s => Math.max(1, s - 1));
 
   const handleLaunch = () => {
+    void saveOnboardingStep({ step, completed: true, branch, shifts, seats, plans }, createIdempotencyKey()).catch(() => undefined);
     setLaunchNotice(tCopy('COPY.SETUP_LAUNCH_UNAVAILABLE'));
   };
 

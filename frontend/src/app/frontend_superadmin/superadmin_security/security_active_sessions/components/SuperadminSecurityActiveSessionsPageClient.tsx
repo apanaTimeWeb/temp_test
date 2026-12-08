@@ -3,7 +3,10 @@ import SuperadminSecurityActiveSessionsEmptyState from '@/app/frontend_superadmi
 import { toast } from 'sonner';
 /** Responsibility: renders the superadmin_security overview route UI; the module Main remains a thin composition boundary. */
 /** Data-Flow: canonical route -> SuperadminSecurityActiveSessionsPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import {
+  fetchActiveSessions,
+} from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/api/superadmin_security_active_sessions.api';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -27,26 +30,37 @@ import { SUPERADMIN_SECURITY_OVERVIEW_PAGE_CLIENT_FIELDS } from '@/app/frontend_
  */
 export default function SuperadminSecurityActiveSessionsPageClient() {
   const tCopy = useTranslations('SUPERADMIN_SECURITY');
-  const securityRows: (typeof SUPERADMIN_SECURITY_SESSIONS)[number][] = [...SUPERADMIN_SECURITY_SESSIONS];
+  const [sessions, setSessions] = useState<(typeof SUPERADMIN_SECURITY_SESSIONS)[number][]>([...SUPERADMIN_SECURITY_SESSIONS]);
+  const securityRows = sessions;
   const [activeTab] = useState("Active Sessions");
   const [sessionScope, setSessionScope] = useState<'all' | 'superadmin' | 'library_admin'>('all');
+
+  useEffect(() => {
+    let active = true;
+    void fetchActiveSessions().then((res) => {
+      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        setSessions(res.data as (typeof SUPERADMIN_SECURITY_SESSIONS)[number][]);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
   const showToast = (msg: string) => {
     toast.message(msg, { id: 'superadmin:superadmin_security:SuperadminSecurityActiveSessionsPageClient:feedback' });
   };
 
   const filteredSessions = useMemo(() => {
     if (sessionScope === 'superadmin') {
-      return SUPERADMIN_SECURITY_SESSIONS.filter(
+      return sessions.filter(
         (s) => s.user.toLowerCase().includes('super') || s.user === 'SAMPLE_SUPER_ADMIN'
       );
     }
     if (sessionScope === 'library_admin') {
-      return SUPERADMIN_SECURITY_SESSIONS.filter(
+      return sessions.filter(
         (s) => !s.user.toLowerCase().includes('super') && s.user !== 'SAMPLE_SUPER_ADMIN'
       );
     }
-    return [...SUPERADMIN_SECURITY_SESSIONS];
-  }, [sessionScope]);
+    return [...sessions];
+  }, [sessionScope, sessions]);
 
   const loginForm = useForm<SuperadminSecurityLoginRules>({
     resolver: zodResolver(SUPERADMIN_SECURITY_LOGIN_SCHEMA),

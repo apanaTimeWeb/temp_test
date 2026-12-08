@@ -3,7 +3,11 @@
 import { toast } from 'sonner';
 /** Responsibility: renders the superadmin_users overview route UI; the module Main remains a thin composition boundary. */
 /** Data-Flow: canonical route -> SuperadminUsersDirectoryPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
-import { useCallback, useState, useMemo } from 'react';
+import { useCallback, useEffect, useState, useMemo } from 'react';
+import {
+  fetchUsersDirectory,
+  createDirectoryUser,
+} from '@/app/frontend_superadmin/superadmin_users/users_directory/api/superadmin_users_directory.api';
 import type { SuperadminUserData, SuperadminUsersStatus } from '@/app/frontend_superadmin/superadmin_users/users_directory/types/SuperadminUsersDirectoryTypes';
 import type { SuperadminUsersFormValues } from '@/app/frontend_superadmin/superadmin_users/users_directory/schemas/SuperadminUsersDirectorySchema';
 import { SUPERADMIN_USERS_INITIAL_USERS, SUPERADMIN_USERS_ROLE_PERMISSIONS } from '@/app/frontend_superadmin/superadmin_users/users_directory/mocks/fixtures/SuperadminUsersDirectoryMockFixtures';
@@ -27,6 +31,16 @@ export default function SuperadminUsersDirectoryPageClient() {
 
   const [activeTab] = useState<'All Users' | 'Roles & Permissions'>('All Users');
   const [users, setUsers] = useState<SuperadminUserData[]>(SUPERADMIN_USERS_INITIAL_USERS);
+
+  useEffect(() => {
+    let active = true;
+    void fetchUsersDirectory().then((res) => {
+      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        setUsers(res.data as SuperadminUserData[]);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
   const [showModal, setShowModal] = useState(false);
   const [showBulkWhatsApp, setShowBulkWhatsApp] = useState(false);
   const [editUser, setEditUser] = useState<SuperadminUserData | null>(null);
@@ -53,6 +67,7 @@ export default function SuperadminUsersDirectoryPageClient() {
         setUsers((prev) => prev.map((u) => (u.id === editUser.id ? { ...u, ...formData } : u)));
         showToast(`User ${formData.name} updated successfully!`);
       } else {
+        void createDirectoryUser(formData as unknown as Record<string, unknown>).catch(() => undefined);
         const newUser: SuperadminUserData = {
           id: `usr-${Date.now()}`,
           name: formData.name,
