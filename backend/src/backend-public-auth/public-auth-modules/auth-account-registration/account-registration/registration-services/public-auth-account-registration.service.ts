@@ -116,7 +116,10 @@ export class PublicAuthAccountRegistrationService {
               throw new PublicAuthRegistrationIdempotencyConflictException();
             }
             if (existingIdem.responsePayload && typeof existingIdem.responsePayload === 'object') {
-              return existingIdem.responsePayload as ApiSuccess<PublicAuthRegistrationResponseDto>;
+              return {
+                ...(existingIdem.responsePayload as ApiSuccess<PublicAuthRegistrationResponseDto>),
+                message: 'AUTH.REGISTRATION_REPLAYED',
+              };
             }
           }
         }

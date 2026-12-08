@@ -25,6 +25,12 @@ blob-report/
 playwright/.cache/
 cypress/videos/
 cypress/screenshots/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+*$py.class
+reports/*
+!reports/*.html
 
 # Environment files and credentials (unignored per user request)
 *.pem

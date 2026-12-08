@@ -149,10 +149,10 @@ export class PublicAuthPasswordRecoveryService {
           statusCode: HttpStatus.OK,
         };
 
-        if (suppliedKey) {
+        if (suppliedKey && match?.userId) {
           await this.writeRepository.saveIdempotencyRecord(manager, {
             idempotencyKey: suppliedKey,
-            actorId: match?.userId ?? '00000000-0000-0000-0000-000000000000',
+            actorId: match.userId,
             requestFingerprint,
             responseStatus: HttpStatus.OK,
             responsePayload: response,

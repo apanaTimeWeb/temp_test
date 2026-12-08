@@ -16,25 +16,8 @@ import {
 import { ADMIN_STAFF_STATUS_VALUES } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
 import type { AdminStaffAccountStatus } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
 
-export class AdminStaffBankDetailsDto {
-  @ApiPropertyOptional({ example: 'XXXX1234' })
-  @IsOptional()
-  @IsString()
-  @MaxLength(32)
-  accountNoMasked?: string;
-
-  @ApiPropertyOptional({ example: 'HDFC0001234' })
-  @IsOptional()
-  @IsString()
-  @MaxLength(20)
-  ifsc?: string;
-
-  @ApiPropertyOptional({ example: 'HDFC Bank' })
-  @IsOptional()
-  @IsString()
-  @MaxLength(80)
-  bankName?: string;
-}
+import { AdminStaffBankDetailsDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-bank-details.dto.js';
+export { AdminStaffBankDetailsDto };
 
 export class AdminStaffDirectoryCreateDto {
   @ApiProperty({ format: 'uuid' })

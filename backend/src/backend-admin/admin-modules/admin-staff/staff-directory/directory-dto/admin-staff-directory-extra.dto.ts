@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Validated DTOs with Swagger metadata for staff directory CRUD.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { AdminStaffBankDetailsDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory.dto.js';
+import { AdminStaffBankDetailsDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-bank-details.dto.js';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 import { Type } from 'class-transformer';
 import {
@@ -52,7 +52,7 @@ export class AdminStaffDirectoryUpdateDto {
   @Matches(/^\d{1,18}$/)
   baseSalaryMinor?: string;
 
-  @ApiPropertyOptional({ type: AdminStaffBankDetailsDto })
+  @ApiPropertyOptional({ type: () => AdminStaffBankDetailsDto })
   @IsOptional()
   @IsObject()
   @ValidateNested()
