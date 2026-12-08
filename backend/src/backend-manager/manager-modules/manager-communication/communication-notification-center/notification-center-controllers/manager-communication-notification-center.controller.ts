@@ -1,12 +1,12 @@
 // RESPONSIBILITY: Query & Command controllers for manager notification center (Rule 48).
 import { Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_NOTIFICATION_CENTER_RATE_TIERS } from '../notification-center-constants/manager-communication-notification-center.constants.ts';
-import type { ManagerNotificationDomain } from '../notification-center-domain/manager-communication-notification-center.domain.ts';
-import { ManagerNotificationCenterQueryDto } from '../notification-center-dto/manager-communication-notification-center.dto.ts';
-import { ManagerCommunicationNotificationCenterService } from '../notification-center-services/manager-communication-notification-center.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_NOTIFICATION_CENTER_RATE_TIERS } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-constants/manager-communication-notification-center.constants.js';
+import type { ManagerNotificationDomain } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-domain/manager-communication-notification-center.domain.js';
+import { ManagerNotificationCenterQueryDto } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-dto/manager-communication-notification-center.dto.js';
+import { ManagerCommunicationNotificationCenterService } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-services/manager-communication-notification-center.service.js';
 
 @ApiTags('Manager Communication - Notifications')
 @Controller('api/v1/manager/communication/notifications')

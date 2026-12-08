@@ -1,15 +1,15 @@
 // RESPONSIBILITY: Query & Command controllers for manager branch expenses (Rule 48).
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_EXPENSES_RATE_TIERS } from '../expenses-constants/manager-accounting-expenses.constants.ts';
-import type { ManagerAccountingExpenseDomain } from '../expenses-domain/manager-accounting-expenses.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_EXPENSES_RATE_TIERS } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-constants/manager-accounting-expenses.constants.js';
+import type { ManagerAccountingExpenseDomain } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-domain/manager-accounting-expenses.domain.js';
 import {
   CreateManagerExpenseDto,
   ManagerExpensesQueryDto,
-} from '../expenses-dto/manager-accounting-expenses.dto.ts';
-import { ManagerAccountingExpensesService } from '../expenses-services/manager-accounting-expenses.service.ts';
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-dto/manager-accounting-expenses.dto.js';
+import { ManagerAccountingExpensesService } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-services/manager-accounting-expenses.service.js';
 
 @ApiTags('Manager Accounting - Expenses')
 @Controller('api/v1/manager/accounts/expenses')

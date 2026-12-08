@@ -2,7 +2,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, IsUUID, Min } from 'class-validator';
-import { MANAGER_COLLECT_FEE_PAYMENT_MODES } from '../collect-fee-constants/manager-finance-collect-fee.constants.ts';
+import { MANAGER_COLLECT_FEE_PAYMENT_MODES } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-constants/manager-finance-collect-fee.constants.js';
 
 export class ManagerCollectFeeLookupQueryDto {
   @ApiPropertyOptional()

@@ -1,10 +1,10 @@
 // RESPONSIBILITY: Pure aggregator NestJS module for manager-attendance (Rule 0A.2 Domain Quarantine).
 // FLOW: ManagerAttendanceModule -> BackendManagerModule
 import { Module } from '@nestjs/common';
-import { AttendanceAbsenteeReportModule } from './attendance-absentee-report/attendance-absentee-report.module.ts';
-import { AttendanceDailyModule } from './attendance-daily/attendance-daily.module.ts';
-import { AttendanceMonthlyHistoryModule } from './attendance-monthly-history/attendance-monthly-history.module.ts';
-import { AttendanceQrScannerModule } from './attendance-qr-scanner/attendance-qr-scanner.module.ts';
+import { AttendanceAbsenteeReportModule } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/attendance-absentee-report.module.js';
+import { AttendanceDailyModule } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/attendance-daily.module.js';
+import { AttendanceMonthlyHistoryModule } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/attendance-monthly-history.module.js';
+import { AttendanceQrScannerModule } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/attendance-qr-scanner.module.js';
 
 @Module({
   imports: [AttendanceAbsenteeReportModule, AttendanceDailyModule, AttendanceMonthlyHistoryModule, AttendanceQrScannerModule],

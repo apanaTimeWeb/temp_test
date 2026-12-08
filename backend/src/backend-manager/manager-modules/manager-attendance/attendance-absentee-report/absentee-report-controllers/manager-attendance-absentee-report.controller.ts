@@ -1,15 +1,15 @@
 // RESPONSIBILITY: Query & Command controllers for manager absentee report (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_ABSENTEE_REPORT_RATE_TIERS } from '../absentee-report-constants/manager-attendance-absentee-report.constants.ts';
-import type { ManagerAbsenteeReportRowDomain } from '../absentee-report-domain/manager-attendance-absentee-report.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_ABSENTEE_REPORT_RATE_TIERS } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-constants/manager-attendance-absentee-report.constants.js';
+import type { ManagerAbsenteeReportRowDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-domain/manager-attendance-absentee-report.domain.js';
 import {
   ManagerAbsenteeReportQueryDto,
   NotifyAbsenteeParentDto,
-} from '../absentee-report-dto/manager-attendance-absentee-report.dto.ts';
-import { ManagerAttendanceAbsenteeReportService } from '../absentee-report-services/manager-attendance-absentee-report.service.ts';
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-dto/manager-attendance-absentee-report.dto.js';
+import { ManagerAttendanceAbsenteeReportService } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-services/manager-attendance-absentee-report.service.js';
 
 @ApiTags('Manager Attendance - Absentee Report')
 @Controller('api/v1/manager/attendance/absentee-report')

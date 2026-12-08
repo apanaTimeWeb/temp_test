@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerMembersGroupAdmissionCommandController,
   ManagerMembersGroupAdmissionQueryController,
-} from './group-admission-controllers/manager-members-group-admission.controller.ts';
-import { ManagerMembersGroupAdmissionRepository } from './group-admission-repositories/manager-members-group-admission.repository.ts';
-import { ManagerMembersGroupAdmissionService } from './group-admission-services/manager-members-group-admission.service.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-controllers/manager-members-group-admission.controller.js';
+import { ManagerMembersGroupAdmissionRepository } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission.repository.js';
+import { ManagerMembersGroupAdmissionService } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-services/manager-members-group-admission.service.js';
 
 @Module({
   controllers: [ManagerMembersGroupAdmissionQueryController, ManagerMembersGroupAdmissionCommandController],

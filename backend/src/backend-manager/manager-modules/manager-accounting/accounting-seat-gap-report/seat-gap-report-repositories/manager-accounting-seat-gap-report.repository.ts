@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Parameterized SQL repository computing shift-wise seat capacity vs occupancy revenue gap.
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
-import type { ManagerSeatGapReportRowDomain } from '../seat-gap-report-domain/manager-accounting-seat-gap-report.domain.ts';
+import type { ManagerSeatGapReportRowDomain } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-domain/manager-accounting-seat-gap-report.domain.js';
 
 interface ShiftGapSqlRow {
   shift_id: string;

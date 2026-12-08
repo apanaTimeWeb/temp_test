@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerSettingsBranchInfoCommandController,
   ManagerSettingsBranchInfoQueryController,
-} from './branch-info-controllers/manager-settings-branch-info.controller.ts';
-import { ManagerSettingsBranchInfoRepository } from './branch-info-repositories/manager-settings-branch-info.repository.ts';
-import { ManagerSettingsBranchInfoService } from './branch-info-services/manager-settings-branch-info.service.ts';
+} from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-controllers/manager-settings-branch-info.controller.js';
+import { ManagerSettingsBranchInfoRepository } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-repositories/manager-settings-branch-info.repository.js';
+import { ManagerSettingsBranchInfoService } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-services/manager-settings-branch-info.service.js';
 
 @Module({
   controllers: [ManagerSettingsBranchInfoQueryController, ManagerSettingsBranchInfoCommandController],

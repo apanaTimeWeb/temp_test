@@ -1,12 +1,12 @@
 // RESPONSIBILITY: Query controller for manager dashboard reports (Rule 48).
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_DASHBOARD_REPORTS_RATE_TIER } from '../reports-constants/manager-dashboard-reports.constants.ts';
-import type { ManagerDashboardReportsDomain } from '../reports-domain/manager-dashboard-reports.domain.ts';
-import { ManagerDashboardReportsQueryDto } from '../reports-dto/manager-dashboard-reports.dto.ts';
-import { ManagerDashboardReportsService } from '../reports-services/manager-dashboard-reports.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_DASHBOARD_REPORTS_RATE_TIER } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-constants/manager-dashboard-reports.constants.js';
+import type { ManagerDashboardReportsDomain } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-domain/manager-dashboard-reports.domain.js';
+import { ManagerDashboardReportsQueryDto } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-dto/manager-dashboard-reports.dto.js';
+import { ManagerDashboardReportsService } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-services/manager-dashboard-reports.service.js';
 
 @ApiTags('Manager Dashboard - Reports')
 @Controller(['api/v1/manager/reports', 'api/v1/manager/dashboard/reports'])

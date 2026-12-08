@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager daily attendance.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_ATTENDANCE_DAILY_ERRORS } from '../daily-constants/manager-attendance-daily.constants.ts';
+import { MANAGER_ATTENDANCE_DAILY_ERRORS } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-constants/manager-attendance-daily.constants.js';
 
 export class ManagerAttendanceDailyValidationException extends HttpException {
   readonly errorCode = MANAGER_ATTENDANCE_DAILY_ERRORS.VALIDATION_FAILED.errorCode;

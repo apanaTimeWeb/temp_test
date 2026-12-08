@@ -2,13 +2,13 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { ManagerCommunicationComplaintDomain } from '../complaints-domain/manager-communication-complaints.domain.ts';
+import type { ManagerCommunicationComplaintDomain } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-domain/manager-communication-complaints.domain.js';
 import type {
   CreateManagerComplaintDto,
   ManagerComplaintsQueryDto,
   ResolveManagerComplaintDto,
-} from '../complaints-dto/manager-communication-complaints.dto.ts';
-import { ManagerCommunicationComplaintsNotFoundException } from '../complaints-exceptions/manager-communication-complaints.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-dto/manager-communication-complaints.dto.js';
+import { ManagerCommunicationComplaintsNotFoundException } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-exceptions/manager-communication-complaints.exceptions.js';
 
 @Injectable()
 export class ManagerCommunicationComplaintsRepository {

@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerFinanceCollectFeeCommandController,
   ManagerFinanceCollectFeeQueryController,
-} from './collect-fee-controllers/manager-finance-collect-fee.controller.ts';
-import { ManagerFinanceCollectFeeRepository } from './collect-fee-repositories/manager-finance-collect-fee.repository.ts';
-import { ManagerFinanceCollectFeeService } from './collect-fee-services/manager-finance-collect-fee.service.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-controllers/manager-finance-collect-fee.controller.js';
+import { ManagerFinanceCollectFeeRepository } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee.repository.js';
+import { ManagerFinanceCollectFeeService } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-services/manager-finance-collect-fee.service.js';
 
 @Module({
   controllers: [ManagerFinanceCollectFeeQueryController, ManagerFinanceCollectFeeCommandController],

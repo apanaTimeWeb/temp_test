@@ -3,15 +3,15 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { ManagerStudentMonthlyAttendanceDomain } from '../monthly-history-domain/manager-attendance-monthly-history.domain.ts';
-import type { ManagerAttendanceMonthlyHistoryQueryDto } from '../monthly-history-dto/manager-attendance-monthly-history.dto.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerStudentMonthlyAttendanceDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-domain/manager-attendance-monthly-history.domain.js';
+import type { ManagerAttendanceMonthlyHistoryQueryDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-dto/manager-attendance-monthly-history.dto.js';
 import {
   ManagerAttendanceMonthlyHistoryDatabaseUnavailableException,
   ManagerAttendanceMonthlyHistoryTransactionFailedException,
   ManagerAttendanceMonthlyHistoryValidationException,
-} from '../monthly-history-exceptions/manager-attendance-monthly-history.exceptions.ts';
-import { ManagerAttendanceMonthlyHistoryRepository } from '../monthly-history-repositories/manager-attendance-monthly-history.repository.ts';
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-exceptions/manager-attendance-monthly-history.exceptions.js';
+import { ManagerAttendanceMonthlyHistoryRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-repositories/manager-attendance-monthly-history.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

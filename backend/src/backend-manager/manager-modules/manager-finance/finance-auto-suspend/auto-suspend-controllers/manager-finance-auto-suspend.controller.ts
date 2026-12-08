@@ -1,15 +1,15 @@
 // RESPONSIBILITY: Query & Command controllers for manager finance auto-suspend (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_AUTO_SUSPEND_RATE_TIERS } from '../auto-suspend-constants/manager-finance-auto-suspend.constants.ts';
-import type { ManagerFinanceAutoSuspendItemDomain } from '../auto-suspend-domain/manager-finance-auto-suspend.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_AUTO_SUSPEND_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-constants/manager-finance-auto-suspend.constants.js';
+import type { ManagerFinanceAutoSuspendItemDomain } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-domain/manager-finance-auto-suspend.domain.js';
 import {
   ManagerAutoSuspendActionDto,
   ManagerAutoSuspendQueryDto,
-} from '../auto-suspend-dto/manager-finance-auto-suspend.dto.ts';
-import { ManagerFinanceAutoSuspendService } from '../auto-suspend-services/manager-finance-auto-suspend.service.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-dto/manager-finance-auto-suspend.dto.js';
+import { ManagerFinanceAutoSuspendService } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-services/manager-finance-auto-suspend.service.js';
 
 @ApiTags('Manager Finance - Auto Suspend')
 @Controller('api/v1/manager/finance/auto-suspend')

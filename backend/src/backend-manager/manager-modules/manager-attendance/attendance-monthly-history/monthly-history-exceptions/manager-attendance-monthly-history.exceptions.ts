@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager monthly attendance history.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_MONTHLY_HISTORY_ERRORS } from '../monthly-history-constants/manager-attendance-monthly-history.constants.ts';
+import { MANAGER_MONTHLY_HISTORY_ERRORS } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-constants/manager-attendance-monthly-history.constants.js';
 
 export class ManagerAttendanceMonthlyHistoryValidationException extends HttpException {
   readonly errorCode = MANAGER_MONTHLY_HISTORY_ERRORS.VALIDATION_FAILED.errorCode;

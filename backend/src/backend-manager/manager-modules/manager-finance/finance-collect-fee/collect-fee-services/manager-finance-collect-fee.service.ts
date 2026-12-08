@@ -3,23 +3,23 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { MANAGER_COLLECT_FEE_PAYMENT_MODES } from '../collect-fee-constants/manager-finance-collect-fee.constants.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { MANAGER_COLLECT_FEE_PAYMENT_MODES } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-constants/manager-finance-collect-fee.constants.js';
 import type {
   ManagerCollectFeeLookupItemDomain,
   ManagerCollectFeeReceiptDomain,
   ManagerCollectFeeStudentPlanDomain,
-} from '../collect-fee-domain/manager-finance-collect-fee.domain.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-domain/manager-finance-collect-fee.domain.js';
 import type {
   CreateManagerCollectFeeDto,
   ManagerCollectFeeLookupQueryDto,
-} from '../collect-fee-dto/manager-finance-collect-fee.dto.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-dto/manager-finance-collect-fee.dto.js';
 import {
   ManagerFinanceCollectFeeDatabaseUnavailableException,
   ManagerFinanceCollectFeeTransactionFailedException,
   ManagerFinanceCollectFeeValidationException,
-} from '../collect-fee-exceptions/manager-finance-collect-fee.exceptions.ts';
-import { ManagerFinanceCollectFeeRepository } from '../collect-fee-repositories/manager-finance-collect-fee.repository.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
+import { ManagerFinanceCollectFeeRepository } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-repositories/manager-finance-collect-fee.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerAssetsMaintenanceCommandController,
   ManagerAssetsMaintenanceQueryController,
-} from './maintenance-controllers/manager-assets-maintenance.controller.ts';
-import { ManagerAssetsMaintenanceRepository } from './maintenance-repositories/manager-assets-maintenance.repository.ts';
-import { ManagerAssetsMaintenanceService } from './maintenance-services/manager-assets-maintenance.service.ts';
+} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-controllers/manager-assets-maintenance.controller.js';
+import { ManagerAssetsMaintenanceRepository } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-repositories/manager-assets-maintenance.repository.js';
+import { ManagerAssetsMaintenanceService } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-services/manager-assets-maintenance.service.js';
 
 @Module({
   controllers: [ManagerAssetsMaintenanceQueryController, ManagerAssetsMaintenanceCommandController],

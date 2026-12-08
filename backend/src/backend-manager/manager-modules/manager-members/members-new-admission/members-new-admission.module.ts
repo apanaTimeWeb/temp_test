@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerMembersNewAdmissionCommandController,
   ManagerMembersNewAdmissionQueryController,
-} from './new-admission-controllers/manager-members-new-admission.controller.ts';
-import { ManagerMembersNewAdmissionRepository } from './new-admission-repositories/manager-members-new-admission.repository.ts';
-import { ManagerMembersNewAdmissionService } from './new-admission-services/manager-members-new-admission.service.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-controllers/manager-members-new-admission.controller.js';
+import { ManagerMembersNewAdmissionRepository } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission.repository.js';
+import { ManagerMembersNewAdmissionService } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-services/manager-members-new-admission.service.js';
 
 @Module({
   controllers: [ManagerMembersNewAdmissionQueryController, ManagerMembersNewAdmissionCommandController],

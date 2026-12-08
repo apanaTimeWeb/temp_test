@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerAssetsRegisterCommandController,
   ManagerAssetsRegisterQueryController,
-} from './register-controllers/manager-assets-register.controller.ts';
-import { ManagerAssetsRegisterRepository } from './register-repositories/manager-assets-register.repository.ts';
-import { ManagerAssetsRegisterService } from './register-services/manager-assets-register.service.ts';
+} from '@/backend-manager/manager-modules/manager-assets/assets-register/register-controllers/manager-assets-register.controller.js';
+import { ManagerAssetsRegisterRepository } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-repositories/manager-assets-register.repository.js';
+import { ManagerAssetsRegisterService } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-services/manager-assets-register.service.js';
 
 @Module({
   controllers: [ManagerAssetsRegisterQueryController, ManagerAssetsRegisterCommandController],

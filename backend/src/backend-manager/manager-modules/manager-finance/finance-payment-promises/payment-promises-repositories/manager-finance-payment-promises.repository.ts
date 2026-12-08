@@ -2,13 +2,13 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { ManagerFinancePaymentPromiseDomain } from '../payment-promises-domain/manager-finance-payment-promises.domain.ts';
+import type { ManagerFinancePaymentPromiseDomain } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-domain/manager-finance-payment-promises.domain.js';
 import type {
   CreateManagerPaymentPromiseDto,
   ManagerPaymentPromisesQueryDto,
   UpdateManagerPaymentPromiseDto,
-} from '../payment-promises-dto/manager-finance-payment-promises.dto.ts';
-import { ManagerFinancePaymentPromisesNotFoundException } from '../payment-promises-exceptions/manager-finance-payment-promises.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-dto/manager-finance-payment-promises.dto.js';
+import { ManagerFinancePaymentPromisesNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-exceptions/manager-finance-payment-promises.exceptions.js';
 
 @Injectable()
 export class ManagerFinancePaymentPromisesRepository {

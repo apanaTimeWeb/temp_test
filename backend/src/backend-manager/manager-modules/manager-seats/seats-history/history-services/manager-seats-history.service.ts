@@ -3,15 +3,15 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { ManagerSeatsHistoryRowDomain } from '../history-domain/manager-seats-history.domain.ts';
-import type { ManagerSeatsHistoryQueryDto } from '../history-dto/manager-seats-history.dto.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerSeatsHistoryRowDomain } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-domain/manager-seats-history.domain.js';
+import type { ManagerSeatsHistoryQueryDto } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-dto/manager-seats-history.dto.js';
 import {
   ManagerSeatsHistoryDatabaseUnavailableException,
   ManagerSeatsHistoryTransactionFailedException,
   ManagerSeatsHistoryValidationException,
-} from '../history-exceptions/manager-seats-history.exceptions.ts';
-import { ManagerSeatsHistoryRepository } from '../history-repositories/manager-seats-history.repository.ts';
+} from '@/backend-manager/manager-modules/manager-seats/seats-history/history-exceptions/manager-seats-history.exceptions.js';
+import { ManagerSeatsHistoryRepository } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-repositories/manager-seats-history.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

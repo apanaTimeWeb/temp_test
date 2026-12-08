@@ -3,15 +3,15 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { ManagerWhatsappLogDomain } from '../whatsapp-logs-domain/manager-communication-whatsapp-logs.domain.ts';
-import type { ManagerWhatsappLogsQueryDto } from '../whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerWhatsappLogDomain } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-domain/manager-communication-whatsapp-logs.domain.js';
+import type { ManagerWhatsappLogsQueryDto } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.js';
 import {
   ManagerCommunicationWhatsappLogsDatabaseUnavailableException,
   ManagerCommunicationWhatsappLogsTransactionFailedException,
   ManagerCommunicationWhatsappLogsValidationException,
-} from '../whatsapp-logs-exceptions/manager-communication-whatsapp-logs.exceptions.ts';
-import { ManagerCommunicationWhatsappLogsRepository } from '../whatsapp-logs-repositories/manager-communication-whatsapp-logs.repository.ts';
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-exceptions/manager-communication-whatsapp-logs.exceptions.js';
+import { ManagerCommunicationWhatsappLogsRepository } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-repositories/manager-communication-whatsapp-logs.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

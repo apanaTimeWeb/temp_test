@@ -2,9 +2,9 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { ManagerMembersAlumniDomain } from '../alumni-domain/manager-members-alumni.domain.ts';
-import type { CreateManagerAlumniRecordDto } from '../alumni-dto/manager-members-alumni.dto.ts';
-import { ManagerMembersAlumniNotFoundException } from '../alumni-exceptions/manager-members-alumni.exceptions.ts';
+import type { ManagerMembersAlumniDomain } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-domain/manager-members-alumni.domain.js';
+import type { CreateManagerAlumniRecordDto } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-dto/manager-members-alumni.dto.js';
+import { ManagerMembersAlumniNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-exceptions/manager-members-alumni.exceptions.js';
 
 interface AlumniRow {
   id: string;

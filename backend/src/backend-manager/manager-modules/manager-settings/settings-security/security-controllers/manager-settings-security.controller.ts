@@ -1,15 +1,15 @@
 // RESPONSIBILITY: Query & Command controllers for manager security settings (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Patch, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_SECURITY_RATE_TIERS } from '../security-constants/manager-settings-security.constants.ts';
-import type { ManagerSettingsSecurityOverviewDomain } from '../security-domain/manager-settings-security.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_SECURITY_RATE_TIERS } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-constants/manager-settings-security.constants.js';
+import type { ManagerSettingsSecurityOverviewDomain } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-domain/manager-settings-security.domain.js';
 import {
   ManagerSettingsSecurityQueryDto,
   UpdateManagerSecurityPolicyDto,
-} from '../security-dto/manager-settings-security.dto.ts';
-import { ManagerSettingsSecurityService } from '../security-services/manager-settings-security.service.ts';
+} from '@/backend-manager/manager-modules/manager-settings/settings-security/security-dto/manager-settings-security.dto.js';
+import { ManagerSettingsSecurityService } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-services/manager-settings-security.service.js';
 
 @ApiTags('Manager Settings - Security')
 @Controller('api/v1/manager/settings/security')

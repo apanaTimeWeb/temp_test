@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerMembersReferralBonusCommandController,
   ManagerMembersReferralBonusQueryController,
-} from './referral-bonus-controllers/manager-members-referral-bonus.controller.ts';
-import { ManagerMembersReferralBonusRepository } from './referral-bonus-repositories/manager-members-referral-bonus.repository.ts';
-import { ManagerMembersReferralBonusService } from './referral-bonus-services/manager-members-referral-bonus.service.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-controllers/manager-members-referral-bonus.controller.js';
+import { ManagerMembersReferralBonusRepository } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-repositories/manager-members-referral-bonus.repository.js';
+import { ManagerMembersReferralBonusService } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-services/manager-members-referral-bonus.service.js';
 
 @Module({
   controllers: [ManagerMembersReferralBonusQueryController, ManagerMembersReferralBonusCommandController],

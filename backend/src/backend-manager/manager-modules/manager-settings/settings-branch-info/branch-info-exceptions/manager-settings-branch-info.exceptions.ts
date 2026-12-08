@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager branch info.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_BRANCH_INFO_ERRORS } from '../branch-info-constants/manager-settings-branch-info.constants.ts';
+import { MANAGER_BRANCH_INFO_ERRORS } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-constants/manager-settings-branch-info.constants.js';
 
 export class ManagerSettingsBranchInfoValidationException extends HttpException {
   readonly errorCode = MANAGER_BRANCH_INFO_ERRORS.VALIDATION_FAILED.errorCode;

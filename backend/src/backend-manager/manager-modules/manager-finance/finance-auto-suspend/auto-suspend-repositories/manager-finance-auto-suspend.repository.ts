@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager finance auto-suspend queue, suspend, and reinstate actions.
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
-import type { ManagerFinanceAutoSuspendItemDomain } from '../auto-suspend-domain/manager-finance-auto-suspend.domain.ts';
-import type { ManagerAutoSuspendQueryDto } from '../auto-suspend-dto/manager-finance-auto-suspend.dto.ts';
-import { ManagerFinanceAutoSuspendNotFoundException } from '../auto-suspend-exceptions/manager-finance-auto-suspend.exceptions.ts';
+import type { ManagerFinanceAutoSuspendItemDomain } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-domain/manager-finance-auto-suspend.domain.js';
+import type { ManagerAutoSuspendQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-dto/manager-finance-auto-suspend.dto.js';
+import { ManagerFinanceAutoSuspendNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-exceptions/manager-finance-auto-suspend.exceptions.js';
 
 @Injectable()
 export class ManagerFinanceAutoSuspendRepository {

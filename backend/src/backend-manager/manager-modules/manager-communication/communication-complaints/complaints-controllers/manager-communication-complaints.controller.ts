@@ -1,16 +1,16 @@
 // RESPONSIBILITY: Query & Command controllers for manager member complaints (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_COMPLAINTS_RATE_TIERS } from '../complaints-constants/manager-communication-complaints.constants.ts';
-import type { ManagerCommunicationComplaintDomain } from '../complaints-domain/manager-communication-complaints.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_COMPLAINTS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-constants/manager-communication-complaints.constants.js';
+import type { ManagerCommunicationComplaintDomain } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-domain/manager-communication-complaints.domain.js';
 import {
   CreateManagerComplaintDto,
   ManagerComplaintsQueryDto,
   ResolveManagerComplaintDto,
-} from '../complaints-dto/manager-communication-complaints.dto.ts';
-import { ManagerCommunicationComplaintsService } from '../complaints-services/manager-communication-complaints.service.ts';
+} from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-dto/manager-communication-complaints.dto.js';
+import { ManagerCommunicationComplaintsService } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-services/manager-communication-complaints.service.js';
 
 @ApiTags('Manager Communication - Complaints')
 @Controller('api/v1/manager/communication/complaints')

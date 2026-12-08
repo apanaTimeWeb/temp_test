@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager payment promises.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_PAYMENT_PROMISES_ERRORS } from '../payment-promises-constants/manager-finance-payment-promises.constants.ts';
+import { MANAGER_PAYMENT_PROMISES_ERRORS } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-constants/manager-finance-payment-promises.constants.js';
 
 export class ManagerFinancePaymentPromisesValidationException extends HttpException {
   readonly errorCode = MANAGER_PAYMENT_PROMISES_ERRORS.VALIDATION_FAILED.errorCode;

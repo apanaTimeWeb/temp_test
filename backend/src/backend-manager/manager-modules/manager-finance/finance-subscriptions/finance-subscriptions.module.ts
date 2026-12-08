@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerFinanceSubscriptionsCommandController,
   ManagerFinanceSubscriptionsQueryController,
-} from './subscriptions-controllers/manager-finance-subscriptions.controller.ts';
-import { ManagerFinanceSubscriptionsRepository } from './subscriptions-repositories/manager-finance-subscriptions.repository.ts';
-import { ManagerFinanceSubscriptionsService } from './subscriptions-services/manager-finance-subscriptions.service.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-controllers/manager-finance-subscriptions.controller.js';
+import { ManagerFinanceSubscriptionsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions.repository.js';
+import { ManagerFinanceSubscriptionsService } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-services/manager-finance-subscriptions.service.js';
 
 @Module({
   controllers: [ManagerFinanceSubscriptionsQueryController, ManagerFinanceSubscriptionsCommandController],

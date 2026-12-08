@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerAttendanceDailyCommandController,
   ManagerAttendanceDailyQueryController,
-} from './daily-controllers/manager-attendance-daily.controller.ts';
-import { ManagerAttendanceDailyRepository } from './daily-repositories/manager-attendance-daily.repository.ts';
-import { ManagerAttendanceDailyService } from './daily-services/manager-attendance-daily.service.ts';
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-controllers/manager-attendance-daily.controller.js';
+import { ManagerAttendanceDailyRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-repositories/manager-attendance-daily.repository.js';
+import { ManagerAttendanceDailyService } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-services/manager-attendance-daily.service.js';
 
 @Module({
   controllers: [ManagerAttendanceDailyQueryController, ManagerAttendanceDailyCommandController],

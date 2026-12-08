@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager absentee report and parent notification logging.
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
-import type { ManagerAbsenteeReportRowDomain } from '../absentee-report-domain/manager-attendance-absentee-report.domain.ts';
-import type { ManagerAbsenteeReportQueryDto } from '../absentee-report-dto/manager-attendance-absentee-report.dto.ts';
-import { ManagerAttendanceAbsenteeReportNotFoundException } from '../absentee-report-exceptions/manager-attendance-absentee-report.exceptions.ts';
+import type { ManagerAbsenteeReportRowDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-domain/manager-attendance-absentee-report.domain.js';
+import type { ManagerAbsenteeReportQueryDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-dto/manager-attendance-absentee-report.dto.js';
+import { ManagerAttendanceAbsenteeReportNotFoundException } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-exceptions/manager-attendance-absentee-report.exceptions.js';
 
 interface AbsenteeRow {
   member_id: string;

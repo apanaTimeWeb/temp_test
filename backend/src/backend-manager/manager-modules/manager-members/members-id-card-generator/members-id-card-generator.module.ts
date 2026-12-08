@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerMembersIdCardGeneratorCommandController,
   ManagerMembersIdCardGeneratorQueryController,
-} from './id-card-generator-controllers/manager-members-id-card-generator.controller.ts';
-import { ManagerMembersIdCardGeneratorRepository } from './id-card-generator-repositories/manager-members-id-card-generator.repository.ts';
-import { ManagerMembersIdCardGeneratorService } from './id-card-generator-services/manager-members-id-card-generator.service.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-controllers/manager-members-id-card-generator.controller.js';
+import { ManagerMembersIdCardGeneratorRepository } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-repositories/manager-members-id-card-generator.repository.js';
+import { ManagerMembersIdCardGeneratorService } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-services/manager-members-id-card-generator.service.js';
 
 @Module({
   controllers: [ManagerMembersIdCardGeneratorQueryController, ManagerMembersIdCardGeneratorCommandController],

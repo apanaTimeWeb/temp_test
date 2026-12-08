@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerSettingsHelpSupportCommandController,
   ManagerSettingsHelpSupportQueryController,
-} from './help-support-controllers/manager-settings-help-support.controller.ts';
-import { ManagerSettingsHelpSupportRepository } from './help-support-repositories/manager-settings-help-support.repository.ts';
-import { ManagerSettingsHelpSupportService } from './help-support-services/manager-settings-help-support.service.ts';
+} from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-controllers/manager-settings-help-support.controller.js';
+import { ManagerSettingsHelpSupportRepository } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-repositories/manager-settings-help-support.repository.js';
+import { ManagerSettingsHelpSupportService } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-services/manager-settings-help-support.service.js';
 
 @Module({
   controllers: [ManagerSettingsHelpSupportQueryController, ManagerSettingsHelpSupportCommandController],

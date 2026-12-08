@@ -1,18 +1,18 @@
 // RESPONSIBILITY: Query & Command controllers for manager new member admission (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_NEW_ADMISSION_RATE_TIERS } from '../new-admission-constants/manager-members-new-admission.constants.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_NEW_ADMISSION_RATE_TIERS } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-constants/manager-members-new-admission.constants.js';
 import type {
   ManagerNewAdmissionMemberDomain,
   ManagerNewAdmissionOptionsDomain,
-} from '../new-admission-domain/manager-members-new-admission.domain.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-domain/manager-members-new-admission.domain.js';
 import {
   CreateManagerNewAdmissionDto,
   ManagerNewAdmissionOptionsQueryDto,
-} from '../new-admission-dto/manager-members-new-admission.dto.ts';
-import { ManagerMembersNewAdmissionService } from '../new-admission-services/manager-members-new-admission.service.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission.dto.js';
+import { ManagerMembersNewAdmissionService } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-services/manager-members-new-admission.service.js';
 
 @ApiTags('Manager Members - New Admission')
 @Controller('api/v1/manager/members/new-admission')

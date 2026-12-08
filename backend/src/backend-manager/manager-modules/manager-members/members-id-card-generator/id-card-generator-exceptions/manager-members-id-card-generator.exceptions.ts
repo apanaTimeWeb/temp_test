@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager member ID card generator.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_ID_CARD_ERRORS } from '../id-card-generator-constants/manager-members-id-card-generator.constants.ts';
+import { MANAGER_ID_CARD_ERRORS } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-constants/manager-members-id-card-generator.constants.js';
 
 export class ManagerMembersIdCardValidationException extends HttpException {
   readonly errorCode = MANAGER_ID_CARD_ERRORS.VALIDATION_FAILED.errorCode;

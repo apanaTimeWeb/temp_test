@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerMembersAlumniCommandController,
   ManagerMembersAlumniQueryController,
-} from './alumni-controllers/manager-members-alumni.controller.ts';
-import { ManagerMembersAlumniRepository } from './alumni-repositories/manager-members-alumni.repository.ts';
-import { ManagerMembersAlumniService } from './alumni-services/manager-members-alumni.service.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-controllers/manager-members-alumni.controller.js';
+import { ManagerMembersAlumniRepository } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-repositories/manager-members-alumni.repository.js';
+import { ManagerMembersAlumniService } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-services/manager-members-alumni.service.js';
 
 @Module({
   controllers: [ManagerMembersAlumniQueryController, ManagerMembersAlumniCommandController],

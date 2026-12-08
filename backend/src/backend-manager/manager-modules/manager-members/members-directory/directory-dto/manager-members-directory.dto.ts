@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Validated DTOs for manager members directory queries and updates.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, IsUUID } from 'class-validator';
-import { MANAGER_MEMBERS_DIRECTORY_STATUSES } from '../directory-constants/manager-members-directory.constants.ts';
+import { MANAGER_MEMBERS_DIRECTORY_STATUSES } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-constants/manager-members-directory.constants.js';
 
 export class ManagerMembersDirectoryListQueryDto {
   @ApiPropertyOptional()

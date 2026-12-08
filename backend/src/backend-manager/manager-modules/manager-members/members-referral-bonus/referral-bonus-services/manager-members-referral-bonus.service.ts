@@ -3,18 +3,18 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { ManagerReferralBonusDomain } from '../referral-bonus-domain/manager-members-referral-bonus.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerReferralBonusDomain } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-domain/manager-members-referral-bonus.domain.js';
 import type {
   ApproveManagerReferralBonusDto,
   CreateManagerReferralBonusDto,
-} from '../referral-bonus-dto/manager-members-referral-bonus.dto.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-dto/manager-members-referral-bonus.dto.js';
 import {
   ManagerMembersReferralBonusDatabaseUnavailableException,
   ManagerMembersReferralBonusTransactionFailedException,
   ManagerMembersReferralBonusValidationException,
-} from '../referral-bonus-exceptions/manager-members-referral-bonus.exceptions.ts';
-import { ManagerMembersReferralBonusRepository } from '../referral-bonus-repositories/manager-members-referral-bonus.repository.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-exceptions/manager-members-referral-bonus.exceptions.js';
+import { ManagerMembersReferralBonusRepository } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-repositories/manager-members-referral-bonus.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

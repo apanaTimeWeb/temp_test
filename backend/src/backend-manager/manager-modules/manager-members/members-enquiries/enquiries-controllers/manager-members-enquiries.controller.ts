@@ -1,17 +1,17 @@
 // RESPONSIBILITY: Query & Command controllers for manager CRM enquiries (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS } from '../enquiries-constants/manager-members-enquiries.constants.ts';
-import type { ManagerEnquiryDomain } from '../enquiries-domain/manager-members-enquiries.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-constants/manager-members-enquiries.constants.js';
+import type { ManagerEnquiryDomain } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-domain/manager-members-enquiries.domain.js';
 import {
   AddManagerEnquiryFollowUpDto,
   CreateManagerEnquiryDto,
   ManagerEnquiriesListQueryDto,
   UpdateManagerEnquiryStatusDto,
-} from '../enquiries-dto/manager-members-enquiries.dto.ts';
-import { ManagerMembersEnquiriesService } from '../enquiries-services/manager-members-enquiries.service.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-dto/manager-members-enquiries.dto.js';
+import { ManagerMembersEnquiriesService } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-services/manager-members-enquiries.service.js';
 
 @ApiTags('Manager Members - Enquiries')
 @Controller('api/v1/manager/members/enquiries')

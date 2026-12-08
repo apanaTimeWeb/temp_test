@@ -3,21 +3,21 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   ManagerSeatMatrixItemDomain,
   ManagerSeatsAllocationRowDomain,
-} from '../matrix-domain/manager-seats-matrix.domain.ts';
+} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-domain/manager-seats-matrix.domain.js';
 import type {
   AllocateManagerSeatDto,
   ManagerSeatsMatrixQueryDto,
-} from '../matrix-dto/manager-seats-matrix.dto.ts';
+} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-dto/manager-seats-matrix.dto.js';
 import {
   ManagerSeatsMatrixDatabaseUnavailableException,
   ManagerSeatsMatrixTransactionFailedException,
   ManagerSeatsMatrixValidationException,
-} from '../matrix-exceptions/manager-seats-matrix.exceptions.ts';
-import { ManagerSeatsMatrixRepository } from '../matrix-repositories/manager-seats-matrix.repository.ts';
+} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-exceptions/manager-seats-matrix.exceptions.js';
+import { ManagerSeatsMatrixRepository } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-repositories/manager-seats-matrix.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

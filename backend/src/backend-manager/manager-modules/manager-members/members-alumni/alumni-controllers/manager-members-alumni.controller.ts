@@ -1,15 +1,15 @@
 // RESPONSIBILITY: Query & Command controllers for manager alumni records (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_MEMBERS_ALUMNI_RATE_TIERS } from '../alumni-constants/manager-members-alumni.constants.ts';
-import type { ManagerMembersAlumniDomain } from '../alumni-domain/manager-members-alumni.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_MEMBERS_ALUMNI_RATE_TIERS } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-constants/manager-members-alumni.constants.js';
+import type { ManagerMembersAlumniDomain } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-domain/manager-members-alumni.domain.js';
 import {
   CreateManagerAlumniRecordDto,
   ManagerMembersAlumniListQueryDto,
-} from '../alumni-dto/manager-members-alumni.dto.ts';
-import { ManagerMembersAlumniService } from '../alumni-services/manager-members-alumni.service.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-dto/manager-members-alumni.dto.js';
+import { ManagerMembersAlumniService } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-services/manager-members-alumni.service.js';
 
 @ApiTags('Manager Members - Alumni')
 @Controller('api/v1/manager/members/alumni')

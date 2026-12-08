@@ -1,15 +1,15 @@
 // RESPONSIBILITY: Query & Command controllers for manager member ID cards (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_ID_CARD_RATE_TIERS } from '../id-card-generator-constants/manager-members-id-card-generator.constants.ts';
-import type { ManagerMemberIdCardDomain } from '../id-card-generator-domain/manager-members-id-card-generator.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_ID_CARD_RATE_TIERS } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-constants/manager-members-id-card-generator.constants.js';
+import type { ManagerMemberIdCardDomain } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-domain/manager-members-id-card-generator.domain.js';
 import {
   GenerateManagerIdCardDto,
   ManagerIdCardListQueryDto,
-} from '../id-card-generator-dto/manager-members-id-card-generator.dto.ts';
-import { ManagerMembersIdCardGeneratorService } from '../id-card-generator-services/manager-members-id-card-generator.service.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-dto/manager-members-id-card-generator.dto.js';
+import { ManagerMembersIdCardGeneratorService } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-services/manager-members-id-card-generator.service.js';
 
 @ApiTags('Manager Members - ID Card Generator')
 @Controller('api/v1/manager/members/id-cards')

@@ -2,7 +2,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Min } from 'class-validator';
-import { MANAGER_ASSET_MAINTENANCE_STATUSES } from '../maintenance-constants/manager-assets-maintenance.constants.ts';
+import { MANAGER_ASSET_MAINTENANCE_STATUSES } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-constants/manager-assets-maintenance.constants.js';
 
 export class ManagerAssetsMaintenanceQueryDto {
   @ApiPropertyOptional()

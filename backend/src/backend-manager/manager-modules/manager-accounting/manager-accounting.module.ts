@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Pure aggregator NestJS module for manager-accounting (Rule 0A.2 Domain Quarantine).
 // FLOW: ManagerAccountingModule -> BackendManagerModule
 import { Module } from '@nestjs/common';
-import { AccountingDailySettlementModule } from './accounting-daily-settlement/accounting-daily-settlement.module.ts';
-import { AccountingExpensesModule } from './accounting-expenses/accounting-expenses.module.ts';
-import { AccountingSeatGapReportModule } from './accounting-seat-gap-report/accounting-seat-gap-report.module.ts';
+import { AccountingDailySettlementModule } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/accounting-daily-settlement.module.js';
+import { AccountingExpensesModule } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/accounting-expenses.module.js';
+import { AccountingSeatGapReportModule } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/accounting-seat-gap-report.module.js';
 
 @Module({
   imports: [AccountingDailySettlementModule, AccountingExpensesModule, AccountingSeatGapReportModule],

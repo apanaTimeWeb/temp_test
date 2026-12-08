@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager lockers management.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_LOCKERS_ERRORS } from '../management-constants/manager-lockers-management.constants.ts';
+import { MANAGER_LOCKERS_ERRORS } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-constants/manager-lockers-management.constants.js';
 
 export class ManagerLockersManagementValidationException extends HttpException {
   readonly errorCode = MANAGER_LOCKERS_ERRORS.VALIDATION_FAILED.errorCode;

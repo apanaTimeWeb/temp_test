@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Autonomous sub-module NestJS registration for attendance-monthly-history (Rule 0A.2).
 // FLOW: AttendanceMonthlyHistoryModule -> ManagerAttendanceModule
 import { Module } from '@nestjs/common';
-import { ManagerAttendanceMonthlyHistoryQueryController } from './monthly-history-controllers/manager-attendance-monthly-history.controller.ts';
-import { ManagerAttendanceMonthlyHistoryRepository } from './monthly-history-repositories/manager-attendance-monthly-history.repository.ts';
-import { ManagerAttendanceMonthlyHistoryService } from './monthly-history-services/manager-attendance-monthly-history.service.ts';
+import { ManagerAttendanceMonthlyHistoryQueryController } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-controllers/manager-attendance-monthly-history.controller.js';
+import { ManagerAttendanceMonthlyHistoryRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-repositories/manager-attendance-monthly-history.repository.js';
+import { ManagerAttendanceMonthlyHistoryService } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-services/manager-attendance-monthly-history.service.js';
 
 @Module({
   controllers: [ManagerAttendanceMonthlyHistoryQueryController],

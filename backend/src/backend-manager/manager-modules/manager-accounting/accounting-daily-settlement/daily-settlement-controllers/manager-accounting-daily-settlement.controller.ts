@@ -1,18 +1,18 @@
 // RESPONSIBILITY: Query & Command controllers for manager daily cash settlements (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_DAILY_SETTLEMENT_RATE_TIERS } from '../daily-settlement-constants/manager-accounting-daily-settlement.constants.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_DAILY_SETTLEMENT_RATE_TIERS } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-constants/manager-accounting-daily-settlement.constants.js';
 import type {
   ManagerDailySettlementDomain,
   ManagerDailySettlementKpisDomain,
-} from '../daily-settlement-domain/manager-accounting-daily-settlement.domain.ts';
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-domain/manager-accounting-daily-settlement.domain.js';
 import {
   ManagerDailySettlementQueryDto,
   SettleManagerShiftDto,
-} from '../daily-settlement-dto/manager-accounting-daily-settlement.dto.ts';
-import { ManagerAccountingDailySettlementService } from '../daily-settlement-services/manager-accounting-daily-settlement.service.ts';
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-dto/manager-accounting-daily-settlement.dto.js';
+import { ManagerAccountingDailySettlementService } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-services/manager-accounting-daily-settlement.service.js';
 
 @ApiTags('Manager Accounting - Daily Settlements')
 @Controller('api/v1/manager/accounts/daily-settlements')

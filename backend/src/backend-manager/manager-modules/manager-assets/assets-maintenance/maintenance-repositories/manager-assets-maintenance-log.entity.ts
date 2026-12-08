@@ -1,10 +1,10 @@
 // RESPONSIBILITY: TENANT_DB entity for asset service & repair maintenance logs (Rule 39A).
 // FLOW: ManagerAssetsMaintenanceRepository -> ManagerAssetsMaintenanceLogEntity -> PostgreSQL (manager_asset_maintenance_logs).
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
-import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
-import { AdminAssetsRegisterAssetEntity } from '../../../../../backend-admin/admin-modules/admin-assets/assets-register/register-repositories/admin-assets-register-asset.entity.js';
-import { AdminAccountingExpensesExpenseEntity } from '../../../../../backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-expense.entity.js';
+import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
+import { AdminAssetsRegisterAssetEntity } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-repositories/admin-assets-register-asset.entity.js';
+import { AdminAccountingExpensesExpenseEntity } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-expense.entity.js';
 
 export enum ManagerAssetMaintenanceStatus {
   PENDING = 'PENDING',

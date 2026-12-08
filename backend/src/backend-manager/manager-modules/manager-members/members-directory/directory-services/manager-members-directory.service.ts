@@ -3,18 +3,18 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { ManagerMembersDirectoryDomain } from '../directory-domain/manager-members-directory.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerMembersDirectoryDomain } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-domain/manager-members-directory.domain.js';
 import type {
   ManagerMembersDirectoryListQueryDto,
   UpdateManagerMemberProfileDto,
-} from '../directory-dto/manager-members-directory.dto.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-directory/directory-dto/manager-members-directory.dto.js';
 import {
   ManagerMembersDirectoryDatabaseUnavailableException,
   ManagerMembersDirectoryTransactionFailedException,
   ManagerMembersDirectoryValidationException,
-} from '../directory-exceptions/manager-members-directory.exceptions.ts';
-import { ManagerMembersDirectoryRepository } from '../directory-repositories/manager-members-directory.repository.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-directory/directory-exceptions/manager-members-directory.exceptions.js';
+import { ManagerMembersDirectoryRepository } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

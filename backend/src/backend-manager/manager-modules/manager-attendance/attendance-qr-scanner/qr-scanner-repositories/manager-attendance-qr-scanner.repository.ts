@@ -2,13 +2,13 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { ManagerQrScanResultDomain } from '../qr-scanner-domain/manager-attendance-qr-scanner.domain.ts';
-import type { ScanManagerQrAttendanceDto } from '../qr-scanner-dto/manager-attendance-qr-scanner.dto.ts';
+import type { ManagerQrScanResultDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-domain/manager-attendance-qr-scanner.domain.js';
+import type { ScanManagerQrAttendanceDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-dto/manager-attendance-qr-scanner.dto.js';
 import {
   ManagerAttendanceQrScannerConflictException,
   ManagerAttendanceQrScannerNotFoundException,
   ManagerAttendanceQrScannerValidationException,
-} from '../qr-scanner-exceptions/manager-attendance-qr-scanner.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-exceptions/manager-attendance-qr-scanner.exceptions.js';
 
 interface ScanRow {
   id: string;

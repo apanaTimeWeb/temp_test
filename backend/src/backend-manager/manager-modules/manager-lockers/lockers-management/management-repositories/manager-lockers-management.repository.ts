@@ -5,16 +5,16 @@ import type { EntityManager } from 'typeorm';
 import type {
   ManagerLockerCellStatus,
   ManagerLockerItemDomain,
-} from '../management-domain/manager-lockers-management.domain.ts';
+} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-domain/manager-lockers-management.domain.js';
 import type {
   AllotManagerLockerDto,
   ManagerLockersListQueryDto,
   ReportLostLockerKeyDto,
-} from '../management-dto/manager-lockers-management.dto.ts';
+} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-dto/manager-lockers-management.dto.js';
 import {
   ManagerLockersManagementConflictException,
   ManagerLockersManagementNotFoundException,
-} from '../management-exceptions/manager-lockers-management.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-exceptions/manager-lockers-management.exceptions.js';
 
 interface LockerRow {
   uuid: string;

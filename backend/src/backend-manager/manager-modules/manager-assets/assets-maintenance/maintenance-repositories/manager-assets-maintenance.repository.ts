@@ -2,13 +2,13 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { ManagerAssetMaintenanceDomain } from '../maintenance-domain/manager-assets-maintenance.domain.ts';
+import type { ManagerAssetMaintenanceDomain } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-domain/manager-assets-maintenance.domain.js';
 import type {
   CreateManagerAssetMaintenanceDto,
   ManagerAssetsMaintenanceQueryDto,
   UpdateManagerAssetMaintenanceStatusDto,
-} from '../maintenance-dto/manager-assets-maintenance.dto.ts';
-import { ManagerAssetsMaintenanceNotFoundException } from '../maintenance-exceptions/manager-assets-maintenance.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-dto/manager-assets-maintenance.dto.js';
+import { ManagerAssetsMaintenanceNotFoundException } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-exceptions/manager-assets-maintenance.exceptions.js';
 
 @Injectable()
 export class ManagerAssetsMaintenanceRepository {

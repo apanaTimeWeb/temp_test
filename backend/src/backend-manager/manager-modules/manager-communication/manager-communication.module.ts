@@ -1,10 +1,10 @@
 // RESPONSIBILITY: Pure aggregator NestJS module for manager-communication (Rule 0A.2 Domain Quarantine).
 // FLOW: ManagerCommunicationModule -> BackendManagerModule
 import { Module } from '@nestjs/common';
-import { CommunicationComplaintsModule } from './communication-complaints/communication-complaints.module.ts';
-import { CommunicationNotificationCenterModule } from './communication-notification-center/communication-notification-center.module.ts';
-import { CommunicationWhatsappLogsModule } from './communication-whatsapp-logs/communication-whatsapp-logs.module.ts';
-import { CommunicationWhatsappTemplatesModule } from './communication-whatsapp-templates/communication-whatsapp-templates.module.ts';
+import { CommunicationComplaintsModule } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/communication-complaints.module.js';
+import { CommunicationNotificationCenterModule } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/communication-notification-center.module.js';
+import { CommunicationWhatsappLogsModule } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/communication-whatsapp-logs.module.js';
+import { CommunicationWhatsappTemplatesModule } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/communication-whatsapp-templates.module.js';
 
 @Module({
   imports: [CommunicationComplaintsModule, CommunicationNotificationCenterModule, CommunicationWhatsappLogsModule, CommunicationWhatsappTemplatesModule],

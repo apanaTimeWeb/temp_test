@@ -2,16 +2,16 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { ManagerFinanceFineDomain } from '../fines-payments-domain/manager-finance-fines-payments.domain.ts';
+import type { ManagerFinanceFineDomain } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-domain/manager-finance-fines-payments.domain.js';
 import type {
   CollectManagerFineDto,
   ManagerFinesPaymentsQueryDto,
   WaiveManagerFineDto,
-} from '../fines-payments-dto/manager-finance-fines-payments.dto.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-dto/manager-finance-fines-payments.dto.js';
 import {
   ManagerFinanceFinesPaymentsConflictException,
   ManagerFinanceFinesPaymentsNotFoundException,
-} from '../fines-payments-exceptions/manager-finance-fines-payments.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-exceptions/manager-finance-fines-payments.exceptions.js';
 
 @Injectable()
 export class ManagerFinanceFinesPaymentsRepository {

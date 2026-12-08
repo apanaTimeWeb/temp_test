@@ -5,12 +5,12 @@ import type { EntityManager } from 'typeorm';
 import type {
   ManagerGroupAdmissionDomain,
   ManagerGroupAdmissionMemberSummary,
-} from '../group-admission-domain/manager-members-group-admission.domain.ts';
-import type { CreateManagerGroupAdmissionDto } from '../group-admission-dto/manager-members-group-admission.dto.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-domain/manager-members-group-admission.domain.js';
+import type { CreateManagerGroupAdmissionDto } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-dto/manager-members-group-admission.dto.js';
 import {
   ManagerGroupAdmissionConflictException,
   ManagerGroupAdmissionNotFoundException,
-} from '../group-admission-exceptions/manager-members-group-admission.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-exceptions/manager-members-group-admission.exceptions.js';
 
 interface GroupRow {
   id: string;

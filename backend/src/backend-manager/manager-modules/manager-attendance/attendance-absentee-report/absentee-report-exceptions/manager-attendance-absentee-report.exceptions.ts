@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager absentee report.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_ABSENTEE_REPORT_ERRORS } from '../absentee-report-constants/manager-attendance-absentee-report.constants.ts';
+import { MANAGER_ABSENTEE_REPORT_ERRORS } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-constants/manager-attendance-absentee-report.constants.js';
 
 export class ManagerAttendanceAbsenteeReportValidationException extends HttpException {
   readonly errorCode = MANAGER_ABSENTEE_REPORT_ERRORS.VALIDATION_FAILED.errorCode;

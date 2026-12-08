@@ -1,18 +1,18 @@
 // RESPONSIBILITY: Query controller for manager WhatsApp templates (Rule 48).
 import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_WHATSAPP_TEMPLATES_RATE_TIER } from '../whatsapp-templates-constants/manager-communication-whatsapp-templates.constants.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_WHATSAPP_TEMPLATES_RATE_TIER } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-constants/manager-communication-whatsapp-templates.constants.js';
 import type {
   ManagerWhatsappTemplateDomain,
   ManagerWhatsappTemplatePreviewDomain,
-} from '../whatsapp-templates-domain/manager-communication-whatsapp-templates.domain.ts';
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-domain/manager-communication-whatsapp-templates.domain.js';
 import {
   ManagerWhatsappTemplatePreviewQueryDto,
   ManagerWhatsappTemplatesQueryDto,
-} from '../whatsapp-templates-dto/manager-communication-whatsapp-templates.dto.ts';
-import { ManagerCommunicationWhatsappTemplatesService } from '../whatsapp-templates-services/manager-communication-whatsapp-templates.service.ts';
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-dto/manager-communication-whatsapp-templates.dto.js';
+import { ManagerCommunicationWhatsappTemplatesService } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-services/manager-communication-whatsapp-templates.service.js';
 
 @ApiTags('Manager Communication - WhatsApp Templates')
 @Controller('api/v1/manager/communication/whatsapp-templates')

@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager help and support.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_HELP_SUPPORT_ERRORS } from '../help-support-constants/manager-settings-help-support.constants.ts';
+import { MANAGER_HELP_SUPPORT_ERRORS } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-constants/manager-settings-help-support.constants.js';
 
 export class ManagerSettingsHelpSupportValidationException extends HttpException {
   readonly errorCode = MANAGER_HELP_SUPPORT_ERRORS.VALIDATION_FAILED.errorCode;

@@ -1,16 +1,16 @@
 // RESPONSIBILITY: Query & Command controllers for manager payment promises (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_PAYMENT_PROMISES_RATE_TIERS } from '../payment-promises-constants/manager-finance-payment-promises.constants.ts';
-import type { ManagerFinancePaymentPromiseDomain } from '../payment-promises-domain/manager-finance-payment-promises.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_PAYMENT_PROMISES_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-constants/manager-finance-payment-promises.constants.js';
+import type { ManagerFinancePaymentPromiseDomain } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-domain/manager-finance-payment-promises.domain.js';
 import {
   CreateManagerPaymentPromiseDto,
   ManagerPaymentPromisesQueryDto,
   UpdateManagerPaymentPromiseDto,
-} from '../payment-promises-dto/manager-finance-payment-promises.dto.ts';
-import { ManagerFinancePaymentPromisesService } from '../payment-promises-services/manager-finance-payment-promises.service.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-dto/manager-finance-payment-promises.dto.js';
+import { ManagerFinancePaymentPromisesService } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-services/manager-finance-payment-promises.service.js';
 
 @ApiTags('Manager Finance - Payment Promises')
 @Controller('api/v1/manager/finance/payment-promises')

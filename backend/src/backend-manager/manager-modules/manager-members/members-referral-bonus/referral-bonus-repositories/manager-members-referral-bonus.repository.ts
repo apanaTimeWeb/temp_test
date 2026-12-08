@@ -2,15 +2,15 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { ManagerReferralBonusDomain } from '../referral-bonus-domain/manager-members-referral-bonus.domain.ts';
+import type { ManagerReferralBonusDomain } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-domain/manager-members-referral-bonus.domain.js';
 import type {
   ApproveManagerReferralBonusDto,
   CreateManagerReferralBonusDto,
-} from '../referral-bonus-dto/manager-members-referral-bonus.dto.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-dto/manager-members-referral-bonus.dto.js';
 import {
   ManagerMembersReferralBonusNotFoundException,
   ManagerMembersReferralBonusValidationException,
-} from '../referral-bonus-exceptions/manager-members-referral-bonus.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-exceptions/manager-members-referral-bonus.exceptions.js';
 
 interface ReferralRow {
   id: string;

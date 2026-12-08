@@ -3,15 +3,15 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { ManagerQrScanResultDomain } from '../qr-scanner-domain/manager-attendance-qr-scanner.domain.ts';
-import type { ScanManagerQrAttendanceDto } from '../qr-scanner-dto/manager-attendance-qr-scanner.dto.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerQrScanResultDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-domain/manager-attendance-qr-scanner.domain.js';
+import type { ScanManagerQrAttendanceDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-dto/manager-attendance-qr-scanner.dto.js';
 import {
   ManagerAttendanceQrScannerDatabaseUnavailableException,
   ManagerAttendanceQrScannerTransactionFailedException,
   ManagerAttendanceQrScannerValidationException,
-} from '../qr-scanner-exceptions/manager-attendance-qr-scanner.exceptions.ts';
-import { ManagerAttendanceQrScannerRepository } from '../qr-scanner-repositories/manager-attendance-qr-scanner.repository.ts';
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-exceptions/manager-attendance-qr-scanner.exceptions.js';
+import { ManagerAttendanceQrScannerRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-repositories/manager-attendance-qr-scanner.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

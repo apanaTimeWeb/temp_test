@@ -5,12 +5,12 @@ import type { EntityManager } from 'typeorm';
 import type {
   ManagerSupportAnnouncementDomain,
   ManagerSupportTicketDomain,
-} from '../help-support-domain/manager-settings-help-support.domain.ts';
+} from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-domain/manager-settings-help-support.domain.js';
 import type {
   CreateManagerSupportTicketDto,
   ManagerHelpSupportQueryDto,
-} from '../help-support-dto/manager-settings-help-support.dto.ts';
-import { ManagerSettingsHelpSupportNotFoundException } from '../help-support-exceptions/manager-settings-help-support.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-dto/manager-settings-help-support.dto.js';
+import { ManagerSettingsHelpSupportNotFoundException } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-exceptions/manager-settings-help-support.exceptions.js';
 
 @Injectable()
 export class ManagerSettingsHelpSupportRepository {

@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager members alumni records.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_MEMBERS_ALUMNI_ERRORS } from '../alumni-constants/manager-members-alumni.constants.ts';
+import { MANAGER_MEMBERS_ALUMNI_ERRORS } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-constants/manager-members-alumni.constants.js';
 
 export class ManagerMembersAlumniValidationException extends HttpException {
   readonly errorCode = MANAGER_MEMBERS_ALUMNI_ERRORS.VALIDATION_FAILED.errorCode;

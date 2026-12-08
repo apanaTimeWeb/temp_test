@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager member complaints.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_COMPLAINTS_ERRORS } from '../complaints-constants/manager-communication-complaints.constants.ts';
+import { MANAGER_COMPLAINTS_ERRORS } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-constants/manager-communication-complaints.constants.js';
 
 export class ManagerCommunicationComplaintsValidationException extends HttpException {
   readonly errorCode = MANAGER_COMPLAINTS_ERRORS.VALIDATION_FAILED.errorCode;

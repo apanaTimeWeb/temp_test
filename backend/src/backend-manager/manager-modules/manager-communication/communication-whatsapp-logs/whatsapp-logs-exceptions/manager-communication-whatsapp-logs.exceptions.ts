@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager WhatsApp delivery logs.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_WHATSAPP_LOGS_ERRORS } from '../whatsapp-logs-constants/manager-communication-whatsapp-logs.constants.ts';
+import { MANAGER_WHATSAPP_LOGS_ERRORS } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-logs/whatsapp-logs-constants/manager-communication-whatsapp-logs.constants.js';
 
 export class ManagerCommunicationWhatsappLogsValidationException extends HttpException {
   readonly errorCode = MANAGER_WHATSAPP_LOGS_ERRORS.VALIDATION_FAILED.errorCode;

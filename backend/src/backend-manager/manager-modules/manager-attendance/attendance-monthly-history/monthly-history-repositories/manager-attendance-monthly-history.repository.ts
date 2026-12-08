@@ -4,8 +4,8 @@ import type { EntityManager } from 'typeorm';
 import type {
   ManagerAttendanceMonthlyDayDomain,
   ManagerStudentMonthlyAttendanceDomain,
-} from '../monthly-history-domain/manager-attendance-monthly-history.domain.ts';
-import type { ManagerAttendanceMonthlyHistoryQueryDto } from '../monthly-history-dto/manager-attendance-monthly-history.dto.ts';
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-domain/manager-attendance-monthly-history.domain.js';
+import type { ManagerAttendanceMonthlyHistoryQueryDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-dto/manager-attendance-monthly-history.dto.js';
 
 interface MemberInfoRow {
   id: string;

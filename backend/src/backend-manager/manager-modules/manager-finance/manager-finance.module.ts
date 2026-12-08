@@ -1,14 +1,14 @@
 // RESPONSIBILITY: Pure aggregator NestJS module for manager-finance (Rule 0A.2 Domain Quarantine).
 // FLOW: ManagerFinanceModule -> BackendManagerModule
 import { Module } from '@nestjs/common';
-import { FinanceAutoSuspendModule } from './finance-auto-suspend/finance-auto-suspend.module.ts';
-import { FinanceCollectFeeModule } from './finance-collect-fee/finance-collect-fee.module.ts';
-import { FinanceFinesPaymentsModule } from './finance-fines-payments/finance-fines-payments.module.ts';
-import { FinancePaymentPromisesModule } from './finance-payment-promises/finance-payment-promises.module.ts';
-import { FinanceRenewalsModule } from './finance-renewals/finance-renewals.module.ts';
-import { FinanceSecurityDepositsModule } from './finance-security-deposits/finance-security-deposits.module.ts';
-import { FinanceSubscriptionsModule } from './finance-subscriptions/finance-subscriptions.module.ts';
-import { FinanceTrustScoresModule } from './finance-trust-scores/finance-trust-scores.module.ts';
+import { FinanceAutoSuspendModule } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/finance-auto-suspend.module.js';
+import { FinanceCollectFeeModule } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/finance-collect-fee.module.js';
+import { FinanceFinesPaymentsModule } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/finance-fines-payments.module.js';
+import { FinancePaymentPromisesModule } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/finance-payment-promises.module.js';
+import { FinanceRenewalsModule } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/finance-renewals.module.js';
+import { FinanceSecurityDepositsModule } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/finance-security-deposits.module.js';
+import { FinanceSubscriptionsModule } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/finance-subscriptions.module.js';
+import { FinanceTrustScoresModule } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/finance-trust-scores.module.js';
 
 @Module({
   imports: [FinanceAutoSuspendModule, FinanceCollectFeeModule, FinanceFinesPaymentsModule, FinancePaymentPromisesModule, FinanceRenewalsModule, FinanceSecurityDepositsModule, FinanceSubscriptionsModule, FinanceTrustScoresModule],

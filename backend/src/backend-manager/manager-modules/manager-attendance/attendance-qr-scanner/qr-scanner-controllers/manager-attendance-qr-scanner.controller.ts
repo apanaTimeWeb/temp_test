@@ -1,15 +1,15 @@
 // RESPONSIBILITY: Query & Command controllers for manager QR attendance scanner (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_QR_SCANNER_RATE_TIERS } from '../qr-scanner-constants/manager-attendance-qr-scanner.constants.ts';
-import type { ManagerQrScanResultDomain } from '../qr-scanner-domain/manager-attendance-qr-scanner.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_QR_SCANNER_RATE_TIERS } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-constants/manager-attendance-qr-scanner.constants.js';
+import type { ManagerQrScanResultDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-domain/manager-attendance-qr-scanner.domain.js';
 import {
   ManagerQrScannerRecentQueryDto,
   ScanManagerQrAttendanceDto,
-} from '../qr-scanner-dto/manager-attendance-qr-scanner.dto.ts';
-import { ManagerAttendanceQrScannerService } from '../qr-scanner-services/manager-attendance-qr-scanner.service.ts';
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-dto/manager-attendance-qr-scanner.dto.js';
+import { ManagerAttendanceQrScannerService } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-services/manager-attendance-qr-scanner.service.js';
 
 @ApiTags('Manager Attendance - QR Scanner')
 @Controller('api/v1/manager/attendance/qr-scanner')

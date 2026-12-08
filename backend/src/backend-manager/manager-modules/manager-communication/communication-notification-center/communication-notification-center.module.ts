@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerCommunicationNotificationCenterCommandController,
   ManagerCommunicationNotificationCenterQueryController,
-} from './notification-center-controllers/manager-communication-notification-center.controller.ts';
-import { ManagerCommunicationNotificationCenterRepository } from './notification-center-repositories/manager-communication-notification-center.repository.ts';
-import { ManagerCommunicationNotificationCenterService } from './notification-center-services/manager-communication-notification-center.service.ts';
+} from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-controllers/manager-communication-notification-center.controller.js';
+import { ManagerCommunicationNotificationCenterRepository } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-repositories/manager-communication-notification-center.repository.js';
+import { ManagerCommunicationNotificationCenterService } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-services/manager-communication-notification-center.service.js';
 
 @Module({
   controllers: [

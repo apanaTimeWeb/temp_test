@@ -2,12 +2,12 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { ManagerAccountingExpenseDomain } from '../expenses-domain/manager-accounting-expenses.domain.ts';
+import type { ManagerAccountingExpenseDomain } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-domain/manager-accounting-expenses.domain.js';
 import type {
   CreateManagerExpenseDto,
   ManagerExpensesQueryDto,
-} from '../expenses-dto/manager-accounting-expenses.dto.ts';
-import { ManagerAccountingExpensesNotFoundException } from '../expenses-exceptions/manager-accounting-expenses.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-dto/manager-accounting-expenses.dto.js';
+import { ManagerAccountingExpensesNotFoundException } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-exceptions/manager-accounting-expenses.exceptions.js';
 
 @Injectable()
 export class ManagerAccountingExpensesRepository {

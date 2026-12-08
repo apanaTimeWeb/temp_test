@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Autonomous sub-module NestJS registration for accounting-seat-gap-report (Rule 0A.2).
 // FLOW: AccountingSeatGapReportModule -> ManagerAccountingModule
 import { Module } from '@nestjs/common';
-import { ManagerAccountingSeatGapReportQueryController } from './seat-gap-report-controllers/manager-accounting-seat-gap-report.controller.ts';
-import { ManagerAccountingSeatGapReportRepository } from './seat-gap-report-repositories/manager-accounting-seat-gap-report.repository.ts';
-import { ManagerAccountingSeatGapReportService } from './seat-gap-report-services/manager-accounting-seat-gap-report.service.ts';
+import { ManagerAccountingSeatGapReportQueryController } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-controllers/manager-accounting-seat-gap-report.controller.js';
+import { ManagerAccountingSeatGapReportRepository } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-repositories/manager-accounting-seat-gap-report.repository.js';
+import { ManagerAccountingSeatGapReportService } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-services/manager-accounting-seat-gap-report.service.js';
 
 @Module({
   controllers: [ManagerAccountingSeatGapReportQueryController],

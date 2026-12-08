@@ -2,9 +2,9 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { ManagerMemberIdCardDomain } from '../id-card-generator-domain/manager-members-id-card-generator.domain.ts';
-import type { GenerateManagerIdCardDto } from '../id-card-generator-dto/manager-members-id-card-generator.dto.ts';
-import { ManagerMembersIdCardNotFoundException } from '../id-card-generator-exceptions/manager-members-id-card-generator.exceptions.ts';
+import type { ManagerMemberIdCardDomain } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-domain/manager-members-id-card-generator.domain.js';
+import type { GenerateManagerIdCardDto } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-dto/manager-members-id-card-generator.dto.js';
+import { ManagerMembersIdCardNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-exceptions/manager-members-id-card-generator.exceptions.js';
 
 interface IdCardRow {
   id: string;

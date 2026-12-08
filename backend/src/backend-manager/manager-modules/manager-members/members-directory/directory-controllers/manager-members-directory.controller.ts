@@ -1,16 +1,16 @@
 // RESPONSIBILITY: Query & Command controllers for manager members directory (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_MEMBERS_DIRECTORY_RATE_TIERS } from '../directory-constants/manager-members-directory.constants.ts';
-import type { ManagerMembersDirectoryDomain } from '../directory-domain/manager-members-directory.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_MEMBERS_DIRECTORY_RATE_TIERS } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-constants/manager-members-directory.constants.js';
+import type { ManagerMembersDirectoryDomain } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-domain/manager-members-directory.domain.js';
 import {
   ManagerMembersDirectoryListQueryDto,
   UpdateManagerMemberProfileDto,
   UpdateManagerMemberStatusDto,
-} from '../directory-dto/manager-members-directory.dto.ts';
-import { ManagerMembersDirectoryService } from '../directory-services/manager-members-directory.service.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-directory/directory-dto/manager-members-directory.dto.js';
+import { ManagerMembersDirectoryService } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-services/manager-members-directory.service.js';
 
 @ApiTags('Manager Members - Directory')
 @Controller('api/v1/manager/members/directory')

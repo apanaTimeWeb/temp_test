@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager QR attendance scanner.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_QR_SCANNER_ERRORS } from '../qr-scanner-constants/manager-attendance-qr-scanner.constants.ts';
+import { MANAGER_QR_SCANNER_ERRORS } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-constants/manager-attendance-qr-scanner.constants.js';
 
 export class ManagerAttendanceQrScannerValidationException extends HttpException {
   readonly errorCode = MANAGER_QR_SCANNER_ERRORS.VALIDATION_FAILED.errorCode;

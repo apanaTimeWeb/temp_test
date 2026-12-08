@@ -1,18 +1,18 @@
 // RESPONSIBILITY: Query & Command controllers for manager membership renewals (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_RENEWALS_RATE_TIERS } from '../renewals-constants/manager-finance-renewals.constants.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_RENEWALS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
 import type {
   ManagerFinanceRenewalResultDomain,
   ManagerFinanceRenewalRowDomain,
-} from '../renewals-domain/manager-finance-renewals.domain.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-domain/manager-finance-renewals.domain.js';
 import {
   ManagerFinanceRenewalsListQueryDto,
   RenewManagerMemberDto,
-} from '../renewals-dto/manager-finance-renewals.dto.ts';
-import { ManagerFinanceRenewalsService } from '../renewals-services/manager-finance-renewals.service.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-dto/manager-finance-renewals.dto.js';
+import { ManagerFinanceRenewalsService } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-services/manager-finance-renewals.service.js';
 
 @ApiTags('Manager Finance - Renewals')
 @Controller('api/v1/manager/finance/renewals')

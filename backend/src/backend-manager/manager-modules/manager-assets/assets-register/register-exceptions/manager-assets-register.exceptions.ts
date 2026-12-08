@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager branch asset register.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_ASSETS_REGISTER_ERRORS } from '../register-constants/manager-assets-register.constants.ts';
+import { MANAGER_ASSETS_REGISTER_ERRORS } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-constants/manager-assets-register.constants.js';
 
 export class ManagerAssetsRegisterValidationException extends HttpException {
   readonly errorCode = MANAGER_ASSETS_REGISTER_ERRORS.VALIDATION_FAILED.errorCode;

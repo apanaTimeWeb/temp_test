@@ -2,13 +2,13 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { ManagerAssetRegisterDomain } from '../register-domain/manager-assets-register.domain.ts';
+import type { ManagerAssetRegisterDomain } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-domain/manager-assets-register.domain.js';
 import type {
   CreateManagerAssetDto,
   ManagerAssetsRegisterQueryDto,
   UpdateManagerAssetDto,
-} from '../register-dto/manager-assets-register.dto.ts';
-import { ManagerAssetsRegisterNotFoundException } from '../register-exceptions/manager-assets-register.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-assets/assets-register/register-dto/manager-assets-register.dto.js';
+import { ManagerAssetsRegisterNotFoundException } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-exceptions/manager-assets-register.exceptions.js';
 
 @Injectable()
 export class ManagerAssetsRegisterRepository {

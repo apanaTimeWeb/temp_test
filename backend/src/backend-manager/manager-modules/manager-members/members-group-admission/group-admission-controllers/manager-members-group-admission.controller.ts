@@ -1,15 +1,15 @@
 // RESPONSIBILITY: Query & Command controllers for manager group admissions (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_GROUP_ADMISSION_RATE_TIERS } from '../group-admission-constants/manager-members-group-admission.constants.ts';
-import type { ManagerGroupAdmissionDomain } from '../group-admission-domain/manager-members-group-admission.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_GROUP_ADMISSION_RATE_TIERS } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-constants/manager-members-group-admission.constants.js';
+import type { ManagerGroupAdmissionDomain } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-domain/manager-members-group-admission.domain.js';
 import {
   CreateManagerGroupAdmissionDto,
   ManagerGroupAdmissionListQueryDto,
-} from '../group-admission-dto/manager-members-group-admission.dto.ts';
-import { ManagerMembersGroupAdmissionService } from '../group-admission-services/manager-members-group-admission.service.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-dto/manager-members-group-admission.dto.js';
+import { ManagerMembersGroupAdmissionService } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-services/manager-members-group-admission.service.js';
 
 @ApiTags('Manager Members - Group Admission')
 @Controller('api/v1/manager/members/group-admission')

@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager fines and payments.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_FINES_PAYMENTS_ERRORS } from '../fines-payments-constants/manager-finance-fines-payments.constants.ts';
+import { MANAGER_FINES_PAYMENTS_ERRORS } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-constants/manager-finance-fines-payments.constants.js';
 
 export class ManagerFinanceFinesPaymentsValidationException extends HttpException {
   readonly errorCode = MANAGER_FINES_PAYMENTS_ERRORS.VALIDATION_FAILED.errorCode;

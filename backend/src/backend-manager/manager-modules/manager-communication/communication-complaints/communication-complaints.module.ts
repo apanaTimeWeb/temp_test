@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerCommunicationComplaintsCommandController,
   ManagerCommunicationComplaintsQueryController,
-} from './complaints-controllers/manager-communication-complaints.controller.ts';
-import { ManagerCommunicationComplaintsRepository } from './complaints-repositories/manager-communication-complaints.repository.ts';
-import { ManagerCommunicationComplaintsService } from './complaints-services/manager-communication-complaints.service.ts';
+} from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-controllers/manager-communication-complaints.controller.js';
+import { ManagerCommunicationComplaintsRepository } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-repositories/manager-communication-complaints.repository.js';
+import { ManagerCommunicationComplaintsService } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-services/manager-communication-complaints.service.js';
 
 @Module({
   controllers: [ManagerCommunicationComplaintsQueryController, ManagerCommunicationComplaintsCommandController],

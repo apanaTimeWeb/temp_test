@@ -12,7 +12,7 @@ import {
   IsUUID,
   ValidateNested,
 } from 'class-validator';
-import { MANAGER_ATTENDANCE_STATUSES } from '../daily-constants/manager-attendance-daily.constants.ts';
+import { MANAGER_ATTENDANCE_STATUSES } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-constants/manager-attendance-daily.constants.js';
 
 export class ManagerAttendanceDailyQueryDto {
   @ApiPropertyOptional()

@@ -1,12 +1,12 @@
 // RESPONSIBILITY: Query controller for manager seat gap report (Rule 48).
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_SEAT_GAP_RATE_TIER } from '../seat-gap-report-constants/manager-accounting-seat-gap-report.constants.ts';
-import type { ManagerSeatGapReportRowDomain } from '../seat-gap-report-domain/manager-accounting-seat-gap-report.domain.ts';
-import { ManagerSeatGapReportQueryDto } from '../seat-gap-report-dto/manager-accounting-seat-gap-report.dto.ts';
-import { ManagerAccountingSeatGapReportService } from '../seat-gap-report-services/manager-accounting-seat-gap-report.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_SEAT_GAP_RATE_TIER } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-constants/manager-accounting-seat-gap-report.constants.js';
+import type { ManagerSeatGapReportRowDomain } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-domain/manager-accounting-seat-gap-report.domain.js';
+import { ManagerSeatGapReportQueryDto } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-dto/manager-accounting-seat-gap-report.dto.js';
+import { ManagerAccountingSeatGapReportService } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-services/manager-accounting-seat-gap-report.service.js';
 
 @ApiTags('Manager Accounting - Seat Gap Report')
 @Controller('api/v1/manager/accounts/seat-gap-report')

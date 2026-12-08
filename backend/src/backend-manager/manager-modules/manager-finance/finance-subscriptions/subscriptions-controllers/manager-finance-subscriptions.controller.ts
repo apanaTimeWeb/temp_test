@@ -1,15 +1,15 @@
 // RESPONSIBILITY: Query & Command controllers for manager member subscriptions (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_SUBSCRIPTIONS_RATE_TIERS } from '../subscriptions-constants/manager-finance-subscriptions.constants.ts';
-import type { ManagerFinanceSubscriptionDomain } from '../subscriptions-domain/manager-finance-subscriptions.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_SUBSCRIPTIONS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-constants/manager-finance-subscriptions.constants.js';
+import type { ManagerFinanceSubscriptionDomain } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-domain/manager-finance-subscriptions.domain.js';
 import {
   CancelManagerSubscriptionDto,
   ManagerFinanceSubscriptionsQueryDto,
-} from '../subscriptions-dto/manager-finance-subscriptions.dto.ts';
-import { ManagerFinanceSubscriptionsService } from '../subscriptions-services/manager-finance-subscriptions.service.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-dto/manager-finance-subscriptions.dto.js';
+import { ManagerFinanceSubscriptionsService } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-services/manager-finance-subscriptions.service.js';
 
 @ApiTags('Manager Finance - Subscriptions')
 @Controller('api/v1/manager/finance/subscriptions')

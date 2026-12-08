@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerAccountingExpensesCommandController,
   ManagerAccountingExpensesQueryController,
-} from './expenses-controllers/manager-accounting-expenses.controller.ts';
-import { ManagerAccountingExpensesRepository } from './expenses-repositories/manager-accounting-expenses.repository.ts';
-import { ManagerAccountingExpensesService } from './expenses-services/manager-accounting-expenses.service.ts';
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-controllers/manager-accounting-expenses.controller.js';
+import { ManagerAccountingExpensesRepository } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-repositories/manager-accounting-expenses.repository.js';
+import { ManagerAccountingExpensesService } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-services/manager-accounting-expenses.service.js';
 
 @Module({
   controllers: [ManagerAccountingExpensesQueryController, ManagerAccountingExpensesCommandController],

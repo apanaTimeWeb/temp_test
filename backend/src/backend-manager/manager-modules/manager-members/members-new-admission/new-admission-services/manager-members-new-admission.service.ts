@@ -3,18 +3,18 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   ManagerNewAdmissionMemberDomain,
   ManagerNewAdmissionOptionsDomain,
-} from '../new-admission-domain/manager-members-new-admission.domain.ts';
-import type { CreateManagerNewAdmissionDto } from '../new-admission-dto/manager-members-new-admission.dto.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-domain/manager-members-new-admission.domain.js';
+import type { CreateManagerNewAdmissionDto } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission.dto.js';
 import {
   ManagerNewAdmissionDatabaseUnavailableException,
   ManagerNewAdmissionTransactionFailedException,
   ManagerNewAdmissionValidationException,
-} from '../new-admission-exceptions/manager-members-new-admission.exceptions.ts';
-import { ManagerMembersNewAdmissionRepository } from '../new-admission-repositories/manager-members-new-admission.repository.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
+import { ManagerMembersNewAdmissionRepository } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

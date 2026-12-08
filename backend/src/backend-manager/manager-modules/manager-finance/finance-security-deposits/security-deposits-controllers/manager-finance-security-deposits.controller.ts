@@ -1,16 +1,16 @@
 // RESPONSIBILITY: Query & Command controllers for manager security deposits (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_SECURITY_DEPOSITS_RATE_TIERS } from '../security-deposits-constants/manager-finance-security-deposits.constants.ts';
-import type { ManagerFinanceSecurityDepositDomain } from '../security-deposits-domain/manager-finance-security-deposits.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_SECURITY_DEPOSITS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-constants/manager-finance-security-deposits.constants.js';
+import type { ManagerFinanceSecurityDepositDomain } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-domain/manager-finance-security-deposits.domain.js';
 import {
   DeductManagerSecurityDepositDto,
   ManagerSecurityDepositsQueryDto,
   RefundManagerSecurityDepositDto,
-} from '../security-deposits-dto/manager-finance-security-deposits.dto.ts';
-import { ManagerFinanceSecurityDepositsService } from '../security-deposits-services/manager-finance-security-deposits.service.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-dto/manager-finance-security-deposits.dto.js';
+import { ManagerFinanceSecurityDepositsService } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-services/manager-finance-security-deposits.service.js';
 
 @ApiTags('Manager Finance - Security Deposits')
 @Controller('api/v1/manager/finance/security-deposits')

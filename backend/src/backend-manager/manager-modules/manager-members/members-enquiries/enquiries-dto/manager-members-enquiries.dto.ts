@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Validated DTOs for manager CRM enquiries and follow-ups.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsDateString, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, MinLength } from 'class-validator';
-import { MANAGER_MEMBERS_ENQUIRY_STATUSES } from '../enquiries-constants/manager-members-enquiries.constants.ts';
+import { MANAGER_MEMBERS_ENQUIRY_STATUSES } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-constants/manager-members-enquiries.constants.js';
 
 export class ManagerEnquiriesListQueryDto {
   @ApiPropertyOptional()

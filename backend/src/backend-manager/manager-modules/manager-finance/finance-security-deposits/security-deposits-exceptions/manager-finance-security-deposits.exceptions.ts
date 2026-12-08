@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager security deposits.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_SECURITY_DEPOSITS_ERRORS } from '../security-deposits-constants/manager-finance-security-deposits.constants.ts';
+import { MANAGER_SECURITY_DEPOSITS_ERRORS } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-constants/manager-finance-security-deposits.constants.js';
 
 export class ManagerFinanceSecurityDepositsValidationException extends HttpException {
   readonly errorCode = MANAGER_SECURITY_DEPOSITS_ERRORS.VALIDATION_FAILED.errorCode;

@@ -1,16 +1,16 @@
 // RESPONSIBILITY: Query & Command controllers for manager fines and payments (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_FINES_PAYMENTS_RATE_TIERS } from '../fines-payments-constants/manager-finance-fines-payments.constants.ts';
-import type { ManagerFinanceFineDomain } from '../fines-payments-domain/manager-finance-fines-payments.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_FINES_PAYMENTS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-constants/manager-finance-fines-payments.constants.js';
+import type { ManagerFinanceFineDomain } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-domain/manager-finance-fines-payments.domain.js';
 import {
   CollectManagerFineDto,
   ManagerFinesPaymentsQueryDto,
   WaiveManagerFineDto,
-} from '../fines-payments-dto/manager-finance-fines-payments.dto.ts';
-import { ManagerFinanceFinesPaymentsService } from '../fines-payments-services/manager-finance-fines-payments.service.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-dto/manager-finance-fines-payments.dto.js';
+import { ManagerFinanceFinesPaymentsService } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-services/manager-finance-fines-payments.service.js';
 
 @ApiTags('Manager Finance - Fines & Payments')
 @Controller('api/v1/manager/finance/fines-payments')

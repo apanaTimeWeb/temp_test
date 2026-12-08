@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager notification center.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_NOTIFICATION_CENTER_ERRORS } from '../notification-center-constants/manager-communication-notification-center.constants.ts';
+import { MANAGER_NOTIFICATION_CENTER_ERRORS } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-constants/manager-communication-notification-center.constants.js';
 
 export class ManagerCommunicationNotificationValidationException extends HttpException {
   readonly errorCode = MANAGER_NOTIFICATION_CENTER_ERRORS.VALIDATION_FAILED.errorCode;

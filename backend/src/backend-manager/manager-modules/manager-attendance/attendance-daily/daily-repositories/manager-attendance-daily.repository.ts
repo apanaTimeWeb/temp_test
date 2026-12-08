@@ -2,12 +2,12 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { ManagerAttendanceDailyRecordDomain } from '../daily-domain/manager-attendance-daily.domain.ts';
+import type { ManagerAttendanceDailyRecordDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-domain/manager-attendance-daily.domain.js';
 import type {
   ManagerAttendanceDailyQueryDto,
   MarkManagerDailyAttendanceDto,
-} from '../daily-dto/manager-attendance-daily.dto.ts';
-import { ManagerAttendanceDailyNotFoundException } from '../daily-exceptions/manager-attendance-daily.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-dto/manager-attendance-daily.dto.js';
+import { ManagerAttendanceDailyNotFoundException } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-exceptions/manager-attendance-daily.exceptions.js';
 
 interface AttendanceRow {
   id: string;

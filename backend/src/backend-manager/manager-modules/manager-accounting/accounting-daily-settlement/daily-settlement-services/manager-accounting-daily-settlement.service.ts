@@ -3,21 +3,21 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   ManagerDailySettlementDomain,
   ManagerDailySettlementKpisDomain,
-} from '../daily-settlement-domain/manager-accounting-daily-settlement.domain.ts';
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-domain/manager-accounting-daily-settlement.domain.js';
 import type {
   ManagerDailySettlementQueryDto,
   SettleManagerShiftDto,
-} from '../daily-settlement-dto/manager-accounting-daily-settlement.dto.ts';
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-dto/manager-accounting-daily-settlement.dto.js';
 import {
   ManagerAccountingDailySettlementDatabaseUnavailableException,
   ManagerAccountingDailySettlementTransactionFailedException,
   ManagerAccountingDailySettlementValidationException,
-} from '../daily-settlement-exceptions/manager-accounting-daily-settlement.exceptions.ts';
-import { ManagerAccountingDailySettlementRepository } from '../daily-settlement-repositories/manager-accounting-daily-settlement.repository.ts';
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-exceptions/manager-accounting-daily-settlement.exceptions.js';
+import { ManagerAccountingDailySettlementRepository } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-repositories/manager-accounting-daily-settlement.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerFinanceFinesPaymentsCommandController,
   ManagerFinanceFinesPaymentsQueryController,
-} from './fines-payments-controllers/manager-finance-fines-payments.controller.ts';
-import { ManagerFinanceFinesPaymentsRepository } from './fines-payments-repositories/manager-finance-fines-payments.repository.ts';
-import { ManagerFinanceFinesPaymentsService } from './fines-payments-services/manager-finance-fines-payments.service.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-controllers/manager-finance-fines-payments.controller.js';
+import { ManagerFinanceFinesPaymentsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-repositories/manager-finance-fines-payments.repository.js';
+import { ManagerFinanceFinesPaymentsService } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-services/manager-finance-fines-payments.service.js';
 
 @Module({
   controllers: [ManagerFinanceFinesPaymentsQueryController, ManagerFinanceFinesPaymentsCommandController],

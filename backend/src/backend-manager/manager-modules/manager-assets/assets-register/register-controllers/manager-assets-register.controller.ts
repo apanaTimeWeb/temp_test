@@ -1,16 +1,16 @@
 // RESPONSIBILITY: Query & Command controllers for manager branch asset register (Rule 48).
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_ASSETS_REGISTER_RATE_TIERS } from '../register-constants/manager-assets-register.constants.ts';
-import type { ManagerAssetRegisterDomain } from '../register-domain/manager-assets-register.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_ASSETS_REGISTER_RATE_TIERS } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-constants/manager-assets-register.constants.js';
+import type { ManagerAssetRegisterDomain } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-domain/manager-assets-register.domain.js';
 import {
   CreateManagerAssetDto,
   ManagerAssetsRegisterQueryDto,
   UpdateManagerAssetDto,
-} from '../register-dto/manager-assets-register.dto.ts';
-import { ManagerAssetsRegisterService } from '../register-services/manager-assets-register.service.ts';
+} from '@/backend-manager/manager-modules/manager-assets/assets-register/register-dto/manager-assets-register.dto.js';
+import { ManagerAssetsRegisterService } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-services/manager-assets-register.service.js';
 
 @ApiTags('Manager Assets - Register')
 @Controller('api/v1/manager/assets/register')

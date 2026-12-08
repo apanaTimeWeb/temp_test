@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerAccountingDailySettlementCommandController,
   ManagerAccountingDailySettlementQueryController,
-} from './daily-settlement-controllers/manager-accounting-daily-settlement.controller.ts';
-import { ManagerAccountingDailySettlementRepository } from './daily-settlement-repositories/manager-accounting-daily-settlement.repository.ts';
-import { ManagerAccountingDailySettlementService } from './daily-settlement-services/manager-accounting-daily-settlement.service.ts';
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-controllers/manager-accounting-daily-settlement.controller.js';
+import { ManagerAccountingDailySettlementRepository } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-repositories/manager-accounting-daily-settlement.repository.js';
+import { ManagerAccountingDailySettlementService } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-services/manager-accounting-daily-settlement.service.js';
 
 @Module({
   controllers: [ManagerAccountingDailySettlementQueryController, ManagerAccountingDailySettlementCommandController],

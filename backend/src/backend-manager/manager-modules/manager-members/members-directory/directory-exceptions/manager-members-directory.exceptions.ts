@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager members directory.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_MEMBERS_DIRECTORY_ERRORS } from '../directory-constants/manager-members-directory.constants.ts';
+import { MANAGER_MEMBERS_DIRECTORY_ERRORS } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-constants/manager-members-directory.constants.js';
 
 export class ManagerMembersDirectoryValidationException extends HttpException {
   readonly errorCode = MANAGER_MEMBERS_DIRECTORY_ERRORS.VALIDATION_FAILED.errorCode;

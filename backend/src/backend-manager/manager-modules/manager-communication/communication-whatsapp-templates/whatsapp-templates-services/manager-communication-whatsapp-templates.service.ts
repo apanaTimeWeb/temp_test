@@ -3,21 +3,21 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   ManagerWhatsappTemplateDomain,
   ManagerWhatsappTemplatePreviewDomain,
-} from '../whatsapp-templates-domain/manager-communication-whatsapp-templates.domain.ts';
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-domain/manager-communication-whatsapp-templates.domain.js';
 import type {
   ManagerWhatsappTemplatePreviewQueryDto,
   ManagerWhatsappTemplatesQueryDto,
-} from '../whatsapp-templates-dto/manager-communication-whatsapp-templates.dto.ts';
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-dto/manager-communication-whatsapp-templates.dto.js';
 import {
   ManagerCommunicationWhatsappTemplatesDatabaseUnavailableException,
   ManagerCommunicationWhatsappTemplatesTransactionFailedException,
   ManagerCommunicationWhatsappTemplatesValidationException,
-} from '../whatsapp-templates-exceptions/manager-communication-whatsapp-templates.exceptions.ts';
-import { ManagerCommunicationWhatsappTemplatesRepository } from '../whatsapp-templates-repositories/manager-communication-whatsapp-templates.repository.ts';
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/manager-communication-whatsapp-templates.exceptions.js';
+import { ManagerCommunicationWhatsappTemplatesRepository } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-repositories/manager-communication-whatsapp-templates.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

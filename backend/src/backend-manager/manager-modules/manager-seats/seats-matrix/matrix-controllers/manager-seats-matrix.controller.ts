@@ -1,18 +1,18 @@
 // RESPONSIBILITY: Query & Command controllers for manager seats matrix (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_SEATS_MATRIX_RATE_TIERS } from '../matrix-constants/manager-seats-matrix.constants.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_SEATS_MATRIX_RATE_TIERS } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-constants/manager-seats-matrix.constants.js';
 import type {
   ManagerSeatMatrixItemDomain,
   ManagerSeatsAllocationRowDomain,
-} from '../matrix-domain/manager-seats-matrix.domain.ts';
+} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-domain/manager-seats-matrix.domain.js';
 import {
   AllocateManagerSeatDto,
   ManagerSeatsMatrixQueryDto,
-} from '../matrix-dto/manager-seats-matrix.dto.ts';
-import { ManagerSeatsMatrixService } from '../matrix-services/manager-seats-matrix.service.ts';
+} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-dto/manager-seats-matrix.dto.js';
+import { ManagerSeatsMatrixService } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-services/manager-seats-matrix.service.js';
 
 @ApiTags('Manager Seats - Matrix')
 @Controller('api/v1/manager/seats/matrix')

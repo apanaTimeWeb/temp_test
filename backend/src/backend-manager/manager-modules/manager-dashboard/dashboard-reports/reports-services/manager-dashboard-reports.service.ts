@@ -3,18 +3,18 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { MANAGER_DASHBOARD_REPORT_RANGES } from '../reports-constants/manager-dashboard-reports.constants.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { MANAGER_DASHBOARD_REPORT_RANGES } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-constants/manager-dashboard-reports.constants.js';
 import type {
   ManagerDashboardReportRange,
   ManagerDashboardReportsDomain,
-} from '../reports-domain/manager-dashboard-reports.domain.ts';
+} from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-domain/manager-dashboard-reports.domain.js';
 import {
   ManagerDashboardReportsDatabaseUnavailableException,
   ManagerDashboardReportsTransactionFailedException,
   ManagerDashboardReportsValidationException,
-} from '../reports-exceptions/manager-dashboard-reports.exceptions.ts';
-import { ManagerDashboardReportsRepository } from '../reports-repositories/manager-dashboard-reports.repository.ts';
+} from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-exceptions/manager-dashboard-reports.exceptions.js';
+import { ManagerDashboardReportsRepository } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-repositories/manager-dashboard-reports.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

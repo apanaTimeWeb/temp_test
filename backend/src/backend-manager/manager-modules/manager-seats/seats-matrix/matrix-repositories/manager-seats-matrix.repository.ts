@@ -7,12 +7,12 @@ import type {
   ManagerSeatMatrixItemDomain,
   ManagerSeatMatrixStatus,
   ManagerSeatsAllocationRowDomain,
-} from '../matrix-domain/manager-seats-matrix.domain.ts';
-import type { AllocateManagerSeatDto } from '../matrix-dto/manager-seats-matrix.dto.ts';
+} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-domain/manager-seats-matrix.domain.js';
+import type { AllocateManagerSeatDto } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-dto/manager-seats-matrix.dto.js';
 import {
   ManagerSeatsMatrixConflictException,
   ManagerSeatsMatrixNotFoundException,
-} from '../matrix-exceptions/manager-seats-matrix.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-exceptions/manager-seats-matrix.exceptions.js';
 
 interface SeatMatrixRow {
   uuid: string;

@@ -3,19 +3,19 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { ManagerAttendanceDailyRecordDomain } from '../daily-domain/manager-attendance-daily.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerAttendanceDailyRecordDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-domain/manager-attendance-daily.domain.js';
 import type {
   BulkMarkManagerDailyAttendanceDto,
   ManagerAttendanceDailyQueryDto,
   MarkManagerDailyAttendanceDto,
-} from '../daily-dto/manager-attendance-daily.dto.ts';
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-dto/manager-attendance-daily.dto.js';
 import {
   ManagerAttendanceDailyDatabaseUnavailableException,
   ManagerAttendanceDailyTransactionFailedException,
   ManagerAttendanceDailyValidationException,
-} from '../daily-exceptions/manager-attendance-daily.exceptions.ts';
-import { ManagerAttendanceDailyRepository } from '../daily-repositories/manager-attendance-daily.repository.ts';
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-exceptions/manager-attendance-daily.exceptions.js';
+import { ManagerAttendanceDailyRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-repositories/manager-attendance-daily.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -3,15 +3,15 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { ManagerAbsenteeReportRowDomain } from '../absentee-report-domain/manager-attendance-absentee-report.domain.ts';
-import type { ManagerAbsenteeReportQueryDto } from '../absentee-report-dto/manager-attendance-absentee-report.dto.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerAbsenteeReportRowDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-domain/manager-attendance-absentee-report.domain.js';
+import type { ManagerAbsenteeReportQueryDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-dto/manager-attendance-absentee-report.dto.js';
 import {
   ManagerAttendanceAbsenteeReportDatabaseUnavailableException,
   ManagerAttendanceAbsenteeReportTransactionFailedException,
   ManagerAttendanceAbsenteeReportValidationException,
-} from '../absentee-report-exceptions/manager-attendance-absentee-report.exceptions.ts';
-import { ManagerAttendanceAbsenteeReportRepository } from '../absentee-report-repositories/manager-attendance-absentee-report.repository.ts';
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-exceptions/manager-attendance-absentee-report.exceptions.js';
+import { ManagerAttendanceAbsenteeReportRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-repositories/manager-attendance-absentee-report.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

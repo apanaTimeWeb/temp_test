@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerMembersDirectoryCommandController,
   ManagerMembersDirectoryQueryController,
-} from './directory-controllers/manager-members-directory.controller.ts';
-import { ManagerMembersDirectoryRepository } from './directory-repositories/manager-members-directory.repository.ts';
-import { ManagerMembersDirectoryService } from './directory-services/manager-members-directory.service.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-directory/directory-controllers/manager-members-directory.controller.js';
+import { ManagerMembersDirectoryRepository } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-repositories/manager-members-directory.repository.js';
+import { ManagerMembersDirectoryService } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-services/manager-members-directory.service.js';
 
 @Module({
   controllers: [ManagerMembersDirectoryQueryController, ManagerMembersDirectoryCommandController],

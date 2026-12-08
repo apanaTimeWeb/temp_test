@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager seats matrix.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_SEATS_MATRIX_ERRORS } from '../matrix-constants/manager-seats-matrix.constants.ts';
+import { MANAGER_SEATS_MATRIX_ERRORS } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-constants/manager-seats-matrix.constants.js';
 
 export class ManagerSeatsMatrixValidationException extends HttpException {
   readonly errorCode = MANAGER_SEATS_MATRIX_ERRORS.VALIDATION_FAILED.errorCode;

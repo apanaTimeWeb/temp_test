@@ -5,12 +5,12 @@ import type { EntityManager } from 'typeorm';
 import type {
   ManagerNewAdmissionMemberDomain,
   ManagerNewAdmissionOptionsDomain,
-} from '../new-admission-domain/manager-members-new-admission.domain.ts';
-import type { CreateManagerNewAdmissionDto } from '../new-admission-dto/manager-members-new-admission.dto.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-domain/manager-members-new-admission.domain.js';
+import type { CreateManagerNewAdmissionDto } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission.dto.js';
 import {
   ManagerNewAdmissionConflictException,
   ManagerNewAdmissionNotFoundException,
-} from '../new-admission-exceptions/manager-members-new-admission.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
 
 interface PlanLookupRow {
   id: string;

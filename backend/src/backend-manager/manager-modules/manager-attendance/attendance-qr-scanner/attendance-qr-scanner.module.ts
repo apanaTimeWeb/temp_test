@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerAttendanceQrScannerCommandController,
   ManagerAttendanceQrScannerQueryController,
-} from './qr-scanner-controllers/manager-attendance-qr-scanner.controller.ts';
-import { ManagerAttendanceQrScannerRepository } from './qr-scanner-repositories/manager-attendance-qr-scanner.repository.ts';
-import { ManagerAttendanceQrScannerService } from './qr-scanner-services/manager-attendance-qr-scanner.service.ts';
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-controllers/manager-attendance-qr-scanner.controller.js';
+import { ManagerAttendanceQrScannerRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-repositories/manager-attendance-qr-scanner.repository.js';
+import { ManagerAttendanceQrScannerService } from '@/backend-manager/manager-modules/manager-attendance/attendance-qr-scanner/qr-scanner-services/manager-attendance-qr-scanner.service.js';
 
 @Module({
   controllers: [ManagerAttendanceQrScannerQueryController, ManagerAttendanceQrScannerCommandController],

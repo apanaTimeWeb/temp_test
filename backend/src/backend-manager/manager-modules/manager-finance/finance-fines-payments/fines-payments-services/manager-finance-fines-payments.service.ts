@@ -3,19 +3,19 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { ManagerFinanceFineDomain } from '../fines-payments-domain/manager-finance-fines-payments.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerFinanceFineDomain } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-domain/manager-finance-fines-payments.domain.js';
 import type {
   CollectManagerFineDto,
   ManagerFinesPaymentsQueryDto,
   WaiveManagerFineDto,
-} from '../fines-payments-dto/manager-finance-fines-payments.dto.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-dto/manager-finance-fines-payments.dto.js';
 import {
   ManagerFinanceFinesPaymentsDatabaseUnavailableException,
   ManagerFinanceFinesPaymentsTransactionFailedException,
   ManagerFinanceFinesPaymentsValidationException,
-} from '../fines-payments-exceptions/manager-finance-fines-payments.exceptions.ts';
-import { ManagerFinanceFinesPaymentsRepository } from '../fines-payments-repositories/manager-finance-fines-payments.repository.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-exceptions/manager-finance-fines-payments.exceptions.js';
+import { ManagerFinanceFinesPaymentsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-repositories/manager-finance-fines-payments.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -3,19 +3,19 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { ManagerFinancePaymentPromiseDomain } from '../payment-promises-domain/manager-finance-payment-promises.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerFinancePaymentPromiseDomain } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-domain/manager-finance-payment-promises.domain.js';
 import type {
   CreateManagerPaymentPromiseDto,
   ManagerPaymentPromisesQueryDto,
   UpdateManagerPaymentPromiseDto,
-} from '../payment-promises-dto/manager-finance-payment-promises.dto.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-dto/manager-finance-payment-promises.dto.js';
 import {
   ManagerFinancePaymentPromisesDatabaseUnavailableException,
   ManagerFinancePaymentPromisesTransactionFailedException,
   ManagerFinancePaymentPromisesValidationException,
-} from '../payment-promises-exceptions/manager-finance-payment-promises.exceptions.ts';
-import { ManagerFinancePaymentPromisesRepository } from '../payment-promises-repositories/manager-finance-payment-promises.repository.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-exceptions/manager-finance-payment-promises.exceptions.js';
+import { ManagerFinancePaymentPromisesRepository } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-repositories/manager-finance-payment-promises.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

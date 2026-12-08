@@ -3,19 +3,19 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { ManagerFinanceSecurityDepositDomain } from '../security-deposits-domain/manager-finance-security-deposits.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerFinanceSecurityDepositDomain } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-domain/manager-finance-security-deposits.domain.js';
 import type {
   DeductManagerSecurityDepositDto,
   ManagerSecurityDepositsQueryDto,
   RefundManagerSecurityDepositDto,
-} from '../security-deposits-dto/manager-finance-security-deposits.dto.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-dto/manager-finance-security-deposits.dto.js';
 import {
   ManagerFinanceSecurityDepositsDatabaseUnavailableException,
   ManagerFinanceSecurityDepositsTransactionFailedException,
   ManagerFinanceSecurityDepositsValidationException,
-} from '../security-deposits-exceptions/manager-finance-security-deposits.exceptions.ts';
-import { ManagerFinanceSecurityDepositsRepository } from '../security-deposits-repositories/manager-finance-security-deposits.repository.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-exceptions/manager-finance-security-deposits.exceptions.js';
+import { ManagerFinanceSecurityDepositsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-repositories/manager-finance-security-deposits.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

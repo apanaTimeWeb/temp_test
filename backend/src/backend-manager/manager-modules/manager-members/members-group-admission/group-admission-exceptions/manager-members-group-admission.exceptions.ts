@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager group admission.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_GROUP_ADMISSION_ERRORS } from '../group-admission-constants/manager-members-group-admission.constants.ts';
+import { MANAGER_GROUP_ADMISSION_ERRORS } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-constants/manager-members-group-admission.constants.js';
 
 export class ManagerGroupAdmissionValidationException extends HttpException {
   readonly errorCode = MANAGER_GROUP_ADMISSION_ERRORS.VALIDATION_FAILED.errorCode;

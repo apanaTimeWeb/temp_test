@@ -4,7 +4,7 @@ import type { EntityManager } from 'typeorm';
 import type {
   ManagerDashboardReportRange,
   ManagerDashboardReportsDomain,
-} from '../reports-domain/manager-dashboard-reports.domain.ts';
+} from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-domain/manager-dashboard-reports.domain.js';
 
 interface SummaryCountsRow {
   total_students: number;

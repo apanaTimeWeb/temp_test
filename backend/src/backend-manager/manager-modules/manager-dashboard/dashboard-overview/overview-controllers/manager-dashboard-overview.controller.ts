@@ -1,12 +1,12 @@
 // RESPONSIBILITY: Query controller for manager dashboard overview (Rule 48).
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_DASHBOARD_OVERVIEW_RATE_TIER } from '../overview-constants/manager-dashboard-overview.constants.ts';
-import type { ManagerDashboardOverviewDomain } from '../overview-domain/manager-dashboard-overview.domain.ts';
-import { ManagerDashboardOverviewQueryDto } from '../overview-dto/manager-dashboard-overview.dto.ts';
-import { ManagerDashboardOverviewService } from '../overview-services/manager-dashboard-overview.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_DASHBOARD_OVERVIEW_RATE_TIER } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-constants/manager-dashboard-overview.constants.js';
+import type { ManagerDashboardOverviewDomain } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-domain/manager-dashboard-overview.domain.js';
+import { ManagerDashboardOverviewQueryDto } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-dto/manager-dashboard-overview.dto.js';
+import { ManagerDashboardOverviewService } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-services/manager-dashboard-overview.service.js';
 
 @ApiTags('Manager Dashboard - Overview')
 @Controller(['api/v1/manager/dashboard/overview', 'api/v1/manager/overview', 'api/v1/manager/dashboard'])

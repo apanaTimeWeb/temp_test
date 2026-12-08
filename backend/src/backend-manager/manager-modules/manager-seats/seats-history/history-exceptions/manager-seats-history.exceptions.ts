@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager seats history.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_SEATS_HISTORY_ERRORS } from '../history-constants/manager-seats-history.constants.ts';
+import { MANAGER_SEATS_HISTORY_ERRORS } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-constants/manager-seats-history.constants.js';
 
 export class ManagerSeatsHistoryValidationException extends HttpException {
   readonly errorCode = MANAGER_SEATS_HISTORY_ERRORS.VALIDATION_FAILED.errorCode;

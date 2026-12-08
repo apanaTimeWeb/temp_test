@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager member trust scores (manager_member_trust_scores).
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
-import type { ManagerFinanceTrustScoreDomain } from '../trust-scores-domain/manager-finance-trust-scores.domain.ts';
-import type { ManagerTrustScoresQueryDto } from '../trust-scores-dto/manager-finance-trust-scores.dto.ts';
-import { ManagerFinanceTrustScoresNotFoundException } from '../trust-scores-exceptions/manager-finance-trust-scores.exceptions.ts';
+import type { ManagerFinanceTrustScoreDomain } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-domain/manager-finance-trust-scores.domain.js';
+import type { ManagerTrustScoresQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-dto/manager-finance-trust-scores.dto.js';
+import { ManagerFinanceTrustScoresNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-exceptions/manager-finance-trust-scores.exceptions.js';
 
 @Injectable()
 export class ManagerFinanceTrustScoresRepository {

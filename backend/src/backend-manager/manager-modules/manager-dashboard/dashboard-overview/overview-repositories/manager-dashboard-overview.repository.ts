@@ -6,7 +6,7 @@ import type {
   ManagerDashboardOverviewEnquiryStatus,
   ManagerDashboardOverviewSeatStatus,
   ManagerDashboardOverviewShiftLabel,
-} from '../overview-domain/manager-dashboard-overview.domain.ts';
+} from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-domain/manager-dashboard-overview.domain.js';
 
 interface OverviewCountsRow {
   total_members: number;

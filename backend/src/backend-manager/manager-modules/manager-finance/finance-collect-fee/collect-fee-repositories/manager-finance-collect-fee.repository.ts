@@ -6,12 +6,12 @@ import type {
   ManagerCollectFeeLookupItemDomain,
   ManagerCollectFeeReceiptDomain,
   ManagerCollectFeeStudentPlanDomain,
-} from '../collect-fee-domain/manager-finance-collect-fee.domain.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-domain/manager-finance-collect-fee.domain.js';
 import type {
   CreateManagerCollectFeeDto,
   ManagerCollectFeeLookupQueryDto,
-} from '../collect-fee-dto/manager-finance-collect-fee.dto.ts';
-import { ManagerFinanceCollectFeeNotFoundException } from '../collect-fee-exceptions/manager-finance-collect-fee.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-dto/manager-finance-collect-fee.dto.js';
+import { ManagerFinanceCollectFeeNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
 
 @Injectable()
 export class ManagerFinanceCollectFeeRepository {

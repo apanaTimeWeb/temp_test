@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Validated DTOs for manager member complaints.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
-import { MANAGER_COMPLAINT_STATUSES } from '../complaints-constants/manager-communication-complaints.constants.ts';
+import { MANAGER_COMPLAINT_STATUSES } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-constants/manager-communication-complaints.constants.js';
 
 export class ManagerComplaintsQueryDto {
   @ApiPropertyOptional()

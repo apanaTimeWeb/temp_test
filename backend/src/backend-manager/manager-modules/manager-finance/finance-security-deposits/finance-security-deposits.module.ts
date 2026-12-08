@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerFinanceSecurityDepositsCommandController,
   ManagerFinanceSecurityDepositsQueryController,
-} from './security-deposits-controllers/manager-finance-security-deposits.controller.ts';
-import { ManagerFinanceSecurityDepositsRepository } from './security-deposits-repositories/manager-finance-security-deposits.repository.ts';
-import { ManagerFinanceSecurityDepositsService } from './security-deposits-services/manager-finance-security-deposits.service.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-controllers/manager-finance-security-deposits.controller.js';
+import { ManagerFinanceSecurityDepositsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-repositories/manager-finance-security-deposits.repository.js';
+import { ManagerFinanceSecurityDepositsService } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-services/manager-finance-security-deposits.service.js';
 
 @Module({
   controllers: [ManagerFinanceSecurityDepositsQueryController, ManagerFinanceSecurityDepositsCommandController],

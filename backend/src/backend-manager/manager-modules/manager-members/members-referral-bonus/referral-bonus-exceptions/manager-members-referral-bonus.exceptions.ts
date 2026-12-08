@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager referral bonus.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_MEMBERS_REFERRAL_BONUS_ERRORS } from '../referral-bonus-constants/manager-members-referral-bonus.constants.ts';
+import { MANAGER_MEMBERS_REFERRAL_BONUS_ERRORS } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-constants/manager-members-referral-bonus.constants.js';
 
 export class ManagerMembersReferralBonusValidationException extends HttpException {
   readonly errorCode = MANAGER_MEMBERS_REFERRAL_BONUS_ERRORS.VALIDATION_FAILED.errorCode;

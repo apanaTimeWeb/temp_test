@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Validated query DTO for manager dashboard reports.
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsUUID } from 'class-validator';
-import { MANAGER_DASHBOARD_REPORT_RANGES } from '../reports-constants/manager-dashboard-reports.constants.ts';
-import type { ManagerDashboardReportRange } from '../reports-domain/manager-dashboard-reports.domain.ts';
+import { MANAGER_DASHBOARD_REPORT_RANGES } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-constants/manager-dashboard-reports.constants.js';
+import type { ManagerDashboardReportRange } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-domain/manager-dashboard-reports.domain.js';
 
 export class ManagerDashboardReportsQueryDto {
   @ApiPropertyOptional({ description: 'Optional branch UUID filter within the tenant.' })

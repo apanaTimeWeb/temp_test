@@ -1,12 +1,12 @@
 // RESPONSIBILITY: Query controller for manager member trust scores (Rule 48).
 import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_TRUST_SCORES_RATE_TIER } from '../trust-scores-constants/manager-finance-trust-scores.constants.ts';
-import type { ManagerFinanceTrustScoreDomain } from '../trust-scores-domain/manager-finance-trust-scores.domain.ts';
-import { ManagerTrustScoresQueryDto } from '../trust-scores-dto/manager-finance-trust-scores.dto.ts';
-import { ManagerFinanceTrustScoresService } from '../trust-scores-services/manager-finance-trust-scores.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_TRUST_SCORES_RATE_TIER } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-constants/manager-finance-trust-scores.constants.js';
+import type { ManagerFinanceTrustScoreDomain } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-domain/manager-finance-trust-scores.domain.js';
+import { ManagerTrustScoresQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-dto/manager-finance-trust-scores.dto.js';
+import { ManagerFinanceTrustScoresService } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-services/manager-finance-trust-scores.service.js';
 
 @ApiTags('Manager Finance - Trust Scores')
 @Controller('api/v1/manager/finance/trust-scores')

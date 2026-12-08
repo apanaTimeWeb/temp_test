@@ -1,16 +1,16 @@
 // RESPONSIBILITY: Query & Command controllers for manager asset maintenance logs (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_ASSETS_MAINTENANCE_RATE_TIERS } from '../maintenance-constants/manager-assets-maintenance.constants.ts';
-import type { ManagerAssetMaintenanceDomain } from '../maintenance-domain/manager-assets-maintenance.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_ASSETS_MAINTENANCE_RATE_TIERS } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-constants/manager-assets-maintenance.constants.js';
+import type { ManagerAssetMaintenanceDomain } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-domain/manager-assets-maintenance.domain.js';
 import {
   CreateManagerAssetMaintenanceDto,
   ManagerAssetsMaintenanceQueryDto,
   UpdateManagerAssetMaintenanceStatusDto,
-} from '../maintenance-dto/manager-assets-maintenance.dto.ts';
-import { ManagerAssetsMaintenanceService } from '../maintenance-services/manager-assets-maintenance.service.ts';
+} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-dto/manager-assets-maintenance.dto.js';
+import { ManagerAssetsMaintenanceService } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-services/manager-assets-maintenance.service.js';
 
 @ApiTags('Manager Assets - Maintenance')
 @Controller('api/v1/manager/assets/maintenance')

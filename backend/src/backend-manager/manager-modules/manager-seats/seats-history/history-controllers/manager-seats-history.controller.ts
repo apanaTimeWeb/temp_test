@@ -1,12 +1,12 @@
 // RESPONSIBILITY: Query controller for manager seat allocation history (Rule 48).
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_SEATS_HISTORY_RATE_TIER } from '../history-constants/manager-seats-history.constants.ts';
-import type { ManagerSeatsHistoryRowDomain } from '../history-domain/manager-seats-history.domain.ts';
-import { ManagerSeatsHistoryQueryDto } from '../history-dto/manager-seats-history.dto.ts';
-import { ManagerSeatsHistoryService } from '../history-services/manager-seats-history.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_SEATS_HISTORY_RATE_TIER } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-constants/manager-seats-history.constants.js';
+import type { ManagerSeatsHistoryRowDomain } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-domain/manager-seats-history.domain.js';
+import { ManagerSeatsHistoryQueryDto } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-dto/manager-seats-history.dto.js';
+import { ManagerSeatsHistoryService } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-services/manager-seats-history.service.js';
 
 @ApiTags('Manager Seats - History')
 @Controller('api/v1/manager/seats/history')

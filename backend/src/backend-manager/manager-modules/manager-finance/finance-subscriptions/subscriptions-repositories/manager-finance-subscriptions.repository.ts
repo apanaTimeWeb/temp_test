@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager member subscriptions (manager_member_subscriptions).
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
-import type { ManagerFinanceSubscriptionDomain } from '../subscriptions-domain/manager-finance-subscriptions.domain.ts';
-import type { ManagerFinanceSubscriptionsQueryDto } from '../subscriptions-dto/manager-finance-subscriptions.dto.ts';
-import { ManagerFinanceSubscriptionsNotFoundException } from '../subscriptions-exceptions/manager-finance-subscriptions.exceptions.ts';
+import type { ManagerFinanceSubscriptionDomain } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-domain/manager-finance-subscriptions.domain.js';
+import type { ManagerFinanceSubscriptionsQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-dto/manager-finance-subscriptions.dto.js';
+import { ManagerFinanceSubscriptionsNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-exceptions/manager-finance-subscriptions.exceptions.js';
 
 @Injectable()
 export class ManagerFinanceSubscriptionsRepository {

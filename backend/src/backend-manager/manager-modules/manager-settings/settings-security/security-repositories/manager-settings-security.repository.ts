@@ -6,8 +6,8 @@ import type {
   ManagerSecurityAlertDomain,
   ManagerSecurityPolicyDomain,
   ManagerSettingsSecurityOverviewDomain,
-} from '../security-domain/manager-settings-security.domain.ts';
-import type { UpdateManagerSecurityPolicyDto } from '../security-dto/manager-settings-security.dto.ts';
+} from '@/backend-manager/manager-modules/manager-settings/settings-security/security-domain/manager-settings-security.domain.js';
+import type { UpdateManagerSecurityPolicyDto } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-dto/manager-settings-security.dto.js';
 
 @Injectable()
 export class ManagerSettingsSecurityRepository {

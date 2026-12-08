@@ -4,12 +4,12 @@ import type { EntityManager } from 'typeorm';
 import type {
   ManagerWhatsappTemplateDomain,
   ManagerWhatsappTemplatePreviewDomain,
-} from '../whatsapp-templates-domain/manager-communication-whatsapp-templates.domain.ts';
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-domain/manager-communication-whatsapp-templates.domain.js';
 import type {
   ManagerWhatsappTemplatePreviewQueryDto,
   ManagerWhatsappTemplatesQueryDto,
-} from '../whatsapp-templates-dto/manager-communication-whatsapp-templates.dto.ts';
-import { ManagerCommunicationWhatsappTemplatesNotFoundException } from '../whatsapp-templates-exceptions/manager-communication-whatsapp-templates.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-dto/manager-communication-whatsapp-templates.dto.js';
+import { ManagerCommunicationWhatsappTemplatesNotFoundException } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/manager-communication-whatsapp-templates.exceptions.js';
 
 @Injectable()
 export class ManagerCommunicationWhatsappTemplatesRepository {

@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerLockersManagementCommandController,
   ManagerLockersManagementQueryController,
-} from './management-controllers/manager-lockers-management.controller.ts';
-import { ManagerLockersManagementRepository } from './management-repositories/manager-lockers-management.repository.ts';
-import { ManagerLockersManagementService } from './management-services/manager-lockers-management.service.ts';
+} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-controllers/manager-lockers-management.controller.js';
+import { ManagerLockersManagementRepository } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-repositories/manager-lockers-management.repository.js';
+import { ManagerLockersManagementService } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-services/manager-lockers-management.service.js';
 
 @Module({
   controllers: [ManagerLockersManagementQueryController, ManagerLockersManagementCommandController],

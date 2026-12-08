@@ -1,19 +1,19 @@
 // RESPONSIBILITY: Query & Command controllers for manager help and support (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_HELP_SUPPORT_RATE_TIERS } from '../help-support-constants/manager-settings-help-support.constants.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_HELP_SUPPORT_RATE_TIERS } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-constants/manager-settings-help-support.constants.js';
 import type {
   ManagerSupportAnnouncementDomain,
   ManagerSupportTicketDomain,
   ManagerSystemStatusDomain,
-} from '../help-support-domain/manager-settings-help-support.domain.ts';
+} from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-domain/manager-settings-help-support.domain.js';
 import {
   CreateManagerSupportTicketDto,
   ManagerHelpSupportQueryDto,
-} from '../help-support-dto/manager-settings-help-support.dto.ts';
-import { ManagerSettingsHelpSupportService } from '../help-support-services/manager-settings-help-support.service.ts';
+} from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-dto/manager-settings-help-support.dto.js';
+import { ManagerSettingsHelpSupportService } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-services/manager-settings-help-support.service.js';
 
 @ApiTags('Manager Settings - Help & Support')
 @Controller('api/v1/manager/settings/help-support')

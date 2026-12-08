@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Autonomous sub-module NestJS registration for seats-history (Rule 0A.2).
 // FLOW: SeatsHistoryModule -> ManagerSeatsModule
 import { Module } from '@nestjs/common';
-import { ManagerSeatsHistoryQueryController } from './history-controllers/manager-seats-history.controller.ts';
-import { ManagerSeatsHistoryRepository } from './history-repositories/manager-seats-history.repository.ts';
-import { ManagerSeatsHistoryService } from './history-services/manager-seats-history.service.ts';
+import { ManagerSeatsHistoryQueryController } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-controllers/manager-seats-history.controller.js';
+import { ManagerSeatsHistoryRepository } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-repositories/manager-seats-history.repository.js';
+import { ManagerSeatsHistoryService } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-services/manager-seats-history.service.js';
 
 @Module({
   controllers: [ManagerSeatsHistoryQueryController],

@@ -3,14 +3,14 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { ManagerNotificationDomain } from '../notification-center-domain/manager-communication-notification-center.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerNotificationDomain } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-domain/manager-communication-notification-center.domain.js';
 import {
   ManagerCommunicationNotificationDatabaseUnavailableException,
   ManagerCommunicationNotificationTransactionFailedException,
   ManagerCommunicationNotificationValidationException,
-} from '../notification-center-exceptions/manager-communication-notification-center.exceptions.ts';
-import { ManagerCommunicationNotificationCenterRepository } from '../notification-center-repositories/manager-communication-notification-center.repository.ts';
+} from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-exceptions/manager-communication-notification-center.exceptions.js';
+import { ManagerCommunicationNotificationCenterRepository } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-repositories/manager-communication-notification-center.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -3,20 +3,20 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { ManagerEnquiryDomain } from '../enquiries-domain/manager-members-enquiries.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerEnquiryDomain } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-domain/manager-members-enquiries.domain.js';
 import type {
   AddManagerEnquiryFollowUpDto,
   CreateManagerEnquiryDto,
   ManagerEnquiriesListQueryDto,
   UpdateManagerEnquiryStatusDto,
-} from '../enquiries-dto/manager-members-enquiries.dto.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-dto/manager-members-enquiries.dto.js';
 import {
   ManagerMembersEnquiriesDatabaseUnavailableException,
   ManagerMembersEnquiriesTransactionFailedException,
   ManagerMembersEnquiriesValidationException,
-} from '../enquiries-exceptions/manager-members-enquiries.exceptions.ts';
-import { ManagerMembersEnquiriesRepository } from '../enquiries-repositories/manager-members-enquiries.repository.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-exceptions/manager-members-enquiries.exceptions.js';
+import { ManagerMembersEnquiriesRepository } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-repositories/manager-members-enquiries.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

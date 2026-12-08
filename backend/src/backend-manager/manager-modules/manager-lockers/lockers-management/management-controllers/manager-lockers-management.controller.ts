@@ -1,16 +1,16 @@
 // RESPONSIBILITY: Query & Command controllers for manager lockers management (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_LOCKERS_RATE_TIERS } from '../management-constants/manager-lockers-management.constants.ts';
-import type { ManagerLockerItemDomain } from '../management-domain/manager-lockers-management.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_LOCKERS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-constants/manager-lockers-management.constants.js';
+import type { ManagerLockerItemDomain } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-domain/manager-lockers-management.domain.js';
 import {
   AllotManagerLockerDto,
   ManagerLockersListQueryDto,
   ReportLostLockerKeyDto,
-} from '../management-dto/manager-lockers-management.dto.ts';
-import { ManagerLockersManagementService } from '../management-services/manager-lockers-management.service.ts';
+} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-dto/manager-lockers-management.dto.js';
+import { ManagerLockersManagementService } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-services/manager-lockers-management.service.js';
 
 @ApiTags('Manager Lockers - Management')
 @Controller('api/v1/manager/lockers')

@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager member trust scores.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_TRUST_SCORES_ERRORS } from '../trust-scores-constants/manager-finance-trust-scores.constants.ts';
+import { MANAGER_TRUST_SCORES_ERRORS } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-constants/manager-finance-trust-scores.constants.js';
 
 export class ManagerFinanceTrustScoresValidationException extends HttpException {
   readonly errorCode = MANAGER_TRUST_SCORES_ERRORS.VALIDATION_FAILED.errorCode;

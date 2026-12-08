@@ -5,13 +5,13 @@ import type { EntityManager } from 'typeorm';
 import type {
   ManagerEnquiryDomain,
   ManagerEnquiryFollowUpDomain,
-} from '../enquiries-domain/manager-members-enquiries.domain.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-domain/manager-members-enquiries.domain.js';
 import type {
   AddManagerEnquiryFollowUpDto,
   CreateManagerEnquiryDto,
   UpdateManagerEnquiryStatusDto,
-} from '../enquiries-dto/manager-members-enquiries.dto.ts';
-import { ManagerMembersEnquiriesNotFoundException } from '../enquiries-exceptions/manager-members-enquiries.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-dto/manager-members-enquiries.dto.js';
+import { ManagerMembersEnquiriesNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-exceptions/manager-members-enquiries.exceptions.js';
 
 interface EnquiryRow {
   id: string;

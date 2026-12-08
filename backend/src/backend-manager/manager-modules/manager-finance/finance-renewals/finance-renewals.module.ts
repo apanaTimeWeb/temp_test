@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerFinanceRenewalsCommandController,
   ManagerFinanceRenewalsQueryController,
-} from './renewals-controllers/manager-finance-renewals.controller.ts';
-import { ManagerFinanceRenewalsRepository } from './renewals-repositories/manager-finance-renewals.repository.ts';
-import { ManagerFinanceRenewalsService } from './renewals-services/manager-finance-renewals.service.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-controllers/manager-finance-renewals.controller.js';
+import { ManagerFinanceRenewalsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-repositories/manager-finance-renewals.repository.js';
+import { ManagerFinanceRenewalsService } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-services/manager-finance-renewals.service.js';
 
 @Module({
   controllers: [ManagerFinanceRenewalsQueryController, ManagerFinanceRenewalsCommandController],

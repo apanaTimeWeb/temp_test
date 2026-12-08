@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager dashboard reports.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_DASHBOARD_REPORTS_ERRORS } from '../reports-constants/manager-dashboard-reports.constants.ts';
+import { MANAGER_DASHBOARD_REPORTS_ERRORS } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-constants/manager-dashboard-reports.constants.js';
 
 export class ManagerDashboardReportsValidationException extends HttpException {
   readonly errorCode = MANAGER_DASHBOARD_REPORTS_ERRORS.VALIDATION_FAILED.errorCode;

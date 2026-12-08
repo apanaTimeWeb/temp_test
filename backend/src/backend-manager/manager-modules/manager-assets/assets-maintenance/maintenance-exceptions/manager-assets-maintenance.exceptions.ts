@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager asset maintenance logs.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_ASSETS_MAINTENANCE_ERRORS } from '../maintenance-constants/manager-assets-maintenance.constants.ts';
+import { MANAGER_ASSETS_MAINTENANCE_ERRORS } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-constants/manager-assets-maintenance.constants.js';
 
 export class ManagerAssetsMaintenanceValidationException extends HttpException {
   readonly errorCode = MANAGER_ASSETS_MAINTENANCE_ERRORS.VALIDATION_FAILED.errorCode;

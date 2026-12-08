@@ -1,19 +1,19 @@
 // RESPONSIBILITY: Query & Command controllers for manager fee collection (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_COLLECT_FEE_RATE_TIERS } from '../collect-fee-constants/manager-finance-collect-fee.constants.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_COLLECT_FEE_RATE_TIERS } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-constants/manager-finance-collect-fee.constants.js';
 import type {
   ManagerCollectFeeLookupItemDomain,
   ManagerCollectFeeReceiptDomain,
   ManagerCollectFeeStudentPlanDomain,
-} from '../collect-fee-domain/manager-finance-collect-fee.domain.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-domain/manager-finance-collect-fee.domain.js';
 import {
   CreateManagerCollectFeeDto,
   ManagerCollectFeeLookupQueryDto,
-} from '../collect-fee-dto/manager-finance-collect-fee.dto.ts';
-import { ManagerFinanceCollectFeeService } from '../collect-fee-services/manager-finance-collect-fee.service.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-dto/manager-finance-collect-fee.dto.js';
+import { ManagerFinanceCollectFeeService } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-services/manager-finance-collect-fee.service.js';
 
 @ApiTags('Manager Finance - Collect Fee')
 @Controller('api/v1/manager/finance/collect-fee')

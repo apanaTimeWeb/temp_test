@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager membership renewals.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_RENEWALS_ERRORS } from '../renewals-constants/manager-finance-renewals.constants.ts';
+import { MANAGER_RENEWALS_ERRORS } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-constants/manager-finance-renewals.constants.js';
 
 export class ManagerFinanceRenewalsValidationException extends HttpException {
   readonly errorCode = MANAGER_RENEWALS_ERRORS.VALIDATION_FAILED.errorCode;

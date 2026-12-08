@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerMembersEnquiriesCommandController,
   ManagerMembersEnquiriesQueryController,
-} from './enquiries-controllers/manager-members-enquiries.controller.ts';
-import { ManagerMembersEnquiriesRepository } from './enquiries-repositories/manager-members-enquiries.repository.ts';
-import { ManagerMembersEnquiriesService } from './enquiries-services/manager-members-enquiries.service.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-controllers/manager-members-enquiries.controller.js';
+import { ManagerMembersEnquiriesRepository } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-repositories/manager-members-enquiries.repository.js';
+import { ManagerMembersEnquiriesService } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-services/manager-members-enquiries.service.js';
 
 @Module({
   controllers: [ManagerMembersEnquiriesQueryController, ManagerMembersEnquiriesCommandController],

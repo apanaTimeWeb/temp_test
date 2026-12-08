@@ -5,9 +5,9 @@ import type {
   ManagerMembersDirectoryDocumentDomain,
   ManagerMembersDirectoryDomain,
   ManagerMembersDirectoryUiStatus,
-} from '../directory-domain/manager-members-directory.domain.ts';
-import type { UpdateManagerMemberProfileDto } from '../directory-dto/manager-members-directory.dto.ts';
-import { ManagerMembersDirectoryNotFoundException } from '../directory-exceptions/manager-members-directory.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-directory/directory-domain/manager-members-directory.domain.js';
+import type { UpdateManagerMemberProfileDto } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-dto/manager-members-directory.dto.js';
+import { ManagerMembersDirectoryNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-exceptions/manager-members-directory.exceptions.js';
 
 interface MemberRow {
   id: string;

@@ -1,15 +1,15 @@
 // RESPONSIBILITY: Query & Command controllers for manager branch info (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Patch, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_BRANCH_INFO_RATE_TIERS } from '../branch-info-constants/manager-settings-branch-info.constants.ts';
-import type { ManagerBranchInfoDomain } from '../branch-info-domain/manager-settings-branch-info.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_BRANCH_INFO_RATE_TIERS } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-constants/manager-settings-branch-info.constants.js';
+import type { ManagerBranchInfoDomain } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-domain/manager-settings-branch-info.domain.js';
 import {
   ManagerBranchInfoQueryDto,
   UpdateManagerBranchInfoDto,
-} from '../branch-info-dto/manager-settings-branch-info.dto.ts';
-import { ManagerSettingsBranchInfoService } from '../branch-info-services/manager-settings-branch-info.service.ts';
+} from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-dto/manager-settings-branch-info.dto.js';
+import { ManagerSettingsBranchInfoService } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-services/manager-settings-branch-info.service.js';
 
 @ApiTags('Manager Settings - Branch Info')
 @Controller('api/v1/manager/settings/branch-info')

@@ -3,19 +3,19 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { ManagerAssetRegisterDomain } from '../register-domain/manager-assets-register.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { ManagerAssetRegisterDomain } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-domain/manager-assets-register.domain.js';
 import type {
   CreateManagerAssetDto,
   ManagerAssetsRegisterQueryDto,
   UpdateManagerAssetDto,
-} from '../register-dto/manager-assets-register.dto.ts';
+} from '@/backend-manager/manager-modules/manager-assets/assets-register/register-dto/manager-assets-register.dto.js';
 import {
   ManagerAssetsRegisterDatabaseUnavailableException,
   ManagerAssetsRegisterTransactionFailedException,
   ManagerAssetsRegisterValidationException,
-} from '../register-exceptions/manager-assets-register.exceptions.ts';
-import { ManagerAssetsRegisterRepository } from '../register-repositories/manager-assets-register.repository.ts';
+} from '@/backend-manager/manager-modules/manager-assets/assets-register/register-exceptions/manager-assets-register.exceptions.js';
+import { ManagerAssetsRegisterRepository } from '@/backend-manager/manager-modules/manager-assets/assets-register/register-repositories/manager-assets-register.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

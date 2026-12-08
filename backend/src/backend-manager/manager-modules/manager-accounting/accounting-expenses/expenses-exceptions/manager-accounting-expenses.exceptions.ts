@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager branch expenses.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_EXPENSES_ERRORS } from '../expenses-constants/manager-accounting-expenses.constants.ts';
+import { MANAGER_EXPENSES_ERRORS } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-constants/manager-accounting-expenses.constants.js';
 
 export class ManagerAccountingExpensesValidationException extends HttpException {
   readonly errorCode = MANAGER_EXPENSES_ERRORS.VALIDATION_FAILED.errorCode;

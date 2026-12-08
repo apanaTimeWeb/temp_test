@@ -1,16 +1,16 @@
 // RESPONSIBILITY: Query & Command controllers for manager referral bonus (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_MEMBERS_REFERRAL_BONUS_RATE_TIERS } from '../referral-bonus-constants/manager-members-referral-bonus.constants.ts';
-import type { ManagerReferralBonusDomain } from '../referral-bonus-domain/manager-members-referral-bonus.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_MEMBERS_REFERRAL_BONUS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-constants/manager-members-referral-bonus.constants.js';
+import type { ManagerReferralBonusDomain } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-domain/manager-members-referral-bonus.domain.js';
 import {
   ApproveManagerReferralBonusDto,
   CreateManagerReferralBonusDto,
   ManagerReferralBonusListQueryDto,
-} from '../referral-bonus-dto/manager-members-referral-bonus.dto.ts';
-import { ManagerMembersReferralBonusService } from '../referral-bonus-services/manager-members-referral-bonus.service.ts';
+} from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-dto/manager-members-referral-bonus.dto.js';
+import { ManagerMembersReferralBonusService } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-services/manager-members-referral-bonus.service.js';
 
 @ApiTags('Manager Members - Referral Bonus')
 @Controller('api/v1/manager/members/referral-bonus')

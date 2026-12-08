@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager CRM enquiries.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_MEMBERS_ENQUIRIES_ERRORS } from '../enquiries-constants/manager-members-enquiries.constants.ts';
+import { MANAGER_MEMBERS_ENQUIRIES_ERRORS } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-constants/manager-members-enquiries.constants.js';
 
 export class ManagerMembersEnquiriesValidationException extends HttpException {
   readonly errorCode = MANAGER_MEMBERS_ENQUIRIES_ERRORS.VALIDATION_FAILED.errorCode;

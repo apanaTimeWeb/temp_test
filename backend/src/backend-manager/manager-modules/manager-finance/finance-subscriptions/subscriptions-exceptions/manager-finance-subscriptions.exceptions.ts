@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for manager member subscriptions.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { MANAGER_SUBSCRIPTIONS_ERRORS } from '../subscriptions-constants/manager-finance-subscriptions.constants.ts';
+import { MANAGER_SUBSCRIPTIONS_ERRORS } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-constants/manager-finance-subscriptions.constants.js';
 
 export class ManagerFinanceSubscriptionsValidationException extends HttpException {
   readonly errorCode = MANAGER_SUBSCRIPTIONS_ERRORS.VALIDATION_FAILED.errorCode;

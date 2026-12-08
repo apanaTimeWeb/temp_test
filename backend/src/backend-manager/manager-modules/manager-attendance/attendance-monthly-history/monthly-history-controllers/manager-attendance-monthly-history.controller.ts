@@ -1,12 +1,12 @@
 // RESPONSIBILITY: Query controller for manager monthly attendance history (Rule 48).
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_MONTHLY_HISTORY_RATE_TIER } from '../monthly-history-constants/manager-attendance-monthly-history.constants.ts';
-import type { ManagerStudentMonthlyAttendanceDomain } from '../monthly-history-domain/manager-attendance-monthly-history.domain.ts';
-import { ManagerAttendanceMonthlyHistoryQueryDto } from '../monthly-history-dto/manager-attendance-monthly-history.dto.ts';
-import { ManagerAttendanceMonthlyHistoryService } from '../monthly-history-services/manager-attendance-monthly-history.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_MONTHLY_HISTORY_RATE_TIER } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-constants/manager-attendance-monthly-history.constants.js';
+import type { ManagerStudentMonthlyAttendanceDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-domain/manager-attendance-monthly-history.domain.js';
+import { ManagerAttendanceMonthlyHistoryQueryDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-dto/manager-attendance-monthly-history.dto.js';
+import { ManagerAttendanceMonthlyHistoryService } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-services/manager-attendance-monthly-history.service.js';
 
 @ApiTags('Manager Attendance - Monthly History')
 @Controller('api/v1/manager/attendance/monthly-history')

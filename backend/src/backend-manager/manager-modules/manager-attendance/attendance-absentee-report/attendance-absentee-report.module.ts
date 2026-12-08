@@ -4,9 +4,9 @@ import { Module } from '@nestjs/common';
 import {
   ManagerAttendanceAbsenteeReportCommandController,
   ManagerAttendanceAbsenteeReportQueryController,
-} from './absentee-report-controllers/manager-attendance-absentee-report.controller.ts';
-import { ManagerAttendanceAbsenteeReportRepository } from './absentee-report-repositories/manager-attendance-absentee-report.repository.ts';
-import { ManagerAttendanceAbsenteeReportService } from './absentee-report-services/manager-attendance-absentee-report.service.ts';
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-controllers/manager-attendance-absentee-report.controller.js';
+import { ManagerAttendanceAbsenteeReportRepository } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-repositories/manager-attendance-absentee-report.repository.js';
+import { ManagerAttendanceAbsenteeReportService } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-services/manager-attendance-absentee-report.service.js';
 
 @Module({
   controllers: [ManagerAttendanceAbsenteeReportQueryController, ManagerAttendanceAbsenteeReportCommandController],

@@ -5,12 +5,12 @@ import type { EntityManager } from 'typeorm';
 import type {
   ManagerFinanceRenewalResultDomain,
   ManagerFinanceRenewalRowDomain,
-} from '../renewals-domain/manager-finance-renewals.domain.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-domain/manager-finance-renewals.domain.js';
 import type {
   ManagerFinanceRenewalsListQueryDto,
   RenewManagerMemberDto,
-} from '../renewals-dto/manager-finance-renewals.dto.ts';
-import { ManagerFinanceRenewalsNotFoundException } from '../renewals-exceptions/manager-finance-renewals.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-dto/manager-finance-renewals.dto.js';
+import { ManagerFinanceRenewalsNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-exceptions/manager-finance-renewals.exceptions.js';
 
 @Injectable()
 export class ManagerFinanceRenewalsRepository {

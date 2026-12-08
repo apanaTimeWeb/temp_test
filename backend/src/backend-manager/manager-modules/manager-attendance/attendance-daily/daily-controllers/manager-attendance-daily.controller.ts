@@ -1,16 +1,16 @@
 // RESPONSIBILITY: Query & Command controllers for manager daily attendance (Rule 48).
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ManagerTenantId } from '../../../../manager-core/manager-decorators/manager-tenant-id.decorator.ts';
-import { MANAGER_ATTENDANCE_DAILY_RATE_TIERS } from '../daily-constants/manager-attendance-daily.constants.ts';
-import type { ManagerAttendanceDailyRecordDomain } from '../daily-domain/manager-attendance-daily.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
+import { MANAGER_ATTENDANCE_DAILY_RATE_TIERS } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-constants/manager-attendance-daily.constants.js';
+import type { ManagerAttendanceDailyRecordDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-domain/manager-attendance-daily.domain.js';
 import {
   BulkMarkManagerDailyAttendanceDto,
   ManagerAttendanceDailyQueryDto,
   MarkManagerDailyAttendanceDto,
-} from '../daily-dto/manager-attendance-daily.dto.ts';
-import { ManagerAttendanceDailyService } from '../daily-services/manager-attendance-daily.service.ts';
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-dto/manager-attendance-daily.dto.js';
+import { ManagerAttendanceDailyService } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-services/manager-attendance-daily.service.js';
 
 @ApiTags('Manager Attendance - Daily')
 @Controller('api/v1/manager/attendance/daily')

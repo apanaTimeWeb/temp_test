@@ -2,17 +2,17 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { ManagerFinanceSecurityDepositDomain } from '../security-deposits-domain/manager-finance-security-deposits.domain.ts';
+import type { ManagerFinanceSecurityDepositDomain } from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-domain/manager-finance-security-deposits.domain.js';
 import type {
   DeductManagerSecurityDepositDto,
   ManagerSecurityDepositsQueryDto,
   RefundManagerSecurityDepositDto,
-} from '../security-deposits-dto/manager-finance-security-deposits.dto.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-dto/manager-finance-security-deposits.dto.js';
 import {
   ManagerFinanceSecurityDepositsConflictException,
   ManagerFinanceSecurityDepositsNotFoundException,
   ManagerFinanceSecurityDepositsValidationException,
-} from '../security-deposits-exceptions/manager-finance-security-deposits.exceptions.ts';
+} from '@/backend-manager/manager-modules/manager-finance/finance-security-deposits/security-deposits-exceptions/manager-finance-security-deposits.exceptions.js';
 
 @Injectable()
 export class ManagerFinanceSecurityDepositsRepository {

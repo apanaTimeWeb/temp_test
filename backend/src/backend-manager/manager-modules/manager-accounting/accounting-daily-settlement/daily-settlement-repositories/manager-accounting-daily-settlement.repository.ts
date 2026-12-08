@@ -5,11 +5,11 @@ import type { EntityManager } from 'typeorm';
 import type {
   ManagerDailySettlementDomain,
   ManagerDailySettlementKpisDomain,
-} from '../daily-settlement-domain/manager-accounting-daily-settlement.domain.ts';
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-domain/manager-accounting-daily-settlement.domain.js';
 import type {
   ManagerDailySettlementQueryDto,
   SettleManagerShiftDto,
-} from '../daily-settlement-dto/manager-accounting-daily-settlement.dto.ts';
+} from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-dto/manager-accounting-daily-settlement.dto.js';
 
 @Injectable()
 export class ManagerAccountingDailySettlementRepository {
