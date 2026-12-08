@@ -1,3 +1,6 @@
+/**
+ * superadmin-notifications-overview-dispatch-orchestrator.service module.
+ */
 // RESPONSIBILITY: Reserved structural artifact superadmin-notifications-overview-dispatch-orchestrator.service.ts.
 // FLOW: Renamed or reassigned from backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-services/superadmin-communication-notification-center-orchestrator.service.ts; no executable behavior.
 // STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.

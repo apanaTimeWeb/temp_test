@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -20,6 +21,9 @@ export interface ApiAccessKeyMetadataRecord {
   readonly createdAt: string;
 }
 
+/**
+ * superadmin-api-access-keys.service implementation.
+ */
 @Injectable()
 export class SuperadminApiAccessKeysService {
   private readonly keys = new Map<string, ApiAccessKeyMetadataRecord>();

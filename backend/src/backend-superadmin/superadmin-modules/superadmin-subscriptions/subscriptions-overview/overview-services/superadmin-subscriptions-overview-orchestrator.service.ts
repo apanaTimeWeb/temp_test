@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import type { SuperadminActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 import { SuperadminSubscriptionsOverviewSubscriptionActionService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-action.service.js';
@@ -7,6 +8,9 @@ import { SuperadminSubscriptionsOverviewSubscriptionListQueryService } from '@/b
 import { SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-summary-query.service.js';
 import { SuperadminSubscriptionsOverviewSubscriptionUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-update.service.js';
 
+/**
+ * superadmin-subscriptions-overview-orchestrator.service implementation.
+ */
 @Injectable()
 export class SuperadminSubscriptionsOverviewOrchestratorService {
   constructor(

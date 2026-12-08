@@ -1,7 +1,11 @@
 // RESPONSIBILITY: Owner-local internal metadata read; no public audience filtering, expiry interpretation or dispatch.
+// FLOW: Service -> Repository -> Database
 import {databaseName,invariant} from '@/core/database/database-policy.js';
 import {mapNotice,noticeId,pageInput,type NoticeSnapshot,type NoticePage} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-snapshot.domain.js';
 import {active,noticeColumns,verifyNoticeTransaction,type NoticeTransaction} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-transaction.repository.js';
+/**
+ * superadmin-communication-notices-read.repository implementation.
+ */
 export class SuperadminCommunicationNoticesReadRepository {
  constructor(private readonly masterDatabase:string){invariant(databaseName(masterDatabase),'NOTICES.DATABASE.INVALID');}
  async findPage(tx:NoticeTransaction,page:unknown,limit:unknown):Promise<Readonly<NoticePage>>{

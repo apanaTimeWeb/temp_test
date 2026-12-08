@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Atomic actor-owned onboarding handoff to canonical library draft owner. No provisioning or tenant-side writes.
+// FLOW: Service -> Repository -> Database
 import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
 import {CoreLibraryDraftRepository,snapshotLibraryDraft,type LibraryReceipt} from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
 import {mapSetup} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-domain/superadmin-libraries-onboarding-setup-draft-input.domain.js';
@@ -9,6 +10,9 @@ export function handoffCode(input:unknown):string{
  invariant(input!==null&&typeof input==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(input))&&Reflect.ownKeys(input).length===1,'ONBOARDING.HANDOFF.INVALID');
  const d=Object.getOwnPropertyDescriptor(input,'code');invariant(d&&'value' in d,'ONBOARDING.HANDOFF.INVALID');return snapshotLibraryDraft({code:d.value,name:'draft',city:'draft'}).code;
 }
+/**
+ * superadmin-libraries-onboarding-setup-handoff.repository implementation.
+ */
 export class SuperadminLibrariesOnboardingSetupHandoffRepository {
  private readonly owner:CoreLibraryDraftRepository;
  constructor(private readonly db:string){invariant(databaseName(db),'ONBOARDING.DATABASE.INVALID');this.owner=new CoreLibraryDraftRepository(db);}

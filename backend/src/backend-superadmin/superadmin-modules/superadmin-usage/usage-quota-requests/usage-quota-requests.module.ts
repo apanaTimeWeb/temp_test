@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
-import { SuperadminUsageQuotaRequestsQueryController, SuperadminUsageQuotaRequestsCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-controllers/superadmin-usage-quota-requests.controller.js';
+import { SuperadminUsageQuotaRequestsQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-controllers/superadmin-usage-quota-requests-query.controller.js';
+import { SuperadminUsageQuotaRequestsCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-controllers/superadmin-usage-quota-requests-command.controller.js';
 import { SuperadminUsageQuotaRequestsRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-mappers/superadmin-usage-quota-requests-rag.mapper.js';
 import { SuperadminUsageQuotaRequestsResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-mappers/superadmin-usage-quota-requests-response.mapper.js';
 import { SuperadminUsageQuotaRequestsSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-search.repository.js';

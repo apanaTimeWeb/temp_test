@@ -1,8 +1,9 @@
+import { InternalServerErrorException } from '@nestjs/common';
 // Candidate support metadata. No assignment, access grant, escalation or tenant authority.
 export function validateTicketMetadata(subject:unknown,description:unknown,priority:unknown){
-  if(typeof subject!=='string'||subject.trim().length<1||subject.length>300||/\u0000/.test(subject))throw Error('TICKET_SUBJECT_INVALID');
-  if(typeof description!=='string'||description.trim().length<1||description.length>20000||/\u0000/.test(description))throw Error('TICKET_DESCRIPTION_INVALID');
-  if(typeof priority!=='string'||!['Urgent','High','Medium','Low'].includes(priority))throw Error('TICKET_PRIORITY_INVALID');
+  if(typeof subject!=='string'||subject.trim().length<1||subject.length>300||/\u0000/.test(subject))throw new InternalServerErrorException('TICKET_SUBJECT_INVALID');
+  if(typeof description!=='string'||description.trim().length<1||description.length>20000||/\u0000/.test(description))throw new InternalServerErrorException('TICKET_DESCRIPTION_INVALID');
+  if(typeof priority!=='string'||!['Urgent','High','Medium','Low'].includes(priority))throw new InternalServerErrorException('TICKET_PRIORITY_INVALID');
   return Object.freeze({subject:subject.trim(),description:description.trim(),priority});
 }
 /** Strict classification only. Internal notes must never enter tenant-facing results. */

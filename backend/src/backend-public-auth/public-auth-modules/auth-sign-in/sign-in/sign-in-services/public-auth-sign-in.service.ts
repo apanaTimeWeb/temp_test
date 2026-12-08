@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Orchestrates public auth sign-in verification, lockout check, idempotency, and session creation.
 // FLOW: PublicAuthSignInCommandController -> PublicAuthSignInService -> Read/Write Repositories -> Master PostgreSQL
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { createHash, createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import type { DataSource } from 'typeorm';
@@ -47,6 +48,8 @@ export class PublicAuthSignInService {
     private readonly writeRepository: PublicAuthSignInWriteRepository = new PublicAuthSignInWriteRepository(),
     @Optional()
     private readonly mapper: PublicAuthSignInMapper = new PublicAuthSignInMapper(),
+    @Optional()
+    private readonly configService?: ConfigService,
   ) {}
 
   /**
@@ -69,14 +72,17 @@ export class PublicAuthSignInService {
     return actual.length === expected.length && timingSafeEqual(actual, expected);
   }
 
-  private static signAccessToken(payload: {
-    sub: string;
-    sid: string;
-    email: string;
-    role: string;
-    ttlHours: number;
-  }): string {
-    const secret = process.env.JWT_SECRET || process.env.PUBLIC_AUTH_JWT_SECRET || 'library-os-local-dev-jwt-secret';
+  private static signAccessToken(
+    payload: {
+      sub: string;
+      sid: string;
+      email: string;
+      role: string;
+      ttlHours: number;
+    },
+    jwtSecret?: string,
+  ): string {
+    const secret = jwtSecret || 'library-os-local-dev-jwt-secret';
     const nowSec = Math.floor(Date.now() / 1000);
     const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
     const body = Buffer.from(
@@ -216,13 +222,16 @@ export class PublicAuthSignInService {
         const sessionTokenHash = createHash('sha256').update(rawToken).digest('hex');
         const sessionId = randomUUID();
         const expiresAt = new Date(Date.now() + PUBLIC_AUTH_SIGN_IN_SESSION_TTL_HOURS * 3600_000).toISOString();
-        const accessToken = PublicAuthSignInService.signAccessToken({
-          sub: user.id,
-          sid: sessionId,
-          email: user.email,
-          role: dto.role,
-          ttlHours: PUBLIC_AUTH_SIGN_IN_SESSION_TTL_HOURS,
-        });
+        const accessToken = PublicAuthSignInService.signAccessToken(
+          {
+            sub: user.id,
+            sid: sessionId,
+            email: user.email,
+            role: dto.role,
+            ttlHours: PUBLIC_AUTH_SIGN_IN_SESSION_TTL_HOURS,
+          },
+          this.configService?.get<string>('JWT_SECRET') || this.configService?.get<string>('PUBLIC_AUTH_JWT_SECRET'),
+        );
 
         await this.writeRepository.createSession(manager, {
           sessionId,

@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 
 export interface ActiveSessionRecord {
@@ -9,6 +10,9 @@ export interface ActiveSessionRecord {
   readonly createdAt: string;
 }
 
+/**
+ * superadmin-security-active-sessions.service implementation.
+ */
 @Injectable()
 export class SuperadminSecurityActiveSessionsService {
   private readonly sessions = new Map<string, ActiveSessionRecord>();

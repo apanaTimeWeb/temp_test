@@ -18,6 +18,9 @@ export interface OnboardingStateReadPort {
   findByLibraryId(libraryId: string): Promise<OnboardingSetupDomainRecord | null>;
 }
 
+/**
+ * superadmin-libraries-onboarding-setup-onboarding-state-query.service implementation.
+ */
 @Injectable()
 export class SuperadminLibrariesOnboardingSetupOnboardingStateQueryService {
   constructor(

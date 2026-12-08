@@ -1,3 +1,6 @@
+/**
+ * superadmin-notifications-templates-template-update.service module.
+ */
 // RESPONSIBILITY: Reserved structural artifact superadmin-notifications-templates-template-update.service.ts.
 // FLOW: Renamed or reassigned from backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-services/superadmin-communication-notification-center-template-update.service.ts; no executable behavior.
 // STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.

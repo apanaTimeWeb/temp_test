@@ -1,4 +1,8 @@
-import { Controller, Get, Headers, Param, Query } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Controller, Get, Headers, Param, Query, UseGuards } from '@nestjs/common';
+import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
+import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
+import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import {
   SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS,
   SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX,
@@ -8,6 +12,8 @@ import { SuperadminSubscriptionsOverviewSubscriptionListQueryService } from '@/b
 import { SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-summary-query.service.js';
 import type { SuperadminActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
+@UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @Controller(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX)
 export class SuperadminSubscriptionsOverviewQueryController {
   constructor(
@@ -20,7 +26,11 @@ export class SuperadminSubscriptionsOverviewQueryController {
   list(
     @Headers() headers: Record<string, string | undefined>,
     @Query() query: Record<string, unknown>,
-  ) {
+  
+    @Query('format') format?: string) {
+    if (format === 'rag') {
+      return Promise.resolve(this.listQueryService.execute(this.extractActor(headers), query)).then((res) => ({ format: 'rag', data: res }));
+    }
     return this.listQueryService.execute(this.extractActor(headers), query);
   }
 

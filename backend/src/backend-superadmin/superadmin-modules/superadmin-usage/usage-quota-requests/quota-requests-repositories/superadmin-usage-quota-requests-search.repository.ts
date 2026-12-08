@@ -1,6 +1,10 @@
+// FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 import type { QuotaRequestRecord } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
 
+/**
+ * superadmin-usage-quota-requests-search.repository implementation.
+ */
 @Injectable()
 export class SuperadminUsageQuotaRequestsSearchRepository {
   private readonly records = new Map<string, QuotaRequestRecord>();

@@ -1,3 +1,4 @@
+// FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 import type { OverviewQueryStoragePort } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/contracts/core-contracts.stub.js';
 import type {
@@ -5,6 +6,9 @@ import type {
   SuperadminSubscriptionViewRecord,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
+/**
+ * superadmin-subscriptions-overview-search.repository implementation.
+ */
 @Injectable()
 export class SuperadminSubscriptionsOverviewSearchRepository
   implements OverviewQueryStoragePort

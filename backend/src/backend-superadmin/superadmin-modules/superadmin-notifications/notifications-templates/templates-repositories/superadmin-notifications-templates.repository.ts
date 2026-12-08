@@ -1,3 +1,4 @@
+// FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 
 export interface NotificationTemplateEntityRecord {
@@ -8,6 +9,9 @@ export interface NotificationTemplateEntityRecord {
   readonly updatedAt: string;
 }
 
+/**
+ * superadmin-notifications-templates.repository implementation.
+ */
 @Injectable()
 export class SuperadminNotificationsTemplatesRepository {
   private readonly templates = new Map<string, NotificationTemplateEntityRecord>();

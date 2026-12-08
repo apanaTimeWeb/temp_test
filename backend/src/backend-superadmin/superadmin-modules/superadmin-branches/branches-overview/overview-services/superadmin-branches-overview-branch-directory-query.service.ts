@@ -16,6 +16,9 @@ export interface BranchDirectoryReadPort {
   listBranches(filter: unknown): Promise<{ readonly items: readonly BranchOverviewDomainRecord[]; readonly meta: StandalonePaginationMeta }>;
 }
 
+/**
+ * superadmin-branches-overview-branch-directory-query.service implementation.
+ */
 @Injectable()
 export class SuperadminBranchesOverviewBranchDirectoryQueryService {
   constructor(

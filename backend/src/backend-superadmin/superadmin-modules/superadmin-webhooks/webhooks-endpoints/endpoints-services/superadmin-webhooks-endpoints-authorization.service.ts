@@ -1,3 +1,6 @@
+/**
+ * superadmin-webhooks-endpoints-authorization.service module.
+ */
 // RESPONSIBILITY: Reserved structural artifact superadmin-webhooks-endpoints-authorization.service.ts.
 // FLOW: Renamed or reassigned from backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-services/superadmin-webhooks-endpoints-deliveries-authorization.service.ts; no executable behavior.
 // STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.

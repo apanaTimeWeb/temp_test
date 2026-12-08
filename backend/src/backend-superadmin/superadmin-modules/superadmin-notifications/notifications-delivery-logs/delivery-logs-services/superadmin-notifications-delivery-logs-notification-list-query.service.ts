@@ -1,3 +1,6 @@
+/**
+ * superadmin-notifications-delivery-logs-notification-list-query.service module.
+ */
 // RESPONSIBILITY: Reserved structural artifact superadmin-notifications-delivery-logs-notification-list-query.service.ts.
 // FLOW: Renamed or reassigned from backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-services/superadmin-communication-notification-center-notification-list-query.service.ts; no executable behavior.
 // STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.

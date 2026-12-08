@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -10,6 +11,9 @@ export const RestoreRequestSchema = z
   })
   .strict();
 
+/**
+ * superadmin-restore-operations.service implementation.
+ */
 @Injectable()
 export class SuperadminRestoreOperationsService {
   private readonly jobs: Array<{ id: string; snapshotId: string; status: string; createdAt: string }> = [];

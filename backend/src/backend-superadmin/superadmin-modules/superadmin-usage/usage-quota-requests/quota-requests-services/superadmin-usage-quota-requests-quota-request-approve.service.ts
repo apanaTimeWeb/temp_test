@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import { SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-constants/superadmin-usage-quota-requests-constants.js';
 import { SuperadminUsageQuotaRequestApproveSchema } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-dto/superadmin-usage-quota-requests-quota-request-approve-request.dto.js';
@@ -13,6 +14,9 @@ import type {
 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
 import { SuperadminUsageQuotaRequestsAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-authorization.service.js';
 
+/**
+ * superadmin-usage-quota-requests-quota-request-approve.service implementation.
+ */
 @Injectable()
 export class SuperadminUsageQuotaRequestsQuotaRequestApproveService {
   constructor(

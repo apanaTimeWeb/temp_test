@@ -1,3 +1,6 @@
+/**
+ * superadmin-data-archival-retention-policy-legal-hold-toggle.service module.
+ */
 // RESPONSIBILITY: Reserved structural artifact superadmin-data-archival-retention-policy-legal-hold-toggle.service.ts.
 // FLOW: Renamed or reassigned from backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-services/superadmin-retention-archive-legal-hold-toggle.service.ts; no executable behavior.
 // STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.

@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 
@@ -9,6 +10,9 @@ export const RetentionPolicySchema = z
   })
   .strict();
 
+/**
+ * superadmin-data-archival-retention-policy.service implementation.
+ */
 @Injectable()
 export class SuperadminDataArchivalRetentionPolicyService {
   private policy = { archiveAfterDays: 365, purgeAfterDays: 1095, legalHoldEnabled: false, updatedAt: '2026-06-01T00:00:00.000Z' };

@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -10,6 +11,9 @@ export const ImportBatchSchema = z
   })
   .strict();
 
+/**
+ * superadmin-import-migration.service implementation.
+ */
 @Injectable()
 export class SuperadminImportMigrationService {
   private readonly batches: Array<{ id: string; libraryId: string; entityType: string; rowCount: number; status: string }> = [];

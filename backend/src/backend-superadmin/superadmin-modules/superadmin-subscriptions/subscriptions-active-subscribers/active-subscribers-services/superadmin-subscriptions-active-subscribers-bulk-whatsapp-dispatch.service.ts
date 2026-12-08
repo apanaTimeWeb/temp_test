@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { Injectable, Optional } from '@nestjs/common';
 import { SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-constants/superadmin-subscriptions-active-subscribers-constants.js';
 import { SuperadminActiveSubscribersBulkWhatsappDispatchSchema } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-dto/superadmin-subscriptions-active-subscribers-bulk-whatsapp-dispatch-request.dto.js';
@@ -10,6 +11,9 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/contracts/core-contracts.stub.js';
 import { SuperadminSubscriptionsActiveSubscribersAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-services/superadmin-subscriptions-active-subscribers-authorization.service.js';
 
+/**
+ * superadmin-subscriptions-active-subscribers-bulk-whatsapp-dispatch.service implementation.
+ */
 @Injectable()
 export class SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService {
   private readonly stubs = createActiveSubscribersCoreStubs();

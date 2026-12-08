@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-constants/superadmin-features-tenant-overrides-constants.js';
@@ -13,6 +14,9 @@ import type {
   TenantOverridesActorContext,
 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-types/superadmin-features-tenant-overrides-types.js';
 
+/**
+ * superadmin-features-tenant-overrides-query.service implementation.
+ */
 @Injectable()
 export class SuperadminFeaturesTenantOverridesQueryService {
   constructor(private readonly repository: SuperadminFeaturesTenantOverridesSearchRepository) {}

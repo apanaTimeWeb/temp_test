@@ -1,7 +1,11 @@
+// FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import { SuperadminFeaturesOverviewForbiddenException } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-exceptions/superadmin-features-overview-exceptions.js';
 import type { FeaturesOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
+/**
+ * superadmin-features-overview-authorization.service implementation.
+ */
 @Injectable()
 export class SuperadminFeaturesOverviewAuthorizationService {
   assertAuthorized(actor: FeaturesOverviewActorContext, requiredPermission: string): void {

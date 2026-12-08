@@ -1,3 +1,26 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-core-role.guard.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Role-based access control guard for backend-superadmin (Rule 0G, Rule 83).
+import { ForbiddenException, Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
+import { SUPERADMIN_ROLES_KEY } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+
+@Injectable()
+export class SuperadminRolesGuard implements CanActivate {
+  canActivate(context: ExecutionContext): boolean {
+    const handlerRoles = Reflect.getMetadata(SUPERADMIN_ROLES_KEY, context.getHandler()) as string[] | undefined;
+    const classRoles = Reflect.getMetadata(SUPERADMIN_ROLES_KEY, context.getClass()) as string[] | undefined;
+    const requiredRoles = handlerRoles ?? classRoles;
+    if (!requiredRoles || requiredRoles.length === 0) {
+      return true;
+    }
+
+    const request = context.switchToHttp().getRequest<{
+      user?: { role?: string; roles?: string[] };
+    }>();
+    const userRoles = request?.user?.roles ?? (request?.user?.role ? [request.user.role] : []);
+    const normalized = userRoles.map((r) => r.toUpperCase());
+    const allowed = requiredRoles.some((role) => normalized.includes(role.toUpperCase()));
+    if (!allowed) {
+      throw new ForbiddenException('AUTH.ROLE.FORBIDDEN');
+    }
+    return true;
+  }
+}

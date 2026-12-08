@@ -1,3 +1,6 @@
+/**
+ * superadmin-notifications-overview-dispatch-write.repository module.
+ */
 // RESPONSIBILITY: Reserved structural artifact superadmin-notifications-overview-dispatch-write.repository.ts.
 // FLOW: Renamed or reassigned from backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/notification-center-repositories/superadmin-communication-notification-center-write.repository.ts; no executable behavior.
 // STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.

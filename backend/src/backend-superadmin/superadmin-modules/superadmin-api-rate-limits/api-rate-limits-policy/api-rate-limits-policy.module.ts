@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
-import { SuperadminApiRateLimitsPolicyQueryController, SuperadminApiRateLimitsPolicyCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-controllers/superadmin-api-rate-limits-policy.controller.js';
+import { SuperadminApiRateLimitsPolicyQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-controllers/superadmin-api-rate-limits-policy-query.controller.js';
+import { SuperadminApiRateLimitsPolicyCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-controllers/superadmin-api-rate-limits-policy-command.controller.js';
 import { SuperadminApiRateLimitsPolicyRepository } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-repositories/superadmin-api-rate-limits-policy.repository.js';
 import { SuperadminApiRateLimitsPolicyService } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-services/superadmin-api-rate-limits-policy.service.js';
 

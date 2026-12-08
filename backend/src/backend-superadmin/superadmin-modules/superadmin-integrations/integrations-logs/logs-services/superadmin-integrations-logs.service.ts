@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { ForbiddenException, Injectable } from '@nestjs/common';
 
 export interface IntegrationDiagnosticLog {
@@ -8,6 +9,9 @@ export interface IntegrationDiagnosticLog {
   readonly occurredAt: string;
 }
 
+/**
+ * superadmin-integrations-logs.service implementation.
+ */
 @Injectable()
 export class SuperadminIntegrationsLogsService {
   private logs: IntegrationDiagnosticLog[] = [];

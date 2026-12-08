@@ -15,6 +15,9 @@ export interface LibraryProfileWritePort {
   updateProfile(actorId: string, idempotencyKey: string, payload: unknown): Promise<LibraryProfileConfigurationDomainRecord>;
 }
 
+/**
+ * superadmin-libraries-profile-configuration-library-profile-update.service implementation.
+ */
 @Injectable()
 export class SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService {
   constructor(

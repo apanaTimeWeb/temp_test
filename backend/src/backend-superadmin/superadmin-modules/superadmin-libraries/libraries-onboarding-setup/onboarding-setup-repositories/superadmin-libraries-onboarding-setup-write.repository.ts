@@ -1,8 +1,12 @@
 // RESPONSIBILITY: Save immutable unlinked drafts with actor ownership and revision CAS; no provisioning.
+// FLOW: Service -> Repository -> Database
 import {randomUUID} from 'node:crypto';
 import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
 import {snapshotSetup,mapSetup,type SetupInput} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-domain/superadmin-libraries-onboarding-setup-draft-input.domain.js';
 import {active,verifySetupTx,setupColumns,type SetupTx} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-repositories/superadmin-libraries-onboarding-setup-read.repository.js';
+/**
+ * superadmin-libraries-onboarding-setup-write.repository implementation.
+ */
 export class SuperadminLibrariesOnboardingSetupWriteRepository {
  constructor(private readonly db:string){invariant(databaseName(db),'ONBOARDING.DATABASE.INVALID');}
  async save(tx:SetupTx,actor:string,id:string|null,expected:number|null,input:SetupInput):Promise<Readonly<{id:string;revision:number}>>{

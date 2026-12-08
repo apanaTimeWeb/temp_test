@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Construct the owner-local runtime candidate from real initialized host infrastructure.
 // Explicit trusted configuration only; does not register routes, seed roles, or enable redemption.
 import type {DataSource} from 'typeorm';
+import { InternalServerErrorException } from '@nestjs/common';
 import {CorePlatformPermissionEvidenceRepository} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
 import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '@/core/authorization/services/core-platform-command-policy.service.js';
 import {CoreIdempotencyTransactionRepository} from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
@@ -21,7 +22,7 @@ export interface PromotionRuntimeConfiguration {
 export async function bindSuperadminPlansPromotionsRuntime(source:DataSource,identity:VerifiedPlatformIdentityPort,redis:RedisLeaseCommandPort,config:PromotionRuntimeConfiguration,reportLeaseIssue:(code:'RELEASE_FAILED'|'LEASE_EXPIRED')=>void){
  const {masterDatabase}=config;
  const permissions=[config.command.createPermission,config.command.replacePermission,config.query.listPermission,config.query.detailPermission];
- if(!permissions.every(p=>config.platform.permissions.includes(p)))throw Error('PROMOTION.RUNTIME.PERMISSION_CONFIG_MISMATCH');
+ if(!permissions.every(p=>config.platform.permissions.includes(p)))throw new InternalServerErrorException('PROMOTION.RUNTIME.PERMISSION_CONFIG_MISMATCH');
  const transactions=await CoreIdempotencyTransactionRepository.bind(source,masterDatabase);
  const authority=new CorePlatformCommandPolicyService(identity,new CorePlatformPermissionEvidenceRepository(masterDatabase),config.platform);
  const retry=new CoreIdempotencyCommandService<WriteTransaction>(new CoreIdempotencyRedisLeaseService(redis,config.redis),transactions,reportLeaseIssue);

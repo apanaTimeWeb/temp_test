@@ -1,7 +1,11 @@
+// FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 import type { ActiveSubscribersReadStoragePort } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/contracts/core-contracts.stub.js';
 import type { SuperadminActiveSubscriberRecord } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
 
+/**
+ * superadmin-subscriptions-active-subscribers-read.repository implementation.
+ */
 @Injectable()
 export class SuperadminSubscriptionsActiveSubscribersReadRepository
   implements ActiveSubscribersReadStoragePort

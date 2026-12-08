@@ -6,6 +6,9 @@ import type { StandalonePlatformActorContext } from '@/backend-superadmin/supera
 import { SuperadminLibrariesOverviewException } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-exceptions/superadmin-libraries-overview-exceptions.js';
 import { SUPERADMIN_LIBRARIES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-constants/superadmin-libraries-overview-constants.js';
 
+/**
+ * superadmin-libraries-overview-authorization.service implementation.
+ */
 @Injectable()
 export class SuperadminLibrariesOverviewAuthorizationService {
   assertAuthorized(context: StandalonePlatformActorContext, nowMs: number = Date.now()): void {

@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import { SUPERADMIN_USERS_DIRECTORY_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-constants.js';
 import { SuperadminUsersDirectoryBulkWhatsappDispatchSchema } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-bulk-whatsapp-dispatch-request.dto.js';
@@ -6,6 +7,9 @@ import { SuperadminUsersDirectorySearchRepository } from '@/backend-superadmin/s
 import type { UsersDirectoryActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 import { SuperadminUsersDirectoryAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-authorization.service.js';
 
+/**
+ * superadmin-users-directory-bulk-whatsapp-dispatch.service implementation.
+ */
 @Injectable()
 export class SuperadminUsersDirectoryBulkWhatsappDispatchService {
   constructor(

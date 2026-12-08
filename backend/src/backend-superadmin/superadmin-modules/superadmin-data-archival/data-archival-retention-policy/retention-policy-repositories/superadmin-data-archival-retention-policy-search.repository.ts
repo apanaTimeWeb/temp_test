@@ -1,3 +1,6 @@
+/**
+ * superadmin-data-archival-retention-policy-search.repository module.
+ */
 // RESPONSIBILITY: Reserved structural artifact superadmin-data-archival-retention-policy-search.repository.ts.
 // FLOW: Renamed or reassigned from backend/src/backend-superadmin/superadmin-modules/superadmin-retention/retention-archive/archive-repositories/superadmin-retention-archive-search.repository.ts; no executable behavior.
 // STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.

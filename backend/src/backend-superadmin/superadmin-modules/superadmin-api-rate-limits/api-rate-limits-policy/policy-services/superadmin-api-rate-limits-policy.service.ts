@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { BadRequestException, ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import { z } from 'zod';
 import { SuperadminApiRateLimitsPolicyRepository } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-repositories/superadmin-api-rate-limits-policy.repository.js';
@@ -17,6 +18,9 @@ export interface ApiRateLimitPolicyRecord {
   readonly updatedAt: string;
 }
 
+/**
+ * superadmin-api-rate-limits-policy.service implementation.
+ */
 @Injectable()
 export class SuperadminApiRateLimitsPolicyService {
   private readonly repo: SuperadminApiRateLimitsPolicyRepository;

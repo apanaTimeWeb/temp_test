@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { SuperadminWebhookDeliveriesRetriesRepository } from '@/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries.repository.js';
 
@@ -10,6 +11,9 @@ export interface WebhookDeliveryRecord {
   readonly lastAttemptAt: string;
 }
 
+/**
+ * superadmin-webhook-deliveries-retries.service implementation.
+ */
 @Injectable()
 export class SuperadminWebhookDeliveriesRetriesService {
   private readonly repo: SuperadminWebhookDeliveriesRetriesRepository;

@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { ForbiddenException, Injectable } from '@nestjs/common';
 
 export interface SecurityOverviewPosture {
@@ -9,6 +10,9 @@ export interface SecurityOverviewPosture {
   readonly generatedAt: string;
 }
 
+/**
+ * superadmin-security-overview.service implementation.
+ */
 @Injectable()
 export class SuperadminSecurityOverviewService {
   getPosture(actor: { actorId: string; roleId: string; permissions: readonly string[] }): SecurityOverviewPosture {

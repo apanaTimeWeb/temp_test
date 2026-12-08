@@ -1,4 +1,9 @@
-import { Body, Controller, Headers, Post, Put } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Body, Controller, Headers, Post, Put, UseGuards, UseInterceptors } from '@nestjs/common';
+import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
+import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
+import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
 import {
   SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS,
   SUPERADMIN_FEATURES_OVERVIEW_ROUTE_PREFIX,
@@ -8,6 +13,8 @@ import { SuperadminFeaturesOverviewPlanEntitlementUpdateService } from '@/backen
 import { SuperadminFeaturesOverviewPlatformToggleService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-platform-toggle.service.js';
 import type { FeaturesOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
+@UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @Controller(SUPERADMIN_FEATURES_OVERVIEW_ROUTE_PREFIX)
 export class SuperadminFeaturesOverviewCommandController {
   constructor(
@@ -16,6 +23,7 @@ export class SuperadminFeaturesOverviewCommandController {
     private readonly simulationService: SuperadminFeaturesOverviewApiGuardSimulationService,
   ) {}
 
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @Post('toggle')
   toggle(@Headers() headers: Record<string, string | undefined>, @Body() body: unknown) {
     return this.toggleService.execute(this.extractActor(headers), body);
@@ -29,6 +37,7 @@ export class SuperadminFeaturesOverviewCommandController {
     return this.planEntitlementService.execute(this.extractActor(headers), body);
   }
 
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
   @Post('simulate-guard')
   simulateGuard(@Headers() headers: Record<string, string | undefined>, @Body() body: unknown) {
     return this.simulationService.simulate(this.extractActor(headers), body);

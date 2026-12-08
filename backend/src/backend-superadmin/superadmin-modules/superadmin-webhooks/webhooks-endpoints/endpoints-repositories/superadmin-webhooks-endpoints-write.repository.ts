@@ -1,3 +1,6 @@
+/**
+ * superadmin-webhooks-endpoints-write.repository module.
+ */
 // RESPONSIBILITY: Reserved structural artifact superadmin-webhooks-endpoints-write.repository.ts.
 // FLOW: Renamed or reassigned from backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-repositories/superadmin-webhooks-endpoints-deliveries-write.repository.ts; no executable behavior.
 // STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.

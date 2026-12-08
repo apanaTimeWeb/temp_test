@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 
@@ -27,6 +28,9 @@ export type SuperadminLibraryConfigurationDefaults = z.infer<
   typeof SuperadminLibraryConfigurationDefaultsSchema
 > & { readonly updatedAt: string };
 
+/**
+ * superadmin-settings-library-configuration.service implementation.
+ */
 @Injectable()
 export class SuperadminSettingsLibraryConfigurationService {
   private defaults: SuperadminLibraryConfigurationDefaults = {

@@ -6,6 +6,9 @@ import type { StandalonePlatformActorContext } from '@/backend-superadmin/supera
 import { SuperadminLibrariesProfileConfigurationException } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-exceptions/superadmin-libraries-profile-configuration-exceptions.js';
 import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-constants/superadmin-libraries-profile-configuration-constants.js';
 
+/**
+ * superadmin-libraries-profile-configuration-authorization.service implementation.
+ */
 @Injectable()
 export class SuperadminLibrariesProfileConfigurationAuthorizationService {
   assertAuthorized(context: StandalonePlatformActorContext, nowMs: number = Date.now()): void {

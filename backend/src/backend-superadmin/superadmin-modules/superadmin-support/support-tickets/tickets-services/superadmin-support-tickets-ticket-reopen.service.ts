@@ -1,3 +1,6 @@
+/**
+ * superadmin-support-tickets-ticket-reopen.service module.
+ */
 // RESPONSIBILITY: Reserve the proposed conditional implementation artifact path superadmin-support-tickets-ticket-reopen.service.ts.
 // FLOW: No runtime execution or registration. Implement only after applicability, ownership and contracts are verified.
 // STRUCTURAL_RESERVATION_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.

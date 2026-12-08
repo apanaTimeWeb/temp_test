@@ -1,3 +1,6 @@
+/**
+ * superadmin-webhooks-endpoints-webhook-endpoint-list-query.service module.
+ */
 // RESPONSIBILITY: Reserved structural artifact superadmin-webhooks-endpoints-webhook-endpoint-list-query.service.ts.
 // FLOW: Renamed or reassigned from backend/src/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints-deliveries/endpoints-deliveries-services/superadmin-webhooks-endpoints-deliveries-webhook-endpoint-list-query.service.ts; no executable behavior.
 // STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.

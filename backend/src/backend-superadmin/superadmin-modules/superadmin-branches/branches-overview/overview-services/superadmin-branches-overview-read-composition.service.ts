@@ -1,3 +1,6 @@
+/**
+ * superadmin-branches-overview-read-composition.service module.
+ */
 // RESPONSIBILITY: Bind owner read orchestration to the shared tenant lease and context-backed authorization.
 // FLOW: Host provides already-authorized request context, real permission adapter, registry and routed pool.
 import {TenantReadTransactionLease,type ReadContext,type ReadRegistry,type ReadRouter} from '@/core/database/tenant-read-transaction.js';

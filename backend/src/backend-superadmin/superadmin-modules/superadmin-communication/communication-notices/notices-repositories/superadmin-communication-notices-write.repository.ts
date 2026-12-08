@@ -1,9 +1,13 @@
 // RESPONSIBILITY: Conditional metadata-only CAS persistence; deployed migration still blocks writes until owner activation.
+// FLOW: Service -> Repository -> Database
 import {randomUUID} from 'node:crypto';
 import {databaseName,invariant} from '@/core/database/database-policy.js';
 import type {NoticeMetadata} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-metadata.domain.js';
 import {mapNotice,noticeId,revision,snapshotMetadata,type NoticeSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-snapshot.domain.js';
 import {active,noticeColumns,verifyNoticeTransaction,type NoticeTransaction} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-transaction.repository.js';
+/**
+ * superadmin-communication-notices-write.repository implementation.
+ */
 export class SuperadminCommunicationNoticesWriteRepository {
  constructor(private readonly masterDatabase:string){invariant(databaseName(masterDatabase),'NOTICES.DATABASE.INVALID');}
  async create(tx:NoticeTransaction,actorId:unknown,input:NoticeMetadata):Promise<Readonly<NoticeSnapshot>>{

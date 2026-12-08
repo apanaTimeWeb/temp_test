@@ -15,6 +15,9 @@ export interface ManagerTransferWritePort {
   transferManager(actorId: string, idempotencyKey: string, payload: unknown): Promise<BranchOverviewDomainRecord>;
 }
 
+/**
+ * superadmin-branches-overview-manager-transfer.service implementation.
+ */
 @Injectable()
 export class SuperadminBranchesOverviewManagerTransferService {
   constructor(

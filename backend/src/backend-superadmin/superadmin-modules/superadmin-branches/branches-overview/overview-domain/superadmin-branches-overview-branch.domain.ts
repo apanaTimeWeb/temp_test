@@ -1,3 +1,4 @@
+import { InternalServerErrorException } from '@nestjs/common';
 // RESPONSIBILITY: Pure branch directory state; owner-derived metrics are not persisted here.
 export type BranchStatus='active'|'suspended'|'deactivated'|'closed';
 export interface Branch {
@@ -6,6 +7,6 @@ export interface Branch {
   capacity:number|null;status:BranchStatus;revision:number;createdAt:Date;updatedAt:Date;deletedAt:Date|null;
 }
 export function validateBranchStatus(v:unknown):BranchStatus {
-  if(v!=='active'&&v!=='suspended'&&v!=='deactivated'&&v!=='closed')throw new Error('BRANCH.STATUS.INVALID');
+  if(v!=='active'&&v!=='suspended'&&v!=='deactivated'&&v!=='closed')throw new InternalServerErrorException('BRANCH.STATUS.INVALID');
   return v;
 }

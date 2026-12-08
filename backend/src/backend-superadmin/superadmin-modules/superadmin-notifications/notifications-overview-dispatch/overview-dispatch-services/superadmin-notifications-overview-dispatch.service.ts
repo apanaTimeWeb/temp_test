@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -39,6 +40,9 @@ export interface NotificationDispatchRecord {
   readonly createdAt: string;
 }
 
+/**
+ * superadmin-notifications-overview-dispatch.service implementation.
+ */
 @Injectable()
 export class SuperadminNotificationsOverviewDispatchService {
   private readonly dispatches = new Map<string, NotificationDispatchRecord>();

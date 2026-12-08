@@ -1,6 +1,12 @@
-import { Controller, Get, Headers } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Controller, Get, Headers, Query, UseGuards } from '@nestjs/common';
+import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
+import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
+import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminAnalyticsUsageReportsService } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-services/superadmin-analytics-usage-reports.service.js';
 
+@UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @Controller('superadmin/analytics/usage-reports')
 export class SuperadminAnalyticsUsageReportsController {
   constructor(private readonly service: SuperadminAnalyticsUsageReportsService) {}

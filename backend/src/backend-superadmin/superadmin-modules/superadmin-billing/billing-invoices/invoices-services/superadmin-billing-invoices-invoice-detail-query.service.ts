@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
 import type { SuperadminBillingInvoicesInvoiceDetailResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-invoice-detail-response.dto.js';
@@ -10,6 +11,9 @@ import { SuperadminBillingInvoicesSearchRepository } from '@/backend-superadmin/
 import type { SuperadminBillingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
 
+/**
+ * superadmin-billing-invoices-invoice-detail-query.service implementation.
+ */
 @Injectable()
 export class SuperadminBillingInvoicesInvoiceDetailQueryService {
   constructor(

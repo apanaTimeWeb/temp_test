@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import { SUPERADMIN_USAGE_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-constants/superadmin-usage-overview-constants.js';
 import type { SuperadminUsageOverviewLibraryUsageDetailResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-dto/superadmin-usage-overview-library-usage-detail-response.dto.js';
@@ -10,6 +11,9 @@ import { SuperadminUsageOverviewSearchRepository } from '@/backend-superadmin/su
 import type { UsageOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
 import { SuperadminUsageOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-authorization.service.js';
 
+/**
+ * superadmin-usage-overview-library-usage-detail-query.service implementation.
+ */
 @Injectable()
 export class SuperadminUsageOverviewLibraryUsageDetailQueryService {
   constructor(

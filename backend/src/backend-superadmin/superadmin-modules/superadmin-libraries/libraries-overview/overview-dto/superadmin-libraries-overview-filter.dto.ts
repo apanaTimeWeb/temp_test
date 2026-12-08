@@ -1,22 +1,23 @@
 // Parse directory pagination before passing it to the authorized library runtime.
 import { parseNumberedPage } from '@/core/utils/pagination.utils.js';
+import { InternalServerErrorException } from '@nestjs/common';
 
 export function parseLibraryDirectoryQuery(query: unknown): Readonly<{ page: number; limit: number }> {
   const pagination = parseNumberedPage(query);
-  if (pagination.page > 10_000) throw new Error('VALIDATION.DTO.FAILED');
+  if (pagination.page > 10_000) throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
   return pagination;
 }
 
 /** Parse the filter labels emitted by the library screen. Owner search requires a separate grant. */
 export function parseLibraryPlanDirectoryQuery(input: unknown) {
   if (!input || typeof input !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(input))) {
-    throw new Error('VALIDATION.DTO.FAILED');
+    throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
   }
   const values = new Map<string, string>();
   for (const key of Reflect.ownKeys(input)) {
     const field = Object.getOwnPropertyDescriptor(input, key);
     if (typeof key !== 'string' || !['page','limit','search','plan','status'].includes(key) || typeof field?.value !== 'string') {
-      throw new Error('VALIDATION.DTO.FAILED');
+      throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
     }
     values.set(key, field.value);
   }
@@ -28,9 +29,9 @@ export function parseLibraryPlanDirectoryQuery(input: unknown) {
     const raw = (values.get(key) ?? 'all').toLowerCase();
     if (raw === 'all') return null;
     const value = allowed.get(raw);
-    if (!value) throw new Error('VALIDATION.DTO.FAILED');
+    if (!value) throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
     return value;
   }
-  if (search.length > 30 || /[\u0000-\u001f\u007f\uD800-\uDFFF]/u.test(search)) throw new Error('VALIDATION.DTO.FAILED');
+  if (search.length > 30 || /[\u0000-\u001f\u007f\uD800-\uDFFF]/u.test(search)) throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
   return { ...page, filter: { search: search.trim(), planTier: label('plan',tiers), status: label('status',statuses), includeOwner: Boolean(search.trim()) } };
 }

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Owner-local approved metadata command integration; no Nest route registered.
+// FLOW: Controller -> Service -> Repository
 // Security, lifecycle, audit, outbox and durable replay share the same PostgreSQL transaction.
 import {isIP} from 'node:net';
+import { InternalServerErrorException } from '@nestjs/common';
 import {CoreAuditAppendRepository} from '@/core/audit/repositories/core-audit-append.repository.js';
 import type {AuditProjectionPolicy} from '@/core/audit/domain/core-audit-projection.domain.js';
 import type {CorePlatformCommandPolicyService} from '@/core/authorization/services/core-platform-command-policy.service.js';
@@ -29,16 +31,19 @@ function auditValue(value:PlanSnapshot|null):unknown {
 }
 function readContext(value:TrustedPlanRequest):Readonly<TrustedPlanRequest>{
  const actorId=own(value,'actorId',err),accessToken=own(value,'accessToken',err),requestId=own(value,'requestId',err),ipAddress=own(value,'ipAddress',err);
- if(!uuid(actorId)||!uuid(requestId)||typeof accessToken!=='string'||accessToken.length===0||accessToken.length>16384||(ipAddress!==null&&(typeof ipAddress!=='string'||isIP(ipAddress)===0||ipAddress.includes('%'))))throw Error(err);
+ if(!uuid(actorId)||!uuid(requestId)||typeof accessToken!=='string'||accessToken.length===0||accessToken.length>16384||(ipAddress!==null&&(typeof ipAddress!=='string'||isIP(ipAddress)===0||ipAddress.includes('%'))))throw new InternalServerErrorException(err);
  return Object.freeze({actorId,accessToken,requestId,ipAddress});
 }
+/**
+ * superadmin-plans-pricing-catalog-activation.service implementation.
+ */
 export class SuperadminPlansPricingCatalogActivationService {
  private readonly audit:CoreAuditAppendRepository;
  private readonly scopeKey:string;private readonly createPermission:string;private readonly replacePermission:string;private readonly currencies:ReadonlySet<string>;
  constructor(masterDatabase:string,private readonly repository:Repository,private readonly authority:Pick<CorePlatformCommandPolicyService,'authorize'>,private readonly retry:Pick<CoreIdempotencyCommandService<WriteTransaction>,'runOwnerPrepared'>,private readonly outbox:Pick<CoreResourceChangeOutboxRepository,'append'>,private readonly dependencies:PlanDependencyEvidence,config:PlanActivationConfiguration){
   const {scopeKey,createPermission,replacePermission,currencies}=config;
   const permission=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(v);
-  if(!uuid(scopeKey)||!permission(createPermission)||!permission(replacePermission)||createPermission===replacePermission||!Array.isArray(currencies)||currencies.length===0||currencies.length>256||!currencies.every(c=>typeof c==='string'&&/^[A-Z]{3}$/.test(c))||new Set(currencies).size!==currencies.length)throw Error(err);
+  if(!uuid(scopeKey)||!permission(createPermission)||!permission(replacePermission)||createPermission===replacePermission||!Array.isArray(currencies)||currencies.length===0||currencies.length>256||!currencies.every(c=>typeof c==='string'&&/^[A-Z]{3}$/.test(c))||new Set(currencies).size!==currencies.length)throw new InternalServerErrorException(err);
   this.scopeKey=scopeKey;this.createPermission=createPermission;this.replacePermission=replacePermission;this.currencies=new Set(currencies);
   this.audit=new CoreAuditAppendRepository(masterDatabase,projection);
  }
@@ -46,7 +51,7 @@ export class SuperadminPlansPricingCatalogActivationService {
   return this.run('CREATE',request,key,input,null,null);
  }
  async replace(request:TrustedPlanRequest,id:unknown,ifMatch:unknown,key:unknown,input:unknown):Promise<IdempotencyReplay<Readonly<MutationResponse>>>{
-  if(!uuid(id))throw Error(err);
+  if(!uuid(id))throw new InternalServerErrorException(err);
   return this.run('REPLACE',request,key,input,id,parsePlanIfMatch(ifMatch));
  }
  private async run(operation:Operation,request:TrustedPlanRequest,key:unknown,input:unknown,id:string|null,expectedRevision:number|null):Promise<IdempotencyReplay<Readonly<MutationResponse>>>{
@@ -55,7 +60,7 @@ export class SuperadminPlansPricingCatalogActivationService {
   const permission=operation==='CREATE'?this.createPermission:this.replacePermission;
   const eventType=operation==='CREATE'?'PLANS.PRICING_PLAN.CREATED':'PLANS.PRICING_PLAN.UPDATED';
   let result:IdempotencyReplay<Readonly<MutationResponse>>|undefined,roleId:string|undefined,persisted:PlanSnapshot|undefined;
-  const active=(tx:WriteTransaction)=>{if(tx.queryRunner?.isTransactionActive!==true)throw Error('PLANS.COMMAND.TRANSACTION_REQUIRED');};
+  const active=(tx:WriteTransaction)=>{if(tx.queryRunner?.isTransactionActive!==true)throw new InternalServerErrorException('PLANS.COMMAND.TRANSACTION_REQUIRED');};
   // Reuse the original command path and fingerprint to avoid duplicate legacy operations.
   const command=new SuperadminPlansPricingCatalogWriteService(this.repository,{
    authorize:async target=>({allowed:true,actorId:context.actorId,scopeKey:this.scopeKey,requestId:context.requestId,operation:target.operation,resourceId:target.id})
@@ -74,7 +79,7 @@ export class SuperadminPlansPricingCatalogActivationService {
       const receipt=await work(tx);
       const saved=persisted;
       active(tx);
-      if(!saved||saved.id!==receipt.id||saved.revision!==receipt.revision||!matchesPlanWireSnapshot(saved,candidate,id,revision))throw Error('PLANS.ACTIVATION.PERSISTED_STATE_MISMATCH');
+      if(!saved||saved.id!==receipt.id||saved.revision!==receipt.revision||!matchesPlanWireSnapshot(saved,candidate,id,revision))throw new InternalServerErrorException('PLANS.ACTIVATION.PERSISTED_STATE_MISMATCH');
       return {statusCode,body:{success:true,message,data:{...saved},requestId:context.requestId,statusCode}};
      },
      responsePolicy:{approve:response=>{
@@ -85,7 +90,7 @@ export class SuperadminPlansPricingCatalogActivationService {
      }}
     });
     const data=own(result.value.body,'data',err),receiptId=own(data,'id',err),receiptRevision=own(data,'revision',err);
-    if(!uuid(receiptId)||receiptRevision!==revision)throw Error(err);
+    if(!uuid(receiptId)||receiptRevision!==revision)throw new InternalServerErrorException(err);
     return Object.freeze({id:receiptId,revision}) as WriteReceipt;
    }
   },{
@@ -104,7 +109,7 @@ export class SuperadminPlansPricingCatalogActivationService {
     if(!roleId)return false;
     const after=await this.repository.lockCurrent(tx,state.receipt.id,state.receipt.revision);
     active(tx);
-    if(!matchesPlanWireSnapshot(after,state.candidate,state.target.id,state.receipt.revision))throw Error('PLANS.ACTIVATION.PERSISTED_STATE_MISMATCH');
+    if(!matchesPlanWireSnapshot(after,state.candidate,state.target.id,state.receipt.revision))throw new InternalServerErrorException('PLANS.ACTIVATION.PERSISTED_STATE_MISMATCH');
     // Store the stable role ID obtained from locked database evidence, not a client role claim.
     await this.audit.append(tx,{actorId:context.actorId,actorRole:'role.'+roleId,operation:state.target.operation,resourceType:'PRICING_PLAN',resourceId:after.id,requestId:context.requestId,libraryId:null,ipAddress:context.ipAddress,oldValue:auditValue(state.current),newValue:auditValue(after)});
     active(tx);
@@ -113,7 +118,7 @@ export class SuperadminPlansPricingCatalogActivationService {
    }
   });
   if(operation==='CREATE')await command.create(key,draft);else await command.replace(id,expectedRevision,key,draft);
-  if(!result)throw Error(err);
+  if(!result)throw new InternalServerErrorException(err);
   return result;
  }
 }

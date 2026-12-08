@@ -1,4 +1,8 @@
-import { Body, Controller, Headers, Param, Patch, Post, Put } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Body, Controller, Headers, Param, Patch, Post, Put, UseGuards } from '@nestjs/common';
+import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
+import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
+import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import {
   SUPERADMIN_BILLING_INVOICES_PERMISSIONS,
   SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX,
@@ -9,6 +13,8 @@ import { SuperadminBillingInvoicesInvoiceUpdateService } from '@/backend-superad
 import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-payment-failure-policy-update.service.js';
 import type { SuperadminBillingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
+@UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @Controller(SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX)
 export class SuperadminBillingInvoicesCommandController {
   constructor(

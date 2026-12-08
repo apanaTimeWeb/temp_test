@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { Injectable, Optional } from '@nestjs/common';
 import {
   createFeaturesOverviewCoreStubs,
@@ -20,6 +21,9 @@ import type {
 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 import { SuperadminFeaturesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-authorization.service.js';
 
+/**
+ * superadmin-features-overview-plan-entitlement-update.service implementation.
+ */
 @Injectable()
 export class SuperadminFeaturesOverviewPlanEntitlementUpdateService {
   private readonly stubs = createFeaturesOverviewCoreStubs();

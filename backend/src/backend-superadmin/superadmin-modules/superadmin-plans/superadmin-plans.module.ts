@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Explicit host composition of both autonomous Plans leaves; never auto-register routes.
-import {Module,type DynamicModule} from '@nestjs/common';
+import { InternalServerErrorException, Module, type DynamicModule } from '@nestjs/common';
 import type {DataSource} from 'typeorm';
 import {CorePlatformAccessTokenService,type JwtVerifyPort,type PlatformTokenConfig} from '@/core/identity/services/core-platform-access-token.service.js';
 import {CorePlatformRateLimitService,type RateTier} from '@/core/http/services/core-platform-rate-limit.service.js';
@@ -16,7 +16,7 @@ export interface PlansModuleConfiguration{readonly identity:PlatformTokenConfig;
 @Module({})
 export class SuperadminPlansModule {
  static async register(source:DataSource,jwt:JwtVerifyPort,client:IoredisCommandClient,config:PlansModuleConfiguration,dependency:PlanDependencyEvidence,reportLeaseIssue:(code:'RELEASE_FAILED'|'LEASE_EXPIRED')=>void):Promise<DynamicModule>{
-  if(config.catalog.masterDatabase!==config.promotions.masterDatabase||config.catalog.command.scopeKey!==config.promotions.command.scopeKey||config.catalog.redis.namespace!==config.promotions.redis.namespace)throw Error('PLANS.HOST.CONFIG_MISMATCH');
+  if(config.catalog.masterDatabase!==config.promotions.masterDatabase||config.catalog.command.scopeKey!==config.promotions.command.scopeKey||config.catalog.redis.namespace!==config.promotions.redis.namespace)throw new InternalServerErrorException('PLANS.HOST.CONFIG_MISMATCH');
   const redis=new CoreIoredisCommandAdapter(client);
   const identity=new CorePlatformAccessTokenService(jwt,config.identity),request=new CorePlatformRequestService(identity,new CorePlatformRateLimitService(redis,config.rate));
   const catalog=await bindSuperadminPlansPricingCatalogRuntime(source,identity,redis,config.catalog,reportLeaseIssue,dependency),promotions=await bindSuperadminPlansPromotionsRuntime(source,identity,redis,config.promotions,reportLeaseIssue);

@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { BadRequestException, ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import { z } from 'zod';
 import { SuperadminUsersSecurityAccountsGovernanceRepository } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-repositories/superadmin-users-security-accounts-governance.repository.js';
@@ -18,6 +19,9 @@ export const SuperadminAccountTempElevationSchema = z
   })
   .strict();
 
+/**
+ * superadmin-users-security-accounts-governance.service implementation.
+ */
 @Injectable()
 export class SuperadminUsersSecurityAccountsGovernanceService {
   private readonly repo: SuperadminUsersSecurityAccountsGovernanceRepository;

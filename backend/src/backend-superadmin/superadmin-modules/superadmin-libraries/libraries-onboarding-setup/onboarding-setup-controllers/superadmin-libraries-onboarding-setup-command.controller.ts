@@ -2,12 +2,14 @@
 // FLOW: HTTP POST/PUT -> superadmin-libraries-onboarding-setup-command.controller.ts -> OnboardingSaveService.
 
 import { Body, Controller, Headers, Post, Req, UseGuards, UseFilters } from '@nestjs/common';
+import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { CorePlatformJwtGuard } from '@/core/identity/guards/core-platform-jwt.guard.js';
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 import { SuperadminLibrariesOnboardingSetupOnboardingSaveService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-onboarding-save.service.js';
 import type { OnboardingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-authorization.service.js';
 import type { SuperadminLibrariesOnboardingSetupCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-dto/superadmin-libraries-onboarding-setup-command-response.dto.js';
 
+@Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @Controller('api/v1/superadmin/libraries/onboarding')
 @UseGuards(CorePlatformJwtGuard)
 @UseFilters(CoreApiExceptionFilter)

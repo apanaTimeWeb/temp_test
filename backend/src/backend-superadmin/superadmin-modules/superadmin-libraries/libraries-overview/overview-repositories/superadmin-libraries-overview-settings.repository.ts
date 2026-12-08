@@ -1,3 +1,4 @@
+// FLOW: Service -> Repository -> Database
 ﻿import { invariant } from '@/core/database/database-policy.js';
 import type { LibraryReceipt, LibraryTx } from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
 import type { DirectoryCommand } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-library-update-request.dto.js';

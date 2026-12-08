@@ -1,6 +1,10 @@
+// FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 import type { SuperadminDirectoryUserRecord } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 
+/**
+ * superadmin-users-directory-search.repository implementation.
+ */
 @Injectable()
 export class SuperadminUsersDirectorySearchRepository {
   private readonly records = new Map<string, SuperadminDirectoryUserRecord>();

@@ -1,5 +1,9 @@
+// FLOW: Controller -> Service -> Repository
 import { ForbiddenException, Injectable } from '@nestjs/common';
 
+/**
+ * superadmin-analytics-platform-reports.service implementation.
+ */
 @Injectable()
 export class SuperadminAnalyticsPlatformReportsService {
   getReport(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {

@@ -1,7 +1,11 @@
+// FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 import type { OutstandingRevenueReadPort } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/contracts/core-contracts.stub.js';
 import type { OutstandingRevenueBucketRecord } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-types/superadmin-billing-outstanding-revenue-reports-types.js';
 
+/**
+ * superadmin-billing-outstanding-revenue-reports-read.repository implementation.
+ */
 @Injectable()
 export class SuperadminBillingOutstandingRevenueReportsReadRepository
   implements OutstandingRevenueReadPort

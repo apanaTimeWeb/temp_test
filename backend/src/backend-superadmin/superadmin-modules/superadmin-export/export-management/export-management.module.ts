@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
-import { SuperadminExportManagementQueryController, SuperadminExportManagementCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-controllers/superadmin-export-management.controller.js';
+import { SuperadminExportManagementQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-controllers/superadmin-export-management-query.controller.js';
+import { SuperadminExportManagementCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-controllers/superadmin-export-management-command.controller.js';
 import { SuperadminExportManagementService } from '@/backend-superadmin/superadmin-modules/superadmin-export/export-management/management-services/superadmin-export-management.service.js';
 
 @Module({

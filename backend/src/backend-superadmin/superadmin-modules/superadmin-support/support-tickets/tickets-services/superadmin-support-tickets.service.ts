@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import {
   BadRequestException,
   ForbiddenException,
@@ -57,6 +58,9 @@ export const SuperadminSupportTicketTransitionSchema = z
   })
   .strict();
 
+/**
+ * superadmin-support-tickets.service implementation.
+ */
 @Injectable()
 export class SuperadminSupportTicketsService {
   private readonly tickets = new Map<string, SupportTicketRecord>();

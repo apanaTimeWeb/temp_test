@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -20,6 +21,9 @@ export interface WebhookEndpointRecord {
   readonly createdAt: string;
 }
 
+/**
+ * superadmin-webhooks-endpoints.service implementation.
+ */
 @Injectable()
 export class SuperadminWebhooksEndpointsService {
   private readonly endpoints = new Map<string, WebhookEndpointRecord>();

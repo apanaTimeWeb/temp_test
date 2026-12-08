@@ -1,7 +1,11 @@
+// FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import { SuperadminUsersDirectoryForbiddenException } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-exceptions/superadmin-users-directory-exceptions.js';
 import type { UsersDirectoryActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 
+/**
+ * superadmin-users-directory-authorization.service implementation.
+ */
 @Injectable()
 export class SuperadminUsersDirectoryAuthorizationService {
   assertAuthorized(actor: UsersDirectoryActorContext, requiredPermission: string): void {

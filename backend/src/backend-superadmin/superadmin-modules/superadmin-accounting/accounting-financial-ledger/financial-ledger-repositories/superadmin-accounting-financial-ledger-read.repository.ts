@@ -1,3 +1,4 @@
+// FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 
 export interface AccountingLedgerJournalSummary {
@@ -11,6 +12,9 @@ export interface AccountingLedgerJournalSummary {
   readonly postedAt: string;
 }
 
+/**
+ * superadmin-accounting-financial-ledger-read.repository implementation.
+ */
 @Injectable()
 export class SuperadminAccountingFinancialLedgerReadRepository {
   private journals: AccountingLedgerJournalSummary[] = [];

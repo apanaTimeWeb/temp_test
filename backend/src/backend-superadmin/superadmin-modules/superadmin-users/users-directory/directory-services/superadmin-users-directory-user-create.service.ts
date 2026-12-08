@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { Injectable, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import {
@@ -22,6 +23,9 @@ import type {
 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 import { SuperadminUsersDirectoryAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-authorization.service.js';
 
+/**
+ * superadmin-users-directory-user-create.service implementation.
+ */
 @Injectable()
 export class SuperadminUsersDirectoryUserCreateService {
   private readonly stubs = createUsersDirectoryCoreStubs();

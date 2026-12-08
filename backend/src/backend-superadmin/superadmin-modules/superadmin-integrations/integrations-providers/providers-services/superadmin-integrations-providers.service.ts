@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 
@@ -16,6 +17,9 @@ export interface IntegrationProviderRecord {
   readonly updatedAt: string;
 }
 
+/**
+ * superadmin-integrations-providers.service implementation.
+ */
 @Injectable()
 export class SuperadminIntegrationsProvidersService {
   private readonly providers = new Map<string, IntegrationProviderRecord>();

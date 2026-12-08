@@ -17,6 +17,9 @@ export interface OnboardingStateWritePort {
   saveStep(actorId: string, idempotencyKey: string, payload: unknown): Promise<OnboardingSetupDomainRecord>;
 }
 
+/**
+ * superadmin-libraries-onboarding-setup-onboarding-save.service implementation.
+ */
 @Injectable()
 export class SuperadminLibrariesOnboardingSetupOnboardingSaveService {
   constructor(

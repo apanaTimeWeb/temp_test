@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import { SuperadminNotificationsUsageRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-usage/usage-repositories/superadmin-notifications-usage.repository.js';
 
@@ -9,6 +10,9 @@ export interface NotificationChannelUsageSummary {
   readonly generatedAt: string;
 }
 
+/**
+ * superadmin-notifications-usage.service implementation.
+ */
 @Injectable()
 export class SuperadminNotificationsUsageService {
   private readonly repo: SuperadminNotificationsUsageRepository;

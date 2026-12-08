@@ -1,3 +1,4 @@
+// FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 
 export interface NotificationDeliveryLogEntityRecord {
@@ -8,6 +9,9 @@ export interface NotificationDeliveryLogEntityRecord {
   readonly sentAt: string;
 }
 
+/**
+ * superadmin-notifications-delivery-logs.repository implementation.
+ */
 @Injectable()
 export class SuperadminNotificationsDeliveryLogsRepository {
   private logs: NotificationDeliveryLogEntityRecord[] = [];

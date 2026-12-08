@@ -16,6 +16,9 @@ export interface LibraryProfileReadPort {
   findByActorId(actorId: string): Promise<LibraryProfileConfigurationDomainRecord | null>;
 }
 
+/**
+ * superadmin-libraries-profile-configuration-library-profile-query.service implementation.
+ */
 @Injectable()
 export class SuperadminLibrariesProfileConfigurationLibraryProfileQueryService {
   constructor(

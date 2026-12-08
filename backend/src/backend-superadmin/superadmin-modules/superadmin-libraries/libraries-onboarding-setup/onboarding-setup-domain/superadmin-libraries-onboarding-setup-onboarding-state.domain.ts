@@ -1,3 +1,4 @@
+import { InternalServerErrorException } from '@nestjs/common';
 // RESPONSIBILITY: Pure onboarding draft and exact INR minor-unit conversion, no operational writes.
 export interface ShiftDraft { name:string; start:string; end:string }
 export interface PlanDraft { name:string; days:number; priceMinor:string; currency:'INR' }
@@ -6,7 +7,7 @@ export interface OnboardingDraft {
   seatCount:number; seatPrefix:string; shiftDraft:ShiftDraft[]; planDraft:PlanDraft[]; workflowView:'overview'; revision:number;
   createdAt:Date; updatedAt:Date; deletedAt:Date|null;
 }
-function check(ok:unknown):asserts ok {if(!ok)throw new Error('ONBOARDING.DRAFT.INVALID');}
+function check(ok:unknown):asserts ok {if(!ok)throw new InternalServerErrorException('ONBOARDING.DRAFT.INVALID');}
 const bounded=(v:unknown,min:number,max:number):v is string=>typeof v==='string'&&v.trim().length>=min&&v.length<=max;
 const clock=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
 export function toMinorUnits(price:number):string {

@@ -1,9 +1,13 @@
 // RESPONSIBILITY: Owner-local persisted draft evidence for advisory promotion quotes. No posting or eligibility grant.
+// FLOW: Service -> Repository -> Database
 import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
 export interface DraftBasisTransaction {readonly queryRunner?:{readonly isTransactionActive:boolean}|null;query(sql:string,parameters?:unknown[]):Promise<unknown>}
 export interface InvoicePromotionBasis {readonly invoiceId:string;readonly libraryId:string;readonly subscriptionId:string;readonly revision:number;readonly subtotalMinor:string;readonly currency:string}
 const max=9223372036854775807n;
 const minor=(v:unknown):v is string=>typeof v==='string'&&/^(0|[1-9][0-9]{0,18})$/.test(v)&&BigInt(v)<=max;
+/**
+ * superadmin-billing-invoices-promotion-basis.repository implementation.
+ */
 export class SuperadminBillingInvoicesPromotionBasisRepository {
  constructor(private readonly masterDatabase:string){invariant(databaseName(masterDatabase),'BILLING.QUOTE.DATABASE_INVALID');}
  async lockDraftBasis(tx:DraftBasisTransaction,invoiceId:string,libraryId:string,revision:number):Promise<Readonly<InvoicePromotionBasis>>{

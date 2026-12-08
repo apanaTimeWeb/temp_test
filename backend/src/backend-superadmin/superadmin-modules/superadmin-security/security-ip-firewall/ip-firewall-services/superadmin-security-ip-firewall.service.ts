@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -18,6 +19,9 @@ export interface IpFirewallRuleRecord {
   readonly createdAt: string;
 }
 
+/**
+ * superadmin-security-ip-firewall.service implementation.
+ */
 @Injectable()
 export class SuperadminSecurityIpFirewallService {
   private readonly rules = new Map<string, IpFirewallRuleRecord>();

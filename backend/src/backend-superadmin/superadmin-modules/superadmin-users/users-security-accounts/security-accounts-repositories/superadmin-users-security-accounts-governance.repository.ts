@@ -1,3 +1,4 @@
+// FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 
 export interface LockedAccountEntry {
@@ -13,6 +14,9 @@ export interface TempElevationEntry {
   readonly justification: string;
 }
 
+/**
+ * superadmin-users-security-accounts-governance.repository implementation.
+ */
 @Injectable()
 export class SuperadminUsersSecurityAccountsGovernanceRepository {
   private readonly lockedAccounts = new Map<string, LockedAccountEntry>();

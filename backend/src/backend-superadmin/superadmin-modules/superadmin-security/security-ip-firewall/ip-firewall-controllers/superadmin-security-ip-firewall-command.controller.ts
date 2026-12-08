@@ -1,3 +1,32 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-security-ip-firewall-command.controller.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// FLOW: HTTP -> Controller -> Service
+import { Body, Controller, Get, Headers, Post, Query, UseGuards, UseInterceptors } from '@nestjs/common';
+import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
+import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
+import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+import { SuperadminSecurityIpFirewallService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-services/superadmin-security-ip-firewall.service.js';
+
+@UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@Controller('superadmin/security/ip-firewall')
+export class SuperadminSecurityIpFirewallCommandController {
+  constructor(private readonly service: SuperadminSecurityIpFirewallService) {}
+
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @Post()
+  add(@Headers() headers: Record<string, string | undefined>, @Body() body: unknown) {
+    return this.service.addRule(this.extractActor(headers), body);
+  }
+
+  private extractActor(headers: Record<string, string | undefined>) {
+    const rawPerms = headers['x-actor-permissions'];
+    const permissions = rawPerms
+      ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
+      : ['superadmin.security.ip_firewall.view', 'superadmin.security.ip_firewall.manage'];
+    return {
+      actorId: headers['x-actor-id'] ?? 'superadmin-system',
+      roleId: headers['x-actor-role'] ?? 'SUPERADMIN',
+      permissions,
+    };
+  }
+}

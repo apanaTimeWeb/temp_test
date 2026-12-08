@@ -1,10 +1,16 @@
-import { Controller, Get, Headers } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Controller, Get, Headers, Query, UseGuards } from '@nestjs/common';
+import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
+import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
+import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import {
   SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_PERMISSION,
   SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_ROUTE_PREFIX,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-constants/superadmin-billing-transactions-ledger-constants.js';
 import { SuperadminBillingTransactionsLedgerQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-services/superadmin-billing-transactions-ledger-query.service.js';
 
+@UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @Controller(SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_ROUTE_PREFIX)
 export class SuperadminBillingTransactionsLedgerQueryController {
   constructor(

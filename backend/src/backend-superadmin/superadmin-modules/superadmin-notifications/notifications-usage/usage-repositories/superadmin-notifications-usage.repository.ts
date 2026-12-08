@@ -1,3 +1,4 @@
+// FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 
 export interface NotificationChannelUsageRecord {
@@ -8,6 +9,9 @@ export interface NotificationChannelUsageRecord {
   readonly generatedAt: string;
 }
 
+/**
+ * superadmin-notifications-usage.repository implementation.
+ */
 @Injectable()
 export class SuperadminNotificationsUsageRepository {
   getSummary(): NotificationChannelUsageRecord {

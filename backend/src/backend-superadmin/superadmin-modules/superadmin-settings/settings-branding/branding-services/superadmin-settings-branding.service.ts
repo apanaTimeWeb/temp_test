@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 
@@ -16,6 +17,9 @@ export type SuperadminSettingsBrandingState = z.infer<typeof SuperadminSettingsB
   readonly updatedAt: string;
 };
 
+/**
+ * superadmin-settings-branding.service implementation.
+ */
 @Injectable()
 export class SuperadminSettingsBrandingService {
   private state: SuperadminSettingsBrandingState = {

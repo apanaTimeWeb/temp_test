@@ -1,6 +1,10 @@
+// FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 import type { TenantModuleOverrideRecord } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-types/superadmin-features-tenant-overrides-types.js';
 
+/**
+ * superadmin-features-tenant-overrides-search.repository implementation.
+ */
 @Injectable()
 export class SuperadminFeaturesTenantOverridesSearchRepository {
   private readonly records = new Map<string, TenantModuleOverrideRecord>();

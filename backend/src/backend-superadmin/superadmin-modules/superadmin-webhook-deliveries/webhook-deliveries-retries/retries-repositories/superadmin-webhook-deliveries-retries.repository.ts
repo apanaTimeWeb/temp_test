@@ -1,3 +1,4 @@
+// FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 
 export interface WebhookDeliveryEntityRecord {
@@ -9,6 +10,9 @@ export interface WebhookDeliveryEntityRecord {
   readonly lastAttemptAt: string;
 }
 
+/**
+ * superadmin-webhook-deliveries-retries.repository implementation.
+ */
 @Injectable()
 export class SuperadminWebhookDeliveriesRetriesRepository {
   private readonly deliveries = new Map<string, WebhookDeliveryEntityRecord>();

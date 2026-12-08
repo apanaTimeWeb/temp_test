@@ -6,6 +6,9 @@ import type { StandalonePlatformActorContext } from '@/backend-superadmin/supera
 import { SuperadminBranchesOverviewException } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
 import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-constants/superadmin-branches-overview-constants.js';
 
+/**
+ * superadmin-branches-overview-authorization.service implementation.
+ */
 @Injectable()
 export class SuperadminBranchesOverviewAuthorizationService {
   assertAuthorized(context: StandalonePlatformActorContext, nowMs: number = Date.now()): void {

@@ -1,7 +1,11 @@
+// FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import { SuperadminUsageQuotaRequestsForbiddenException } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-exceptions/superadmin-usage-quota-requests-exceptions.js';
 import type { QuotaRequestsActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
 
+/**
+ * superadmin-usage-quota-requests-authorization.service implementation.
+ */
 @Injectable()
 export class SuperadminUsageQuotaRequestsAuthorizationService {
   assertAuthorized(actor: QuotaRequestsActorContext, requiredPermission: string): void {

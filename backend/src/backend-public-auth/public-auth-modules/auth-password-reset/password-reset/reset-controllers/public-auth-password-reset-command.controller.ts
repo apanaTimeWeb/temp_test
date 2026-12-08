@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Command controller for public password reset (Rule 48, Rule 116).
 // FLOW: HTTP POST /auth/reset-password -> PublicAuthPasswordResetCommandController -> Service
 import { Body, Controller, Headers, HttpCode, HttpStatus, Post, SetMetadata } from '@nestjs/common';
+import { Public } from '@/backend-public-auth/public-auth-core/public-auth-decorators/public-auth-public.decorator.js';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { PUBLIC_AUTH_PASSWORD_RESET_RATE_TIER } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-constants/public-auth-password-reset.constants.js';
@@ -9,6 +10,7 @@ import { PublicAuthPasswordResetResponseDto } from '@/backend-public-auth/public
 import { PublicAuthPasswordResetService } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-services/public-auth-password-reset.service.js';
 
 @ApiTags('Public Auth - Password Reset')
+@Public()
 @Controller('auth')
 export class PublicAuthPasswordResetCommandController {
   constructor(private readonly service: PublicAuthPasswordResetService) {}

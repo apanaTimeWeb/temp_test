@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { SUPERADMIN_USERS_ROLES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-constants/superadmin-users-roles-permissions-constants.js';
 import {
@@ -13,6 +14,9 @@ export interface RoleDefinitionRecord {
   readonly updatedAt: string;
 }
 
+/**
+ * superadmin-users-roles-permissions-role-create.service implementation.
+ */
 @Injectable()
 export class SuperadminUsersRolesPermissionsRoleCreateService {
   private readonly roles = new Map<string, RoleDefinitionRecord>();

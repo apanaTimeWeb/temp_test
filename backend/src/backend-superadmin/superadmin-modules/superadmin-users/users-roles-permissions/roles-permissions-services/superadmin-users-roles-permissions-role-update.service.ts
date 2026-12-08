@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Compose authorized role-description changes; no role privilege or scope mutation.
+// FLOW: Controller -> Service -> Repository
 // Conditional candidate. An approved role-update event contract must be bound before any write.
 import {isIP} from 'node:net';
 import {invariant,uuid} from '@/core/database/database-policy.js';
@@ -11,6 +12,9 @@ import type {CoreAuditAppendRepository} from '@/core/audit/repositories/core-aud
 import type {PermissionTransaction} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
 // Proposed owner integration port only, not a verified event binding.
 export interface RoleDescriptionEventPort {append(tx:PermissionTransaction,roleId:string,revision:number,requestId:string):Promise<void>}
+/**
+ * superadmin-users-roles-permissions-role-update.service implementation.
+ */
 export class SuperadminUsersRoleUpdateService {
  constructor(private readonly owner:CoreAuthorizationRoleDescriptionWriteRepository,private readonly identity:VerifiedPlatformIdentityPort,private readonly policy:CorePlatformCommandPolicyService,private readonly retry:CoreIdempotencyTransactionRepository,private readonly leases:RetryLeasePort,private readonly audit:CoreAuditAppendRepository,private readonly permission:string,private readonly report:(code:'RELEASE_FAILED'|'LEASE_EXPIRED')=>void,private readonly event?:RoleDescriptionEventPort){}
  async replaceDescription(request:{token:string;requestId:string;ipAddress:string|null},id:string,expected:number,key:string,input:unknown){

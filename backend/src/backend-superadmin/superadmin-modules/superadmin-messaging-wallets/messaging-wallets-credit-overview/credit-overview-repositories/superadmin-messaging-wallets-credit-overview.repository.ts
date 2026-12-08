@@ -1,6 +1,10 @@
+// FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 import type { MessagingWalletCreditProjectionItemDto } from '@/backend-superadmin/superadmin-modules/superadmin-messaging-wallets/messaging-wallets-credit-overview/credit-overview-dto/superadmin-messaging-wallets-credit-overview-projection-response.dto.js';
 
+/**
+ * superadmin-messaging-wallets-credit-overview.repository implementation.
+ */
 @Injectable()
 export class SuperadminMessagingWalletsCreditOverviewRepository {
   private channels: MessagingWalletCreditProjectionItemDto[] = [

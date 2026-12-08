@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -9,6 +10,9 @@ export const ExportJobRequestSchema = z
   })
   .strict();
 
+/**
+ * superadmin-export-management.service implementation.
+ */
 @Injectable()
 export class SuperadminExportManagementService {
   private readonly exportsList: Array<{ id: string; dataset: string; format: string; status: string }> = [];

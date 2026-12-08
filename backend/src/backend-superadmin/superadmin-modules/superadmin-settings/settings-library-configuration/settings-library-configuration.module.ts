@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
-import { SuperadminSettingsLibraryConfigurationQueryController, SuperadminSettingsLibraryConfigurationCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-controllers/superadmin-settings-library-configuration.controller.js';
+import { SuperadminSettingsLibraryConfigurationQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-controllers/superadmin-settings-library-configuration-query.controller.js';
+import { SuperadminSettingsLibraryConfigurationCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-controllers/superadmin-settings-library-configuration-command.controller.js';
 import { SuperadminSettingsLibraryConfigurationService } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-services/superadmin-settings-library-configuration.service.js';
 
 @Module({

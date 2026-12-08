@@ -1,4 +1,8 @@
+/**
+ * superadmin-libraries-overview-account-create.service module.
+ */
 // RESPONSIBILITY: Compose a separately authorized library account invitation command with canonical identity owner.
+// FLOW: Controller -> Service -> Repository
 // Pending identity and role creation require separately configured grants. No delivery or credential activation.
 import type {DataSource,EntityManager} from 'typeorm';
 import {isIP} from 'node:net';

@@ -12,6 +12,9 @@ export interface OnboardingActorContext {
   readonly expiresAtMs: number;
 }
 
+/**
+ * superadmin-libraries-onboarding-setup-authorization.service implementation.
+ */
 @Injectable()
 export class SuperadminLibrariesOnboardingSetupAuthorizationService {
   assertAuthorized(context: OnboardingActorContext, nowMs: number = Date.now()): void {

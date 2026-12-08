@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Write repository for account registration user, role assignment, and registration row (Rule 7, 99).
 // FLOW: Service -> PublicAuthRegistrationWriteRepository -> Master PostgreSQL
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { PublicAuthRegistrationDomain } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-domain/public-auth-registration.domain.js';
@@ -49,7 +49,7 @@ export class PublicAuthRegistrationWriteRepository {
     )) as PublicAuthRegistrationDbRow[];
 
     if (!rows[0]) {
-      throw new Error('REGISTRATION_INSERT_EMPTY_RESULT');
+      throw new InternalServerErrorException('REGISTRATION_INSERT_EMPTY_RESULT');
     }
     return this.mapper.toDomain(rows[0]);
   }

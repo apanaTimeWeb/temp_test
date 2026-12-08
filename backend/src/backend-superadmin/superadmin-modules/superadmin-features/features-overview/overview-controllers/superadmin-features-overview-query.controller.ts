@@ -1,4 +1,8 @@
-import { Controller, Get, Headers, Query } from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Controller, Get, Headers, Query, UseGuards } from '@nestjs/common';
+import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
+import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
+import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import {
   SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS,
   SUPERADMIN_FEATURES_OVERVIEW_ROUTE_PREFIX,
@@ -6,6 +10,8 @@ import {
 import { SuperadminFeaturesOverviewPlatformModuleStateQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-platform-module-state-query.service.js';
 import type { FeaturesOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
+@UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
+@Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @Controller(SUPERADMIN_FEATURES_OVERVIEW_ROUTE_PREFIX)
 export class SuperadminFeaturesOverviewQueryController {
   constructor(

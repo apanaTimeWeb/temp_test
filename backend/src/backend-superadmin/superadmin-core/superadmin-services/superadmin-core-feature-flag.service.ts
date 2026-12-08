@@ -1,6 +1,9 @@
 // RESPONSIBILITY: Rule 108 role-core forwarding adapter; no entity, business policy or authorization bypass.
 // FLOW: Validate the scope before delegating to the shared framework service; deny on errors.
 import {normalizeFeatureFlagQuery,type CoreFeatureFlagService,type FeatureFlagQuery} from '@/core/feature-governance/core-feature-flag.service.js';
+/**
+ * superadmin-core-feature-flag.service implementation.
+ */
 export class SuperadminCoreFeatureFlagService {
   constructor(private readonly core?:Pick<CoreFeatureFlagService,'isEnabled'>) {}
   async isEnabled(query:Readonly<FeatureFlagQuery>):Promise<boolean> {

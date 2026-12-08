@@ -1,9 +1,13 @@
+// FLOW: Controller -> Service -> Repository
 import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import {
   SuperadminDataResilienceRepository,
   type DataResiliencePostureRecord,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-posture/posture-repositories/superadmin-data-resilience.repository.js';
 
+/**
+ * superadmin-data-resilience.service implementation.
+ */
 @Injectable()
 export class SuperadminDataResilienceService {
   private readonly repo: SuperadminDataResilienceRepository;

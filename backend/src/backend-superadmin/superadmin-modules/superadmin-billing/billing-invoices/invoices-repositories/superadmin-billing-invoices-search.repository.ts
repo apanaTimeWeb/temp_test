@@ -1,9 +1,13 @@
+// FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 import type {
   SuperadminBillingInvoiceRecord,
   SuperadminPaymentFailurePolicy,
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
+/**
+ * superadmin-billing-invoices-search.repository implementation.
+ */
 @Injectable()
 export class SuperadminBillingInvoicesSearchRepository {
   private readonly records = new Map<string, SuperadminBillingInvoiceRecord>();

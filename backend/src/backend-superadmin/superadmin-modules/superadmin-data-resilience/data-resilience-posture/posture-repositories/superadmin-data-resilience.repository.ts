@@ -1,3 +1,4 @@
+// FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 
 export interface DataResiliencePostureRecord {
@@ -7,6 +8,9 @@ export interface DataResiliencePostureRecord {
   readonly generatedAt: string;
 }
 
+/**
+ * superadmin-data-resilience.repository implementation.
+ */
 @Injectable()
 export class SuperadminDataResilienceRepository {
   getPosture(): DataResiliencePostureRecord {

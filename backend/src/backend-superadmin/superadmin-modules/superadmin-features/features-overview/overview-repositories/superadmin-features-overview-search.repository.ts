@@ -1,6 +1,10 @@
+// FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 import type { PlatformModuleStateRecord } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
+/**
+ * superadmin-features-overview-search.repository implementation.
+ */
 @Injectable()
 export class SuperadminFeaturesOverviewSearchRepository {
   private readonly records = new Map<string, PlatformModuleStateRecord>();

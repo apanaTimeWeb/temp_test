@@ -1,5 +1,9 @@
+// FLOW: Controller -> Service -> Repository
 import { ForbiddenException, Injectable } from '@nestjs/common';
 
+/**
+ * superadmin-dashboard-overview.service implementation.
+ */
 @Injectable()
 export class SuperadminDashboardOverviewService {
   getOverview(actor: { actorId: string; roleId: string; permissions: readonly string[] }, format?: 'json' | 'rag') {

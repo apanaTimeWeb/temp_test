@@ -15,6 +15,9 @@ export interface BranchCreateWritePort {
   createBranch(actorId: string, idempotencyKey: string, payload: unknown): Promise<BranchOverviewDomainRecord>;
 }
 
+/**
+ * superadmin-branches-overview-branch-create.service implementation.
+ */
 @Injectable()
 export class SuperadminBranchesOverviewBranchCreateService {
   constructor(

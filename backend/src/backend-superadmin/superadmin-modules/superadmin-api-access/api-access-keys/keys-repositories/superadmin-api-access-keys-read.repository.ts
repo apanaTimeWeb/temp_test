@@ -1,3 +1,6 @@
+/**
+ * superadmin-api-access-keys-read.repository module.
+ */
 // RESPONSIBILITY: Reserved structural artifact superadmin-api-access-keys-read.repository.ts.
 // FLOW: Renamed or reassigned from backend/src/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys-rate-limits/keys-rate-limits-repositories/superadmin-api-access-keys-rate-limits-read.repository.ts; no executable behavior.
 // STRUCTURAL_RESERVATION_ONLY; NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.

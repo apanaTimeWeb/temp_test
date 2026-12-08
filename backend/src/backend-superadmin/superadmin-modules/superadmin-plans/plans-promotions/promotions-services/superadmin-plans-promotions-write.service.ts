@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Conditional owner-local command orchestration; never registered as a public API.
+// FLOW: Controller -> Service -> Repository
 // Required host adapters are explicit dependencies, not fabricated production permissions or event contracts.
 import { createHash } from 'node:crypto';
+import { InternalServerErrorException } from '@nestjs/common';
 import { own, uuid, validatePromotionDraft, type PromotionSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
 import type { SuperadminPlansPromotionsWriteRepository, WriteTransaction, WriteReceipt } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-write.repository.js';
 
@@ -35,42 +37,45 @@ function persistenceDraft(c: Candidate): Record<string, unknown> {
 function grantFor(value: unknown, target: Target): Grant {
   const err = 'PROMOTIONS.COMMAND.FORBIDDEN';
   const actorId = own(value, 'actorId', err), scopeKey = own(value, 'scopeKey', err), requestId = own(value, 'requestId', err);
-  if (!uuid(actorId) || !uuid(scopeKey) || !uuid(requestId) || own(value, 'allowed', err) !== true || own(value, 'operation', err) !== target.operation || own(value, 'resourceId', err) !== target.id) throw Error(err);
+  if (!uuid(actorId) || !uuid(scopeKey) || !uuid(requestId) || own(value, 'allowed', err) !== true || own(value, 'operation', err) !== target.operation || own(value, 'resourceId', err) !== target.id) throw new InternalServerErrorException(err);
   return Object.freeze({actorId, scopeKey, requestId});
 }
 function receiptFor(value: unknown, target: Target): WriteReceipt {
   const err = 'PROMOTIONS.COMMAND.RESULT_INVALID';
   const id = own(value, 'id', err), revision = own(value, 'revision', err);
-  if (!uuid(id) || revision !== (target.expectedRevision === null ? 0 : target.expectedRevision + 1) || (target.id !== null && id !== target.id)) throw Error(err);
+  if (!uuid(id) || revision !== (target.expectedRevision === null ? 0 : target.expectedRevision + 1) || (target.id !== null && id !== target.id)) throw new InternalServerErrorException(err);
   return Object.freeze({id, revision: revision as number});
 }
+/**
+ * superadmin-plans-promotions-write.service implementation.
+ */
 export class SuperadminPlansPromotionsWriteService {
   constructor(private readonly repository: Repository, private readonly authority: CommandAuthority, private readonly retry: RetryTransaction, private readonly policy: CommandPolicy, private readonly effects: CommandEffects) {}
   async create(key: unknown, draft: unknown): Promise<WriteReceipt> {
     return this.execute(Object.freeze({operation: 'CREATE', id: null, expectedRevision: null}), key, draft);
   }
   async replace(id: unknown, expectedRevision: unknown, key: unknown, draft: unknown): Promise<WriteReceipt> {
-    if (!uuid(id) || typeof expectedRevision !== 'number' || !Number.isInteger(expectedRevision) || expectedRevision < 0 || expectedRevision >= 2147483647) throw Error(error);
+    if (!uuid(id) || typeof expectedRevision !== 'number' || !Number.isInteger(expectedRevision) || expectedRevision < 0 || expectedRevision >= 2147483647) throw new InternalServerErrorException(error);
     return this.execute(Object.freeze({operation: 'REPLACE', id, expectedRevision}), key, draft);
   }
   private async execute(target: Target, key: unknown, draft: unknown): Promise<WriteReceipt> {
-    if (typeof key !== 'string' || !v4.test(key)) throw Error(error);
+    if (typeof key !== 'string' || !v4.test(key)) throw new InternalServerErrorException(error);
     // Snapshot scalar data before any await. Canonical mapper orders keys and preserves exact numeric strings.
     const candidate = candidateFor(target, draft);
     const fingerprint = createHash('sha256').update(JSON.stringify({target, candidate})).digest('hex');
     const grant = grantFor(await this.authority.authorize(target), target);
     const result = await this.retry.run({actorId: grant.actorId, scopeKey: grant.scopeKey, operation: 'plans.promotions.' + target.operation.toLowerCase(), key, fingerprint}, async transaction => {
-      if (transaction.queryRunner?.isTransactionActive !== true) throw Error('PROMOTIONS.COMMAND.TRANSACTION_REQUIRED');
+      if (transaction.queryRunner?.isTransactionActive !== true) throw new InternalServerErrorException('PROMOTIONS.COMMAND.TRANSACTION_REQUIRED');
       const current = target.id === null ? null : await this.repository.lockCurrent(transaction, target.id, target.expectedRevision);
-      if (transaction.queryRunner?.isTransactionActive !== true) throw Error('PROMOTIONS.COMMAND.TRANSACTION_REQUIRED');
-      if (target.id !== null && (current === null || current.id !== target.id || current.revision !== target.expectedRevision)) throw Error('PROMOTIONS.COMMAND.RESULT_INVALID');
+      if (transaction.queryRunner?.isTransactionActive !== true) throw new InternalServerErrorException('PROMOTIONS.COMMAND.TRANSACTION_REQUIRED');
+      if (target.id !== null && (current === null || current.id !== target.id || current.revision !== target.expectedRevision)) throw new InternalServerErrorException('PROMOTIONS.COMMAND.RESULT_INVALID');
       const context = Object.freeze({target, grant, current, candidate});
-      if (await this.policy.check(transaction, context) !== true) throw Error('PROMOTIONS.COMMAND.POLICY_DENIED');
-      if (transaction.queryRunner?.isTransactionActive !== true) throw Error('PROMOTIONS.COMMAND.TRANSACTION_REQUIRED');
+      if (await this.policy.check(transaction, context) !== true) throw new InternalServerErrorException('PROMOTIONS.COMMAND.POLICY_DENIED');
+      if (transaction.queryRunner?.isTransactionActive !== true) throw new InternalServerErrorException('PROMOTIONS.COMMAND.TRANSACTION_REQUIRED');
       const receipt = receiptFor(target.id === null ? await this.repository.insert(transaction, persistenceDraft(candidate)) : await this.repository.replace(transaction, target.id, target.expectedRevision, persistenceDraft(candidate)), target);
-      if (transaction.queryRunner?.isTransactionActive !== true) throw Error('PROMOTIONS.COMMAND.TRANSACTION_REQUIRED');
-      if (await this.effects.record(transaction, Object.freeze({...context, receipt})) !== true) throw Error('PROMOTIONS.COMMAND.EFFECTS_REQUIRED');
-      if (transaction.queryRunner?.isTransactionActive !== true) throw Error('PROMOTIONS.COMMAND.TRANSACTION_REQUIRED');
+      if (transaction.queryRunner?.isTransactionActive !== true) throw new InternalServerErrorException('PROMOTIONS.COMMAND.TRANSACTION_REQUIRED');
+      if (await this.effects.record(transaction, Object.freeze({...context, receipt})) !== true) throw new InternalServerErrorException('PROMOTIONS.COMMAND.EFFECTS_REQUIRED');
+      if (transaction.queryRunner?.isTransactionActive !== true) throw new InternalServerErrorException('PROMOTIONS.COMMAND.TRANSACTION_REQUIRED');
       return receipt;
     });
     // Matching retries are authorized again above; they return the durable receipt without duplicating effects.

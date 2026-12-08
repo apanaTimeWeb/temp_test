@@ -1,5 +1,9 @@
+// FLOW: Controller -> Service -> Repository
 import { ForbiddenException, Injectable } from '@nestjs/common';
 
+/**
+ * superadmin-system-health-overview.service implementation.
+ */
 @Injectable()
 export class SuperadminSystemHealthOverviewService {
   getHealth(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {

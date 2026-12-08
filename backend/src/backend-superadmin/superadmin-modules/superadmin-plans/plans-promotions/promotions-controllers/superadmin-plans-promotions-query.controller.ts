@@ -1,10 +1,13 @@
 // RESPONSIBILITY: Nest CQRS query routes; delegates all logic to the owner boundary.
-import {Controller,Get,Inject,Param,Query,Req,Res,UseGuards,UseFilters} from '@nestjs/common';
+// FLOW: HTTP -> Controller -> Service
+import { Controller, Get, Inject, Param, Query, Req, Res, UseFilters, UseGuards } from '@nestjs/common';
+import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import {CorePlatformJwtGuard} from '@/core/identity/guards/core-platform-jwt.guard.js';
 import {CoreApiExceptionFilter} from '@/core/http/filters/core-api-exception.filter.js';
 import {SuperadminPlansPromotionsHttpBoundary} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-controllers/superadmin-plans-promotions-http.boundary.js';
 type Request={headers:Record<string,unknown>;socket:{remoteAddress?:string}};
 type Response={setHeader(name:string,value:string):void;status(code:number):{json(body:unknown):void}};
+@Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @Controller('api/v1/superadmin/plans/promotions')
 @UseGuards(CorePlatformJwtGuard)
 @UseFilters(CoreApiExceptionFilter)

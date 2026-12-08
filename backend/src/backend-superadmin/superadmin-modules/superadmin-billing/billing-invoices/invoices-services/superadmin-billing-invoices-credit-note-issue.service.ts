@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { Injectable, Optional } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
 import {
@@ -22,6 +23,9 @@ import type {
 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
 
+/**
+ * superadmin-billing-invoices-credit-note-issue.service implementation.
+ */
 @Injectable()
 export class SuperadminBillingInvoicesCreditNoteIssueService {
   private readonly stubs = createBillingInvoicesCoreStubs();

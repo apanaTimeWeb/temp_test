@@ -1,4 +1,8 @@
+/**
+ * superadmin-subscriptions-overview-transaction.repository module.
+ */
 // RESPONSIBILITY: Assert MASTER_DB identity and transaction isolation for subscription owner SQL.
+// FLOW: Service -> Repository -> Database
 import {databaseName,invariant} from '@/core/database/database-policy.js';
 export interface SubscriptionTx {readonly queryRunner?:{readonly isTransactionActive:boolean}|null;query(sql:string,params?:unknown[]):Promise<unknown>}
 export function active(tx:SubscriptionTx):void {invariant(tx.queryRunner?.isTransactionActive===true,'SUBSCRIPTIONS.TRANSACTION.REQUIRED');}

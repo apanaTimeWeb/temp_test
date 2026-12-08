@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -9,6 +10,9 @@ export const BackupTriggerSchema = z
   })
   .strict();
 
+/**
+ * superadmin-backup-operations.service implementation.
+ */
 @Injectable()
 export class SuperadminBackupOperationsService {
   private readonly backups: Array<{ id: string; scope: string; status: string; createdAt: string }> = [];

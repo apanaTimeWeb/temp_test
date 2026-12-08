@@ -1,5 +1,9 @@
+// FLOW: Controller -> Service -> Repository
 import { ForbiddenException, Injectable } from '@nestjs/common';
 
+/**
+ * superadmin-system-audit-logs.service implementation.
+ */
 @Injectable()
 export class SuperadminSystemAuditLogsService {
   private logs: Array<{ id: string; actorId: string; action: string; occurredAt: string }> = [];

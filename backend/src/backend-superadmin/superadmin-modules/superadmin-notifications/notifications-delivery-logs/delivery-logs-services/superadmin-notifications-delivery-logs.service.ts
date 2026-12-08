@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import { SuperadminNotificationsDeliveryLogsRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-repositories/superadmin-notifications-delivery-logs.repository.js';
 
@@ -9,6 +10,9 @@ export interface NotificationDeliveryLogRecord {
   readonly sentAt: string;
 }
 
+/**
+ * superadmin-notifications-delivery-logs.service implementation.
+ */
 @Injectable()
 export class SuperadminNotificationsDeliveryLogsService {
   private readonly repo: SuperadminNotificationsDeliveryLogsRepository;

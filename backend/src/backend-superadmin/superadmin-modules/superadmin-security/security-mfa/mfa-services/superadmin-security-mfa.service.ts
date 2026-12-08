@@ -1,3 +1,4 @@
+// FLOW: Controller -> Service -> Repository
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 
@@ -14,6 +15,9 @@ export type SuperadminSecurityMfaPolicy = z.infer<typeof SuperadminSecurityMfaPo
   readonly updatedAt: string;
 };
 
+/**
+ * superadmin-security-mfa.service implementation.
+ */
 @Injectable()
 export class SuperadminSecurityMfaService {
   private policy: SuperadminSecurityMfaPolicy = {

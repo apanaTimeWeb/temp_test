@@ -1,7 +1,11 @@
+// FLOW: Controller -> Service -> Repository
 import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import type { SuperadminMessagingWalletsCreditOverviewProjectionResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-messaging-wallets/messaging-wallets-credit-overview/credit-overview-dto/superadmin-messaging-wallets-credit-overview-projection-response.dto.js';
 import { SuperadminMessagingWalletsCreditOverviewRepository } from '@/backend-superadmin/superadmin-modules/superadmin-messaging-wallets/messaging-wallets-credit-overview/credit-overview-repositories/superadmin-messaging-wallets-credit-overview.repository.js';
 
+/**
+ * superadmin-messaging-wallets-credit-overview-query.service implementation.
+ */
 @Injectable()
 export class SuperadminMessagingWalletsCreditOverviewQueryService {
   private readonly repo: SuperadminMessagingWalletsCreditOverviewRepository;

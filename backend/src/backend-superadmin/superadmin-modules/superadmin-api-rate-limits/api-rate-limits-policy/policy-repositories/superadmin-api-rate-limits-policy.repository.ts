@@ -1,3 +1,4 @@
+// FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 
 export interface ApiRateLimitPolicyEntityRecord {
@@ -7,6 +8,9 @@ export interface ApiRateLimitPolicyEntityRecord {
   readonly updatedAt: string;
 }
 
+/**
+ * superadmin-api-rate-limits-policy.repository implementation.
+ */
 @Injectable()
 export class SuperadminApiRateLimitsPolicyRepository {
   private readonly policies = new Map<string, ApiRateLimitPolicyEntityRecord>();

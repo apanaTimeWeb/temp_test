@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Internal draft command; authorization and idempotency precede owner-local persistence.
+// FLOW: Controller -> Service -> Repository
 import {createHash} from 'node:crypto';
 import type {EntityManager} from 'typeorm';
 import {snapshotInvoiceDraft,type InvoiceDraft} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-invoice.domain.js';
@@ -9,6 +10,9 @@ interface RetryPort {
 }
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const v4=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+/**
+ * superadmin-billing-invoices-draft-create.service implementation.
+ */
 export class SuperadminBillingInvoicesDraftCreateService {
  constructor(private readonly auth:DraftAuthorization,private readonly retry:RetryPort,private readonly repository:SuperadminBillingInvoicesWriteRepository){}
  async create(libraryId:string,subscriptionId:string|null,key:string,input:InvoiceDraft):Promise<DraftReceipt>{

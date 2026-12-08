@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Conditional metadata command composition; host must provide verified transaction-bound authorization, retry and audit/outbox.
+// FLOW: Controller -> Service -> Repository
 import {createHash} from 'node:crypto';
 import {invariant} from '@/core/database/database-policy.js';
 import type {NoticeMetadata} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-metadata.domain.js';
@@ -10,6 +11,9 @@ export interface NoticeCommandIdentity {readonly actorId:string;readonly scopeKe
 export interface NoticeReceipt {readonly id:string;readonly revision:number}
 // Internal dependency candidate. Retry owner MUST verify authorization before reservation, after lock, on replay and before completion.
 export interface NoticeCommandHost {run(identity:NoticeCommandIdentity,authorize:(tx:NoticeTransaction)=>Promise<void>,work:(tx:NoticeTransaction)=>Promise<NoticeReceipt>):Promise<NoticeReceipt>;authorize(tx:NoticeTransaction,identity:NoticeCommandIdentity):Promise<boolean>;recordChange(tx:NoticeTransaction,identity:NoticeCommandIdentity,change:Readonly<{id:string;oldRevision:number|null;newRevision:number;deleted:boolean}>):Promise<void>}
+/**
+ * superadmin-communication-notices-command.service implementation.
+ */
 export class SuperadminCommunicationNoticesCommandService {
  constructor(private readonly host:NoticeCommandHost,private readonly repo:Pick<SuperadminCommunicationNoticesWriteRepository,'create'|'lockCurrent'|'replace'|'softDelete'>,private readonly scopeKey:string){noticeId(scopeKey);}
  async create(actor:unknown,key:unknown,input:NoticeMetadata):Promise<NoticeReceipt>{const draft=snapshotMetadata(input);return this.execute(actor,key,'CREATE',null,null,draft);}

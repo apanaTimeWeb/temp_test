@@ -18,6 +18,9 @@ export interface BranchCloseWritePort {
   closeBranch(actorId: string, idempotencyKey: string, payload: unknown): Promise<BranchOverviewDomainRecord>;
 }
 
+/**
+ * superadmin-branches-overview-branch-close.service implementation.
+ */
 @Injectable()
 export class SuperadminBranchesOverviewBranchCloseService {
   constructor(

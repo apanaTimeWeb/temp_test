@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Compose identity-owned session revocation with verified authorization and durable receipt/audit.
+// FLOW: Controller -> Service -> Repository
 // The host must bind an approved transactional revocation event and Redis reconciliation owner before use.
 import {isIP} from 'node:net';
 import {invariant,uuid} from '@/core/database/database-policy.js';
@@ -11,6 +12,9 @@ import {prepareIdempotentCommand} from '@/core/idempotency/domain/core-idempoten
 import {withIdempotencyLease,type RetryLeasePort} from '@/core/idempotency/services/core-idempotency-command.service.js';
 // Proposed internal port, not a registered event or proof of cache invalidation.
 export interface SessionRevocationEventPort {append(tx:PermissionTransaction,value:Readonly<{id:string;revision:number;requestId:string}>):Promise<void>}
+/**
+ * superadmin-users-security-accounts-session-revoke.service implementation.
+ */
 export class SuperadminUsersSecurityAccountsSessionRevokeService {
  constructor(private readonly identity:VerifiedPlatformIdentityPort,private readonly policy:Pick<CorePlatformCommandPolicyService,'authorize'>,private readonly owner:Pick<CoreIdentitySessionRevokeRepository,'revoke'>,private readonly retry:Pick<CoreIdempotencyTransactionRepository,'runAuthorizedReceipt'>,private readonly leases:RetryLeasePort,private readonly audit:Pick<CoreAuditAppendRepository,'append'>,private readonly permission:string,private readonly report:(code:'RELEASE_FAILED'|'LEASE_EXPIRED')=>void,private readonly event?:SessionRevocationEventPort){}
  async revoke(request:{token:string;requestId:string;ipAddress:string|null},userId:string,sessionId:string,revision:number,key:string){
