@@ -13,7 +13,7 @@ type DirectoryResponse = { setHeader(key: string, value: string): void };
 
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - libraries-overview')
-@Controller('api/v1/superadmin/libraries/directory')
+@Controller(['api/v1/superadmin/libraries/directory', 'api/v1/superadmin/libraries'])
 @UseGuards(CorePlatformJwtGuard)
 @UseFilters(CoreApiExceptionFilter)
 export class LibraryDirectoryQueryController {

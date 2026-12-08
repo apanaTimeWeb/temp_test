@@ -17,7 +17,7 @@ import type { SuperadminActiveSubscribersActorContext } from '@/backend-superadm
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - subscriptions-active-subscribers')
-@Controller(SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_ROUTE_PREFIX)
+@Controller([SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_ROUTE_PREFIX, `api/v1/${SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_ROUTE_PREFIX}`])
 export class SuperadminSubscriptionsActiveSubscribersQueryQueryController {
   constructor(
     private readonly queryService: SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService,

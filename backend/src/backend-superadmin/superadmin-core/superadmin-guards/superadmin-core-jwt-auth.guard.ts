@@ -7,7 +7,7 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { parseBearer } from '@/core/http/services/core-platform-request.service.js';
 
 interface VerifiedSuperadminJwtPayload {
@@ -75,8 +75,9 @@ export class SuperadminJwtAuthGuard implements CanActivate {
     const rawPerms = (payload as { permissions?: unknown }).permissions;
     const permissions = Array.isArray(rawPerms) ? rawPerms.filter((p): p is string => typeof p === 'string') : [];
     const reqIdRaw = request?.headers?.['x-request-id'];
-    const requestId = Array.isArray(reqIdRaw) ? reqIdRaw[0] : reqIdRaw;
-    request.user = { ...payload, actorId, sessionId, roleId, permissions, roles, requestId };
+    const requestId = (Array.isArray(reqIdRaw) ? reqIdRaw[0] : reqIdRaw) || randomUUID();
+    const expiresAtMs = typeof payload.exp === 'number' ? payload.exp * 1000 : Date.now() + 900_000;
+    request.user = { ...payload, actorId, sessionId, roleId, permissions, roles, requestId, expiresAtMs };
     return true;
   }
 }

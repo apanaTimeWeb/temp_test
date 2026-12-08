@@ -2,9 +2,10 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // RESPONSIBILITY: Nest CQRS command routes for libraries-profile-configuration (Rule 48 & Rule 103).
 // FLOW: HTTP PATCH -> superadmin-libraries-profile-configuration-command.controller.ts -> LibraryProfileUpdateService.
 
-import { Body, Controller, Headers, Patch, Req, UseGuards, UseFilters } from '@nestjs/common';
+import { Body, Controller, Headers, Patch, Put, Req, UseGuards, UseFilters } from '@nestjs/common';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
-import { CorePlatformJwtGuard } from '@/core/identity/guards/core-platform-jwt.guard.js';
+import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
+import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 import { SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-services/superadmin-libraries-profile-configuration-library-profile-update.service.js';
 import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/contracts/core-contracts.stub.js';
@@ -13,7 +14,7 @@ import type { SuperadminLibrariesProfileConfigurationCommandResponseDto } from '
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - libraries-profile-configuration')
 @Controller('api/v1/superadmin/libraries/profile')
-@UseGuards(CorePlatformJwtGuard)
+@UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @UseFilters(CoreApiExceptionFilter)
 export class SuperadminLibrariesProfileConfigurationCommandController {
   constructor(private readonly updateService: SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService) {}
@@ -21,6 +22,16 @@ export class SuperadminLibrariesProfileConfigurationCommandController {
   @ApiOperation({ summary: 'PATCH libraries-profile-configuration (root)' })
   @Patch()
   async updateProfile(
+    @Req() req: { user?: StandalonePlatformActorContext },
+    @Headers('idempotency-key') idempotencyKey: string,
+    @Body() body: unknown,
+  ): Promise<SuperadminLibrariesProfileConfigurationCommandResponseDto> {
+    return this.updateService.execute(req.user as StandalonePlatformActorContext, idempotencyKey, body);
+  }
+
+  @ApiOperation({ summary: 'PUT libraries-profile-configuration (root)' })
+  @Put()
+  async replaceProfile(
     @Req() req: { user?: StandalonePlatformActorContext },
     @Headers('idempotency-key') idempotencyKey: string,
     @Body() body: unknown,

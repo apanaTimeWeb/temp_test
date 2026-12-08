@@ -2,9 +2,10 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // RESPONSIBILITY: Nest CQRS command routes for branches-overview (Rule 48 & Rule 103).
 // FLOW: HTTP POST/PATCH -> superadmin-branches-overview-command.controller.ts -> Create/Close/Transfer Services.
 
-import { Body, Controller, Headers, Post, Req, UseGuards, UseFilters } from '@nestjs/common';
+import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Req, UseGuards, UseFilters } from '@nestjs/common';
 import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
-import { CorePlatformJwtGuard } from '@/core/identity/guards/core-platform-jwt.guard.js';
+import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
+import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 import { SuperadminBranchesOverviewBranchCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-create.service.js';
 import { SuperadminBranchesOverviewBranchCloseService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-close.service.js';
@@ -15,7 +16,7 @@ import type { SuperadminBranchesOverviewCommandResponseDto } from '@/backend-sup
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - branches-overview')
 @Controller('api/v1/superadmin/branches')
-@UseGuards(CorePlatformJwtGuard)
+@UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @UseFilters(CoreApiExceptionFilter)
 export class SuperadminBranchesOverviewCommandController {
   constructor(
@@ -36,6 +37,7 @@ export class SuperadminBranchesOverviewCommandController {
 
   @ApiOperation({ summary: 'POST branches-overview (close)' })
   @Post('close')
+  @HttpCode(HttpStatus.OK)
   async closeSafely(
     @Req() req: { user?: StandalonePlatformActorContext },
     @Headers('idempotency-key') idempotencyKey: string,
@@ -46,6 +48,7 @@ export class SuperadminBranchesOverviewCommandController {
 
   @ApiOperation({ summary: 'POST branches-overview (transfer-manager)' })
   @Post('transfer-manager')
+  @HttpCode(HttpStatus.OK)
   async transferManager(
     @Req() req: { user?: StandalonePlatformActorContext },
     @Headers('idempotency-key') idempotencyKey: string,

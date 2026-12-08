@@ -10,7 +10,7 @@ import { SuperadminNotificationsDeliveryLogsService } from '@/backend-superadmin
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - notifications-delivery-logs')
-@Controller('superadmin/notifications/delivery-logs')
+@Controller(['superadmin/notifications/delivery-logs', 'api/v1/superadmin/notifications/delivery-logs'])
 export class SuperadminNotificationsDeliveryLogsController {
   constructor(private readonly service: SuperadminNotificationsDeliveryLogsService) {}
 

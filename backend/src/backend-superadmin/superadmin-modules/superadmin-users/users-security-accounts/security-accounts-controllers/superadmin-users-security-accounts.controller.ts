@@ -11,7 +11,7 @@ import { SuperadminUsersSecurityAccountsGovernanceService } from '@/backend-supe
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - users-security-accounts')
-@Controller('superadmin/users/security-accounts')
+@Controller(['superadmin/users/security-accounts', 'api/v1/superadmin/users/security-accounts'])
 export class SuperadminUsersSecurityAccountsController {
   constructor(private readonly service: SuperadminUsersSecurityAccountsGovernanceService) {}
 

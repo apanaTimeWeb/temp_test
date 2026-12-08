@@ -16,6 +16,14 @@ export class CoreNoopRedisCommandAdapter implements RedisLeaseCommandPort {
       return 'OK';
     }
     if (name === 'EVAL') {
+      const [script, numKeys, key, token] = args;
+      if (numKeys === '1' && key && token !== undefined && script?.includes('DEL')) {
+        if (this.store.get(key) === token) {
+          this.store.delete(key);
+          return 1;
+        }
+        return 0;
+      }
       return 1;
     }
     if (name === 'XADD') {

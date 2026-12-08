@@ -11,7 +11,7 @@ import { SuperadminCommunicationNoticesService } from '@/backend-superadmin/supe
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - communication-notices')
-@Controller('superadmin/communication/notices')
+@Controller(['superadmin/communication/notices', 'api/v1/superadmin/communication/notices'])
 export class SuperadminCommunicationNoticesQueryController {
   constructor(private readonly service: SuperadminCommunicationNoticesService) {}
 

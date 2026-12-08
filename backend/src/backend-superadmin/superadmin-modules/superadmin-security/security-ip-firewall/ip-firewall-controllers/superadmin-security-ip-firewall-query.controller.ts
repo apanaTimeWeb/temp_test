@@ -11,7 +11,7 @@ import { SuperadminSecurityIpFirewallService } from '@/backend-superadmin/supera
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - security-ip-firewall')
-@Controller('superadmin/security/ip-firewall')
+@Controller(['superadmin/security/ip-firewall', 'api/v1/superadmin/security/ip-firewall'])
 export class SuperadminSecurityIpFirewallQueryController {
   constructor(private readonly service: SuperadminSecurityIpFirewallService) {}
 

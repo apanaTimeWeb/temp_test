@@ -10,7 +10,7 @@ import { SuperadminSystemAuditLogsService } from '@/backend-superadmin/superadmi
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - system-audit-logs')
-@Controller('superadmin/system/audit-logs')
+@Controller(['superadmin/system/audit-logs', 'api/v1/superadmin/system/audit-logs'])
 export class SuperadminSystemAuditLogsController {
   constructor(private readonly service: SuperadminSystemAuditLogsService) {}
 

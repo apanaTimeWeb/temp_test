@@ -11,7 +11,7 @@ import { SuperadminWebhooksEndpointsService } from '@/backend-superadmin/superad
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - webhooks-endpoints')
-@Controller(['superadmin/webhooks/endpoints', 'superadmin/integrations/webhooks'])
+@Controller(['superadmin/webhooks/endpoints', 'api/v1/superadmin/webhooks/endpoints', 'superadmin/integrations/webhooks', 'api/v1/superadmin/integrations/webhooks'])
 export class SuperadminWebhooksEndpointsQueryController {
   constructor(private readonly service: SuperadminWebhooksEndpointsService) {}
 

@@ -15,7 +15,7 @@ import { SuperadminUsersRolesPermissionsRoleCreateService } from '@/backend-supe
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - users-roles-permissions')
-@Controller(SUPERADMIN_USERS_ROLES_ROUTE_PREFIX)
+@Controller([SUPERADMIN_USERS_ROLES_ROUTE_PREFIX, `api/v1/${SUPERADMIN_USERS_ROLES_ROUTE_PREFIX}`])
 export class SuperadminUsersRolesPermissionsCommandController {
   constructor(private readonly service: SuperadminUsersRolesPermissionsRoleCreateService) {}
 

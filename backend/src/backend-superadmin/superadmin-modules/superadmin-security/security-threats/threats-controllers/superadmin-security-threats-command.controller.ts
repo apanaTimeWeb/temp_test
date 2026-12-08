@@ -11,7 +11,7 @@ import { SuperadminSecurityThreatsService } from '@/backend-superadmin/superadmi
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - security-threats')
-@Controller('superadmin/security/threats')
+@Controller(['superadmin/security/threats', 'api/v1/superadmin/security/threats'])
 export class SuperadminSecurityThreatsCommandController {
   constructor(private readonly service: SuperadminSecurityThreatsService) {}
 

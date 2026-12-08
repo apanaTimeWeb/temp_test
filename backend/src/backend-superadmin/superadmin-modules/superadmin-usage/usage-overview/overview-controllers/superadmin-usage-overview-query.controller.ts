@@ -17,7 +17,7 @@ import type { UsageOverviewActorContext } from '@/backend-superadmin/superadmin-
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - usage-overview')
-@Controller([SUPERADMIN_USAGE_OVERVIEW_ROUTE_PREFIX, 'superadmin/usage'])
+@Controller(['superadmin/usage/overview', 'api/v1/superadmin/usage/overview', 'superadmin/usage', 'api/v1/superadmin/usage'])
 export class SuperadminUsageOverviewQueryController {
   constructor(
     private readonly listQuery: SuperadminUsageOverviewUsageListQueryService,

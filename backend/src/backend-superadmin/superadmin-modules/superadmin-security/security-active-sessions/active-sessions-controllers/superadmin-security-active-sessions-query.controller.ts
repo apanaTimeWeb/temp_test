@@ -10,7 +10,7 @@ import { SuperadminSecurityActiveSessionsService } from '@/backend-superadmin/su
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - security-active-sessions')
-@Controller('superadmin/security/active-sessions')
+@Controller(['superadmin/security/active-sessions', 'api/v1/superadmin/security/active-sessions'])
 export class SuperadminSecurityActiveSessionsQueryController {
   constructor(private readonly service: SuperadminSecurityActiveSessionsService) {}
 

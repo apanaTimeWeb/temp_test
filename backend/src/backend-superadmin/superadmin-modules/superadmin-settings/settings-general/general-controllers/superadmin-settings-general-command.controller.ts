@@ -11,7 +11,7 @@ import { SuperadminSettingsGeneralService } from '@/backend-superadmin/superadmi
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - settings-general')
-@Controller('superadmin/settings/general')
+@Controller(['superadmin/settings/general', 'api/v1/superadmin/settings/general'])
 export class SuperadminSettingsGeneralCommandController {
   constructor(private readonly service: SuperadminSettingsGeneralService) {}
 

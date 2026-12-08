@@ -10,7 +10,7 @@ import { SuperadminNotificationsUsageService } from '@/backend-superadmin/supera
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - notifications-usage')
-@Controller(['superadmin/notifications/usage', 'superadmin/communication/usage', 'superadmin/communication/accounts'])
+@Controller(['superadmin/notifications/usage', 'api/v1/superadmin/notifications/usage', 'superadmin/communication/usage', 'api/v1/superadmin/communication/usage', 'superadmin/communication/accounts', 'api/v1/superadmin/communication/accounts'])
 export class SuperadminNotificationsUsageController {
   constructor(private readonly service: SuperadminNotificationsUsageService) {}
 

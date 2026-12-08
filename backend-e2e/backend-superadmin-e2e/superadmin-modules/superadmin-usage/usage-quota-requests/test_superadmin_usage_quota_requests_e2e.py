@@ -28,4 +28,4 @@ class TestSuperadminUsageQuotaRequestsE2E:
             pytest.skip("SUPERADMIN_E2E_TOKEN not configured")
         headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
         assert requests.post(f"{ENDPOINT}/approve", json={"requestId": "qr-1", "approvedLimit": 0}, headers=headers, timeout=10).status_code == 400
-        assert requests.post(f"{ENDPOINT}/reject", json={"requestId": str(uuid4()), "rejectionReason": "Missing request check"}, headers=headers, timeout=10).status_code == 404
+        assert requests.post(f"{ENDPOINT}/reject", json={"requestId": str(uuid4()), "rejectionReason": "Missing request check"}, headers={**headers, "Idempotency-Key": str(uuid4())}, timeout=10).status_code == 404

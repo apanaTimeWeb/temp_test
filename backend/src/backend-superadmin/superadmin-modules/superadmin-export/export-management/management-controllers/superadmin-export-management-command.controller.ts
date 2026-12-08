@@ -11,7 +11,7 @@ import { SuperadminExportManagementService } from '@/backend-superadmin/superadm
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - export-management')
-@Controller(['superadmin/export/management', 'superadmin/data/exports'])
+@Controller(['superadmin/export/management', 'api/v1/superadmin/export/management', 'superadmin/data/exports', 'api/v1/superadmin/data/exports'])
 export class SuperadminExportManagementCommandController {
   constructor(private readonly service: SuperadminExportManagementService) {}
 

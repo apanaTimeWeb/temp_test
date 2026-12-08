@@ -41,7 +41,7 @@ try {
   const tablesRes = await testClient.query(
     `SELECT tablename FROM pg_tables
      WHERE schemaname = 'public'
-       AND tablename NOT IN ('migrations', 'typeorm_metadata')
+       AND tablename NOT IN ('migrations', 'typeorm_metadata', 'permissions')
      ORDER BY tablename`,
   );
   const rawTables = tablesRes.rows.map((r) => `"public"."${r.tablename}"`);
@@ -71,7 +71,86 @@ try {
       [randomUUID(), r.name, r.desc, r.cat, r.scope],
     );
   }
-  console.log(`[e2e-db] Reset "${testDb}" (${rawTables.length} tables truncated) & seeded baseline roles.`);
+  // 4. Ensure required platform permissions exist (readiness probe checks Plans + Libraries keys)
+  const requiredPermKeys = [
+    'superadmin.plans.catalog.create',
+    'superadmin.plans.catalog.replace',
+    'superadmin.plans.catalog.list',
+    'superadmin.plans.catalog.detail',
+    'superadmin.plans.promotions.create',
+    'superadmin.plans.promotions.replace',
+    'superadmin.plans.promotions.list',
+    'superadmin.plans.promotions.detail',
+    'superadmin.libraries.overview.create',
+    'superadmin.libraries.overview.replace',
+    'superadmin.libraries.overview.list',
+    'superadmin.libraries.overview.detail',
+    'superadmin.libraries.overview.plans.list',
+    'superadmin.libraries.overview.organization.read',
+    'superadmin.libraries.overview.owners.search',
+    'superadmin.libraries.overview.status.update',
+    'superadmin.libraries.overview.settings.update',
+  ];
+  for (const pk of requiredPermKeys) {
+    const parts = pk.split('.');
+    await testClient.query(
+      `INSERT INTO public.permissions (id, permission_key, module_key, action_key, description)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT DO NOTHING`,
+      [randomUUID(), pk, parts.slice(0, -1).join('.'), parts.at(-1), `E2E seed for ${pk}`],
+    );
+  }
+
+  // 5. Seed deterministic Superadmin + Denied Admin actors, active sessions, role & permission bindings for live E2E
+  const saUserId = '00000000-0000-4000-8000-000000000001';
+  const saSessionId = '00000000-0000-4000-8000-000000000010';
+  const admUserId = '00000000-0000-4000-8000-000000000002';
+  const admSessionId = '00000000-0000-4000-8000-000000000020';
+
+  await testClient.query(
+    `INSERT INTO public.users (id, display_name, email, username, status, revision)
+     VALUES
+       ($1, 'E2E Superadmin', 'e2e.superadmin@libraryos.invalid', 'e2e_superadmin', 'ACTIVE', 1),
+       ($2, 'E2E Denied Admin', 'e2e.admin@libraryos.invalid', 'e2e_admin', 'ACTIVE', 1)
+     ON CONFLICT (id) DO NOTHING`,
+    [saUserId, admUserId],
+  );
+
+  await testClient.query(
+    `INSERT INTO public.user_sessions (id, user_id, device, last_seen_at, status, expires_at, revision)
+     VALUES
+       ($1, $2, 'e2e-harness', now(), 'ACTIVE', now() + interval '1 day', 1),
+       ($3, $4, 'e2e-harness', now(), 'ACTIVE', now() + interval '1 day', 1)
+     ON CONFLICT (id) DO NOTHING`,
+    [saSessionId, saUserId, admSessionId, admUserId],
+  );
+
+  const saRoleRes = await testClient.query(`SELECT id FROM public.roles WHERE lower(name) = 'superadmin' LIMIT 1`);
+  const admRoleRes = await testClient.query(`SELECT id FROM public.roles WHERE lower(name) = 'admin' LIMIT 1`);
+  const saRoleId = saRoleRes.rows[0]?.id;
+  const admRoleId = admRoleRes.rows[0]?.id;
+
+  if (saRoleId) {
+    await testClient.query(
+      `INSERT INTO public.role_user_assignments (id, role_id, user_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`,
+      [randomUUID(), saRoleId, saUserId],
+    );
+    const allPermsRes = await testClient.query(`SELECT id FROM public.permissions WHERE deleted_at IS NULL`);
+    for (const pr of allPermsRes.rows) {
+      await testClient.query(
+        `INSERT INTO public.permission_role_assignments (id, role_id, permission_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`,
+        [randomUUID(), saRoleId, pr.id],
+      );
+    }
+  }
+  if (admRoleId) {
+    await testClient.query(
+      `INSERT INTO public.role_user_assignments (id, role_id, user_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`,
+      [randomUUID(), admRoleId, admUserId],
+    );
+  }
+
+  console.log(`[e2e-db] Reset "${testDb}" (${rawTables.length} tables truncated) & seeded baseline roles/permissions.`);
 } finally {
   await testClient.end();
 }

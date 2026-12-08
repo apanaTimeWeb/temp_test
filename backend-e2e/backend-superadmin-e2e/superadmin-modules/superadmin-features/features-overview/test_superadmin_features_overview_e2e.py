@@ -1,5 +1,6 @@
 # RESPONSIBILITY: Enterprise Black-box API E2E suite for superadmin features-overview (Rule 43, Rule 101, Rule 112).
 import os
+from uuid import uuid4
 import pytest
 import requests
 
@@ -9,8 +10,11 @@ DENIED_TOKEN = os.getenv("SUPERADMIN_E2E_DENIED_TOKEN", "")
 ENDPOINT = f"{BASE_URL}/api/v1/superadmin/features/overview"
 
 
-def auth_headers(tok: str) -> dict[str, str]:
-    return {"Authorization": f"Bearer {tok}", "Content-Type": "application/json"}
+def auth_headers(tok: str, extra: dict[str, str] | None = None) -> dict[str, str]:
+    headers = {"Authorization": f"Bearer {tok}", "Content-Type": "application/json"}
+    if extra:
+        headers.update(extra)
+    return headers
 
 
 class TestSuperadminFeaturesOverviewE2E:
@@ -34,7 +38,7 @@ class TestSuperadminFeaturesOverviewE2E:
             requests.post(
                 f"{ENDPOINT}/toggle",
                 json={"moduleId": "nonexistent-module", "level": "platform_default", "enabled": True},
-                headers=auth_headers(TOKEN),
+                headers=auth_headers(TOKEN, {"Idempotency-Key": str(uuid4())}),
                 timeout=10,
             ).status_code
             == 404

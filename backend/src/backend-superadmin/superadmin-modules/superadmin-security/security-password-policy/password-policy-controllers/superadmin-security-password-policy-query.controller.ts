@@ -10,7 +10,7 @@ import { SuperadminSecurityPasswordPolicyService } from '@/backend-superadmin/su
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - security-password-policy')
-@Controller('superadmin/security/password-policy')
+@Controller(['superadmin/security/password-policy', 'api/v1/superadmin/security/password-policy'])
 export class SuperadminSecurityPasswordPolicyQueryController {
   constructor(private readonly service: SuperadminSecurityPasswordPolicyService) {}
 

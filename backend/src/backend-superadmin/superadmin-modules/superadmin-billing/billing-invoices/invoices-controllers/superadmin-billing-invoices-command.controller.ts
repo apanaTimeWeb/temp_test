@@ -18,7 +18,7 @@ import type { SuperadminBillingActorContext } from '@/backend-superadmin/superad
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - billing-invoices')
-@Controller(SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX)
+@Controller([SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX, `api/v1/${SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX}`])
 export class SuperadminBillingInvoicesCommandController {
   constructor(
     private readonly createService: SuperadminBillingInvoicesInvoiceCreateService,

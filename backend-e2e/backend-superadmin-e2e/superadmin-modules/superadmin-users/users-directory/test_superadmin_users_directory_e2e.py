@@ -31,5 +31,5 @@ class TestSuperadminUsersDirectoryE2E:
 
         suffix = str(uuid4())[:6]
         payload = {"name": f"E2E {suffix}", "username": f"e2e.{suffix}", "email": f"e2e.{suffix}@libraryos.in", "role": "Admin", "branch": "HQ", "twoFactor": True}
-        assert requests.post(ENDPOINT, json=payload, headers=headers, timeout=10).status_code in (200, 201)
-        assert requests.post(ENDPOINT, json=payload, headers=headers, timeout=10).status_code == 409
+        assert requests.post(ENDPOINT, json=payload, headers={**headers, "Idempotency-Key": str(uuid4())}, timeout=10).status_code in (200, 201)
+        assert requests.post(ENDPOINT, json=payload, headers={**headers, "Idempotency-Key": str(uuid4())}, timeout=10).status_code == 409

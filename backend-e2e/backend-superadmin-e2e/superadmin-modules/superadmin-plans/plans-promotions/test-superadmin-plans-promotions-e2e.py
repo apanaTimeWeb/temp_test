@@ -89,7 +89,7 @@ class TestSuperadminPlansPromotionsE2E:
             "discountKind": "PERCENT",
             "discountAmountMinor": None,
             "currency": None,
-            "discountPercent": 20,
+            "discountPercent": "20.0000",
             "expiresAt": "2027-12-31T23:59:59.000Z",
             "maxUses": 50,
         }

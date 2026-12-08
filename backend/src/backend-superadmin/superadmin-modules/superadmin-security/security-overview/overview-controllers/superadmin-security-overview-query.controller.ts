@@ -10,7 +10,7 @@ import { SuperadminSecurityOverviewService } from '@/backend-superadmin/superadm
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - security-overview')
-@Controller('superadmin/security/overview')
+@Controller(['superadmin/security/overview', 'api/v1/superadmin/security/overview'])
 export class SuperadminSecurityOverviewQueryController {
   constructor(private readonly service: SuperadminSecurityOverviewService) {}
 

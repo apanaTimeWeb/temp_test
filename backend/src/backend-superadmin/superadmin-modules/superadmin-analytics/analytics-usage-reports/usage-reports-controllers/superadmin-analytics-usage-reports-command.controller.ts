@@ -12,7 +12,7 @@ import { SuperadminAnalyticsUsageReportsService } from '@/backend-superadmin/sup
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - analytics-usage-reports')
-@Controller('superadmin/analytics/usage-reports')
+@Controller(['superadmin/analytics/usage-reports', 'api/v1/superadmin/analytics/usage-reports'])
 export class SuperadminAnalyticsUsageReportsCommandController {
   constructor(private readonly service: SuperadminAnalyticsUsageReportsService) {}
 

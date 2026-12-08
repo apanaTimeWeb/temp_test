@@ -10,7 +10,7 @@ import { SuperadminDashboardOverviewService } from '@/backend-superadmin/superad
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - dashboard-overview')
-@Controller('superadmin/dashboard/overview')
+@Controller(['superadmin/dashboard/overview', 'api/v1/superadmin/dashboard/overview'])
 export class SuperadminDashboardOverviewController {
   constructor(private readonly service: SuperadminDashboardOverviewService) {}
 

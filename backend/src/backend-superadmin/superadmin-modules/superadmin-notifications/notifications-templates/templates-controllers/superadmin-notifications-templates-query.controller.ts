@@ -10,7 +10,7 @@ import { SuperadminNotificationsTemplatesService } from '@/backend-superadmin/su
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - notifications-templates')
-@Controller(['superadmin/notifications/templates', 'superadmin/communication/templates'])
+@Controller(['superadmin/notifications/templates', 'api/v1/superadmin/notifications/templates', 'superadmin/communication/templates', 'api/v1/superadmin/communication/templates'])
 export class SuperadminNotificationsTemplatesQueryController {
   constructor(private readonly service: SuperadminNotificationsTemplatesService) {}
 

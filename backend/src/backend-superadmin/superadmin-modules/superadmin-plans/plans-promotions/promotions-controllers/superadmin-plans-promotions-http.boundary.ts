@@ -22,7 +22,7 @@ export class SuperadminPlansPromotionsHttpBoundary {
  }
  async list(headers:Headers,query:unknown={}):Promise<HttpResult>{return this.handle(headers,'read',async (context):Promise<HttpResult>=>{
   const isRag=Boolean(query&&typeof query==='object'&&!Array.isArray(query)&&(query as Record<string,unknown>).format==='rag');
-  const pageInput=isRag?{...(query as Record<string,unknown>),format:undefined}:query;
+  const {format:_format,...restQuery}=(isRag?(query as Record<string,unknown>):{});const pageInput=isRag?restQuery:query;
   const f=parseNumberedPage(pageInput),page=await this.queries.listPage(context,{page:f.page,limit:f.limit});
   if(isRag){const markdown=mapPromotionsToRagMarkdown(page.items.map(item=>mapPromotionSnapshotToDomain(item)));return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId,'X-Content-Format':'rag-markdown'},body:{success:true,message:'OK',data:markdown,meta:page.meta,requestId:context.requestId,statusCode:200}};}
   return {statusCode:200,headers:{'Cache-Control':'no-store','X-Request-Id':context.requestId},body:{success:true,message:'OK',data:page.items,meta:page.meta,requestId:context.requestId,statusCode:200}};

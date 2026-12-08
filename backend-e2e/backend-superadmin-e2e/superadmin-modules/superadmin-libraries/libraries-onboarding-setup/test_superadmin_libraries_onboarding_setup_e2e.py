@@ -12,7 +12,7 @@ import requests
 BASE_URL = os.getenv("E2E_API_BASE_URL", "http://127.0.0.1:4000")
 TOKEN = os.getenv("SUPERADMIN_E2E_TOKEN", "")
 DENIED_TOKEN = os.getenv("SUPERADMIN_E2E_DENIED_TOKEN", "")
-LIBRARY_ID = os.getenv("SUPERADMIN_E2E_LIBRARY_ID", "lib-e2e-001")
+LIBRARY_ID = os.getenv("SUPERADMIN_E2E_LIBRARY_ID", "00000000-0000-4000-8000-000000000101")
 ENDPOINT = f"{BASE_URL}/api/v1/superadmin/libraries/onboarding"
 
 
@@ -73,15 +73,19 @@ class TestSuperadminLibrariesOnboardingSetupE2E:
         _require_live()
         if not TOKEN:
             pytest.skip("SUPERADMIN_E2E_TOKEN not configured")
-        state = requests.get(f"{ENDPOINT}/{LIBRARY_ID}", headers=_auth_headers(), timeout=10)
-        _assert_envelope(state, HTTPStatus.OK)
-
         idem_key = str(uuid4())
         saved = requests.post(
             f"{ENDPOINT}/save",
-            json={"libraryId": LIBRARY_ID, "step": 1, "completed": True},
+            json={
+                "libraryId": LIBRARY_ID,
+                "step": 1,
+                "branchDetails": {"name": "E2E Onboarding Library", "address": "12 MG Road, Lucknow", "city": "Lucknow"},
+            },
             headers=_auth_headers(extra={"Idempotency-Key": idem_key}),
             timeout=10,
         )
         assert saved.status_code in (HTTPStatus.OK, HTTPStatus.CREATED)
         _assert_envelope(saved, saved.status_code)
+
+        state = requests.get(f"{ENDPOINT}/{LIBRARY_ID}", headers=_auth_headers(), timeout=10)
+        _assert_envelope(state, HTTPStatus.OK)

@@ -17,7 +17,7 @@ import type { UsersDirectoryActorContext } from '@/backend-superadmin/superadmin
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - users-directory')
-@Controller(SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX)
+@Controller([SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX, `api/v1/${SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX}`])
 export class SuperadminUsersDirectoryCommandController {
   constructor(
     private readonly createService: SuperadminUsersDirectoryUserCreateService,

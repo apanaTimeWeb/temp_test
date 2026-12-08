@@ -11,7 +11,7 @@ import { SuperadminIntegrationEntitlementsPlanAccessService } from '@/backend-su
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - integration-entitlements-plan-access')
-@Controller(['superadmin/integration-entitlements/plan-access', 'superadmin/integrations/entitlements'])
+@Controller(['superadmin/integration-entitlements/plan-access', 'api/v1/superadmin/integration-entitlements/plan-access', 'superadmin/integrations/entitlements', 'api/v1/superadmin/integrations/entitlements'])
 export class SuperadminIntegrationEntitlementsPlanAccessCommandController {
   constructor(private readonly service: SuperadminIntegrationEntitlementsPlanAccessService) {}
 

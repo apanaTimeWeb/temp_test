@@ -10,7 +10,7 @@ import { SuperadminSystemHealthOverviewService } from '@/backend-superadmin/supe
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - system-health-overview')
-@Controller('superadmin/system/health-overview')
+@Controller(['superadmin/system/health-overview', 'api/v1/superadmin/system/health-overview'])
 export class SuperadminSystemHealthOverviewController {
   constructor(private readonly service: SuperadminSystemHealthOverviewService) {}
 

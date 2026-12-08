@@ -11,7 +11,7 @@ import { SuperadminDataArchivalRetentionPolicyService } from '@/backend-superadm
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - data-archival-retention-policy')
-@Controller(['superadmin/data-archival/retention-policy', 'superadmin/data'])
+@Controller(['superadmin/data-archival/retention-policy', 'api/v1/superadmin/data-archival/retention-policy', 'superadmin/data', 'api/v1/superadmin/data'])
 export class SuperadminDataArchivalRetentionPolicyCommandController {
   constructor(private readonly service: SuperadminDataArchivalRetentionPolicyService) {}
 

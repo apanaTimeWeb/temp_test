@@ -17,7 +17,7 @@ import type { SuperadminActorContext } from '@/backend-superadmin/superadmin-mod
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - subscriptions-overview')
-@Controller(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX)
+@Controller([SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX, `api/v1/${SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX}`])
 export class SuperadminSubscriptionsOverviewCommandController {
   constructor(
     private readonly createService: SuperadminSubscriptionsOverviewSubscriptionCreateService,

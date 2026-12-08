@@ -88,10 +88,16 @@ class TestSuperadminBranchesOverviewE2E:
         create_payload = {
             "name": f"E2E Branch {tag}",
             "code": f"BR-{tag}",
-            "libraryId": "lib-e2e-001",
+            "libraryId": str(uuid4()),
             "city": "Prayagraj",
             "address": "12 MG Marg",
             "capacity": 120,
+            "shifts": 2,
+            "managerName": "Rohan Verma",
+            "managerPhone": "+919876543210",
+            "managerEmail": f"rohan.{tag.lower()}@libraryos.in",
+            "openingDate": "2026-01-15",
+            "workingHours": "06:00-22:00",
         }
         created = requests.post(ENDPOINT, json=create_payload, headers=_auth_headers(extra={"Idempotency-Key": idem_key}), timeout=10)
         created_body = _assert_envelope(created, HTTPStatus.CREATED)
@@ -99,7 +105,13 @@ class TestSuperadminBranchesOverviewE2E:
 
         transfer = requests.post(
             f"{ENDPOINT}/transfer-manager",
-            json={"branchId": branch_id, "managerName": "Kavita", "managerEmail": "kavita@libraryos.in"},
+            json={
+                "branchId": branch_id,
+                "newManagerName": "Kavita",
+                "newManagerEmail": "kavita@libraryos.in",
+                "newManagerPhone": "+919876543211",
+                "reason": "E2E branch rotation policy",
+            },
             headers=_auth_headers(extra={"Idempotency-Key": str(uuid4())}),
             timeout=10,
         )
@@ -107,7 +119,12 @@ class TestSuperadminBranchesOverviewE2E:
 
         closed = requests.post(
             f"{ENDPOINT}/close",
-            json={"branchId": branch_id, "status": "suspended", "reason": "E2E audit check"},
+            json={
+                "branchId": branch_id,
+                "outstandingBooks": 0,
+                "memberDuesMinor": 0,
+                "closureNotes": "E2E audit check completed cleanly",
+            },
             headers=_auth_headers(extra={"Idempotency-Key": str(uuid4())}),
             timeout=10,
         )

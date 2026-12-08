@@ -10,7 +10,7 @@ import { SuperadminIntegrationsProvidersService } from '@/backend-superadmin/sup
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - integrations-providers')
-@Controller(['superadmin/integrations/providers', 'superadmin/integrations/gateways'])
+@Controller(['superadmin/integrations/providers', 'api/v1/superadmin/integrations/providers', 'superadmin/integrations/gateways', 'api/v1/superadmin/integrations/gateways'])
 export class SuperadminIntegrationsProvidersQueryController {
   constructor(private readonly service: SuperadminIntegrationsProvidersService) {}
 

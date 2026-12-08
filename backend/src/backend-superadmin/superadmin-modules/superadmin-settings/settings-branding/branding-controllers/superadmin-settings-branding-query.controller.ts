@@ -10,7 +10,7 @@ import { SuperadminSettingsBrandingService } from '@/backend-superadmin/superadm
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - settings-branding')
-@Controller('superadmin/settings/branding')
+@Controller(['superadmin/settings/branding', 'api/v1/superadmin/settings/branding'])
 export class SuperadminSettingsBrandingQueryController {
   constructor(private readonly service: SuperadminSettingsBrandingService) {}
 

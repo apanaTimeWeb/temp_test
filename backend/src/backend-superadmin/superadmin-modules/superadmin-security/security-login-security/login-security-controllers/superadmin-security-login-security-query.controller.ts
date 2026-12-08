@@ -10,7 +10,7 @@ import { SuperadminSecurityLoginSecurityService } from '@/backend-superadmin/sup
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - security-login-security')
-@Controller('superadmin/security/login-security')
+@Controller(['superadmin/security/login-security', 'api/v1/superadmin/security/login-security'])
 export class SuperadminSecurityLoginSecurityQueryController {
   constructor(private readonly service: SuperadminSecurityLoginSecurityService) {}
 

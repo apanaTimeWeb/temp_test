@@ -16,7 +16,7 @@ import type { TenantOverridesActorContext } from '@/backend-superadmin/superadmi
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - features-tenant-overrides')
-@Controller(SUPERADMIN_FEATURES_TENANT_OVERRIDES_ROUTE_PREFIX)
+@Controller([SUPERADMIN_FEATURES_TENANT_OVERRIDES_ROUTE_PREFIX, `api/v1/${SUPERADMIN_FEATURES_TENANT_OVERRIDES_ROUTE_PREFIX}`])
 export class SuperadminFeaturesTenantOverridesQueryController {
   constructor(private readonly service: SuperadminFeaturesTenantOverridesQueryService) {}
 

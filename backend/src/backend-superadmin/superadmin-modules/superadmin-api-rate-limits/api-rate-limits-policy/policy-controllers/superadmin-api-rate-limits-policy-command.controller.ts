@@ -10,7 +10,7 @@ import { SuperadminApiRateLimitsPolicyService } from '@/backend-superadmin/super
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - api-rate-limits-policy')
-@Controller(['superadmin/api-rate-limits/policy', 'superadmin/integrations/rate-limits'])
+@Controller(['superadmin/api-rate-limits/policy', 'api/v1/superadmin/api-rate-limits/policy', 'superadmin/integrations/rate-limits', 'api/v1/superadmin/integrations/rate-limits'])
 export class SuperadminApiRateLimitsPolicyCommandController {
   constructor(private readonly service: SuperadminApiRateLimitsPolicyService) {}
 

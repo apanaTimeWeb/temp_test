@@ -11,7 +11,7 @@ import { SuperadminSupportTicketsService } from '@/backend-superadmin/superadmin
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - support-tickets')
-@Controller('superadmin/support/tickets')
+@Controller(['superadmin/support/tickets', 'api/v1/superadmin/support/tickets'])
 export class SuperadminSupportTicketsQueryController {
   constructor(private readonly service: SuperadminSupportTicketsService) {}
 

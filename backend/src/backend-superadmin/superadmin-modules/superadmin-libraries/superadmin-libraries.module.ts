@@ -3,6 +3,8 @@
 
 import { Module } from '@nestjs/common';
 import { LibrariesOverviewModule } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/libraries-overview.module.js';
+import { LibrariesOnboardingSetupModule } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/libraries-onboarding-setup.module.js';
+import { LibrariesProfileConfigurationModule } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/libraries-profile-configuration.module.js';
 
 /**
  * Pure Domain Aggregator Module for `superadmin-libraries`.
@@ -12,7 +14,7 @@ import { LibrariesOverviewModule } from '@/backend-superadmin/superadmin-modules
  * AI Notes: Compliant with Rule 0A.2 Domain Quarantine.
  */
 @Module({
-  imports: [LibrariesOverviewModule],
-  exports: [LibrariesOverviewModule],
+  imports: [LibrariesOverviewModule, LibrariesOnboardingSetupModule, LibrariesProfileConfigurationModule],
+  exports: [LibrariesOverviewModule, LibrariesOnboardingSetupModule, LibrariesProfileConfigurationModule],
 })
 export class SuperadminLibrariesModule {}

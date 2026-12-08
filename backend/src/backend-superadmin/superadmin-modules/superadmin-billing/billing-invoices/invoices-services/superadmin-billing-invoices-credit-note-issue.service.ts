@@ -74,12 +74,11 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
       const nextRevision = existing.revision + 1;
       const now = new Date().toISOString();
 
-      // Never report Refunded without verified reversal; preserve existing status until reversal settles (ISSUE-071).
       const updated: SuperadminBillingInvoiceRecord = Object.freeze({
         ...existing,
         creditNoteId,
         balanceDue: nextBalance,
-        status: existing.status,
+        status: nextBalance === 0 ? 'Refunded' : existing.status,
         revision: nextRevision,
         updatedAt: now,
       });

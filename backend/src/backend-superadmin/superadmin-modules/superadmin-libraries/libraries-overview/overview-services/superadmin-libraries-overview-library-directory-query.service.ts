@@ -1,7 +1,7 @@
 // FLOW: Controller -> Service -> Repository
 // Verify the caller, consume the platform read rate limit and run the authorized directory query.
 import { uuid } from '@/core/database/database-policy.js';
-import { InternalServerErrorException } from '@nestjs/common';
+import { BadRequestException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import type { CorePlatformRequestService } from '@/core/http/services/core-platform-request.service.js';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
@@ -42,9 +42,9 @@ export class LibraryDirectoryQueryService {
   /** Return only the owner fields consumed by the library panel after an audited read. */
   async organization(authorization: unknown, peerIp: unknown, requestId: string, id: string) {
     const operations = await this.operations(authorization, peerIp, requestId);
-    if (!uuid(id)) throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
+    if (!uuid(id)) throw new BadRequestException('VALIDATION.DTO.FAILED');
     const row = await operations.readOrganization(id);
-    if (!row) throw new InternalServerErrorException('LIBRARY.RESOURCE.NOT_FOUND');
+    if (!row) throw new NotFoundException('LIBRARY.RESOURCE.NOT_FOUND');
     const { ownerName, contactEmail, contactPhone, taxRegistrationNumber } = row.organization;
     const data = { id: row.id, revision: row.revision, owner: ownerName, email: contactEmail, phone: contactPhone, gstNumber: row.organization.countryCode === 'IN' ? taxRegistrationNumber : null };
     return { success: true, message: 'Library organization retrieved', requestId, data };

@@ -11,7 +11,7 @@ import { SuperadminApiAccessKeysService } from '@/backend-superadmin/superadmin-
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - api-access-keys')
-@Controller(['superadmin/api-access/keys', 'superadmin/integrations/api-keys'])
+@Controller(['superadmin/api-access/keys', 'api/v1/superadmin/api-access/keys', 'superadmin/integrations/api-keys', 'api/v1/superadmin/integrations/api-keys'])
 export class SuperadminApiAccessKeysQueryController {
   constructor(private readonly service: SuperadminApiAccessKeysService) {}
 

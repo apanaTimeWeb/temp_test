@@ -10,7 +10,7 @@ import { SuperadminIntegrationsOverviewService } from '@/backend-superadmin/supe
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - integrations-overview')
-@Controller(['superadmin/integrations/overview', 'superadmin/integrations'])
+@Controller(['superadmin/integrations/overview', 'api/v1/superadmin/integrations/overview', 'superadmin/integrations', 'api/v1/superadmin/integrations'])
 export class SuperadminIntegrationsOverviewController {
   constructor(private readonly service: SuperadminIntegrationsOverviewService) {}
 

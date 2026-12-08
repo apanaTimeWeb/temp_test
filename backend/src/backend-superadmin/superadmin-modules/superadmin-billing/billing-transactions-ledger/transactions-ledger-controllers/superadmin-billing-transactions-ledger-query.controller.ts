@@ -14,7 +14,7 @@ import { SuperadminBillingTransactionsLedgerQueryService } from '@/backend-super
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - billing-transactions-ledger')
-@Controller(SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_ROUTE_PREFIX)
+@Controller([SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_ROUTE_PREFIX, `api/v1/${SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_ROUTE_PREFIX}`])
 export class SuperadminBillingTransactionsLedgerQueryController {
   constructor(
     private readonly queryService: SuperadminBillingTransactionsLedgerQueryService,

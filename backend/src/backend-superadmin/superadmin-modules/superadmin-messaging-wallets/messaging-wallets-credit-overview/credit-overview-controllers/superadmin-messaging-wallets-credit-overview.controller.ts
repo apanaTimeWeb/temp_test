@@ -10,7 +10,7 @@ import { SuperadminMessagingWalletsCreditOverviewQueryService } from '@/backend-
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - messaging-wallets-credit-overview')
-@Controller('superadmin/messaging-wallets/credit-overview')
+@Controller(['superadmin/messaging-wallets/credit-overview', 'api/v1/superadmin/messaging-wallets/credit-overview'])
 export class SuperadminMessagingWalletsCreditOverviewController {
   constructor(private readonly queryService: SuperadminMessagingWalletsCreditOverviewQueryService) {}
 

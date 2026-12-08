@@ -77,7 +77,7 @@ class TestSuperadminLibrariesProfileConfigurationE2E:
 
         updated = requests.put(
             ENDPOINT,
-            json={"timezone": "Asia/Kolkata", "locale": "en"},
+            json={"fullName": "E2E Superadmin Updated", "email": "superadmin.e2e@libraryos.in", "phone": "+919876543210"},
             headers=_auth_headers(extra={"Idempotency-Key": str(uuid4())}),
             timeout=10,
         )

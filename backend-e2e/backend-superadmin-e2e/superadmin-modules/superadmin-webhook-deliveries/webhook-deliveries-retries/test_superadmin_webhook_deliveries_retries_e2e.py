@@ -24,4 +24,4 @@ class TestSuperadminWebhookDeliveriesRetriesE2E:
     def test_retry_missing_delivery_returns_404(self):
         if not TOKEN:
             pytest.skip("SUPERADMIN_E2E_TOKEN not configured")
-        assert requests.post(f"{ENDPOINT}/{uuid4()}", headers={"Authorization": f"Bearer {TOKEN}"}, timeout=10).status_code == 404
+        assert requests.post(f"{ENDPOINT}/{uuid4()}", headers={"Authorization": f"Bearer {TOKEN}", "Idempotency-Key": str(uuid4())}, timeout=10).status_code == 404

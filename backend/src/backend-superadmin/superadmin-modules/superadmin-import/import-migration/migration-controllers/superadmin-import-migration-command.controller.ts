@@ -11,7 +11,7 @@ import { SuperadminImportMigrationService } from '@/backend-superadmin/superadmi
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - import-migration')
-@Controller(['superadmin/import/migration', 'superadmin/data/imports'])
+@Controller(['superadmin/import/migration', 'api/v1/superadmin/import/migration', 'superadmin/data/imports', 'api/v1/superadmin/data/imports'])
 export class SuperadminImportMigrationCommandController {
   constructor(private readonly service: SuperadminImportMigrationService) {}
 

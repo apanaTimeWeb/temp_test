@@ -10,7 +10,7 @@ import { SuperadminAccountingFinancialLedgerQueryService } from '@/backend-super
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - accounting-financial-ledger')
-@Controller('superadmin/accounting/financial-ledger')
+@Controller(['superadmin/accounting/financial-ledger', 'api/v1/superadmin/accounting/financial-ledger'])
 export class SuperadminAccountingFinancialLedgerQueryController {
   constructor(private readonly queryService: SuperadminAccountingFinancialLedgerQueryService) {}
 

@@ -15,7 +15,7 @@ import type { FeaturesOverviewActorContext } from '@/backend-superadmin/superadm
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - features-overview')
-@Controller(SUPERADMIN_FEATURES_OVERVIEW_ROUTE_PREFIX)
+@Controller([SUPERADMIN_FEATURES_OVERVIEW_ROUTE_PREFIX, `api/v1/${SUPERADMIN_FEATURES_OVERVIEW_ROUTE_PREFIX}`])
 export class SuperadminFeaturesOverviewQueryController {
   constructor(
     private readonly queryService: SuperadminFeaturesOverviewPlatformModuleStateQueryService,

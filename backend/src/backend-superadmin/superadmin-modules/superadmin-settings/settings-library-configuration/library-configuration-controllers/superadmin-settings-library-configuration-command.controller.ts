@@ -10,7 +10,7 @@ import { SuperadminSettingsLibraryConfigurationService } from '@/backend-superad
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - settings-library-configuration')
-@Controller('superadmin/settings/library-configuration')
+@Controller(['superadmin/settings/library-configuration', 'api/v1/superadmin/settings/library-configuration'])
 export class SuperadminSettingsLibraryConfigurationCommandController {
   constructor(private readonly service: SuperadminSettingsLibraryConfigurationService) {}
 

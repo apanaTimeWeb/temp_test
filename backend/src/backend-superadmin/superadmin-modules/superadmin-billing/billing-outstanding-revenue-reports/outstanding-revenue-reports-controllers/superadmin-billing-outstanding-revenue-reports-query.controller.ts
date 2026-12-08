@@ -14,7 +14,7 @@ import { SuperadminBillingOutstandingRevenueReportsQueryService } from '@/backen
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - billing-outstanding-revenue-reports')
-@Controller(SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ROUTE_PREFIX)
+@Controller([SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ROUTE_PREFIX, `api/v1/${SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ROUTE_PREFIX}`])
 export class SuperadminBillingOutstandingRevenueReportsQueryController {
   constructor(
     private readonly queryService: SuperadminBillingOutstandingRevenueReportsQueryService,

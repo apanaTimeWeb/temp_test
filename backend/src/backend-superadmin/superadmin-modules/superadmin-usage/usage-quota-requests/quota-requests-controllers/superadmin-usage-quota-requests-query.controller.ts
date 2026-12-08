@@ -16,7 +16,7 @@ import type { QuotaRequestsActorContext } from '@/backend-superadmin/superadmin-
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - usage-quota-requests')
-@Controller(SUPERADMIN_USAGE_QUOTA_REQUESTS_ROUTE_PREFIX)
+@Controller([SUPERADMIN_USAGE_QUOTA_REQUESTS_ROUTE_PREFIX, `api/v1/${SUPERADMIN_USAGE_QUOTA_REQUESTS_ROUTE_PREFIX}`])
 export class SuperadminUsageQuotaRequestsQueryController {
   constructor(private readonly orchestrator: SuperadminUsageQuotaRequestsOrchestratorService) {}
 

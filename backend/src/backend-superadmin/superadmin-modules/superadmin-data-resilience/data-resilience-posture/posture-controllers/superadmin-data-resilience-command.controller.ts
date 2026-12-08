@@ -12,7 +12,7 @@ import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmi
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - data-resilience-posture')
-@Controller(['superadmin/data-resilience', 'superadmin/data/overview'])
+@Controller(['superadmin/data-resilience', 'api/v1/superadmin/data-resilience', 'superadmin/data/overview', 'api/v1/superadmin/data/overview'])
 export class SuperadminDataResilienceCommandController {
   @UseInterceptors(SuperadminIdempotencyInterceptor)
   @ApiOperation({ summary: 'POST data-resilience-posture (quick-backup)' })

@@ -44,6 +44,7 @@ class TestSuperadminBillingInvoicesE2E:
         inv_num = f"INV-2026-{str(uuid4().int)[:4]}"
         payload = {
             "invoiceId": inv_num,
+            "libraryId": str(uuid4()),
             "tenant": "E2E Billing Library",
             "subtotal": 1000,
             "discount": 0,

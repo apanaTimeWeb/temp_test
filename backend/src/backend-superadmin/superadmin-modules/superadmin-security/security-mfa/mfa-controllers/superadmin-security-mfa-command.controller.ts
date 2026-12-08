@@ -10,7 +10,7 @@ import { SuperadminSecurityMfaService } from '@/backend-superadmin/superadmin-mo
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - security-mfa')
-@Controller('superadmin/security/mfa')
+@Controller(['superadmin/security/mfa', 'api/v1/superadmin/security/mfa'])
 export class SuperadminSecurityMfaCommandController {
   constructor(private readonly service: SuperadminSecurityMfaService) {}
 

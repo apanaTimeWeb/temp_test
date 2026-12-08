@@ -11,7 +11,7 @@ import { SuperadminWebhookDeliveriesRetriesService } from '@/backend-superadmin/
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - webhook-deliveries-retries')
-@Controller(['superadmin/webhook-deliveries/retries', 'superadmin/integrations/webhooks/retries'])
+@Controller(['superadmin/webhook-deliveries/retries', 'api/v1/superadmin/webhook-deliveries/retries', 'superadmin/integrations/webhooks/retries', 'api/v1/superadmin/integrations/webhooks/retries'])
 export class SuperadminWebhookDeliveriesRetriesQueryController {
   constructor(private readonly service: SuperadminWebhookDeliveriesRetriesService) {}
 

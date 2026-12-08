@@ -11,7 +11,7 @@ import { SuperadminRestoreOperationsService } from '@/backend-superadmin/superad
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - restore-operations')
-@Controller(['superadmin/restore/operations', 'superadmin/data/restore-operations'])
+@Controller(['superadmin/restore/operations', 'api/v1/superadmin/restore/operations', 'superadmin/data/restore-operations', 'api/v1/superadmin/data/restore-operations'])
 export class SuperadminRestoreOperationsCommandController {
   constructor(private readonly service: SuperadminRestoreOperationsService) {}
 

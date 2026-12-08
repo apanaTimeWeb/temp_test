@@ -11,7 +11,7 @@ import { SuperadminNotificationsOverviewDispatchService } from '@/backend-supera
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles('SUPERADMIN', 'PLATFORM_ADMIN')
 @ApiTags('Superadmin - notifications-overview-dispatch')
-@Controller(['superadmin/notifications/overview-dispatch', 'superadmin/communication/notifications'])
+@Controller(['superadmin/notifications/overview-dispatch', 'api/v1/superadmin/notifications/overview-dispatch', 'superadmin/communication/notifications', 'api/v1/superadmin/communication/notifications'])
 export class SuperadminNotificationsOverviewDispatchQueryController {
   constructor(private readonly service: SuperadminNotificationsOverviewDispatchService) {}
 
