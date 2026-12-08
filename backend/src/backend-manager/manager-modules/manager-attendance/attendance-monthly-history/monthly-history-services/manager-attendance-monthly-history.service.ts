@@ -60,4 +60,46 @@ export class ManagerAttendanceMonthlyHistoryService {
       throw new ManagerAttendanceMonthlyHistoryTransactionFailedException();
     }
   }
+
+  async exportCsv(
+    gymId: string | undefined,
+    query: ManagerAttendanceMonthlyHistoryQueryDto,
+  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const rows = await this.repository.getMonthlySummaries(ds.manager, validGymId, query);
+      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+      const header = ['Smart ID', 'Name', 'Shift', 'Seat', 'Month', 'Present', 'Absent', 'Late', 'Rate %', 'Study Hours'].join(',');
+      const lines = rows.map((r) =>
+        [
+          escape(r.smartId),
+          escape(r.studentName),
+          escape(r.shift),
+          escape(r.seat),
+          escape(r.month),
+          String(r.presentDays),
+          String(r.absentDays),
+          String(r.lateDays),
+          `${r.attendanceRate}%`,
+          String(r.totalStudyHours),
+        ].join(','),
+      );
+      return {
+        success: true,
+        message: 'MANAGER.MONTHLY_ATTENDANCE_EXPORTED',
+        data: {
+          filename: `manager-monthly-attendance-${query.month ?? new Date().toISOString().slice(0, 7)}.csv`,
+          csv: [header, ...lines].join('\n'),
+          count: rows.length,
+        },
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerAttendanceMonthlyHistoryTransactionFailedException();
+    }
+  }
 }

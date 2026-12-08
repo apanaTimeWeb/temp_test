@@ -61,6 +61,77 @@ export class ManagerAttendanceAbsenteeReportService {
     }
   }
 
+  async exportCsv(
+    gymId: string | undefined,
+    query: ManagerAbsenteeReportQueryDto,
+  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const rows = await this.repository.listAbsentees(ds.manager, validGymId, query);
+      const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+      const header = ['Smart ID', 'Name', 'Shift', 'Days Absent', 'Last Seen', 'Parent Phone', 'Parent Notified'].join(',');
+      const lines = rows.map((r) =>
+        [
+          escape(r.smartId),
+          escape(r.name),
+          escape(r.shift),
+          String(r.daysAbsent),
+          escape(r.lastSeen),
+          escape(r.parentPhone ?? ''),
+          String(r.parentNotified),
+        ].join(','),
+      );
+      return {
+        success: true,
+        message: 'MANAGER.ABSENTEE_REPORT_EXPORTED',
+        data: {
+          filename: `manager-absentee-report-${new Date().toISOString().slice(0, 10)}.csv`,
+          csv: [header, ...lines].join('\n'),
+          count: rows.length,
+        },
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerAttendanceAbsenteeReportTransactionFailedException();
+    }
+  }
+
+  async sendAlerts(
+    gymId: string | undefined,
+    query: ManagerAbsenteeReportQueryDto,
+  ): Promise<ApiSuccess<{ notifiedCount: number }>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const notifiedCount = await ds.transaction(async (em) => {
+        const list = await this.repository.listAbsentees(em, validGymId, query);
+        let count = 0;
+        for (const item of list) {
+          if (!item.parentNotified) {
+            await this.repository.notifyParent(em, validGymId, item.memberId);
+            count++;
+          }
+        }
+        return count;
+      });
+      return {
+        success: true,
+        message: 'MANAGER.ABSENTEE_ALERTS_SENT',
+        data: { notifiedCount },
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerAttendanceAbsenteeReportTransactionFailedException();
+    }
+  }
+
   async notifyParent(
     gymId: string | undefined,
     memberId: string,

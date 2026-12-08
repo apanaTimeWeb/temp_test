@@ -26,12 +26,36 @@ export class ManagerAttendanceAbsenteeReportQueryController {
   ): Promise<ApiSuccess<ManagerAbsenteeReportRowDomain[]>> {
     return this.service.listAbsentees(gymId, query);
   }
+
+  @Get('export-csv')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_ABSENTEE_REPORT_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Export consecutive absentee report as CSV' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  exportCsv(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Query() query: ManagerAbsenteeReportQueryDto,
+  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
+    return this.service.exportCsv(gymId, query);
+  }
 }
 
 @ApiTags('Manager Attendance - Absentee Report')
 @Controller('api/v1/manager/attendance/absentee-report')
 export class ManagerAttendanceAbsenteeReportCommandController {
   constructor(private readonly service: ManagerAttendanceAbsenteeReportService) {}
+
+  @Post('send-alerts')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_ABSENTEE_REPORT_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Send batch parent notifications for all unnotified absentees' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  sendAlerts(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Query() query: ManagerAbsenteeReportQueryDto,
+  ): Promise<ApiSuccess<{ notifiedCount: number }>> {
+    return this.service.sendAlerts(gymId, query);
+  }
 
   @Post(':memberId/notify-parent')
   @HttpCode(HttpStatus.OK)

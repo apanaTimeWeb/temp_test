@@ -23,4 +23,16 @@ export class ManagerAttendanceMonthlyHistoryQueryController {
   ): Promise<ApiSuccess<ManagerStudentMonthlyAttendanceDomain[]>> {
     return this.service.getMonthlySummaries(gymId, query);
   }
+
+  @Get('export-csv')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MONTHLY_HISTORY_RATE_TIER)
+  @ApiOperation({ summary: 'Export monthly attendance summary as CSV' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  exportCsv(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Query() query: ManagerAttendanceMonthlyHistoryQueryDto,
+  ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
+    return this.service.exportCsv(gymId, query);
+  }
 }

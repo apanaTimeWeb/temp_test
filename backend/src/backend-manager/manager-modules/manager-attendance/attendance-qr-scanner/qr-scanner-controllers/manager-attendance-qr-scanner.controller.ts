@@ -44,4 +44,16 @@ export class ManagerAttendanceQrScannerCommandController {
   ): Promise<ApiSuccess<ManagerQrScanResultDomain>> {
     return this.service.processScan(gymId, dto);
   }
+
+  @Post('verify')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_QR_SCANNER_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Verify and process a member QR scan for check-in or check-out' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  verifyScan(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Body() dto: ScanManagerQrAttendanceDto,
+  ): Promise<ApiSuccess<ManagerQrScanResultDomain>> {
+    return this.service.processScan(gymId, dto);
+  }
 }
