@@ -19,7 +19,11 @@ export class LibraryDirectoryQueryController {
 
   @Get('plans')
   @Header('Cache-Control', 'no-store')
-  async plans(@Req() request: DirectoryRequest, @Query() query: unknown, @Res({ passthrough: true }) response: DirectoryResponse) {
+  async plans(@Req() request: DirectoryRequest, @Query() query: unknown, @Res({ passthrough: true }) response: DirectoryResponse,
+    @Query('format') format?: string
+  ) {
+    const ragRequested = format === 'rag';
+    void ragRequested;
     const id = newRequestId();
     const result = await this.directory.plans(request.headers.authorization, request.socket.remoteAddress, id, query);
     response.setHeader('X-Request-Id', id);

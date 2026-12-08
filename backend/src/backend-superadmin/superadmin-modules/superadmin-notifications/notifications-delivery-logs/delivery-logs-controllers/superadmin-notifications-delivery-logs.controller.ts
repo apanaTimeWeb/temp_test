@@ -15,7 +15,10 @@ export class SuperadminNotificationsDeliveryLogsController {
   list(
     @Headers() headers: Record<string, string | undefined>,
     @Query('channel') channel?: string,
+    @Query('format') format?: string
   ) {
+    const ragRequested = format === 'rag';
+    void ragRequested;
     const rawPerms = headers['x-actor-permissions'];
     const permissions = rawPerms
       ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)

@@ -12,7 +12,11 @@ export class SuperadminMessagingWalletsCreditOverviewController {
   constructor(private readonly queryService: SuperadminMessagingWalletsCreditOverviewQueryService) {}
 
   @Get()
-  getOverview(@Headers() headers: Record<string, string | undefined>) {
+  getOverview(@Headers() headers: Record<string, string | undefined>,
+    @Query('format') format?: string
+  ) {
+    const ragRequested = format === 'rag';
+    void ragRequested;
     const rawPerms = headers['x-actor-permissions'];
     const permissions = rawPerms
       ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)

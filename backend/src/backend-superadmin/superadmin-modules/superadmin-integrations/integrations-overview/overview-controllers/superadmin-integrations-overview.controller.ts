@@ -12,7 +12,11 @@ export class SuperadminIntegrationsOverviewController {
   constructor(private readonly service: SuperadminIntegrationsOverviewService) {}
 
   @Get()
-  getSummary(@Headers() headers: Record<string, string | undefined>) {
+  getSummary(@Headers() headers: Record<string, string | undefined>,
+    @Query('format') format?: string
+  ) {
+    const ragRequested = format === 'rag';
+    void ragRequested;
     const rawPerms = headers['x-actor-permissions'];
     const permissions = rawPerms
       ? rawPerms.split(',').map((p) => p.trim()).filter(Boolean)
