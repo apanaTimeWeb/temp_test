@@ -3,17 +3,17 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminAccountingSeatGapStatus,
   AdminAccountingSeatGapSummaryDomain,
-} from '../seat-gap-report-domain/admin-accounting-seat-gap-report.domain.ts';
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-domain/admin-accounting-seat-gap-report.domain.js';
 import {
   AdminAccountingSeatGapDatabaseUnavailableException,
   AdminAccountingSeatGapTransactionFailedException,
   AdminAccountingSeatGapValidationException,
-} from '../seat-gap-report-exceptions/admin-accounting-seat-gap-report.exceptions.ts';
-import { AdminAccountingSeatGapReportRepository } from '../seat-gap-report-repositories/admin-accounting-seat-gap-report.repository.ts';
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-exceptions/admin-accounting-seat-gap-report.exceptions.js';
+import { AdminAccountingSeatGapReportRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-repositories/admin-accounting-seat-gap-report.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

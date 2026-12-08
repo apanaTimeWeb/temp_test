@@ -1,9 +1,9 @@
 // RESPONSIBILITY: TENANT_DB entity for daily staff attendance logs.
 // FLOW: AdminStaffAttendanceRepository -> AdminStaffAttendanceRecordEntity -> PostgreSQL (admin_staff_attendance).
 import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
-import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
-import { AdminStaffDirectoryStaffEntity } from '../../staff-directory/directory-repositories/admin-staff-directory-staff.entity.js';
+import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
+import { AdminStaffDirectoryStaffEntity } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-staff.entity.js';
 
 export enum AdminStaffAttendanceStatus {
   PRESENT = 'PRESENT',

@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Query & command controllers for member coupons (Rule 48).
 import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_MEMBERS_COUPONS_RATE_TIER } from '../coupons-constants/admin-members-coupons.constants.ts';
-import type { AdminMembersCouponDomain } from '../coupons-domain/admin-members-coupons.domain.ts';
-import { AdminMembersCouponCreateDto, AdminMembersCouponUpdateDto } from '../coupons-dto/admin-members-coupons.dto.ts';
-import { AdminMembersCouponsService } from '../coupons-services/admin-members-coupons.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_MEMBERS_COUPONS_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-constants/admin-members-coupons.constants.js';
+import type { AdminMembersCouponDomain } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
+import { AdminMembersCouponCreateDto, AdminMembersCouponUpdateDto } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-dto/admin-members-coupons.dto.js';
+import { AdminMembersCouponsService } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-services/admin-members-coupons.service.js';
 
 @ApiTags('Admin Members - Coupons')
 @Controller('api/v1/admin/members/coupons')

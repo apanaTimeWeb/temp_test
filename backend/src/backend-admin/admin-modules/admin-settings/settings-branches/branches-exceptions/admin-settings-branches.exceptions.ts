@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for admin branch settings (Rule 6, Rule 64).
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_SETTINGS_BRANCHES_ERRORS } from '../branches-constants/admin-settings-branches.constants.ts';
+import { ADMIN_SETTINGS_BRANCHES_ERRORS } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-constants/admin-settings-branches.constants.js';
 
 export class AdminSettingsBranchesValidationException extends HttpException {
   readonly errorCode = ADMIN_SETTINGS_BRANCHES_ERRORS.VALIDATION_FAILED.errorCode;

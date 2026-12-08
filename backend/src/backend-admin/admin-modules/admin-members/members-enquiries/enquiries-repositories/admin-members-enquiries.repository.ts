@@ -5,12 +5,12 @@ import type { EntityManager } from 'typeorm';
 import type {
   AdminMembersEnquiryDomain,
   AdminMembersEnquiryFollowUpDomain,
-} from '../enquiries-domain/admin-members-enquiries.domain.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-domain/admin-members-enquiries.domain.js';
 import {
   AdminMembersEnquiriesMapper,
   type AdminEnquiryDbRow,
   type AdminEnquiryFollowUpDbRow,
-} from '../enquiries-mappers/admin-members-enquiries.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-mappers/admin-members-enquiries.mapper.js';
 
 @Injectable()
 export class AdminMembersEnquiriesRepository {

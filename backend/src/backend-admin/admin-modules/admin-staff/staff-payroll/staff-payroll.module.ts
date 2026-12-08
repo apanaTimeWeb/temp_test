@@ -2,9 +2,9 @@ import { Module } from '@nestjs/common';
 import {
   AdminStaffPayrollCommandController,
   AdminStaffPayrollQueryController,
-} from './payroll-controllers/admin-staff-payroll.controller.ts';
-import { AdminStaffPayrollRepository } from './payroll-repositories/admin-staff-payroll.repository.ts';
-import { AdminStaffPayrollService } from './payroll-services/admin-staff-payroll.service.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-controllers/admin-staff-payroll.controller.js';
+import { AdminStaffPayrollRepository } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-repositories/admin-staff-payroll.repository.js';
+import { AdminStaffPayrollService } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-services/admin-staff-payroll.service.js';
 
 @Module({
   controllers: [AdminStaffPayrollQueryController, AdminStaffPayrollCommandController],

@@ -5,18 +5,18 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { AdminStaffPayrollDomain } from '../payroll-domain/admin-staff-payroll.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminStaffPayrollDomain } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-domain/admin-staff-payroll.domain.js';
 import {
   AdminStaffPayrollCreateDto,
   AdminStaffPayrollDisburseDto,
-} from '../payroll-dto/admin-staff-payroll.dto.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-dto/admin-staff-payroll.dto.js';
 import {
   AdminStaffPayrollDatabaseUnavailableException,
   AdminStaffPayrollTransactionFailedException,
   AdminStaffPayrollValidationException,
-} from '../payroll-exceptions/admin-staff-payroll.exceptions.ts';
-import { AdminStaffPayrollRepository } from '../payroll-repositories/admin-staff-payroll.repository.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-exceptions/admin-staff-payroll.exceptions.js';
+import { AdminStaffPayrollRepository } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-repositories/admin-staff-payroll.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

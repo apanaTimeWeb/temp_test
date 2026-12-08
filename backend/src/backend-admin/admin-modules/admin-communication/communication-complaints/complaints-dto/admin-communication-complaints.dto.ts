@@ -4,11 +4,11 @@ import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-
 import {
   ADMIN_COMPLAINT_PRIORITY_VALUES,
   ADMIN_COMPLAINT_STATUS_VALUES,
-} from '../complaints-constants/admin-communication-complaints.constants.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-constants/admin-communication-complaints.constants.js';
 import type {
   AdminComplaintPriorityType,
   AdminComplaintStatusType,
-} from '../complaints-domain/admin-communication-complaints.domain.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-domain/admin-communication-complaints.domain.js';
 
 export class AdminCommunicationComplaintCreateDto {
   @ApiProperty({ format: 'uuid' })

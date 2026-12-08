@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AssetsRegisterModule } from './assets-register/assets-register.module.ts';
+import { AssetsRegisterModule } from '@/backend-admin/admin-modules/admin-assets/assets-register/assets-register.module.js';
 
 @Module({
   imports: [AssetsRegisterModule],

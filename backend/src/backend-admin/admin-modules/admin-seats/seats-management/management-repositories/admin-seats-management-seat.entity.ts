@@ -1,9 +1,9 @@
 // RESPONSIBILITY: TENANT_DB entity for physical study seats and shift association.
 // FLOW: AdminSeatsManagementRepository -> AdminSeatsManagementSeatEntity -> PostgreSQL (admin_seats).
 import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
-import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
-import { AdminShiftsManagementShiftEntity } from '../../../admin-shifts/shifts-management/management-repositories/admin-shifts-management-shift.entity.js';
+import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
+import { AdminShiftsManagementShiftEntity } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-repositories/admin-shifts-management-shift.entity.js';
 
 export enum AdminSeatStatus {
   FREE = 'FREE',

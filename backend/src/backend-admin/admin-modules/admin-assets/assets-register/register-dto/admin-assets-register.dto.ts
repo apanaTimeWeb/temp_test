@@ -5,12 +5,12 @@ import {
   ADMIN_ASSET_AMC_STATUS_VALUES,
   ADMIN_ASSET_CATEGORY_VALUES,
   ADMIN_ASSET_STATUS_VALUES,
-} from '../register-constants/admin-assets-register.constants.ts';
+} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-constants/admin-assets-register.constants.js';
 import type {
   AdminAssetAmcStatus,
   AdminAssetCategory,
   AdminAssetStatus,
-} from '../register-domain/admin-assets-register.domain.ts';
+} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-domain/admin-assets-register.domain.js';
 
 export class AdminAssetsRegisterCreateDto {
   @ApiProperty({ format: 'uuid' })

@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Query & command controllers for auto-suspend (Rule 48).
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Post, Put, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_FINANCE_AUTO_SUSPEND_RATE_TIER } from '../auto-suspend-constants/admin-finance-auto-suspend.constants.ts';
-import type { AdminFinanceAutoSuspendRuleDomain } from '../auto-suspend-domain/admin-finance-auto-suspend.domain.ts';
-import { AdminFinanceAutoSuspendUpsertDto } from '../auto-suspend-dto/admin-finance-auto-suspend.dto.ts';
-import { AdminFinanceAutoSuspendService } from '../auto-suspend-services/admin-finance-auto-suspend.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_FINANCE_AUTO_SUSPEND_RATE_TIER } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-constants/admin-finance-auto-suspend.constants.js';
+import type { AdminFinanceAutoSuspendRuleDomain } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-domain/admin-finance-auto-suspend.domain.js';
+import { AdminFinanceAutoSuspendUpsertDto } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-dto/admin-finance-auto-suspend.dto.js';
+import { AdminFinanceAutoSuspendService } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-services/admin-finance-auto-suspend.service.js';
 
 @ApiTags('Admin Finance - Auto Suspend')
 @Controller('api/v1/admin/finance/auto-suspend')

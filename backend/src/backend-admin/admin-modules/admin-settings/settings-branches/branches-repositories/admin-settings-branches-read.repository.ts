@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Read repository for TENANT_DB admin_branch_settings (Rule 7, 39A).
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
-import type { AdminSettingsBranchDomain } from '../branches-domain/admin-settings-branches.domain.ts';
+import type { AdminSettingsBranchDomain } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-domain/admin-settings-branches.domain.js';
 import {
   AdminSettingsBranchesMapper,
   type AdminSettingsBranchDbRow,
-} from '../branches-mappers/admin-settings-branches.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-mappers/admin-settings-branches.mapper.js';
 
 @Injectable()
 export class AdminSettingsBranchesReadRepository {

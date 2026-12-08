@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for staff payroll.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_STAFF_PAYROLL_ERRORS } from '../payroll-constants/admin-staff-payroll.constants.ts';
+import { ADMIN_STAFF_PAYROLL_ERRORS } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-constants/admin-staff-payroll.constants.js';
 
 export class AdminStaffPayrollValidationException extends HttpException {
   readonly errorCode = ADMIN_STAFF_PAYROLL_ERRORS.VALIDATION_FAILED.errorCode;

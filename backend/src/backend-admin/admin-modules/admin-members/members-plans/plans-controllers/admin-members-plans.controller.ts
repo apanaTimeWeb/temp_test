@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Query & command controllers for membership plans (Rule 48).
 import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_MEMBERS_PLANS_RATE_TIER } from '../plans-constants/admin-members-plans.constants.ts';
-import type { AdminMembersPlanDomain } from '../plans-domain/admin-members-plans.domain.ts';
-import { AdminMembersPlanCreateDto, AdminMembersPlanUpdateDto } from '../plans-dto/admin-members-plans.dto.ts';
-import { AdminMembersPlansService } from '../plans-services/admin-members-plans.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_MEMBERS_PLANS_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-constants/admin-members-plans.constants.js';
+import type { AdminMembersPlanDomain } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
+import { AdminMembersPlanCreateDto, AdminMembersPlanUpdateDto } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-dto/admin-members-plans.dto.js';
+import { AdminMembersPlansService } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-services/admin-members-plans.service.js';
 
 @ApiTags('Admin Members - Plans')
 @Controller('api/v1/admin/members/plans')

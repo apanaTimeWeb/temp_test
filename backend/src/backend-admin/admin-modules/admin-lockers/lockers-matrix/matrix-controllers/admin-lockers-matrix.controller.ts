@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Query & command controllers for lockers matrix (Rule 48).
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_LOCKERS_MATRIX_RATE_TIER } from '../matrix-constants/admin-lockers-matrix.constants.ts';
-import type { AdminLockersMatrixDomain } from '../matrix-domain/admin-lockers-matrix.domain.ts';
-import { AdminLockersCreateDto, AdminLockersUpdateDto } from '../matrix-dto/admin-lockers-matrix.dto.ts';
-import { AdminLockersMatrixService } from '../matrix-services/admin-lockers-matrix.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_LOCKERS_MATRIX_RATE_TIER } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-constants/admin-lockers-matrix.constants.js';
+import type { AdminLockersMatrixDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
+import { AdminLockersCreateDto, AdminLockersUpdateDto } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix.dto.js';
+import { AdminLockersMatrixService } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-services/admin-lockers-matrix.service.js';
 
 @ApiTags('Admin Lockers - Matrix')
 @Controller('api/v1/admin/seats_shifts_lockers/lockers')

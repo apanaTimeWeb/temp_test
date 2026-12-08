@@ -3,10 +3,10 @@ import { Module } from '@nestjs/common';
 import {
   AdminMembersEnquiriesCommandController,
   AdminMembersEnquiriesQueryController,
-} from './enquiries-controllers/admin-members-enquiries.controller.ts';
-import { AdminMembersEnquiriesMapper } from './enquiries-mappers/admin-members-enquiries.mapper.ts';
-import { AdminMembersEnquiriesRepository } from './enquiries-repositories/admin-members-enquiries.repository.ts';
-import { AdminMembersEnquiriesService } from './enquiries-services/admin-members-enquiries.service.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-controllers/admin-members-enquiries.controller.js';
+import { AdminMembersEnquiriesMapper } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-mappers/admin-members-enquiries.mapper.js';
+import { AdminMembersEnquiriesRepository } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-repositories/admin-members-enquiries.repository.js';
+import { AdminMembersEnquiriesService } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-services/admin-members-enquiries.service.js';
 
 @Module({
   controllers: [AdminMembersEnquiriesQueryController, AdminMembersEnquiriesCommandController],

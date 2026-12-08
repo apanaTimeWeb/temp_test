@@ -3,9 +3,9 @@ import { Module } from '@nestjs/common';
 import {
   AdminFinanceReferralsCommandController,
   AdminFinanceReferralsQueryController,
-} from './referrals-controllers/admin-finance-referrals.controller.ts';
-import { AdminFinanceReferralsRepository } from './referrals-repositories/admin-finance-referrals.repository.ts';
-import { AdminFinanceReferralsService } from './referrals-services/admin-finance-referrals.service.ts';
+} from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-controllers/admin-finance-referrals.controller.js';
+import { AdminFinanceReferralsRepository } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-repositories/admin-finance-referrals.repository.js';
+import { AdminFinanceReferralsService } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-services/admin-finance-referrals.service.js';
 
 @Module({
   controllers: [AdminFinanceReferralsQueryController, AdminFinanceReferralsCommandController],

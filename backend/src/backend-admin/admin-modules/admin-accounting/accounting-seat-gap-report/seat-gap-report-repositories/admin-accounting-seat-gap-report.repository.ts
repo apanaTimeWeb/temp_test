@@ -5,7 +5,7 @@ import type {
   AdminAccountingSeatGapRowDomain,
   AdminAccountingSeatGapStatus,
   AdminAccountingSeatGapSummaryDomain,
-} from '../seat-gap-report-domain/admin-accounting-seat-gap-report.domain.ts';
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-domain/admin-accounting-seat-gap-report.domain.js';
 
 interface SeatGapSqlRow {
   seat_id: string;

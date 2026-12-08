@@ -5,16 +5,16 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { AdminMembersBlacklistDomain } from '../blacklist-domain/admin-members-blacklist.domain.ts';
-import { AdminMembersBlacklistCreateDto } from '../blacklist-dto/admin-members-blacklist.dto.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminMembersBlacklistDomain } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-domain/admin-members-blacklist.domain.js';
+import { AdminMembersBlacklistCreateDto } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-dto/admin-members-blacklist.dto.js';
 import {
   AdminMembersBlacklistDatabaseUnavailableException,
   AdminMembersBlacklistNotFoundException,
   AdminMembersBlacklistTransactionFailedException,
   AdminMembersBlacklistValidationException,
-} from '../blacklist-exceptions/admin-members-blacklist.exceptions.ts';
-import { AdminMembersBlacklistRepository } from '../blacklist-repositories/admin-members-blacklist.repository.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-exceptions/admin-members-blacklist.exceptions.js';
+import { AdminMembersBlacklistRepository } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-repositories/admin-members-blacklist.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

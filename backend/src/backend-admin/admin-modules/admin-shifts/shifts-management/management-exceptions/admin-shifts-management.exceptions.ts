@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for admin shifts management (Rule 6, Rule 64).
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_SHIFTS_MANAGEMENT_ERRORS } from '../management-constants/admin-shifts-management.constants.ts';
+import { ADMIN_SHIFTS_MANAGEMENT_ERRORS } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-constants/admin-shifts-management.constants.js';
 
 export class AdminShiftsManagementValidationException extends HttpException {
   readonly errorCode = ADMIN_SHIFTS_MANAGEMENT_ERRORS.VALIDATION_FAILED.errorCode;

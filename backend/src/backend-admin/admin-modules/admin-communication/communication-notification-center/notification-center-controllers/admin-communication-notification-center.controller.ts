@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Query & command controllers for persistent notification center (Rule 48).
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_NOTIFICATION_CENTER_RATE_TIER } from '../notification-center-constants/admin-communication-notification-center.constants.ts';
-import type { AdminCommunicationNotificationDomain } from '../notification-center-domain/admin-communication-notification-center.domain.ts';
-import { AdminCommunicationNotificationCreateDto } from '../notification-center-dto/admin-communication-notification-center.dto.ts';
-import { AdminCommunicationNotificationCenterService } from '../notification-center-services/admin-communication-notification-center.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_NOTIFICATION_CENTER_RATE_TIER } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-constants/admin-communication-notification-center.constants.js';
+import type { AdminCommunicationNotificationDomain } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-domain/admin-communication-notification-center.domain.js';
+import { AdminCommunicationNotificationCreateDto } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-dto/admin-communication-notification-center.dto.js';
+import { AdminCommunicationNotificationCenterService } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-services/admin-communication-notification-center.service.js';
 
 @ApiTags('Admin Communication - Notification Center')
 @Controller('api/v1/admin/communication/notifications')

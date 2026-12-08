@@ -3,9 +3,9 @@ import { Module } from '@nestjs/common';
 import {
   AdminSeatsMatrixCommandController,
   AdminSeatsMatrixQueryController,
-} from './matrix-controllers/admin-seats-matrix.controller.ts';
-import { AdminSeatsMatrixRepository } from './matrix-repositories/admin-seats-matrix.repository.ts';
-import { AdminSeatsMatrixService } from './matrix-services/admin-seats-matrix.service.ts';
+} from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-controllers/admin-seats-matrix.controller.js';
+import { AdminSeatsMatrixRepository } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix.repository.js';
+import { AdminSeatsMatrixService } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-services/admin-seats-matrix.service.js';
 
 @Module({
   controllers: [AdminSeatsMatrixQueryController, AdminSeatsMatrixCommandController],

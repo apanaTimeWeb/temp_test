@@ -2,7 +2,7 @@
 import type {
   AdminCommunicationWhatsappLogDomain,
   AdminWhatsappDeliveryStatusType,
-} from '../whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.js';
 
 export interface AdminWhatsappLogSqlRow {
   id: string;

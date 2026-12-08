@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { AdminAccountingSeatGapReportQueryController } from './seat-gap-report-controllers/admin-accounting-seat-gap-report.controller.ts';
-import { AdminAccountingSeatGapReportRepository } from './seat-gap-report-repositories/admin-accounting-seat-gap-report.repository.ts';
-import { AdminAccountingSeatGapReportService } from './seat-gap-report-services/admin-accounting-seat-gap-report.service.ts';
+import { AdminAccountingSeatGapReportQueryController } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-controllers/admin-accounting-seat-gap-report.controller.js';
+import { AdminAccountingSeatGapReportRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-repositories/admin-accounting-seat-gap-report.repository.js';
+import { AdminAccountingSeatGapReportService } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-services/admin-accounting-seat-gap-report.service.js';
 
 @Module({
   controllers: [AdminAccountingSeatGapReportQueryController],

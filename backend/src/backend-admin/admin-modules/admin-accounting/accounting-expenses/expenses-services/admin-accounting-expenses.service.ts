@@ -5,22 +5,22 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminAccountingExpenseCategoryDomain,
   AdminAccountingExpenseDomain,
-} from '../expenses-domain/admin-accounting-expenses.domain.ts';
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-domain/admin-accounting-expenses.domain.js';
 import {
   AdminAccountingExpenseApprovalDto,
   AdminAccountingExpenseCreateDto,
-} from '../expenses-dto/admin-accounting-expenses.dto.ts';
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses.dto.js';
 import {
   AdminAccountingExpensesDatabaseUnavailableException,
   AdminAccountingExpensesNotFoundException,
   AdminAccountingExpensesTransactionFailedException,
   AdminAccountingExpensesValidationException,
-} from '../expenses-exceptions/admin-accounting-expenses.exceptions.ts';
-import { AdminAccountingExpensesRepository } from '../expenses-repositories/admin-accounting-expenses.repository.ts';
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-exceptions/admin-accounting-expenses.exceptions.js';
+import { AdminAccountingExpensesRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

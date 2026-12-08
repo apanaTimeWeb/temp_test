@@ -1,15 +1,15 @@
 import { Module } from '@nestjs/common';
-import { AdminAccountingDomainModule } from './admin-modules/admin-accounting/admin-accounting.module.ts';
-import { AdminAssetsDomainModule } from './admin-modules/admin-assets/admin-assets.module.ts';
-import { AdminCommunicationDomainModule } from './admin-modules/admin-communication/admin-communication.module.ts';
-import { AdminDashboardDomainModule } from './admin-modules/admin-dashboard/admin-dashboard.module.ts';
-import { AdminFinanceDomainModule } from './admin-modules/admin-finance/admin-finance.module.ts';
-import { AdminLockersDomainModule } from './admin-modules/admin-lockers/admin-lockers.module.ts';
-import { AdminMembersDomainModule } from './admin-modules/admin-members/admin-members.module.ts';
-import { AdminSeatsDomainModule } from './admin-modules/admin-seats/admin-seats.module.ts';
-import { AdminSettingsDomainModule } from './admin-modules/admin-settings/admin-settings.module.ts';
-import { AdminShiftsDomainModule } from './admin-modules/admin-shifts/admin-shifts.module.ts';
-import { AdminStaffDomainModule } from './admin-modules/admin-staff/admin-staff.module.ts';
+import { AdminAccountingDomainModule } from '@/backend-admin/admin-modules/admin-accounting/admin-accounting.module.js';
+import { AdminAssetsDomainModule } from '@/backend-admin/admin-modules/admin-assets/admin-assets.module.js';
+import { AdminCommunicationDomainModule } from '@/backend-admin/admin-modules/admin-communication/admin-communication.module.js';
+import { AdminDashboardDomainModule } from '@/backend-admin/admin-modules/admin-dashboard/admin-dashboard.module.js';
+import { AdminFinanceDomainModule } from '@/backend-admin/admin-modules/admin-finance/admin-finance.module.js';
+import { AdminLockersDomainModule } from '@/backend-admin/admin-modules/admin-lockers/admin-lockers.module.js';
+import { AdminMembersDomainModule } from '@/backend-admin/admin-modules/admin-members/admin-members.module.js';
+import { AdminSeatsDomainModule } from '@/backend-admin/admin-modules/admin-seats/admin-seats.module.js';
+import { AdminSettingsDomainModule } from '@/backend-admin/admin-modules/admin-settings/admin-settings.module.js';
+import { AdminShiftsDomainModule } from '@/backend-admin/admin-modules/admin-shifts/admin-shifts.module.js';
+import { AdminStaffDomainModule } from '@/backend-admin/admin-modules/admin-staff/admin-staff.module.js';
 
 @Module({
   imports: [

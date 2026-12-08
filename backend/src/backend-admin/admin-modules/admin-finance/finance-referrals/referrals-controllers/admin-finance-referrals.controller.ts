@@ -1,17 +1,17 @@
 // RESPONSIBILITY: Query & command controllers for finance referrals (Rule 48).
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_FINANCE_REFERRALS_RATE_TIER } from '../referrals-constants/admin-finance-referrals.constants.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_FINANCE_REFERRALS_RATE_TIER } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-constants/admin-finance-referrals.constants.js';
 import type {
   AdminFinanceReferralDomain,
   AdminFinanceReferralVoucherDomain,
-} from '../referrals-domain/admin-finance-referrals.domain.ts';
+} from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-domain/admin-finance-referrals.domain.js';
 import {
   AdminFinanceReferralCreateDto,
   AdminFinanceReferralVoucherCreateDto,
-} from '../referrals-dto/admin-finance-referrals.dto.ts';
-import { AdminFinanceReferralsService } from '../referrals-services/admin-finance-referrals.service.ts';
+} from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-dto/admin-finance-referrals.dto.js';
+import { AdminFinanceReferralsService } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-services/admin-finance-referrals.service.js';
 
 @ApiTags('Admin Finance - Referrals')
 @Controller('api/v1/admin/finance/referrals')

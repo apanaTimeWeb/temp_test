@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Query & command controllers for seat matrix (Rule 48).
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_SEATS_MATRIX_RATE_TIER } from '../matrix-constants/admin-seats-matrix.constants.ts';
-import type { AdminSeatsMatrixCellDomain } from '../matrix-domain/admin-seats-matrix.domain.ts';
-import { AdminSeatsMatrixStatusUpdateDto } from '../matrix-dto/admin-seats-matrix.dto.ts';
-import { AdminSeatsMatrixService } from '../matrix-services/admin-seats-matrix.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_SEATS_MATRIX_RATE_TIER } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
+import type { AdminSeatsMatrixCellDomain } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-domain/admin-seats-matrix.domain.js';
+import { AdminSeatsMatrixStatusUpdateDto } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-dto/admin-seats-matrix.dto.js';
+import { AdminSeatsMatrixService } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-services/admin-seats-matrix.service.js';
 
 @ApiTags('Admin Seats - Matrix')
 @Controller('api/v1/admin/seats_shifts_lockers/seat-matrix')

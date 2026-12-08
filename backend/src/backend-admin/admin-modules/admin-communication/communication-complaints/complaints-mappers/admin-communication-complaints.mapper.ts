@@ -3,7 +3,7 @@ import type {
   AdminCommunicationComplaintDomain,
   AdminComplaintPriorityType,
   AdminComplaintStatusType,
-} from '../complaints-domain/admin-communication-complaints.domain.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-domain/admin-communication-complaints.domain.js';
 
 export interface AdminComplaintSqlRow {
   id: string;

@@ -1,9 +1,9 @@
 // RESPONSIBILITY: TENANT_DB entity for weekly staff shift roster assignments.
 // FLOW: AdminStaffAttendanceRepository -> AdminStaffAttendanceRosterSlotEntity -> PostgreSQL (admin_staff_roster_slots).
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
-import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
-import { AdminStaffDirectoryStaffEntity } from '../../staff-directory/directory-repositories/admin-staff-directory-staff.entity.js';
+import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
+import { AdminStaffDirectoryStaffEntity } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-staff.entity.js';
 
 /**
  * TENANT_DB schema for recurring weekly staff shift roster slots.

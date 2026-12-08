@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for notification center.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_NOTIFICATION_CENTER_ERRORS } from '../notification-center-constants/admin-communication-notification-center.constants.ts';
+import { ADMIN_NOTIFICATION_CENTER_ERRORS } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-constants/admin-communication-notification-center.constants.js';
 
 export class AdminNotificationCenterValidationException extends HttpException {
   readonly errorCode = ADMIN_NOTIFICATION_CENTER_ERRORS.VALIDATION_FAILED.errorCode;

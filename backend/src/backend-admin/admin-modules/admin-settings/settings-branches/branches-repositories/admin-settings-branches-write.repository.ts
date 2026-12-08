@@ -2,12 +2,12 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { AdminSettingsBranchDomain } from '../branches-domain/admin-settings-branches.domain.ts';
+import type { AdminSettingsBranchDomain } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-domain/admin-settings-branches.domain.js';
 import {
   AdminSettingsBranchesMapper,
   type AdminSettingsBranchDbRow,
-} from '../branches-mappers/admin-settings-branches.mapper.ts';
-import type { UpsertBranchSettingInput } from '../branches-types/admin-settings-branches.types.ts';
+} from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-mappers/admin-settings-branches.mapper.js';
+import type { UpsertBranchSettingInput } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-types/admin-settings-branches.types.js';
 
 @Injectable()
 export class AdminSettingsBranchesWriteRepository {

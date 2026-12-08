@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Validated DTOs with Swagger metadata for WhatsApp dispatch logs.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
-import { ADMIN_WA_DELIVERY_STATUS_VALUES } from '../whatsapp-logs-constants/admin-communication-whatsapp-logs.constants.ts';
-import type { AdminWhatsappDeliveryStatusType } from '../whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.ts';
+import { ADMIN_WA_DELIVERY_STATUS_VALUES } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-constants/admin-communication-whatsapp-logs.constants.js';
+import type { AdminWhatsappDeliveryStatusType } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.js';
 
 export class AdminCommunicationWhatsappLogCreateDto {
   @ApiProperty({ format: 'uuid' })

@@ -5,17 +5,17 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { AdminMembersCouponDomain } from '../coupons-domain/admin-members-coupons.domain.ts';
-import { AdminMembersCouponCreateDto, AdminMembersCouponUpdateDto } from '../coupons-dto/admin-members-coupons.dto.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminMembersCouponDomain } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
+import { AdminMembersCouponCreateDto, AdminMembersCouponUpdateDto } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-dto/admin-members-coupons.dto.js';
 import {
   AdminMembersCouponsConflictException,
   AdminMembersCouponsDatabaseUnavailableException,
   AdminMembersCouponsNotFoundException,
   AdminMembersCouponsTransactionFailedException,
   AdminMembersCouponsValidationException,
-} from '../coupons-exceptions/admin-members-coupons.exceptions.ts';
-import { AdminMembersCouponsRepository } from '../coupons-repositories/admin-members-coupons.repository.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-exceptions/admin-members-coupons.exceptions.js';
+import { AdminMembersCouponsRepository } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-repositories/admin-members-coupons.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

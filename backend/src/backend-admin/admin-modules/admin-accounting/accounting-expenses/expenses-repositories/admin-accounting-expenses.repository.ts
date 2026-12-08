@@ -5,7 +5,7 @@ import type { EntityManager } from 'typeorm';
 import type {
   AdminAccountingExpenseCategoryDomain,
   AdminAccountingExpenseDomain,
-} from '../expenses-domain/admin-accounting-expenses.domain.ts';
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-domain/admin-accounting-expenses.domain.js';
 
 @Injectable()
 export class AdminAccountingExpensesRepository {

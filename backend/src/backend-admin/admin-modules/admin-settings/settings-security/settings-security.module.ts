@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Autonomous NestJS sub-module definition for settings-security.
 import { Module } from '@nestjs/common';
-import { AdminSettingsSecurityCommandController } from './security-controllers/admin-settings-security-command.controller.ts';
-import { AdminSettingsSecurityQueryController } from './security-controllers/admin-settings-security-query.controller.ts';
-import { AdminSettingsSecurityMapper } from './security-mappers/admin-settings-security.mapper.ts';
-import { AdminSettingsSecurityReadRepository } from './security-repositories/admin-settings-security-read.repository.ts';
-import { AdminSettingsSecurityWriteRepository } from './security-repositories/admin-settings-security-write.repository.ts';
-import { AdminSettingsSecurityService } from './security-services/admin-settings-security.service.ts';
+import { AdminSettingsSecurityCommandController } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-controllers/admin-settings-security-command.controller.js';
+import { AdminSettingsSecurityQueryController } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-controllers/admin-settings-security-query.controller.js';
+import { AdminSettingsSecurityMapper } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-mappers/admin-settings-security.mapper.js';
+import { AdminSettingsSecurityReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-read.repository.js';
+import { AdminSettingsSecurityWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-write.repository.js';
+import { AdminSettingsSecurityService } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-services/admin-settings-security.service.js';
 
 @Module({
   controllers: [AdminSettingsSecurityQueryController, AdminSettingsSecurityCommandController],

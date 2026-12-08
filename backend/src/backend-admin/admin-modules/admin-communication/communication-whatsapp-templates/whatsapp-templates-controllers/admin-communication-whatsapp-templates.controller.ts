@@ -1,14 +1,14 @@
 // RESPONSIBILITY: Query & command controllers for WhatsApp message templates (Rule 48).
 import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_WA_TEMPLATES_RATE_TIER } from '../whatsapp-templates-constants/admin-communication-whatsapp-templates.constants.ts';
-import type { AdminCommunicationWhatsappTemplateDomain } from '../whatsapp-templates-domain/admin-communication-whatsapp-templates.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_WA_TEMPLATES_RATE_TIER } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-constants/admin-communication-whatsapp-templates.constants.js';
+import type { AdminCommunicationWhatsappTemplateDomain } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-domain/admin-communication-whatsapp-templates.domain.js';
 import {
   AdminCommunicationWhatsappTemplateCreateDto,
   AdminCommunicationWhatsappTemplateUpdateDto,
-} from '../whatsapp-templates-dto/admin-communication-whatsapp-templates.dto.ts';
-import { AdminCommunicationWhatsappTemplatesService } from '../whatsapp-templates-services/admin-communication-whatsapp-templates.service.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-dto/admin-communication-whatsapp-templates.dto.js';
+import { AdminCommunicationWhatsappTemplatesService } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-services/admin-communication-whatsapp-templates.service.js';
 
 @ApiTags('Admin Communication - WhatsApp Templates')
 @Controller('api/v1/admin/communication/whatsapp/templates')

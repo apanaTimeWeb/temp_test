@@ -2,11 +2,11 @@
 import { Injectable } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { AdminFinancePaymentDomain } from '../payments-domain/admin-finance-payments.domain.ts';
+import type { AdminFinancePaymentDomain } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-domain/admin-finance-payments.domain.js';
 import {
   AdminFinancePaymentsMapper,
   type AdminPaymentDbRow,
-} from '../payments-mappers/admin-finance-payments.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-mappers/admin-finance-payments.mapper.js';
 
 @Injectable()
 export class AdminFinancePaymentsRepository {

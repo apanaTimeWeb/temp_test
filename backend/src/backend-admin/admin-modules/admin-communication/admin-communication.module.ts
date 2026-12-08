@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { CommunicationComplaintsModule } from './communication-complaints/communication-complaints.module.ts';
-import { CommunicationNoticesModule } from './communication-notices/communication-notices.module.ts';
-import { CommunicationNotificationCenterModule } from './communication-notification-center/communication-notification-center.module.ts';
-import { CommunicationWhatsappLogsModule } from './communication-whatsapp-logs/communication-whatsapp-logs.module.ts';
-import { CommunicationWhatsappTemplatesModule } from './communication-whatsapp-templates/communication-whatsapp-templates.module.ts';
+import { CommunicationComplaintsModule } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/communication-complaints.module.js';
+import { CommunicationNoticesModule } from '@/backend-admin/admin-modules/admin-communication/communication-notices/communication-notices.module.js';
+import { CommunicationNotificationCenterModule } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/communication-notification-center.module.js';
+import { CommunicationWhatsappLogsModule } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/communication-whatsapp-logs.module.js';
+import { CommunicationWhatsappTemplatesModule } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/communication-whatsapp-templates.module.js';
 
 @Module({
   imports: [

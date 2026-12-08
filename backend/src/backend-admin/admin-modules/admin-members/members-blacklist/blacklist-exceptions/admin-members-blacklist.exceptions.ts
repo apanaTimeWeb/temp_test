@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for member blacklist.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_MEMBERS_BLACKLIST_ERRORS } from '../blacklist-constants/admin-members-blacklist.constants.ts';
+import { ADMIN_MEMBERS_BLACKLIST_ERRORS } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-constants/admin-members-blacklist.constants.js';
 
 export class AdminMembersBlacklistValidationException extends HttpException {
   readonly errorCode = ADMIN_MEMBERS_BLACKLIST_ERRORS.VALIDATION_FAILED.errorCode;

@@ -5,7 +5,7 @@ import type {
   AdminAccountingFinancialReportDomain,
   AdminFinancialReportCategoryBreakdown,
   AdminFinancialReportMonthlyPoint,
-} from '../financial-reports-domain/admin-accounting-financial-reports.domain.ts';
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/financial-reports-domain/admin-accounting-financial-reports.domain.js';
 
 interface SummaryRow {
   total_income_minor: string | null;

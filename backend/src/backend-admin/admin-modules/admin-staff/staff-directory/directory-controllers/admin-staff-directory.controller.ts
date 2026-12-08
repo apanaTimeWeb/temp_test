@@ -1,14 +1,14 @@
 // RESPONSIBILITY: Query & command controllers for staff directory (Rule 48).
 import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_STAFF_DIRECTORY_RATE_TIER } from '../directory-constants/admin-staff-directory.constants.ts';
-import type { AdminStaffDirectoryDomain } from '../directory-domain/admin-staff-directory.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_STAFF_DIRECTORY_RATE_TIER } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
+import type { AdminStaffDirectoryDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
 import {
   AdminStaffDirectoryCreateDto,
   AdminStaffDirectoryUpdateDto,
-} from '../directory-dto/admin-staff-directory.dto.ts';
-import { AdminStaffDirectoryService } from '../directory-services/admin-staff-directory.service.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory.dto.js';
+import { AdminStaffDirectoryService } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-services/admin-staff-directory.service.js';
 
 @ApiTags('Admin Staff - Directory')
 @Controller(['api/v1/admin/staff_users', 'api/v1/admin/staff'])

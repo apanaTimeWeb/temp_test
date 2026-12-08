@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for finance payments.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_FINANCE_PAYMENTS_ERRORS } from '../payments-constants/admin-finance-payments.constants.ts';
+import { ADMIN_FINANCE_PAYMENTS_ERRORS } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-constants/admin-finance-payments.constants.js';
 
 export class AdminFinancePaymentsValidationException extends HttpException {
   readonly errorCode = ADMIN_FINANCE_PAYMENTS_ERRORS.VALIDATION_FAILED.errorCode;

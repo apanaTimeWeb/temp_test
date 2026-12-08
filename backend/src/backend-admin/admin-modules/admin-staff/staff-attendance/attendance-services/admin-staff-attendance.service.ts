@@ -5,25 +5,25 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminStaffAttendanceRecordDomain,
   AdminStaffLeaveRequestDomain,
   AdminStaffRosterSlotDomain,
-} from '../attendance-domain/admin-staff-attendance.domain.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-domain/admin-staff-attendance.domain.js';
 import {
   AdminStaffAttendanceMarkDto,
   AdminStaffAttendanceRegularizeDto,
   AdminStaffLeaveCreateDto,
   AdminStaffLeaveDecisionDto,
   AdminStaffRosterUpsertDto,
-} from '../attendance-dto/admin-staff-attendance.dto.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-dto/admin-staff-attendance.dto.js';
 import {
   AdminStaffAttendanceDatabaseUnavailableException,
   AdminStaffAttendanceTransactionFailedException,
   AdminStaffAttendanceValidationException,
-} from '../attendance-exceptions/admin-staff-attendance.exceptions.ts';
-import { AdminStaffAttendanceRepository } from '../attendance-repositories/admin-staff-attendance.repository.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-exceptions/admin-staff-attendance.exceptions.js';
+import { AdminStaffAttendanceRepository } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-repositories/admin-staff-attendance.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

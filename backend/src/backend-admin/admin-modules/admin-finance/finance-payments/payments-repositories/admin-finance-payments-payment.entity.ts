@@ -1,10 +1,10 @@
 // RESPONSIBILITY: TENANT_DB entity for member fee payments & receipts.
 // FLOW: AdminFinancePaymentsRepository -> AdminFinancePaymentsPaymentEntity -> PostgreSQL (admin_payments).
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
-import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
-import { AdminMembersCouponsCouponEntity } from '../../../admin-members/members-coupons/coupons-repositories/admin-members-coupons-coupon.entity.js';
-import { AdminMembersDirectoryMemberEntity } from '../../../admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
+import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
+import { AdminMembersCouponsCouponEntity } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-repositories/admin-members-coupons-coupon.entity.js';
+import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 
 export enum AdminPaymentMode {
   CASH = 'CASH',

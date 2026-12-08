@@ -5,12 +5,12 @@ import type {
   AdminCommunicationComplaintDomain,
   AdminComplaintPriorityType,
   AdminComplaintStatusType,
-} from '../complaints-domain/admin-communication-complaints.domain.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-domain/admin-communication-complaints.domain.js';
 import {
   AdminCommunicationComplaintsNotFoundException,
   AdminCommunicationComplaintsValidationException,
-} from '../complaints-exceptions/admin-communication-complaints.exceptions.ts';
-import { type AdminComplaintSqlRow, mapAdminComplaintRow } from '../complaints-mappers/admin-communication-complaints.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-exceptions/admin-communication-complaints.exceptions.js';
+import { type AdminComplaintSqlRow, mapAdminComplaintRow } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-mappers/admin-communication-complaints.mapper.js';
 
 @Injectable()
 export class AdminCommunicationComplaintsRepository {

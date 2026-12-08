@@ -2,9 +2,9 @@ import { Module } from '@nestjs/common';
 import {
   AdminCommunicationNoticesCommandController,
   AdminCommunicationNoticesQueryController,
-} from './notices-controllers/admin-communication-notices.controller.ts';
-import { AdminCommunicationNoticesRepository } from './notices-repositories/admin-communication-notices.repository.ts';
-import { AdminCommunicationNoticesService } from './notices-services/admin-communication-notices.service.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-controllers/admin-communication-notices.controller.js';
+import { AdminCommunicationNoticesRepository } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-repositories/admin-communication-notices.repository.js';
+import { AdminCommunicationNoticesService } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-services/admin-communication-notices.service.js';
 
 @Module({
   controllers: [AdminCommunicationNoticesQueryController, AdminCommunicationNoticesCommandController],

@@ -1,18 +1,18 @@
 // RESPONSIBILITY: Query & command controllers for assets register (Rule 48).
 import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_ASSETS_REGISTER_RATE_TIER } from '../register-constants/admin-assets-register.constants.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_ASSETS_REGISTER_RATE_TIER } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-constants/admin-assets-register.constants.js';
 import type {
   AdminAssetDomain,
   AdminAssetsRegisterKpisDomain,
-} from '../register-domain/admin-assets-register.domain.ts';
+} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-domain/admin-assets-register.domain.js';
 import {
   AdminAssetsRegisterCreateDto,
   AdminAssetsRegisterUpdateAmcDto,
   AdminAssetsRegisterUpdateDto,
-} from '../register-dto/admin-assets-register.dto.ts';
-import { AdminAssetsRegisterService } from '../register-services/admin-assets-register.service.ts';
+} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-dto/admin-assets-register.dto.js';
+import { AdminAssetsRegisterService } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-services/admin-assets-register.service.js';
 
 @ApiTags('Admin Assets - Register')
 @Controller('api/v1/admin/assets')

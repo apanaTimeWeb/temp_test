@@ -2,9 +2,9 @@ import { Module } from '@nestjs/common';
 import {
   AdminStaffAttendanceCommandController,
   AdminStaffAttendanceQueryController,
-} from './attendance-controllers/admin-staff-attendance.controller.ts';
-import { AdminStaffAttendanceRepository } from './attendance-repositories/admin-staff-attendance.repository.ts';
-import { AdminStaffAttendanceService } from './attendance-services/admin-staff-attendance.service.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-controllers/admin-staff-attendance.controller.js';
+import { AdminStaffAttendanceRepository } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-repositories/admin-staff-attendance.repository.js';
+import { AdminStaffAttendanceService } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-services/admin-staff-attendance.service.js';
 
 @Module({
   controllers: [AdminStaffAttendanceQueryController, AdminStaffAttendanceCommandController],

@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Pure mapper for admin_seats (Rule 89).
 import { Injectable } from '@nestjs/common';
-import type { AdminSeatsManagementDomain } from '../management-domain/admin-seats-management.domain.ts';
+import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-domain/admin-seats-management.domain.js';
 
 export interface AdminSeatDbRow {
   readonly id: string;

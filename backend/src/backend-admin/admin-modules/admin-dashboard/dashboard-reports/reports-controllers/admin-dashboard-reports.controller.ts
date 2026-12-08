@@ -1,10 +1,10 @@
 // RESPONSIBILITY: Query controller for dashboard reports (Rule 48).
 import { Controller, Get, Headers, HttpCode, HttpStatus, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_DASHBOARD_REPORTS_RATE_TIER } from '../reports-constants/admin-dashboard-reports.constants.ts';
-import type { AdminDashboardReportsDomain } from '../reports-domain/admin-dashboard-reports.domain.ts';
-import { AdminDashboardReportsService } from '../reports-services/admin-dashboard-reports.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_DASHBOARD_REPORTS_RATE_TIER } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-constants/admin-dashboard-reports.constants.js';
+import type { AdminDashboardReportsDomain } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-domain/admin-dashboard-reports.domain.js';
+import { AdminDashboardReportsService } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-services/admin-dashboard-reports.service.js';
 
 @ApiTags('Admin Dashboard - Reports')
 @Controller(['api/v1/admin/reports', 'api/v1/admin/dashboard/reports'])

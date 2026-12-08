@@ -5,13 +5,13 @@ import type {
   AdminStaffAccountStatus,
   AdminStaffBankDetailsDomain,
   AdminStaffDirectoryDomain,
-} from '../directory-domain/admin-staff-directory.domain.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
 import {
   AdminStaffDirectoryConflictException,
   AdminStaffDirectoryNotFoundException,
   AdminStaffDirectoryValidationException,
-} from '../directory-exceptions/admin-staff-directory.exceptions.ts';
-import { type AdminStaffSqlRow, mapAdminStaffRowToDomain } from '../directory-mappers/admin-staff-directory.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
+import { type AdminStaffSqlRow, mapAdminStaffRowToDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-mappers/admin-staff-directory.mapper.js';
 
 @Injectable()
 export class AdminStaffDirectoryRepository {

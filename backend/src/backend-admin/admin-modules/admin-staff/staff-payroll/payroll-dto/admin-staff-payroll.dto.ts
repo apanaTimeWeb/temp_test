@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Validated DTOs with Swagger metadata for staff payroll generation & disbursal.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsObject, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
-import { ADMIN_PAYROLL_PAYMENT_METHODS } from '../payroll-constants/admin-staff-payroll.constants.ts';
+import { ADMIN_PAYROLL_PAYMENT_METHODS } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-constants/admin-staff-payroll.constants.js';
 
 export class AdminStaffPayrollCreateDto {
   @ApiProperty({ format: 'uuid' })

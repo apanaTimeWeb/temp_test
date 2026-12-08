@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for accounting expenses.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_ACCOUNTING_EXPENSES_ERRORS } from '../expenses-constants/admin-accounting-expenses.constants.ts';
+import { ADMIN_ACCOUNTING_EXPENSES_ERRORS } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-constants/admin-accounting-expenses.constants.js';
 
 export class AdminAccountingExpensesValidationException extends HttpException {
   readonly errorCode = ADMIN_ACCOUNTING_EXPENSES_ERRORS.VALIDATION_FAILED.errorCode;

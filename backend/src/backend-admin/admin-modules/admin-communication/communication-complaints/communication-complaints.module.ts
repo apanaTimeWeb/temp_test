@@ -2,9 +2,9 @@ import { Module } from '@nestjs/common';
 import {
   AdminCommunicationComplaintsCommandController,
   AdminCommunicationComplaintsQueryController,
-} from './complaints-controllers/admin-communication-complaints.controller.ts';
-import { AdminCommunicationComplaintsRepository } from './complaints-repositories/admin-communication-complaints.repository.ts';
-import { AdminCommunicationComplaintsService } from './complaints-services/admin-communication-complaints.service.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-controllers/admin-communication-complaints.controller.js';
+import { AdminCommunicationComplaintsRepository } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-repositories/admin-communication-complaints.repository.js';
+import { AdminCommunicationComplaintsService } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-services/admin-communication-complaints.service.js';
 
 @Module({
   controllers: [AdminCommunicationComplaintsQueryController, AdminCommunicationComplaintsCommandController],

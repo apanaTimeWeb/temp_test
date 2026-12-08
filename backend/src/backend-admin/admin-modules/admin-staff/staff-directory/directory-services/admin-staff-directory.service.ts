@@ -5,18 +5,18 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { AdminStaffDirectoryDomain } from '../directory-domain/admin-staff-directory.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminStaffDirectoryDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
 import {
   AdminStaffDirectoryCreateDto,
   AdminStaffDirectoryUpdateDto,
-} from '../directory-dto/admin-staff-directory.dto.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory.dto.js';
 import {
   AdminStaffDirectoryDatabaseUnavailableException,
   AdminStaffDirectoryTransactionFailedException,
   AdminStaffDirectoryValidationException,
-} from '../directory-exceptions/admin-staff-directory.exceptions.ts';
-import { AdminStaffDirectoryRepository } from '../directory-repositories/admin-staff-directory.repository.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
+import { AdminStaffDirectoryRepository } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

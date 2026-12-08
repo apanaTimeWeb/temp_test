@@ -1,9 +1,9 @@
 // RESPONSIBILITY: TENANT_DB entity for branch operating expenses.
 // FLOW: AdminAccountingExpensesRepository -> AdminAccountingExpensesExpenseEntity -> PostgreSQL (admin_expenses).
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
-import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
-import { AdminAccountingExpensesCategoryEntity } from './admin-accounting-expenses-category.entity.js';
+import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
+import { AdminAccountingExpensesCategoryEntity } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-category.entity.js';
 
 export enum AdminExpensePaymentMode {
   CASH = 'CASH',

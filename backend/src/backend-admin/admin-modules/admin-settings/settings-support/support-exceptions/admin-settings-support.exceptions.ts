@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for admin support tickets (Rule 6, Rule 64).
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_SETTINGS_SUPPORT_ERRORS } from '../support-constants/admin-settings-support.constants.ts';
+import { ADMIN_SETTINGS_SUPPORT_ERRORS } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-constants/admin-settings-support.constants.js';
 
 export class AdminSettingsSupportValidationException extends HttpException {
   readonly errorCode = ADMIN_SETTINGS_SUPPORT_ERRORS.VALIDATION_FAILED.errorCode;

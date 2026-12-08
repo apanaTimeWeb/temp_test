@@ -5,17 +5,17 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { AdminMembersPlanDomain } from '../plans-domain/admin-members-plans.domain.ts';
-import { AdminMembersPlanCreateDto, AdminMembersPlanUpdateDto } from '../plans-dto/admin-members-plans.dto.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminMembersPlanDomain } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
+import { AdminMembersPlanCreateDto, AdminMembersPlanUpdateDto } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-dto/admin-members-plans.dto.js';
 import {
   AdminMembersPlansConflictException,
   AdminMembersPlansDatabaseUnavailableException,
   AdminMembersPlansNotFoundException,
   AdminMembersPlansTransactionFailedException,
   AdminMembersPlansValidationException,
-} from '../plans-exceptions/admin-members-plans.exceptions.ts';
-import { AdminMembersPlansRepository } from '../plans-repositories/admin-members-plans.repository.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-plans/plans-exceptions/admin-members-plans.exceptions.js';
+import { AdminMembersPlansRepository } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-repositories/admin-members-plans.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

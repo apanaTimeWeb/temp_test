@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Autonomous NestJS sub-module definition for shifts-management.
 import { Module } from '@nestjs/common';
-import { AdminShiftsManagementCommandController } from './management-controllers/admin-shifts-management-command.controller.ts';
-import { AdminShiftsManagementQueryController } from './management-controllers/admin-shifts-management-query.controller.ts';
-import { AdminShiftsManagementMapper } from './management-mappers/admin-shifts-management.mapper.ts';
-import { AdminShiftsManagementReadRepository } from './management-repositories/admin-shifts-management-read.repository.ts';
-import { AdminShiftsManagementWriteRepository } from './management-repositories/admin-shifts-management-write.repository.ts';
-import { AdminShiftsManagementService } from './management-services/admin-shifts-management.service.ts';
+import { AdminShiftsManagementCommandController } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-controllers/admin-shifts-management-command.controller.js';
+import { AdminShiftsManagementQueryController } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-controllers/admin-shifts-management-query.controller.js';
+import { AdminShiftsManagementMapper } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-mappers/admin-shifts-management.mapper.js';
+import { AdminShiftsManagementReadRepository } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-repositories/admin-shifts-management-read.repository.js';
+import { AdminShiftsManagementWriteRepository } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-repositories/admin-shifts-management-write.repository.js';
+import { AdminShiftsManagementService } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-services/admin-shifts-management.service.js';
 
 @Module({
   controllers: [AdminShiftsManagementQueryController, AdminShiftsManagementCommandController],

@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for shifts gap analytics.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_SHIFTS_GAP_ERRORS } from '../gap-constants/admin-shifts-gap.constants.ts';
+import { ADMIN_SHIFTS_GAP_ERRORS } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-constants/admin-shifts-gap.constants.js';
 
 export class AdminShiftsGapValidationException extends HttpException {
   readonly errorCode = ADMIN_SHIFTS_GAP_ERRORS.VALIDATION_FAILED.errorCode;

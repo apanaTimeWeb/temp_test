@@ -1,8 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for fixed library assets & AMC tracking.
 // FLOW: AdminAssetsRegisterRepository -> AdminAssetsRegisterAssetEntity -> PostgreSQL (admin_assets).
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
-import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
+import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 
 export enum AdminAssetStatus {
   ACTIVE = 'ACTIVE',

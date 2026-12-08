@@ -3,9 +3,9 @@ import { Module } from '@nestjs/common';
 import {
   AdminAccountingExpensesCommandController,
   AdminAccountingExpensesQueryController,
-} from './expenses-controllers/admin-accounting-expenses.controller.ts';
-import { AdminAccountingExpensesRepository } from './expenses-repositories/admin-accounting-expenses.repository.ts';
-import { AdminAccountingExpensesService } from './expenses-services/admin-accounting-expenses.service.ts';
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-controllers/admin-accounting-expenses.controller.js';
+import { AdminAccountingExpensesRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses.repository.js';
+import { AdminAccountingExpensesService } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-services/admin-accounting-expenses.service.js';
 
 @Module({
   controllers: [AdminAccountingExpensesQueryController, AdminAccountingExpensesCommandController],

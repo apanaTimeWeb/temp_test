@@ -1,14 +1,14 @@
 // RESPONSIBILITY: Query & command controllers for WhatsApp delivery logs (Rule 48).
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_WA_LOGS_RATE_TIER } from '../whatsapp-logs-constants/admin-communication-whatsapp-logs.constants.ts';
-import type { AdminCommunicationWhatsappLogDomain } from '../whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_WA_LOGS_RATE_TIER } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-constants/admin-communication-whatsapp-logs.constants.js';
+import type { AdminCommunicationWhatsappLogDomain } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.js';
 import {
   AdminCommunicationWhatsappLogCreateDto,
   AdminCommunicationWhatsappLogStatusDto,
-} from '../whatsapp-logs-dto/admin-communication-whatsapp-logs.dto.ts';
-import { AdminCommunicationWhatsappLogsService } from '../whatsapp-logs-services/admin-communication-whatsapp-logs.service.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-dto/admin-communication-whatsapp-logs.dto.js';
+import { AdminCommunicationWhatsappLogsService } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-services/admin-communication-whatsapp-logs.service.js';
 
 @ApiTags('Admin Communication - WhatsApp Logs')
 @Controller('api/v1/admin/communication/whatsapp/logs')

@@ -6,7 +6,7 @@ import type {
   AdminStaffLeaveStatus,
   AdminStaffLeaveType,
   AdminStaffRosterSlotDomain,
-} from '../attendance-domain/admin-staff-attendance.domain.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-domain/admin-staff-attendance.domain.js';
 
 export interface AdminStaffAttendanceSqlRow {
   id: string;

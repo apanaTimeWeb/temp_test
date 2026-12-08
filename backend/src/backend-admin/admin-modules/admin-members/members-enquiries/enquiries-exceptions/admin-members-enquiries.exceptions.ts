@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for member enquiries.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_MEMBERS_ENQUIRIES_ERRORS } from '../enquiries-constants/admin-members-enquiries.constants.ts';
+import { ADMIN_MEMBERS_ENQUIRIES_ERRORS } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-constants/admin-members-enquiries.constants.js';
 
 export class AdminMembersEnquiriesValidationException extends HttpException {
   readonly errorCode = ADMIN_MEMBERS_ENQUIRIES_ERRORS.VALIDATION_FAILED.errorCode;

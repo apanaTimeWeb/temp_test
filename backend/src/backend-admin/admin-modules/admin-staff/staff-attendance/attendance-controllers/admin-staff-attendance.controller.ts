@@ -1,21 +1,21 @@
 // RESPONSIBILITY: Query & command controllers for staff attendance, roster & leave requests (Rule 48).
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_STAFF_ATTENDANCE_RATE_TIER } from '../attendance-constants/admin-staff-attendance.constants.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_STAFF_ATTENDANCE_RATE_TIER } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-constants/admin-staff-attendance.constants.js';
 import type {
   AdminStaffAttendanceRecordDomain,
   AdminStaffLeaveRequestDomain,
   AdminStaffRosterSlotDomain,
-} from '../attendance-domain/admin-staff-attendance.domain.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-domain/admin-staff-attendance.domain.js';
 import {
   AdminStaffAttendanceMarkDto,
   AdminStaffAttendanceRegularizeDto,
   AdminStaffLeaveCreateDto,
   AdminStaffLeaveDecisionDto,
   AdminStaffRosterUpsertDto,
-} from '../attendance-dto/admin-staff-attendance.dto.ts';
-import { AdminStaffAttendanceService } from '../attendance-services/admin-staff-attendance.service.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-dto/admin-staff-attendance.dto.js';
+import { AdminStaffAttendanceService } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-services/admin-staff-attendance.service.js';
 
 @ApiTags('Admin Staff - Attendance & Roster')
 @Controller(['api/v1/admin/staff_attendance', 'api/v1/admin/staff/attendance'])

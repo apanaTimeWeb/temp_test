@@ -2,11 +2,11 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { AdminMembersBlacklistDomain } from '../blacklist-domain/admin-members-blacklist.domain.ts';
+import type { AdminMembersBlacklistDomain } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-domain/admin-members-blacklist.domain.js';
 import {
   AdminMembersBlacklistMapper,
   type AdminBlacklistDbRow,
-} from '../blacklist-mappers/admin-members-blacklist.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-mappers/admin-members-blacklist.mapper.js';
 
 @Injectable()
 export class AdminMembersBlacklistRepository {

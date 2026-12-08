@@ -5,7 +5,7 @@ import type { EntityManager } from 'typeorm';
 import type {
   AdminFinanceReferralDomain,
   AdminFinanceReferralVoucherDomain,
-} from '../referrals-domain/admin-finance-referrals.domain.ts';
+} from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-domain/admin-finance-referrals.domain.js';
 
 @Injectable()
 export class AdminFinanceReferralsRepository {

@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for finance auto-suspend.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_FINANCE_AUTO_SUSPEND_ERRORS } from '../auto-suspend-constants/admin-finance-auto-suspend.constants.ts';
+import { ADMIN_FINANCE_AUTO_SUSPEND_ERRORS } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-constants/admin-finance-auto-suspend.constants.js';
 
 export class AdminFinanceAutoSuspendValidationException extends HttpException {
   readonly errorCode = ADMIN_FINANCE_AUTO_SUSPEND_ERRORS.VALIDATION_FAILED.errorCode;

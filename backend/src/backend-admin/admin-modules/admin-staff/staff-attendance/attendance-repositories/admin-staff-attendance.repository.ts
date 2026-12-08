@@ -7,11 +7,11 @@ import type {
   AdminStaffLeaveRequestDomain,
   AdminStaffLeaveType,
   AdminStaffRosterSlotDomain,
-} from '../attendance-domain/admin-staff-attendance.domain.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-domain/admin-staff-attendance.domain.js';
 import {
   AdminStaffAttendanceNotFoundException,
   AdminStaffAttendanceValidationException,
-} from '../attendance-exceptions/admin-staff-attendance.exceptions.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-exceptions/admin-staff-attendance.exceptions.js';
 import {
   type AdminStaffAttendanceSqlRow,
   type AdminStaffLeaveSqlRow,
@@ -19,7 +19,7 @@ import {
   mapAttendanceRow,
   mapLeaveRow,
   mapRosterRow,
-} from '../attendance-mappers/admin-staff-attendance.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-mappers/admin-staff-attendance.mapper.js';
 
 @Injectable()
 export class AdminStaffAttendanceRepository {

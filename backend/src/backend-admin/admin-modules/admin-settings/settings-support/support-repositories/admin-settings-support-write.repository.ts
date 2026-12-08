@@ -2,11 +2,11 @@
 import { Injectable } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { AdminSettingsSupportTicketDomain } from '../support-domain/admin-settings-support.domain.ts';
+import type { AdminSettingsSupportTicketDomain } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-domain/admin-settings-support.domain.js';
 import {
   AdminSettingsSupportMapper,
   type AdminSupportTicketDbRow,
-} from '../support-mappers/admin-settings-support.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-settings/settings-support/support-mappers/admin-settings-support.mapper.js';
 
 @Injectable()
 export class AdminSettingsSupportWriteRepository {

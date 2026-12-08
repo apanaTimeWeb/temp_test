@@ -2,7 +2,7 @@
 import type {
   AdminPayrollDisbursalStatus,
   AdminStaffPayrollDomain,
-} from '../payroll-domain/admin-staff-payroll.domain.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-domain/admin-staff-payroll.domain.js';
 
 export interface AdminStaffPayrollSqlRow {
   id: string;

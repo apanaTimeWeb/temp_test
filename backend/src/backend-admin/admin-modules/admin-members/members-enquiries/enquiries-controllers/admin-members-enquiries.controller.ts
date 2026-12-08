@@ -1,18 +1,18 @@
 // RESPONSIBILITY: Query & command controllers for CRM enquiries (Rule 48).
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_MEMBERS_ENQUIRIES_RATE_TIER } from '../enquiries-constants/admin-members-enquiries.constants.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_MEMBERS_ENQUIRIES_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-constants/admin-members-enquiries.constants.js';
 import type {
   AdminMembersEnquiryDomain,
   AdminMembersEnquiryFollowUpDomain,
-} from '../enquiries-domain/admin-members-enquiries.domain.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-domain/admin-members-enquiries.domain.js';
 import {
   AdminMembersEnquiryCreateDto,
   AdminMembersEnquiryFollowUpDto,
   AdminMembersEnquiryStatusUpdateDto,
-} from '../enquiries-dto/admin-members-enquiries.dto.ts';
-import { AdminMembersEnquiriesService } from '../enquiries-services/admin-members-enquiries.service.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-dto/admin-members-enquiries.dto.js';
+import { AdminMembersEnquiriesService } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-services/admin-members-enquiries.service.js';
 
 @ApiTags('Admin Members - Enquiries (CRM)')
 @Controller('api/v1/admin/crm')

@@ -3,10 +3,10 @@ import { Module } from '@nestjs/common';
 import {
   AdminMembersCouponsCommandController,
   AdminMembersCouponsQueryController,
-} from './coupons-controllers/admin-members-coupons.controller.ts';
-import { AdminMembersCouponsMapper } from './coupons-mappers/admin-members-coupons.mapper.ts';
-import { AdminMembersCouponsRepository } from './coupons-repositories/admin-members-coupons.repository.ts';
-import { AdminMembersCouponsService } from './coupons-services/admin-members-coupons.service.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-controllers/admin-members-coupons.controller.js';
+import { AdminMembersCouponsMapper } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-mappers/admin-members-coupons.mapper.js';
+import { AdminMembersCouponsRepository } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-repositories/admin-members-coupons.repository.js';
+import { AdminMembersCouponsService } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-services/admin-members-coupons.service.js';
 
 @Module({
   controllers: [AdminMembersCouponsQueryController, AdminMembersCouponsCommandController],

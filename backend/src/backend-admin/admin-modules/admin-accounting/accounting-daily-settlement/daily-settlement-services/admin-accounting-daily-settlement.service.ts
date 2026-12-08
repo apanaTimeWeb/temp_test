@@ -5,20 +5,20 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { AdminAccountingDailySettlementDomain } from '../daily-settlement-domain/admin-accounting-daily-settlement.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminAccountingDailySettlementDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-domain/admin-accounting-daily-settlement.domain.js';
 import {
   AdminAccountingDailySettlementCreateDto,
   AdminAccountingDailySettlementVerifyDto,
-} from '../daily-settlement-dto/admin-accounting-daily-settlement.dto.ts';
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-dto/admin-accounting-daily-settlement.dto.js';
 import {
   AdminAccountingSettlementConflictException,
   AdminAccountingSettlementDatabaseUnavailableException,
   AdminAccountingSettlementNotFoundException,
   AdminAccountingSettlementTransactionFailedException,
   AdminAccountingSettlementValidationException,
-} from '../daily-settlement-exceptions/admin-accounting-daily-settlement.exceptions.ts';
-import { AdminAccountingDailySettlementRepository } from '../daily-settlement-repositories/admin-accounting-daily-settlement.repository.ts';
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-exceptions/admin-accounting-daily-settlement.exceptions.js';
+import { AdminAccountingDailySettlementRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -7,7 +7,7 @@ import type {
   AdminDashboardReportRange,
   AdminDashboardReportsDomain,
   AdminDashboardShiftOccupancyPoint,
-} from '../reports-domain/admin-dashboard-reports.domain.ts';
+} from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-domain/admin-dashboard-reports.domain.js';
 
 interface TotalsRow {
   total_revenue_minor: string;

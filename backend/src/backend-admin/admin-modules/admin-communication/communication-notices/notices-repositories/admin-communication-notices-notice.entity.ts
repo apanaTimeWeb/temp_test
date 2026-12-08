@@ -1,8 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for library notices & announcements.
 // FLOW: AdminCommunicationNoticesRepository -> AdminCommunicationNoticesNoticeEntity -> PostgreSQL (admin_notices).
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
-import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
+import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 
 export enum AdminNoticePriority {
   STANDARD = 'STANDARD',

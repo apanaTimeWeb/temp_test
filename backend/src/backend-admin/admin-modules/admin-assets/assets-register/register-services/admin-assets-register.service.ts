@@ -5,22 +5,22 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminAssetDomain,
   AdminAssetsRegisterKpisDomain,
-} from '../register-domain/admin-assets-register.domain.ts';
+} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-domain/admin-assets-register.domain.js';
 import {
   AdminAssetsRegisterCreateDto,
   AdminAssetsRegisterUpdateAmcDto,
   AdminAssetsRegisterUpdateDto,
-} from '../register-dto/admin-assets-register.dto.ts';
+} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-dto/admin-assets-register.dto.js';
 import {
   AdminAssetsRegisterDatabaseUnavailableException,
   AdminAssetsRegisterTransactionFailedException,
   AdminAssetsRegisterValidationException,
-} from '../register-exceptions/admin-assets-register.exceptions.ts';
-import { AdminAssetsRegisterRepository } from '../register-repositories/admin-assets-register.repository.ts';
+} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-exceptions/admin-assets-register.exceptions.js';
+import { AdminAssetsRegisterRepository } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-repositories/admin-assets-register.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

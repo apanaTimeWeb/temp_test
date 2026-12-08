@@ -1,10 +1,10 @@
 // RESPONSIBILITY: Pure aggregator NestJS domain module for admin-members (Rule 2).
 import { Module } from '@nestjs/common';
-import { MembersBlacklistModule } from './members-blacklist/members-blacklist.module.ts';
-import { MembersCouponsModule } from './members-coupons/members-coupons.module.ts';
-import { MembersDirectoryModule } from './members-directory/members-directory.module.ts';
-import { MembersEnquiriesModule } from './members-enquiries/members-enquiries.module.ts';
-import { MembersPlansModule } from './members-plans/members-plans.module.ts';
+import { MembersBlacklistModule } from '@/backend-admin/admin-modules/admin-members/members-blacklist/members-blacklist.module.js';
+import { MembersCouponsModule } from '@/backend-admin/admin-modules/admin-members/members-coupons/members-coupons.module.js';
+import { MembersDirectoryModule } from '@/backend-admin/admin-modules/admin-members/members-directory/members-directory.module.js';
+import { MembersEnquiriesModule } from '@/backend-admin/admin-modules/admin-members/members-enquiries/members-enquiries.module.js';
+import { MembersPlansModule } from '@/backend-admin/admin-modules/admin-members/members-plans/members-plans.module.js';
 
 @Module({
   imports: [MembersPlansModule, MembersCouponsModule, MembersEnquiriesModule, MembersDirectoryModule, MembersBlacklistModule],

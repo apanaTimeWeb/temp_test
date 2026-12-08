@@ -3,7 +3,7 @@ import type {
   AdminStaffAccountStatus,
   AdminStaffBankDetailsDomain,
   AdminStaffDirectoryDomain,
-} from '../directory-domain/admin-staff-directory.domain.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
 
 export interface AdminStaffSqlRow {
   id: string;

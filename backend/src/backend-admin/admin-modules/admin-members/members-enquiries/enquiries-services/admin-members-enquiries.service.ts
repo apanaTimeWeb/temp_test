@@ -5,23 +5,23 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminMembersEnquiryDomain,
   AdminMembersEnquiryFollowUpDomain,
-} from '../enquiries-domain/admin-members-enquiries.domain.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-domain/admin-members-enquiries.domain.js';
 import {
   AdminMembersEnquiryCreateDto,
   AdminMembersEnquiryFollowUpDto,
   AdminMembersEnquiryStatusUpdateDto,
-} from '../enquiries-dto/admin-members-enquiries.dto.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-dto/admin-members-enquiries.dto.js';
 import {
   AdminMembersEnquiriesDatabaseUnavailableException,
   AdminMembersEnquiriesNotFoundException,
   AdminMembersEnquiriesTransactionFailedException,
   AdminMembersEnquiriesValidationException,
-} from '../enquiries-exceptions/admin-members-enquiries.exceptions.ts';
-import { AdminMembersEnquiriesRepository } from '../enquiries-repositories/admin-members-enquiries.repository.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-exceptions/admin-members-enquiries.exceptions.js';
+import { AdminMembersEnquiriesRepository } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-repositories/admin-members-enquiries.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

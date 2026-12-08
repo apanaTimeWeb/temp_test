@@ -6,18 +6,18 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { AdminSettingsProfileResponseDto } from '../profile-dto/admin-settings-profile-response.dto.ts';
-import { AdminSettingsProfileUpdateRequestDto } from '../profile-dto/admin-settings-profile-update-request.dto.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminSettingsProfileResponseDto } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-response.dto.js';
+import { AdminSettingsProfileUpdateRequestDto } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-update-request.dto.js';
 import {
   AdminSettingsProfileDatabaseUnavailableException,
   AdminSettingsProfileNotFoundException,
   AdminSettingsProfileTransactionFailedException,
   AdminSettingsProfileValidationException,
-} from '../profile-exceptions/admin-settings-profile.exceptions.ts';
-import { AdminSettingsProfileMapper } from '../profile-mappers/admin-settings-profile.mapper.ts';
-import { AdminSettingsProfileReadRepository } from '../profile-repositories/admin-settings-profile-read.repository.ts';
-import { AdminSettingsProfileWriteRepository } from '../profile-repositories/admin-settings-profile-write.repository.ts';
+} from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-exceptions/admin-settings-profile.exceptions.js';
+import { AdminSettingsProfileMapper } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-mappers/admin-settings-profile.mapper.js';
+import { AdminSettingsProfileReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-read.repository.js';
+import { AdminSettingsProfileWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-write.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

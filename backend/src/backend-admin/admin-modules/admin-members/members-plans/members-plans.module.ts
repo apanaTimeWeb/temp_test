@@ -3,10 +3,10 @@ import { Module } from '@nestjs/common';
 import {
   AdminMembersPlansCommandController,
   AdminMembersPlansQueryController,
-} from './plans-controllers/admin-members-plans.controller.ts';
-import { AdminMembersPlansMapper } from './plans-mappers/admin-members-plans.mapper.ts';
-import { AdminMembersPlansRepository } from './plans-repositories/admin-members-plans.repository.ts';
-import { AdminMembersPlansService } from './plans-services/admin-members-plans.service.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-plans/plans-controllers/admin-members-plans.controller.js';
+import { AdminMembersPlansMapper } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-mappers/admin-members-plans.mapper.js';
+import { AdminMembersPlansRepository } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-repositories/admin-members-plans.repository.js';
+import { AdminMembersPlansService } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-services/admin-members-plans.service.js';
 
 @Module({
   controllers: [AdminMembersPlansQueryController, AdminMembersPlansCommandController],

@@ -1,14 +1,14 @@
 // RESPONSIBILITY: Query & command controllers for staff payroll & salary slips (Rule 48).
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_STAFF_PAYROLL_RATE_TIER } from '../payroll-constants/admin-staff-payroll.constants.ts';
-import type { AdminStaffPayrollDomain } from '../payroll-domain/admin-staff-payroll.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_STAFF_PAYROLL_RATE_TIER } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-constants/admin-staff-payroll.constants.js';
+import type { AdminStaffPayrollDomain } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-domain/admin-staff-payroll.domain.js';
 import {
   AdminStaffPayrollCreateDto,
   AdminStaffPayrollDisburseDto,
-} from '../payroll-dto/admin-staff-payroll.dto.ts';
-import { AdminStaffPayrollService } from '../payroll-services/admin-staff-payroll.service.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-dto/admin-staff-payroll.dto.js';
+import { AdminStaffPayrollService } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-services/admin-staff-payroll.service.js';
 
 @ApiTags('Admin Staff - Payroll')
 @Controller(['api/v1/admin/staff_payroll', 'api/v1/admin/staff/payroll'])

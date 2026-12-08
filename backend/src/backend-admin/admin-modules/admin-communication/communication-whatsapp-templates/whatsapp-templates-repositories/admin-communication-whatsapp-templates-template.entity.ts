@@ -1,7 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for WhatsApp message templates.
 // FLOW: AdminCommunicationWhatsappTemplatesRepository -> AdminCommunicationWhatsappTemplatesTemplateEntity -> PostgreSQL (admin_whatsapp_templates).
 import { Column, Entity, Unique } from 'typeorm';
-import { BaseTenantEntity } from '../../../../../core/entities/base-tenant.entity.js';
+import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
 
 export enum AdminWhatsappDispatchMode {
   AUTO_API_SINGLE = 'AUTO_API_SINGLE',

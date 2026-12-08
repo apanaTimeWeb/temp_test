@@ -1,7 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for Admin security and session policies.
 // FLOW: AdminSettingsSecurityRepository -> AdminSettingsSecurityPolicyEntity -> PostgreSQL (admin_security_policies).
 import { Check, Column, Entity, Unique } from 'typeorm';
-import { BaseTenantEntity } from '../../../../../core/entities/base-tenant.entity.js';
+import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
 
 /**
  * TENANT_DB schema for Admin security rules (MFA, password rotation, session timeout).

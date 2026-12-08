@@ -1,8 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for Admin anti-fraud & high-risk action alerts.
 // FLOW: AdminSettingsSecurityRepository -> AdminSettingsSecurityFraudAlertEntity -> PostgreSQL (admin_security_fraud_alerts).
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
-import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
+import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 
 export enum AdminFraudAlertSeverity {
   LOW_RISK = 'LOW_RISK',

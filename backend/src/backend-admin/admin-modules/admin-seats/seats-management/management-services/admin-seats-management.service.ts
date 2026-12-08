@@ -5,21 +5,21 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { AdminSeatsManagementDomain } from '../management-domain/admin-seats-management.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-domain/admin-seats-management.domain.js';
 import {
   AdminSeatsCreateRequestDto,
   AdminSeatsUpdateRequestDto,
-} from '../management-dto/admin-seats-management.dto.ts';
+} from '@/backend-admin/admin-modules/admin-seats/seats-management/management-dto/admin-seats-management.dto.js';
 import {
   AdminSeatsManagementConflictException,
   AdminSeatsManagementDatabaseUnavailableException,
   AdminSeatsManagementNotFoundException,
   AdminSeatsManagementTransactionFailedException,
   AdminSeatsManagementValidationException,
-} from '../management-exceptions/admin-seats-management.exceptions.ts';
-import { AdminSeatsManagementReadRepository } from '../management-repositories/admin-seats-management-read.repository.ts';
-import { AdminSeatsManagementWriteRepository } from '../management-repositories/admin-seats-management-write.repository.ts';
+} from '@/backend-admin/admin-modules/admin-seats/seats-management/management-exceptions/admin-seats-management.exceptions.js';
+import { AdminSeatsManagementReadRepository } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-repositories/admin-seats-management-read.repository.js';
+import { AdminSeatsManagementWriteRepository } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-repositories/admin-seats-management-write.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Autonomous NestJS sub-module definition for settings-branches.
 import { Module } from '@nestjs/common';
-import { AdminSettingsBranchesCommandController } from './branches-controllers/admin-settings-branches-command.controller.ts';
-import { AdminSettingsBranchesQueryController } from './branches-controllers/admin-settings-branches-query.controller.ts';
-import { AdminSettingsBranchesMapper } from './branches-mappers/admin-settings-branches.mapper.ts';
-import { AdminSettingsBranchesReadRepository } from './branches-repositories/admin-settings-branches-read.repository.ts';
-import { AdminSettingsBranchesWriteRepository } from './branches-repositories/admin-settings-branches-write.repository.ts';
-import { AdminSettingsBranchesService } from './branches-services/admin-settings-branches.service.ts';
+import { AdminSettingsBranchesCommandController } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-controllers/admin-settings-branches-command.controller.js';
+import { AdminSettingsBranchesQueryController } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-controllers/admin-settings-branches-query.controller.js';
+import { AdminSettingsBranchesMapper } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-mappers/admin-settings-branches.mapper.js';
+import { AdminSettingsBranchesReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-repositories/admin-settings-branches-read.repository.js';
+import { AdminSettingsBranchesWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-repositories/admin-settings-branches-write.repository.js';
+import { AdminSettingsBranchesService } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-services/admin-settings-branches.service.js';
 
 @Module({
   controllers: [AdminSettingsBranchesQueryController, AdminSettingsBranchesCommandController],

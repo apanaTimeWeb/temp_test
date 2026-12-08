@@ -5,17 +5,17 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { AdminLockersMatrixDomain } from '../matrix-domain/admin-lockers-matrix.domain.ts';
-import { AdminLockersCreateDto, AdminLockersUpdateDto } from '../matrix-dto/admin-lockers-matrix.dto.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminLockersMatrixDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
+import { AdminLockersCreateDto, AdminLockersUpdateDto } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix.dto.js';
 import {
   AdminLockersMatrixConflictException,
   AdminLockersMatrixDatabaseUnavailableException,
   AdminLockersMatrixNotFoundException,
   AdminLockersMatrixTransactionFailedException,
   AdminLockersMatrixValidationException,
-} from '../matrix-exceptions/admin-lockers-matrix.exceptions.ts';
-import { AdminLockersMatrixRepository } from '../matrix-repositories/admin-lockers-matrix.repository.ts';
+} from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-exceptions/admin-lockers-matrix.exceptions.js';
+import { AdminLockersMatrixRepository } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

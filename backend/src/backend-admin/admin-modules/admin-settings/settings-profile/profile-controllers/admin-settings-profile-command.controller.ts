@@ -2,11 +2,11 @@
 // FLOW: PATCH /api/v1/admin/settings/profile -> AdminSettingsProfileCommandController -> Service
 import { Body, Controller, Headers, HttpCode, HttpStatus, Patch, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_SETTINGS_PROFILE_RATE_TIER } from '../profile-constants/admin-settings-profile.constants.ts';
-import { AdminSettingsProfileResponseDto } from '../profile-dto/admin-settings-profile-response.dto.ts';
-import { AdminSettingsProfileUpdateRequestDto } from '../profile-dto/admin-settings-profile-update-request.dto.ts';
-import { AdminSettingsProfileService } from '../profile-services/admin-settings-profile.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_SETTINGS_PROFILE_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile.constants.js';
+import { AdminSettingsProfileResponseDto } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-response.dto.js';
+import { AdminSettingsProfileUpdateRequestDto } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-update-request.dto.js';
+import { AdminSettingsProfileService } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-services/admin-settings-profile.service.js';
 
 @ApiTags('Admin Settings - Profile')
 @Controller('api/v1/admin/settings/profile')

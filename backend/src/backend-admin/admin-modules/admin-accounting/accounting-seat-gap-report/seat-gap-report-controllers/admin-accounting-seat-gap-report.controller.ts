@@ -1,10 +1,10 @@
 // RESPONSIBILITY: Query controller for seat gap & revenue loss reports (Rule 48).
 import { Controller, Get, Headers, HttpCode, HttpStatus, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_ACCOUNTING_SEAT_GAP_RATE_TIER } from '../seat-gap-report-constants/admin-accounting-seat-gap-report.constants.ts';
-import type { AdminAccountingSeatGapSummaryDomain } from '../seat-gap-report-domain/admin-accounting-seat-gap-report.domain.ts';
-import { AdminAccountingSeatGapReportService } from '../seat-gap-report-services/admin-accounting-seat-gap-report.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_ACCOUNTING_SEAT_GAP_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-constants/admin-accounting-seat-gap-report.constants.js';
+import type { AdminAccountingSeatGapSummaryDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-domain/admin-accounting-seat-gap-report.domain.js';
+import { AdminAccountingSeatGapReportService } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-services/admin-accounting-seat-gap-report.service.js';
 
 @ApiTags('Admin Accounting - Seat Gap Report')
 @Controller('api/v1/admin/accounting/reports/seat-gap')

@@ -12,8 +12,8 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
-import { ADMIN_STAFF_STATUS_VALUES } from '../directory-constants/admin-staff-directory.constants.ts';
-import type { AdminStaffAccountStatus } from '../directory-domain/admin-staff-directory.domain.ts';
+import { ADMIN_STAFF_STATUS_VALUES } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
+import type { AdminStaffAccountStatus } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
 
 export class AdminStaffBankDetailsDto {
   @ApiPropertyOptional({ example: 'XXXX1234' })

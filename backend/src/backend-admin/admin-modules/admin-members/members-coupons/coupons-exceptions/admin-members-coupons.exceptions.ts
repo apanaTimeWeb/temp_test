@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for member coupons.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_MEMBERS_COUPONS_ERRORS } from '../coupons-constants/admin-members-coupons.constants.ts';
+import { ADMIN_MEMBERS_COUPONS_ERRORS } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-constants/admin-members-coupons.constants.js';
 
 export class AdminMembersCouponsValidationException extends HttpException {
   readonly errorCode = ADMIN_MEMBERS_COUPONS_ERRORS.VALIDATION_FAILED.errorCode;

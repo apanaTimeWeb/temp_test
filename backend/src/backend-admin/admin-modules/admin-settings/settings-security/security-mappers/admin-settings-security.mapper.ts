@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import type {
   AdminSettingsSecurityFraudAlertDomain,
   AdminSettingsSecurityPolicyDomain,
-} from '../security-domain/admin-settings-security.domain.ts';
+} from '@/backend-admin/admin-modules/admin-settings/settings-security/security-domain/admin-settings-security.domain.js';
 
 export interface AdminSecurityPolicyDbRow {
   readonly id: string;

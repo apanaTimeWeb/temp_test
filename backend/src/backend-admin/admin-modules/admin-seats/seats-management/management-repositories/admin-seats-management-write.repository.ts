@@ -2,11 +2,11 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { AdminSeatsManagementDomain } from '../management-domain/admin-seats-management.domain.ts';
+import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-domain/admin-seats-management.domain.js';
 import {
   AdminSeatsManagementMapper,
   type AdminSeatDbRow,
-} from '../management-mappers/admin-seats-management.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-seats/seats-management/management-mappers/admin-seats-management.mapper.js';
 
 @Injectable()
 export class AdminSeatsManagementWriteRepository {

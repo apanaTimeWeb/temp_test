@@ -2,11 +2,11 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { AdminMembersCouponDomain } from '../coupons-domain/admin-members-coupons.domain.ts';
+import type { AdminMembersCouponDomain } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
 import {
   AdminMembersCouponsMapper,
   type AdminCouponDbRow,
-} from '../coupons-mappers/admin-members-coupons.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-mappers/admin-members-coupons.mapper.js';
 
 @Injectable()
 export class AdminMembersCouponsRepository {

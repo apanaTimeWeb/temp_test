@@ -1,8 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for automated member suspension policies.
 // FLOW: AdminFinanceAutoSuspendRepository -> AdminFinanceAutoSuspendRuleEntity -> PostgreSQL (admin_auto_suspend_rules).
 import { Check, Column, Entity, JoinColumn, ManyToOne, Unique } from 'typeorm';
-import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
+import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 
 /**
  * TENANT_DB schema for branch auto-suspend thresholds (overdue fee days & consecutive absence).

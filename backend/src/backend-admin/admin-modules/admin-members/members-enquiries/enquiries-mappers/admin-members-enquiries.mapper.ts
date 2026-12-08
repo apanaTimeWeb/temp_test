@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import type {
   AdminMembersEnquiryDomain,
   AdminMembersEnquiryFollowUpDomain,
-} from '../enquiries-domain/admin-members-enquiries.domain.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-domain/admin-members-enquiries.domain.js';
 
 export interface AdminEnquiryDbRow {
   readonly id: string;

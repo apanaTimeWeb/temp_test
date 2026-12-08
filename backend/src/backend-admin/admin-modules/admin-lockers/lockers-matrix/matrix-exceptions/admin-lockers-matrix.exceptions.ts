@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for lockers matrix.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_LOCKERS_MATRIX_ERRORS } from '../matrix-constants/admin-lockers-matrix.constants.ts';
+import { ADMIN_LOCKERS_MATRIX_ERRORS } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-constants/admin-lockers-matrix.constants.js';
 
 export class AdminLockersMatrixValidationException extends HttpException {
   readonly errorCode = ADMIN_LOCKERS_MATRIX_ERRORS.VALIDATION_FAILED.errorCode;

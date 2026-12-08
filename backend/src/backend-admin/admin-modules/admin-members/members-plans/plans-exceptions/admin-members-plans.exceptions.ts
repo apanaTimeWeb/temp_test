@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for membership plans.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_MEMBERS_PLANS_ERRORS } from '../plans-constants/admin-members-plans.constants.ts';
+import { ADMIN_MEMBERS_PLANS_ERRORS } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-constants/admin-members-plans.constants.js';
 
 export class AdminMembersPlansValidationException extends HttpException {
   readonly errorCode = ADMIN_MEMBERS_PLANS_ERRORS.VALIDATION_FAILED.errorCode;

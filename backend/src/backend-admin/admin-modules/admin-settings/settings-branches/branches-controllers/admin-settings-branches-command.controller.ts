@@ -1,13 +1,13 @@
 // RESPONSIBILITY: Command controller for admin branch settings mutations (Rule 48, Rule 116).
 import { Body, Controller, Headers, HttpCode, HttpStatus, Param, Put, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_SETTINGS_BRANCHES_RATE_TIER } from '../branches-constants/admin-settings-branches.constants.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_SETTINGS_BRANCHES_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-constants/admin-settings-branches.constants.js';
 import {
   AdminSettingsBranchResponseDto,
   AdminSettingsBranchUpsertRequestDto,
-} from '../branches-dto/admin-settings-branches.dto.ts';
-import { AdminSettingsBranchesService } from '../branches-services/admin-settings-branches.service.ts';
+} from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-dto/admin-settings-branches.dto.js';
+import { AdminSettingsBranchesService } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-services/admin-settings-branches.service.js';
 
 @ApiTags('Admin Settings - Branches')
 @Controller('api/v1/admin/settings/branches')

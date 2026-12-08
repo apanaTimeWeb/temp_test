@@ -1,14 +1,14 @@
 // RESPONSIBILITY: Query & command controllers for member complaints (Rule 48).
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_COMMUNICATION_COMPLAINTS_RATE_TIER } from '../complaints-constants/admin-communication-complaints.constants.ts';
-import type { AdminCommunicationComplaintDomain } from '../complaints-domain/admin-communication-complaints.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_COMMUNICATION_COMPLAINTS_RATE_TIER } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-constants/admin-communication-complaints.constants.js';
+import type { AdminCommunicationComplaintDomain } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-domain/admin-communication-complaints.domain.js';
 import {
   AdminCommunicationComplaintCreateDto,
   AdminCommunicationComplaintUpdateStatusDto,
-} from '../complaints-dto/admin-communication-complaints.dto.ts';
-import { AdminCommunicationComplaintsService } from '../complaints-services/admin-communication-complaints.service.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-dto/admin-communication-complaints.dto.js';
+import { AdminCommunicationComplaintsService } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-services/admin-communication-complaints.service.js';
 
 @ApiTags('Admin Communication - Complaints')
 @Controller(['api/v1/admin/communication/complaints', 'communication/complaints'])

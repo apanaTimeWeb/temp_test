@@ -4,15 +4,15 @@ import type { EntityManager } from 'typeorm';
 import type {
   AdminCommunicationWhatsappLogDomain,
   AdminWhatsappDeliveryStatusType,
-} from '../whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.js';
 import {
   AdminWhatsappLogsNotFoundException,
   AdminWhatsappLogsValidationException,
-} from '../whatsapp-logs-exceptions/admin-communication-whatsapp-logs.exceptions.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-exceptions/admin-communication-whatsapp-logs.exceptions.js';
 import {
   type AdminWhatsappLogSqlRow,
   mapAdminWhatsappLogRow,
-} from '../whatsapp-logs-mappers/admin-communication-whatsapp-logs.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-mappers/admin-communication-whatsapp-logs.mapper.js';
 
 @Injectable()
 export class AdminCommunicationWhatsappLogsRepository {

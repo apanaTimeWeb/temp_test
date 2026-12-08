@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Pure mapper for admin_membership_plans (Rule 89).
 import { Injectable } from '@nestjs/common';
-import type { AdminMembersPlanDomain } from '../plans-domain/admin-members-plans.domain.ts';
+import type { AdminMembersPlanDomain } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
 
 export interface AdminMembershipPlanDbRow {
   readonly id: string;

@@ -1,9 +1,9 @@
 // RESPONSIBILITY: TENANT_DB entity for monthly staff salary payroll & disbursal.
 // FLOW: AdminStaffPayrollRepository -> AdminStaffPayrollSalaryEntity -> PostgreSQL (admin_staff_payrolls).
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
-import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
-import { AdminStaffDirectoryStaffEntity } from '../../staff-directory/directory-repositories/admin-staff-directory-staff.entity.js';
+import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
+import { AdminStaffDirectoryStaffEntity } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-staff.entity.js';
 
 export enum AdminPayrollDisbursalStatus {
   PENDING = 'PENDING',

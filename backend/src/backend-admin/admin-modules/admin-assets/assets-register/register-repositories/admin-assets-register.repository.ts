@@ -7,13 +7,13 @@ import type {
   AdminAssetDomain,
   AdminAssetsRegisterKpisDomain,
   AdminAssetStatus,
-} from '../register-domain/admin-assets-register.domain.ts';
+} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-domain/admin-assets-register.domain.js';
 import {
   AdminAssetsRegisterConflictException,
   AdminAssetsRegisterNotFoundException,
   AdminAssetsRegisterValidationException,
-} from '../register-exceptions/admin-assets-register.exceptions.ts';
-import { type AdminAssetSqlRow, mapAdminAssetRowToDomain } from '../register-mappers/admin-assets-register.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-exceptions/admin-assets-register.exceptions.js';
+import { type AdminAssetSqlRow, mapAdminAssetRowToDomain } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-mappers/admin-assets-register.mapper.js';
 
 interface KpisRow {
   total_assets: number;

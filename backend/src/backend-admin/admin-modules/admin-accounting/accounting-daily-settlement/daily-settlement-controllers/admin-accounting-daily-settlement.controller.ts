@@ -1,14 +1,14 @@
 // RESPONSIBILITY: Query & command controllers for daily settlements (Rule 48).
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER } from '../daily-settlement-constants/admin-accounting-daily-settlement.constants.ts';
-import type { AdminAccountingDailySettlementDomain } from '../daily-settlement-domain/admin-accounting-daily-settlement.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-constants/admin-accounting-daily-settlement.constants.js';
+import type { AdminAccountingDailySettlementDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-domain/admin-accounting-daily-settlement.domain.js';
 import {
   AdminAccountingDailySettlementCreateDto,
   AdminAccountingDailySettlementVerifyDto,
-} from '../daily-settlement-dto/admin-accounting-daily-settlement.dto.ts';
-import { AdminAccountingDailySettlementService } from '../daily-settlement-services/admin-accounting-daily-settlement.service.ts';
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-dto/admin-accounting-daily-settlement.dto.js';
+import { AdminAccountingDailySettlementService } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-services/admin-accounting-daily-settlement.service.js';
 
 @ApiTags('Admin Accounting - Daily Settlement')
 @Controller(['api/v1/admin/accounting/daily-settlement', 'api/v1/admin/accounts/daily-settlements'])

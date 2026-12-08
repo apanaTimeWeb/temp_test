@@ -4,12 +4,12 @@ import type { EntityManager } from 'typeorm';
 import type {
   AdminCommunicationNoticeDomain,
   AdminNoticePriorityType,
-} from '../notices-domain/admin-communication-notices.domain.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-domain/admin-communication-notices.domain.js';
 import {
   AdminCommunicationNoticesNotFoundException,
   AdminCommunicationNoticesValidationException,
-} from '../notices-exceptions/admin-communication-notices.exceptions.ts';
-import { type AdminNoticeSqlRow, mapAdminNoticeRow } from '../notices-mappers/admin-communication-notices.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-exceptions/admin-communication-notices.exceptions.js';
+import { type AdminNoticeSqlRow, mapAdminNoticeRow } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-mappers/admin-communication-notices.mapper.js';
 
 @Injectable()
 export class AdminCommunicationNoticesRepository {

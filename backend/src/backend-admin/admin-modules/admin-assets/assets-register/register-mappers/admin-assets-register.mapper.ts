@@ -4,7 +4,7 @@ import type {
   AdminAssetCategory,
   AdminAssetDomain,
   AdminAssetStatus,
-} from '../register-domain/admin-assets-register.domain.ts';
+} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-domain/admin-assets-register.domain.js';
 
 export interface AdminAssetSqlRow {
   id: string;

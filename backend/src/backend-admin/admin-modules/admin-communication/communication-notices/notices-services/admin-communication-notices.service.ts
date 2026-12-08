@@ -5,15 +5,15 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { AdminCommunicationNoticeDomain } from '../notices-domain/admin-communication-notices.domain.ts';
-import { AdminCommunicationNoticeCreateDto } from '../notices-dto/admin-communication-notices.dto.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminCommunicationNoticeDomain } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-domain/admin-communication-notices.domain.js';
+import { AdminCommunicationNoticeCreateDto } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-dto/admin-communication-notices.dto.js';
 import {
   AdminCommunicationNoticesDatabaseUnavailableException,
   AdminCommunicationNoticesTransactionFailedException,
   AdminCommunicationNoticesValidationException,
-} from '../notices-exceptions/admin-communication-notices.exceptions.ts';
-import { AdminCommunicationNoticesRepository } from '../notices-repositories/admin-communication-notices.repository.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-exceptions/admin-communication-notices.exceptions.js';
+import { AdminCommunicationNoticesRepository } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-repositories/admin-communication-notices.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

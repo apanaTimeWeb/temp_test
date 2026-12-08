@@ -1,10 +1,10 @@
 // RESPONSIBILITY: TENANT_DB entity for prospective student enquiries / leads.
 // FLOW: AdminMembersEnquiriesRepository -> AdminMembersEnquiriesEnquiryEntity -> PostgreSQL (admin_enquiries).
 import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
-import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
-import { AdminMembersEnquiriesFollowUpEntity } from './admin-members-enquiries-follow-up.entity.js';
-import type { AdminMembersDirectoryMemberEntity } from '../../members-directory/directory-repositories/admin-members-directory-member.entity.js';
+import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
+import { AdminMembersEnquiriesFollowUpEntity } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-repositories/admin-members-enquiries-follow-up.entity.js';
+import type { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 
 export enum AdminEnquiryStatus {
   NEW = 'NEW',

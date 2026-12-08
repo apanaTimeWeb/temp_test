@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Read repository for TENANT_DB admin_shifts (Rule 7, 39A).
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
-import type { AdminShiftsManagementDomain } from '../management-domain/admin-shifts-management.domain.ts';
+import type { AdminShiftsManagementDomain } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-domain/admin-shifts-management.domain.js';
 import {
   AdminShiftsManagementMapper,
   type AdminShiftDbRow,
-} from '../management-mappers/admin-shifts-management.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-mappers/admin-shifts-management.mapper.js';
 
 @Injectable()
 export class AdminShiftsManagementReadRepository {

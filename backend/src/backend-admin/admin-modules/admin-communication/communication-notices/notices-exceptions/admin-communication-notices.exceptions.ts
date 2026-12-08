@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for communication notices.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_COMMUNICATION_NOTICES_ERRORS } from '../notices-constants/admin-communication-notices.constants.ts';
+import { ADMIN_COMMUNICATION_NOTICES_ERRORS } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-constants/admin-communication-notices.constants.js';
 
 export class AdminCommunicationNoticesValidationException extends HttpException {
   readonly errorCode = ADMIN_COMMUNICATION_NOTICES_ERRORS.VALIDATION_FAILED.errorCode;

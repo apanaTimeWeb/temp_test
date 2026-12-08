@@ -3,14 +3,14 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { AdminShiftsGapItemDomain } from '../gap-domain/admin-shifts-gap.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminShiftsGapItemDomain } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-domain/admin-shifts-gap.domain.js';
 import {
   AdminShiftsGapDatabaseUnavailableException,
   AdminShiftsGapQueryFailedException,
   AdminShiftsGapValidationException,
-} from '../gap-exceptions/admin-shifts-gap.exceptions.ts';
-import { AdminShiftsGapReadRepository } from '../gap-repositories/admin-shifts-gap-read.repository.ts';
+} from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-exceptions/admin-shifts-gap.exceptions.js';
+import { AdminShiftsGapReadRepository } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-repositories/admin-shifts-gap-read.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

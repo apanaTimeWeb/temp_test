@@ -2,9 +2,9 @@ import { Module } from '@nestjs/common';
 import {
   AdminCommunicationWhatsappTemplatesCommandController,
   AdminCommunicationWhatsappTemplatesQueryController,
-} from './whatsapp-templates-controllers/admin-communication-whatsapp-templates.controller.ts';
-import { AdminCommunicationWhatsappTemplatesRepository } from './whatsapp-templates-repositories/admin-communication-whatsapp-templates.repository.ts';
-import { AdminCommunicationWhatsappTemplatesService } from './whatsapp-templates-services/admin-communication-whatsapp-templates.service.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-controllers/admin-communication-whatsapp-templates.controller.js';
+import { AdminCommunicationWhatsappTemplatesRepository } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-repositories/admin-communication-whatsapp-templates.repository.js';
+import { AdminCommunicationWhatsappTemplatesService } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-services/admin-communication-whatsapp-templates.service.js';
 
 @Module({
   controllers: [AdminCommunicationWhatsappTemplatesQueryController, AdminCommunicationWhatsappTemplatesCommandController],

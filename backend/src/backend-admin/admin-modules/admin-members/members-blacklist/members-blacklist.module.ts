@@ -3,10 +3,10 @@ import { Module } from '@nestjs/common';
 import {
   AdminMembersBlacklistCommandController,
   AdminMembersBlacklistQueryController,
-} from './blacklist-controllers/admin-members-blacklist.controller.ts';
-import { AdminMembersBlacklistMapper } from './blacklist-mappers/admin-members-blacklist.mapper.ts';
-import { AdminMembersBlacklistRepository } from './blacklist-repositories/admin-members-blacklist.repository.ts';
-import { AdminMembersBlacklistService } from './blacklist-services/admin-members-blacklist.service.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-controllers/admin-members-blacklist.controller.js';
+import { AdminMembersBlacklistMapper } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-mappers/admin-members-blacklist.mapper.js';
+import { AdminMembersBlacklistRepository } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-repositories/admin-members-blacklist.repository.js';
+import { AdminMembersBlacklistService } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-services/admin-members-blacklist.service.js';
 
 @Module({
   controllers: [AdminMembersBlacklistQueryController, AdminMembersBlacklistCommandController],

@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for WhatsApp templates.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_WA_TEMPLATES_ERRORS } from '../whatsapp-templates-constants/admin-communication-whatsapp-templates.constants.ts';
+import { ADMIN_WA_TEMPLATES_ERRORS } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-constants/admin-communication-whatsapp-templates.constants.js';
 
 export class AdminWhatsappTemplatesValidationException extends HttpException {
   readonly errorCode = ADMIN_WA_TEMPLATES_ERRORS.VALIDATION_FAILED.errorCode;

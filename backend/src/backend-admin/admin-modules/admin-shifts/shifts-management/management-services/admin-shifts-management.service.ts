@@ -5,21 +5,21 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { AdminShiftsManagementDomain } from '../management-domain/admin-shifts-management.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminShiftsManagementDomain } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-domain/admin-shifts-management.domain.js';
 import {
   AdminShiftsCreateRequestDto,
   AdminShiftsUpdateRequestDto,
-} from '../management-dto/admin-shifts-management.dto.ts';
+} from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-dto/admin-shifts-management.dto.js';
 import {
   AdminShiftsManagementConflictException,
   AdminShiftsManagementDatabaseUnavailableException,
   AdminShiftsManagementNotFoundException,
   AdminShiftsManagementTransactionFailedException,
   AdminShiftsManagementValidationException,
-} from '../management-exceptions/admin-shifts-management.exceptions.ts';
-import { AdminShiftsManagementReadRepository } from '../management-repositories/admin-shifts-management-read.repository.ts';
-import { AdminShiftsManagementWriteRepository } from '../management-repositories/admin-shifts-management-write.repository.ts';
+} from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-exceptions/admin-shifts-management.exceptions.js';
+import { AdminShiftsManagementReadRepository } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-repositories/admin-shifts-management-read.repository.js';
+import { AdminShiftsManagementWriteRepository } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-repositories/admin-shifts-management-write.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

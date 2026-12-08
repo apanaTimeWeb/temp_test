@@ -3,14 +3,14 @@ import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { AdminDashboardOverviewDomain } from '../overview-domain/admin-dashboard-overview.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminDashboardOverviewDomain } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-domain/admin-dashboard-overview.domain.js';
 import {
   AdminDashboardOverviewDatabaseUnavailableException,
   AdminDashboardOverviewTransactionFailedException,
   AdminDashboardOverviewValidationException,
-} from '../overview-exceptions/admin-dashboard-overview.exceptions.ts';
-import { AdminDashboardOverviewRepository } from '../overview-repositories/admin-dashboard-overview.repository.ts';
+} from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-exceptions/admin-dashboard-overview.exceptions.js';
+import { AdminDashboardOverviewRepository } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-repositories/admin-dashboard-overview.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

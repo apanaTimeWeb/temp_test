@@ -2,11 +2,11 @@
 import { Injectable } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { AdminMembersDirectoryDomain } from '../directory-domain/admin-members-directory.domain.ts';
+import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
 import {
   AdminMembersDirectoryMapper,
   type AdminMemberDbRow,
-} from '../directory-mappers/admin-members-directory.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-directory/directory-mappers/admin-members-directory.mapper.js';
 
 @Injectable()
 export class AdminMembersDirectoryRepository {

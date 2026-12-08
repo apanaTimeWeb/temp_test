@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { AdminDashboardReportsQueryController } from './reports-controllers/admin-dashboard-reports.controller.ts';
-import { AdminDashboardReportsRepository } from './reports-repositories/admin-dashboard-reports.repository.ts';
-import { AdminDashboardReportsService } from './reports-services/admin-dashboard-reports.service.ts';
+import { AdminDashboardReportsQueryController } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-controllers/admin-dashboard-reports.controller.js';
+import { AdminDashboardReportsRepository } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-repositories/admin-dashboard-reports.repository.js';
+import { AdminDashboardReportsService } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-services/admin-dashboard-reports.service.js';
 
 @Module({
   controllers: [AdminDashboardReportsQueryController],

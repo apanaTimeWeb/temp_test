@@ -1,7 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for library membership plans.
 // FLOW: AdminMembersPlansRepository -> AdminMembersPlansPlanEntity -> PostgreSQL (admin_membership_plans).
 import { Check, Column, Entity, Index, Unique } from 'typeorm';
-import { BaseTenantEntity } from '../../../../../core/entities/base-tenant.entity.js';
+import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
 
 export enum AdminMembershipPlanStatus {
   ACTIVE = 'ACTIVE',

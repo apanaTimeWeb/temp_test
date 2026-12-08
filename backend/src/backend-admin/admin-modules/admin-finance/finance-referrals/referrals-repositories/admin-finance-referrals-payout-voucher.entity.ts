@@ -1,8 +1,8 @@
 // RESPONSIBILITY: TENANT_DB entity for referral payout vouchers.
 // FLOW: AdminFinanceReferralsRepository -> AdminFinanceReferralsPayoutVoucherEntity -> PostgreSQL (admin_referral_payout_vouchers).
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
-import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
-import { AdminFinanceReferralsReferralEntity } from './admin-finance-referrals-referral.entity.js';
+import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+import { AdminFinanceReferralsReferralEntity } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-repositories/admin-finance-referrals-referral.entity.js';
 
 export enum AdminReferralPayoutMode {
   FEE_ADJUSTMENT = 'FEE_ADJUSTMENT',

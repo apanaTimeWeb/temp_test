@@ -2,7 +2,7 @@
 import type {
   AdminCommunicationNoticeDomain,
   AdminNoticePriorityType,
-} from '../notices-domain/admin-communication-notices.domain.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-domain/admin-communication-notices.domain.js';
 
 export interface AdminNoticeSqlRow {
   id: string;

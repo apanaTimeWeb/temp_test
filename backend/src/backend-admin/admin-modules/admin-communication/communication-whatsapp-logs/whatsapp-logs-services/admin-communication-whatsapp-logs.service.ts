@@ -5,18 +5,18 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { AdminCommunicationWhatsappLogDomain } from '../whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminCommunicationWhatsappLogDomain } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-domain/admin-communication-whatsapp-logs.domain.js';
 import {
   AdminCommunicationWhatsappLogCreateDto,
   AdminCommunicationWhatsappLogStatusDto,
-} from '../whatsapp-logs-dto/admin-communication-whatsapp-logs.dto.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-dto/admin-communication-whatsapp-logs.dto.js';
 import {
   AdminWhatsappLogsDatabaseUnavailableException,
   AdminWhatsappLogsTransactionFailedException,
   AdminWhatsappLogsValidationException,
-} from '../whatsapp-logs-exceptions/admin-communication-whatsapp-logs.exceptions.ts';
-import { AdminCommunicationWhatsappLogsRepository } from '../whatsapp-logs-repositories/admin-communication-whatsapp-logs.repository.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-exceptions/admin-communication-whatsapp-logs.exceptions.js';
+import { AdminCommunicationWhatsappLogsRepository } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-repositories/admin-communication-whatsapp-logs.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

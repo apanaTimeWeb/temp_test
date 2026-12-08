@@ -2,11 +2,11 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { AdminLockersMatrixDomain } from '../matrix-domain/admin-lockers-matrix.domain.ts';
+import type { AdminLockersMatrixDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
 import {
   AdminLockersMatrixMapper,
   type AdminLockerDbRow,
-} from '../matrix-mappers/admin-lockers-matrix.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-mappers/admin-lockers-matrix.mapper.js';
 
 @Injectable()
 export class AdminLockersMatrixRepository {

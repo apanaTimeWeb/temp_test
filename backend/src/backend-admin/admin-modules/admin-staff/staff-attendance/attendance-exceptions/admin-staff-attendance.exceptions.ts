@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for staff attendance, roster & leaves.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_STAFF_ATTENDANCE_ERRORS } from '../attendance-constants/admin-staff-attendance.constants.ts';
+import { ADMIN_STAFF_ATTENDANCE_ERRORS } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-constants/admin-staff-attendance.constants.js';
 
 export class AdminStaffAttendanceValidationException extends HttpException {
   readonly errorCode = ADMIN_STAFF_ATTENDANCE_ERRORS.VALIDATION_FAILED.errorCode;

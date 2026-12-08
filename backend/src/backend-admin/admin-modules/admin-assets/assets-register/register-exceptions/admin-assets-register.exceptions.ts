@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for assets register.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_ASSETS_REGISTER_ERRORS } from '../register-constants/admin-assets-register.constants.ts';
+import { ADMIN_ASSETS_REGISTER_ERRORS } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-constants/admin-assets-register.constants.js';
 
 export class AdminAssetsRegisterValidationException extends HttpException {
   readonly errorCode = ADMIN_ASSETS_REGISTER_ERRORS.VALIDATION_FAILED.errorCode;

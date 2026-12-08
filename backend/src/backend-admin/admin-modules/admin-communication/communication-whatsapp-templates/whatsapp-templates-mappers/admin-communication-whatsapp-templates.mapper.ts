@@ -2,7 +2,7 @@
 import type {
   AdminCommunicationWhatsappTemplateDomain,
   AdminWhatsappDispatchModeType,
-} from '../whatsapp-templates-domain/admin-communication-whatsapp-templates.domain.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-domain/admin-communication-whatsapp-templates.domain.js';
 
 export interface AdminWhatsappTemplateSqlRow {
   id: string;

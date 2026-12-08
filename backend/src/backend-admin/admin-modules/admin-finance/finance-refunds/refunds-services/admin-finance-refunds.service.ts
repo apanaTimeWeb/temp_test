@@ -5,16 +5,16 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { AdminFinanceRefundDomain } from '../refunds-domain/admin-finance-refunds.domain.ts';
-import { AdminFinanceRefundCreateDto, AdminFinanceRefundStatusDto } from '../refunds-dto/admin-finance-refunds.dto.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminFinanceRefundDomain } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-domain/admin-finance-refunds.domain.js';
+import { AdminFinanceRefundCreateDto, AdminFinanceRefundStatusDto } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-dto/admin-finance-refunds.dto.js';
 import {
   AdminFinanceRefundsDatabaseUnavailableException,
   AdminFinanceRefundsNotFoundException,
   AdminFinanceRefundsTransactionFailedException,
   AdminFinanceRefundsValidationException,
-} from '../refunds-exceptions/admin-finance-refunds.exceptions.ts';
-import { AdminFinanceRefundsRepository } from '../refunds-repositories/admin-finance-refunds.repository.ts';
+} from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-exceptions/admin-finance-refunds.exceptions.js';
+import { AdminFinanceRefundsRepository } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-repositories/admin-finance-refunds.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

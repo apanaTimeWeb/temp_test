@@ -4,15 +4,15 @@ import type { EntityManager } from 'typeorm';
 import type {
   AdminCommunicationWhatsappTemplateDomain,
   AdminWhatsappDispatchModeType,
-} from '../whatsapp-templates-domain/admin-communication-whatsapp-templates.domain.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-domain/admin-communication-whatsapp-templates.domain.js';
 import {
   AdminWhatsappTemplatesConflictException,
   AdminWhatsappTemplatesNotFoundException,
-} from '../whatsapp-templates-exceptions/admin-communication-whatsapp-templates.exceptions.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-exceptions/admin-communication-whatsapp-templates.exceptions.js';
 import {
   type AdminWhatsappTemplateSqlRow,
   mapAdminWhatsappTemplateRow,
-} from '../whatsapp-templates-mappers/admin-communication-whatsapp-templates.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-mappers/admin-communication-whatsapp-templates.mapper.js';
 
 @Injectable()
 export class AdminCommunicationWhatsappTemplatesRepository {

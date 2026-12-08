@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for staff directory.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_STAFF_DIRECTORY_ERRORS } from '../directory-constants/admin-staff-directory.constants.ts';
+import { ADMIN_STAFF_DIRECTORY_ERRORS } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
 
 export class AdminStaffDirectoryValidationException extends HttpException {
   readonly errorCode = ADMIN_STAFF_DIRECTORY_ERRORS.VALIDATION_FAILED.errorCode;

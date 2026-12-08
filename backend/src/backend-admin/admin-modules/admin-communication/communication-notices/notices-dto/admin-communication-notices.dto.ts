@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Validated DTOs with Swagger metadata for communication notices.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsArray, IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
-import { ADMIN_NOTICE_PRIORITY_VALUES } from '../notices-constants/admin-communication-notices.constants.ts';
-import type { AdminNoticePriorityType } from '../notices-domain/admin-communication-notices.domain.ts';
+import { ADMIN_NOTICE_PRIORITY_VALUES } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-constants/admin-communication-notices.constants.js';
+import type { AdminNoticePriorityType } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-domain/admin-communication-notices.domain.js';
 
 export class AdminCommunicationNoticeCreateDto {
   @ApiProperty({ format: 'uuid' })

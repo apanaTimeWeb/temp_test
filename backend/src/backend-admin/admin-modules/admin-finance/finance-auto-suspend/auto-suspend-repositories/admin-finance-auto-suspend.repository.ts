@@ -2,7 +2,7 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { AdminFinanceAutoSuspendRuleDomain } from '../auto-suspend-domain/admin-finance-auto-suspend.domain.ts';
+import type { AdminFinanceAutoSuspendRuleDomain } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-domain/admin-finance-auto-suspend.domain.js';
 
 @Injectable()
 export class AdminFinanceAutoSuspendRepository {

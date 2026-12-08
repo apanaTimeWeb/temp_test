@@ -3,10 +3,10 @@ import { Module } from '@nestjs/common';
 import {
   AdminFinanceRefundsCommandController,
   AdminFinanceRefundsQueryController,
-} from './refunds-controllers/admin-finance-refunds.controller.ts';
-import { AdminFinanceRefundsMapper } from './refunds-mappers/admin-finance-refunds.mapper.ts';
-import { AdminFinanceRefundsRepository } from './refunds-repositories/admin-finance-refunds.repository.ts';
-import { AdminFinanceRefundsService } from './refunds-services/admin-finance-refunds.service.ts';
+} from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-controllers/admin-finance-refunds.controller.js';
+import { AdminFinanceRefundsMapper } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-mappers/admin-finance-refunds.mapper.js';
+import { AdminFinanceRefundsRepository } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-repositories/admin-finance-refunds.repository.js';
+import { AdminFinanceRefundsService } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-services/admin-finance-refunds.service.js';
 
 @Module({
   controllers: [AdminFinanceRefundsQueryController, AdminFinanceRefundsCommandController],

@@ -1,12 +1,12 @@
 // RESPONSIBILITY: Autonomous NestJS sub-module definition for settings-profile.
 // FLOW: AdminSettingsDomainModule -> SettingsProfileModule
 import { Module } from '@nestjs/common';
-import { AdminSettingsProfileCommandController } from './profile-controllers/admin-settings-profile-command.controller.ts';
-import { AdminSettingsProfileQueryController } from './profile-controllers/admin-settings-profile-query.controller.ts';
-import { AdminSettingsProfileMapper } from './profile-mappers/admin-settings-profile.mapper.ts';
-import { AdminSettingsProfileReadRepository } from './profile-repositories/admin-settings-profile-read.repository.ts';
-import { AdminSettingsProfileWriteRepository } from './profile-repositories/admin-settings-profile-write.repository.ts';
-import { AdminSettingsProfileService } from './profile-services/admin-settings-profile.service.ts';
+import { AdminSettingsProfileCommandController } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-controllers/admin-settings-profile-command.controller.js';
+import { AdminSettingsProfileQueryController } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-controllers/admin-settings-profile-query.controller.js';
+import { AdminSettingsProfileMapper } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-mappers/admin-settings-profile.mapper.js';
+import { AdminSettingsProfileReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-read.repository.js';
+import { AdminSettingsProfileWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-write.repository.js';
+import { AdminSettingsProfileService } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-services/admin-settings-profile.service.js';
 
 @Module({
   controllers: [AdminSettingsProfileQueryController, AdminSettingsProfileCommandController],

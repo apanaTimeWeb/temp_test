@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Query & command controllers for finance refunds (Rule 48).
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_FINANCE_REFUNDS_RATE_TIER } from '../refunds-constants/admin-finance-refunds.constants.ts';
-import type { AdminFinanceRefundDomain } from '../refunds-domain/admin-finance-refunds.domain.ts';
-import { AdminFinanceRefundCreateDto, AdminFinanceRefundStatusDto } from '../refunds-dto/admin-finance-refunds.dto.ts';
-import { AdminFinanceRefundsService } from '../refunds-services/admin-finance-refunds.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_FINANCE_REFUNDS_RATE_TIER } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-constants/admin-finance-refunds.constants.js';
+import type { AdminFinanceRefundDomain } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-domain/admin-finance-refunds.domain.js';
+import { AdminFinanceRefundCreateDto, AdminFinanceRefundStatusDto } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-dto/admin-finance-refunds.dto.js';
+import { AdminFinanceRefundsService } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-services/admin-finance-refunds.service.js';
 
 @ApiTags('Admin Finance - Refunds')
 @Controller('api/v1/admin/finance/refunds')

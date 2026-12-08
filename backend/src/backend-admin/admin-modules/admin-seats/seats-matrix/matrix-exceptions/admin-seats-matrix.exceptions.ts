@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for admin seats matrix.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_SEATS_MATRIX_ERRORS } from '../matrix-constants/admin-seats-matrix.constants.ts';
+import { ADMIN_SEATS_MATRIX_ERRORS } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
 
 export class AdminSeatsMatrixValidationException extends HttpException {
   readonly errorCode = ADMIN_SEATS_MATRIX_ERRORS.VALIDATION_FAILED.errorCode;

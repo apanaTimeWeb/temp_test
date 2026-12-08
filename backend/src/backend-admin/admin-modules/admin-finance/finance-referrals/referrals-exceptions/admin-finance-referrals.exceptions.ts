@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for finance referrals.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_FINANCE_REFERRALS_ERRORS } from '../referrals-constants/admin-finance-referrals.constants.ts';
+import { ADMIN_FINANCE_REFERRALS_ERRORS } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-constants/admin-finance-referrals.constants.js';
 
 export class AdminFinanceReferralsValidationException extends HttpException {
   readonly errorCode = ADMIN_FINANCE_REFERRALS_ERRORS.VALIDATION_FAILED.errorCode;

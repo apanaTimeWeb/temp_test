@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Pure aggregator NestJS domain module for admin-shifts (Rule 2).
 import { Module } from '@nestjs/common';
-import { ShiftsGapModule } from './shifts-gap/shifts-gap.module.ts';
-import { ShiftsManagementModule } from './shifts-management/shifts-management.module.ts';
+import { ShiftsGapModule } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/shifts-gap.module.js';
+import { ShiftsManagementModule } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/shifts-management.module.js';
 
 @Module({
   imports: [ShiftsManagementModule, ShiftsGapModule],

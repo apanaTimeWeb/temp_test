@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Query & command controllers for finance payments (Rule 48).
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_FINANCE_PAYMENTS_RATE_TIER } from '../payments-constants/admin-finance-payments.constants.ts';
-import type { AdminFinancePaymentDomain } from '../payments-domain/admin-finance-payments.domain.ts';
-import { AdminFinancePaymentCreateDto } from '../payments-dto/admin-finance-payments.dto.ts';
-import { AdminFinancePaymentsService } from '../payments-services/admin-finance-payments.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_FINANCE_PAYMENTS_RATE_TIER } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-constants/admin-finance-payments.constants.js';
+import type { AdminFinancePaymentDomain } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-domain/admin-finance-payments.domain.js';
+import { AdminFinancePaymentCreateDto } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-dto/admin-finance-payments.dto.js';
+import { AdminFinancePaymentsService } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-services/admin-finance-payments.service.js';
 
 @ApiTags('Admin Finance - Payments')
 @Controller('api/v1/admin/finance/payments')

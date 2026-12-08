@@ -4,15 +4,15 @@ import type { EntityManager } from 'typeorm';
 import type {
   AdminCommunicationNotificationDomain,
   AdminNotificationPriorityType,
-} from '../notification-center-domain/admin-communication-notification-center.domain.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-domain/admin-communication-notification-center.domain.js';
 import {
   AdminNotificationCenterNotFoundException,
   AdminNotificationCenterValidationException,
-} from '../notification-center-exceptions/admin-communication-notification-center.exceptions.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-exceptions/admin-communication-notification-center.exceptions.js';
 import {
   type AdminNotificationSqlRow,
   mapAdminNotificationRow,
-} from '../notification-center-mappers/admin-communication-notification-center.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-mappers/admin-communication-notification-center.mapper.js';
 
 @Injectable()
 export class AdminCommunicationNotificationCenterRepository {

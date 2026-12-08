@@ -2,7 +2,7 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { AdminAccountingDailySettlementDomain } from '../daily-settlement-domain/admin-accounting-daily-settlement.domain.ts';
+import type { AdminAccountingDailySettlementDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-domain/admin-accounting-daily-settlement.domain.js';
 
 interface SettlementRow {
   id: string; gym_id: string; branch_id: string; settlement_date: string; shift_name: string;

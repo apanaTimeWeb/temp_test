@@ -5,15 +5,15 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { AdminCommunicationNotificationDomain } from '../notification-center-domain/admin-communication-notification-center.domain.ts';
-import { AdminCommunicationNotificationCreateDto } from '../notification-center-dto/admin-communication-notification-center.dto.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminCommunicationNotificationDomain } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-domain/admin-communication-notification-center.domain.js';
+import { AdminCommunicationNotificationCreateDto } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-dto/admin-communication-notification-center.dto.js';
 import {
   AdminNotificationCenterDatabaseUnavailableException,
   AdminNotificationCenterTransactionFailedException,
   AdminNotificationCenterValidationException,
-} from '../notification-center-exceptions/admin-communication-notification-center.exceptions.ts';
-import { AdminCommunicationNotificationCenterRepository } from '../notification-center-repositories/admin-communication-notification-center.repository.ts';
+} from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-exceptions/admin-communication-notification-center.exceptions.js';
+import { AdminCommunicationNotificationCenterRepository } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-repositories/admin-communication-notification-center.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

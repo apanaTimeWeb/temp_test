@@ -1,17 +1,17 @@
 // RESPONSIBILITY: Query & command controllers for accounting expenses (Rule 48).
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_ACCOUNTING_EXPENSES_RATE_TIER } from '../expenses-constants/admin-accounting-expenses.constants.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_ACCOUNTING_EXPENSES_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-constants/admin-accounting-expenses.constants.js';
 import type {
   AdminAccountingExpenseCategoryDomain,
   AdminAccountingExpenseDomain,
-} from '../expenses-domain/admin-accounting-expenses.domain.ts';
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-domain/admin-accounting-expenses.domain.js';
 import {
   AdminAccountingExpenseApprovalDto,
   AdminAccountingExpenseCreateDto,
-} from '../expenses-dto/admin-accounting-expenses.dto.ts';
-import { AdminAccountingExpensesService } from '../expenses-services/admin-accounting-expenses.service.ts';
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-dto/admin-accounting-expenses.dto.js';
+import { AdminAccountingExpensesService } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-services/admin-accounting-expenses.service.js';
 
 @ApiTags('Admin Accounting - Expenses')
 @Controller('api/v1/admin/accounting/expenses')

@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Pure aggregator NestJS domain module for admin-settings (Rule 2).
 import { Module } from '@nestjs/common';
-import { SettingsBranchesModule } from './settings-branches/settings-branches.module.ts';
-import { SettingsProfileModule } from './settings-profile/settings-profile.module.ts';
-import { SettingsSecurityModule } from './settings-security/settings-security.module.ts';
-import { SettingsSupportModule } from './settings-support/settings-support.module.ts';
+import { SettingsBranchesModule } from '@/backend-admin/admin-modules/admin-settings/settings-branches/settings-branches.module.js';
+import { SettingsProfileModule } from '@/backend-admin/admin-modules/admin-settings/settings-profile/settings-profile.module.js';
+import { SettingsSecurityModule } from '@/backend-admin/admin-modules/admin-settings/settings-security/settings-security.module.js';
+import { SettingsSupportModule } from '@/backend-admin/admin-modules/admin-settings/settings-support/settings-support.module.js';
 
 @Module({
   imports: [SettingsProfileModule, SettingsBranchesModule, SettingsSecurityModule, SettingsSupportModule],

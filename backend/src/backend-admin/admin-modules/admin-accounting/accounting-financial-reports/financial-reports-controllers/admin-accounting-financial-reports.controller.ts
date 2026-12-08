@@ -1,10 +1,10 @@
 // RESPONSIBILITY: Query controller for accounting financial P&L reports (Rule 48).
 import { Controller, Get, Headers, HttpCode, HttpStatus, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_ACCOUNTING_FINANCIAL_REPORTS_RATE_TIER } from '../financial-reports-constants/admin-accounting-financial-reports.constants.ts';
-import type { AdminAccountingFinancialReportDomain } from '../financial-reports-domain/admin-accounting-financial-reports.domain.ts';
-import { AdminAccountingFinancialReportsService } from '../financial-reports-services/admin-accounting-financial-reports.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_ACCOUNTING_FINANCIAL_REPORTS_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/financial-reports-constants/admin-accounting-financial-reports.constants.js';
+import type { AdminAccountingFinancialReportDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/financial-reports-domain/admin-accounting-financial-reports.domain.js';
+import { AdminAccountingFinancialReportsService } from '@/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/financial-reports-services/admin-accounting-financial-reports.service.js';
 
 @ApiTags('Admin Accounting - Financial Reports')
 @Controller('api/v1/admin/accounting/reports/financial')

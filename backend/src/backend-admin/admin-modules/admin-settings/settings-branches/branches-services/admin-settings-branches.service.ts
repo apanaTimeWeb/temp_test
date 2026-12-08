@@ -5,20 +5,20 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import {
   AdminSettingsBranchUpsertRequestDto,
   type AdminSettingsBranchResponseDto,
-} from '../branches-dto/admin-settings-branches.dto.ts';
+} from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-dto/admin-settings-branches.dto.js';
 import {
   AdminSettingsBranchesDatabaseUnavailableException,
   AdminSettingsBranchesNotFoundException,
   AdminSettingsBranchesTransactionFailedException,
   AdminSettingsBranchesValidationException,
-} from '../branches-exceptions/admin-settings-branches.exceptions.ts';
-import { AdminSettingsBranchesMapper } from '../branches-mappers/admin-settings-branches.mapper.ts';
-import { AdminSettingsBranchesReadRepository } from '../branches-repositories/admin-settings-branches-read.repository.ts';
-import { AdminSettingsBranchesWriteRepository } from '../branches-repositories/admin-settings-branches-write.repository.ts';
+} from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-exceptions/admin-settings-branches.exceptions.js';
+import { AdminSettingsBranchesMapper } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-mappers/admin-settings-branches.mapper.js';
+import { AdminSettingsBranchesReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-repositories/admin-settings-branches-read.repository.js';
+import { AdminSettingsBranchesWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-repositories/admin-settings-branches-write.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

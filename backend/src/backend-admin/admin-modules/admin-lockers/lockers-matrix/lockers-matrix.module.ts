@@ -3,10 +3,10 @@ import { Module } from '@nestjs/common';
 import {
   AdminLockersMatrixCommandController,
   AdminLockersMatrixQueryController,
-} from './matrix-controllers/admin-lockers-matrix.controller.ts';
-import { AdminLockersMatrixMapper } from './matrix-mappers/admin-lockers-matrix.mapper.ts';
-import { AdminLockersMatrixRepository } from './matrix-repositories/admin-lockers-matrix.repository.ts';
-import { AdminLockersMatrixService } from './matrix-services/admin-lockers-matrix.service.ts';
+} from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-controllers/admin-lockers-matrix.controller.js';
+import { AdminLockersMatrixMapper } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-mappers/admin-lockers-matrix.mapper.js';
+import { AdminLockersMatrixRepository } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix.repository.js';
+import { AdminLockersMatrixService } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-services/admin-lockers-matrix.service.js';
 
 @Module({
   controllers: [AdminLockersMatrixQueryController, AdminLockersMatrixCommandController],

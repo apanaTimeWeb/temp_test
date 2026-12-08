@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { DashboardOverviewModule } from './dashboard-overview/dashboard-overview.module.ts';
-import { DashboardReportsModule } from './dashboard-reports/dashboard-reports.module.ts';
+import { DashboardOverviewModule } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/dashboard-overview.module.js';
+import { DashboardReportsModule } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/dashboard-reports.module.js';
 
 @Module({
   imports: [DashboardOverviewModule, DashboardReportsModule],

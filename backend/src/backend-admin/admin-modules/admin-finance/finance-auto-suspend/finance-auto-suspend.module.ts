@@ -3,9 +3,9 @@ import { Module } from '@nestjs/common';
 import {
   AdminFinanceAutoSuspendCommandController,
   AdminFinanceAutoSuspendQueryController,
-} from './auto-suspend-controllers/admin-finance-auto-suspend.controller.ts';
-import { AdminFinanceAutoSuspendRepository } from './auto-suspend-repositories/admin-finance-auto-suspend.repository.ts';
-import { AdminFinanceAutoSuspendService } from './auto-suspend-services/admin-finance-auto-suspend.service.ts';
+} from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-controllers/admin-finance-auto-suspend.controller.js';
+import { AdminFinanceAutoSuspendRepository } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-repositories/admin-finance-auto-suspend.repository.js';
+import { AdminFinanceAutoSuspendService } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-services/admin-finance-auto-suspend.service.js';
 
 @Module({
   controllers: [AdminFinanceAutoSuspendQueryController, AdminFinanceAutoSuspendCommandController],

@@ -1,10 +1,10 @@
 // RESPONSIBILITY: TENANT_DB entity for member referral bonuses.
 // FLOW: AdminFinanceReferralsRepository -> AdminFinanceReferralsReferralEntity -> PostgreSQL (admin_referrals).
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
-import { BaseBranchScopedEntity } from '../../../../../core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
-import { AdminMembersDirectoryMemberEntity } from '../../../admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
-import { AdminFinanceReferralsPayoutVoucherEntity } from './admin-finance-referrals-payout-voucher.entity.js';
+import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
+import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
+import { AdminFinanceReferralsPayoutVoucherEntity } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-repositories/admin-finance-referrals-payout-voucher.entity.js';
 
 /**
  * TENANT_DB schema for member referral bonus balances.

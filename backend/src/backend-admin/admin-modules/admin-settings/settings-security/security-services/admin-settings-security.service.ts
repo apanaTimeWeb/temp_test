@@ -5,19 +5,19 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminSettingsSecurityFraudAlertDomain,
   AdminSettingsSecurityPolicyDomain,
-} from '../security-domain/admin-settings-security.domain.ts';
-import { AdminSettingsSecurityPolicyUpsertDto } from '../security-dto/admin-settings-security.dto.ts';
+} from '@/backend-admin/admin-modules/admin-settings/settings-security/security-domain/admin-settings-security.domain.js';
+import { AdminSettingsSecurityPolicyUpsertDto } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-dto/admin-settings-security.dto.js';
 import {
   AdminSettingsSecurityDatabaseUnavailableException,
   AdminSettingsSecurityTransactionFailedException,
   AdminSettingsSecurityValidationException,
-} from '../security-exceptions/admin-settings-security.exceptions.ts';
-import { AdminSettingsSecurityReadRepository } from '../security-repositories/admin-settings-security-read.repository.ts';
-import { AdminSettingsSecurityWriteRepository } from '../security-repositories/admin-settings-security-write.repository.ts';
+} from '@/backend-admin/admin-modules/admin-settings/settings-security/security-exceptions/admin-settings-security.exceptions.js';
+import { AdminSettingsSecurityReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-read.repository.js';
+import { AdminSettingsSecurityWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-write.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

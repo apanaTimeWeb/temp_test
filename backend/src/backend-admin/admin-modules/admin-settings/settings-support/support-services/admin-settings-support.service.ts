@@ -5,17 +5,17 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { AdminSettingsSupportTicketDomain } from '../support-domain/admin-settings-support.domain.ts';
-import { AdminSettingsSupportCreateTicketDto } from '../support-dto/admin-settings-support.dto.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminSettingsSupportTicketDomain } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-domain/admin-settings-support.domain.js';
+import { AdminSettingsSupportCreateTicketDto } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-dto/admin-settings-support.dto.js';
 import {
   AdminSettingsSupportDatabaseUnavailableException,
   AdminSettingsSupportNotFoundException,
   AdminSettingsSupportTransactionFailedException,
   AdminSettingsSupportValidationException,
-} from '../support-exceptions/admin-settings-support.exceptions.ts';
-import { AdminSettingsSupportReadRepository } from '../support-repositories/admin-settings-support-read.repository.ts';
-import { AdminSettingsSupportWriteRepository } from '../support-repositories/admin-settings-support-write.repository.ts';
+} from '@/backend-admin/admin-modules/admin-settings/settings-support/support-exceptions/admin-settings-support.exceptions.js';
+import { AdminSettingsSupportReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-read.repository.js';
+import { AdminSettingsSupportWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-write.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -3,10 +3,10 @@ import { Module } from '@nestjs/common';
 import {
   AdminFinanceSecurityDepositsCommandController,
   AdminFinanceSecurityDepositsQueryController,
-} from './security-deposits-controllers/admin-finance-security-deposits.controller.ts';
-import { AdminFinanceSecurityDepositsMapper } from './security-deposits-mappers/admin-finance-security-deposits.mapper.ts';
-import { AdminFinanceSecurityDepositsRepository } from './security-deposits-repositories/admin-finance-security-deposits.repository.ts';
-import { AdminFinanceSecurityDepositsService } from './security-deposits-services/admin-finance-security-deposits.service.ts';
+} from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-controllers/admin-finance-security-deposits.controller.js';
+import { AdminFinanceSecurityDepositsMapper } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-mappers/admin-finance-security-deposits.mapper.js';
+import { AdminFinanceSecurityDepositsRepository } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-repositories/admin-finance-security-deposits.repository.js';
+import { AdminFinanceSecurityDepositsService } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-services/admin-finance-security-deposits.service.js';
 
 @Module({
   controllers: [AdminFinanceSecurityDepositsQueryController, AdminFinanceSecurityDepositsCommandController],

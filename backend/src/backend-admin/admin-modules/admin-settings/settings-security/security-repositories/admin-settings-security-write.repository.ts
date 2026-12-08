@@ -2,11 +2,11 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { AdminSettingsSecurityPolicyDomain } from '../security-domain/admin-settings-security.domain.ts';
+import type { AdminSettingsSecurityPolicyDomain } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-domain/admin-settings-security.domain.js';
 import {
   AdminSettingsSecurityMapper,
   type AdminSecurityPolicyDbRow,
-} from '../security-mappers/admin-settings-security.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-settings/settings-security/security-mappers/admin-settings-security.mapper.js';
 
 @Injectable()
 export class AdminSettingsSecurityWriteRepository {

@@ -5,15 +5,15 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import type { AdminFinanceAutoSuspendRuleDomain } from '../auto-suspend-domain/admin-finance-auto-suspend.domain.ts';
-import { AdminFinanceAutoSuspendUpsertDto } from '../auto-suspend-dto/admin-finance-auto-suspend.dto.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type { AdminFinanceAutoSuspendRuleDomain } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-domain/admin-finance-auto-suspend.domain.js';
+import { AdminFinanceAutoSuspendUpsertDto } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-dto/admin-finance-auto-suspend.dto.js';
 import {
   AdminFinanceAutoSuspendDatabaseUnavailableException,
   AdminFinanceAutoSuspendTransactionFailedException,
   AdminFinanceAutoSuspendValidationException,
-} from '../auto-suspend-exceptions/admin-finance-auto-suspend.exceptions.ts';
-import { AdminFinanceAutoSuspendRepository } from '../auto-suspend-repositories/admin-finance-auto-suspend.repository.ts';
+} from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-exceptions/admin-finance-auto-suspend.exceptions.js';
+import { AdminFinanceAutoSuspendRepository } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-repositories/admin-finance-auto-suspend.repository.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

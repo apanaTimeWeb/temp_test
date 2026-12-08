@@ -4,12 +4,12 @@ import type { EntityManager } from 'typeorm';
 import type {
   AdminSettingsSecurityFraudAlertDomain,
   AdminSettingsSecurityPolicyDomain,
-} from '../security-domain/admin-settings-security.domain.ts';
+} from '@/backend-admin/admin-modules/admin-settings/settings-security/security-domain/admin-settings-security.domain.js';
 import {
   AdminSettingsSecurityMapper,
   type AdminSecurityFraudAlertDbRow,
   type AdminSecurityPolicyDbRow,
-} from '../security-mappers/admin-settings-security.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-settings/settings-security/security-mappers/admin-settings-security.mapper.js';
 
 @Injectable()
 export class AdminSettingsSecurityReadRepository {

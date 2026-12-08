@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Query & command controllers for member blacklist (Rule 48).
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_MEMBERS_BLACKLIST_RATE_TIER } from '../blacklist-constants/admin-members-blacklist.constants.ts';
-import type { AdminMembersBlacklistDomain } from '../blacklist-domain/admin-members-blacklist.domain.ts';
-import { AdminMembersBlacklistCreateDto } from '../blacklist-dto/admin-members-blacklist.dto.ts';
-import { AdminMembersBlacklistService } from '../blacklist-services/admin-members-blacklist.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_MEMBERS_BLACKLIST_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-constants/admin-members-blacklist.constants.js';
+import type { AdminMembersBlacklistDomain } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-domain/admin-members-blacklist.domain.js';
+import { AdminMembersBlacklistCreateDto } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-dto/admin-members-blacklist.dto.js';
+import { AdminMembersBlacklistService } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-services/admin-members-blacklist.service.js';
 
 @ApiTags('Admin Members - Blacklist')
 @Controller('api/v1/admin/members/blacklist')

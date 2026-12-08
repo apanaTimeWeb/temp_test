@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Pure mapper for admin_coupons (Rule 89).
 import { Injectable } from '@nestjs/common';
-import type { AdminMembersCouponDomain } from '../coupons-domain/admin-members-coupons.domain.ts';
+import type { AdminMembersCouponDomain } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
 
 export interface AdminCouponDbRow {
   readonly id: string;

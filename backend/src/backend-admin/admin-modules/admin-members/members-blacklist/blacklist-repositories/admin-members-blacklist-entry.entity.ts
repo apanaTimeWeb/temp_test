@@ -1,9 +1,9 @@
 // RESPONSIBILITY: TENANT_DB entity for blacklisted / banned members.
 // FLOW: AdminMembersBlacklistRepository -> AdminMembersBlacklistEntryEntity -> PostgreSQL (admin_blacklist_entries).
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
-import { BaseTenantEntity } from '../../../../../core/entities/base-tenant.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '../../../../../backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
-import { AdminMembersDirectoryMemberEntity } from '../../members-directory/directory-repositories/admin-members-directory-member.entity.js';
+import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
+import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
+import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 
 export enum AdminBlacklistCategory {
   THEFT_STOLEN_PROPERTY = 'THEFT_STOLEN_PROPERTY',

@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for daily settlements.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_ACCOUNTING_SETTLEMENT_ERRORS } from '../daily-settlement-constants/admin-accounting-daily-settlement.constants.ts';
+import { ADMIN_ACCOUNTING_SETTLEMENT_ERRORS } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-constants/admin-accounting-daily-settlement.constants.js';
 
 export class AdminAccountingSettlementValidationException extends HttpException {
   readonly errorCode = ADMIN_ACCOUNTING_SETTLEMENT_ERRORS.VALIDATION_FAILED.errorCode;

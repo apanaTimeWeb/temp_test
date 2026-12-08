@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Autonomous NestJS sub-module definition for settings-support.
 import { Module } from '@nestjs/common';
-import { AdminSettingsSupportCommandController } from './support-controllers/admin-settings-support-command.controller.ts';
-import { AdminSettingsSupportQueryController } from './support-controllers/admin-settings-support-query.controller.ts';
-import { AdminSettingsSupportMapper } from './support-mappers/admin-settings-support.mapper.ts';
-import { AdminSettingsSupportReadRepository } from './support-repositories/admin-settings-support-read.repository.ts';
-import { AdminSettingsSupportWriteRepository } from './support-repositories/admin-settings-support-write.repository.ts';
-import { AdminSettingsSupportService } from './support-services/admin-settings-support.service.ts';
+import { AdminSettingsSupportCommandController } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-controllers/admin-settings-support-command.controller.js';
+import { AdminSettingsSupportQueryController } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-controllers/admin-settings-support-query.controller.js';
+import { AdminSettingsSupportMapper } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-mappers/admin-settings-support.mapper.js';
+import { AdminSettingsSupportReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-read.repository.js';
+import { AdminSettingsSupportWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-write.repository.js';
+import { AdminSettingsSupportService } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-services/admin-settings-support.service.js';
 
 @Module({
   controllers: [AdminSettingsSupportQueryController, AdminSettingsSupportCommandController],

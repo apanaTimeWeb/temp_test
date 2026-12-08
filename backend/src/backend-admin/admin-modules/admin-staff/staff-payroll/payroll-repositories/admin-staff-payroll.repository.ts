@@ -1,13 +1,13 @@
 // RESPONSIBILITY: Parameterized SQL repository for monthly staff payroll generation, slips & disbursal.
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
-import type { AdminStaffPayrollDomain } from '../payroll-domain/admin-staff-payroll.domain.ts';
+import type { AdminStaffPayrollDomain } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-domain/admin-staff-payroll.domain.js';
 import {
   AdminStaffPayrollConflictException,
   AdminStaffPayrollNotFoundException,
   AdminStaffPayrollValidationException,
-} from '../payroll-exceptions/admin-staff-payroll.exceptions.ts';
-import { type AdminStaffPayrollSqlRow, mapAdminPayrollRowToDomain } from '../payroll-mappers/admin-staff-payroll.mapper.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-exceptions/admin-staff-payroll.exceptions.js';
+import { type AdminStaffPayrollSqlRow, mapAdminPayrollRowToDomain } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-mappers/admin-staff-payroll.mapper.js';
 
 @Injectable()
 export class AdminStaffPayrollRepository {

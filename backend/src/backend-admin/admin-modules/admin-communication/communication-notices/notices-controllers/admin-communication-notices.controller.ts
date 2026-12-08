@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Query & command controllers for communication notices (Rule 48).
 import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_COMMUNICATION_NOTICES_RATE_TIER } from '../notices-constants/admin-communication-notices.constants.ts';
-import type { AdminCommunicationNoticeDomain } from '../notices-domain/admin-communication-notices.domain.ts';
-import { AdminCommunicationNoticeCreateDto } from '../notices-dto/admin-communication-notices.dto.ts';
-import { AdminCommunicationNoticesService } from '../notices-services/admin-communication-notices.service.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_COMMUNICATION_NOTICES_RATE_TIER } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-constants/admin-communication-notices.constants.js';
+import type { AdminCommunicationNoticeDomain } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-domain/admin-communication-notices.domain.js';
+import { AdminCommunicationNoticeCreateDto } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-dto/admin-communication-notices.dto.js';
+import { AdminCommunicationNoticesService } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-services/admin-communication-notices.service.js';
 
 @ApiTags('Admin Communication - Notices')
 @Controller(['api/v1/admin/communication/notices', 'communication/notices'])

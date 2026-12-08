@@ -1,14 +1,14 @@
 // RESPONSIBILITY: Query & command controllers for member directory (Rule 48).
 import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { ADMIN_MEMBERS_DIRECTORY_RATE_TIER } from '../directory-constants/admin-members-directory.constants.ts';
-import type { AdminMembersDirectoryDomain } from '../directory-domain/admin-members-directory.domain.ts';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { ADMIN_MEMBERS_DIRECTORY_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-constants/admin-members-directory.constants.js';
+import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
 import {
   AdminMembersDirectoryCreateDto,
   AdminMembersDirectoryUpdateDto,
-} from '../directory-dto/admin-members-directory.dto.ts';
-import { AdminMembersDirectoryService } from '../directory-services/admin-members-directory.service.ts';
+} from '@/backend-admin/admin-modules/admin-members/members-directory/directory-dto/admin-members-directory.dto.js';
+import { AdminMembersDirectoryService } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-services/admin-members-directory.service.js';
 
 @ApiTags('Admin Members - Directory')
 @Controller('api/v1/admin/members')

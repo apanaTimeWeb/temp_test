@@ -16,11 +16,11 @@ import {
   ADMIN_STAFF_ATTENDANCE_STATUS_VALUES,
   ADMIN_STAFF_LEAVE_DECISION_VALUES,
   ADMIN_STAFF_LEAVE_TYPE_VALUES,
-} from '../attendance-constants/admin-staff-attendance.constants.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-constants/admin-staff-attendance.constants.js';
 import type {
   AdminStaffAttendanceStatus,
   AdminStaffLeaveType,
-} from '../attendance-domain/admin-staff-attendance.domain.ts';
+} from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-domain/admin-staff-attendance.domain.js';
 
 export class AdminStaffAttendanceMarkDto {
   @ApiProperty({ format: 'uuid' })

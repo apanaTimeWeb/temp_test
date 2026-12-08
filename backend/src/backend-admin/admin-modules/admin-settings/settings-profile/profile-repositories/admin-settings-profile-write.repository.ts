@@ -3,12 +3,12 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
-import type { AdminSettingsProfileDomain } from '../profile-domain/admin-settings-profile.domain.ts';
+import type { AdminSettingsProfileDomain } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile.domain.js';
 import {
   AdminSettingsProfileMapper,
   type AdminSettingsProfileDbRow,
-} from '../profile-mappers/admin-settings-profile.mapper.ts';
-import type { UpsertProfileSettingInput } from '../profile-types/admin-settings-profile.types.ts';
+} from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-mappers/admin-settings-profile.mapper.js';
+import type { UpsertProfileSettingInput } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-types/admin-settings-profile.types.js';
 
 @Injectable()
 export class AdminSettingsProfileWriteRepository {

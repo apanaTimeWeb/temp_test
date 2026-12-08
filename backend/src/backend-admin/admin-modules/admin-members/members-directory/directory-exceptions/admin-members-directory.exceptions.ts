@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for member directory.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_MEMBERS_DIRECTORY_ERRORS } from '../directory-constants/admin-members-directory.constants.ts';
+import { ADMIN_MEMBERS_DIRECTORY_ERRORS } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-constants/admin-members-directory.constants.js';
 
 export class AdminMembersDirectoryValidationException extends HttpException {
   readonly errorCode = ADMIN_MEMBERS_DIRECTORY_ERRORS.VALIDATION_FAILED.errorCode;

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Parameterized SQL repository aggregating real-time dashboard overview KPIs.
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
-import type { AdminDashboardOverviewDomain } from '../overview-domain/admin-dashboard-overview.domain.ts';
+import type { AdminDashboardOverviewDomain } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-domain/admin-dashboard-overview.domain.js';
 
 interface OverviewSqlRow {
   total_members: number;

@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for admin seats management (Rule 6, Rule 64).
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_SEATS_MANAGEMENT_ERRORS } from '../management-constants/admin-seats-management.constants.ts';
+import { ADMIN_SEATS_MANAGEMENT_ERRORS } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-constants/admin-seats-management.constants.js';
 
 export class AdminSeatsManagementValidationException extends HttpException {
   readonly errorCode = ADMIN_SEATS_MANAGEMENT_ERRORS.VALIDATION_FAILED.errorCode;

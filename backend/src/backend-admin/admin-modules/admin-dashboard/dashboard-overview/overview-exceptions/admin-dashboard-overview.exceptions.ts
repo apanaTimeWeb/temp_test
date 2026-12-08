@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Typed exceptions for dashboard overview.
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ADMIN_DASHBOARD_OVERVIEW_ERRORS } from '../overview-constants/admin-dashboard-overview.constants.ts';
+import { ADMIN_DASHBOARD_OVERVIEW_ERRORS } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-constants/admin-dashboard-overview.constants.js';
 
 export class AdminDashboardOverviewValidationException extends HttpException {
   readonly errorCode = ADMIN_DASHBOARD_OVERVIEW_ERRORS.VALIDATION_FAILED.errorCode;
