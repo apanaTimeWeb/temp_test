@@ -12,6 +12,9 @@ import type {
   SettleManagerShiftDto,
 } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-dto/manager-accounting-daily-settlement.dto.js';
 
+/**
+ * [Scope: TENANT_DB] manager-accounting-daily-settlement-base.repository implementation.
+ */
 export abstract class ManagerAccountingDailySettlementRepositoryBase {
   async listSettlements(
     manager: EntityManager,

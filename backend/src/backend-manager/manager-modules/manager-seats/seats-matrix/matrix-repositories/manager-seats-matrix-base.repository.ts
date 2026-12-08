@@ -42,6 +42,9 @@ interface AllocationRow {
   member_status: string;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-seats-matrix-base.repository implementation.
+ */
 export abstract class ManagerSeatsMatrixRepositoryBase {
   protected mapSeatStatus(raw: string, isExpiring: boolean): ManagerSeatMatrixStatus {
     if (raw.toUpperCase() === 'MAINTENANCE') return 'maintenance';

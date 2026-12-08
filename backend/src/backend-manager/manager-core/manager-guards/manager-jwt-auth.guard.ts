@@ -2,10 +2,12 @@
 import {
   ForbiddenException,
   Injectable,
+  Optional,
   UnauthorizedException,
   type CanActivate,
   type ExecutionContext,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { ManagerTenantContext } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 import { uuid } from '@/core/database/database-policy.js';
@@ -24,6 +26,8 @@ interface VerifiedJwtPayload {
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
+  constructor(@Optional() private readonly configService?: ConfigService) {}
+
   private verifyAndDecode(token: string, secret?: string): VerifiedJwtPayload {
     const parts = token.split('.');
     if (parts.length !== 3) {
@@ -61,7 +65,7 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('AUTH.TOKEN.MISSING');
     }
 
-    const payload = this.verifyAndDecode(token, undefined);
+    const payload = this.verifyAndDecode(token, this.configService?.get<string>('JWT_SECRET'));
     if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
       throw new UnauthorizedException('AUTH.TOKEN.EXPIRED');
     }

@@ -22,6 +22,9 @@ import {
   mapRosterRow,
 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-mappers/admin-staff-attendance.mapper.js';
 
+/**
+ * [Scope: TENANT_DB] admin-staff-attendance-base.repository implementation.
+ */
 export abstract class AdminStaffAttendanceRepositoryBase {
   protected async assertBranchAndStaff(manager: EntityManager, gymId: string, branchId: string, staffId: string): Promise<void> {
     const rows = (await manager.query(

@@ -1,10 +1,8 @@
 // RESPONSIBILITY: Autonomous sub-module NestJS registration for accounting-expenses (Rule 0A.2).
 // FLOW: AccountingExpensesModule -> ManagerAccountingModule
 import { Module } from '@nestjs/common';
-import {
-  ManagerAccountingExpensesCommandController,
-  ManagerAccountingExpensesQueryController,
-} from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-controllers/manager-accounting-expenses.controller.js';
+import { ManagerAccountingExpensesQueryController } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-controllers/manager-accounting-expenses-query.controller.js';
+import { ManagerAccountingExpensesCommandController } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-controllers/manager-accounting-expenses-command.controller.js';
 import { ManagerAccountingExpensesRepository } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-repositories/manager-accounting-expenses.repository.js';
 import { ManagerAccountingExpensesService } from '@/backend-manager/manager-modules/manager-accounting/accounting-expenses/expenses-services/manager-accounting-expenses.service.js';
 

@@ -1,9 +1,7 @@
 // RESPONSIBILITY: Autonomous NestJS sub-module definition for members-plans.
 import { Module } from '@nestjs/common';
-import {
-  AdminMembersPlansCommandController,
-  AdminMembersPlansQueryController,
-} from '@/backend-admin/admin-modules/admin-members/members-plans/plans-controllers/admin-members-plans.controller.js';
+import { AdminMembersPlansQueryController } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-controllers/admin-members-plans-query.controller.js';
+import { AdminMembersPlansCommandController } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-controllers/admin-members-plans-command.controller.js';
 import { AdminMembersPlansMapper } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-mappers/admin-members-plans.mapper.js';
 import { AdminMembersPlansRepository } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-repositories/admin-members-plans.repository.js';
 import { AdminMembersPlansService } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-services/admin-members-plans.service.js';

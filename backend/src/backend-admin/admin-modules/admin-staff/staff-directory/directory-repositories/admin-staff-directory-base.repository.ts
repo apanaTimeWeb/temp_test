@@ -14,6 +14,9 @@ import {
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
 import { type AdminStaffSqlRow, mapAdminStaffRowToDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-mappers/admin-staff-directory.mapper.js';
 
+/**
+ * [Scope: TENANT_DB] admin-staff-directory-base.repository implementation.
+ */
 export abstract class AdminStaffDirectoryRepositoryBase {
   async listStaff(
     manager: EntityManager,

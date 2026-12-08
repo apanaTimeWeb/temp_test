@@ -1,9 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for bulk/group student admissions (Rule 39A).
 // FLOW: ManagerMembersGroupAdmissionRepository -> ManagerMembersGroupAdmissionGroupEntity -> PostgreSQL (manager_admission_groups).
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Check, Column, Entity, Index } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
-import { AdminMembersPlansPlanEntity } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-repositories/admin-members-plans-plan.entity.js';
 
 export enum ManagerGroupAdmissionStatus {
   PENDING = 'PENDING',
@@ -19,9 +17,6 @@ export enum ManagerGroupAdmissionStatus {
 @Check('CHK_mgr_grp_adm_cnt_pos', 'member_count >= 1')
 @Check('CHK_mgr_grp_adm_fee_nonneg', 'total_fee_minor >= 0 AND discount_minor >= 0')
 export class ManagerMembersGroupAdmissionGroupEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_mgr_grp_adm_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'group_name', type: 'varchar', length: 160, comment: 'Batch or coaching group display name.' })
   declare groupName: string;
@@ -38,9 +33,6 @@ export class ManagerMembersGroupAdmissionGroupEntity extends BaseBranchScopedEnt
   @Column({ name: 'plan_id', type: 'uuid', nullable: true, comment: 'Default membership plan applied to group.' })
   declare planId: string | null;
 
-  @ManyToOne(() => AdminMembersPlansPlanEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'plan_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_mgr_grp_adm_plan_id' })
-  declare plan?: AdminMembersPlansPlanEntity | null;
 
   @Column({ name: 'member_count', type: 'integer', default: 1, comment: 'Number of members enrolled in group.' })
   declare memberCount: number;

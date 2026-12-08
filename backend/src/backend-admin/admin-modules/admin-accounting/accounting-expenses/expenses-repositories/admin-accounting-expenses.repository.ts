@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_expenses & admin_expense_categories (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type {
@@ -107,7 +107,7 @@ export class AdminAccountingExpensesRepository {
       is_petty_cash_request: boolean; requested_by: string | null; status: string; rejection_reason: string | null;
       approved_by: string | null; approved_at: Date | string | null; notes: string | null; created_at: Date | string;
     }>;
-    if (!rows[0]) throw new Error('EXPENSE_INSERT_EMPTY_RESULT');
+    if (!rows[0]) throw new InternalServerErrorException('EXPENSE_INSERT_EMPTY_RESULT');
     const r = rows[0];
     return {
       id: r.id, gymId: r.gym_id, branchId: r.branch_id, expenseDate: r.expense_date, categoryId: r.category_id,

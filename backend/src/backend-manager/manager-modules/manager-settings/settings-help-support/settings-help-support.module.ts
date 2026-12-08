@@ -1,10 +1,8 @@
 // RESPONSIBILITY: Autonomous sub-module NestJS registration for settings-help-support (Rule 0A.2).
 // FLOW: SettingsHelpSupportModule -> ManagerSettingsModule
 import { Module } from '@nestjs/common';
-import {
-  ManagerSettingsHelpSupportCommandController,
-  ManagerSettingsHelpSupportQueryController,
-} from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-controllers/manager-settings-help-support.controller.js';
+import { ManagerSettingsHelpSupportQueryController } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-controllers/manager-settings-help-support-query.controller.js';
+import { ManagerSettingsHelpSupportCommandController } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-controllers/manager-settings-help-support-command.controller.js';
 import { ManagerSettingsHelpSupportRepository } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-repositories/manager-settings-help-support.repository.js';
 import { ManagerSettingsHelpSupportService } from '@/backend-manager/manager-modules/manager-settings/settings-help-support/help-support-services/manager-settings-help-support.service.js';
 

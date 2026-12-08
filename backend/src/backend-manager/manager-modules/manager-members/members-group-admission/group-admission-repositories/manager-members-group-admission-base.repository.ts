@@ -28,6 +28,9 @@ interface GroupRow {
   status: string;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-members-group-admission-base.repository implementation.
+ */
 export abstract class ManagerMembersGroupAdmissionRepositoryBase {
   protected mapGroup(row: GroupRow, members?: ManagerGroupAdmissionMemberSummary[]): ManagerGroupAdmissionDomain {
     return {

@@ -1,8 +1,6 @@
 import { Module } from '@nestjs/common';
-import {
-  AdminCommunicationWhatsappLogsCommandController,
-  AdminCommunicationWhatsappLogsQueryController,
-} from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-controllers/admin-communication-whatsapp-logs.controller.js';
+import { AdminCommunicationWhatsappLogsQueryController } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-controllers/admin-communication-whatsapp-logs-query.controller.js';
+import { AdminCommunicationWhatsappLogsCommandController } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-controllers/admin-communication-whatsapp-logs-command.controller.js';
 import { AdminCommunicationWhatsappLogsRepository } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-repositories/admin-communication-whatsapp-logs.repository.js';
 import { AdminCommunicationWhatsappLogsService } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-services/admin-communication-whatsapp-logs.service.js';
 

@@ -1,11 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for member subscription billing cycles & renewals (Rule 39A).
 // FLOW: ManagerFinanceSubscriptionsRepository -> ManagerFinanceSubscriptionsSubscriptionEntity -> PostgreSQL (manager_member_subscriptions).
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Check, Column, Entity, Index } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
-import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
-import { AdminMembersPlansPlanEntity } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-repositories/admin-members-plans-plan.entity.js';
-import { AdminShiftsManagementShiftEntity } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-repositories/admin-shifts-management-shift.entity.js';
 
 export enum ManagerMemberSubscriptionStatus {
   ACTIVE = 'ACTIVE',
@@ -22,30 +18,18 @@ export enum ManagerMemberSubscriptionStatus {
 @Index('IDX_mgr_sub_member', ['gymId', 'memberId'])
 @Check('CHK_mgr_sub_amts_nonneg', 'base_amount_minor >= 0 AND discount_minor >= 0 AND total_amount_minor >= 0 AND paid_amount_minor >= 0 AND due_amount_minor >= 0')
 export class ManagerFinanceSubscriptionsSubscriptionEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_mgr_sub_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'member_id', type: 'uuid', comment: 'Subscribed member FK (admin_members.id).' })
   declare memberId: string;
 
-  @ManyToOne(() => AdminMembersDirectoryMemberEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'member_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_mgr_sub_member_id' })
-  declare member?: AdminMembersDirectoryMemberEntity;
 
   @Column({ name: 'plan_id', type: 'uuid', nullable: true, comment: 'Subscribed membership plan FK (admin_membership_plans.id).' })
   declare planId: string | null;
 
-  @ManyToOne(() => AdminMembersPlansPlanEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'plan_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_mgr_sub_plan_id' })
-  declare plan?: AdminMembersPlansPlanEntity | null;
 
   @Column({ name: 'shift_id', type: 'uuid', nullable: true, comment: 'Subscribed shift FK (admin_shifts.id).' })
   declare shiftId: string | null;
 
-  @ManyToOne(() => AdminShiftsManagementShiftEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'shift_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_mgr_sub_shift_id' })
-  declare shift?: AdminShiftsManagementShiftEntity | null;
 
   @Column({ name: 'start_date', type: 'date', comment: 'YYYY-MM-DD cycle start date (Rule 71).' })
   declare startDate: string;

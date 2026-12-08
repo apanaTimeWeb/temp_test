@@ -2,7 +2,6 @@
 // FLOW: AdminMembersEnquiriesRepository -> AdminMembersEnquiriesEnquiryEntity -> PostgreSQL (admin_enquiries).
 import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { AdminMembersEnquiriesFollowUpEntity } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-repositories/admin-members-enquiries-follow-up.entity.js';
 import type { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 
@@ -20,9 +19,6 @@ export enum AdminEnquiryStatus {
 @Entity('admin_enquiries')
 @Index('IDX_adm_enq_gym_branch_status', ['gymId', 'branchId', 'status'])
 export class AdminMembersEnquiriesEnquiryEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_enq_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'name', type: 'varchar', length: 120, comment: 'Prospective member full name.' })
   declare name: string;

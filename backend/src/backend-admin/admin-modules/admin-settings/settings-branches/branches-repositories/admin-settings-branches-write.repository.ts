@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Write repository for TENANT_DB admin_branch_settings (Rule 7, 99).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminSettingsBranchDomain } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-domain/admin-settings-branches.domain.js';
@@ -44,7 +44,7 @@ export class AdminSettingsBranchesWriteRepository {
     )) as AdminSettingsBranchDbRow[];
 
     if (!rows[0]) {
-      throw new Error('BRANCH_SETTING_UPSERT_EMPTY_RESULT');
+      throw new InternalServerErrorException('BRANCH_SETTING_UPSERT_EMPTY_RESULT');
     }
     return this.mapper.toDomain(rows[0]);
   }

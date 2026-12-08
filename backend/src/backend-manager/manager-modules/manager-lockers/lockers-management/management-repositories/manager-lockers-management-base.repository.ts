@@ -31,6 +31,9 @@ interface LockerRow {
   lost_key_fine_minor: string;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-lockers-management-base.repository implementation.
+ */
 export abstract class ManagerLockersManagementRepositoryBase {
   protected mapStatus(raw: string): ManagerLockerCellStatus {
     const norm = raw.toUpperCase();

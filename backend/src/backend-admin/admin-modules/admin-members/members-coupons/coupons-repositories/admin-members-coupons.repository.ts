@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_coupons (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminMembersCouponDomain } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
@@ -62,7 +62,7 @@ export class AdminMembersCouponsRepository {
         input.branchApplicability,
       ],
     )) as AdminCouponDbRow[];
-    if (!rows[0]) throw new Error('COUPON_INSERT_EMPTY_RESULT');
+    if (!rows[0]) throw new InternalServerErrorException('COUPON_INSERT_EMPTY_RESULT');
     return this.mapper.toDomain(rows[0]);
   }
 

@@ -2,7 +2,6 @@
 // FLOW: AdminLockersMatrixRepository -> AdminLockersMatrixLockerEntity -> PostgreSQL (admin_lockers).
 import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { AdminStaffDirectoryStaffEntity } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-staff.entity.js';
 import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 
@@ -21,9 +20,6 @@ export enum AdminLockerStatus {
 @Unique('UQ_adm_lockers_gym_branch_code', ['gymId', 'branchId', 'lockerCode'])
 @Index('IDX_adm_lockers_gym_branch_status', ['gymId', 'branchId', 'status'])
 export class AdminLockersMatrixLockerEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_lockers_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
   @Column({ name: 'locker_code', type: 'varchar', length: 32, comment: 'Human-readable locker number (e.g., L-01).' })
   declare lockerCode: string;
 

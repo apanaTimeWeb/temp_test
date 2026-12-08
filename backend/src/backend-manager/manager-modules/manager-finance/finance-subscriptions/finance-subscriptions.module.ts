@@ -1,10 +1,8 @@
 // RESPONSIBILITY: Autonomous sub-module NestJS registration for finance-subscriptions (Rule 0A.2).
 // FLOW: FinanceSubscriptionsModule -> ManagerFinanceModule
 import { Module } from '@nestjs/common';
-import {
-  ManagerFinanceSubscriptionsCommandController,
-  ManagerFinanceSubscriptionsQueryController,
-} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-controllers/manager-finance-subscriptions.controller.js';
+import { ManagerFinanceSubscriptionsQueryController } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-controllers/manager-finance-subscriptions-query.controller.js';
+import { ManagerFinanceSubscriptionsCommandController } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-controllers/manager-finance-subscriptions-command.controller.js';
 import { ManagerFinanceSubscriptionsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-repositories/manager-finance-subscriptions.repository.js';
 import { ManagerFinanceSubscriptionsService } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-services/manager-finance-subscriptions.service.js';
 

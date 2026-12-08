@@ -1,8 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for library study shifts (Morning, Afternoon, Evening, Night, Full Day).
 // FLOW: AdminShiftsManagementRepository -> AdminShiftsManagementShiftEntity -> PostgreSQL (admin_shifts).
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
+import { Check, Column, Entity, Index, Unique } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 
 /**
  * TENANT_DB schema for branch shifts and slot capacities.
@@ -13,9 +12,6 @@ import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/sup
 @Check('CHK_adm_shifts_cap_nonneg', 'capacity >= 0')
 @Check('CHK_adm_shifts_price_nonneg', 'monthly_price_minor >= 0')
 export class AdminShiftsManagementShiftEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_shifts_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
   @Column({ name: 'name', type: 'varchar', length: 80, comment: 'Shift display name (e.g., Morning, Full Day).' })
   declare name: string;
 

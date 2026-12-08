@@ -1,9 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for library branch staff & managers.
 // FLOW: AdminStaffDirectoryRepository -> AdminStaffDirectoryStaffEntity -> PostgreSQL (admin_staff).
-import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
+import { Column, Entity, Index, Unique } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
-import { SuperadminBranchesOverviewManagerAssignmentEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-manager-assignment.entity.js';
 
 export enum AdminStaffStatus {
   ACTIVE = 'ACTIVE',
@@ -20,9 +18,6 @@ export enum AdminStaffStatus {
 @Index('IDX_adm_staff_gym_branch_status', ['gymId', 'branchId', 'status'])
 @Index('IDX_adm_staff_master_user', ['masterUserId'])
 export class AdminStaffDirectoryStaffEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_staff_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'master_user_id', type: 'uuid', nullable: true, comment: 'Logical cross-DB reference to MASTER_DB.users.id (Rule 39B).' })
   declare masterUserId: string | null;
@@ -30,9 +25,6 @@ export class AdminStaffDirectoryStaffEntity extends BaseBranchScopedEntity {
   @Column({ name: 'branch_manager_assignment_id', type: 'uuid', nullable: true, comment: 'TENANT_DB FK to superadmin branch_manager_assignments.id.' })
   declare branchManagerAssignmentId: string | null;
 
-  @ManyToOne(() => SuperadminBranchesOverviewManagerAssignmentEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'branch_manager_assignment_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_staff_mgr_assign_id' })
-  declare branchManagerAssignment?: SuperadminBranchesOverviewManagerAssignmentEntity | null;
 
   @Column({ name: 'staff_code', type: 'varchar', length: 32, nullable: true, comment: 'Human-readable staff code (e.g., MGR-001, STF-001).' })
   declare staffCode: string | null;

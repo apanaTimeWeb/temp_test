@@ -2,7 +2,6 @@
 // FLOW: AdminCommunicationWhatsappLogsRepository -> AdminCommunicationWhatsappLogsLogEntity -> PostgreSQL (admin_whatsapp_logs).
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 import { AdminCommunicationWhatsappTemplatesTemplateEntity } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-repositories/admin-communication-whatsapp-templates-template.entity.js';
 
@@ -19,9 +18,6 @@ export enum AdminWhatsappDeliveryStatus {
 @Entity('admin_whatsapp_logs')
 @Index('IDX_adm_wa_log_gym_status', ['gymId', 'branchId', 'status'])
 export class AdminCommunicationWhatsappLogsLogEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_wa_log_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'member_id', type: 'uuid', nullable: true, comment: 'Target member FK.' })
   declare memberId: string | null;

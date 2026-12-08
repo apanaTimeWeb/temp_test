@@ -31,6 +31,9 @@ interface GroupRow {
   status: string;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-members-group-admission-mid.repository implementation.
+ */
 export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerMembersGroupAdmissionRepositoryBase {
 
   async listGroups(

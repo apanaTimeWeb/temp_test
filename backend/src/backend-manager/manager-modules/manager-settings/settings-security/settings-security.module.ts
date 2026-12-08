@@ -1,10 +1,8 @@
 // RESPONSIBILITY: Autonomous sub-module NestJS registration for settings-security (Rule 0A.2).
 // FLOW: SettingsSecurityModule -> ManagerSettingsModule
 import { Module } from '@nestjs/common';
-import {
-  ManagerSettingsSecurityCommandController,
-  ManagerSettingsSecurityQueryController,
-} from '@/backend-manager/manager-modules/manager-settings/settings-security/security-controllers/manager-settings-security.controller.js';
+import { ManagerSettingsSecurityQueryController } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-controllers/manager-settings-security-query.controller.js';
+import { ManagerSettingsSecurityCommandController } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-controllers/manager-settings-security-command.controller.js';
 import { ManagerSettingsSecurityRepository } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-repositories/manager-settings-security.repository.js';
 import { ManagerSettingsSecurityService } from '@/backend-manager/manager-modules/manager-settings/settings-security/security-services/manager-settings-security.service.js';
 

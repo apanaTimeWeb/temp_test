@@ -1,11 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for daily member attendance, QR check-in, overstays & absentee tracking (Rule 39A).
 // FLOW: ManagerAttendanceDailyRepository -> ManagerAttendanceDailyRecordEntity -> PostgreSQL (manager_member_attendances).
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
+import { Check, Column, Entity, Index, Unique } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
-import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
-import { AdminShiftsManagementShiftEntity } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-repositories/admin-shifts-management-shift.entity.js';
-import { AdminSeatsManagementSeatEntity } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-repositories/admin-seats-management-seat.entity.js';
 
 export enum ManagerMemberAttendanceStatus {
   PRESENT = 'PRESENT',
@@ -29,30 +25,18 @@ export enum ManagerAttendanceCheckInMethod {
 @Index('IDX_mgr_mem_att_status', ['gymId', 'branchId', 'status'])
 @Check('CHK_mgr_mem_att_overstay_nn', 'overstay_minutes >= 0')
 export class ManagerAttendanceDailyRecordEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_mgr_mem_att_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'member_id', type: 'uuid', comment: 'Checked-in member FK (admin_members.id).' })
   declare memberId: string;
 
-  @ManyToOne(() => AdminMembersDirectoryMemberEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'member_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_mgr_mem_att_member_id' })
-  declare member?: AdminMembersDirectoryMemberEntity;
 
   @Column({ name: 'shift_id', type: 'uuid', nullable: true, comment: 'Shift FK during attendance.' })
   declare shiftId: string | null;
 
-  @ManyToOne(() => AdminShiftsManagementShiftEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'shift_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_mgr_mem_att_shift_id' })
-  declare shift?: AdminShiftsManagementShiftEntity | null;
 
   @Column({ name: 'seat_id', type: 'uuid', nullable: true, comment: 'Occupied seat FK.' })
   declare seatId: string | null;
 
-  @ManyToOne(() => AdminSeatsManagementSeatEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'seat_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_mgr_mem_att_seat_id' })
-  declare seat?: AdminSeatsManagementSeatEntity | null;
 
   @Column({ name: 'attendance_date', type: 'date', comment: 'YYYY-MM-DD attendance date (Rule 71).' })
   declare attendanceDate: string;

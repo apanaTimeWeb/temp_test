@@ -1,8 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for Admin anti-fraud & high-risk action alerts.
 // FLOW: AdminSettingsSecurityRepository -> AdminSettingsSecurityFraudAlertEntity -> PostgreSQL (admin_security_fraud_alerts).
-import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 
 export enum AdminFraudAlertSeverity {
   LOW_RISK = 'LOW_RISK',
@@ -16,9 +15,6 @@ export enum AdminFraudAlertSeverity {
 @Entity('admin_security_fraud_alerts')
 @Index('IDX_adm_sec_fraud_gym_sev', ['gymId', 'branchId', 'severity'])
 export class AdminSettingsSecurityFraudAlertEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_sec_fraud_br_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'severity', type: 'enum', enum: AdminFraudAlertSeverity, default: AdminFraudAlertSeverity.HIGH_RISK, comment: 'Alert severity.' })
   declare severity: AdminFraudAlertSeverity;

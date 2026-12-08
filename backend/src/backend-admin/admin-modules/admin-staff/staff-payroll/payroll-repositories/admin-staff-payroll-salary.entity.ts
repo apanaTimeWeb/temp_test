@@ -2,7 +2,6 @@
 // FLOW: AdminStaffPayrollRepository -> AdminStaffPayrollSalaryEntity -> PostgreSQL (admin_staff_payrolls).
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { AdminStaffDirectoryStaffEntity } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-staff.entity.js';
 
 export enum AdminPayrollDisbursalStatus {
@@ -19,9 +18,6 @@ export enum AdminPayrollDisbursalStatus {
 @Index('IDX_adm_stf_pay_gym_mo_st', ['gymId', 'payrollMonth', 'status'])
 @Check('CHK_adm_stf_pay_amt_nonneg', 'gross_amount_minor >= 0 AND deductions_minor >= 0 AND net_amount_minor >= 0')
 export class AdminStaffPayrollSalaryEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_stf_pay_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'staff_id', type: 'uuid', comment: 'Staff member FK.' })
   declare staffId: string;

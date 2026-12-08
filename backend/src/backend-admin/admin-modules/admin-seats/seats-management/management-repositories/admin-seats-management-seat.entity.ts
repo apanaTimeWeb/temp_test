@@ -2,7 +2,6 @@
 // FLOW: AdminSeatsManagementRepository -> AdminSeatsManagementSeatEntity -> PostgreSQL (admin_seats).
 import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { AdminShiftsManagementShiftEntity } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-repositories/admin-shifts-management-shift.entity.js';
 
 export enum AdminSeatStatus {
@@ -20,9 +19,6 @@ export enum AdminSeatStatus {
 @Unique('UQ_adm_seats_gym_branch_code', ['gymId', 'branchId', 'seatCode'])
 @Index('IDX_adm_seats_gym_branch_status', ['gymId', 'branchId', 'status'])
 export class AdminSeatsManagementSeatEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_seats_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
   @Column({ name: 'seat_code', type: 'varchar', length: 32, comment: 'Human-readable seat identifier (e.g., S-01).' })
   declare seatCode: string;
 

@@ -1,10 +1,8 @@
 // RESPONSIBILITY: Autonomous sub-module NestJS registration for accounting-daily-settlement (Rule 0A.2).
 // FLOW: AccountingDailySettlementModule -> ManagerAccountingModule
 import { Module } from '@nestjs/common';
-import {
-  ManagerAccountingDailySettlementCommandController,
-  ManagerAccountingDailySettlementQueryController,
-} from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-controllers/manager-accounting-daily-settlement.controller.js';
+import { ManagerAccountingDailySettlementQueryController } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-controllers/manager-accounting-daily-settlement-query.controller.js';
+import { ManagerAccountingDailySettlementCommandController } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-controllers/manager-accounting-daily-settlement-command.controller.js';
 import { ManagerAccountingDailySettlementRepository } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-repositories/manager-accounting-daily-settlement.repository.js';
 import { ManagerAccountingDailySettlementService } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-services/manager-accounting-daily-settlement.service.js';
 

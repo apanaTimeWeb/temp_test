@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Write repository for TENANT_DB admin_security_policies (Rule 7, 99).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminSettingsSecurityPolicyDomain } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-domain/admin-settings-security.domain.js';
@@ -51,7 +51,7 @@ export class AdminSettingsSecurityWriteRepository {
     )) as AdminSecurityPolicyDbRow[];
 
     if (!rows[0]) {
-      throw new Error('SECURITY_POLICY_UPSERT_EMPTY_RESULT');
+      throw new InternalServerErrorException('SECURITY_POLICY_UPSERT_EMPTY_RESULT');
     }
     return this.mapper.toPolicyDomain(rows[0]);
   }

@@ -1,10 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for late-fee & discipline fines (Rule 39A).
 // FLOW: ManagerFinanceFinesPaymentsRepository -> ManagerFinanceFinesPaymentsFineEntity -> PostgreSQL (manager_fines).
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Check, Column, Entity, Index } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
-import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
-import { AdminFinancePaymentsPaymentEntity } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-repositories/admin-finance-payments-payment.entity.js';
 
 export enum ManagerFineType {
   LATE_FEE = 'LATE_FEE',
@@ -28,23 +25,14 @@ export enum ManagerFineStatus {
 @Index('IDX_mgr_fines_member', ['gymId', 'memberId'])
 @Check('CHK_mgr_fines_amt_nonneg', 'amount_minor >= 0 AND waived_minor >= 0')
 export class ManagerFinanceFinesPaymentsFineEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_mgr_fines_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'member_id', type: 'uuid', comment: 'Fined member FK (admin_members.id).' })
   declare memberId: string;
 
-  @ManyToOne(() => AdminMembersDirectoryMemberEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'member_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_mgr_fines_member_id' })
-  declare member?: AdminMembersDirectoryMemberEntity;
 
   @Column({ name: 'payment_id', type: 'uuid', nullable: true, comment: 'Settling payment FK (admin_payments.id).' })
   declare paymentId: string | null;
 
-  @ManyToOne(() => AdminFinancePaymentsPaymentEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'payment_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_mgr_fines_payment_id' })
-  declare payment?: AdminFinancePaymentsPaymentEntity | null;
 
   @Column({ name: 'fine_type', type: 'enum', enum: ManagerFineType, default: ManagerFineType.LATE_FEE, comment: 'Fine classification.' })
   declare fineType: ManagerFineType;

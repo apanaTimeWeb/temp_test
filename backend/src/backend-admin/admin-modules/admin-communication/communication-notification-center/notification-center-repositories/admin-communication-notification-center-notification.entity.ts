@@ -1,8 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for persistent in-app notifications (Rule 111).
 // FLOW: AdminCommunicationNotificationCenterRepository -> AdminCommunicationNotificationCenterNotificationEntity -> PostgreSQL (admin_notifications).
-import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 
 export enum AdminNotificationPriority {
   LOW = 'LOW',
@@ -17,9 +16,6 @@ export enum AdminNotificationPriority {
 @Entity('admin_notifications')
 @Index('IDX_adm_notif_gym_read', ['gymId', 'isRead'])
 export class AdminCommunicationNotificationCenterNotificationEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_notif_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'title', type: 'varchar', length: 160, comment: 'Notification title.' })
   declare title: string;

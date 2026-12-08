@@ -66,6 +66,9 @@ interface MaintenanceRow {
   status: string;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-dashboard-reports-base.repository implementation.
+ */
 export abstract class ManagerDashboardReportsRepositoryBase {
   protected getStartDateExpr(range: ManagerDashboardReportRange): string {
     switch (range) {

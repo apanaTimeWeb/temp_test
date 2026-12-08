@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_payments + member ledger sync (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminFinancePaymentDomain } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-domain/admin-finance-payments.domain.js';
@@ -93,7 +93,7 @@ export class AdminFinancePaymentsRepository {
       ],
     )) as AdminPaymentDbRow[];
 
-    if (!rows[0]) throw new Error('PAYMENT_INSERT_EMPTY_RESULT');
+    if (!rows[0]) throw new InternalServerErrorException('PAYMENT_INSERT_EMPTY_RESULT');
 
     await manager.query(
       `UPDATE public.admin_members

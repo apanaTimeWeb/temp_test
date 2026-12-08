@@ -2,7 +2,6 @@
 // FLOW: AdminStaffAttendanceRepository -> AdminStaffAttendanceLeaveRequestEntity -> PostgreSQL (admin_staff_leave_requests).
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { AdminStaffDirectoryStaffEntity } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-staff.entity.js';
 
 export enum AdminStaffLeaveStatus {
@@ -25,9 +24,6 @@ export enum AdminStaffLeaveType {
 @Entity('admin_staff_leave_requests')
 @Index('IDX_adm_stf_lv_gym_status', ['gymId', 'branchId', 'status'])
 export class AdminStaffAttendanceLeaveRequestEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_stf_lv_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'staff_id', type: 'uuid', comment: 'Staff member FK.' })
   declare staffId: string;

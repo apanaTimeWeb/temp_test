@@ -38,6 +38,9 @@ interface FollowUpRow {
   remark: string;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-members-enquiries-base.repository implementation.
+ */
 export abstract class ManagerMembersEnquiriesRepositoryBase {
   protected mapEnquiry(row: EnquiryRow, followUps: ManagerEnquiryFollowUpDomain[]): ManagerEnquiryDomain {
     return {

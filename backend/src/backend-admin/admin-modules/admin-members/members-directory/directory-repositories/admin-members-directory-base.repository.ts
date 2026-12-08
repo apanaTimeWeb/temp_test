@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_members with plan/shift/seat/locker/enquiry coordination (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
@@ -141,7 +141,7 @@ export abstract class AdminMembersDirectoryRepositoryBase {
       ],
     )) as AdminMemberDbRow[];
 
-    if (!rows[0]) throw new Error('MEMBER_INSERT_EMPTY_RESULT');
+    if (!rows[0]) throw new InternalServerErrorException('MEMBER_INSERT_EMPTY_RESULT');
 
     if (input.seatId) {
       await manager.query(

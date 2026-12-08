@@ -1,10 +1,8 @@
 // RESPONSIBILITY: Autonomous sub-module NestJS registration for finance-fines-payments (Rule 0A.2).
 // FLOW: FinanceFinesPaymentsModule -> ManagerFinanceModule
 import { Module } from '@nestjs/common';
-import {
-  ManagerFinanceFinesPaymentsCommandController,
-  ManagerFinanceFinesPaymentsQueryController,
-} from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-controllers/manager-finance-fines-payments.controller.js';
+import { ManagerFinanceFinesPaymentsQueryController } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-controllers/manager-finance-fines-payments-query.controller.js';
+import { ManagerFinanceFinesPaymentsCommandController } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-controllers/manager-finance-fines-payments-command.controller.js';
 import { ManagerFinanceFinesPaymentsRepository } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-repositories/manager-finance-fines-payments.repository.js';
 import { ManagerFinanceFinesPaymentsService } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-services/manager-finance-fines-payments.service.js';
 

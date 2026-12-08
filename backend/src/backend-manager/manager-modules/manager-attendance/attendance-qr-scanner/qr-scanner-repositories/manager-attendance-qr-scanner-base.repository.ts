@@ -24,6 +24,9 @@ interface ScanRow {
   out_time: string | null;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-attendance-qr-scanner-base.repository implementation.
+ */
 export abstract class ManagerAttendanceQrScannerRepositoryBase {
   async listRecentScans(
     manager: EntityManager,

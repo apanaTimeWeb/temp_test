@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_membership_plans (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminMembersPlanDomain } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
@@ -68,7 +68,7 @@ export class AdminMembersPlansRepository {
         input.branchApplicability ?? null,
       ],
     )) as AdminMembershipPlanDbRow[];
-    if (!rows[0]) throw new Error('PLAN_INSERT_EMPTY_RESULT');
+    if (!rows[0]) throw new InternalServerErrorException('PLAN_INSERT_EMPTY_RESULT');
     return this.mapper.toDomain(rows[0]);
   }
 

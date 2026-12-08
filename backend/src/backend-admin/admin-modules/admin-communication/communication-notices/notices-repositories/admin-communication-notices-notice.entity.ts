@@ -1,8 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for library notices & announcements.
 // FLOW: AdminCommunicationNoticesRepository -> AdminCommunicationNoticesNoticeEntity -> PostgreSQL (admin_notices).
-import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 
 export enum AdminNoticePriority {
   STANDARD = 'STANDARD',
@@ -17,9 +16,6 @@ export enum AdminNoticePriority {
 @Index('IDX_adm_notices_gym_valid', ['gymId', 'validTill'])
 @Index('IDX_adm_notices_sa_id', ['superadminNoticeId'])
 export class AdminCommunicationNoticesNoticeEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_notices_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'superadmin_notice_id', type: 'uuid', nullable: true, comment: 'Logical cross-DB reference to MASTER_DB.superadmin_communication_notices.id (Rule 39B).' })
   declare superadminNoticeId: string | null;

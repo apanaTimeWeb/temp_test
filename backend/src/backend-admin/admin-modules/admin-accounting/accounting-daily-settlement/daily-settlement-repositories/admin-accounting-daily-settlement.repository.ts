@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_daily_settlements (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminAccountingDailySettlementDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-domain/admin-accounting-daily-settlement.domain.js';
@@ -56,7 +56,7 @@ export class AdminAccountingDailySettlementRepository extends AdminAccountingDai
         input.currency, input.bankDepositSlipUrl, input.bankReferenceNumber, input.managerNotes,
       ],
     )) as SettlementRow[];
-    if (!rows[0]) throw new Error('SETTLEMENT_INSERT_EMPTY_RESULT');
+    if (!rows[0]) throw new InternalServerErrorException('SETTLEMENT_INSERT_EMPTY_RESULT');
     return this.mapRow(rows[0]);
   }
 

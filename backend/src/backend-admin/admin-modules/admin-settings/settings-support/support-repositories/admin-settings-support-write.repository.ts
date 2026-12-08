@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Write repository for TENANT_DB admin_support_tickets (Rule 7, 99).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminSettingsSupportTicketDomain } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-domain/admin-settings-support.domain.js';
@@ -48,7 +48,7 @@ export class AdminSettingsSupportWriteRepository {
     )) as AdminSupportTicketDbRow[];
 
     if (!rows[0]) {
-      throw new Error('SUPPORT_TICKET_INSERT_EMPTY_RESULT');
+      throw new InternalServerErrorException('SUPPORT_TICKET_INSERT_EMPTY_RESULT');
     }
     return this.mapper.toDomain(rows[0]);
   }

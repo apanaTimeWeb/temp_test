@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Write repository for TENANT_DB admin_shifts (Rule 7, 99).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminShiftsManagementDomain } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-domain/admin-shifts-management.domain.js';
@@ -49,7 +49,7 @@ export class AdminShiftsManagementWriteRepository {
       ],
     )) as AdminShiftDbRow[];
 
-    if (!rows[0]) throw new Error('SHIFT_INSERT_EMPTY_RESULT');
+    if (!rows[0]) throw new InternalServerErrorException('SHIFT_INSERT_EMPTY_RESULT');
     return this.mapper.toDomain(rows[0]);
   }
 

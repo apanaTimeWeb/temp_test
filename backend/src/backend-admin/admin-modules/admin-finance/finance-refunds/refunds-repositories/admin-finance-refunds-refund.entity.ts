@@ -2,7 +2,6 @@
 // FLOW: AdminFinanceRefundsRepository -> AdminFinanceRefundsRefundEntity -> PostgreSQL (admin_refunds).
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 import { AdminFinancePaymentsPaymentEntity } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-repositories/admin-finance-payments-payment.entity.js';
 import { AdminFinanceSecurityDepositsDepositEntity } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-repositories/admin-finance-security-deposits-deposit.entity.js';
@@ -23,9 +22,6 @@ export enum AdminRefundStatus {
 @Index('IDX_adm_ref_gym_status', ['gymId', 'branchId', 'status'])
 @Check('CHK_adm_ref_amt_pos', 'refund_amount_minor > 0')
 export class AdminFinanceRefundsRefundEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_ref_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'member_id', type: 'uuid', comment: 'Member FK.' })
   declare memberId: string;

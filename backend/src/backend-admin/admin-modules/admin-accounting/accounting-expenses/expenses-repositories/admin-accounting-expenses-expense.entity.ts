@@ -2,7 +2,6 @@
 // FLOW: AdminAccountingExpensesRepository -> AdminAccountingExpensesExpenseEntity -> PostgreSQL (admin_expenses).
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { AdminAccountingExpensesCategoryEntity } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-category.entity.js';
 
 export enum AdminExpensePaymentMode {
@@ -25,9 +24,6 @@ export enum AdminExpenseApprovalStatus {
 @Index('IDX_adm_exp_gym_branch_date', ['gymId', 'branchId', 'expenseDate'])
 @Check('CHK_adm_exp_amt_pos', 'amount_minor > 0')
 export class AdminAccountingExpensesExpenseEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_exp_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'expense_date', type: 'date', comment: 'YYYY-MM-DD expense date (Rule 71).' })
   declare expenseDate: string;

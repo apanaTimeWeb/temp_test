@@ -1,10 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for asset service & repair maintenance logs (Rule 39A).
 // FLOW: ManagerAssetsMaintenanceRepository -> ManagerAssetsMaintenanceLogEntity -> PostgreSQL (manager_asset_maintenance_logs).
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Check, Column, Entity, Index } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
-import { AdminAssetsRegisterAssetEntity } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-repositories/admin-assets-register-asset.entity.js';
-import { AdminAccountingExpensesExpenseEntity } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses-expense.entity.js';
 
 export enum ManagerAssetMaintenanceStatus {
   PENDING = 'PENDING',
@@ -20,23 +17,14 @@ export enum ManagerAssetMaintenanceStatus {
 @Index('IDX_mgr_ast_mnt_asset', ['gymId', 'assetId'])
 @Check('CHK_mgr_ast_mnt_cost_nn', 'cost_minor >= 0')
 export class ManagerAssetsMaintenanceLogEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_mgr_ast_mnt_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'asset_id', type: 'uuid', comment: 'Serviced physical asset FK (admin_assets.id).' })
   declare assetId: string;
 
-  @ManyToOne(() => AdminAssetsRegisterAssetEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'asset_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_mgr_ast_mnt_asset_id' })
-  declare asset?: AdminAssetsRegisterAssetEntity;
 
   @Column({ name: 'expense_id', type: 'uuid', nullable: true, comment: 'Optional linked expense entry (admin_expenses.id).' })
   declare expenseId: string | null;
 
-  @ManyToOne(() => AdminAccountingExpensesExpenseEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'expense_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_mgr_ast_mnt_expense_id' })
-  declare expense?: AdminAccountingExpensesExpenseEntity | null;
 
   @Column({ name: 'issue', type: 'varchar', length: 255, comment: 'Reported issue or preventative service description.' })
   declare issue: string;

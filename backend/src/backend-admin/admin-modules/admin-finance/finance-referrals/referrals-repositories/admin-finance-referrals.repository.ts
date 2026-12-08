@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_referrals & admin_referral_vouchers (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type {
@@ -64,7 +64,7 @@ export class AdminFinanceReferralsRepository {
       referred_member_names: string[]; bonus_earned_minor: string; redeemed_minor: string;
       balance_minor: string; currency: string; created_at: Date | string;
     }>;
-    if (!rows[0]) throw new Error('REFERRAL_INSERT_EMPTY_RESULT');
+    if (!rows[0]) throw new InternalServerErrorException('REFERRAL_INSERT_EMPTY_RESULT');
     const r = rows[0];
     return {
       id: r.id,
@@ -131,7 +131,7 @@ export class AdminFinanceReferralsRepository {
       notes: string | null;
       created_at: Date | string;
     }>;
-    if (!rows[0]) throw new Error('VOUCHER_INSERT_EMPTY_RESULT');
+    if (!rows[0]) throw new InternalServerErrorException('VOUCHER_INSERT_EMPTY_RESULT');
     const v = rows[0];
     return {
       id: v.id,

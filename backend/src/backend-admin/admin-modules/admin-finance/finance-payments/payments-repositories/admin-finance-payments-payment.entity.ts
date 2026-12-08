@@ -2,7 +2,6 @@
 // FLOW: AdminFinancePaymentsRepository -> AdminFinancePaymentsPaymentEntity -> PostgreSQL (admin_payments).
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { AdminMembersCouponsCouponEntity } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-repositories/admin-members-coupons-coupon.entity.js';
 import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 
@@ -30,9 +29,6 @@ export enum AdminPaymentStatus {
 @Index('IDX_adm_pay_gym_branch_date', ['gymId', 'branchId', 'paymentDate'])
 @Check('CHK_adm_pay_amt_nonneg', 'amount_minor >= 0 AND late_fee_minor >= 0')
 export class AdminFinancePaymentsPaymentEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_pay_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'receipt_number', type: 'varchar', length: 64, comment: 'Unique tenant receipt number.' })
   declare receiptNumber: string;

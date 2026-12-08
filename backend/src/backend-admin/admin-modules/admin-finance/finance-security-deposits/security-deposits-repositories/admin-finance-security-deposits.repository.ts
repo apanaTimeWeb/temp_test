@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_security_deposits (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminFinanceSecurityDepositDomain } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-domain/admin-finance-security-deposits.domain.js';
@@ -58,7 +58,7 @@ export class AdminFinanceSecurityDepositsRepository {
                  refunded_date::text AS refunded_date, seat_code, status, created_at`,
       [randomUUID(), input.gymId, input.branchId, input.memberId, String(input.depositAmountMinor), input.currency, input.collectedBy, input.collectedDate, input.seatCode],
     )) as AdminSecurityDepositDbRow[];
-    if (!rows[0]) throw new Error('DEPOSIT_INSERT_EMPTY_RESULT');
+    if (!rows[0]) throw new InternalServerErrorException('DEPOSIT_INSERT_EMPTY_RESULT');
     return this.mapper.toDomain(rows[0]);
   }
 

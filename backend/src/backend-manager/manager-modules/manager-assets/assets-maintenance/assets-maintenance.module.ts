@@ -1,10 +1,8 @@
 // RESPONSIBILITY: Autonomous sub-module NestJS registration for assets-maintenance (Rule 0A.2).
 // FLOW: AssetsMaintenanceModule -> ManagerAssetsModule
 import { Module } from '@nestjs/common';
-import {
-  ManagerAssetsMaintenanceCommandController,
-  ManagerAssetsMaintenanceQueryController,
-} from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-controllers/manager-assets-maintenance.controller.js';
+import { ManagerAssetsMaintenanceQueryController } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-controllers/manager-assets-maintenance-query.controller.js';
+import { ManagerAssetsMaintenanceCommandController } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-controllers/manager-assets-maintenance-command.controller.js';
 import { ManagerAssetsMaintenanceRepository } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-repositories/manager-assets-maintenance.repository.js';
 import { ManagerAssetsMaintenanceService } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-services/manager-assets-maintenance.service.js';
 

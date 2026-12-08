@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Write repository for TENANT_DB admin_seats (Rule 7, 99).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-domain/admin-seats-management.domain.js';
@@ -37,7 +37,7 @@ export class AdminSeatsManagementWriteRepository {
       [randomUUID(), input.gymId, input.branchId, input.seatCode, input.zoneLabel, input.shiftId, input.status, input.maintenanceNote],
     )) as AdminSeatDbRow[];
 
-    if (!rows[0]) throw new Error('SEAT_INSERT_EMPTY_RESULT');
+    if (!rows[0]) throw new InternalServerErrorException('SEAT_INSERT_EMPTY_RESULT');
     return this.mapper.toDomain(rows[0]);
   }
 

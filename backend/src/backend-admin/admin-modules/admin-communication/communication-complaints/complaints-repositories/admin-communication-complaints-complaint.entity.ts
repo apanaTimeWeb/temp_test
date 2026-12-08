@@ -2,7 +2,6 @@
 // FLOW: AdminCommunicationComplaintsRepository -> AdminCommunicationComplaintsComplaintEntity -> PostgreSQL (admin_complaints).
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 
 export enum AdminComplaintStatus {
@@ -24,9 +23,6 @@ export enum AdminComplaintPriority {
 @Entity('admin_complaints')
 @Index('IDX_adm_comp_gym_status', ['gymId', 'branchId', 'status'])
 export class AdminCommunicationComplaintsComplaintEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_comp_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'member_id', type: 'uuid', nullable: true, comment: 'Optional member FK (null if anonymous).' })
   declare memberId: string | null;

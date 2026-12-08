@@ -2,7 +2,6 @@
 // FLOW: AdminStaffAttendanceRepository -> AdminStaffAttendanceRecordEntity -> PostgreSQL (admin_staff_attendance).
 import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { AdminStaffDirectoryStaffEntity } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-staff.entity.js';
 
 export enum AdminStaffAttendanceStatus {
@@ -19,9 +18,6 @@ export enum AdminStaffAttendanceStatus {
 @Unique('UQ_adm_stf_att_staff_dt', ['gymId', 'staffId', 'attendanceDate'])
 @Index('IDX_adm_stf_att_gym_branch_dt', ['gymId', 'branchId', 'attendanceDate'])
 export class AdminStaffAttendanceRecordEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_stf_att_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'staff_id', type: 'uuid', comment: 'Staff member FK.' })
   declare staffId: string;

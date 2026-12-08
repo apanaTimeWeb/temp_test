@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_auto_suspend_rules & automated member suspension (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminFinanceAutoSuspendRuleDomain } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-domain/admin-finance-auto-suspend.domain.js';
@@ -60,7 +60,7 @@ export class AdminFinanceAutoSuspendRepository {
       id: string; gym_id: string; branch_id: string; enabled: boolean;
       overdue_grace_days: number; max_consecutive_absent_days: number; release_seat_on_suspend: boolean; updated_at: Date | string;
     }>;
-    if (!rows[0]) throw new Error('AUTO_SUSPEND_UPSERT_EMPTY_RESULT');
+    if (!rows[0]) throw new InternalServerErrorException('AUTO_SUSPEND_UPSERT_EMPTY_RESULT');
     const r = rows[0];
     return {
       id: r.id,

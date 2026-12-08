@@ -50,6 +50,9 @@ interface InsertedMemberRow {
   currency: string;
 }
 
+/**
+ * [Scope: TENANT_DB] manager-members-new-admission-base.repository implementation.
+ */
 export abstract class ManagerMembersNewAdmissionRepositoryBase {
   async getAdmissionOptions(
     manager: EntityManager,

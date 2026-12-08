@@ -1,9 +1,7 @@
 // RESPONSIBILITY: Autonomous NestJS sub-module definition for seats-matrix.
 import { Module } from '@nestjs/common';
-import {
-  AdminSeatsMatrixCommandController,
-  AdminSeatsMatrixQueryController,
-} from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-controllers/admin-seats-matrix.controller.js';
+import { AdminSeatsMatrixQueryController } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-controllers/admin-seats-matrix-query.controller.js';
+import { AdminSeatsMatrixCommandController } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-controllers/admin-seats-matrix-command.controller.js';
 import { AdminSeatsMatrixRepository } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-repositories/admin-seats-matrix.repository.js';
 import { AdminSeatsMatrixService } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-services/admin-seats-matrix.service.js';
 

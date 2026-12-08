@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_enquiries & admin_enquiry_follow_ups (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type {
@@ -116,7 +116,7 @@ export class AdminMembersEnquiriesRepository {
         input.enquiryDate,
       ],
     )) as AdminEnquiryDbRow[];
-    if (!rows[0]) throw new Error('ENQUIRY_INSERT_EMPTY_RESULT');
+    if (!rows[0]) throw new InternalServerErrorException('ENQUIRY_INSERT_EMPTY_RESULT');
     return this.mapper.toDomain(rows[0]);
   }
 
@@ -166,7 +166,7 @@ export class AdminMembersEnquiriesRepository {
                  remark, by_staff_name, created_at`,
       [randomUUID(), gymId, enquiryId, input.followUpDate, input.remark, input.byStaff],
     )) as AdminEnquiryFollowUpDbRow[];
-    if (!rows[0]) throw new Error('FOLLOWUP_INSERT_EMPTY_RESULT');
+    if (!rows[0]) throw new InternalServerErrorException('FOLLOWUP_INSERT_EMPTY_RESULT');
     return this.mapper.toFollowUpDomain(rows[0]);
   }
 }

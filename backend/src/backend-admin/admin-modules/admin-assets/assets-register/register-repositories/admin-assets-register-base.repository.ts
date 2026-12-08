@@ -29,6 +29,9 @@ interface KpisRow {
   total_book_value_minor: string;
 }
 
+/**
+ * [Scope: TENANT_DB] admin-assets-register-base.repository implementation.
+ */
 export abstract class AdminAssetsRegisterRepositoryBase {
   async listAssets(
     manager: EntityManager,
@@ -57,12 +60,9 @@ export abstract class AdminAssetsRegisterRepositoryBase {
       sql += ` AND a.amc_status = $${params.length}`;
     }
     sql += ` ORDER BY a.created_at DESC`;
-
     const rows = (await manager.query(sql, params)) as AdminAssetSqlRow[];
     return rows.map(mapAdminAssetRowToDomain);
   }
-
-
   async getKpis(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminAssetsRegisterKpisDomain> {
     const params: unknown[] = [gymId];
     let branchFilter = '';
@@ -70,7 +70,6 @@ export abstract class AdminAssetsRegisterRepositoryBase {
       params.push(branchId);
       branchFilter = ` AND branch_id = $${params.length}::uuid`;
     }
-
     const rows = (await manager.query(
       `SELECT
          COUNT(*)::int AS total_assets,
@@ -86,7 +85,6 @@ export abstract class AdminAssetsRegisterRepositoryBase {
       WHERE gym_id = $1::uuid AND deleted_at IS NULL${branchFilter}`,
       params,
     )) as KpisRow[];
-
     const row = rows[0] ?? {
       total_assets: 0,
       operational_count: 0,
@@ -98,7 +96,6 @@ export abstract class AdminAssetsRegisterRepositoryBase {
       total_purchase_cost_minor: '0',
       total_book_value_minor: '0',
     };
-
     return {
       totalAssets: row.total_assets,
       operationalCount: row.operational_count,
@@ -112,8 +109,6 @@ export abstract class AdminAssetsRegisterRepositoryBase {
       currency: 'INR',
     };
   }
-
-
   async getById(manager: EntityManager, gymId: string, id: string): Promise<AdminAssetDomain> {
     const rows = (await manager.query(
       SQL_QUERY_2,
@@ -122,8 +117,6 @@ export abstract class AdminAssetsRegisterRepositoryBase {
     if (rows.length === 0) throw new AdminAssetsRegisterNotFoundException();
     return mapAdminAssetRowToDomain(rows[0]!);
   }
-
-
   async createAsset(
     manager: EntityManager,
     input: {
@@ -158,7 +151,6 @@ export abstract class AdminAssetsRegisterRepositoryBase {
     if (branchCheck.length === 0) {
       throw new AdminAssetsRegisterValidationException('Referenced branchId does not exist for this gym');
     }
-
     const dupCheck = (await manager.query(
       `SELECT id FROM public.admin_assets WHERE gym_id = $1::uuid AND LOWER(asset_code) = LOWER($2) AND deleted_at IS NULL`,
       [input.gymId, input.assetCode],
@@ -166,7 +158,6 @@ export abstract class AdminAssetsRegisterRepositoryBase {
     if (dupCheck.length > 0) {
       throw new AdminAssetsRegisterConflictException('Asset code already exists for this gym');
     }
-
     const rows = (await manager.query(
       SQL_QUERY_3,
       [

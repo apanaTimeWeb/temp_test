@@ -1,8 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for Admin support tickets raised to platform support.
 // FLOW: AdminSettingsSupportRepository -> AdminSettingsSupportTicketEntity -> PostgreSQL (admin_support_tickets).
-import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 
 export enum AdminSupportTicketPriority {
   LOW = 'LOW',
@@ -25,9 +24,6 @@ export enum AdminSupportTicketStatus {
 @Index('IDX_adm_sup_tkt_gym_status', ['gymId', 'status'])
 @Index('IDX_adm_sup_tkt_sa_id', ['superadminTicketId'])
 export class AdminSettingsSupportTicketEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_sup_tkt_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'superadmin_ticket_id', type: 'uuid', nullable: true, comment: 'Logical cross-DB reference to MASTER_DB.superadmin_support_tickets.id (Rule 39B).' })
   declare superadminTicketId: string | null;

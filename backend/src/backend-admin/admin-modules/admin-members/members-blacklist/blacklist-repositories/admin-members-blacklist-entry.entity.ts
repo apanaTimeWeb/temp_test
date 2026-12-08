@@ -2,7 +2,6 @@
 // FLOW: AdminMembersBlacklistRepository -> AdminMembersBlacklistEntryEntity -> PostgreSQL (admin_blacklist_entries).
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 
 export enum AdminBlacklistCategory {
@@ -50,9 +49,6 @@ export class AdminMembersBlacklistEntryEntity extends BaseTenantEntity {
   @Column({ name: 'branch_id', type: 'uuid', nullable: true, comment: 'Optional originating branch.' })
   declare branchId: string | null;
 
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_blk_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity | null;
 
   @Column({ name: 'student_name', type: 'varchar', length: 120, comment: 'Student display name.' })
   declare studentName: string;

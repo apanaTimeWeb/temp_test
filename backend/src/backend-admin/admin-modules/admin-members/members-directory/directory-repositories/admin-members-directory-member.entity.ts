@@ -2,13 +2,11 @@
 // FLOW: AdminMembersDirectoryRepository -> AdminMembersDirectoryMemberEntity -> PostgreSQL (admin_members).
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { AdminLockersMatrixLockerEntity } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix-locker.entity.js';
 import { AdminSeatsManagementSeatEntity } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-repositories/admin-seats-management-seat.entity.js';
 import { AdminShiftsManagementShiftEntity } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-repositories/admin-shifts-management-shift.entity.js';
 import { AdminMembersEnquiriesEnquiryEntity } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-repositories/admin-members-enquiries-enquiry.entity.js';
 import { AdminMembersPlansPlanEntity } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-repositories/admin-members-plans-plan.entity.js';
-import { ManagerMembersGroupAdmissionGroupEntity } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-group.entity.js';
 export enum AdminMemberStatus {
   ACTIVE = 'ACTIVE',
   EXPIRED = 'EXPIRED',
@@ -31,9 +29,6 @@ export enum AdminMemberFeeStatus {
 @Index('IDX_adm_members_master_user', ['masterUserId'])
 @Check('CHK_adm_members_paid_nonneg', 'total_paid_minor >= 0 AND due_fee_minor >= 0')
 export class AdminMembersDirectoryMemberEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_members_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
   @Column({ name: 'master_user_id', type: 'uuid', nullable: true, comment: 'Logical cross-DB reference to MASTER_DB.users.id (Rule 39B).' })
   declare masterUserId: string | null;
   @Column({ name: 'member_code', type: 'varchar', length: 32, nullable: true, comment: 'Human-readable member code / Smart ID (e.g., MEM-001).' })
@@ -103,9 +98,6 @@ export class AdminMembersDirectoryMemberEntity extends BaseBranchScopedEntity {
   declare referredByMember?: AdminMembersDirectoryMemberEntity | null;
   @Column({ name: 'admission_group_id', type: 'uuid', nullable: true, comment: 'Optional group admission batch FK (manager_admission_groups.id).' })
   declare admissionGroupId: string | null;
-  @ManyToOne(() => ManagerMembersGroupAdmissionGroupEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'admission_group_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_members_adm_group_id' })
-  declare admissionGroup?: ManagerMembersGroupAdmissionGroupEntity | null;
   @Column({ name: 'documents', type: 'jsonb', default: () => "'[]'", comment: 'KYC & photo document metadata snapshots.' })
   declare documents: Array<Record<string, string>>;
   @Column({ name: 'enquiry_id', type: 'uuid', nullable: true, comment: 'Optional originating enquiry FK when converted.' })

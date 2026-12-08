@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_refunds (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminFinanceRefundDomain } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-domain/admin-finance-refunds.domain.js';
@@ -80,7 +80,7 @@ export class AdminFinanceRefundsRepository {
         input.paymentMethod,
       ],
     )) as AdminRefundDbRow[];
-    if (!rows[0]) throw new Error('REFUND_INSERT_EMPTY_RESULT');
+    if (!rows[0]) throw new InternalServerErrorException('REFUND_INSERT_EMPTY_RESULT');
     return this.mapper.toDomain(rows[0]);
   }
 

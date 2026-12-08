@@ -1,8 +1,6 @@
 import { Module } from '@nestjs/common';
-import {
-  AdminAssetsRegisterCommandController,
-  AdminAssetsRegisterQueryController,
-} from '@/backend-admin/admin-modules/admin-assets/assets-register/register-controllers/admin-assets-register.controller.js';
+import { AdminAssetsRegisterQueryController } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-controllers/admin-assets-register-query.controller.js';
+import { AdminAssetsRegisterCommandController } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-controllers/admin-assets-register-command.controller.js';
 import { AdminAssetsRegisterRepository } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-repositories/admin-assets-register.repository.js';
 import { AdminAssetsRegisterService } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-services/admin-assets-register.service.js';
 

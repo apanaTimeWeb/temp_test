@@ -1,10 +1,8 @@
 // RESPONSIBILITY: Autonomous sub-module NestJS registration for settings-branch-info (Rule 0A.2).
 // FLOW: SettingsBranchInfoModule -> ManagerSettingsModule
 import { Module } from '@nestjs/common';
-import {
-  ManagerSettingsBranchInfoCommandController,
-  ManagerSettingsBranchInfoQueryController,
-} from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-controllers/manager-settings-branch-info.controller.js';
+import { ManagerSettingsBranchInfoQueryController } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-controllers/manager-settings-branch-info-query.controller.js';
+import { ManagerSettingsBranchInfoCommandController } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-controllers/manager-settings-branch-info-command.controller.js';
 import { ManagerSettingsBranchInfoRepository } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-repositories/manager-settings-branch-info.repository.js';
 import { ManagerSettingsBranchInfoService } from '@/backend-manager/manager-modules/manager-settings/settings-branch-info/branch-info-services/manager-settings-branch-info.service.js';
 

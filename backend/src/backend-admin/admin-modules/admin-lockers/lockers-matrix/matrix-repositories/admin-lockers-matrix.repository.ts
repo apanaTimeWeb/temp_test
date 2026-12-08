@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_lockers (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminLockersMatrixDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
@@ -62,7 +62,7 @@ export class AdminLockersMatrixRepository {
                  allotted_date::text AS allotted_date, expiry_date::text AS expiry_date`,
       [randomUUID(), gymId, branchId, lockerCode],
     )) as AdminLockerDbRow[];
-    if (!rows[0]) throw new Error('LOCKER_INSERT_EMPTY_RESULT');
+    if (!rows[0]) throw new InternalServerErrorException('LOCKER_INSERT_EMPTY_RESULT');
     return this.mapper.toDomain(rows[0]);
   }
 

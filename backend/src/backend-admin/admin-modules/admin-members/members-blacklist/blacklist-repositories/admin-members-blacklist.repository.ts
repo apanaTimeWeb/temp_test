@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_blacklist_entries (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminMembersBlacklistDomain } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-domain/admin-members-blacklist.domain.js';
@@ -97,7 +97,7 @@ export class AdminMembersBlacklistRepository {
       ],
     )) as AdminBlacklistDbRow[];
 
-    if (!rows[0]) throw new Error('BLACKLIST_INSERT_EMPTY_RESULT');
+    if (!rows[0]) throw new InternalServerErrorException('BLACKLIST_INSERT_EMPTY_RESULT');
 
     if (input.memberId) {
       await manager.query(

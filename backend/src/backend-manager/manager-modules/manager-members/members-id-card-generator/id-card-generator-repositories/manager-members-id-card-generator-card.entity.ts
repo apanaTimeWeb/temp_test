@@ -1,9 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for issued member Smart ID cards & QR credentials (Rule 39A).
 // FLOW: ManagerMembersIdCardGeneratorRepository -> ManagerMembersIdCardGeneratorCardEntity -> PostgreSQL (manager_member_id_cards).
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
+import { Check, Column, Entity, Index, Unique } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
-import { AdminMembersDirectoryMemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-member.entity.js';
 
 export enum ManagerIdCardStatus {
   ACTIVE = 'ACTIVE',
@@ -19,16 +17,10 @@ export enum ManagerIdCardStatus {
 @Index('IDX_mgr_id_card_member', ['gymId', 'memberId'])
 @Check('CHK_mgr_id_card_print_nonneg', 'print_count >= 0')
 export class ManagerMembersIdCardGeneratorCardEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_mgr_id_card_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'member_id', type: 'uuid', comment: 'Cardholder member FK (admin_members.id).' })
   declare memberId: string;
 
-  @ManyToOne(() => AdminMembersDirectoryMemberEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'member_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_mgr_id_card_member_id' })
-  declare member?: AdminMembersDirectoryMemberEntity;
 
   @Column({ name: 'card_number', type: 'varchar', length: 40, comment: 'Unique printed Smart ID card code (e.g., LIB-001).' })
   declare cardNumber: string;

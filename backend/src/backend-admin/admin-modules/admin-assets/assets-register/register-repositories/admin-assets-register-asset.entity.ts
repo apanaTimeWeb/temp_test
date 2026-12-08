@@ -1,8 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for fixed library assets & AMC tracking.
 // FLOW: AdminAssetsRegisterRepository -> AdminAssetsRegisterAssetEntity -> PostgreSQL (admin_assets).
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
+import { Check, Column, Entity, Index, Unique } from 'typeorm';
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
-import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 
 export enum AdminAssetStatus {
   ACTIVE = 'ACTIVE',
@@ -30,9 +29,6 @@ export enum AdminAssetAmcStatus {
 @Index('IDX_adm_assets_gym_branch_status', ['gymId', 'branchId', 'status'])
 @Check('CHK_adm_assets_cost_nonneg', 'purchase_cost_minor >= 0 AND current_book_value_minor >= 0')
 export class AdminAssetsRegisterAssetEntity extends BaseBranchScopedEntity {
-  @ManyToOne(() => SuperadminBranchesOverviewBranchEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'branch_id', referencedColumnName: 'id', foreignKeyConstraintName: 'FK_adm_assets_branch_id' })
-  declare branch?: SuperadminBranchesOverviewBranchEntity;
 
   @Column({ name: 'asset_code', type: 'varchar', length: 40, comment: 'Unique asset code.' })
   declare assetCode: string;

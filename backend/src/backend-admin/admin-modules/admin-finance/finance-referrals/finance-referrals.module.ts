@@ -1,9 +1,7 @@
 // RESPONSIBILITY: Autonomous NestJS sub-module definition for finance-referrals.
 import { Module } from '@nestjs/common';
-import {
-  AdminFinanceReferralsCommandController,
-  AdminFinanceReferralsQueryController,
-} from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-controllers/admin-finance-referrals.controller.js';
+import { AdminFinanceReferralsQueryController } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-controllers/admin-finance-referrals-query.controller.js';
+import { AdminFinanceReferralsCommandController } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-controllers/admin-finance-referrals-command.controller.js';
 import { AdminFinanceReferralsRepository } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-repositories/admin-finance-referrals.repository.js';
 import { AdminFinanceReferralsService } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-services/admin-finance-referrals.service.js';
 

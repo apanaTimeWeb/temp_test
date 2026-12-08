@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Write repository for TENANT_DB admin_profile_settings (Rule 7, 99).
 // FLOW: Service -> AdminSettingsProfileWriteRepository -> TENANT_DB
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminSettingsProfileDomain } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile.domain.js';
@@ -64,7 +64,7 @@ export class AdminSettingsProfileWriteRepository {
     )) as AdminSettingsProfileDbRow[];
 
     if (!rows[0]) {
-      throw new Error('PROFILE_UPSERT_EMPTY_RESULT');
+      throw new InternalServerErrorException('PROFILE_UPSERT_EMPTY_RESULT');
     }
     return this.mapper.toDomain(rows[0]);
   }
