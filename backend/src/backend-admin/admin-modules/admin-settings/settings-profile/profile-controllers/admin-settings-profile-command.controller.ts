@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Command controller for admin profile settings mutations (Rule 48, Rule 116).
 // FLOW: PATCH /api/v1/admin/settings/profile -> AdminSettingsProfileCommandController -> Service
-import { Body, Controller, HttpCode, HttpStatus, Patch, SetMetadata, UseGuards } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Patch, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
@@ -19,6 +20,8 @@ import { AdminSettingsProfileService } from '@/backend-admin/admin-modules/admin
 export class AdminSettingsProfileCommandController {
   constructor(private readonly service: AdminSettingsProfileService) {}
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Patch()
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)

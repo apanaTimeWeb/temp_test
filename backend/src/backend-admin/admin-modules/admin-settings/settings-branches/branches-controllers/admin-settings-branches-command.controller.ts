@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Command controller for admin branch settings mutations (Rule 48, Rule 116).
 // FLOW: HTTP -> Controller -> Service
-import { Body, Controller, HttpCode, HttpStatus, Param, Put, SetMetadata, UseGuards } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
@@ -21,6 +22,8 @@ import { AdminSettingsBranchesService } from '@/backend-admin/admin-modules/admi
 export class AdminSettingsBranchesCommandController {
   constructor(private readonly service: AdminSettingsBranchesService) {}
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Put(':branchId')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_BRANCHES_RATE_TIER)

@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Enforces Idempotency-Key header on backend-admin POST mutations (Rule 103).
+// RESPONSIBILITY: Enforces Idempotency-Key header on backend-admin POST/PUT/PATCH mutations (Rule 103).
 import {
   BadRequestException,
   Injectable,
@@ -25,7 +25,7 @@ export class IdempotencyInterceptor implements NestInterceptor {
       tenantContext?: { libraryId?: string };
     }>();
 
-    if (request?.method !== 'POST') {
+    if (!request?.method || !['POST', 'PUT', 'PATCH'].includes(request.method)) {
       return next.handle();
     }
 
