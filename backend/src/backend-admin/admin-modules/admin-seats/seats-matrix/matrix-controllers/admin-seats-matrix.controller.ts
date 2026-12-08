@@ -16,10 +16,10 @@ export class AdminSeatsMatrixQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SEATS_MATRIX_RATE_TIER)
   @ApiOperation({ summary: 'Get real-time seat occupancy matrix' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   getMatrix(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminSeatsMatrixCellDomain[]>> {
     return this.service.getMatrix(gymId, branchId);
@@ -35,10 +35,10 @@ export class AdminSeatsMatrixCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SEATS_MATRIX_RATE_TIER)
   @ApiOperation({ summary: 'Update seat operational status from matrix' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateStatus(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminSeatsMatrixStatusUpdateDto,
   ): Promise<ApiSuccess<{ id: string; status: string }>> {

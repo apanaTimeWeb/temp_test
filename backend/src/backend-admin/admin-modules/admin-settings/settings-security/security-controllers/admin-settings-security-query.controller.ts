@@ -19,9 +19,9 @@ export class AdminSettingsSecurityQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
   @ApiOperation({ summary: 'Get tenant security policy' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsSecurityPolicyResponseDto })
-  getPolicy(@Headers('x-gym-id') gymId?: string): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain>> {
+  getPolicy(@Headers('x-library-id') gymId?: string): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain>> {
     return this.service.getPolicy(gymId);
   }
 
@@ -29,10 +29,10 @@ export class AdminSettingsSecurityQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
   @ApiOperation({ summary: 'List fraud alerts and critical audit events' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   listFraudAlerts(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminSettingsSecurityFraudAlertDomain[]>> {
     return this.service.listFraudAlerts(gymId, branchId);

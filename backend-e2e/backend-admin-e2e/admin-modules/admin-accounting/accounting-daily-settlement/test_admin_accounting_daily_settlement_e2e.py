@@ -25,7 +25,7 @@ def _headers(gym_id: str | None = GYM_ID) -> dict[str, str]:
     if TOKEN:
         h["Authorization"] = f"Bearer {TOKEN}"
     if gym_id is not None:
-        h["x-gym-id"] = gym_id
+        h["x-library-id"] = gym_id
     return h
 
 

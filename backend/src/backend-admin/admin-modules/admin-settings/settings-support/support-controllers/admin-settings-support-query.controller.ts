@@ -15,8 +15,8 @@ export class AdminSettingsSupportQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
   @ApiOperation({ summary: 'List support tickets for tenant' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
-  listTickets(@Headers('x-gym-id') gymId?: string): Promise<ApiSuccess<AdminSettingsSupportTicketDomain[]>> {
+  @ApiHeader({ name: 'x-library-id', required: true })
+  listTickets(@Headers('x-library-id') gymId?: string): Promise<ApiSuccess<AdminSettingsSupportTicketDomain[]>> {
     return this.service.listTickets(gymId);
   }
 
@@ -24,10 +24,10 @@ export class AdminSettingsSupportQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
   @ApiOperation({ summary: 'Get support ticket detail by ID' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   getTicket(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
     return this.service.getTicket(gymId, id);

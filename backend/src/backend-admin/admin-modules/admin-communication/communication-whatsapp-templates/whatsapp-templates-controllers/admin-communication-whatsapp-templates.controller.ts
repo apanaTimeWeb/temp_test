@@ -19,9 +19,9 @@ export class AdminCommunicationWhatsappTemplatesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_WA_TEMPLATES_RATE_TIER)
   @ApiOperation({ summary: 'List customizable WhatsApp templates' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   listTemplates(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain[]>> {
     return this.service.listTemplates(gymId);
   }
@@ -36,9 +36,9 @@ export class AdminCommunicationWhatsappTemplatesCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_WA_TEMPLATES_RATE_TIER)
   @ApiOperation({ summary: 'Create a customizable WhatsApp template' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createTemplate(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminCommunicationWhatsappTemplateCreateDto,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain>> {
     return this.service.createTemplate(gymId, body);
@@ -48,10 +48,10 @@ export class AdminCommunicationWhatsappTemplatesCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_WA_TEMPLATES_RATE_TIER)
   @ApiOperation({ summary: 'Update a WhatsApp template body or dispatch mode' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateTemplate(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminCommunicationWhatsappTemplateUpdateDto,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain>> {
@@ -62,10 +62,10 @@ export class AdminCommunicationWhatsappTemplatesCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_WA_TEMPLATES_RATE_TIER)
   @ApiOperation({ summary: 'Soft-delete a WhatsApp template' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteTemplate(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
     return this.service.deleteTemplate(gymId, id);

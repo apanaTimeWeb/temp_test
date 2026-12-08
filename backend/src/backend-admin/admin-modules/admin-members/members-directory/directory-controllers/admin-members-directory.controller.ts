@@ -19,11 +19,11 @@ export class AdminMembersDirectoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'List enrolled library members' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'status', required: false })
   listMembers(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('status') status?: string,
   ): Promise<ApiSuccess<AdminMembersDirectoryDomain[]>> {
@@ -34,10 +34,10 @@ export class AdminMembersDirectoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Get member profile by ID' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   getMember(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
     return this.service.getMember(gymId, id);
@@ -53,9 +53,9 @@ export class AdminMembersDirectoryCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Enroll a new library member' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createMember(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminMembersDirectoryCreateDto,
   ): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
     return this.service.createMember(gymId, body);
@@ -65,10 +65,10 @@ export class AdminMembersDirectoryCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Update member profile or seat/shift/locker' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateMember(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminMembersDirectoryUpdateDto,
   ): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
@@ -79,10 +79,10 @@ export class AdminMembersDirectoryCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Soft-delete a member' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteMember(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
     return this.service.deleteMember(gymId, id);

@@ -15,10 +15,10 @@ export class AdminShiftsGapQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SHIFTS_GAP_RATE_TIER)
   @ApiOperation({ summary: 'Compute seat capacity gap per shift' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   getShiftGaps(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminShiftsGapItemDomain[]>> {
     return this.service.getShiftGaps(gymId, branchId);

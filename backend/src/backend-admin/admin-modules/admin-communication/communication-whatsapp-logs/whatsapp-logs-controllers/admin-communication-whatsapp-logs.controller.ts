@@ -19,12 +19,12 @@ export class AdminCommunicationWhatsappLogsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_WA_LOGS_RATE_TIER)
   @ApiOperation({ summary: 'List outbound WhatsApp delivery audit logs' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'messageType', required: false })
   listLogs(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('status') status?: string,
     @Query('messageType') messageType?: string,
@@ -42,9 +42,9 @@ export class AdminCommunicationWhatsappLogsCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_WA_LOGS_RATE_TIER)
   @ApiOperation({ summary: 'Record/queue a WhatsApp dispatch log' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createLog(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminCommunicationWhatsappLogCreateDto,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappLogDomain>> {
     return this.service.createLog(gymId, body);
@@ -54,10 +54,10 @@ export class AdminCommunicationWhatsappLogsCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_WA_LOGS_RATE_TIER)
   @ApiOperation({ summary: 'Update delivery status of a WhatsApp log' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateStatus(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminCommunicationWhatsappLogStatusDto,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappLogDomain>> {

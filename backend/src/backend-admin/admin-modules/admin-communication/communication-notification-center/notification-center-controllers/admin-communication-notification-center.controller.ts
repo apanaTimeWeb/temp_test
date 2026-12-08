@@ -16,13 +16,13 @@ export class AdminCommunicationNotificationCenterQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_NOTIFICATION_CENTER_RATE_TIER)
   @ApiOperation({ summary: 'List persistent in-app notifications' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'category', required: false })
   @ApiQuery({ name: 'priority', required: false })
   @ApiQuery({ name: 'unreadOnly', required: false })
   listNotifications(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('category') category?: string,
     @Query('priority') priority?: string,
@@ -41,9 +41,9 @@ export class AdminCommunicationNotificationCenterCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_NOTIFICATION_CENTER_RATE_TIER)
   @ApiOperation({ summary: 'Create a persistent notification item' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createNotification(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminCommunicationNotificationCreateDto,
   ): Promise<ApiSuccess<AdminCommunicationNotificationDomain>> {
     return this.service.createNotification(gymId, body);
@@ -53,10 +53,10 @@ export class AdminCommunicationNotificationCenterCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_NOTIFICATION_CENTER_RATE_TIER)
   @ApiOperation({ summary: 'Mark all unread notifications as read' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   markAllRead(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<{ updatedCount: number }>> {
     return this.service.markAllRead(gymId, branchId);
@@ -66,10 +66,10 @@ export class AdminCommunicationNotificationCenterCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_NOTIFICATION_CENTER_RATE_TIER)
   @ApiOperation({ summary: 'Mark a single notification as read' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   markRead(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminCommunicationNotificationDomain>> {
     return this.service.markRead(gymId, id);

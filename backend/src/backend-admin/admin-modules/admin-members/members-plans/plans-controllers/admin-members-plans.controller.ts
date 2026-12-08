@@ -16,8 +16,8 @@ export class AdminMembersPlansQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_PLANS_RATE_TIER)
   @ApiOperation({ summary: 'List membership plans for tenant' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
-  listPlans(@Headers('x-gym-id') gymId?: string): Promise<ApiSuccess<AdminMembersPlanDomain[]>> {
+  @ApiHeader({ name: 'x-library-id', required: true })
+  listPlans(@Headers('x-library-id') gymId?: string): Promise<ApiSuccess<AdminMembersPlanDomain[]>> {
     return this.service.listPlans(gymId);
   }
 }
@@ -31,9 +31,9 @@ export class AdminMembersPlansCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_PLANS_RATE_TIER)
   @ApiOperation({ summary: 'Create a membership plan' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createPlan(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminMembersPlanCreateDto,
   ): Promise<ApiSuccess<AdminMembersPlanDomain>> {
     return this.service.createPlan(gymId, body);
@@ -43,10 +43,10 @@ export class AdminMembersPlansCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_PLANS_RATE_TIER)
   @ApiOperation({ summary: 'Update a membership plan' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updatePlan(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminMembersPlanUpdateDto,
   ): Promise<ApiSuccess<AdminMembersPlanDomain>> {
@@ -57,10 +57,10 @@ export class AdminMembersPlansCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_PLANS_RATE_TIER)
   @ApiOperation({ summary: 'Soft-delete a membership plan' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deletePlan(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
     return this.service.deletePlan(gymId, id);

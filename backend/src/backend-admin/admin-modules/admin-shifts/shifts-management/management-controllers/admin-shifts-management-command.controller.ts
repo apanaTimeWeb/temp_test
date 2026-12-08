@@ -19,9 +19,9 @@ export class AdminShiftsManagementCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_SHIFTS_MANAGEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Create a branch operating shift' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createShift(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminShiftsCreateRequestDto,
   ): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
     return this.service.createShift(gymId, body);
@@ -31,10 +31,10 @@ export class AdminShiftsManagementCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SHIFTS_MANAGEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Update a branch shift' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateShift(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminShiftsUpdateRequestDto,
   ): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
@@ -45,10 +45,10 @@ export class AdminShiftsManagementCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SHIFTS_MANAGEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Soft-delete a branch shift' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteShift(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
     return this.service.deleteShift(gymId, id);

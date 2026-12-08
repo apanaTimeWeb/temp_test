@@ -18,11 +18,11 @@ export class AdminSettingsBranchesCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_BRANCHES_RATE_TIER)
   @ApiOperation({ summary: 'Update operational settings for a specific branch' })
-  @ApiHeader({ name: 'x-gym-id', required: true, description: 'Tenant library UUID' })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Tenant library UUID' })
   @ApiParam({ name: 'branchId', format: 'uuid' })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsBranchResponseDto })
   upsertBranch(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('branchId') branchId: string,
     @Body() body: AdminSettingsBranchUpsertRequestDto,
   ): Promise<ApiSuccess<AdminSettingsBranchResponseDto>> {

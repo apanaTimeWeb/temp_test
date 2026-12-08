@@ -16,10 +16,10 @@ export class AdminFinanceAutoSuspendQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_AUTO_SUSPEND_RATE_TIER)
   @ApiOperation({ summary: 'List branch auto-suspend policies' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   listRules(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminFinanceAutoSuspendRuleDomain[]>> {
     return this.service.listRules(gymId, branchId);
@@ -35,9 +35,9 @@ export class AdminFinanceAutoSuspendCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_AUTO_SUSPEND_RATE_TIER)
   @ApiOperation({ summary: 'Update branch auto-suspend policy' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   upsertRule(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminFinanceAutoSuspendUpsertDto,
   ): Promise<ApiSuccess<AdminFinanceAutoSuspendRuleDomain>> {
     return this.service.upsertRule(gymId, body);
@@ -47,10 +47,10 @@ export class AdminFinanceAutoSuspendCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_AUTO_SUSPEND_RATE_TIER)
   @ApiOperation({ summary: 'Execute auto-suspend rule for a branch' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'branchId', format: 'uuid' })
   executeRun(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('branchId') branchId: string,
   ): Promise<ApiSuccess<{ suspendedCount: number }>> {
     return this.service.executeRun(gymId, branchId);

@@ -15,9 +15,9 @@ export class AdminSettingsBranchesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_BRANCHES_RATE_TIER)
   @ApiOperation({ summary: 'List branch operational settings for tenant' })
-  @ApiHeader({ name: 'x-gym-id', required: true, description: 'Tenant library UUID' })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Tenant library UUID' })
   @ApiResponse({ status: HttpStatus.OK, type: [AdminSettingsBranchResponseDto] })
-  listBranches(@Headers('x-gym-id') gymId?: string): Promise<ApiSuccess<AdminSettingsBranchResponseDto[]>> {
+  listBranches(@Headers('x-library-id') gymId?: string): Promise<ApiSuccess<AdminSettingsBranchResponseDto[]>> {
     return this.service.listBranches(gymId);
   }
 }

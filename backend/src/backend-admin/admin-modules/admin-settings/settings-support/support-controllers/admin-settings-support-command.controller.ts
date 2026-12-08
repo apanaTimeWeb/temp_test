@@ -16,9 +16,9 @@ export class AdminSettingsSupportCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
   @ApiOperation({ summary: 'Create a support ticket for HQ escalation' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createTicket(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminSettingsSupportCreateTicketDto,
   ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
     return this.service.createTicket(gymId, body);

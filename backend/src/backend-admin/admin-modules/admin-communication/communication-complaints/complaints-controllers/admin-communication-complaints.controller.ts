@@ -19,13 +19,13 @@ export class AdminCommunicationComplaintsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_COMMUNICATION_COMPLAINTS_RATE_TIER)
   @ApiOperation({ summary: 'List member complaints & escalations' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'priority', required: false })
   @ApiQuery({ name: 'escalated', required: false })
   listComplaints(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('status') status?: string,
     @Query('priority') priority?: string,
@@ -44,9 +44,9 @@ export class AdminCommunicationComplaintsCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_COMMUNICATION_COMPLAINTS_RATE_TIER)
   @ApiOperation({ summary: 'Submit a new member complaint (supports anonymous)' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createComplaint(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminCommunicationComplaintCreateDto,
   ): Promise<ApiSuccess<AdminCommunicationComplaintDomain>> {
     return this.service.createComplaint(gymId, body);
@@ -56,10 +56,10 @@ export class AdminCommunicationComplaintsCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_COMMUNICATION_COMPLAINTS_RATE_TIER)
   @ApiOperation({ summary: 'Update complaint resolution status or escalate to HQ' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateStatus(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminCommunicationComplaintUpdateStatusDto,
   ): Promise<ApiSuccess<AdminCommunicationComplaintDomain>> {

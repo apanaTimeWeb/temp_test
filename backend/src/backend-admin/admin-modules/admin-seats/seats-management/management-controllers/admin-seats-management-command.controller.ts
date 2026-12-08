@@ -19,9 +19,9 @@ export class AdminSeatsManagementCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_SEATS_MANAGEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Create a physical seat in a branch' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createSeat(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminSeatsCreateRequestDto,
   ): Promise<ApiSuccess<AdminSeatsManagementDomain>> {
     return this.service.createSeat(gymId, body);
@@ -31,10 +31,10 @@ export class AdminSeatsManagementCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SEATS_MANAGEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Update a seat' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateSeat(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminSeatsUpdateRequestDto,
   ): Promise<ApiSuccess<AdminSeatsManagementDomain>> {
@@ -45,10 +45,10 @@ export class AdminSeatsManagementCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SEATS_MANAGEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Soft-delete a seat' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteSeat(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
     return this.service.deleteSeat(gymId, id);

@@ -15,10 +15,10 @@ export class AdminSeatsManagementQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SEATS_MANAGEMENT_RATE_TIER)
   @ApiOperation({ summary: 'List physical seats for tenant/branch' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   listSeats(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminSeatsManagementDomain[]>> {
     return this.service.listSeats(gymId, branchId);

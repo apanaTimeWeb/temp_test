@@ -16,12 +16,12 @@ export class AdminCommunicationNoticesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_COMMUNICATION_NOTICES_RATE_TIER)
   @ApiOperation({ summary: 'List library notices & announcements' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'priority', required: false })
   @ApiQuery({ name: 'activeOnly', required: false })
   listNotices(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('priority') priority?: string,
     @Query('activeOnly') activeOnly?: string,
@@ -39,9 +39,9 @@ export class AdminCommunicationNoticesCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_COMMUNICATION_NOTICES_RATE_TIER)
   @ApiOperation({ summary: 'Create and broadcast a notice to members' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createNotice(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminCommunicationNoticeCreateDto,
   ): Promise<ApiSuccess<AdminCommunicationNoticeDomain>> {
     return this.service.createNotice(gymId, body);
@@ -51,10 +51,10 @@ export class AdminCommunicationNoticesCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_COMMUNICATION_NOTICES_RATE_TIER)
   @ApiOperation({ summary: 'Soft-delete a notice' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteNotice(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
     return this.service.deleteNotice(gymId, id);

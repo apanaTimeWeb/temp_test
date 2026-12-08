@@ -16,10 +16,10 @@ export class AdminFinancePaymentsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_PAYMENTS_RATE_TIER)
   @ApiOperation({ summary: 'List member fee payments' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   listPayments(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminFinancePaymentDomain[]>> {
     return this.service.listPayments(gymId, branchId);
@@ -35,9 +35,9 @@ export class AdminFinancePaymentsCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_PAYMENTS_RATE_TIER)
   @ApiOperation({ summary: 'Record a member fee payment' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createPayment(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminFinancePaymentCreateDto,
   ): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
     return this.service.createPayment(gymId, body);
@@ -47,10 +47,10 @@ export class AdminFinancePaymentsCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_PAYMENTS_RATE_TIER)
   @ApiOperation({ summary: 'Reverse a payment receipt' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   reversePayment(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
     return this.service.reversePayment(gymId, id);

@@ -15,10 +15,10 @@ export class AdminDashboardOverviewQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_DASHBOARD_OVERVIEW_RATE_TIER)
   @ApiOperation({ summary: 'Get aggregated real-time Admin dashboard overview KPIs' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   getOverview(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminDashboardOverviewDomain>> {
     return this.service.getOverview(gymId, branchId);

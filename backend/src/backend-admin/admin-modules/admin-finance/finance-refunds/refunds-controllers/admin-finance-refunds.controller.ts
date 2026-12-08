@@ -16,10 +16,10 @@ export class AdminFinanceRefundsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_REFUNDS_RATE_TIER)
   @ApiOperation({ summary: 'List member refunds' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   listRefunds(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminFinanceRefundDomain[]>> {
     return this.service.listRefunds(gymId, branchId);
@@ -35,9 +35,9 @@ export class AdminFinanceRefundsCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_REFUNDS_RATE_TIER)
   @ApiOperation({ summary: 'Create a refund request' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createRefund(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminFinanceRefundCreateDto,
   ): Promise<ApiSuccess<AdminFinanceRefundDomain>> {
     return this.service.createRefund(gymId, body);
@@ -47,10 +47,10 @@ export class AdminFinanceRefundsCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_REFUNDS_RATE_TIER)
   @ApiOperation({ summary: 'Approve, disburse, or reject a refund' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateStatus(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminFinanceRefundStatusDto,
   ): Promise<ApiSuccess<AdminFinanceRefundDomain>> {

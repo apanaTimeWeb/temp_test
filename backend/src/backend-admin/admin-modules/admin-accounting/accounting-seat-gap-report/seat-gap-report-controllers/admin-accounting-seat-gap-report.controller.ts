@@ -15,12 +15,12 @@ export class AdminAccountingSeatGapReportQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SEAT_GAP_RATE_TIER)
   @ApiOperation({ summary: 'Get vacant/maintenance seat gap days and estimated revenue loss' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'shift', required: false })
   @ApiQuery({ name: 'status', required: false, enum: ['all', 'vacant', 'maintenance'] })
   getSeatGapReport(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('shift') shift?: string,
     @Query('status') status?: string,

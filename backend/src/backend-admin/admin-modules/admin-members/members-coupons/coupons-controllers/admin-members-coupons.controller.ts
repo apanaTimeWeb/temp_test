@@ -16,8 +16,8 @@ export class AdminMembersCouponsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_COUPONS_RATE_TIER)
   @ApiOperation({ summary: 'List discount coupons for tenant' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
-  listCoupons(@Headers('x-gym-id') gymId?: string): Promise<ApiSuccess<AdminMembersCouponDomain[]>> {
+  @ApiHeader({ name: 'x-library-id', required: true })
+  listCoupons(@Headers('x-library-id') gymId?: string): Promise<ApiSuccess<AdminMembersCouponDomain[]>> {
     return this.service.listCoupons(gymId);
   }
 }
@@ -31,9 +31,9 @@ export class AdminMembersCouponsCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_COUPONS_RATE_TIER)
   @ApiOperation({ summary: 'Create a discount coupon' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createCoupon(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminMembersCouponCreateDto,
   ): Promise<ApiSuccess<AdminMembersCouponDomain>> {
     return this.service.createCoupon(gymId, body);
@@ -43,10 +43,10 @@ export class AdminMembersCouponsCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_COUPONS_RATE_TIER)
   @ApiOperation({ summary: 'Update coupon status or limits' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateCoupon(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminMembersCouponUpdateDto,
   ): Promise<ApiSuccess<AdminMembersCouponDomain>> {
@@ -57,10 +57,10 @@ export class AdminMembersCouponsCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_COUPONS_RATE_TIER)
   @ApiOperation({ summary: 'Soft-delete a discount coupon' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteCoupon(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
     return this.service.deleteCoupon(gymId, id);

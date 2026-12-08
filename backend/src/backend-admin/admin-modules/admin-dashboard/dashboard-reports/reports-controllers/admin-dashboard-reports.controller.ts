@@ -15,11 +15,11 @@ export class AdminDashboardReportsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_DASHBOARD_REPORTS_RATE_TIER)
   @ApiOperation({ summary: 'Get Admin dashboard analytics reports (revenue, expenses, shift occupancy, branch summary, growth)' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'range', required: false, enum: ['thisMonth', 'last3Months', 'thisYear'] })
   getReports(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('range') range?: string,
   ): Promise<ApiSuccess<AdminDashboardReportsDomain>> {

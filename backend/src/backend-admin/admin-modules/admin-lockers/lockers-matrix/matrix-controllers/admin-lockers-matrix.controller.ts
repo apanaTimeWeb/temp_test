@@ -16,10 +16,10 @@ export class AdminLockersMatrixQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_LOCKERS_MATRIX_RATE_TIER)
   @ApiOperation({ summary: 'List lockers for tenant/branch' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   listLockers(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminLockersMatrixDomain[]>> {
     return this.service.listLockers(gymId, branchId);
@@ -35,9 +35,9 @@ export class AdminLockersMatrixCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_LOCKERS_MATRIX_RATE_TIER)
   @ApiOperation({ summary: 'Create a locker in a branch' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createLocker(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminLockersCreateDto,
   ): Promise<ApiSuccess<AdminLockersMatrixDomain>> {
     return this.service.createLocker(gymId, body);
@@ -47,10 +47,10 @@ export class AdminLockersMatrixCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_LOCKERS_MATRIX_RATE_TIER)
   @ApiOperation({ summary: 'Update locker status or allotment' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateLocker(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminLockersUpdateDto,
   ): Promise<ApiSuccess<AdminLockersMatrixDomain>> {

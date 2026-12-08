@@ -35,8 +35,8 @@ export class AdminSettingsProfileService {
   private assertGymId(gymId?: string): string {
     const trimmed = gymId?.trim();
     if (!trimmed || !UUID_RE.test(trimmed)) {
-      throw new AdminSettingsProfileValidationException('Valid x-gym-id UUID header is required', {
-        gymId: ['Valid x-gym-id UUID header is required'],
+      throw new AdminSettingsProfileValidationException('Valid x-library-id UUID header is required', {
+        gymId: ['Valid x-library-id UUID header is required'],
       });
     }
     return trimmed.toLowerCase();

@@ -19,12 +19,12 @@ export class AdminStaffPayrollQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_PAYROLL_RATE_TIER)
   @ApiOperation({ summary: 'List monthly staff payroll entries' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'payrollMonth', required: false, description: 'YYYY-MM' })
   @ApiQuery({ name: 'status', required: false })
   listPayrolls(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('payrollMonth') payrollMonth?: string,
     @Query('status') status?: string,
@@ -36,10 +36,10 @@ export class AdminStaffPayrollQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_PAYROLL_RATE_TIER)
   @ApiOperation({ summary: 'Get formatted salary slip details for a payroll record' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   getSlip(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
     return this.service.getSlip(gymId, id);
@@ -55,9 +55,9 @@ export class AdminStaffPayrollCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_PAYROLL_RATE_TIER)
   @ApiOperation({ summary: 'Create monthly payroll entry for a staff member' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createPayroll(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminStaffPayrollCreateDto,
   ): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
     return this.service.createPayroll(gymId, body);
@@ -67,9 +67,9 @@ export class AdminStaffPayrollCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_PAYROLL_RATE_TIER)
   @ApiOperation({ summary: 'Mark a pending payroll entry as disbursed' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   disbursePayroll(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminStaffPayrollDisburseDto,
   ): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
     return this.service.disbursePayroll(gymId, body);

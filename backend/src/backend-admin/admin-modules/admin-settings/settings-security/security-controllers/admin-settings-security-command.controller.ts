@@ -19,10 +19,10 @@ export class AdminSettingsSecurityCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
   @ApiOperation({ summary: 'Update tenant security policy' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsSecurityPolicyResponseDto })
   upsertPolicy(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminSettingsSecurityPolicyUpsertDto,
   ): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain>> {
     return this.service.upsertPolicy(gymId, body);

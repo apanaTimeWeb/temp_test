@@ -19,12 +19,12 @@ export class AdminStaffDirectoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'List branch staff & managers' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'roleLabel', required: false })
   listStaff(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('status') status?: string,
     @Query('roleLabel') roleLabel?: string,
@@ -36,10 +36,10 @@ export class AdminStaffDirectoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Get single staff member details' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   getStaffById(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
     return this.service.getStaffById(gymId, id);
@@ -55,9 +55,9 @@ export class AdminStaffDirectoryCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Create a staff / branch manager profile' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createStaff(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminStaffDirectoryCreateDto,
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
     return this.service.createStaff(gymId, body);
@@ -67,10 +67,10 @@ export class AdminStaffDirectoryCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Update staff profile, salary, bank details, or status' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateStaff(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminStaffDirectoryUpdateDto,
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
@@ -81,10 +81,10 @@ export class AdminStaffDirectoryCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
   @ApiOperation({ summary: 'Deactivate & soft-delete a staff member' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteStaff(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
     return this.service.deleteStaff(gymId, id);

@@ -26,7 +26,7 @@ export class AdminShiftsGapService {
   async getShiftGaps(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminShiftsGapItemDomain[]>> {
     const validGymId = gymId?.trim().toLowerCase();
     if (!validGymId || !UUID_RE.test(validGymId)) {
-      throw new AdminShiftsGapValidationException('Valid x-gym-id UUID header is required');
+      throw new AdminShiftsGapValidationException('Valid x-library-id UUID header is required');
     }
     const validBranchId = branchId?.trim() ? branchId.trim().toLowerCase() : undefined;
     if (validBranchId && !UUID_RE.test(validBranchId)) {

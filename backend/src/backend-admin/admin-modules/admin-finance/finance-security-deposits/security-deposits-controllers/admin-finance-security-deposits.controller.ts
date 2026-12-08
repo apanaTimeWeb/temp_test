@@ -19,10 +19,10 @@ export class AdminFinanceSecurityDepositsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_SECURITY_DEPOSITS_RATE_TIER)
   @ApiOperation({ summary: 'List member security deposits' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   listDeposits(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain[]>> {
     return this.service.listDeposits(gymId, branchId);
@@ -38,9 +38,9 @@ export class AdminFinanceSecurityDepositsCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_SECURITY_DEPOSITS_RATE_TIER)
   @ApiOperation({ summary: 'Collect a refundable security deposit' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createDeposit(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminFinanceSecurityDepositCreateDto,
   ): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
     return this.service.createDeposit(gymId, body);
@@ -50,10 +50,10 @@ export class AdminFinanceSecurityDepositsCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_SECURITY_DEPOSITS_RATE_TIER)
   @ApiOperation({ summary: 'Refund or forfeit a held security deposit' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   settleDeposit(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminFinanceSecurityDepositSettleDto,
   ): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {

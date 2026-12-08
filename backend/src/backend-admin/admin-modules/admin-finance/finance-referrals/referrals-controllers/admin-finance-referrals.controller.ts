@@ -22,10 +22,10 @@ export class AdminFinanceReferralsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_REFERRALS_RATE_TIER)
   @ApiOperation({ summary: 'List member referral accounts' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   listReferrals(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminFinanceReferralDomain[]>> {
     return this.service.listReferrals(gymId, branchId);
@@ -41,9 +41,9 @@ export class AdminFinanceReferralsCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_REFERRALS_RATE_TIER)
   @ApiOperation({ summary: 'Create a member referral bonus record' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createReferral(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminFinanceReferralCreateDto,
   ): Promise<ApiSuccess<AdminFinanceReferralDomain>> {
     return this.service.createReferral(gymId, body);
@@ -53,10 +53,10 @@ export class AdminFinanceReferralsCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_REFERRALS_RATE_TIER)
   @ApiOperation({ summary: 'Redeem referral bonus balance into a payout voucher' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   issueVoucher(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminFinanceReferralVoucherCreateDto,
   ): Promise<ApiSuccess<AdminFinanceReferralVoucherDomain>> {

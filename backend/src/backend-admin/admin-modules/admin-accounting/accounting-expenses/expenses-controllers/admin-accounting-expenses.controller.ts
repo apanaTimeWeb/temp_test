@@ -22,10 +22,10 @@ export class AdminAccountingExpensesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
   @ApiOperation({ summary: 'List branch operating expenses' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   listExpenses(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain[]>> {
     return this.service.listExpenses(gymId, branchId);
@@ -35,8 +35,8 @@ export class AdminAccountingExpensesQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
   @ApiOperation({ summary: 'List expense categories' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
-  listCategories(@Headers('x-gym-id') gymId?: string): Promise<ApiSuccess<AdminAccountingExpenseCategoryDomain[]>> {
+  @ApiHeader({ name: 'x-library-id', required: true })
+  listCategories(@Headers('x-library-id') gymId?: string): Promise<ApiSuccess<AdminAccountingExpenseCategoryDomain[]>> {
     return this.service.listCategories(gymId);
   }
 }
@@ -50,9 +50,9 @@ export class AdminAccountingExpensesCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
   @ApiOperation({ summary: 'Record an operating expense' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createExpense(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminAccountingExpenseCreateDto,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
     return this.service.createExpense(gymId, body);
@@ -62,10 +62,10 @@ export class AdminAccountingExpensesCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
   @ApiOperation({ summary: 'Approve or reject a petty-cash expense request' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   approveOrReject(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminAccountingExpenseApprovalDto,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {

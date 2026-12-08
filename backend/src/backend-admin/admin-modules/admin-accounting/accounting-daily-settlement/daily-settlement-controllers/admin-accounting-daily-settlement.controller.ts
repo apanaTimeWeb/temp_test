@@ -19,10 +19,10 @@ export class AdminAccountingDailySettlementQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
   @ApiOperation({ summary: 'List daily cash/UPI settlements' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   listSettlements(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain[]>> {
     return this.service.listSettlements(gymId, branchId);
@@ -32,10 +32,10 @@ export class AdminAccountingDailySettlementQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Get daily settlement KPI summary' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   getKpis(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<Record<string, unknown>>> {
     return this.service.getKpis(gymId, branchId) as Promise<ApiSuccess<Record<string, unknown>>>;
@@ -45,10 +45,10 @@ export class AdminAccountingDailySettlementQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Get single daily cash settlement detail' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   getSettlementById(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
     return this.service.getSettlementById(gymId, id);
@@ -64,9 +64,9 @@ export class AdminAccountingDailySettlementCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Submit a daily branch cash settlement' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createSettlement(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminAccountingDailySettlementCreateDto,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
     return this.service.createSettlement(gymId, body);
@@ -76,10 +76,10 @@ export class AdminAccountingDailySettlementCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Approve or flag discrepancy on a settlement' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   verifySettlement(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminAccountingDailySettlementVerifyDto,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
@@ -90,10 +90,10 @@ export class AdminAccountingDailySettlementCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Approve a pending daily cash settlement' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   approveSettlement(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminAccountingDailySettlementVerifyDto,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
@@ -104,10 +104,10 @@ export class AdminAccountingDailySettlementCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Flag cash discrepancy on a daily cash settlement' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   flagDiscrepancy(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminAccountingDailySettlementVerifyDto,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {

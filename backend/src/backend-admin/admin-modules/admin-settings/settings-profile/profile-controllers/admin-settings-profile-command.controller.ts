@@ -17,10 +17,10 @@ export class AdminSettingsProfileCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)
   @ApiOperation({ summary: 'Update admin library profile settings' })
-  @ApiHeader({ name: 'x-gym-id', required: true, description: 'Tenant library UUID' })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Tenant library UUID' })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsProfileResponseDto })
   updateProfile(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminSettingsProfileUpdateRequestDto,
   ): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
     return this.service.updateProfile(gymId, body);

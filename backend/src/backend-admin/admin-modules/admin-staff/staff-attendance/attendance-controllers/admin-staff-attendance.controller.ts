@@ -26,13 +26,13 @@ export class AdminStaffAttendanceQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_ATTENDANCE_RATE_TIER)
   @ApiOperation({ summary: 'List daily staff attendance records' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'staffId', required: false })
   @ApiQuery({ name: 'attendanceDate', required: false })
   @ApiQuery({ name: 'status', required: false })
   listAttendance(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('staffId') staffId?: string,
     @Query('attendanceDate') attendanceDate?: string,
@@ -45,10 +45,10 @@ export class AdminStaffAttendanceQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_ATTENDANCE_RATE_TIER)
   @ApiOperation({ summary: 'List weekly staff shift roster slots' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   listRoster(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminStaffRosterSlotDomain[]>> {
     return this.service.listRoster(gymId, branchId);
@@ -58,11 +58,11 @@ export class AdminStaffAttendanceQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_ATTENDANCE_RATE_TIER)
   @ApiOperation({ summary: 'List staff leave requests' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'status', required: false })
   listLeaves(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('status') status?: string,
   ): Promise<ApiSuccess<AdminStaffLeaveRequestDomain[]>> {
@@ -79,9 +79,9 @@ export class AdminStaffAttendanceCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_ATTENDANCE_RATE_TIER)
   @ApiOperation({ summary: 'Mark or update daily staff attendance' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   markAttendance(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminStaffAttendanceMarkDto,
   ): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain>> {
     return this.service.markAttendance(gymId, body);
@@ -91,9 +91,9 @@ export class AdminStaffAttendanceCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_ATTENDANCE_RATE_TIER)
   @ApiOperation({ summary: 'Regularize a staff attendance entry with audit note' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   regularizeAttendance(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminStaffAttendanceRegularizeDto,
   ): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain>> {
     return this.service.regularizeAttendance(gymId, body);
@@ -103,9 +103,9 @@ export class AdminStaffAttendanceCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_ATTENDANCE_RATE_TIER)
   @ApiOperation({ summary: 'Assign weekly shift roster slot for staff member' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createRosterSlot(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminStaffRosterUpsertDto,
   ): Promise<ApiSuccess<AdminStaffRosterSlotDomain>> {
     return this.service.createRosterSlot(gymId, body);
@@ -115,9 +115,9 @@ export class AdminStaffAttendanceCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_ATTENDANCE_RATE_TIER)
   @ApiOperation({ summary: 'Submit a staff leave request' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createLeaveRequest(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminStaffLeaveCreateDto,
   ): Promise<ApiSuccess<AdminStaffLeaveRequestDomain>> {
     return this.service.createLeaveRequest(gymId, body);
@@ -127,10 +127,10 @@ export class AdminStaffAttendanceCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_ATTENDANCE_RATE_TIER)
   @ApiOperation({ summary: 'Approve or reject a staff leave request' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   decideLeaveRequest(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminStaffLeaveDecisionDto,
   ): Promise<ApiSuccess<AdminStaffLeaveRequestDomain>> {

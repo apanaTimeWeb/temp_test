@@ -23,13 +23,13 @@ export class AdminAssetsRegisterQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ASSETS_REGISTER_RATE_TIER)
   @ApiOperation({ summary: 'List registered branch assets & equipment' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'category', required: false })
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'amcStatus', required: false })
   listAssets(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('category') category?: string,
     @Query('status') status?: string,
@@ -42,10 +42,10 @@ export class AdminAssetsRegisterQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ASSETS_REGISTER_RATE_TIER)
   @ApiOperation({ summary: 'Get asset register KPI summary (counts, AMC status, book value)' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   getKpis(
-    @Headers('x-gym-id') gymId?: string,
+    @Headers('x-library-id') gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminAssetsRegisterKpisDomain>> {
     return this.service.getKpis(gymId, branchId);
@@ -55,10 +55,10 @@ export class AdminAssetsRegisterQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ASSETS_REGISTER_RATE_TIER)
   @ApiOperation({ summary: 'Get single asset details' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   getAssetById(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminAssetDomain>> {
     return this.service.getAssetById(gymId, id);
@@ -74,9 +74,9 @@ export class AdminAssetsRegisterCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_ASSETS_REGISTER_RATE_TIER)
   @ApiOperation({ summary: 'Register a new branch asset' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createAsset(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminAssetsRegisterCreateDto,
   ): Promise<ApiSuccess<AdminAssetDomain>> {
     return this.service.createAsset(gymId, body);
@@ -86,10 +86,10 @@ export class AdminAssetsRegisterCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ASSETS_REGISTER_RATE_TIER)
   @ApiOperation({ summary: 'Update asset details, condition status, or service dates' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateAsset(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminAssetsRegisterUpdateDto,
   ): Promise<ApiSuccess<AdminAssetDomain>> {
@@ -100,10 +100,10 @@ export class AdminAssetsRegisterCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ASSETS_REGISTER_RATE_TIER)
   @ApiOperation({ summary: 'Update asset AMC / warranty & preventative service schedule' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateAmc(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminAssetsRegisterUpdateAmcDto,
   ): Promise<ApiSuccess<AdminAssetDomain>> {
@@ -114,10 +114,10 @@ export class AdminAssetsRegisterCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ASSETS_REGISTER_RATE_TIER)
   @ApiOperation({ summary: 'Soft-delete an asset from the register' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteAsset(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
     return this.service.deleteAsset(gymId, id);

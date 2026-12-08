@@ -16,9 +16,9 @@ export class AdminSettingsProfileQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)
   @ApiOperation({ summary: 'Get admin library profile and SaaS subscription metadata' })
-  @ApiHeader({ name: 'x-gym-id', required: true, description: 'Tenant library UUID' })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Tenant library UUID' })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsProfileResponseDto })
-  getProfile(@Headers('x-gym-id') gymId?: string): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
+  getProfile(@Headers('x-library-id') gymId?: string): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
     return this.service.getProfile(gymId);
   }
 }

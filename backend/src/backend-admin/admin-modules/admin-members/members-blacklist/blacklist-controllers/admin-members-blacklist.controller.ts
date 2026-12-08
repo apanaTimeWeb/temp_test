@@ -16,8 +16,8 @@ export class AdminMembersBlacklistQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_BLACKLIST_RATE_TIER)
   @ApiOperation({ summary: 'List blacklisted members for tenant' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
-  listEntries(@Headers('x-gym-id') gymId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain[]>> {
+  @ApiHeader({ name: 'x-library-id', required: true })
+  listEntries(@Headers('x-library-id') gymId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain[]>> {
     return this.service.listEntries(gymId);
   }
 }
@@ -31,9 +31,9 @@ export class AdminMembersBlacklistCommandController {
   @HttpCode(HttpStatus.CREATED)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_BLACKLIST_RATE_TIER)
   @ApiOperation({ summary: 'Blacklist a member and revoke resources' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   createEntry(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Body() body: AdminMembersBlacklistCreateDto,
   ): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
     return this.service.createEntry(gymId, body);
@@ -43,10 +43,10 @@ export class AdminMembersBlacklistCommandController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_BLACKLIST_RATE_TIER)
   @ApiOperation({ summary: 'Revoke a blacklist ban' })
-  @ApiHeader({ name: 'x-gym-id', required: true })
+  @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   revokeEntry(
-    @Headers('x-gym-id') gymId: string | undefined,
+    @Headers('x-library-id') gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
     return this.service.revokeEntry(gymId, id);
