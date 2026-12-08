@@ -1,0 +1,86 @@
+// RESPONSIBILITY: Service orchestrating manager security overview and policy updates.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type { ManagerSettingsSecurityOverviewDomain } from '../security-domain/manager-settings-security.domain.ts';
+import type { UpdateManagerSecurityPolicyDto } from '../security-dto/manager-settings-security.dto.ts';
+import {
+  ManagerSettingsSecurityDatabaseUnavailableException,
+  ManagerSettingsSecurityTransactionFailedException,
+  ManagerSettingsSecurityValidationException,
+} from '../security-exceptions/manager-settings-security.exceptions.ts';
+import { ManagerSettingsSecurityRepository } from '../security-repositories/manager-settings-security.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class ManagerSettingsSecurityService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: ManagerSettingsSecurityRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const trimmed = val?.trim().toLowerCase();
+    if (!trimmed || !UUID_RE.test(trimmed)) {
+      throw new ManagerSettingsSecurityValidationException(`Valid ${field} UUID is required`);
+    }
+    return trimmed;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new ManagerSettingsSecurityDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async getSecurityOverview(
+    gymId?: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<ManagerSettingsSecurityOverviewDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.getSecurityOverview(ds.manager, validGymId, validBranchId);
+      return {
+        success: true,
+        message: 'MANAGER.SECURITY_OVERVIEW_LOADED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerSettingsSecurityTransactionFailedException();
+    }
+  }
+
+  async updateSecurityPolicy(
+    gymId: string | undefined,
+    dto: UpdateManagerSecurityPolicyDto,
+  ): Promise<ApiSuccess<ManagerSettingsSecurityOverviewDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.updateSecurityPolicy(em, validGymId, dto));
+      return {
+        success: true,
+        message: 'MANAGER.SECURITY_POLICY_UPDATED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerSettingsSecurityTransactionFailedException();
+    }
+  }
+}

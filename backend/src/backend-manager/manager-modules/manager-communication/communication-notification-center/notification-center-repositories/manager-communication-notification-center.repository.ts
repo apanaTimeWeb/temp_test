@@ -1,0 +1,68 @@
+// RESPONSIBILITY: Parameterized SQL repository for manager notification center (admin_notifications).
+import { Injectable } from '@nestjs/common';
+import type { EntityManager } from 'typeorm';
+import type { ManagerNotificationDomain } from '../notification-center-domain/manager-communication-notification-center.domain.ts';
+import { ManagerCommunicationNotificationNotFoundException } from '../notification-center-exceptions/manager-communication-notification-center.exceptions.ts';
+
+@Injectable()
+export class ManagerCommunicationNotificationCenterRepository {
+  async listNotifications(
+    manager: EntityManager,
+    gymId: string,
+    branchId?: string,
+  ): Promise<ManagerNotificationDomain[]> {
+    const params: unknown[] = [gymId];
+    const branchFilter = branchId ? ` AND branch_id = $2::uuid` : '';
+    if (branchId) params.push(branchId);
+
+    const rows = (await manager.query(
+      `SELECT
+        id, branch_id AS "branchId", title, message, category, priority,
+        icon, action_link AS "actionLink", is_read AS "isRead", created_at::text AS "createdAt"
+       FROM public.admin_notifications
+      WHERE gym_id = $1::uuid AND deleted_at IS NULL${branchFilter}
+      ORDER BY created_at DESC
+      LIMIT 50`,
+      params,
+    )) as ManagerNotificationDomain[];
+
+    return rows;
+  }
+
+  async markRead(
+    manager: EntityManager,
+    gymId: string,
+    id: string,
+  ): Promise<ManagerNotificationDomain> {
+    const updated = (await manager.query(
+      `UPDATE public.admin_notifications
+          SET is_read = true, updated_at = NOW()
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        RETURNING branch_id`,
+      [gymId, id],
+    )) as Array<{ branch_id: string }>;
+
+    if (!updated[0]) throw new ManagerCommunicationNotificationNotFoundException('Notification not found');
+    const list = await this.listNotifications(manager, gymId, updated[0].branch_id);
+    return list.find((n) => n.id === id)!;
+  }
+
+  async clearAll(
+    manager: EntityManager,
+    gymId: string,
+    branchId?: string,
+  ): Promise<{ cleared: boolean }> {
+    const params: unknown[] = [gymId];
+    const branchFilter = branchId ? ` AND branch_id = $2::uuid` : '';
+    if (branchId) params.push(branchId);
+
+    await manager.query(
+      `UPDATE public.admin_notifications
+          SET is_read = true, updated_at = NOW()
+        WHERE gym_id = $1::uuid AND deleted_at IS NULL${branchFilter}`,
+      params,
+    );
+
+    return { cleared: true };
+  }
+}

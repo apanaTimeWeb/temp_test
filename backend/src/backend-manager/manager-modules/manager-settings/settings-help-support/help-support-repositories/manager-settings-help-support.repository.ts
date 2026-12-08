@@ -1,0 +1,114 @@
+// RESPONSIBILITY: Parameterized SQL repository for manager support tickets and announcements (admin_support_tickets + admin_notices).
+import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import type { EntityManager } from 'typeorm';
+import type {
+  ManagerSupportAnnouncementDomain,
+  ManagerSupportTicketDomain,
+} from '../help-support-domain/manager-settings-help-support.domain.ts';
+import type {
+  CreateManagerSupportTicketDto,
+  ManagerHelpSupportQueryDto,
+} from '../help-support-dto/manager-settings-help-support.dto.ts';
+import { ManagerSettingsHelpSupportNotFoundException } from '../help-support-exceptions/manager-settings-help-support.exceptions.ts';
+
+@Injectable()
+export class ManagerSettingsHelpSupportRepository {
+  async listTickets(
+    manager: EntityManager,
+    gymId: string,
+    query: ManagerHelpSupportQueryDto,
+  ): Promise<ManagerSupportTicketDomain[]> {
+    const params: unknown[] = [gymId];
+    let where = `gym_id = $1::uuid AND deleted_at IS NULL`;
+    if (query.branchId) {
+      params.push(query.branchId);
+      where += ` AND branch_id = $${params.length}::uuid`;
+    }
+    if (query.status?.trim()) {
+      params.push(query.status.trim().toUpperCase());
+      where += ` AND status = $${params.length}`;
+    }
+
+    const rows = (await manager.query(
+      `SELECT
+        id, branch_id AS "branchId", ticket_code AS "ticketCode",
+        category, subject, description, replies_count AS "repliesCount",
+        priority, status, created_at::text AS "createdAt"
+       FROM public.admin_support_tickets
+      WHERE ${where}
+      ORDER BY created_at DESC`,
+      params,
+    )) as ManagerSupportTicketDomain[];
+
+    return rows;
+  }
+
+  async getTicketById(
+    manager: EntityManager,
+    gymId: string,
+    id: string,
+  ): Promise<ManagerSupportTicketDomain> {
+    const rows = (await manager.query(
+      `SELECT
+        id, branch_id AS "branchId", ticket_code AS "ticketCode",
+        category, subject, description, replies_count AS "repliesCount",
+        priority, status, created_at::text AS "createdAt"
+       FROM public.admin_support_tickets
+      WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [gymId, id],
+    )) as ManagerSupportTicketDomain[];
+
+    if (!rows[0]) throw new ManagerSettingsHelpSupportNotFoundException('Support ticket not found');
+    return rows[0];
+  }
+
+  async createTicket(
+    manager: EntityManager,
+    gymId: string,
+    dto: CreateManagerSupportTicketDto,
+  ): Promise<ManagerSupportTicketDomain> {
+    const id = randomUUID();
+    const ticketCode = `TKT-${Math.floor(10000 + Math.random() * 90000)}`;
+
+    await manager.query(
+      `INSERT INTO public.admin_support_tickets (
+        id, gym_id, branch_id, ticket_code, category, subject, description, replies_count, priority, status
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, 0, $8, 'OPEN')`,
+      [
+        id,
+        gymId,
+        dto.branchId,
+        ticketCode,
+        dto.category.trim(),
+        dto.subject.trim(),
+        dto.description.trim(),
+        dto.priority?.trim().toUpperCase() || 'MEDIUM',
+      ],
+    );
+
+    return this.getTicketById(manager, gymId, id);
+  }
+
+  async listAnnouncements(
+    manager: EntityManager,
+    gymId: string,
+    branchId?: string,
+  ): Promise<ManagerSupportAnnouncementDomain[]> {
+    const params: unknown[] = [gymId];
+    const branchFilter = branchId ? ` AND branch_id = $2::uuid` : '';
+    if (branchId) params.push(branchId);
+
+    const rows = (await manager.query(
+      `SELECT id, title, message, priority, created_at::text AS "createdAt"
+         FROM public.admin_notices
+        WHERE gym_id = $1::uuid AND deleted_at IS NULL
+          AND (valid_till IS NULL OR valid_till >= CURRENT_DATE)${branchFilter}
+        ORDER BY created_at DESC
+        LIMIT 20`,
+      params,
+    )) as ManagerSupportAnnouncementDomain[];
+
+    return rows;
+  }
+}

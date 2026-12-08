@@ -1,0 +1,45 @@
+// RESPONSIBILITY: Query controller for manager WhatsApp templates (Rule 48).
+import { Controller, Get, Headers, HttpCode, HttpStatus, Param, Query, SetMetadata } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import { MANAGER_WHATSAPP_TEMPLATES_RATE_TIER } from '../whatsapp-templates-constants/manager-communication-whatsapp-templates.constants.ts';
+import type {
+  ManagerWhatsappTemplateDomain,
+  ManagerWhatsappTemplatePreviewDomain,
+} from '../whatsapp-templates-domain/manager-communication-whatsapp-templates.domain.ts';
+import {
+  ManagerWhatsappTemplatePreviewQueryDto,
+  ManagerWhatsappTemplatesQueryDto,
+} from '../whatsapp-templates-dto/manager-communication-whatsapp-templates.dto.ts';
+import { ManagerCommunicationWhatsappTemplatesService } from '../whatsapp-templates-services/manager-communication-whatsapp-templates.service.ts';
+
+@ApiTags('Manager Communication - WhatsApp Templates')
+@Controller('api/v1/manager/communication/whatsapp-templates')
+export class ManagerCommunicationWhatsappTemplatesQueryController {
+  constructor(private readonly service: ManagerCommunicationWhatsappTemplatesService) {}
+
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_TEMPLATES_RATE_TIER)
+  @ApiOperation({ summary: 'List WhatsApp message templates configured for branch' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  listTemplates(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Query() query: ManagerWhatsappTemplatesQueryDto,
+  ): Promise<ApiSuccess<ManagerWhatsappTemplateDomain[]>> {
+    return this.service.listTemplates(gymId, query);
+  }
+
+  @Get(':id/preview')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_WHATSAPP_TEMPLATES_RATE_TIER)
+  @ApiOperation({ summary: 'Render a WhatsApp template preview with sample or custom variables' })
+  @ApiHeader({ name: 'x-gym-id', required: true })
+  previewTemplate(
+    @Headers('x-gym-id') gymId: string | undefined,
+    @Param('id') id: string,
+    @Query() query: ManagerWhatsappTemplatePreviewQueryDto,
+  ): Promise<ApiSuccess<ManagerWhatsappTemplatePreviewDomain>> {
+    return this.service.previewTemplate(gymId, id, query);
+  }
+}

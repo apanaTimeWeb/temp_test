@@ -1,0 +1,68 @@
+// RESPONSIBILITY: Parameterized SQL repository for manager WhatsApp templates (admin_whatsapp_templates).
+import { Injectable } from '@nestjs/common';
+import type { EntityManager } from 'typeorm';
+import type {
+  ManagerWhatsappTemplateDomain,
+  ManagerWhatsappTemplatePreviewDomain,
+} from '../whatsapp-templates-domain/manager-communication-whatsapp-templates.domain.ts';
+import type {
+  ManagerWhatsappTemplatePreviewQueryDto,
+  ManagerWhatsappTemplatesQueryDto,
+} from '../whatsapp-templates-dto/manager-communication-whatsapp-templates.dto.ts';
+import { ManagerCommunicationWhatsappTemplatesNotFoundException } from '../whatsapp-templates-exceptions/manager-communication-whatsapp-templates.exceptions.ts';
+
+@Injectable()
+export class ManagerCommunicationWhatsappTemplatesRepository {
+  async listTemplates(
+    manager: EntityManager,
+    gymId: string,
+    query: ManagerWhatsappTemplatesQueryDto,
+  ): Promise<ManagerWhatsappTemplateDomain[]> {
+    const params: unknown[] = [gymId];
+    let where = `gym_id = $1::uuid AND deleted_at IS NULL`;
+    if (query.category?.trim()) {
+      params.push(query.category.trim());
+      where += ` AND LOWER(category) = LOWER($${params.length})`;
+    }
+
+    const rows = (await manager.query(
+      `SELECT
+        id, template_key AS "templateKey", title, category, icon,
+        body, trigger_event AS "triggerEvent", dispatch_mode AS "dispatchMode"
+       FROM public.admin_whatsapp_templates
+      WHERE ${where}
+      ORDER BY title ASC`,
+      params,
+    )) as ManagerWhatsappTemplateDomain[];
+
+    return rows;
+  }
+
+  async previewTemplate(
+    manager: EntityManager,
+    gymId: string,
+    id: string,
+    query: ManagerWhatsappTemplatePreviewQueryDto,
+  ): Promise<ManagerWhatsappTemplatePreviewDomain> {
+    const rows = (await manager.query(
+      `SELECT
+        id, template_key AS "templateKey", title, category, icon,
+        body, trigger_event AS "triggerEvent", dispatch_mode AS "dispatchMode"
+       FROM public.admin_whatsapp_templates
+      WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [gymId, id],
+    )) as ManagerWhatsappTemplateDomain[];
+
+    const tpl = rows[0];
+    if (!tpl) throw new ManagerCommunicationWhatsappTemplatesNotFoundException('WhatsApp template not found');
+
+    const renderedPreview = tpl.body
+      .replace(/\{\{student_name\}\}/gi, query.studentName?.trim() || 'Rahul Sharma')
+      .replace(/\{\{amount\}\}/gi, query.amount?.trim() || 'INR 1,200');
+
+    return {
+      ...tpl,
+      renderedPreview,
+    };
+  }
+}

@@ -1,0 +1,91 @@
+// RESPONSIBILITY: Parameterized SQL repository for manager WhatsApp delivery logs (admin_whatsapp_logs).
+import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import type { EntityManager } from 'typeorm';
+import type { ManagerWhatsappLogDomain } from '../whatsapp-logs-domain/manager-communication-whatsapp-logs.domain.ts';
+import type { ManagerWhatsappLogsQueryDto } from '../whatsapp-logs-dto/manager-communication-whatsapp-logs.dto.ts';
+import { ManagerCommunicationWhatsappLogsNotFoundException } from '../whatsapp-logs-exceptions/manager-communication-whatsapp-logs.exceptions.ts';
+
+@Injectable()
+export class ManagerCommunicationWhatsappLogsRepository {
+  async listLogs(
+    manager: EntityManager,
+    gymId: string,
+    query: ManagerWhatsappLogsQueryDto,
+  ): Promise<ManagerWhatsappLogDomain[]> {
+    const params: unknown[] = [gymId];
+    let where = `w.gym_id = $1::uuid AND w.deleted_at IS NULL`;
+    if (query.branchId) {
+      params.push(query.branchId);
+      where += ` AND w.branch_id = $${params.length}::uuid`;
+    }
+    if (query.status?.trim()) {
+      params.push(query.status.trim().toUpperCase());
+      where += ` AND w.status = $${params.length}`;
+    }
+
+    const rows = (await manager.query(
+      `SELECT
+        w.id, w.branch_id AS "branchId", w.member_id AS "memberId",
+        m.name AS "studentName", w.template_id AS "templateId",
+        w.recipient_phone AS "recipientPhone", w.status,
+        w.message_type AS "messageType", w.dispatch_mode AS "dispatchMode",
+        w.message_content AS "messageContent", w.error_message AS "errorMessage",
+        w.created_at::text AS "createdAt"
+       FROM public.admin_whatsapp_logs w
+       LEFT JOIN public.admin_members m ON m.id = w.member_id AND m.deleted_at IS NULL
+      WHERE ${where}
+      ORDER BY w.created_at DESC
+      LIMIT 100`,
+      params,
+    )) as ManagerWhatsappLogDomain[];
+
+    return rows;
+  }
+
+  async resendMessage(
+    manager: EntityManager,
+    gymId: string,
+    id: string,
+  ): Promise<ManagerWhatsappLogDomain> {
+    const existing = (await manager.query(
+      `SELECT branch_id, member_id, template_id, recipient_phone, message_type, dispatch_mode, message_content
+         FROM public.admin_whatsapp_logs
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [gymId, id],
+    )) as Array<{
+      branch_id: string;
+      member_id: string | null;
+      template_id: string | null;
+      recipient_phone: string;
+      message_type: string;
+      dispatch_mode: string;
+      message_content: string;
+    }>;
+
+    const src = existing[0];
+    if (!src) throw new ManagerCommunicationWhatsappLogsNotFoundException('WhatsApp log entry not found');
+
+    const newId = randomUUID();
+    await manager.query(
+      `INSERT INTO public.admin_whatsapp_logs (
+        id, gym_id, branch_id, member_id, template_id, recipient_phone,
+        status, message_type, dispatch_mode, message_content
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6, 'QUEUED', $7, $8, $9)`,
+      [
+        newId,
+        gymId,
+        src.branch_id,
+        src.member_id,
+        src.template_id,
+        src.recipient_phone,
+        src.message_type,
+        src.dispatch_mode,
+        src.message_content,
+      ],
+    );
+
+    const list = await this.listLogs(manager, gymId, { branchId: src.branch_id });
+    return list.find((w) => w.id === newId)!;
+  }
+}

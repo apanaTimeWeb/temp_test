@@ -1,0 +1,159 @@
+// RESPONSIBILITY: Service orchestrating manager support tickets, announcements, and system status.
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
+import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
+import type {
+  ManagerSupportAnnouncementDomain,
+  ManagerSupportTicketDomain,
+  ManagerSystemStatusDomain,
+} from '../help-support-domain/manager-settings-help-support.domain.ts';
+import type {
+  CreateManagerSupportTicketDto,
+  ManagerHelpSupportQueryDto,
+} from '../help-support-dto/manager-settings-help-support.dto.ts';
+import {
+  ManagerSettingsHelpSupportDatabaseUnavailableException,
+  ManagerSettingsHelpSupportTransactionFailedException,
+  ManagerSettingsHelpSupportValidationException,
+} from '../help-support-exceptions/manager-settings-help-support.exceptions.ts';
+import { ManagerSettingsHelpSupportRepository } from '../help-support-repositories/manager-settings-help-support.repository.ts';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+@Injectable()
+export class ManagerSettingsHelpSupportService {
+  constructor(
+    @Optional()
+    @InjectDataSource()
+    private readonly dataSource: DataSource | undefined,
+    private readonly repository: ManagerSettingsHelpSupportRepository,
+  ) {}
+
+  private assertUuid(val: string | undefined, field: string): string {
+    const trimmed = val?.trim().toLowerCase();
+    if (!trimmed || !UUID_RE.test(trimmed)) {
+      throw new ManagerSettingsHelpSupportValidationException(`Valid ${field} UUID is required`);
+    }
+    return trimmed;
+  }
+
+  private assertDb(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new ManagerSettingsHelpSupportDatabaseUnavailableException();
+    }
+    return this.dataSource;
+  }
+
+  async listTickets(
+    gymId: string | undefined,
+    query: ManagerHelpSupportQueryDto,
+  ): Promise<ApiSuccess<ManagerSupportTicketDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listTickets(ds.manager, validGymId, query);
+      return {
+        success: true,
+        message: 'MANAGER.SUPPORT_TICKETS_LISTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerSettingsHelpSupportTransactionFailedException();
+    }
+  }
+
+  async getTicketById(
+    gymId: string | undefined,
+    id: string,
+  ): Promise<ApiSuccess<ManagerSupportTicketDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.getTicketById(ds.manager, validGymId, validId);
+      return {
+        success: true,
+        message: 'MANAGER.SUPPORT_TICKET_LOADED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerSettingsHelpSupportTransactionFailedException();
+    }
+  }
+
+  async createTicket(
+    gymId: string | undefined,
+    dto: CreateManagerSupportTicketDto,
+  ): Promise<ApiSuccess<ManagerSupportTicketDomain>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.createTicket(em, validGymId, dto));
+      return {
+        success: true,
+        message: 'MANAGER.SUPPORT_TICKET_CREATED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.CREATED,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerSettingsHelpSupportTransactionFailedException();
+    }
+  }
+
+  async listAnnouncements(
+    gymId?: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<ManagerSupportAnnouncementDomain[]>> {
+    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listAnnouncements(ds.manager, validGymId, validBranchId);
+      return {
+        success: true,
+        message: 'MANAGER.ANNOUNCEMENTS_LISTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerSettingsHelpSupportTransactionFailedException();
+    }
+  }
+
+  async getSystemStatus(gymId?: string): Promise<ApiSuccess<ManagerSystemStatusDomain>> {
+    this.assertUuid(gymId, 'gymId');
+    const dbConnected = Boolean(this.dataSource?.isInitialized);
+
+    return {
+      success: true,
+      message: 'MANAGER.SYSTEM_STATUS_LOADED',
+      data: {
+        databaseConnected: dbConnected,
+        serverTimeUtc: new Date().toISOString(),
+        services: [
+          { name: 'PostgreSQL Tenant Store', status: dbConnected ? 'OPERATIONAL' : 'DEGRADED' },
+          { name: 'Attendance & QR Engine', status: dbConnected ? 'OPERATIONAL' : 'DEGRADED' },
+          { name: 'Fee & Settlement Ledger', status: dbConnected ? 'OPERATIONAL' : 'DEGRADED' },
+        ],
+      },
+      requestId: randomUUID(),
+      statusCode: HttpStatus.OK,
+    };
+  }
+}

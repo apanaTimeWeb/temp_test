@@ -1,0 +1,104 @@
+// RESPONSIBILITY: Parameterized SQL repository for manager member complaints (admin_complaints).
+import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import type { EntityManager } from 'typeorm';
+import type { ManagerCommunicationComplaintDomain } from '../complaints-domain/manager-communication-complaints.domain.ts';
+import type {
+  CreateManagerComplaintDto,
+  ManagerComplaintsQueryDto,
+  ResolveManagerComplaintDto,
+} from '../complaints-dto/manager-communication-complaints.dto.ts';
+import { ManagerCommunicationComplaintsNotFoundException } from '../complaints-exceptions/manager-communication-complaints.exceptions.ts';
+
+@Injectable()
+export class ManagerCommunicationComplaintsRepository {
+  async listComplaints(
+    manager: EntityManager,
+    gymId: string,
+    query: ManagerComplaintsQueryDto,
+  ): Promise<ManagerCommunicationComplaintDomain[]> {
+    const params: unknown[] = [gymId];
+    let where = `c.gym_id = $1::uuid AND c.deleted_at IS NULL`;
+    if (query.branchId) {
+      params.push(query.branchId);
+      where += ` AND c.branch_id = $${params.length}::uuid`;
+    }
+    if (query.status) {
+      params.push(query.status);
+      where += ` AND c.status = $${params.length}`;
+    }
+
+    const rows = (await manager.query(
+      `SELECT
+        c.id, c.branch_id AS "branchId", c.member_id AS "memberId",
+        CASE WHEN c.anonymous THEN 'Anonymous' ELSE m.name END AS "studentName",
+        CASE WHEN c.anonymous THEN NULL ELSE m.member_code END AS "smartId",
+        c.anonymous, c.subject, c.description, c.status, c.priority, c.category,
+        c.is_escalated_to_hq AS "isEscalatedToHq", c.seat_number AS "seatNumber",
+        c.student_phone AS "studentPhone", c.resolved_by AS "resolvedBy",
+        c.resolved_date::text AS "resolvedDate", c.resolved_note AS "resolvedNote",
+        c.created_at::text AS "createdAt"
+       FROM public.admin_complaints c
+       LEFT JOIN public.admin_members m ON m.id = c.member_id AND m.deleted_at IS NULL
+      WHERE ${where}
+      ORDER BY c.created_at DESC`,
+      params,
+    )) as ManagerCommunicationComplaintDomain[];
+
+    return rows;
+  }
+
+  async createComplaint(
+    manager: EntityManager,
+    gymId: string,
+    dto: CreateManagerComplaintDto,
+  ): Promise<ManagerCommunicationComplaintDomain> {
+    const id = randomUUID();
+    await manager.query(
+      `INSERT INTO public.admin_complaints (
+        id, gym_id, branch_id, member_id, anonymous, subject, description,
+        status, priority, category, is_escalated_to_hq, seat_number
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7, 'OPEN', $8, $9, false, $10)`,
+      [
+        id,
+        gymId,
+        dto.branchId,
+        dto.memberId ?? null,
+        dto.anonymous ?? false,
+        dto.subject.trim(),
+        dto.description.trim(),
+        dto.priority?.trim().toUpperCase() || 'MEDIUM',
+        dto.category.trim(),
+        dto.seatNumber?.trim() ?? null,
+      ],
+    );
+
+    const list = await this.listComplaints(manager, gymId, { branchId: dto.branchId });
+    return list.find((c) => c.id === id)!;
+  }
+
+  async resolveComplaint(
+    manager: EntityManager,
+    gymId: string,
+    id: string,
+    dto: ResolveManagerComplaintDto,
+  ): Promise<ManagerCommunicationComplaintDomain> {
+    const today = new Date().toISOString().slice(0, 10);
+    const updated = (await manager.query(
+      `UPDATE public.admin_complaints
+          SET status = $3,
+              resolved_note = COALESCE($4, resolved_note),
+              resolved_by = CASE WHEN $3 = 'RESOLVED' THEN 'Manager' ELSE resolved_by END,
+              resolved_date = CASE WHEN $3 = 'RESOLVED' THEN $5::date ELSE resolved_date END,
+              is_escalated_to_hq = COALESCE($6, is_escalated_to_hq),
+              updated_at = NOW()
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        RETURNING branch_id`,
+      [gymId, id, dto.status, dto.resolvedNote?.trim() ?? null, today, dto.escalateToHq ?? null],
+    )) as Array<{ branch_id: string }>;
+
+    if (!updated[0]) throw new ManagerCommunicationComplaintsNotFoundException('Complaint not found');
+    const list = await this.listComplaints(manager, gymId, { branchId: updated[0].branch_id });
+    return list.find((c) => c.id === id)!;
+  }
+}
