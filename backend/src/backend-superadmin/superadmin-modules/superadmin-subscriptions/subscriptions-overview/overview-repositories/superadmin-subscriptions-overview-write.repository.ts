@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Persist only unactivated subscription drafts using authoritative plan price and revision locks.
 import {randomUUID} from 'node:crypto';
-import {databaseName,invariant} from '../../../../../core/database/database-policy.ts';
-import {draftInput,minor,currency,subId,revision,type DraftInput} from '../overview-domain/superadmin-subscriptions-overview-subscription.domain.ts';
-import {active,verify,type SubscriptionTx} from './superadmin-subscriptions-overview-transaction.repository.ts';
+import {databaseName,invariant} from '@/core/database/database-policy.js';
+import {draftInput,minor,currency,subId,revision,type DraftInput} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-domain/superadmin-subscriptions-overview-subscription.domain.js';
+import {active,verify,type SubscriptionTx} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-transaction.repository.js';
 export interface DraftReceipt {readonly id:string;readonly revision:number}
 export interface DraftBasis {readonly recurringAmountMinor:string;readonly currency:string}
 export class SuperadminSubscriptionsOverviewWriteRepository {

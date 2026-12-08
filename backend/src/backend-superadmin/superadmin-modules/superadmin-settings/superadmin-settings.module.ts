@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { SettingsBrandingModule } from './settings-branding/settings-branding.module.ts';
-import { SettingsGeneralModule } from './settings-general/settings-general.module.ts';
-import { SettingsLibraryConfigurationModule } from './settings-library-configuration/settings-library-configuration.module.ts';
+import { SettingsBrandingModule } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/settings-branding.module.js';
+import { SettingsGeneralModule } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/settings-general.module.js';
+import { SettingsLibraryConfigurationModule } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/settings-library-configuration.module.js';
 
 @Module({
   imports: [

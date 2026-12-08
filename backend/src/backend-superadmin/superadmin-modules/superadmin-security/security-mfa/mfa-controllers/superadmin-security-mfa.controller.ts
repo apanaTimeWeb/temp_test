@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, Put } from '@nestjs/common';
-import { SuperadminSecurityMfaService } from '../mfa-services/superadmin-security-mfa.service.ts';
+import { SuperadminSecurityMfaService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-services/superadmin-security-mfa.service.js';
 
 @Controller('superadmin/security/mfa')
 export class SuperadminSecurityMfaController {

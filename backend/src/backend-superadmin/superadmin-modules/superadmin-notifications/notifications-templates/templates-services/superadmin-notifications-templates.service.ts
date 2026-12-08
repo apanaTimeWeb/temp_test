@@ -1,6 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import { z } from 'zod';
-import { SuperadminNotificationsTemplatesRepository } from '../templates-repositories/superadmin-notifications-templates.repository.ts';
+import { SuperadminNotificationsTemplatesRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-repositories/superadmin-notifications-templates.repository.js';
 
 export const SuperadminNotificationTemplateUpdateSchema = z
   .object({

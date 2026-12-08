@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Internal branch command validation, not a public request DTO.
 // FLOW: Snapshot exact owner fields before authorization and persistence.
-import {isUuid,own,type Status} from './superadmin-branches-overview-directory-read.domain.ts';
+import {isUuid,own,type Status} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-directory-read.domain.js';
 export interface Profile {readonly code:string;readonly name:string;readonly city:string;readonly address:string;readonly capacity:number;readonly openingDate:string;readonly workingHours:string;readonly weeklyHolidays:string|null;}
 export interface CreateBranch {readonly profile:Profile;readonly managerUserId:string;readonly reason:string;}
 export interface EditBranch {readonly branchId:string;readonly expectedRevision:number;readonly profile:Profile;}

@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '../invoices-constants/superadmin-billing-invoices-constants.ts';
-import type { SuperadminBillingInvoicesInvoiceDetailResponseDto } from '../invoices-dto/superadmin-billing-invoices-invoice-detail-response.dto.ts';
+import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
+import type { SuperadminBillingInvoicesInvoiceDetailResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-invoice-detail-response.dto.js';
 import {
   SuperadminBillingInvoicesNotFoundException,
   SuperadminBillingInvoicesValidationException,
-} from '../invoices-exceptions/superadmin-billing-invoices-exceptions.ts';
-import { SuperadminBillingInvoicesResponseMapper } from '../invoices-mappers/superadmin-billing-invoices-response.mapper.ts';
-import { SuperadminBillingInvoicesSearchRepository } from '../invoices-repositories/superadmin-billing-invoices-search.repository.ts';
-import type { SuperadminBillingActorContext } from '../invoices-types/superadmin-billing-invoices-types.ts';
-import { SuperadminBillingInvoicesAuthorizationService } from './superadmin-billing-invoices-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
+import { SuperadminBillingInvoicesResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-response.mapper.js';
+import { SuperadminBillingInvoicesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.repository.js';
+import type { SuperadminBillingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
+import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
 
 @Injectable()
 export class SuperadminBillingInvoicesInvoiceDetailQueryService {

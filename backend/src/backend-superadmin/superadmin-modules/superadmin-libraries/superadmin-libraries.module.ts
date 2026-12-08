@@ -2,7 +2,7 @@
 // FLOW: Host AppModule -> superadmin-libraries.module.ts -> autonomous child submodule modules.
 
 import { Module } from '@nestjs/common';
-import { LibrariesOverviewModule } from './libraries-overview/libraries-overview.module.ts';
+import { LibrariesOverviewModule } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/libraries-overview.module.js';
 
 /**
  * Pure Domain Aggregator Module for `superadmin-libraries`.

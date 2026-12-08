@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Validate owner-local subscription snapshots and draft inputs without inventing lifecycle policy.
-import {invariant,uuid} from '../../../../../core/database/database-policy.ts';
+import {invariant,uuid} from '@/core/database/database-policy.js';
 export const cycles=['MONTHLY','HALF_YEARLY','YEARLY'] as const;
 export const statuses=['DRAFT','TRIAL','ACTIVE','PAST_DUE','GRACE_PERIOD','SUSPENDED','CANCELLED','EXPIRED'] as const;
 export type Cycle=typeof cycles[number];export type Status=typeof statuses[number];

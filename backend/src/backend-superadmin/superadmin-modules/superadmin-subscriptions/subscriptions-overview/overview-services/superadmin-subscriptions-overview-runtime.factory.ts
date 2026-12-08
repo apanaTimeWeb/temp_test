@@ -1,19 +1,19 @@
 // RESPONSIBILITY: Compose library-scoped draft commands and reads with verified platform permission and atomic audit/outbox.
 import type {DataSource} from 'typeorm';
 import {isIP} from 'node:net';
-import {invariant,uuid} from '../../../../../core/database/database-policy.ts';
-import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '../../../../../core/authorization/services/core-platform-command-policy.service.ts';
-import {CorePlatformPermissionEvidenceRepository} from '../../../../../core/authorization/repositories/core-platform-permission-evidence.repository.ts';
-import {CoreIdempotencyTransactionRepository} from '../../../../../core/idempotency/repositories/core-idempotency-transaction.repository.ts';
-import {prepareIdempotentCommand} from '../../../../../core/idempotency/domain/core-idempotency-request.domain.ts';
-import {withIdempotencyLease} from '../../../../../core/idempotency/services/core-idempotency-command.service.ts';
-import {CoreIdempotencyRedisLeaseService,type RedisLeaseCommandPort} from '../../../../../core/idempotency/services/core-idempotency-redis-lease.service.ts';
-import {CoreAuditAppendRepository} from '../../../../../core/audit/repositories/core-audit-append.repository.ts';
-import {CoreResourceChangeOutboxRepository} from '../../../../../core/event-infrastructure/repositories/core-resource-change-outbox.repository.ts';
-import {subId,draftInput,revision,pageInput,type SubscriptionSnapshot,type SubscriptionPage} from '../overview-domain/superadmin-subscriptions-overview-subscription.domain.ts';
-import {SuperadminSubscriptionsOverviewReadRepository} from '../overview-repositories/superadmin-subscriptions-overview-read.repository.ts';
-import {SuperadminSubscriptionsOverviewWriteRepository,type DraftReceipt} from '../overview-repositories/superadmin-subscriptions-overview-write.repository.ts';
-import type {SubscriptionTx} from '../overview-repositories/superadmin-subscriptions-overview-transaction.repository.ts';
+import {invariant,uuid} from '@/core/database/database-policy.js';
+import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import {CorePlatformPermissionEvidenceRepository} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
+import {CoreIdempotencyTransactionRepository} from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
+import {prepareIdempotentCommand} from '@/core/idempotency/domain/core-idempotency-request.domain.js';
+import {withIdempotencyLease} from '@/core/idempotency/services/core-idempotency-command.service.js';
+import {CoreIdempotencyRedisLeaseService,type RedisLeaseCommandPort} from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
+import {CoreAuditAppendRepository} from '@/core/audit/repositories/core-audit-append.repository.js';
+import {CoreResourceChangeOutboxRepository} from '@/core/event-infrastructure/repositories/core-resource-change-outbox.repository.js';
+import {subId,draftInput,revision,pageInput,type SubscriptionSnapshot,type SubscriptionPage} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-domain/superadmin-subscriptions-overview-subscription.domain.js';
+import {SuperadminSubscriptionsOverviewReadRepository} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-read.repository.js';
+import {SuperadminSubscriptionsOverviewWriteRepository,type DraftReceipt} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-write.repository.js';
+import type {SubscriptionTx} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-transaction.repository.js';
 type Action='LIST'|'DETAIL'|'CREATE'|'REPLACE';
 export interface SubscriptionRuntimeConfig {readonly masterDatabase:string;readonly platform:PlatformPolicyConfiguration;readonly permissions:Readonly<Record<Action,string>>;readonly redis:{namespace:string;ttlMs:number}}
 export interface SubscriptionRequest {readonly token:string;readonly requestId:string;readonly ipAddress:string|null}

@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { SuperadminSecurityLoginSecurityController } from './login-security-controllers/superadmin-security-login-security.controller.ts';
-import { SuperadminSecurityLoginSecurityService } from './login-security-services/superadmin-security-login-security.service.ts';
+import { SuperadminSecurityLoginSecurityController } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-controllers/superadmin-security-login-security.controller.js';
+import { SuperadminSecurityLoginSecurityService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-services/superadmin-security-login-security.service.js';
 
 @Module({
   controllers: [SuperadminSecurityLoginSecurityController],

@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, Post } from '@nestjs/common';
-import { SuperadminWebhooksEndpointsService } from '../endpoints-services/superadmin-webhooks-endpoints.service.ts';
+import { SuperadminWebhooksEndpointsService } from '@/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-services/superadmin-webhooks-endpoints.service.js';
 
 @Controller('superadmin/webhooks/endpoints')
 export class SuperadminWebhooksEndpointsController {

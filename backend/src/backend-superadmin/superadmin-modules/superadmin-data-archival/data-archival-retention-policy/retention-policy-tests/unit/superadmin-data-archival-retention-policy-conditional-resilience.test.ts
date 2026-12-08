@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SuperadminDataArchivalRetentionPolicyCreateConditionalResilience1796477500003 as Migration} from '../../retention-policy-migrations/1796477500003-SuperadminDataArchivalRetentionPolicy-CreateConditionalResilience.ts';
+import {SuperadminDataArchivalRetentionPolicyCreateConditionalResilience1796477500003 as Migration} from '@/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-migrations/1796477500003-SuperadminDataArchivalRetentionPolicy-CreateConditionalResilience.js';
 const tables=["superadmin_retention_rules","superadmin_archive_records","superadmin_legal_holds"];
 function runner(active:boolean, failOn?:string){const calls:string[]=[];return {calls,q:{isTransactionActive:active,query:async(sql:string)=>{calls.push(sql);if(failOn&&sql.includes(failOn))throw Error('simulated query failure');}}};}
 test('candidate DDL rejects inactive transaction before any SQL',async()=>{const f=runner(false);const m=new Migration();await assert.rejects(m.up(f.q as never),/requires transaction/);await assert.rejects(m.down(f.q as never),/requires transaction/);assert.deepEqual(f.calls,[]);});

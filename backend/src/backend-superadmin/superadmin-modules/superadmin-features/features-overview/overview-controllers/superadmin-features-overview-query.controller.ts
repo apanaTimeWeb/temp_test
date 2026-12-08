@@ -2,9 +2,9 @@ import { Controller, Get, Headers, Query } from '@nestjs/common';
 import {
   SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS,
   SUPERADMIN_FEATURES_OVERVIEW_ROUTE_PREFIX,
-} from '../overview-constants/superadmin-features-overview-constants.ts';
-import { SuperadminFeaturesOverviewPlatformModuleStateQueryService } from '../overview-services/superadmin-features-overview-platform-module-state-query.service.ts';
-import type { FeaturesOverviewActorContext } from '../overview-types/superadmin-features-overview-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-constants.js';
+import { SuperadminFeaturesOverviewPlatformModuleStateQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-platform-module-state-query.service.js';
+import type { FeaturesOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
 @Controller(SUPERADMIN_FEATURES_OVERVIEW_ROUTE_PREFIX)
 export class SuperadminFeaturesOverviewQueryController {

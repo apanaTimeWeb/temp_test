@@ -1,12 +1,12 @@
 // RESPONSIBILITY: Maps PricingPlanDomainRecord into canonical API response DTOs and envelopes (Rule 28 & Rule 89).
 // FLOW: Query/CommandService -> superadmin-plans-pricing-catalog-response.mapper.ts -> ResponseDto.
 
-import type { PricingPlanDomainRecord } from '../pricing-catalog-types/superadmin-plans-pricing-catalog-types.ts';
-import type { StandalonePaginationMeta } from '../contracts/core-contracts.stub.ts';
+import type { PricingPlanDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-types/superadmin-plans-pricing-catalog-types.js';
+import type { StandalonePaginationMeta } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/contracts/core-contracts.stub.js';
 import type {
   SuperadminPlansPricingCatalogListResponseDto,
   SuperadminPlansPricingCatalogPlanItemResponseDto,
-} from '../pricing-catalog-dto/superadmin-plans-pricing-catalog-list-response.dto.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-list-response.dto.js';
 
 /**
  * Maps a domain plan record to its public HTTP response item DTO.

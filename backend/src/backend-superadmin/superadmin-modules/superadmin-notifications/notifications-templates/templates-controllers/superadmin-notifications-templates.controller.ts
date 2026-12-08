@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, Put } from '@nestjs/common';
-import { SuperadminNotificationsTemplatesService } from '../templates-services/superadmin-notifications-templates.service.ts';
+import { SuperadminNotificationsTemplatesService } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-services/superadmin-notifications-templates.service.js';
 
 @Controller('superadmin/notifications/templates')
 export class SuperadminNotificationsTemplatesController {

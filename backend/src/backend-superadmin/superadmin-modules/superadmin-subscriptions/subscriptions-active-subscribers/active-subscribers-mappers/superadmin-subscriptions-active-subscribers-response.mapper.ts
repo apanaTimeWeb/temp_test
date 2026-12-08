@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { computeActiveSubscribersKpiSummary } from '../active-subscribers-domain/superadmin-subscriptions-active-subscribers-read-model.domain.ts';
-import type { SuperadminSubscriptionsActiveSubscribersActiveSubscribersResponseDto } from '../active-subscribers-dto/superadmin-subscriptions-active-subscribers-active-subscribers-response.dto.ts';
-import type { SuperadminActiveSubscriberRecord } from '../active-subscribers-types/superadmin-subscriptions-active-subscribers-types.ts';
+import { computeActiveSubscribersKpiSummary } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-domain/superadmin-subscriptions-active-subscribers-read-model.domain.js';
+import type { SuperadminSubscriptionsActiveSubscribersActiveSubscribersResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-dto/superadmin-subscriptions-active-subscribers-active-subscribers-response.dto.js';
+import type { SuperadminActiveSubscriberRecord } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
 
 @Injectable()
 export class SuperadminSubscriptionsActiveSubscribersResponseMapper {

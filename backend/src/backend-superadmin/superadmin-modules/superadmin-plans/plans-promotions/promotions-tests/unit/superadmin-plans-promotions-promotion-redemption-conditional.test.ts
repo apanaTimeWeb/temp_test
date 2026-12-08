@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validateMetadata as validate } from '../../promotions-domain/superadmin-plans-promotions-promotion-redemption-metadata.domain.ts';
-import { SuperadminPlansPromotionsCreateConditionalRedemptions1796477900004 as Migration } from '../../promotions-migrations/1796477900004-SuperadminPlansPromotions-CreateConditionalRedemptions.ts';
+import { validateMetadata as validate } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-promotion-redemption-metadata.domain.js';
+import { SuperadminPlansPromotionsCreateConditionalRedemptions1796477900004 as Migration } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/1796477900004-SuperadminPlansPromotions-CreateConditionalRedemptions.js';
 const sample={"promotionId":"00000000-0000-4000-8000-000000000001","libraryId":"00000000-0000-4000-8000-000000000002","subscriptionId":"00000000-0000-4000-8000-000000000003","redeemedAt":"2026-12-06T00:00:00.000Z","idempotencyKey":"00000000-0000-4000-8000-000000000004"};
 function runner(active:boolean,fail=false){const sql:string[]=[];return {sql,q:{isTransactionActive:active,query:async(s:string)=>{sql.push(s);if(fail&&s.includes('Refusing to remove nonempty'))throw Error('nonempty');}}};}
 test('accepts only the documented candidate metadata shape',()=>{const result=validate(sample);assert.deepEqual(result,sample);assert.ok(Object.isFrozen(result));assert.throws(()=>validate({...sample,unexpected:'secret'}),/SHAPE_INVALID/);});

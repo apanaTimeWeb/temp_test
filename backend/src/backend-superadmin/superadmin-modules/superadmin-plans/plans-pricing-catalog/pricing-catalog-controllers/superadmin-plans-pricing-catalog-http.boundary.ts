@@ -1,16 +1,16 @@
 // RESPONSIBILITY: Candidate HTTP boundary for owner-local Plans queries and mutations.
 // Bound only by an approved host; authentication is repeated inside existing DB-backed services.
-import type {ApiResponse} from '../../../../../core/types/api-response.types.ts';
-import {apiFailure} from '../../../../../core/http/services/core-api-error.service.ts';
-import {newRequestId,CorePlatformRequestService} from '../../../../../core/http/services/core-platform-request.service.ts';
-import type {SuperadminPlansPricingCatalogActivationService} from '../pricing-catalog-services/superadmin-plans-pricing-catalog-activation.service.ts';
-import type {SuperadminPlansPricingCatalogQueryActivationService} from '../pricing-catalog-services/superadmin-plans-pricing-catalog-query-activation.service.ts';
-import type {PlanSnapshot} from '../pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts';
-import {parsePlanWireDraft,parsePlanIfMatch,parsePlanReadProjection} from '../pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts';
-import {mapPlanSnapshotToDomain} from '../pricing-catalog-mappers/superadmin-plans-pricing-catalog-pricing-plan.mapper.ts';
-import {mapPricingPlansToRagMarkdown} from '../pricing-catalog-mappers/superadmin-plans-pricing-catalog-rag.mapper.ts';
-import {uuid} from '../pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts';
-import {parseNumberedPage} from '../../../../../core/utils/pagination.utils.ts';
+import type {ApiResponse} from '@/core/types/api-response.types.js';
+import {apiFailure} from '@/core/http/services/core-api-error.service.js';
+import {newRequestId,CorePlatformRequestService} from '@/core/http/services/core-platform-request.service.js';
+import type {SuperadminPlansPricingCatalogActivationService} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-activation.service.js';
+import type {SuperadminPlansPricingCatalogQueryActivationService} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-query-activation.service.js';
+import type {PlanSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
+import {parsePlanWireDraft,parsePlanIfMatch,parsePlanReadProjection} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.js';
+import {mapPlanSnapshotToDomain} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-mappers/superadmin-plans-pricing-catalog-pricing-plan.mapper.js';
+import {mapPricingPlansToRagMarkdown} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-mappers/superadmin-plans-pricing-catalog-rag.mapper.js';
+import {uuid} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
+import {parseNumberedPage} from '@/core/utils/pagination.utils.js';
 interface Headers {readonly authorization:unknown;readonly peerIp:unknown;readonly idempotencyKey?:unknown;readonly ifMatch?:unknown}
 interface HttpResult {readonly statusCode:number;readonly headers:Readonly<Record<string,string>>;readonly body:ApiResponse<unknown>|string}
 const headerKey=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;

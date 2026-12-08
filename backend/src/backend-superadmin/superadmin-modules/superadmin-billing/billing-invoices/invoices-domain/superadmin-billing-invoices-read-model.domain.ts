@@ -1,8 +1,8 @@
-import { SUPERADMIN_BILLING_INVOICES_LIMITS } from '../invoices-constants/superadmin-billing-invoices-constants.ts';
+import { SUPERADMIN_BILLING_INVOICES_LIMITS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
 import type {
   SuperadminBillingInvoiceRecord,
   SuperadminBillingInvoicesKpiSummary,
-} from '../invoices-types/superadmin-billing-invoices-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
 export function computeGstSplit(input: {
   subtotal: number;

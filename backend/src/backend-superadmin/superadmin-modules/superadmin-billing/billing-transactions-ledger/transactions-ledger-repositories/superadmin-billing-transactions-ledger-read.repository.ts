@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { TransactionsLedgerReadPort } from '../contracts/core-contracts.stub.ts';
-import type { SuperadminPaymentTransactionRecord } from '../transactions-ledger-types/superadmin-billing-transactions-ledger-types.ts';
+import type { TransactionsLedgerReadPort } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/contracts/core-contracts.stub.js';
+import type { SuperadminPaymentTransactionRecord } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-types/superadmin-billing-transactions-ledger-types.js';
 
 @Injectable()
 export class SuperadminBillingTransactionsLedgerReadRepository

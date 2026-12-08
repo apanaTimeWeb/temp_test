@@ -1,8 +1,8 @@
-import { SuperadminSubscriptionsOverviewSearchRepository } from '../../overview-repositories/superadmin-subscriptions-overview-search.repository.ts';
+import { SuperadminSubscriptionsOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.repository.js';
 import {
   SUBSCRIPTIONS_OVERVIEW_MOCK_HISTORY,
   SUBSCRIPTIONS_OVERVIEW_MOCK_SCENARIOS,
-} from '../fixtures/mock-scenarios.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-tests/fixtures/mock-scenarios.js';
 
 export function seedSubscriptionsOverviewRepository(
   repository: SuperadminSubscriptionsOverviewSearchRepository,

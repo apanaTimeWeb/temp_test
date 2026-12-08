@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS } from '../overview-constants/superadmin-subscriptions-overview-constants.ts';
+import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
 
 export const SuperadminSubscriptionsOverviewCreateRequestSchema = z
   .object({

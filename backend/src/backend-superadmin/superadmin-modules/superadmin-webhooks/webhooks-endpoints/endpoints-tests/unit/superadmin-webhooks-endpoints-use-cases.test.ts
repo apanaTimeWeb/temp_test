@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminWebhooksEndpointsService } from '../../endpoints-services/superadmin-webhooks-endpoints.service.ts';
+import { SuperadminWebhooksEndpointsService } from '@/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-services/superadmin-webhooks-endpoints.service.js';
 
 test('webhooks-endpoints registers and lists endpoints', () => {
   const service = new SuperadminWebhooksEndpointsService();

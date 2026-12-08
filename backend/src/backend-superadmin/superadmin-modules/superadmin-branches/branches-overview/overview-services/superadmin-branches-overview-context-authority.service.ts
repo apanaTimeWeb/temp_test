@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Branch-specific read authorization derived from trusted tenant request context, not HTTP claims.
 // FLOW: Scope match -> exact operation/resource authorization -> recheck -> minimal actor grant.
-import type {ReadContext,ReadScope} from '../../../../../core/database/tenant-read-transaction.ts';
-import type {BranchDirectoryAuthority} from './superadmin-branches-overview-directory-read.service.ts';
-import {isUuid} from '../overview-domain/superadmin-branches-overview-directory-read.domain.ts';
+import type {ReadContext,ReadScope} from '@/core/database/tenant-read-transaction.js';
+import type {BranchDirectoryAuthority} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-directory-read.service.js';
+import {isUuid} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-directory-read.domain.js';
 export interface BranchReadPermissionPort {authorize(scope:Readonly<ReadScope>,operation:'READ_DIRECTORY'|'READ_DETAIL',branchId?:string):Promise<boolean>}
 export class SuperadminBranchesOverviewContextAuthority implements BranchDirectoryAuthority {
   constructor(private readonly context:ReadContext,private readonly permissions:BranchReadPermissionPort){}

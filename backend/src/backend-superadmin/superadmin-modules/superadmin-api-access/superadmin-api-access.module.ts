@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ApiAccessKeysModule } from './api-access-keys/api-access-keys.module.ts';
+import { ApiAccessKeysModule } from '@/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/api-access-keys.module.js';
 
 @Module({
   imports: [ApiAccessKeysModule],

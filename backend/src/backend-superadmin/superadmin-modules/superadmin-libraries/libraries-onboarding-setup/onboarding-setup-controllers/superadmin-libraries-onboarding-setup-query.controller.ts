@@ -2,10 +2,10 @@
 // FLOW: HTTP GET -> superadmin-libraries-onboarding-setup-query.controller.ts -> OnboardingStateQueryService.
 
 import { Controller, Get, Param, Query, Req, UseGuards, UseFilters } from '@nestjs/common';
-import { CorePlatformJwtGuard } from '../../../../../core/identity/guards/core-platform-jwt.guard.ts';
-import { CoreApiExceptionFilter } from '../../../../../core/http/filters/core-api-exception.filter.ts';
-import { SuperadminLibrariesOnboardingSetupOnboardingStateQueryService } from '../onboarding-setup-services/superadmin-libraries-onboarding-setup-onboarding-state-query.service.ts';
-import type { OnboardingActorContext } from '../onboarding-setup-services/superadmin-libraries-onboarding-setup-authorization.service.ts';
+import { CorePlatformJwtGuard } from '@/core/identity/guards/core-platform-jwt.guard.js';
+import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
+import { SuperadminLibrariesOnboardingSetupOnboardingStateQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-onboarding-state-query.service.js';
+import type { OnboardingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-authorization.service.js';
 
 @Controller('api/v1/superadmin/libraries/onboarding')
 @UseGuards(CorePlatformJwtGuard)

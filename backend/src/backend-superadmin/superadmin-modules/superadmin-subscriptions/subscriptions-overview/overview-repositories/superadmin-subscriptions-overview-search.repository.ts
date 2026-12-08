@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { OverviewQueryStoragePort } from '../contracts/core-contracts.stub.ts';
+import type { OverviewQueryStoragePort } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/contracts/core-contracts.stub.js';
 import type {
   SuperadminSubscriptionHistoryEntry,
   SuperadminSubscriptionViewRecord,
-} from '../overview-types/superadmin-subscriptions-overview-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
 @Injectable()
 export class SuperadminSubscriptionsOverviewSearchRepository

@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { SuperadminFeaturesTenantOverridesController } from './tenant-overrides-controllers/superadmin-features-tenant-overrides.controller.ts';
-import { SuperadminFeaturesTenantOverridesSearchRepository } from './tenant-overrides-repositories/superadmin-features-tenant-overrides-search.repository.ts';
-import { SuperadminFeaturesTenantOverridesQueryService } from './tenant-overrides-services/superadmin-features-tenant-overrides-query.service.ts';
+import { SuperadminFeaturesTenantOverridesController } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-controllers/superadmin-features-tenant-overrides.controller.js';
+import { SuperadminFeaturesTenantOverridesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-repositories/superadmin-features-tenant-overrides-search.repository.js';
+import { SuperadminFeaturesTenantOverridesQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-services/superadmin-features-tenant-overrides-query.service.js';
 
 @Module({
   controllers: [SuperadminFeaturesTenantOverridesController],

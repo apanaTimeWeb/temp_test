@@ -2,12 +2,12 @@ import { Body, Controller, Headers, Param, Patch, Post, Put } from '@nestjs/comm
 import {
   SUPERADMIN_BILLING_INVOICES_PERMISSIONS,
   SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX,
-} from '../invoices-constants/superadmin-billing-invoices-constants.ts';
-import { SuperadminBillingInvoicesCreditNoteIssueService } from '../invoices-services/superadmin-billing-invoices-credit-note-issue.service.ts';
-import { SuperadminBillingInvoicesInvoiceCreateService } from '../invoices-services/superadmin-billing-invoices-invoice-create.service.ts';
-import { SuperadminBillingInvoicesInvoiceUpdateService } from '../invoices-services/superadmin-billing-invoices-invoice-update.service.ts';
-import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateService } from '../invoices-services/superadmin-billing-invoices-payment-failure-policy-update.service.ts';
-import type { SuperadminBillingActorContext } from '../invoices-types/superadmin-billing-invoices-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
+import { SuperadminBillingInvoicesCreditNoteIssueService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-credit-note-issue.service.js';
+import { SuperadminBillingInvoicesInvoiceCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-create.service.js';
+import { SuperadminBillingInvoicesInvoiceUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-update.service.js';
+import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-payment-failure-policy-update.service.js';
+import type { SuperadminBillingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
 @Controller(SUPERADMIN_BILLING_INVOICES_ROUTE_PREFIX)
 export class SuperadminBillingInvoicesCommandController {

@@ -1,6 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import { z } from 'zod';
-import { SuperadminApiRateLimitsPolicyRepository } from '../policy-repositories/superadmin-api-rate-limits-policy.repository.ts';
+import { SuperadminApiRateLimitsPolicyRepository } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-repositories/superadmin-api-rate-limits-policy.repository.js';
 
 export const ApiRateLimitPolicySchema = z
   .object({

@@ -1,4 +1,4 @@
-import type { QuotaRequestRecord } from '../../quota-requests-types/superadmin-usage-quota-requests-types.ts';
+import type { QuotaRequestRecord } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
 
 export const USAGE_QUOTA_REQUESTS_MOCK_SCENARIOS: readonly QuotaRequestRecord[] = [
   {

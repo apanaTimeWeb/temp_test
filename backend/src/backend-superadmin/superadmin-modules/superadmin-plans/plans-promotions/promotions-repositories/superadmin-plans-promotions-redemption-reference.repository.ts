@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Owner-local authoritative reference evidence for Plans metadata lifecycle.
 // Caller MUST hold the parent row FOR UPDATE; the foreign key serializes new references until commit.
 // Conservative: all references count, including historical rows. Missing/unknown schema is not zero.
-import {databaseName,invariant,uuid} from '../../../../../core/database/database-policy.ts';
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
 interface ReferenceTransaction {
  readonly queryRunner?:{readonly isTransactionActive:boolean}|null;
  query(sql:string,parameters?:unknown[]):Promise<unknown>;

@@ -4,7 +4,7 @@ import {
   SUPERADMIN_BILLING_INVOICES_LIMITS,
   SUPERADMIN_BILLING_INVOICE_STATUSES,
   SUPERADMIN_BILLING_TAX_TYPES,
-} from '../invoices-constants/superadmin-billing-invoices-constants.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
 
 export const SuperadminBillingInvoicesCreateRequestSchema = z
   .object({

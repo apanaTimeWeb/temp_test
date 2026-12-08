@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { SuperadminSystemHealthOverviewController } from './health-overview-controllers/superadmin-system-health-overview.controller.ts';
-import { SuperadminSystemHealthOverviewService } from './health-overview-services/superadmin-system-health-overview.service.ts';
+import { SuperadminSystemHealthOverviewController } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-controllers/superadmin-system-health-overview.controller.js';
+import { SuperadminSystemHealthOverviewService } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-services/superadmin-system-health-overview.service.js';
 
 @Module({
   controllers: [SuperadminSystemHealthOverviewController],

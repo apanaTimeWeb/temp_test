@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Conditional owner-local persistence; no registration or operational authority.
 import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
-import { ImmutableBaseEntity } from '../../../../../core/entities/immutable-base.entity.js';
+import { ImmutableBaseEntity } from '@/core/entities/immutable-base.entity.js';
 /**
  * Conditional owner-local persistence; no registration or operational authority.
  * Maps persistence table `superadmin_support_ticket_escalations`.

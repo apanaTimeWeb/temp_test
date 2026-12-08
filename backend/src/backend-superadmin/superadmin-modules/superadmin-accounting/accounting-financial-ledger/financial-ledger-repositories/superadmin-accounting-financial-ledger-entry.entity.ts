@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Sole owner of platform SaaS entry; separate from operational TENANT_DB ledger.
 import {Entity, Column, Check, Index, ManyToOne, JoinColumn} from 'typeorm';
-import {ImmutableBaseEntity} from '../../../../../core/entities/immutable-base.entity.js';
+import {ImmutableBaseEntity} from '@/core/entities/immutable-base.entity.js';
 
 /**
  * Sole owner of platform SaaS entry; separate from operational TENANT_DB ledger.

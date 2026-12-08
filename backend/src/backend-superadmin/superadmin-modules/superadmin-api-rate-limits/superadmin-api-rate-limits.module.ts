@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ApiRateLimitsPolicyModule } from './api-rate-limits-policy/api-rate-limits-policy.module.ts';
+import { ApiRateLimitsPolicyModule } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/api-rate-limits-policy.module.js';
 
 @Module({
   imports: [ApiRateLimitsPolicyModule],

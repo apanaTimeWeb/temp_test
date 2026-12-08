@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { RestoreOperationsModule } from './restore-operations/restore-operations.module.ts';
+import { RestoreOperationsModule } from '@/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/restore-operations.module.js';
 
 @Module({
   imports: [RestoreOperationsModule],

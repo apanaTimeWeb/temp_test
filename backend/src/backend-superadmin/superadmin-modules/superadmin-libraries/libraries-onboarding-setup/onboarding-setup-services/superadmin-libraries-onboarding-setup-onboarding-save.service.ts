@@ -2,16 +2,16 @@
 // FLOW: CommandController -> superadmin-libraries-onboarding-setup-onboarding-save.service.ts -> WritePort.
 
 import { Injectable, HttpStatus } from '@nestjs/common';
-import { OnboardingSaveRequestSchema } from '../onboarding-setup-dto/superadmin-libraries-onboarding-setup-onboarding-save-request.dto.ts';
-import type { OnboardingSetupDomainRecord } from '../onboarding-setup-types/superadmin-libraries-onboarding-setup-types.ts';
-import type { SuperadminLibrariesOnboardingSetupCommandResponseDto } from '../onboarding-setup-dto/superadmin-libraries-onboarding-setup-command-response.dto.ts';
-import { mapOnboardingStateToResponseDto } from '../onboarding-setup-mappers/superadmin-libraries-onboarding-setup-response.mapper.ts';
+import { OnboardingSaveRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-dto/superadmin-libraries-onboarding-setup-onboarding-save-request.dto.js';
+import type { OnboardingSetupDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-types/superadmin-libraries-onboarding-setup-types.js';
+import type { SuperadminLibrariesOnboardingSetupCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-dto/superadmin-libraries-onboarding-setup-command-response.dto.js';
+import { mapOnboardingStateToResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-mappers/superadmin-libraries-onboarding-setup-response.mapper.js';
 import {
   SuperadminLibrariesOnboardingSetupAuthorizationService,
   type OnboardingActorContext,
-} from './superadmin-libraries-onboarding-setup-authorization.service.ts';
-import { SuperadminLibrariesOnboardingSetupException } from '../onboarding-setup-exceptions/superadmin-libraries-onboarding-setup-exceptions.ts';
-import { SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_CONSTANTS } from '../onboarding-setup-constants/superadmin-libraries-onboarding-setup-constants.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-authorization.service.js';
+import { SuperadminLibrariesOnboardingSetupException } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-exceptions/superadmin-libraries-onboarding-setup-exceptions.js';
+import { SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-constants/superadmin-libraries-onboarding-setup-constants.js';
 
 export interface OnboardingStateWritePort {
   saveStep(actorId: string, idempotencyKey: string, payload: unknown): Promise<OnboardingSetupDomainRecord>;

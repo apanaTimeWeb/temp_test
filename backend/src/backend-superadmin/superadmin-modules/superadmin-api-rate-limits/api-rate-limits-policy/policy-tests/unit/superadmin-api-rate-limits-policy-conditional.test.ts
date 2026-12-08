@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SuperadminApiRateLimitsPolicyCreateConditionalPolicy1796477700004 as Migration } from '../../policy-migrations/1796477700004-SuperadminApiRateLimitsPolicy-CreateConditionalPolicy.ts';
-import { validateRatePolicy as validate } from '../../policy-domain/superadmin-api-rate-limits-policy-metadata.domain.ts';
+import { SuperadminApiRateLimitsPolicyCreateConditionalPolicy1796477700004 as Migration } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-migrations/1796477700004-SuperadminApiRateLimitsPolicy-CreateConditionalPolicy.js';
+import { validateRatePolicy as validate } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-domain/superadmin-api-rate-limits-policy-metadata.domain.js';
 function runner(active:boolean,fail?:string) {
   const calls:string[]=[];
   return {calls,q:{isTransactionActive:active,query:async(sql:string)=>{calls.push(sql);if(fail && sql.includes(fail))throw Error('mock failure');}}};

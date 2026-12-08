@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminSecurityActiveSessionsService } from '../../active-sessions-services/superadmin-security-active-sessions.service.ts';
+import { SuperadminSecurityActiveSessionsService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-services/superadmin-security-active-sessions.service.js';
 
 test('security-active-sessions lists and revokes sessions', () => {
   const service = new SuperadminSecurityActiveSessionsService();

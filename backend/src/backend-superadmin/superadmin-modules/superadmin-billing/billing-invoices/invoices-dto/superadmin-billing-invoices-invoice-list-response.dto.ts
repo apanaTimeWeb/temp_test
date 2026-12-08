@@ -1,7 +1,7 @@
 import type {
   SuperadminBillingInvoiceRecord,
   SuperadminBillingInvoicesKpiSummary,
-} from '../invoices-types/superadmin-billing-invoices-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
 export class SuperadminBillingInvoicesInvoiceListResponseDto {
   declare items: readonly SuperadminBillingInvoiceRecord[];

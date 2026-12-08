@@ -1,7 +1,7 @@
 import type {
   QuotaRequestRecord,
   QuotaRequestsKpiSummary,
-} from '../quota-requests-types/superadmin-usage-quota-requests-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
 
 export class SuperadminUsageQuotaRequestsQuotaRequestListResponseDto {
   declare items: readonly QuotaRequestRecord[];

@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Conditional owner-local tenant persistence primitives, never directly exposed to HTTP.
 // FLOW: Existing trusted transaction -> boundary check -> lock/CAS -> row validation; host must stage durable audit/outbox/idempotency before commit.
 import {randomUUID} from 'node:crypto';
-import {isUuid,isDatabaseName,own,mapDirectoryRow,type BranchDirectoryEntry} from '../overview-domain/superadmin-branches-overview-directory-read.domain.ts';
-import {createCommand,editCommand,transferCommand,editableStatus,type Profile} from '../overview-domain/superadmin-branches-overview-commands.domain.ts';
-import type {BranchReadBoundary,BranchReadQuery} from './superadmin-branches-overview-directory-read.repository.ts';
+import {isUuid,isDatabaseName,own,mapDirectoryRow,type BranchDirectoryEntry} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-directory-read.domain.js';
+import {createCommand,editCommand,transferCommand,editableStatus,type Profile} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-commands.domain.js';
+import type {BranchReadBoundary,BranchReadQuery} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-directory-read.repository.js';
 export interface BranchMutationTransaction extends BranchReadQuery {readonly isTransactionActive:boolean;}
 const columns='id::text AS id,gym_id::text AS gym_id,code,name,city,status,revision,capacity';
 const guard="gym_id=$1::uuid AND current_database()=$2 AND current_setting('library.tenant_database',true)=$2 AND current_setting('library.master_database',true)=$3 AND current_setting('library.tenant_id',true)=$1::uuid::text";

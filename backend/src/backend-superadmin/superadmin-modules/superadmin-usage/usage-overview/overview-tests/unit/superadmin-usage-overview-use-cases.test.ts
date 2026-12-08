@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createUsageOverviewHarness } from '../harness/usage-overview.harness.ts';
+import { createUsageOverviewHarness } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-tests/harness/usage-overview.harness.js';
 
 test('usage-overview lists 12-resource records, computes system aggregates, detail, and RAG output', async () => {
   const { listQuery, detailQuery, summaryQuery, actor } = createUsageOverviewHarness();

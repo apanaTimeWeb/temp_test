@@ -2,8 +2,8 @@
 // FLOW: QueryController -> superadmin-branches-overview-filter.dto.ts -> BranchDirectoryQueryService.
 
 import { z } from 'zod';
-import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '../overview-constants/superadmin-branches-overview-constants.ts';
-import type { BranchOperatingStatus } from '../overview-types/superadmin-branches-overview-types.ts';
+import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-constants/superadmin-branches-overview-constants.js';
+import type { BranchOperatingStatus } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-types/superadmin-branches-overview-types.js';
 
 export const BranchDirectoryFilterSchema = z
   .object({

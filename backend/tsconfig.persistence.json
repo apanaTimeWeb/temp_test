@@ -8,6 +8,12 @@
     "emitDecoratorMetadata": true,
     "esModuleInterop": true,
     "noEmitOnError": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    },
     "rootDir": "src",
     "outDir": "dist",
     "types": [

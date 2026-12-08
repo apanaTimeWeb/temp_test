@@ -1,7 +1,7 @@
 import type {
   SuperadminSubscriptionViewRecord,
   SuperadminSubscriptionsKpiSummary,
-} from '../overview-types/superadmin-subscriptions-overview-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
 export class SuperadminSubscriptionsOverviewSubscriptionListResponseDto {
   declare items: readonly SuperadminSubscriptionViewRecord[];

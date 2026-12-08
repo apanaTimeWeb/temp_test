@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminSettingsGeneralService } from '../../general-services/superadmin-settings-general.service.ts';
+import { SuperadminSettingsGeneralService } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-services/superadmin-settings-general.service.js';
 
 test('settings-general validates currency/timezone and updates config', () => {
   const service = new SuperadminSettingsGeneralService();

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createBillingInvoicesHarness } from '../harness/billing-invoices.harness.ts';
+import { createBillingInvoicesHarness } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/harness/billing-invoices.harness.js';
 
 test('billing-invoices lists 8 seeded invoices, computes KPIs, detail ledger entries, and RAG output', async () => {
   const { orchestrator, superadminActor } = createBillingInvoicesHarness();

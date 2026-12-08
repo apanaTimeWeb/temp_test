@@ -1,17 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS } from '../tenant-overrides-constants/superadmin-features-tenant-overrides-constants.ts';
-import { SuperadminTenantModuleOverrideSaveSchema } from '../tenant-overrides-dto/superadmin-features-tenant-overrides-save-request.dto.ts';
+import { SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-constants/superadmin-features-tenant-overrides-constants.js';
+import { SuperadminTenantModuleOverrideSaveSchema } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-dto/superadmin-features-tenant-overrides-save-request.dto.js';
 import {
   SuperadminTenantOverridesForbiddenException,
   SuperadminTenantOverridesNotFoundException,
   SuperadminTenantOverridesValidationException,
-} from '../tenant-overrides-exceptions/superadmin-features-tenant-overrides-exceptions.ts';
-import { SuperadminFeaturesTenantOverridesSearchRepository } from '../tenant-overrides-repositories/superadmin-features-tenant-overrides-search.repository.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-exceptions/superadmin-features-tenant-overrides-exceptions.js';
+import { SuperadminFeaturesTenantOverridesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-repositories/superadmin-features-tenant-overrides-search.repository.js';
 import type {
   TenantModuleOverrideRecord,
   TenantOverridesActorContext,
-} from '../tenant-overrides-types/superadmin-features-tenant-overrides-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-types/superadmin-features-tenant-overrides-types.js';
 
 @Injectable()
 export class SuperadminFeaturesTenantOverridesQueryService {

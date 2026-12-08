@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { OutstandingRevenueReadPort } from '../contracts/core-contracts.stub.ts';
-import type { OutstandingRevenueBucketRecord } from '../outstanding-revenue-reports-types/superadmin-billing-outstanding-revenue-reports-types.ts';
+import type { OutstandingRevenueReadPort } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/contracts/core-contracts.stub.js';
+import type { OutstandingRevenueBucketRecord } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-types/superadmin-billing-outstanding-revenue-reports-types.js';
 
 @Injectable()
 export class SuperadminBillingOutstandingRevenueReportsReadRepository

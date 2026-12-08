@@ -1,10 +1,10 @@
 // RESPONSIBILITY: Maps BranchOverviewDomainRecord into canonical API response envelopes (Rule 28 & Rule 94).
 // FLOW: Query/CommandService -> superadmin-branches-overview-response.mapper.ts -> ApiSuccess envelope.
 
-import type { BranchOverviewDomainRecord } from '../overview-types/superadmin-branches-overview-types.ts';
-import type { StandalonePaginationMeta } from '../contracts/core-contracts.stub.ts';
-import type { SuperadminBranchesOverviewBranchDirectoryResponseDto } from '../overview-dto/superadmin-branches-overview-branch-directory-response.dto.ts';
-import type { SuperadminBranchesOverviewCommandResponseDto } from '../overview-dto/superadmin-branches-overview-command-response.dto.ts';
+import type { BranchOverviewDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-types/superadmin-branches-overview-types.js';
+import type { StandalonePaginationMeta } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/contracts/core-contracts.stub.js';
+import type { SuperadminBranchesOverviewBranchDirectoryResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-directory-response.dto.js';
+import type { SuperadminBranchesOverviewCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-command-response.dto.js';
 
 export function mapBranchDirectoryResponse(
   items: readonly BranchOverviewDomainRecord[],

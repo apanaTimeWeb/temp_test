@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Authorized quota review preparation; no transaction, charge or persistence activation.
-import {previewQuotaReview,type PendingQuotaSnapshot,type AuthoritativeQuotaSnapshot,type ReviewProposal,type ReviewPreview} from '../quota-requests-domain/superadmin-usage-quota-requests-review-preview.domain.ts';
-import {quotaResources} from '../quota-requests-domain/superadmin-usage-quota-requests-candidate.domain.ts';
+import {previewQuotaReview,type PendingQuotaSnapshot,type AuthoritativeQuotaSnapshot,type ReviewProposal,type ReviewPreview} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-domain/superadmin-usage-quota-requests-review-preview.domain.js';
+import {quotaResources} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-domain/superadmin-usage-quota-requests-candidate.domain.js';
 export interface QuotaReviewReadPort {
   authorize(libraryId:string,requestId:string,decision:ReviewProposal['decision']):Promise<{libraryId:string;actorId:string}|null>;
   readPending(libraryId:string,requestId:string):Promise<PendingQuotaSnapshot|null>;

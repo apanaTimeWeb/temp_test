@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { SuperadminNotificationsTemplatesController } from './templates-controllers/superadmin-notifications-templates.controller.ts';
-import { SuperadminNotificationsTemplatesRepository } from './templates-repositories/superadmin-notifications-templates.repository.ts';
-import { SuperadminNotificationsTemplatesService } from './templates-services/superadmin-notifications-templates.service.ts';
+import { SuperadminNotificationsTemplatesController } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-controllers/superadmin-notifications-templates.controller.js';
+import { SuperadminNotificationsTemplatesRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-repositories/superadmin-notifications-templates.repository.js';
+import { SuperadminNotificationsTemplatesService } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-services/superadmin-notifications-templates.service.js';
 
 @Module({
   controllers: [SuperadminNotificationsTemplatesController],

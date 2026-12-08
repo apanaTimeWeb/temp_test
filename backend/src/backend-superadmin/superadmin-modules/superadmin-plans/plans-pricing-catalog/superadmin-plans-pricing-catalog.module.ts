@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Explicit owner-local Nest registration; no default or implicit runtime activation.
 import {Module,type DynamicModule} from '@nestjs/common';
-import type {VerifiedPlatformIdentityPort} from '../../../../core/authorization/services/core-platform-command-policy.service.ts';
-import {CorePlatformJwtGuard,PLATFORM_IDENTITY} from '../../../../core/identity/guards/core-platform-jwt.guard.ts';
-import {CoreApiExceptionFilter} from '../../../../core/http/filters/core-api-exception.filter.ts';
-import {SuperadminPlansPricingCatalogHttpBoundary} from './pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts';
-import {SuperadminPlansPricingCatalogQueryController} from './pricing-catalog-controllers/superadmin-plans-pricing-catalog-query.controller.ts';
-import {SuperadminPlansPricingCatalogCommandController} from './pricing-catalog-controllers/superadmin-plans-pricing-catalog-command.controller.ts';
+import type {VerifiedPlatformIdentityPort} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import {CorePlatformJwtGuard,PLATFORM_IDENTITY} from '@/core/identity/guards/core-platform-jwt.guard.js';
+import {CoreApiExceptionFilter} from '@/core/http/filters/core-api-exception.filter.js';
+import {SuperadminPlansPricingCatalogHttpBoundary} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.js';
+import {SuperadminPlansPricingCatalogQueryController} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-query.controller.js';
+import {SuperadminPlansPricingCatalogCommandController} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-command.controller.js';
 @Module({})
 export class SuperadminPlansPricingCatalogModule {
  static register(boundary:SuperadminPlansPricingCatalogHttpBoundary,identity:VerifiedPlatformIdentityPort):DynamicModule{return {module:SuperadminPlansPricingCatalogModule,controllers:[SuperadminPlansPricingCatalogQueryController,SuperadminPlansPricingCatalogCommandController],providers:[{provide:SuperadminPlansPricingCatalogHttpBoundary,useValue:boundary},{provide:PLATFORM_IDENTITY,useValue:identity},CorePlatformJwtGuard,CoreApiExceptionFilter]};}

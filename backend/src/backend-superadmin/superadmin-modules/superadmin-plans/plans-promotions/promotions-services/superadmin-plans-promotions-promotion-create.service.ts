@@ -2,11 +2,11 @@
 // FLOW: CommandController -> superadmin-plans-promotions-promotion-create.service.ts -> ActivationService.
 
 import { Injectable, HttpStatus } from '@nestjs/common';
-import type { StandalonePlatformActorContext } from '../contracts/core-contracts.stub.ts';
-import { PromotionCreateRequestSchema } from '../promotions-dto/superadmin-plans-promotions-promotion-create-request.dto.ts';
-import { SuperadminPlansPromotionsAuthorizationService } from './superadmin-plans-promotions-authorization.service.ts';
-import { SuperadminPlansPromotionsException } from '../promotions-exceptions/superadmin-plans-promotions-exceptions.ts';
-import { SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS } from '../promotions-constants/superadmin-plans-promotions-constants.ts';
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/contracts/core-contracts.stub.js';
+import { PromotionCreateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-dto/superadmin-plans-promotions-promotion-create-request.dto.js';
+import { SuperadminPlansPromotionsAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-authorization.service.js';
+import { SuperadminPlansPromotionsException } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-exceptions/superadmin-plans-promotions-exceptions.js';
+import { SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-constants/superadmin-plans-promotions-constants.js';
 
 export interface PromotionCreateExecutor {
   create(context: StandalonePlatformActorContext, idempotencyKey: string, input: unknown): Promise<unknown>;

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Persist an internally authorized balanced journal using the host-owned transaction.
 import {randomUUID} from 'node:crypto';
 import type {EntityManager} from 'typeorm';
-import {snapshotJournal,type LedgerJournal} from '../financial-ledger-domain/superadmin-accounting-financial-ledger-journal.domain.js';
+import {snapshotJournal,type LedgerJournal} from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-domain/superadmin-accounting-financial-ledger-journal.domain.js';
 export class SuperadminAccountingFinancialLedgerWriteRepository {
  async insert(manager:EntityManager,input:LedgerJournal):Promise<{id:string;revision:number}>{
   if(manager.queryRunner?.isTransactionActive!==true)throw Error('ACCOUNTING.LEDGER.TRANSACTION_REQUIRED');

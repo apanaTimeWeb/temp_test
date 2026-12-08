@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validateMetadata as validate } from '../../library-configuration-domain/superadmin-settings-library-configuration-library-configuration-default-metadata.domain.ts';
-import { SuperadminSettingsLibraryConfigurationCreateConditionalDefaults1796477900003 as Migration } from '../../library-configuration-migrations/1796477900003-SuperadminSettingsLibraryConfiguration-CreateConditionalDefaults.ts';
+import { validateMetadata as validate } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-domain/superadmin-settings-library-configuration-library-configuration-default-metadata.domain.js';
+import { SuperadminSettingsLibraryConfigurationCreateConditionalDefaults1796477900003 as Migration } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-migrations/1796477900003-SuperadminSettingsLibraryConfiguration-CreateConditionalDefaults.js';
 const sample={"appName":"Library OS","primaryColor":"#FACC15","secondaryColor":"#112233","gracePeriodDays":5,"penaltyMinorPerDay":null,"currency":"INR","enableLateFees":false,"daysBefore":10,"enableAutoSuspend":false,"enableAutoRestore":false,"upiIdentifierRef":null,"acceptCash":true,"acceptUpi":false,"acceptCard":false,"acceptBank":false,"libraryName":"Library OS","libraryTimezone":"Asia/Kolkata","revision":0};
 function runner(active:boolean,fail=false){const sql:string[]=[];return {sql,q:{isTransactionActive:active,query:async(s:string)=>{sql.push(s);if(fail&&s.includes('Refusing to remove nonempty'))throw Error('nonempty');}}};}
 test('accepts only the documented candidate metadata shape',()=>{const result=validate(sample);assert.deepEqual(result,sample);assert.ok(Object.isFrozen(result));assert.throws(()=>validate({...sample,unexpected:'secret'}),/SHAPE_INVALID/);});

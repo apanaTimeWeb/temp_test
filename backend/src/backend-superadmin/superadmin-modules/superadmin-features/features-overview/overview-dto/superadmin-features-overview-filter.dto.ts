@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SUPERADMIN_FEATURE_CATEGORIES } from '../overview-constants/superadmin-features-overview-constants.ts';
+import { SUPERADMIN_FEATURE_CATEGORIES } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-constants.js';
 
 export const SuperadminFeaturesOverviewFilterSchema = z.object({
   search: z.string().trim().max(120).optional(),

@@ -1,12 +1,12 @@
 // RESPONSIBILITY: Maps PromotionDomainRecord into canonical API response DTOs and envelopes (Rule 28 & Rule 89).
 // FLOW: Query/CommandService -> superadmin-plans-promotions-response.mapper.ts -> ResponseDto.
 
-import type { PromotionDomainRecord } from '../promotions-types/superadmin-plans-promotions-types.ts';
-import type { StandalonePaginationMeta } from '../contracts/core-contracts.stub.ts';
+import type { PromotionDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-types/superadmin-plans-promotions-types.js';
+import type { StandalonePaginationMeta } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/contracts/core-contracts.stub.js';
 import type {
   SuperadminPlansPromotionsPromotionItemResponseDto,
   SuperadminPlansPromotionsPromotionListResponseDto,
-} from '../promotions-dto/superadmin-plans-promotions-promotion-list-response.dto.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-dto/superadmin-plans-promotions-promotion-list-response.dto.js';
 
 /**
  * Maps a domain promotion record to its public HTTP response item DTO.

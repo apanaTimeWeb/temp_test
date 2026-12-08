@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminSettingsBrandingService } from '../../branding-services/superadmin-settings-branding.service.ts';
+import { SuperadminSettingsBrandingService } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-services/superadmin-settings-branding.service.js';
 
 test('settings-branding validates hex colors and updates state', () => {
   const service = new SuperadminSettingsBrandingService();

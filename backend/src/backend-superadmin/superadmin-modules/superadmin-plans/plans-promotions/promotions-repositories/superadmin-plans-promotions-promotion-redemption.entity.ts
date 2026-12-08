@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Owner-local conditional metadata; not operational authority.
 import { Entity, Column, Check, Unique, Index, ManyToOne, JoinColumn } from 'typeorm';
-import { ImmutableBaseEntity } from '../../../../../core/entities/immutable-base.entity.js';
+import { ImmutableBaseEntity } from '@/core/entities/immutable-base.entity.js';
 /**
  * Owner-local conditional metadata; not operational authority.
  * Maps persistence table `superadmin_plans_promotion_redemptions`.

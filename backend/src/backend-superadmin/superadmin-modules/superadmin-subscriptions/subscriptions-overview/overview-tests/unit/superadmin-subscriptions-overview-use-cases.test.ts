@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createSubscriptionsOverviewHarness } from '../harness/subscriptions-overview.harness.ts';
+import { createSubscriptionsOverviewHarness } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-tests/harness/subscriptions-overview.harness.js';
 
 test('subscriptions-overview lists 8 seeded states, filters, summarizes KPIs, and emits RAG output', async () => {
   const { orchestrator, superadminActor } = createSubscriptionsOverviewHarness();

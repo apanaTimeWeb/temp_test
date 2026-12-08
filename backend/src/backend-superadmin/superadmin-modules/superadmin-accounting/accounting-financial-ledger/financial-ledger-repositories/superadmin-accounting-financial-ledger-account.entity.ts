@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Sole owner of platform SaaS account; separate from operational TENANT_DB ledger.
 import {Entity, Column, Check, Unique, Index, ManyToOne, OneToMany, JoinColumn} from 'typeorm';
-import {BaseMasterEntity} from '../../../../../core/entities/base-master.entity.js';
+import {BaseMasterEntity} from '@/core/entities/base-master.entity.js';
 
 /**
  * Sole owner of platform SaaS account; separate from operational TENANT_DB ledger.

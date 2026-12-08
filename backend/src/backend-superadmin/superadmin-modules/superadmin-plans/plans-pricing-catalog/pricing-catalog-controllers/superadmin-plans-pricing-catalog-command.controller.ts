@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Nest CQRS mutation routes; preserves durable status, headers and response body.
 import {Body,Controller,Inject,Param,Post,Put,Req,Res,UseGuards,UseFilters} from '@nestjs/common';
-import {CorePlatformJwtGuard} from '../../../../../core/identity/guards/core-platform-jwt.guard.ts';
-import {CoreApiExceptionFilter} from '../../../../../core/http/filters/core-api-exception.filter.ts';
-import {SuperadminPlansPricingCatalogHttpBoundary} from './superadmin-plans-pricing-catalog-http.boundary.ts';
+import {CorePlatformJwtGuard} from '@/core/identity/guards/core-platform-jwt.guard.js';
+import {CoreApiExceptionFilter} from '@/core/http/filters/core-api-exception.filter.js';
+import {SuperadminPlansPricingCatalogHttpBoundary} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.js';
 type Request={headers:Record<string,unknown>;socket:{remoteAddress?:string}};
 type Response={setHeader(name:string,value:string):void;status(code:number):{json(body:unknown):void}};
 function headers(req:Request){return {authorization:req.headers.authorization,peerIp:req.socket.remoteAddress,idempotencyKey:req.headers['idempotency-key'],ifMatch:req.headers['if-match']};}

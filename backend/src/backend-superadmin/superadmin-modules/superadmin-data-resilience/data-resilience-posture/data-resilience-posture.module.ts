@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { SuperadminDataResilienceController } from './posture-controllers/superadmin-data-resilience.controller.ts';
-import { SuperadminDataResilienceRepository } from './posture-repositories/superadmin-data-resilience.repository.ts';
-import { SuperadminDataResilienceService } from './posture-services/superadmin-data-resilience.service.ts';
+import { SuperadminDataResilienceController } from '@/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-posture/posture-controllers/superadmin-data-resilience.controller.js';
+import { SuperadminDataResilienceRepository } from '@/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-posture/posture-repositories/superadmin-data-resilience.repository.js';
+import { SuperadminDataResilienceService } from '@/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-posture/posture-services/superadmin-data-resilience.service.js';
 
 @Module({
   controllers: [SuperadminDataResilienceController],

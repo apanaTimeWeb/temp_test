@@ -1,17 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import { SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS } from '../quota-requests-constants/superadmin-usage-quota-requests-constants.ts';
-import { SuperadminUsageQuotaRequestApproveSchema } from '../quota-requests-dto/superadmin-usage-quota-requests-quota-request-approve-request.dto.ts';
+import { SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-constants/superadmin-usage-quota-requests-constants.js';
+import { SuperadminUsageQuotaRequestApproveSchema } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-dto/superadmin-usage-quota-requests-quota-request-approve-request.dto.js';
 import {
   SuperadminUsageQuotaRequestsConflictException,
   SuperadminUsageQuotaRequestsNotFoundException,
   SuperadminUsageQuotaRequestsValidationException,
-} from '../quota-requests-exceptions/superadmin-usage-quota-requests-exceptions.ts';
-import { SuperadminUsageQuotaRequestsSearchRepository } from '../quota-requests-repositories/superadmin-usage-quota-requests-search.repository.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-exceptions/superadmin-usage-quota-requests-exceptions.js';
+import { SuperadminUsageQuotaRequestsSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-search.repository.js';
 import type {
   QuotaRequestRecord,
   QuotaRequestsActorContext,
-} from '../quota-requests-types/superadmin-usage-quota-requests-types.ts';
-import { SuperadminUsageQuotaRequestsAuthorizationService } from './superadmin-usage-quota-requests-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
+import { SuperadminUsageQuotaRequestsAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-authorization.service.js';
 
 @Injectable()
 export class SuperadminUsageQuotaRequestsQuotaRequestApproveService {

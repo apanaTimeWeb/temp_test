@@ -2,9 +2,9 @@
 // FLOW: Services -> superadmin-libraries-profile-configuration-authorization.service.ts -> fail-closed actor check.
 
 import { Injectable, HttpStatus } from '@nestjs/common';
-import type { StandalonePlatformActorContext } from '../contracts/core-contracts.stub.ts';
-import { SuperadminLibrariesProfileConfigurationException } from '../profile-configuration-exceptions/superadmin-libraries-profile-configuration-exceptions.ts';
-import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS } from '../profile-configuration-constants/superadmin-libraries-profile-configuration-constants.ts';
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/contracts/core-contracts.stub.js';
+import { SuperadminLibrariesProfileConfigurationException } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-exceptions/superadmin-libraries-profile-configuration-exceptions.js';
+import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-constants/superadmin-libraries-profile-configuration-constants.js';
 
 @Injectable()
 export class SuperadminLibrariesProfileConfigurationAuthorizationService {

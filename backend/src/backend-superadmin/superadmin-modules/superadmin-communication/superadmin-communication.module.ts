@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { CommunicationNoticesModule } from './communication-notices/communication-notices.module.ts';
+import { CommunicationNoticesModule } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/communication-notices.module.js';
 
 @Module({
   imports: [CommunicationNoticesModule],

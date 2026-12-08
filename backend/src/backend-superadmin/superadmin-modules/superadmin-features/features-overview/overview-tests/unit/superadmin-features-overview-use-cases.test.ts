@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createFeaturesOverviewHarness } from '../harness/features-overview.harness.ts';
+import { createFeaturesOverviewHarness } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-tests/harness/features-overview.harness.js';
 
 test('features-overview lists modules, toggles platform/plan levels, simulates API guard, and emits RAG', async () => {
   const {

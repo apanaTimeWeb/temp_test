@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { SuperadminDataArchivalRetentionPolicyController } from './retention-policy-controllers/superadmin-data-archival-retention-policy.controller.ts';
-import { SuperadminDataArchivalRetentionPolicyService } from './retention-policy-services/superadmin-data-archival-retention-policy.service.ts';
+import { SuperadminDataArchivalRetentionPolicyController } from '@/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-controllers/superadmin-data-archival-retention-policy.controller.js';
+import { SuperadminDataArchivalRetentionPolicyService } from '@/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-services/superadmin-data-archival-retention-policy.service.js';
 
 @Module({
   controllers: [SuperadminDataArchivalRetentionPolicyController],

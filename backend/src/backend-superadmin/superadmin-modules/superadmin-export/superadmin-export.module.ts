@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ExportManagementModule } from './export-management/export-management.module.ts';
+import { ExportManagementModule } from '@/backend-superadmin/superadmin-modules/superadmin-export/export-management/export-management.module.js';
 
 @Module({
   imports: [ExportManagementModule],

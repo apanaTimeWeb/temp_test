@@ -2,7 +2,7 @@
 // FLOW: CommandController -> superadmin-branches-overview-branch-update-request.dto.ts -> BranchUpdateService.
 
 import { z } from 'zod';
-import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '../overview-constants/superadmin-branches-overview-constants.ts';
+import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-constants/superadmin-branches-overview-constants.js';
 
 export const BranchUpdateRequestSchema = z
   .object({

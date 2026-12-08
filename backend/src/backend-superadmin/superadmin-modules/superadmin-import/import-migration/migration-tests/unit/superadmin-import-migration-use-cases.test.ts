@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminImportMigrationService } from '../../migration-services/superadmin-import-migration.service.ts';
+import { SuperadminImportMigrationService } from '@/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-services/superadmin-import-migration.service.js';
 
 test('import-migration validates batch and lists batches', () => {
   const service = new SuperadminImportMigrationService();

@@ -2,7 +2,7 @@
 // FLOW: Services/boundaries -> superadmin-plans-pricing-catalog-exceptions.ts -> canonical HTTP status & errorCode.
 
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS } from '../pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.ts';
+import { SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.js';
 
 /**
  * Base typed exception carrying a stable `DOMAIN.ENTITY.REASON` errorCode.

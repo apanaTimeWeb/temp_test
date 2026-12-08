@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Internal draft command; authorization and idempotency precede owner-local persistence.
 import {createHash} from 'node:crypto';
 import type {EntityManager} from 'typeorm';
-import {snapshotInvoiceDraft,type InvoiceDraft} from '../invoices-domain/superadmin-billing-invoices-invoice.domain.js';
-import {SuperadminBillingInvoicesDraftPersistenceError,type DraftAuthorization,type DraftReceipt} from '../invoices-domain/superadmin-billing-invoices-draft-persistence.domain.js';
-import {SuperadminBillingInvoicesWriteRepository} from '../invoices-repositories/superadmin-billing-invoices-write.repository.js';
+import {snapshotInvoiceDraft,type InvoiceDraft} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-invoice.domain.js';
+import {SuperadminBillingInvoicesDraftPersistenceError,type DraftAuthorization,type DraftReceipt} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-draft-persistence.domain.js';
+import {SuperadminBillingInvoicesWriteRepository} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-write.repository.js';
 interface RetryPort {
  run(identity:{actorId:string;scopeKey:string;operation:string;key:string;fingerprint:string},work:(manager:EntityManager)=>Promise<DraftReceipt>):Promise<DraftReceipt>;
 }

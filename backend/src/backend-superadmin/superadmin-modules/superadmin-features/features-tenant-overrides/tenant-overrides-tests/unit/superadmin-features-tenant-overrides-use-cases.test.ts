@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS } from '../../tenant-overrides-constants/superadmin-features-tenant-overrides-constants.ts';
-import { SuperadminFeaturesTenantOverridesSearchRepository } from '../../tenant-overrides-repositories/superadmin-features-tenant-overrides-search.repository.ts';
-import { SuperadminFeaturesTenantOverridesQueryService } from '../../tenant-overrides-services/superadmin-features-tenant-overrides-query.service.ts';
+import { SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-constants/superadmin-features-tenant-overrides-constants.js';
+import { SuperadminFeaturesTenantOverridesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-repositories/superadmin-features-tenant-overrides-search.repository.js';
+import { SuperadminFeaturesTenantOverridesQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-services/superadmin-features-tenant-overrides-query.service.js';
 
 test('features-tenant-overrides saves, lists, and deletes overrides with authz', () => {
   const repo = new SuperadminFeaturesTenantOverridesSearchRepository();

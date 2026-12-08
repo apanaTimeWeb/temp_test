@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import type { SubscriptionSnapshot } from '../overview-domain/superadmin-subscriptions-overview-subscription.domain.ts';
+import type { SubscriptionSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-domain/superadmin-subscriptions-overview-subscription.domain.js';
 import {
   toDisplayBillingCycle,
   toDisplaySubscriptionStatus,
-} from '../overview-domain/superadmin-subscriptions-overview-read-model.domain.ts';
-import type { SuperadminSubscriptionViewRecord } from '../overview-types/superadmin-subscriptions-overview-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-domain/superadmin-subscriptions-overview-read-model.domain.js';
+import type { SuperadminSubscriptionViewRecord } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
 @Injectable()
 export class SuperadminSubscriptionsOverviewSubscriptionMapper {

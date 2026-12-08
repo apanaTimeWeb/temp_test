@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Authorize tenant scope and compose read-only resource snapshots; no invented telemetry.
-import {projectUsage,resourceKeys,type ResourceKey,type MetricSnapshot,type MetricResult} from '../overview-domain/superadmin-usage-overview-metric.domain.ts';
+import {projectUsage,resourceKeys,type ResourceKey,type MetricSnapshot,type MetricResult} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-domain/superadmin-usage-overview-metric.domain.js';
 type MetricContract={unit:string;windowKey:string};
 export interface UsageReadScope {libraryId:string;planId:string;expected:Readonly<Partial<Record<ResourceKey,MetricContract>>>}
 export interface UsageSnapshotPort {

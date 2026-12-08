@@ -2,8 +2,8 @@ import { Controller, Get, Headers } from '@nestjs/common';
 import {
   SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_PERMISSION,
   SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_ROUTE_PREFIX,
-} from '../transactions-ledger-constants/superadmin-billing-transactions-ledger-constants.ts';
-import { SuperadminBillingTransactionsLedgerQueryService } from '../transactions-ledger-services/superadmin-billing-transactions-ledger-query.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-constants/superadmin-billing-transactions-ledger-constants.js';
+import { SuperadminBillingTransactionsLedgerQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-services/superadmin-billing-transactions-ledger-query.service.js';
 
 @Controller(SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_ROUTE_PREFIX)
 export class SuperadminBillingTransactionsLedgerQueryController {

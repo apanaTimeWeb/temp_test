@@ -2,9 +2,9 @@ import { Body, Controller, Delete, Get, Headers, Param, Post, Query } from '@nes
 import {
   SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS,
   SUPERADMIN_FEATURES_TENANT_OVERRIDES_ROUTE_PREFIX,
-} from '../tenant-overrides-constants/superadmin-features-tenant-overrides-constants.ts';
-import { SuperadminFeaturesTenantOverridesQueryService } from '../tenant-overrides-services/superadmin-features-tenant-overrides-query.service.ts';
-import type { TenantOverridesActorContext } from '../tenant-overrides-types/superadmin-features-tenant-overrides-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-constants/superadmin-features-tenant-overrides-constants.js';
+import { SuperadminFeaturesTenantOverridesQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-services/superadmin-features-tenant-overrides-query.service.js';
+import type { TenantOverridesActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-types/superadmin-features-tenant-overrides-types.js';
 
 @Controller(SUPERADMIN_FEATURES_TENANT_OVERRIDES_ROUTE_PREFIX)
 export class SuperadminFeaturesTenantOverridesController {

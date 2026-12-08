@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, Put } from '@nestjs/common';
-import { SuperadminSettingsBrandingService } from '../branding-services/superadmin-settings-branding.service.ts';
+import { SuperadminSettingsBrandingService } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-services/superadmin-settings-branding.service.js';
 
 @Controller('superadmin/settings/branding')
 export class SuperadminSettingsBrandingController {

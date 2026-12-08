@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminSettingsLibraryConfigurationService } from '../../library-configuration-services/superadmin-settings-library-configuration.service.ts';
+import { SuperadminSettingsLibraryConfigurationService } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-services/superadmin-settings-library-configuration.service.js';
 
 test('settings-library-configuration validates and updates defaults', () => {
   const service = new SuperadminSettingsLibraryConfigurationService();

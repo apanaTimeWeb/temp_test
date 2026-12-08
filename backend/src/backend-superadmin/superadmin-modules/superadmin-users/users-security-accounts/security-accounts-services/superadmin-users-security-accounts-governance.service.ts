@@ -1,6 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import { z } from 'zod';
-import { SuperadminUsersSecurityAccountsGovernanceRepository } from '../security-accounts-repositories/superadmin-users-security-accounts-governance.repository.ts';
+import { SuperadminUsersSecurityAccountsGovernanceRepository } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-repositories/superadmin-users-security-accounts-governance.repository.js';
 
 export const SuperadminAccountLockSchema = z
   .object({

@@ -1,5 +1,5 @@
 import { Controller, Get, Headers } from '@nestjs/common';
-import { SuperadminMessagingWalletsCreditOverviewQueryService } from '../credit-overview-services/superadmin-messaging-wallets-credit-overview-query.service.ts';
+import { SuperadminMessagingWalletsCreditOverviewQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-messaging-wallets/messaging-wallets-credit-overview/credit-overview-services/superadmin-messaging-wallets-credit-overview-query.service.js';
 
 @Controller('superadmin/messaging-wallets/credit-overview')
 export class SuperadminMessagingWalletsCreditOverviewController {

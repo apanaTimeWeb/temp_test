@@ -1,4 +1,4 @@
-import type { SuperadminBillingInvoiceRecord } from '../invoices-types/superadmin-billing-invoices-types.ts';
+import type { SuperadminBillingInvoiceRecord } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
 export class SuperadminBillingInvoicesCommandResponseDto {
   declare success: boolean;

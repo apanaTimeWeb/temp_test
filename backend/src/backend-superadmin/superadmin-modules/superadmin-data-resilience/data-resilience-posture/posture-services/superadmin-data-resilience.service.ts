@@ -2,7 +2,7 @@ import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import {
   SuperadminDataResilienceRepository,
   type DataResiliencePostureRecord,
-} from '../posture-repositories/superadmin-data-resilience.repository.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-posture/posture-repositories/superadmin-data-resilience.repository.js';
 
 @Injectable()
 export class SuperadminDataResilienceService {

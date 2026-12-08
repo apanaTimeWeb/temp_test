@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Conditional owner-local persistence; no registration or operational authority.
 import { Entity, Column, Check, Index, Unique, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 /**
  * Conditional owner-local persistence; no registration or operational authority.
  * Maps persistence table `superadmin_notifications_notifications`.

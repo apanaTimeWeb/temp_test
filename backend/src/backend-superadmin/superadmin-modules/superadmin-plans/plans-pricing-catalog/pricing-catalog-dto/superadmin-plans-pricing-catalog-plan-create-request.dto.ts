@@ -2,8 +2,8 @@
 // FLOW: CommandController -> superadmin-plans-pricing-catalog-plan-create-request.dto.ts -> HttpBoundary / CommandService.
 
 import { z } from 'zod';
-import { SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS } from '../pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.ts';
-import type { PlanBackupPolicy, PlanSupportLevel, PlanTierType } from '../pricing-catalog-types/superadmin-plans-pricing-catalog-types.ts';
+import { SUPERADMIN_PLANS_PRICING_CATALOG_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-constants/superadmin-plans-pricing-catalog-constants.js';
+import type { PlanBackupPolicy, PlanSupportLevel, PlanTierType } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-types/superadmin-plans-pricing-catalog-types.js';
 
 /**
  * Runtime Zod validation schema for creating a pricing plan.

@@ -2,11 +2,11 @@ import { Body, Controller, Headers, Param, Patch, Post } from '@nestjs/common';
 import {
   SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS,
   SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX,
-} from '../overview-constants/superadmin-subscriptions-overview-constants.ts';
-import { SuperadminSubscriptionsOverviewSubscriptionActionService } from '../overview-services/superadmin-subscriptions-overview-subscription-action.service.ts';
-import { SuperadminSubscriptionsOverviewSubscriptionCreateService } from '../overview-services/superadmin-subscriptions-overview-subscription-create.service.ts';
-import { SuperadminSubscriptionsOverviewSubscriptionUpdateService } from '../overview-services/superadmin-subscriptions-overview-subscription-update.service.ts';
-import type { SuperadminActorContext } from '../overview-types/superadmin-subscriptions-overview-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
+import { SuperadminSubscriptionsOverviewSubscriptionActionService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-action.service.js';
+import { SuperadminSubscriptionsOverviewSubscriptionCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-create.service.js';
+import { SuperadminSubscriptionsOverviewSubscriptionUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-update.service.js';
+import type { SuperadminActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
 @Controller(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX)
 export class SuperadminSubscriptionsOverviewCommandController {

@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Conditional command orchestration tests. All host adapters are test doubles.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SuperadminPlansPricingCatalogWriteService as Service, type RetryTransaction, type CommandAuthority, type CommandPolicy, type CommandEffects } from '../../pricing-catalog-services/superadmin-plans-pricing-catalog-write.service.ts';
-import { validatePlanDraft } from '../../pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts';
-import type { WriteTransaction, WriteReceipt } from '../../pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.ts';
+import { SuperadminPlansPricingCatalogWriteService as Service, type RetryTransaction, type CommandAuthority, type CommandPolicy, type CommandEffects } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-write.service.js';
+import { validatePlanDraft } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
+import type { WriteTransaction, WriteReceipt } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.js';
 const id='11111111-1111-4111-8111-111111111111', actor='22222222-2222-4222-8222-222222222222', scope='33333333-3333-4333-8333-333333333333', request='44444444-4444-4444-8444-444444444444', key='55555555-5555-4555-8555-555555555555';
 const draft=()=>({name:'Plan',currency:'INR',monthly_minor:'9223372036854775807',yearly_minor:null,half_yearly_minor:null,branch_limit:null,member_limit:0,admin_limit:null,staff_limit:null,sms_credits:null,whatsapp_credits:null,storage_limit_bytes:null,api_access:null,export_access:null,advanced_reports:null,free_trial:null,trial_days:null,backup_policy:null,support_level:null,tier_type:null,is_popular:false,active:true});
 function fixture(options:{denied?:boolean;policy?:boolean;effects?:boolean;replay?:WriteReceipt;badReceipt?:boolean;inactive?:boolean;endAfter?:'lock'|'write';wrongCurrent?:boolean;onAuth?:()=>void}={}) {

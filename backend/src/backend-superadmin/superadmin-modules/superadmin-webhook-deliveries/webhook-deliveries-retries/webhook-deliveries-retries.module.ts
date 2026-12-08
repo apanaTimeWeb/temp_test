@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { SuperadminWebhookDeliveriesRetriesController } from './retries-controllers/superadmin-webhook-deliveries-retries.controller.ts';
-import { SuperadminWebhookDeliveriesRetriesRepository } from './retries-repositories/superadmin-webhook-deliveries-retries.repository.ts';
-import { SuperadminWebhookDeliveriesRetriesService } from './retries-services/superadmin-webhook-deliveries-retries.service.ts';
+import { SuperadminWebhookDeliveriesRetriesController } from '@/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-controllers/superadmin-webhook-deliveries-retries.controller.js';
+import { SuperadminWebhookDeliveriesRetriesRepository } from '@/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-repositories/superadmin-webhook-deliveries-retries.repository.js';
+import { SuperadminWebhookDeliveriesRetriesService } from '@/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-services/superadmin-webhook-deliveries-retries.service.js';
 
 @Module({
   controllers: [SuperadminWebhookDeliveriesRetriesController],

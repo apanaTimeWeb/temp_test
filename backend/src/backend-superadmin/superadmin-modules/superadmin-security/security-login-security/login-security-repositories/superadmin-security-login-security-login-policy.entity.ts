@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Conditional MASTER_DB security persistence; not live enforcement.
 // One platform singleton candidate; UI integer bounds in minutes. No authentication counter, lockout or token/session revocation implemented here. Existing core identity owns actual authentication and sessions.
 import { Entity, Column, Check, Unique, Index, ManyToOne, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**
  * Conditional MASTER_DB security persistence; not live enforcement.

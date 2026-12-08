@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { SuperadminSecurityAuditLogItemDto } from '../audit-logs-dto/superadmin-security-audit-logs-query.dto.ts';
+import type { SuperadminSecurityAuditLogItemDto } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-dto/superadmin-security-audit-logs-query.dto.js';
 
 @Injectable()
 export class SuperadminSecurityAuditLogsRepository {

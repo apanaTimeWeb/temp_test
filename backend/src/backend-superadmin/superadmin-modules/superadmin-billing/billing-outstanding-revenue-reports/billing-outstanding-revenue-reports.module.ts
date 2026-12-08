@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { SuperadminBillingOutstandingRevenueReportsQueryController } from './outstanding-revenue-reports-controllers/superadmin-billing-outstanding-revenue-reports-query.controller.ts';
-import { SuperadminBillingOutstandingRevenueReportsResponseMapper } from './outstanding-revenue-reports-mappers/superadmin-billing-outstanding-revenue-reports-response.mapper.ts';
-import { SuperadminBillingOutstandingRevenueReportsReadRepository } from './outstanding-revenue-reports-repositories/superadmin-billing-outstanding-revenue-reports-read.repository.ts';
-import { SuperadminBillingOutstandingRevenueReportsQueryService } from './outstanding-revenue-reports-services/superadmin-billing-outstanding-revenue-reports-query.service.ts';
+import { SuperadminBillingOutstandingRevenueReportsQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-controllers/superadmin-billing-outstanding-revenue-reports-query.controller.js';
+import { SuperadminBillingOutstandingRevenueReportsResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-mappers/superadmin-billing-outstanding-revenue-reports-response.mapper.js';
+import { SuperadminBillingOutstandingRevenueReportsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-repositories/superadmin-billing-outstanding-revenue-reports-read.repository.js';
+import { SuperadminBillingOutstandingRevenueReportsQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-services/superadmin-billing-outstanding-revenue-reports-query.service.js';
 
 @Module({
   controllers: [SuperadminBillingOutstandingRevenueReportsQueryController],

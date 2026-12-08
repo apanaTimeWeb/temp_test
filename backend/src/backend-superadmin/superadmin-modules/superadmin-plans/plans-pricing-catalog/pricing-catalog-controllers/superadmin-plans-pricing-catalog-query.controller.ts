@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Nest CQRS query routes; delegates all logic to the owner boundary.
 import {Controller,Get,Inject,Param,Query,Req,Res,UseGuards,UseFilters} from '@nestjs/common';
-import {CorePlatformJwtGuard} from '../../../../../core/identity/guards/core-platform-jwt.guard.ts';
-import {CoreApiExceptionFilter} from '../../../../../core/http/filters/core-api-exception.filter.ts';
-import {SuperadminPlansPricingCatalogHttpBoundary} from './superadmin-plans-pricing-catalog-http.boundary.ts';
+import {CorePlatformJwtGuard} from '@/core/identity/guards/core-platform-jwt.guard.js';
+import {CoreApiExceptionFilter} from '@/core/http/filters/core-api-exception.filter.js';
+import {SuperadminPlansPricingCatalogHttpBoundary} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.js';
 type Request={headers:Record<string,unknown>;socket:{remoteAddress?:string}};
 type Response={setHeader(name:string,value:string):void;status(code:number):{json(body:unknown):void;send(body:string):void}};
 @Controller('api/v1/superadmin/plans/catalog')

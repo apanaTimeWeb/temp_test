@@ -2,17 +2,17 @@
 // FLOW: QueryController -> superadmin-libraries-onboarding-setup-onboarding-state-query.service.ts -> ResponseMapper.
 
 import { Injectable } from '@nestjs/common';
-import type { OnboardingSetupDomainRecord } from '../onboarding-setup-types/superadmin-libraries-onboarding-setup-types.ts';
-import type { SuperadminLibrariesOnboardingSetupOnboardingStateResponseDto } from '../onboarding-setup-dto/superadmin-libraries-onboarding-setup-onboarding-state-response.dto.ts';
+import type { OnboardingSetupDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-types/superadmin-libraries-onboarding-setup-types.js';
+import type { SuperadminLibrariesOnboardingSetupOnboardingStateResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-dto/superadmin-libraries-onboarding-setup-onboarding-state-response.dto.js';
 import {
   mapOnboardingStateToRagMarkdown,
   mapOnboardingStateToResponseDto,
-} from '../onboarding-setup-mappers/superadmin-libraries-onboarding-setup-response.mapper.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-mappers/superadmin-libraries-onboarding-setup-response.mapper.js';
 import {
   SuperadminLibrariesOnboardingSetupAuthorizationService,
   type OnboardingActorContext,
-} from './superadmin-libraries-onboarding-setup-authorization.service.ts';
-import { OnboardingDraftNotFoundException } from '../onboarding-setup-exceptions/superadmin-libraries-onboarding-setup-exceptions.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-authorization.service.js';
+import { OnboardingDraftNotFoundException } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-exceptions/superadmin-libraries-onboarding-setup-exceptions.js';
 
 export interface OnboardingStateReadPort {
   findByLibraryId(libraryId: string): Promise<OnboardingSetupDomainRecord | null>;

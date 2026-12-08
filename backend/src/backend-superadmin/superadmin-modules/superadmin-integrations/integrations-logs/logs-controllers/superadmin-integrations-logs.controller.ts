@@ -1,5 +1,5 @@
 import { Controller, Get, Headers } from '@nestjs/common';
-import { SuperadminIntegrationsLogsService } from '../logs-services/superadmin-integrations-logs.service.ts';
+import { SuperadminIntegrationsLogsService } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-logs/logs-services/superadmin-integrations-logs.service.js';
 
 @Controller('superadmin/integrations/logs')
 export class SuperadminIntegrationsLogsController {

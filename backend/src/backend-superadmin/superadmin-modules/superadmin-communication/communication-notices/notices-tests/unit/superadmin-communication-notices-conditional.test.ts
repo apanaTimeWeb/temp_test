@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validateNoticeMetadata as validate, validateNoticeDate } from '../../notices-domain/superadmin-communication-notices-metadata.domain.ts';
-import { SuperadminCommunicationNoticesCreateConditionalNotices1796477800001 as Migration } from '../../notices-migrations/1796477800001-SuperadminCommunicationNotices-CreateConditionalNotices.ts';
+import { validateNoticeMetadata as validate, validateNoticeDate } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-metadata.domain.js';
+import { SuperadminCommunicationNoticesCreateConditionalNotices1796477800001 as Migration } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/1796477800001-SuperadminCommunicationNotices-CreateConditionalNotices.js';
 function runner(active:boolean,fail?:string){const calls:string[]=[];return {calls,q:{isTransactionActive:active,query:async(sql:string)=>{calls.push(sql);if(fail&&sql.includes(fail))throw Error('mock failure');}}};}
 test('normalizes title and message and preserves date-only or absent expiry',()=>{
   const result=validate('  Notice  ','  Message body  ','2028-02-29');

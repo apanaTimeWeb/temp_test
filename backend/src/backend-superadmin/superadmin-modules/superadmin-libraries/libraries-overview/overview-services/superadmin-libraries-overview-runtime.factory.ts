@@ -1,28 +1,28 @@
 // RESPONSIBILITY: Compose shared-owner library draft commands and platform reads with verified platform permission and atomic audit/outbox.
 import type {DataSource} from 'typeorm';
 import {isIP} from 'node:net';
-import {invariant,uuid} from '../../../../../core/database/database-policy.ts';
-import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '../../../../../core/authorization/services/core-platform-command-policy.service.ts';
-import {CorePlatformPermissionEvidenceRepository} from '../../../../../core/authorization/repositories/core-platform-permission-evidence.repository.ts';
-import {CoreIdempotencyTransactionRepository} from '../../../../../core/idempotency/repositories/core-idempotency-transaction.repository.ts';
-import {prepareIdempotentCommand} from '../../../../../core/idempotency/domain/core-idempotency-request.domain.ts';
-import {withIdempotencyLease} from '../../../../../core/idempotency/services/core-idempotency-command.service.ts';
-import {CoreIdempotencyRedisLeaseService,type RedisLeaseCommandPort} from '../../../../../core/idempotency/services/core-idempotency-redis-lease.service.ts';
-import {CoreAuditAppendRepository} from '../../../../../core/audit/repositories/core-audit-append.repository.ts';
-import {CoreResourceChangeOutboxRepository} from '../../../../../core/event-infrastructure/repositories/core-resource-change-outbox.repository.ts';
-import {CoreLibraryDraftRepository,snapshotLibraryDraft,type LibraryTx,type LibraryReceipt} from '../../../../../core/tenant-registry/repositories/core-library-draft.repository.ts';
-import {SuperadminLibrariesOverviewReadRepository,type LibraryPage,type LibrarySummary} from '../overview-repositories/superadmin-libraries-overview-read.repository.ts';
-import {CoreLibraryOrganizationRepository,snapshotOrganization,type OrganizationRead} from '../../../../../core/tenant-registry/repositories/core-library-organization.repository.ts';
-import {SuperadminLibrariesOverviewEnrichedDirectoryRepository,snapshotDirectoryFilter,type DirectoryPage} from '../overview-repositories/superadmin-libraries-overview-enriched-directory.repository.ts';
+import {invariant,uuid} from '@/core/database/database-policy.js';
+import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import {CorePlatformPermissionEvidenceRepository} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
+import {CoreIdempotencyTransactionRepository} from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
+import {prepareIdempotentCommand} from '@/core/idempotency/domain/core-idempotency-request.domain.js';
+import {withIdempotencyLease} from '@/core/idempotency/services/core-idempotency-command.service.js';
+import {CoreIdempotencyRedisLeaseService,type RedisLeaseCommandPort} from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
+import {CoreAuditAppendRepository} from '@/core/audit/repositories/core-audit-append.repository.js';
+import {CoreResourceChangeOutboxRepository} from '@/core/event-infrastructure/repositories/core-resource-change-outbox.repository.js';
+import {CoreLibraryDraftRepository,snapshotLibraryDraft,type LibraryTx,type LibraryReceipt} from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
+import {SuperadminLibrariesOverviewReadRepository,type LibraryPage,type LibrarySummary} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-read.repository.js';
+import {CoreLibraryOrganizationRepository,snapshotOrganization,type OrganizationRead} from '@/core/tenant-registry/repositories/core-library-organization.repository.js';
+import {SuperadminLibrariesOverviewEnrichedDirectoryRepository,snapshotDirectoryFilter,type DirectoryPage} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-enriched-directory.repository.js';
 import { HttpStatus } from '@nestjs/common';
-import { LibrarySettingsRepository } from '../overview-repositories/superadmin-libraries-overview-settings.repository.ts';
-import type { DirectoryCommand } from '../overview-dto/superadmin-libraries-overview-library-update-request.dto.ts';
-import type { IdempotencyReplay } from '../../../../../core/idempotency/repositories/core-idempotency-transaction.repository.ts';
-import type { MutationResponse } from '../../../../../core/idempotency/domain/core-idempotency-response.domain.ts';
+import { LibrarySettingsRepository } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-settings.repository.js';
+import type { DirectoryCommand } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-library-update-request.dto.js';
+import type { IdempotencyReplay } from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
+import type { MutationResponse } from '@/core/idempotency/domain/core-idempotency-response.domain.js';
 type Action='LIST'|'DETAIL'|'CREATE'|'REPLACE'|'CONFIGURE_ORGANIZATION'|'READ_ORGANIZATION'|'READ_PLAN_DIRECTORY'|'SEARCH_OWNER'|'UPDATE_STATUS'|'UPDATE_SETTINGS';
 export interface LibraryRuntimeConfig {readonly masterDatabase:string;readonly scopeKey:string;readonly platform:PlatformPolicyConfiguration;readonly permissions:Readonly<Record<Exclude<Action,'CONFIGURE_ORGANIZATION'|'READ_ORGANIZATION'|'READ_PLAN_DIRECTORY'|'SEARCH_OWNER'|'UPDATE_STATUS'|'UPDATE_SETTINGS'>,string>&{CONFIGURE_ORGANIZATION?:string;READ_ORGANIZATION?:string;READ_PLAN_DIRECTORY?:string;SEARCH_OWNER?:string;UPDATE_STATUS?:string;UPDATE_SETTINGS?:string}>;readonly redis:{namespace:string;ttlMs:number}}
 export interface LibraryRequest {readonly token:string;readonly requestId:string;readonly ipAddress:string|null}
-import {normalizeLibraryDirectoryFilter} from '../overview-domain/superadmin-libraries-overview-directory-filter.domain.ts';
+import {normalizeLibraryDirectoryFilter} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-domain/superadmin-libraries-overview-directory-filter.domain.js';
 export interface LibraryOperations {executeCommand(key:string,command:DirectoryCommand):Promise<IdempotencyReplay<Readonly<MutationResponse>>>;createConfigured(key:string,draftInput:unknown,organizationInput:unknown):Promise<Readonly<LibraryReceipt>>;listEnriched(page:number,limit:number,input:unknown):Promise<Readonly<DirectoryPage>>;readOrganization(id:string):Promise<Readonly<OrganizationRead>|null>;configureOrganization(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;listFiltered(page:number,limit:number,input:unknown):Promise<Readonly<LibraryPage>>;list(page:number,limit:number):Promise<Readonly<LibraryPage>>;detail(id:string):Promise<Readonly<LibrarySummary>|null>;create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>}
 export interface LibraryRuntime {forRequest(input:LibraryRequest):Promise<LibraryOperations>}
 export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlatformIdentityPort,redis:RedisLeaseCommandPort,c:LibraryRuntimeConfig,report:(code:'RELEASE_FAILED'|'LEASE_EXPIRED')=>void):Promise<LibraryRuntime>{

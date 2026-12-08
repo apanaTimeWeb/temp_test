@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, Put } from '@nestjs/common';
-import { SuperadminDataArchivalRetentionPolicyService } from '../retention-policy-services/superadmin-data-archival-retention-policy.service.ts';
+import { SuperadminDataArchivalRetentionPolicyService } from '@/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-services/superadmin-data-archival-retention-policy.service.js';
 
 @Controller('superadmin/data-archival/retention-policy')
 export class SuperadminDataArchivalRetentionPolicyController {

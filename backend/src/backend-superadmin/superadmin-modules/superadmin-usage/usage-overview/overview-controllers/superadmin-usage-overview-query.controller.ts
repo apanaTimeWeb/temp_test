@@ -2,11 +2,11 @@ import { Controller, Get, Headers, Param, Query } from '@nestjs/common';
 import {
   SUPERADMIN_USAGE_OVERVIEW_PERMISSIONS,
   SUPERADMIN_USAGE_OVERVIEW_ROUTE_PREFIX,
-} from '../overview-constants/superadmin-usage-overview-constants.ts';
-import { SuperadminUsageOverviewLibraryUsageDetailQueryService } from '../overview-services/superadmin-usage-overview-library-usage-detail-query.service.ts';
-import { SuperadminUsageOverviewSystemUsageSummaryQueryService } from '../overview-services/superadmin-usage-overview-system-usage-summary-query.service.ts';
-import { SuperadminUsageOverviewUsageListQueryService } from '../overview-services/superadmin-usage-overview-usage-list-query.service.ts';
-import type { UsageOverviewActorContext } from '../overview-types/superadmin-usage-overview-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-constants/superadmin-usage-overview-constants.js';
+import { SuperadminUsageOverviewLibraryUsageDetailQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-library-usage-detail-query.service.js';
+import { SuperadminUsageOverviewSystemUsageSummaryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-system-usage-summary-query.service.js';
+import { SuperadminUsageOverviewUsageListQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-usage-list-query.service.js';
+import type { UsageOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
 
 @Controller(SUPERADMIN_USAGE_OVERVIEW_ROUTE_PREFIX)
 export class SuperadminUsageOverviewQueryController {

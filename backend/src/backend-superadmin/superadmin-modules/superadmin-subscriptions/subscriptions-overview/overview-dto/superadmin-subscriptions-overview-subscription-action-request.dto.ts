@@ -2,7 +2,7 @@ import { z } from 'zod';
 import {
   SUPERADMIN_SUBSCRIPTIONS_DISPLAY_STATUSES,
   SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS,
-} from '../overview-constants/superadmin-subscriptions-overview-constants.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
 
 export const SuperadminSubscriptionsOverviewActionRequestSchema = z
   .object({

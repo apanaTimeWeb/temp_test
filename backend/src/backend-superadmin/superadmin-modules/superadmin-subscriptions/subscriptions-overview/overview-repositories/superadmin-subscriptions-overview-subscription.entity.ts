@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Authoritative superadmin_saas_subscriptions MASTER_DB persistence; no public API.
 import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**
  * Authoritative superadmin_saas_subscriptions MASTER_DB persistence; no public API.

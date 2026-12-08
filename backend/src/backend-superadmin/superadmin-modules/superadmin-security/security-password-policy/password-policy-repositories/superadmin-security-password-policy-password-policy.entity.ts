@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Conditional MASTER_DB security persistence; not live enforcement.
 // One platform singleton. API declares upper/symbol/minLength/expiryDays; requireNumbers UI state is not in network DTO, NULL is unresolved, not false. UI range is not an approved password security baseline or forced expiry enforcement.
 import { Entity, Column, Check, Unique, Index, ManyToOne, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**
  * Conditional MASTER_DB security persistence; not live enforcement.

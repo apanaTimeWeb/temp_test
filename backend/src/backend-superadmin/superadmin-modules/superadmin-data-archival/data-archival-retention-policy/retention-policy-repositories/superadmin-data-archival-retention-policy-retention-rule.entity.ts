@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Conditional MASTER_DB retention-rule persistence owned by data-archival-retention-policy.
 // Not registered or authorized for live writes; does not execute storage, restore, purge or legal-hold operations.
 import { Entity, Column, Check, Index, Unique, OneToMany } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 @Entity('superadmin_retention_rules')
 @Check("CHK_superadmin_retention_rules_type", "entity_type IN ('CLOSED_PATRONS','EXPIRED_CIRCULATION_LOGS','INACTIVE_FINANCIAL_INVOICES','SECURITY_AUDIT_TRAILS','ARCHIVED_SEAT_LOGS')")

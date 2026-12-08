@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
-import { SuperadminNotificationsDeliveryLogsRepository } from '../delivery-logs-repositories/superadmin-notifications-delivery-logs.repository.ts';
+import { SuperadminNotificationsDeliveryLogsRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-repositories/superadmin-notifications-delivery-logs.repository.js';
 
 export interface NotificationDeliveryLogRecord {
   readonly id: string;

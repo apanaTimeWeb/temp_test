@@ -2,15 +2,15 @@
 // FLOW: QueryController -> superadmin-branches-overview-branch-directory-query.service.ts -> ReadPort + ResponseMapper.
 
 import { Injectable, HttpStatus } from '@nestjs/common';
-import type { StandalonePaginationMeta, StandalonePlatformActorContext } from '../contracts/core-contracts.stub.ts';
-import type { BranchOverviewDomainRecord } from '../overview-types/superadmin-branches-overview-types.ts';
-import { BranchDirectoryFilterSchema } from '../overview-dto/superadmin-branches-overview-filter.dto.ts';
-import type { SuperadminBranchesOverviewBranchDirectoryResponseDto } from '../overview-dto/superadmin-branches-overview-branch-directory-response.dto.ts';
-import { mapBranchDirectoryResponse } from '../overview-mappers/superadmin-branches-overview-response.mapper.ts';
-import { mapBranchesOverviewToRagMarkdown } from '../overview-mappers/superadmin-branches-overview-rag.mapper.ts';
-import { SuperadminBranchesOverviewAuthorizationService } from './superadmin-branches-overview-authorization.service.ts';
-import { SuperadminBranchesOverviewException } from '../overview-exceptions/superadmin-branches-overview-exceptions.ts';
-import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '../overview-constants/superadmin-branches-overview-constants.ts';
+import type { StandalonePaginationMeta, StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/contracts/core-contracts.stub.js';
+import type { BranchOverviewDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-types/superadmin-branches-overview-types.js';
+import { BranchDirectoryFilterSchema } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-filter.dto.js';
+import type { SuperadminBranchesOverviewBranchDirectoryResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-directory-response.dto.js';
+import { mapBranchDirectoryResponse } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-mappers/superadmin-branches-overview-response.mapper.js';
+import { mapBranchesOverviewToRagMarkdown } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-mappers/superadmin-branches-overview-rag.mapper.js';
+import { SuperadminBranchesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-authorization.service.js';
+import { SuperadminBranchesOverviewException } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
+import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-constants/superadmin-branches-overview-constants.js';
 
 export interface BranchDirectoryReadPort {
   listBranches(filter: unknown): Promise<{ readonly items: readonly BranchOverviewDomainRecord[]; readonly meta: StandalonePaginationMeta }>;

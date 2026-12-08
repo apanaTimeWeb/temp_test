@@ -1,12 +1,12 @@
 // RESPONSIBILITY: Maps PromotionSnapshot persistence records to pure PromotionDomainRecord objects (Rule 89).
 // FLOW: ReadRepository / QueryService -> superadmin-plans-promotions-promotion.mapper.ts -> DomainModel.
 
-import type { PromotionSnapshot } from '../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
+import type { PromotionSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
 import type {
   PromotionCampaignStatus,
   PromotionDiscountKind,
   PromotionDomainRecord,
-} from '../promotions-types/superadmin-plans-promotions-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-types/superadmin-plans-promotions-types.js';
 
 /**
  * Maps a raw `PromotionSnapshot` database row into an immutable `PromotionDomainRecord`.

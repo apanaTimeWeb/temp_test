@@ -1,5 +1,5 @@
 import { Controller, Get, Headers, Query } from '@nestjs/common';
-import { SuperadminAccountingFinancialLedgerQueryService } from '../financial-ledger-services/superadmin-accounting-financial-ledger-query.service.ts';
+import { SuperadminAccountingFinancialLedgerQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-services/superadmin-accounting-financial-ledger-query.service.js';
 
 @Controller('superadmin/accounting/financial-ledger')
 export class SuperadminAccountingFinancialLedgerQueryController {

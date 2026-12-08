@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createTransactionsLedgerHarness } from '../harness/billing-transactions-ledger.harness.ts';
+import { createTransactionsLedgerHarness } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-tests/harness/billing-transactions-ledger.harness.js';
 
 test('transactions-ledger aggregates gross, fees, net settled amounts, and enforces authz', async () => {
   const { queryService, actor } = createTransactionsLedgerHarness();

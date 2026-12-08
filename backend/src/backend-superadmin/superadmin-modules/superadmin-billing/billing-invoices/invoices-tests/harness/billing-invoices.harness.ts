@@ -1,19 +1,19 @@
-import { createBillingInvoicesCoreStubs } from '../../contracts/core-contracts.stub.ts';
-import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '../../invoices-constants/superadmin-billing-invoices-constants.ts';
-import { SuperadminBillingInvoicesFinancialLedgerEntryMapper } from '../../invoices-mappers/superadmin-billing-invoices-financial-ledger-entry.mapper.ts';
-import { SuperadminBillingInvoicesRagMapper } from '../../invoices-mappers/superadmin-billing-invoices-rag.mapper.ts';
-import { SuperadminBillingInvoicesResponseMapper } from '../../invoices-mappers/superadmin-billing-invoices-response.mapper.ts';
-import { SuperadminBillingInvoicesSearchRepository } from '../../invoices-repositories/superadmin-billing-invoices-search.repository.ts';
-import { SuperadminBillingInvoicesAuthorizationService } from '../../invoices-services/superadmin-billing-invoices-authorization.service.ts';
-import { SuperadminBillingInvoicesCreditNoteIssueService } from '../../invoices-services/superadmin-billing-invoices-credit-note-issue.service.ts';
-import { SuperadminBillingInvoicesInvoiceCreateService } from '../../invoices-services/superadmin-billing-invoices-invoice-create.service.ts';
-import { SuperadminBillingInvoicesInvoiceDetailQueryService } from '../../invoices-services/superadmin-billing-invoices-invoice-detail-query.service.ts';
-import { SuperadminBillingInvoicesInvoiceListQueryService } from '../../invoices-services/superadmin-billing-invoices-invoice-list-query.service.ts';
-import { SuperadminBillingInvoicesInvoiceUpdateService } from '../../invoices-services/superadmin-billing-invoices-invoice-update.service.ts';
-import { SuperadminBillingInvoicesOrchestratorService } from '../../invoices-services/superadmin-billing-invoices-orchestrator.service.ts';
-import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateService } from '../../invoices-services/superadmin-billing-invoices-payment-failure-policy-update.service.ts';
-import type { SuperadminBillingActorContext } from '../../invoices-types/superadmin-billing-invoices-types.ts';
-import { seedBillingInvoicesRepository } from './billing-invoices.seed.ts';
+import { createBillingInvoicesCoreStubs } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/contracts/core-contracts.stub.js';
+import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
+import { SuperadminBillingInvoicesFinancialLedgerEntryMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-financial-ledger-entry.mapper.js';
+import { SuperadminBillingInvoicesRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-rag.mapper.js';
+import { SuperadminBillingInvoicesResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-mappers/superadmin-billing-invoices-response.mapper.js';
+import { SuperadminBillingInvoicesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.repository.js';
+import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
+import { SuperadminBillingInvoicesCreditNoteIssueService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-credit-note-issue.service.js';
+import { SuperadminBillingInvoicesInvoiceCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-create.service.js';
+import { SuperadminBillingInvoicesInvoiceDetailQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-detail-query.service.js';
+import { SuperadminBillingInvoicesInvoiceListQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-list-query.service.js';
+import { SuperadminBillingInvoicesInvoiceUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-update.service.js';
+import { SuperadminBillingInvoicesOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-orchestrator.service.js';
+import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-payment-failure-policy-update.service.js';
+import type { SuperadminBillingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
+import { seedBillingInvoicesRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/harness/billing-invoices.seed.js';
 
 export function createBillingInvoicesHarness() {
   const repository = new SuperadminBillingInvoicesSearchRepository();

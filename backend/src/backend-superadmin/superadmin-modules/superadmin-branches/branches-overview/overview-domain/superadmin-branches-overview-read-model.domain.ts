@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Pure read-model KPI projections for branches-overview (Rule 82A & Rule 89).
 // FLOW: Query services -> superadmin-branches-overview-read-model.domain.ts -> KPI summary aggregates.
 
-import type { BranchOverviewDomainRecord } from '../overview-types/superadmin-branches-overview-types.ts';
+import type { BranchOverviewDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-types/superadmin-branches-overview-types.js';
 
 export interface BranchesOverviewKpiSummary {
   readonly totalBranches: number;

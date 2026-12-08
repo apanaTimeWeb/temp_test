@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SUPERADMIN_USAGE_OVERAGE_POLICIES } from '../overview-constants/superadmin-usage-overview-constants.ts';
+import { SUPERADMIN_USAGE_OVERAGE_POLICIES } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-constants/superadmin-usage-overview-constants.js';
 
 export const SuperadminUsageOverviewFilterSchema = z.object({
   search: z.string().trim().max(120).optional(),

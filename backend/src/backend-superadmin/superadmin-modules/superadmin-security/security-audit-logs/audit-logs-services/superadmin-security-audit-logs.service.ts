@@ -1,7 +1,7 @@
 import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
-import type { SuperadminSecurityAuditLogItemDto } from '../audit-logs-dto/superadmin-security-audit-logs-query.dto.ts';
-import { mapSecurityAuditLogsResponse } from '../audit-logs-mappers/superadmin-security-audit-logs-response.mapper.ts';
-import { SuperadminSecurityAuditLogsRepository } from '../audit-logs-repositories/superadmin-security-audit-logs.repository.ts';
+import type { SuperadminSecurityAuditLogItemDto } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-dto/superadmin-security-audit-logs-query.dto.js';
+import { mapSecurityAuditLogsResponse } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-mappers/superadmin-security-audit-logs-response.mapper.js';
+import { SuperadminSecurityAuditLogsRepository } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-repositories/superadmin-security-audit-logs.repository.js';
 
 export type SecurityAuditLogRecord = SuperadminSecurityAuditLogItemDto;
 

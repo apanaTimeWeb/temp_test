@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SUPERADMIN_USERS_ROLES_PERMISSIONS } from '../../roles-permissions-constants/superadmin-users-roles-permissions-constants.ts';
-import { SuperadminUsersRolesPermissionsRoleCreateService } from '../../roles-permissions-services/superadmin-users-roles-permissions-role-create.service.ts';
+import { SUPERADMIN_USERS_ROLES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-constants/superadmin-users-roles-permissions-constants.js';
+import { SuperadminUsersRolesPermissionsRoleCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-services/superadmin-users-roles-permissions-role-create.service.js';
 
 test('users-roles-permissions creates role and updates matrix', () => {
   const service = new SuperadminUsersRolesPermissionsRoleCreateService();

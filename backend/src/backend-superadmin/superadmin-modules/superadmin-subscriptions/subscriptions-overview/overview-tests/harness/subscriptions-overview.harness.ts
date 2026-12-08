@@ -1,18 +1,18 @@
-import { createInMemoryCoreStubs } from '../../contracts/core-contracts.stub.ts';
-import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '../../overview-constants/superadmin-subscriptions-overview-constants.ts';
-import { SuperadminSubscriptionsOverviewRagMapper } from '../../overview-mappers/superadmin-subscriptions-overview-rag.mapper.ts';
-import { SuperadminSubscriptionsOverviewResponseMapper } from '../../overview-mappers/superadmin-subscriptions-overview-response.mapper.ts';
-import { SuperadminSubscriptionsOverviewSearchRepository } from '../../overview-repositories/superadmin-subscriptions-overview-search.repository.ts';
-import { SuperadminSubscriptionsOverviewAuthorizationService } from '../../overview-services/superadmin-subscriptions-overview-authorization.service.ts';
-import { SuperadminSubscriptionsOverviewOrchestratorService } from '../../overview-services/superadmin-subscriptions-overview-orchestrator.service.ts';
-import { SuperadminSubscriptionsOverviewSubscriptionActionService } from '../../overview-services/superadmin-subscriptions-overview-subscription-action.service.ts';
-import { SuperadminSubscriptionsOverviewSubscriptionCreateService } from '../../overview-services/superadmin-subscriptions-overview-subscription-create.service.ts';
-import { SuperadminSubscriptionsOverviewSubscriptionHistoryService } from '../../overview-services/superadmin-subscriptions-overview-subscription-history.service.ts';
-import { SuperadminSubscriptionsOverviewSubscriptionListQueryService } from '../../overview-services/superadmin-subscriptions-overview-subscription-list-query.service.ts';
-import { SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService } from '../../overview-services/superadmin-subscriptions-overview-subscription-summary-query.service.ts';
-import { SuperadminSubscriptionsOverviewSubscriptionUpdateService } from '../../overview-services/superadmin-subscriptions-overview-subscription-update.service.ts';
-import type { SuperadminActorContext } from '../../overview-types/superadmin-subscriptions-overview-types.ts';
-import { seedSubscriptionsOverviewRepository } from './subscriptions-overview.seed.ts';
+import { createInMemoryCoreStubs } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/contracts/core-contracts.stub.js';
+import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
+import { SuperadminSubscriptionsOverviewRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-rag.mapper.js';
+import { SuperadminSubscriptionsOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-response.mapper.js';
+import { SuperadminSubscriptionsOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.repository.js';
+import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
+import { SuperadminSubscriptionsOverviewOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-orchestrator.service.js';
+import { SuperadminSubscriptionsOverviewSubscriptionActionService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-action.service.js';
+import { SuperadminSubscriptionsOverviewSubscriptionCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-create.service.js';
+import { SuperadminSubscriptionsOverviewSubscriptionHistoryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-history.service.js';
+import { SuperadminSubscriptionsOverviewSubscriptionListQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-list-query.service.js';
+import { SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-summary-query.service.js';
+import { SuperadminSubscriptionsOverviewSubscriptionUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-update.service.js';
+import type { SuperadminActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
+import { seedSubscriptionsOverviewRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-tests/harness/subscriptions-overview.seed.js';
 
 export function createSubscriptionsOverviewHarness() {
   const repository = new SuperadminSubscriptionsOverviewSearchRepository();

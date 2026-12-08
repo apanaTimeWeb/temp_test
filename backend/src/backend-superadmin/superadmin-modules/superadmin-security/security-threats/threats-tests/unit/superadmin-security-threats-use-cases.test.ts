@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminSecurityThreatsService } from '../../threats-services/superadmin-security-threats.service.ts';
+import { SuperadminSecurityThreatsService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-services/superadmin-security-threats.service.js';
 
 test('security-threats reports and lists threats', () => {
   const service = new SuperadminSecurityThreatsService();

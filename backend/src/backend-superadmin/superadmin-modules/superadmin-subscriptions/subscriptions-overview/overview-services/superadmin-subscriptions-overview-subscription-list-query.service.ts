@@ -1,25 +1,25 @@
 import { Injectable } from '@nestjs/common';
-import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '../overview-constants/superadmin-subscriptions-overview-constants.ts';
+import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
 import {
   SuperadminSubscriptionsOverviewFilterSchema,
   type SuperadminSubscriptionsOverviewFilterInput,
-} from '../overview-dto/superadmin-subscriptions-overview-filter.dto.ts';
-import type { SuperadminSubscriptionsOverviewSubscriptionListResponseDto } from '../overview-dto/superadmin-subscriptions-overview-subscription-list-response.dto.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-filter.dto.js';
+import type { SuperadminSubscriptionsOverviewSubscriptionListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-list-response.dto.js';
 import {
   SuperadminSubscriptionsOverviewNotFoundException,
   SuperadminSubscriptionsOverviewValidationException,
-} from '../overview-exceptions/superadmin-subscriptions-overview-exceptions.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-exceptions/superadmin-subscriptions-overview-exceptions.js';
 import {
   SuperadminSubscriptionsOverviewRagMapper,
   type SuperadminSubscriptionsOverviewRagDocument,
-} from '../overview-mappers/superadmin-subscriptions-overview-rag.mapper.ts';
-import { SuperadminSubscriptionsOverviewResponseMapper } from '../overview-mappers/superadmin-subscriptions-overview-response.mapper.ts';
-import { SuperadminSubscriptionsOverviewSearchRepository } from '../overview-repositories/superadmin-subscriptions-overview-search.repository.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-rag.mapper.js';
+import { SuperadminSubscriptionsOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-response.mapper.js';
+import { SuperadminSubscriptionsOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.repository.js';
 import type {
   SuperadminActorContext,
   SuperadminSubscriptionViewRecord,
-} from '../overview-types/superadmin-subscriptions-overview-types.ts';
-import { SuperadminSubscriptionsOverviewAuthorizationService } from './superadmin-subscriptions-overview-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
+import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
 
 @Injectable()
 export class SuperadminSubscriptionsOverviewSubscriptionListQueryService {

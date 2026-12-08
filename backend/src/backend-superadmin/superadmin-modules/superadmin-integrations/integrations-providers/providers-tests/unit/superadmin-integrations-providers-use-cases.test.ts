@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminIntegrationsProvidersService } from '../../providers-services/superadmin-integrations-providers.service.ts';
+import { SuperadminIntegrationsProvidersService } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-services/superadmin-integrations-providers.service.js';
 
 test('integrations-providers configures and lists providers with authz', () => {
   const service = new SuperadminIntegrationsProvidersService();

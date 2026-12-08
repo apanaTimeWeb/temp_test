@@ -1,17 +1,17 @@
 // RESPONSIBILITY: Owner-local approved metadata command integration; no Nest route registered.
 // Security, lifecycle, audit, outbox and durable replay share the same PostgreSQL transaction.
 import {isIP} from 'node:net';
-import {CoreAuditAppendRepository} from '../../../../../core/audit/repositories/core-audit-append.repository.ts';
-import type {AuditProjectionPolicy} from '../../../../../core/audit/domain/core-audit-projection.domain.ts';
-import type {CorePlatformCommandPolicyService} from '../../../../../core/authorization/services/core-platform-command-policy.service.ts';
-import type {CoreResourceChangeOutboxRepository} from '../../../../../core/event-infrastructure/repositories/core-resource-change-outbox.repository.ts';
-import type {CoreIdempotencyCommandService} from '../../../../../core/idempotency/services/core-idempotency-command.service.ts';
-import type {MutationResponse} from '../../../../../core/idempotency/domain/core-idempotency-response.domain.ts';
-import type {IdempotencyReplay} from '../../../../../core/idempotency/repositories/core-idempotency-transaction.repository.ts';
-import {own,uuid,type PlanSnapshot} from '../pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts';
-import {parsePlanWireDraft,parsePlanIfMatch,matchesPlanWireSnapshot} from '../pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.ts';
-import {SuperadminPlansPricingCatalogWriteService} from './superadmin-plans-pricing-catalog-write.service.ts';
-import type {SuperadminPlansPricingCatalogWriteRepository,WriteTransaction,WriteReceipt} from '../pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.ts';
+import {CoreAuditAppendRepository} from '@/core/audit/repositories/core-audit-append.repository.js';
+import type {AuditProjectionPolicy} from '@/core/audit/domain/core-audit-projection.domain.js';
+import type {CorePlatformCommandPolicyService} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import type {CoreResourceChangeOutboxRepository} from '@/core/event-infrastructure/repositories/core-resource-change-outbox.repository.js';
+import type {CoreIdempotencyCommandService} from '@/core/idempotency/services/core-idempotency-command.service.js';
+import type {MutationResponse} from '@/core/idempotency/domain/core-idempotency-response.domain.js';
+import type {IdempotencyReplay} from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
+import {own,uuid,type PlanSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
+import {parsePlanWireDraft,parsePlanIfMatch,matchesPlanWireSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-transport.domain.js';
+import {SuperadminPlansPricingCatalogWriteService} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-write.service.js';
+import type {SuperadminPlansPricingCatalogWriteRepository,WriteTransaction,WriteReceipt} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.js';
 type Candidate=Readonly<Omit<PlanSnapshot,'id'|'revision'>>;
 type Operation='CREATE'|'REPLACE';
 type Repository=Pick<SuperadminPlansPricingCatalogWriteRepository,'lockCurrent'|'insert'|'replace'>;

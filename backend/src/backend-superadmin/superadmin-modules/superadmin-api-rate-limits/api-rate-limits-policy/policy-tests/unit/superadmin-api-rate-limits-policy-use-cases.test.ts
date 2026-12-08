@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminApiRateLimitsPolicyService } from '../../policy-services/superadmin-api-rate-limits-policy.service.ts';
+import { SuperadminApiRateLimitsPolicyService } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-services/superadmin-api-rate-limits-policy.service.js';
 
 test('api-rate-limits-policy upserts and lists rate limits', () => {
   const service = new SuperadminApiRateLimitsPolicyService();

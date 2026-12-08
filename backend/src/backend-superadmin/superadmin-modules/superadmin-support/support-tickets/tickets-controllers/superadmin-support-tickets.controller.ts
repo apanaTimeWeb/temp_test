@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
-import { SuperadminSupportTicketsService } from '../tickets-services/superadmin-support-tickets.service.ts';
+import { SuperadminSupportTicketsService } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-services/superadmin-support-tickets.service.js';
 
 @Controller('superadmin/support/tickets')
 export class SuperadminSupportTicketsController {

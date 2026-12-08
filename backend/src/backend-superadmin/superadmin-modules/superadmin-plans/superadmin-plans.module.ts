@@ -1,17 +1,17 @@
 // RESPONSIBILITY: Explicit host composition of both autonomous Plans leaves; never auto-register routes.
 import {Module,type DynamicModule} from '@nestjs/common';
 import type {DataSource} from 'typeorm';
-import {CorePlatformAccessTokenService,type JwtVerifyPort,type PlatformTokenConfig} from '../../../core/identity/services/core-platform-access-token.service.ts';
-import {CorePlatformRateLimitService,type RateTier} from '../../../core/http/services/core-platform-rate-limit.service.ts';
-import {CorePlatformRequestService} from '../../../core/http/services/core-platform-request.service.ts';
-import {CoreIoredisCommandAdapter,type IoredisCommandClient} from '../../../core/redis/adapters/core-ioredis-command.adapter.ts';
-import {SuperadminPlansPricingCatalogModule} from './plans-pricing-catalog/superadmin-plans-pricing-catalog.module.ts';
-import {SuperadminPlansPromotionsModule} from './plans-promotions/superadmin-plans-promotions.module.ts';
-import {SuperadminPlansPricingCatalogHttpBoundary} from './plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.ts';
-import {SuperadminPlansPromotionsHttpBoundary} from './plans-promotions/promotions-controllers/superadmin-plans-promotions-http.boundary.ts';
-import {bindSuperadminPlansPricingCatalogRuntime,type PlanRuntimeConfiguration} from './plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-runtime.factory.ts';
-import {bindSuperadminPlansPromotionsRuntime,type PromotionRuntimeConfiguration} from './plans-promotions/promotions-services/superadmin-plans-promotions-runtime.factory.ts';
-import type {PlanDependencyEvidence} from './plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-activation.service.ts';
+import {CorePlatformAccessTokenService,type JwtVerifyPort,type PlatformTokenConfig} from '@/core/identity/services/core-platform-access-token.service.js';
+import {CorePlatformRateLimitService,type RateTier} from '@/core/http/services/core-platform-rate-limit.service.js';
+import {CorePlatformRequestService} from '@/core/http/services/core-platform-request.service.js';
+import {CoreIoredisCommandAdapter,type IoredisCommandClient} from '@/core/redis/adapters/core-ioredis-command.adapter.js';
+import {SuperadminPlansPricingCatalogModule} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/superadmin-plans-pricing-catalog.module.js';
+import {SuperadminPlansPromotionsModule} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/superadmin-plans-promotions.module.js';
+import {SuperadminPlansPricingCatalogHttpBoundary} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.js';
+import {SuperadminPlansPromotionsHttpBoundary} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-controllers/superadmin-plans-promotions-http.boundary.js';
+import {bindSuperadminPlansPricingCatalogRuntime,type PlanRuntimeConfiguration} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-runtime.factory.js';
+import {bindSuperadminPlansPromotionsRuntime,type PromotionRuntimeConfiguration} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-runtime.factory.js';
+import type {PlanDependencyEvidence} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-activation.service.js';
 export interface PlansModuleConfiguration{readonly identity:PlatformTokenConfig;readonly rate:{namespace:string;read:RateTier;write:RateTier};readonly catalog:PlanRuntimeConfiguration;readonly promotions:PromotionRuntimeConfiguration}
 @Module({})
 export class SuperadminPlansModule {

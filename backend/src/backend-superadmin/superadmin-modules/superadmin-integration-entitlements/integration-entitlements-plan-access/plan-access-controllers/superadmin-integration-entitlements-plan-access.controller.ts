@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, Put } from '@nestjs/common';
-import { SuperadminIntegrationEntitlementsPlanAccessService } from '../plan-access-services/superadmin-integration-entitlements-plan-access.service.ts';
+import { SuperadminIntegrationEntitlementsPlanAccessService } from '@/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-services/superadmin-integration-entitlements-plan-access.service.js';
 
 @Controller('superadmin/integration-entitlements/plan-access')
 export class SuperadminIntegrationEntitlementsPlanAccessController {

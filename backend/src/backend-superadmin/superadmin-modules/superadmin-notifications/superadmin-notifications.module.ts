@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { NotificationsDeliveryLogsModule } from './notifications-delivery-logs/notifications-delivery-logs.module.ts';
-import { NotificationsOverviewDispatchModule } from './notifications-overview-dispatch/notifications-overview-dispatch.module.ts';
-import { NotificationsTemplatesModule } from './notifications-templates/notifications-templates.module.ts';
-import { NotificationsUsageModule } from './notifications-usage/notifications-usage.module.ts';
+import { NotificationsDeliveryLogsModule } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/notifications-delivery-logs.module.js';
+import { NotificationsOverviewDispatchModule } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/notifications-overview-dispatch.module.js';
+import { NotificationsTemplatesModule } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/notifications-templates.module.js';
+import { NotificationsUsageModule } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-usage/notifications-usage.module.js';
 
 @Module({
   imports: [

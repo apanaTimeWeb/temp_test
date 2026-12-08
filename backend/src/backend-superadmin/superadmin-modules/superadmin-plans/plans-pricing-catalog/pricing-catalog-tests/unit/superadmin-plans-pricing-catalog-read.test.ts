@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Isolated registered catalog read tests with explicit external query and authorization doubles.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mapPlanSnapshot,page,validatePlanDraft,preparePlanReplacement} from '../../pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts';
-import {SuperadminPlansPricingCatalogReadService as Service,type MasterCatalogSource} from '../../pricing-catalog-services/superadmin-plans-pricing-catalog-read.service.ts';
+import {mapPlanSnapshot,page,validatePlanDraft,preparePlanReplacement} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
+import {SuperadminPlansPricingCatalogReadService as Service,type MasterCatalogSource} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-read.service.js';
 const id='11111111-1111-4111-8111-111111111111',next='22222222-2222-4222-8222-222222222222',actor='33333333-3333-4333-8333-333333333333';
 const row={id,name:'Professional',currency:'INR',monthly_minor:'9223372036854775807',yearly_minor:null,half_yearly_minor:'0',branch_limit:null,member_limit:0,admin_limit:null,staff_limit:null,sms_credits:0,whatsapp_credits:null,storage_limit_bytes:'9007199254740993',api_access:null,export_access:false,advanced_reports:true,free_trial:null,trial_days:null,backup_policy:'DAILY',support_level:'PRIORITY',tier_type:'PROFESSIONAL',is_popular:false,active:true,revision:3};
 function fixture(options:{rows?:unknown;grant?:unknown;identity?:unknown;revokeAt?:number;db?:string;fail?:boolean}={}){const trace:string[]=[],calls:{sql:string;params?:unknown[]}[]=[];let auth=0,held=false;const source:MasterCatalogSource={isInitialized:true,options:{type:'postgres',database:options.db??'master_db'},async transaction(isolation,work){trace.push(isolation);held=true;try{const result=await work({async query(sql,params){calls.push({sql,params});if(sql.startsWith('SET TRANSACTION'))return [];if(sql.includes('AS database_name'))return options.identity??[{database_name:'master_db',read_only:'on',isolation:'repeatable read'}];if(options.fail)throw Error('query failed');return options.rows??[row];}});trace.push('commit');return result;}catch(e){trace.push('rollback');throw e;}finally{held=false;}}};const authority={async authorize(op:string,planId?:string){assert.equal(held,false);auth++;trace.push(op);return options.revokeAt===auth?{actorId:actor,allowed:false}:options.grant??{actorId:actor,allowed:true,planId};}};return {service:new Service(source,'master_db',authority),calls,trace};}
@@ -39,7 +39,7 @@ test('replacement preparation preserves identity, detects changes and refuses st
 });
 
 // Conditional persistence tests use a query double; they never perform a live write.
-import { SuperadminPlansPricingCatalogWriteRepository as WriteRepository, type WriteTransaction } from '../../pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.ts';
+import { SuperadminPlansPricingCatalogWriteRepository as WriteRepository, type WriteTransaction } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.js';
 function writeFixture(options: { active?: boolean; database?: string; readOnly?: string; result?: unknown; afterIdentity?: () => void } = {}) {
  const calls: {sql:string;params?:unknown[]}[]=[];
  const transaction: WriteTransaction={queryRunner:{isTransactionActive:options.active??true},async query(sql,params){

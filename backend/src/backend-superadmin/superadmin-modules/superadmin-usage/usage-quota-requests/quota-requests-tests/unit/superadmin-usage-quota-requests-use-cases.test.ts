@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createUsageQuotaRequestsHarness } from '../harness/usage-quota-requests.harness.ts';
+import { createUsageQuotaRequestsHarness } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-tests/harness/usage-quota-requests.harness.js';
 
 test('usage-quota-requests lists pending, approves & rejects with KPI updates and conflict guard', () => {
   const { orchestrator, actor } = createUsageQuotaRequestsHarness();

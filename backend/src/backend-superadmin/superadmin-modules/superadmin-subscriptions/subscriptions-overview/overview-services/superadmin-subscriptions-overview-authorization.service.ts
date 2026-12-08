@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { SuperadminSubscriptionsOverviewForbiddenException } from '../overview-exceptions/superadmin-subscriptions-overview-exceptions.ts';
-import type { SuperadminActorContext } from '../overview-types/superadmin-subscriptions-overview-types.ts';
+import { SuperadminSubscriptionsOverviewForbiddenException } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-exceptions/superadmin-subscriptions-overview-exceptions.js';
+import type { SuperadminActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
 @Injectable()
 export class SuperadminSubscriptionsOverviewAuthorizationService {

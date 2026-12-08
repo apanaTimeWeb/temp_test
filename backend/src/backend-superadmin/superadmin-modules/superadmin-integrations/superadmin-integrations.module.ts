@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { IntegrationsLogsModule } from './integrations-logs/integrations-logs.module.ts';
-import { IntegrationsOverviewModule } from './integrations-overview/integrations-overview.module.ts';
-import { IntegrationsProvidersModule } from './integrations-providers/integrations-providers.module.ts';
+import { IntegrationsLogsModule } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-logs/integrations-logs.module.js';
+import { IntegrationsOverviewModule } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/integrations-overview.module.js';
+import { IntegrationsProvidersModule } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/integrations-providers.module.js';
 
 @Module({
   imports: [

@@ -1,16 +1,16 @@
 // RESPONSIBILITY: Construct the owner-local runtime candidate from real initialized host infrastructure.
 // Explicit trusted configuration only; does not register routes, seed roles, or enable redemption.
 import type {DataSource} from 'typeorm';
-import {CorePlatformPermissionEvidenceRepository} from '../../../../../core/authorization/repositories/core-platform-permission-evidence.repository.ts';
-import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '../../../../../core/authorization/services/core-platform-command-policy.service.ts';
-import {CoreIdempotencyTransactionRepository} from '../../../../../core/idempotency/repositories/core-idempotency-transaction.repository.ts';
-import {CoreIdempotencyCommandService} from '../../../../../core/idempotency/services/core-idempotency-command.service.ts';
-import {CoreIdempotencyRedisLeaseService,type RedisLeaseCommandPort} from '../../../../../core/idempotency/services/core-idempotency-redis-lease.service.ts';
-import {CoreResourceChangeOutboxRepository} from '../../../../../core/event-infrastructure/repositories/core-resource-change-outbox.repository.ts';
-import {SuperadminPlansPromotionsWriteRepository,type WriteTransaction} from '../promotions-repositories/superadmin-plans-promotions-write.repository.ts';
-import {SuperadminPlansPromotionsActivationService,type PromotionActivationConfiguration,type PromotionDependencyEvidence} from './superadmin-plans-promotions-activation.service.ts';
-import {SuperadminPlansPromotionsQueryActivationService} from './superadmin-plans-promotions-query-activation.service.ts';
-import {SuperadminPlansPromotionsRedemptionReferenceRepository} from '../promotions-repositories/superadmin-plans-promotions-redemption-reference.repository.ts';
+import {CorePlatformPermissionEvidenceRepository} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
+import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import {CoreIdempotencyTransactionRepository} from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
+import {CoreIdempotencyCommandService} from '@/core/idempotency/services/core-idempotency-command.service.js';
+import {CoreIdempotencyRedisLeaseService,type RedisLeaseCommandPort} from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
+import {CoreResourceChangeOutboxRepository} from '@/core/event-infrastructure/repositories/core-resource-change-outbox.repository.js';
+import {SuperadminPlansPromotionsWriteRepository,type WriteTransaction} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-write.repository.js';
+import {SuperadminPlansPromotionsActivationService,type PromotionActivationConfiguration,type PromotionDependencyEvidence} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-activation.service.js';
+import {SuperadminPlansPromotionsQueryActivationService} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-query-activation.service.js';
+import {SuperadminPlansPromotionsRedemptionReferenceRepository} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-redemption-reference.repository.js';
 export interface PromotionRuntimeConfiguration {
  readonly masterDatabase:string;
  readonly command:PromotionActivationConfiguration;

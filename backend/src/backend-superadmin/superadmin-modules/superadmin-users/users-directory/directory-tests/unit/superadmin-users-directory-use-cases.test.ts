@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createUsersDirectoryHarness } from '../harness/users-directory.harness.ts';
+import { createUsersDirectoryHarness } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-tests/harness/users-directory.harness.js';
 
 test('users-directory lists, creates user, dispatches whatsapp, and emits RAG', async () => {
   const { userService, whatsappService, stubs, actor } = createUsersDirectoryHarness();

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SuperadminUsageQuotaRequestsReviewPreparationService,type QuotaReviewReadPort} from '../../quota-requests-services/superadmin-usage-quota-requests-review-preparation.service.ts';
+import {SuperadminUsageQuotaRequestsReviewPreparationService,type QuotaReviewReadPort} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-review-preparation.service.js';
 const request={id:'r',libraryId:'l',resourceType:'BRANCH',unit:'branches',requestedLimit:'20',currentLimit:'10',status:'PENDING',revision:1,submittedById:'u'};
 const quota={libraryId:'l',resourceType:'BRANCH',unit:'branches',currentLimit:'10',currentUsage:'12',revision:'q1'};
 const port:QuotaReviewReadPort={authorize:async()=>({libraryId:'l',actorId:'reviewer'}),readPending:async()=>request,readQuota:async()=>quota};

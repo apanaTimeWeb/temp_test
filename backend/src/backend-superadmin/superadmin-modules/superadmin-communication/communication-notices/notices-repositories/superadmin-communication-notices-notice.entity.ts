@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Conditional owner-local notice metadata; not a cross-role notice authority.
 import { Entity, Column, Check, Index, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**
  * Conditional owner-local notice metadata; not a cross-role notice authority.

@@ -1,4 +1,4 @@
-import type { UsersDirectoryActorContext } from '../directory-types/superadmin-users-directory-types.ts';
+import type { UsersDirectoryActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 
 export interface UsersDirectoryAuditPort {
   record(entry: {

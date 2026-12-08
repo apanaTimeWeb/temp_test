@@ -1,5 +1,5 @@
 import { Controller, Get, Headers, Param, Post } from '@nestjs/common';
-import { SuperadminWebhookDeliveriesRetriesService } from '../retries-services/superadmin-webhook-deliveries-retries.service.ts';
+import { SuperadminWebhookDeliveriesRetriesService } from '@/backend-superadmin/superadmin-modules/superadmin-webhook-deliveries/webhook-deliveries-retries/retries-services/superadmin-webhook-deliveries-retries.service.js';
 
 @Controller('superadmin/webhook-deliveries/retries')
 export class SuperadminWebhookDeliveriesRetriesController {

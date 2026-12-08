@@ -1,9 +1,9 @@
 // Serve a bounded library directory page through the platform authentication and error contracts.
 import { Controller, Get, Header, Inject, Param, Query, Req, Res, UseFilters, UseGuards } from '@nestjs/common';
-import { CoreApiExceptionFilter } from '../../../../../core/http/filters/core-api-exception.filter.ts';
-import { newRequestId } from '../../../../../core/http/services/core-platform-request.service.ts';
-import { CorePlatformJwtGuard } from '../../../../../core/identity/guards/core-platform-jwt.guard.ts';
-import { LibraryDirectoryQueryService } from '../overview-services/superadmin-libraries-overview-library-directory-query.service.ts';
+import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
+import { newRequestId } from '@/core/http/services/core-platform-request.service.js';
+import { CorePlatformJwtGuard } from '@/core/identity/guards/core-platform-jwt.guard.js';
+import { LibraryDirectoryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-library-directory-query.service.js';
 
 type DirectoryRequest = { headers: { authorization?: string }; socket: { remoteAddress?: string } };
 type DirectoryResponse = { setHeader(key: string, value: string): void };

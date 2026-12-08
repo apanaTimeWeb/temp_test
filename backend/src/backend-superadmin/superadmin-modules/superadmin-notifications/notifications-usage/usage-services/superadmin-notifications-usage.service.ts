@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
-import { SuperadminNotificationsUsageRepository } from '../usage-repositories/superadmin-notifications-usage.repository.ts';
+import { SuperadminNotificationsUsageRepository } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-usage/usage-repositories/superadmin-notifications-usage.repository.js';
 
 export interface NotificationChannelUsageSummary {
   readonly emailSent: number;

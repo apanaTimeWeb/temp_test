@@ -3,14 +3,14 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SuperadminBranchesOverviewAuthorizationService } from '../../overview-services/superadmin-branches-overview-authorization.service.ts';
-import { SuperadminBranchesOverviewBranchDirectoryQueryService } from '../../overview-services/superadmin-branches-overview-branch-directory-query.service.ts';
-import { SuperadminBranchesOverviewBranchCreateService } from '../../overview-services/superadmin-branches-overview-branch-create.service.ts';
-import { SuperadminBranchesOverviewBranchCloseService } from '../../overview-services/superadmin-branches-overview-branch-close.service.ts';
-import { SuperadminBranchesOverviewManagerTransferService } from '../../overview-services/superadmin-branches-overview-manager-transfer.service.ts';
-import { buildBranchesOverviewKpiSummary } from '../../overview-domain/superadmin-branches-overview-read-model.domain.ts';
-import { BRANCHES_OVERVIEW_DETERMINISTIC_SEEDS } from '../harness/branches-overview.seed.ts';
-import { SUPERADMIN_BRANCHES_OVERVIEW_MOCK_SCENARIOS } from '../fixtures/mock-scenarios.ts';
+import { SuperadminBranchesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-authorization.service.js';
+import { SuperadminBranchesOverviewBranchDirectoryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-directory-query.service.js';
+import { SuperadminBranchesOverviewBranchCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-create.service.js';
+import { SuperadminBranchesOverviewBranchCloseService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-close.service.js';
+import { SuperadminBranchesOverviewManagerTransferService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-manager-transfer.service.js';
+import { buildBranchesOverviewKpiSummary } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-read-model.domain.js';
+import { BRANCHES_OVERVIEW_DETERMINISTIC_SEEDS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-tests/harness/branches-overview.seed.js';
+import { SUPERADMIN_BRANCHES_OVERVIEW_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-tests/fixtures/mock-scenarios.js';
 
 test('8-state mock scenario catalog defines all required canonical states', () => {
   assert.equal(Object.keys(SUPERADMIN_BRANCHES_OVERVIEW_MOCK_SCENARIOS).length, 8);

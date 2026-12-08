@@ -2,7 +2,7 @@
 // FLOW: Services/boundaries -> superadmin-branches-overview-exceptions.ts -> canonical HTTP errorCode.
 
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '../overview-constants/superadmin-branches-overview-constants.ts';
+import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-constants/superadmin-branches-overview-constants.js';
 
 export class SuperadminBranchesOverviewException extends HttpException {
   readonly errorCode: string;

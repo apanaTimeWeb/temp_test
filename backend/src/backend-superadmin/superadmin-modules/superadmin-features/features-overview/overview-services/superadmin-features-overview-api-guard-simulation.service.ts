@@ -1,16 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS } from '../overview-constants/superadmin-features-overview-constants.ts';
-import { SuperadminFeaturesOverviewApiGuardSimulationSchema } from '../overview-dto/superadmin-features-overview-api-guard-simulation-request.dto.ts';
+import { SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-constants.js';
+import { SuperadminFeaturesOverviewApiGuardSimulationSchema } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-dto/superadmin-features-overview-api-guard-simulation-request.dto.js';
 import {
   SuperadminFeaturesOverviewNotFoundException,
   SuperadminFeaturesOverviewValidationException,
-} from '../overview-exceptions/superadmin-features-overview-exceptions.ts';
-import { SuperadminFeaturesOverviewSearchRepository } from '../overview-repositories/superadmin-features-overview-search.repository.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-exceptions/superadmin-features-overview-exceptions.js';
+import { SuperadminFeaturesOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-search.repository.js';
 import type {
   ApiDenialSimulationResult,
   FeaturesOverviewActorContext,
-} from '../overview-types/superadmin-features-overview-types.ts';
-import { SuperadminFeaturesOverviewAuthorizationService } from './superadmin-features-overview-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
+import { SuperadminFeaturesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-authorization.service.js';
 
 @Injectable()
 export class SuperadminFeaturesOverviewApiGuardSimulationService {

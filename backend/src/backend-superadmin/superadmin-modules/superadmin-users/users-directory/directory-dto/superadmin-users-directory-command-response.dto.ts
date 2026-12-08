@@ -1,4 +1,4 @@
-import type { SuperadminDirectoryUserRecord } from '../directory-types/superadmin-users-directory-types.ts';
+import type { SuperadminDirectoryUserRecord } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 
 export class SuperadminUsersDirectoryCommandResponseDto {
   declare success: boolean;

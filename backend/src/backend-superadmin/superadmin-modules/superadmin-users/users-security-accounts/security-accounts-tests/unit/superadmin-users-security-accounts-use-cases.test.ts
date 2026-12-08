@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminUsersSecurityAccountsGovernanceService } from '../../security-accounts-services/superadmin-users-security-accounts-governance.service.ts';
+import { SuperadminUsersSecurityAccountsGovernanceService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-services/superadmin-users-security-accounts-governance.service.js';
 
 test('users-security-accounts locks account and grants temporary elevation', () => {
   const service = new SuperadminUsersSecurityAccountsGovernanceService();

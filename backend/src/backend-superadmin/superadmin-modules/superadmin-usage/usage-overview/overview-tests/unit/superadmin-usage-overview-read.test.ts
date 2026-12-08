@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SuperadminUsageOverviewReadService,type UsageSnapshotPort} from '../../overview-services/superadmin-usage-overview-read.service.ts';
+import {SuperadminUsageOverviewReadService,type UsageSnapshotPort} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-read.service.js';
 const now=new Date('2026-12-05T00:00:00Z');
 const scope={libraryId:'l',planId:'p',expected:{BRANCH:{unit:'branches',windowKey:'instant'},SMS:{unit:'messages',windowKey:'month'}}};
 const metric={libraryId:'l',planId:'p',resource:'BRANCH' as const,unit:'branches',windowKey:'instant',current:'8',limit:'10',observedAt:now,sourceRevision:'1'};

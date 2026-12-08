@@ -1,4 +1,4 @@
-import type { SystemUsageAggregates } from '../overview-types/superadmin-usage-overview-types.ts';
+import type { SystemUsageAggregates } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
 
 export class SuperadminUsageOverviewSystemUsageSummaryResponseDto {
   declare summary: SystemUsageAggregates;

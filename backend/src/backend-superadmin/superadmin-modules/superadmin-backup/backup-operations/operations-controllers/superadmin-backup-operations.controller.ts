@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, Post } from '@nestjs/common';
-import { SuperadminBackupOperationsService } from '../operations-services/superadmin-backup-operations.service.ts';
+import { SuperadminBackupOperationsService } from '@/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-services/superadmin-backup-operations.service.js';
 
 @Controller('superadmin/backup/operations')
 export class SuperadminBackupOperationsController {

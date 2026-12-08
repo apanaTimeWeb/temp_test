@@ -2,9 +2,9 @@ import { Controller, Get, Headers, Query } from '@nestjs/common';
 import {
   SUPERADMIN_USERS_DIRECTORY_PERMISSIONS,
   SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX,
-} from '../directory-constants/superadmin-users-directory-constants.ts';
-import { SuperadminUsersDirectoryUserCreateService } from '../directory-services/superadmin-users-directory-user-create.service.ts';
-import type { UsersDirectoryActorContext } from '../directory-types/superadmin-users-directory-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-constants.js';
+import { SuperadminUsersDirectoryUserCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-user-create.service.js';
+import type { UsersDirectoryActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 
 @Controller(SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX)
 export class SuperadminUsersDirectoryQueryController {

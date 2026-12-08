@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Internal posting composition only; host port must resolve authoritative settled source and chart.
 import {createHash} from 'node:crypto';
 import type {EntityManager} from 'typeorm';
-import {isLedgerUuid,snapshotJournal,type LedgerJournal} from '../financial-ledger-domain/superadmin-accounting-financial-ledger-journal.domain.js';
-import {SuperadminAccountingFinancialLedgerWriteRepository} from '../financial-ledger-repositories/superadmin-accounting-financial-ledger-write.repository.js';
+import {isLedgerUuid,snapshotJournal,type LedgerJournal} from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-domain/superadmin-accounting-financial-ledger-journal.domain.js';
+import {SuperadminAccountingFinancialLedgerWriteRepository} from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-write.repository.js';
 type Receipt={id:string;revision:number};
 export interface AuthorizedPlatformPosting {
  resolve(sourceId:string):Promise<{actorId:string;journal:LedgerJournal}>;

@@ -2,18 +2,18 @@
 // Pending identity and role creation require separately configured grants. No delivery or credential activation.
 import type {DataSource,EntityManager} from 'typeorm';
 import {isIP} from 'node:net';
-import {invariant,uuid} from '../../../../../core/database/database-policy.ts';
-import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '../../../../../core/authorization/services/core-platform-command-policy.service.ts';
-import {CorePlatformPermissionEvidenceRepository} from '../../../../../core/authorization/repositories/core-platform-permission-evidence.repository.ts';
-import {CoreIdempotencyTransactionRepository} from '../../../../../core/idempotency/repositories/core-idempotency-transaction.repository.ts';
-import {prepareIdempotentCommand} from '../../../../../core/idempotency/domain/core-idempotency-request.domain.ts';
-import {withIdempotencyLease} from '../../../../../core/idempotency/services/core-idempotency-command.service.ts';
-import {CoreIdempotencyRedisLeaseService,type RedisLeaseCommandPort} from '../../../../../core/idempotency/services/core-idempotency-redis-lease.service.ts';
-import {CoreAuditAppendRepository} from '../../../../../core/audit/repositories/core-audit-append.repository.ts';
-import {CoreResourceChangeOutboxRepository} from '../../../../../core/event-infrastructure/repositories/core-resource-change-outbox.repository.ts';
-import {CoreIdentityLibraryInvitationRepository,InvitationTokenCodec,type InvitationConfig} from '../../../../../core/identity/repositories/core-identity-library-invitation.repository.ts';
-import {CoreIdentityPendingUserRepository,snapshotPendingUser} from '../../../../../core/identity/repositories/core-identity-pending-user.repository.ts';
-import {CoreLibraryPendingRoleAssignmentRepository} from '../../../../../core/authorization/repositories/core-library-pending-role-assignment.repository.ts';
+import {invariant,uuid} from '@/core/database/database-policy.js';
+import {CorePlatformCommandPolicyService,type VerifiedPlatformIdentityPort,type PlatformPolicyConfiguration} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import {CorePlatformPermissionEvidenceRepository} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
+import {CoreIdempotencyTransactionRepository} from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
+import {prepareIdempotentCommand} from '@/core/idempotency/domain/core-idempotency-request.domain.js';
+import {withIdempotencyLease} from '@/core/idempotency/services/core-idempotency-command.service.js';
+import {CoreIdempotencyRedisLeaseService,type RedisLeaseCommandPort} from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
+import {CoreAuditAppendRepository} from '@/core/audit/repositories/core-audit-append.repository.js';
+import {CoreResourceChangeOutboxRepository} from '@/core/event-infrastructure/repositories/core-resource-change-outbox.repository.js';
+import {CoreIdentityLibraryInvitationRepository,InvitationTokenCodec,type InvitationConfig} from '@/core/identity/repositories/core-identity-library-invitation.repository.js';
+import {CoreIdentityPendingUserRepository,snapshotPendingUser} from '@/core/identity/repositories/core-identity-pending-user.repository.js';
+import {CoreLibraryPendingRoleAssignmentRepository} from '@/core/authorization/repositories/core-library-pending-role-assignment.repository.js';
 export interface LibraryInvitationRuntimeConfig {readonly masterDatabase:string;readonly platform:PlatformPolicyConfiguration;readonly permission:string;readonly createPermissions?:Readonly<{CREATE_ACCOUNT:string;ASSIGN_ROLE:string}>;readonly invitation:InvitationConfig;readonly redis:{namespace:string;ttlMs:number}}
 export interface LibraryInvitationRequest {readonly token:string;readonly requestId:string;readonly ipAddress:string|null}
 export interface LibraryInvitationOperation {createPending(libraryId:string,input:unknown,key:string):Promise<Readonly<{id:string;revision:number}>>;issue(libraryId:string,userId:string,key:string):Promise<Readonly<{id:string;revision:number}>>}

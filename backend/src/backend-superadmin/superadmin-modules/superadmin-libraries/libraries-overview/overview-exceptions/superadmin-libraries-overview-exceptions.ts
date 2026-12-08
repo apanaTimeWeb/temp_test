@@ -2,7 +2,7 @@
 // FLOW: Services/boundaries -> superadmin-libraries-overview-exceptions.ts -> canonical HTTP status & errorCode.
 
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { SUPERADMIN_LIBRARIES_OVERVIEW_CONSTANTS } from '../overview-constants/superadmin-libraries-overview-constants.ts';
+import { SUPERADMIN_LIBRARIES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-constants/superadmin-libraries-overview-constants.js';
 
 /**
  * Base typed exception carrying a stable `DOMAIN.ENTITY.REASON` errorCode.

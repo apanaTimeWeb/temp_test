@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateImportCounts} from '../../migration-domain/superadmin-import-migration-metadata.domain.ts';
+import {validateImportCounts} from '@/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-domain/superadmin-import-migration-metadata.domain.js';
 test('allows zero counts and overlapping duplicate counts',()=>{
   assert.doesNotThrow(()=>validateImportCounts(0,[0,0,0]));
   assert.doesNotThrow(()=>validateImportCounts(10,[8,2,3]));

@@ -2,9 +2,9 @@ import { Body, Controller, Get, Headers, Post, Query } from '@nestjs/common';
 import {
   SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS,
   SUPERADMIN_USAGE_QUOTA_REQUESTS_ROUTE_PREFIX,
-} from '../quota-requests-constants/superadmin-usage-quota-requests-constants.ts';
-import { SuperadminUsageQuotaRequestsOrchestratorService } from '../quota-requests-services/superadmin-usage-quota-requests-orchestrator.service.ts';
-import type { QuotaRequestsActorContext } from '../quota-requests-types/superadmin-usage-quota-requests-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-constants/superadmin-usage-quota-requests-constants.js';
+import { SuperadminUsageQuotaRequestsOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-orchestrator.service.js';
+import type { QuotaRequestsActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
 
 @Controller(SUPERADMIN_USAGE_QUOTA_REQUESTS_ROUTE_PREFIX)
 export class SuperadminUsageQuotaRequestsController {

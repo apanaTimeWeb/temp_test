@@ -2,11 +2,11 @@
 // FLOW: HTTP PATCH -> superadmin-libraries-profile-configuration-command.controller.ts -> LibraryProfileUpdateService.
 
 import { Body, Controller, Headers, Patch, Req, UseGuards, UseFilters } from '@nestjs/common';
-import { CorePlatformJwtGuard } from '../../../../../core/identity/guards/core-platform-jwt.guard.ts';
-import { CoreApiExceptionFilter } from '../../../../../core/http/filters/core-api-exception.filter.ts';
-import { SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService } from '../profile-configuration-services/superadmin-libraries-profile-configuration-library-profile-update.service.ts';
-import type { StandalonePlatformActorContext } from '../contracts/core-contracts.stub.ts';
-import type { SuperadminLibrariesProfileConfigurationCommandResponseDto } from '../profile-configuration-dto/superadmin-libraries-profile-configuration-command-response.dto.ts';
+import { CorePlatformJwtGuard } from '@/core/identity/guards/core-platform-jwt.guard.js';
+import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
+import { SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-services/superadmin-libraries-profile-configuration-library-profile-update.service.js';
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/contracts/core-contracts.stub.js';
+import type { SuperadminLibrariesProfileConfigurationCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-dto/superadmin-libraries-profile-configuration-command-response.dto.js';
 
 @Controller('api/v1/superadmin/libraries/profile')
 @UseGuards(CorePlatformJwtGuard)

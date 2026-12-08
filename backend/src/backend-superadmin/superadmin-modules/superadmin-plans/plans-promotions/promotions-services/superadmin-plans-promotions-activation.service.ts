@@ -1,17 +1,17 @@
 // RESPONSIBILITY: Owner-local approved metadata command integration; no Nest route registered.
 // Security, lifecycle, audit, outbox and durable replay share the same PostgreSQL transaction.
 import {isIP} from 'node:net';
-import {CoreAuditAppendRepository} from '../../../../../core/audit/repositories/core-audit-append.repository.ts';
-import type {AuditProjectionPolicy} from '../../../../../core/audit/domain/core-audit-projection.domain.ts';
-import type {CorePlatformCommandPolicyService} from '../../../../../core/authorization/services/core-platform-command-policy.service.ts';
-import type {CoreResourceChangeOutboxRepository} from '../../../../../core/event-infrastructure/repositories/core-resource-change-outbox.repository.ts';
-import type {CoreIdempotencyCommandService} from '../../../../../core/idempotency/services/core-idempotency-command.service.ts';
-import type {MutationResponse} from '../../../../../core/idempotency/domain/core-idempotency-response.domain.ts';
-import type {IdempotencyReplay} from '../../../../../core/idempotency/repositories/core-idempotency-transaction.repository.ts';
-import {own,uuid,type PromotionSnapshot} from '../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
-import {parsePromotionWireDraft,parsePromotionIfMatch,matchesPromotionWireSnapshot} from '../promotions-domain/superadmin-plans-promotions-transport.domain.ts';
-import {SuperadminPlansPromotionsWriteService} from './superadmin-plans-promotions-write.service.ts';
-import type {SuperadminPlansPromotionsWriteRepository,WriteTransaction,WriteReceipt} from '../promotions-repositories/superadmin-plans-promotions-write.repository.ts';
+import {CoreAuditAppendRepository} from '@/core/audit/repositories/core-audit-append.repository.js';
+import type {AuditProjectionPolicy} from '@/core/audit/domain/core-audit-projection.domain.js';
+import type {CorePlatformCommandPolicyService} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import type {CoreResourceChangeOutboxRepository} from '@/core/event-infrastructure/repositories/core-resource-change-outbox.repository.js';
+import type {CoreIdempotencyCommandService} from '@/core/idempotency/services/core-idempotency-command.service.js';
+import type {MutationResponse} from '@/core/idempotency/domain/core-idempotency-response.domain.js';
+import type {IdempotencyReplay} from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
+import {own,uuid,type PromotionSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+import {parsePromotionWireDraft,parsePromotionIfMatch,matchesPromotionWireSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-transport.domain.js';
+import {SuperadminPlansPromotionsWriteService} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-write.service.js';
+import type {SuperadminPlansPromotionsWriteRepository,WriteTransaction,WriteReceipt} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-write.repository.js';
 type Candidate=Readonly<Omit<PromotionSnapshot,'id'|'revision'>>;
 type Operation='CREATE'|'REPLACE';
 type Repository=Pick<SuperadminPlansPromotionsWriteRepository,'lockCurrent'|'insert'|'replace'>;

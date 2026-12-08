@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { SuperadminSystemAuditLogsController } from './audit-logs-controllers/superadmin-system-audit-logs.controller.ts';
-import { SuperadminSystemAuditLogsService } from './audit-logs-services/superadmin-system-audit-logs.service.ts';
+import { SuperadminSystemAuditLogsController } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-controllers/superadmin-system-audit-logs.controller.js';
+import { SuperadminSystemAuditLogsService } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-services/superadmin-system-audit-logs.service.js';
 
 @Module({
   controllers: [SuperadminSystemAuditLogsController],

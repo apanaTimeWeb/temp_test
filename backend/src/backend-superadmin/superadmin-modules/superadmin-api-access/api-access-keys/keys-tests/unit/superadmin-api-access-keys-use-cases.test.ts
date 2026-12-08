@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminApiAccessKeysService } from '../../keys-services/superadmin-api-access-keys.service.ts';
+import { SuperadminApiAccessKeysService } from '@/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-services/superadmin-api-access-keys.service.js';
 
 test('api-access-keys issues and revokes API keys', () => {
   const service = new SuperadminApiAccessKeysService();

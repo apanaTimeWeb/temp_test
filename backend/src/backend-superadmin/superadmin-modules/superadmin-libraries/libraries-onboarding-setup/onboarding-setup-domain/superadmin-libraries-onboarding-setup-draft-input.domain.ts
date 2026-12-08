@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Validate the actual frontend save fields and persist exact INR minor units, never operational seats or plans.
-import {invariant,uuid} from '../../../../../core/database/database-policy.ts';
+import {invariant,uuid} from '@/core/database/database-policy.js';
 export interface SetupInput {readonly libraryName:string;readonly address:string;readonly city:string;readonly gst:string|null;readonly seatCount:number;readonly seatPrefix:string;readonly shifts:readonly Readonly<{name:string;start:string;end:string}>[];readonly plans:readonly Readonly<{name:string;days:number;priceMinor:string;currency:'INR'}>[];readonly workflowView:'overview'}
 export function exact(value:unknown,required:readonly string[],optional:readonly string[]=[]):Record<string,unknown>{
  invariant(value&&typeof value==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(value)),'ONBOARDING.DRAFT.INVALID');const result:Record<string,unknown>=Object.create(null);

@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { SuperadminIntegrationsOverviewController } from './overview-controllers/superadmin-integrations-overview.controller.ts';
-import { SuperadminIntegrationsOverviewService } from './overview-services/superadmin-integrations-overview.service.ts';
+import { SuperadminIntegrationsOverviewController } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-controllers/superadmin-integrations-overview.controller.js';
+import { SuperadminIntegrationsOverviewService } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-services/superadmin-integrations-overview.service.js';
 
 @Module({
   controllers: [SuperadminIntegrationsOverviewController],

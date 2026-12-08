@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { TenantModuleOverrideRecord } from '../tenant-overrides-types/superadmin-features-tenant-overrides-types.ts';
+import type { TenantModuleOverrideRecord } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-tenant-overrides/tenant-overrides-types/superadmin-features-tenant-overrides-types.js';
 
 @Injectable()
 export class SuperadminFeaturesTenantOverridesSearchRepository {

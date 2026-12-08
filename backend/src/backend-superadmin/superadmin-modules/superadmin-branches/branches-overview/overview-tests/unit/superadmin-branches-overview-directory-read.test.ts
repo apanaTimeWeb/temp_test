@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizeDirectoryFilter} from '../../overview-domain/superadmin-branches-overview-directory-read.domain.ts';
-import {SuperadminBranchesOverviewDirectoryReadService as Service,type ActiveBranchTenant,type BranchTenantReadLease} from '../../overview-services/superadmin-branches-overview-directory-read.service.ts';
+import {normalizeDirectoryFilter} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-directory-read.domain.js';
+import {SuperadminBranchesOverviewDirectoryReadService as Service,type ActiveBranchTenant,type BranchTenantReadLease} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-directory-read.service.js';
 const lib='00000000-0000-4000-8000-000000000001',other='00000000-0000-4000-8000-000000000002',actor='00000000-0000-4000-8000-000000000003',branch='00000000-0000-4000-8000-000000000004';
 const record:ActiveBranchTenant={libraryId:lib,databaseIdentifier:'tenant_one',status:'ACTIVE',revision:3,schemaVersion:'v1',attemptId:other,verifiedAt:'2026-12-06T00:00:00.000Z'};
 const identity={database_name:'tenant_one',expected_database:'tenant_one',master_database:'master_db',gym_id:lib};

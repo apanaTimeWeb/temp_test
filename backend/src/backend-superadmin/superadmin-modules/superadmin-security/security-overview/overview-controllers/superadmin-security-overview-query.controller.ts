@@ -1,5 +1,5 @@
 import { Controller, Get, Headers } from '@nestjs/common';
-import { SuperadminSecurityOverviewService } from '../overview-services/superadmin-security-overview.service.ts';
+import { SuperadminSecurityOverviewService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-overview/overview-services/superadmin-security-overview.service.js';
 
 @Controller('superadmin/security/overview')
 export class SuperadminSecurityOverviewQueryController {

@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, Post } from '@nestjs/common';
-import { SuperadminSecurityIpFirewallService } from '../ip-firewall-services/superadmin-security-ip-firewall.service.ts';
+import { SuperadminSecurityIpFirewallService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-services/superadmin-security-ip-firewall.service.js';
 
 @Controller('superadmin/security/ip-firewall')
 export class SuperadminSecurityIpFirewallController {

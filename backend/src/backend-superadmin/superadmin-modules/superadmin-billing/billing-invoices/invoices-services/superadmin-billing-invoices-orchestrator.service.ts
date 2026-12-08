@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import type { SuperadminBillingActorContext } from '../invoices-types/superadmin-billing-invoices-types.ts';
-import { SuperadminBillingInvoicesCreditNoteIssueService } from './superadmin-billing-invoices-credit-note-issue.service.ts';
-import { SuperadminBillingInvoicesInvoiceCreateService } from './superadmin-billing-invoices-invoice-create.service.ts';
-import { SuperadminBillingInvoicesInvoiceDetailQueryService } from './superadmin-billing-invoices-invoice-detail-query.service.ts';
-import { SuperadminBillingInvoicesInvoiceListQueryService } from './superadmin-billing-invoices-invoice-list-query.service.ts';
-import { SuperadminBillingInvoicesInvoiceUpdateService } from './superadmin-billing-invoices-invoice-update.service.ts';
-import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateService } from './superadmin-billing-invoices-payment-failure-policy-update.service.ts';
+import type { SuperadminBillingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
+import { SuperadminBillingInvoicesCreditNoteIssueService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-credit-note-issue.service.js';
+import { SuperadminBillingInvoicesInvoiceCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-create.service.js';
+import { SuperadminBillingInvoicesInvoiceDetailQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-detail-query.service.js';
+import { SuperadminBillingInvoicesInvoiceListQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-list-query.service.js';
+import { SuperadminBillingInvoicesInvoiceUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-invoice-update.service.js';
+import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-payment-failure-policy-update.service.js';
 
 @Injectable()
 export class SuperadminBillingInvoicesOrchestratorService {

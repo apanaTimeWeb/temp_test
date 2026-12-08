@@ -1,10 +1,10 @@
 // RESPONSIBILITY: Owner-local parameterized search and filter queries on MASTER_DB superadmin_saas_promotions (Rule 7, Rule 17, Rule 92).
 // FLOW: ListQueryService -> superadmin-plans-promotions-search.repository.ts -> NumberedPage<PromotionSnapshot>.
 
-import { mapPromotion, own, type PromotionSnapshot } from '../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
-import { buildPaginationMeta, parseNumberedPage } from '../../../../../core/utils/pagination.utils.ts';
-import type { NumberedPage } from '../../../../../core/types/pagination.types.ts';
-import type { PromotionFilterCriteria } from '../promotions-types/superadmin-plans-promotions-types.ts';
+import { mapPromotion, own, type PromotionSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
+import type { NumberedPage } from '@/core/types/pagination.types.js';
+import type { PromotionFilterCriteria } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-types/superadmin-plans-promotions-types.js';
 
 export interface PromotionSearchQueryRunner {
   query(sql: string, parameters?: unknown[]): Promise<unknown>;

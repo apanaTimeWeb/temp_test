@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, Put } from '@nestjs/common';
-import { SuperadminIntegrationsProvidersService } from '../providers-services/superadmin-integrations-providers.service.ts';
+import { SuperadminIntegrationsProvidersService } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-services/superadmin-integrations-providers.service.js';
 
 @Controller('superadmin/integrations/providers')
 export class SuperadminIntegrationsProvidersController {

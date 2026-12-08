@@ -5,7 +5,7 @@ import type {
   SubscriptionLifecycleStatus,
   SuperadminSubscriptionsKpiSummary,
   SuperadminSubscriptionViewRecord,
-} from '../overview-types/superadmin-subscriptions-overview-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
 export function toDisplaySubscriptionStatus(status: SubscriptionLifecycleStatus): SubscriptionDisplayStatus {
   switch (status) {

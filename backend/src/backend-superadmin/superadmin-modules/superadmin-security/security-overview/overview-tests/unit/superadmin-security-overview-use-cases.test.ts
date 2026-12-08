@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminSecurityOverviewService } from '../../overview-services/superadmin-security-overview.service.ts';
+import { SuperadminSecurityOverviewService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-overview/overview-services/superadmin-security-overview.service.js';
 
 test('security-overview returns posture and enforces superadmin permission', () => {
   const service = new SuperadminSecurityOverviewService();

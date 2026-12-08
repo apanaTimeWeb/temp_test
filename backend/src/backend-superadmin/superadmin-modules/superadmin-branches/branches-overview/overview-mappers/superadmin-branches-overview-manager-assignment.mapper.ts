@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Map assignment history without leaking ORM relations.
-import { SuperadminBranchesOverviewManagerAssignmentEntity } from '../overview-repositories/superadmin-branches-overview-manager-assignment.entity.js';
-import { validateAssignmentInterval,type BranchManagerAssignment } from '../overview-domain/superadmin-branches-overview-manager-assignment.domain.js';
+import { SuperadminBranchesOverviewManagerAssignmentEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-manager-assignment.entity.js';
+import { validateAssignmentInterval,type BranchManagerAssignment } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-domain/superadmin-branches-overview-manager-assignment.domain.js';
 export class SuperadminBranchesOverviewManagerAssignmentMapper {
   public static toDomain(e:SuperadminBranchesOverviewManagerAssignmentEntity):BranchManagerAssignment {
     validateAssignmentInterval(e.startsAt,e.endsAt);

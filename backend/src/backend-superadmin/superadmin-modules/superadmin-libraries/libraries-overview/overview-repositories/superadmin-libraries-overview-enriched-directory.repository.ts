@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Read-only library directory projection over canonical master library, subscription and plan records.
-import {databaseName,invariant,uuid} from '../../../../../core/database/database-policy.ts';
-import type {LibraryTx} from '../../../../../core/tenant-registry/repositories/core-library-draft.repository.ts';
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
+import type {LibraryTx} from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
 const statuses=['DRAFT','ACTIVE','TRIAL','MAINTENANCE','SUSPENDED'] as const;
 const tiers=['STARTER','PROFESSIONAL','ENTERPRISE','CUSTOM'] as const;
 const current=['TRIAL','ACTIVE','PAST_DUE','GRACE_PERIOD','SUSPENDED'] as const;

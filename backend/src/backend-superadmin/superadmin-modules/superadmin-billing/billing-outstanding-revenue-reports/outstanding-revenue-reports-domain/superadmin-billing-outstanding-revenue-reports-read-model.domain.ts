@@ -1,7 +1,7 @@
 import type {
   OutstandingRevenueBucketRecord,
   OutstandingRevenueProjection,
-} from '../outstanding-revenue-reports-types/superadmin-billing-outstanding-revenue-reports-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-types/superadmin-billing-outstanding-revenue-reports-types.js';
 
 export function computeOutstandingRevenueProjection(
   items: readonly OutstandingRevenueBucketRecord[],

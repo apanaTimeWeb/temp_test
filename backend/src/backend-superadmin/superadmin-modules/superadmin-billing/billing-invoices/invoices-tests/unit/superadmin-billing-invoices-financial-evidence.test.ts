@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validatePaymentReceiptEvidence,validateFullCreditNoteEvidence,type PaymentReceiptEvidence,type CreditNoteEvidence} from '../../invoices-domain/superadmin-billing-invoices-financial-evidence.domain.ts';
+import {validatePaymentReceiptEvidence,validateFullCreditNoteEvidence,type PaymentReceiptEvidence,type CreditNoteEvidence} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-financial-evidence.domain.js';
 const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222',c='33333333-3333-4333-8333-333333333333',d='44444444-4444-4444-8444-444444444444';
 const p:PaymentReceiptEvidence={invoiceId:a,libraryId:b,journalId:c,currency:'INR',occurredAt:'2026-01-01T00:00:00.000Z',evidenceDigest:'a'.repeat(64),providerKey:'FIXTURE',providerAccountRef:'acct_fixture',providerReference:'tx_fixture',paymentMethod:'FIXTURE',amountMinor:'9007199254740993',feeMinor:'2',netAmountMinor:'9007199254740991'};
 const credit:CreditNoteEvidence={invoiceId:a,libraryId:b,journalId:c,currency:'INR',occurredAt:p.occurredAt,evidenceDigest:p.evidenceDigest,amountMinor:'100',creditNoteNumber:'FIXTURE-CN',reason:'Fixture only',originalJournalId:d};

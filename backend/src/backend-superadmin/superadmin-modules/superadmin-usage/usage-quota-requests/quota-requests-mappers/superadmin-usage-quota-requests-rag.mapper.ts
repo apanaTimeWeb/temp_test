@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { SuperadminUsageQuotaRequestsQuotaRequestListResponseDto } from '../quota-requests-dto/superadmin-usage-quota-requests-quota-request-list-response.dto.ts';
+import type { SuperadminUsageQuotaRequestsQuotaRequestListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-dto/superadmin-usage-quota-requests-quota-request-list-response.dto.js';
 
 export interface SuperadminUsageQuotaRequestsRagDocument {
   readonly format: 'rag';

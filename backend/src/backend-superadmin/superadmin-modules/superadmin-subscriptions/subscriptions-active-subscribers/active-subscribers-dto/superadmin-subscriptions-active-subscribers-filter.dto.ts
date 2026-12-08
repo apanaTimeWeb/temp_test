@@ -2,7 +2,7 @@ import { z } from 'zod';
 import {
   SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS,
   SUPERADMIN_ACTIVE_SUBSCRIBER_PAYMENT_STATUSES,
-} from '../active-subscribers-constants/superadmin-subscriptions-active-subscribers-constants.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-constants/superadmin-subscriptions-active-subscribers-constants.js';
 
 export const SuperadminActiveSubscribersFilterSchema = z.object({
   search: z.string().trim().max(120).optional(),

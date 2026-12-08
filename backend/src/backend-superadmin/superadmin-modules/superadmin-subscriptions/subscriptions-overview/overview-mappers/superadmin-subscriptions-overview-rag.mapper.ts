@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { SuperadminSubscriptionsOverviewSubscriptionListResponseDto } from '../overview-dto/superadmin-subscriptions-overview-subscription-list-response.dto.ts';
+import type { SuperadminSubscriptionsOverviewSubscriptionListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-list-response.dto.js';
 
 export interface SuperadminSubscriptionsOverviewRagDocument {
   readonly format: 'rag';

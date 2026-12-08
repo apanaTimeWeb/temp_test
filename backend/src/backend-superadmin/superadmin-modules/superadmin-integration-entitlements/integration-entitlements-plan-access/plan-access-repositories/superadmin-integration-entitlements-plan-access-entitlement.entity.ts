@@ -1,6 +1,6 @@
 // Conditional MASTER_DB metadata; no effective entitlement or authorization authority.
 import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**
  * Conditional MASTER_DB metadata; no effective entitlement or authorization authority.

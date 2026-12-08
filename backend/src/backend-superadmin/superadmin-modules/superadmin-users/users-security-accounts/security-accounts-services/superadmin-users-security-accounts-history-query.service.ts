@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Internal authorized security history projection; no public contract or route activation.
-import {invariant} from '../../../../../core/database/database-policy.ts';
-import type {PermissionTransaction} from '../../../../../core/authorization/repositories/core-platform-permission-evidence.repository.ts';
-import type {CorePlatformCommandPolicyService} from '../../../../../core/authorization/services/core-platform-command-policy.service.ts';
-import type {CoreIdentitySecurityHistoryRepository} from '../../../../../core/identity/repositories/core-identity-security-history.repository.ts';
+import {invariant} from '@/core/database/database-policy.js';
+import type {PermissionTransaction} from '@/core/authorization/repositories/core-platform-permission-evidence.repository.js';
+import type {CorePlatformCommandPolicyService} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import type {CoreIdentitySecurityHistoryRepository} from '@/core/identity/repositories/core-identity-security-history.repository.js';
 type Kind='sessions'|'logins'|'enrollments';
 export class SuperadminUsersSecurityAccountsHistoryQueryService {
  private readonly permissions:Readonly<Record<Kind,string>>;

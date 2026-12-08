@@ -1,5 +1,5 @@
 import { Controller, Get, Headers } from '@nestjs/common';
-import { SuperadminIntegrationsOverviewService } from '../overview-services/superadmin-integrations-overview.service.ts';
+import { SuperadminIntegrationsOverviewService } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-services/superadmin-integrations-overview.service.js';
 
 @Controller('superadmin/integrations/overview')
 export class SuperadminIntegrationsOverviewController {

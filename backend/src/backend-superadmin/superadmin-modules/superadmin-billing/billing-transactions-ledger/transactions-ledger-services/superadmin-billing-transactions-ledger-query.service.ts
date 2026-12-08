@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_PERMISSION } from '../transactions-ledger-constants/superadmin-billing-transactions-ledger-constants.ts';
-import type { SuperadminBillingTransactionsLedgerProjectionResponseDto } from '../transactions-ledger-dto/superadmin-billing-transactions-ledger-projection-response.dto.ts';
-import { SuperadminTransactionsLedgerForbiddenException } from '../transactions-ledger-exceptions/superadmin-billing-transactions-ledger-exceptions.ts';
-import { SuperadminBillingTransactionsLedgerResponseMapper } from '../transactions-ledger-mappers/superadmin-billing-transactions-ledger-response.mapper.ts';
-import { SuperadminBillingTransactionsLedgerReadRepository } from '../transactions-ledger-repositories/superadmin-billing-transactions-ledger-read.repository.ts';
+import { SUPERADMIN_BILLING_TRANSACTIONS_LEDGER_PERMISSION } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-constants/superadmin-billing-transactions-ledger-constants.js';
+import type { SuperadminBillingTransactionsLedgerProjectionResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-dto/superadmin-billing-transactions-ledger-projection-response.dto.js';
+import { SuperadminTransactionsLedgerForbiddenException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-exceptions/superadmin-billing-transactions-ledger-exceptions.js';
+import { SuperadminBillingTransactionsLedgerResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-mappers/superadmin-billing-transactions-ledger-response.mapper.js';
+import { SuperadminBillingTransactionsLedgerReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/transactions-ledger-repositories/superadmin-billing-transactions-ledger-read.repository.js';
 
 @Injectable()
 export class SuperadminBillingTransactionsLedgerQueryService {

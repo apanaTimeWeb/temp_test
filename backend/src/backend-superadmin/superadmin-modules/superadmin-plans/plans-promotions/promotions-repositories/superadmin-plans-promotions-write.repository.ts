@@ -2,7 +2,7 @@
 // NOT REGISTERED: caller must first supply approved authorization, idempotency, audit/outbox and lifecycle policy.
 // This repository does not authorize a mutation, decide pricing/redemption behavior or expose a route.
 import { randomUUID } from 'node:crypto';
-import { own, uuid, mapPromotion, validatePromotionDraft, type PromotionSnapshot } from '../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
+import { own, uuid, mapPromotion, validatePromotionDraft, type PromotionSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
 
 export interface WriteTransaction {
   readonly queryRunner?: { readonly isTransactionActive: boolean } | null;

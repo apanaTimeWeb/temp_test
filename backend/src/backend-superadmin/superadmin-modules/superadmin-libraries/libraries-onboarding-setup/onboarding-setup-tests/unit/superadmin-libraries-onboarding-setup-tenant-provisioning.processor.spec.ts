@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SuperadminLibrariesOnboardingSetupTenantProvisioningProcessor as Processor,type RecoveryPass} from '../../onboarding-setup-jobs/superadmin-libraries-onboarding-setup-tenant-provisioning.processor.ts';
+import {SuperadminLibrariesOnboardingSetupTenantProvisioningProcessor as Processor,type RecoveryPass} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-jobs/superadmin-libraries-onboarding-setup-tenant-provisioning.processor.js';
 const config={pollMs:100,errorMs:100};
 const good:RecoveryPass={attempted:1,ready:1,failed:0,wrapped:true};
 function gate(){let release!:()=>void;const promise=new Promise<void>(r=>release=r);return {promise,release};}

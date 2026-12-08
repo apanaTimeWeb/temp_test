@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, Post } from '@nestjs/common';
-import { SuperadminImportMigrationService } from '../migration-services/superadmin-import-migration.service.ts';
+import { SuperadminImportMigrationService } from '@/backend-superadmin/superadmin-modules/superadmin-import/import-migration/migration-services/superadmin-import-migration.service.js';
 
 @Controller('superadmin/import/migration')
 export class SuperadminImportMigrationController {

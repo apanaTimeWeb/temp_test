@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SuperadminRestoreOperationsTenantExecutionReadRepository as Repository} from '../../operations-repositories/superadmin-restore-operations-tenant-execution-read.repository.ts';
+import {SuperadminRestoreOperationsTenantExecutionReadRepository as Repository} from '@/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-repositories/superadmin-restore-operations-tenant-execution-read.repository.js';
 const library='00000000-0000-4000-8000-000000000001',record='00000000-0000-4000-8000-000000000002',actor='00000000-0000-4000-8000-000000000004';
 const row={id:record,library_id:library,...{"target_type":"SPECIFIC_TENANT","status":"QUEUED","snapshot_id":"00000000-0000-4000-8000-000000000003"},storage_ref:'must-not-leak'};
 const scope={actorId:actor,libraryId:library,recordId:record};

@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS } from '../quota-requests-constants/superadmin-usage-quota-requests-constants.ts';
-import type { SuperadminUsageQuotaRequestsQuotaRequestListResponseDto } from '../quota-requests-dto/superadmin-usage-quota-requests-quota-request-list-response.dto.ts';
+import { SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-constants/superadmin-usage-quota-requests-constants.js';
+import type { SuperadminUsageQuotaRequestsQuotaRequestListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-dto/superadmin-usage-quota-requests-quota-request-list-response.dto.js';
 import {
   SuperadminUsageQuotaRequestsRagMapper,
   type SuperadminUsageQuotaRequestsRagDocument,
-} from '../quota-requests-mappers/superadmin-usage-quota-requests-rag.mapper.ts';
-import { SuperadminUsageQuotaRequestsResponseMapper } from '../quota-requests-mappers/superadmin-usage-quota-requests-response.mapper.ts';
-import { SuperadminUsageQuotaRequestsSearchRepository } from '../quota-requests-repositories/superadmin-usage-quota-requests-search.repository.ts';
-import type { QuotaRequestsActorContext } from '../quota-requests-types/superadmin-usage-quota-requests-types.ts';
-import { SuperadminUsageQuotaRequestsAuthorizationService } from './superadmin-usage-quota-requests-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-mappers/superadmin-usage-quota-requests-rag.mapper.js';
+import { SuperadminUsageQuotaRequestsResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-mappers/superadmin-usage-quota-requests-response.mapper.js';
+import { SuperadminUsageQuotaRequestsSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-search.repository.js';
+import type { QuotaRequestsActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
+import { SuperadminUsageQuotaRequestsAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-authorization.service.js';
 
 @Injectable()
 export class SuperadminUsageQuotaRequestsQuotaRequestListQueryService {

@@ -2,11 +2,11 @@ import { Controller, Get, Headers, Param, Query } from '@nestjs/common';
 import {
   SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS,
   SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX,
-} from '../overview-constants/superadmin-subscriptions-overview-constants.ts';
-import { SuperadminSubscriptionsOverviewSubscriptionHistoryService } from '../overview-services/superadmin-subscriptions-overview-subscription-history.service.ts';
-import { SuperadminSubscriptionsOverviewSubscriptionListQueryService } from '../overview-services/superadmin-subscriptions-overview-subscription-list-query.service.ts';
-import { SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService } from '../overview-services/superadmin-subscriptions-overview-subscription-summary-query.service.ts';
-import type { SuperadminActorContext } from '../overview-types/superadmin-subscriptions-overview-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
+import { SuperadminSubscriptionsOverviewSubscriptionHistoryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-history.service.js';
+import { SuperadminSubscriptionsOverviewSubscriptionListQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-list-query.service.js';
+import { SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-summary-query.service.js';
+import type { SuperadminActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
 @Controller(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX)
 export class SuperadminSubscriptionsOverviewQueryController {

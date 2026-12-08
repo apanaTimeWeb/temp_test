@@ -2,10 +2,10 @@
 // FLOW: HTTP GET -> superadmin-libraries-profile-configuration-query.controller.ts -> LibraryProfileQueryService.
 
 import { Controller, Get, Query, Req, UseGuards, UseFilters } from '@nestjs/common';
-import { CorePlatformJwtGuard } from '../../../../../core/identity/guards/core-platform-jwt.guard.ts';
-import { CoreApiExceptionFilter } from '../../../../../core/http/filters/core-api-exception.filter.ts';
-import { SuperadminLibrariesProfileConfigurationLibraryProfileQueryService } from '../profile-configuration-services/superadmin-libraries-profile-configuration-library-profile-query.service.ts';
-import type { StandalonePlatformActorContext } from '../contracts/core-contracts.stub.ts';
+import { CorePlatformJwtGuard } from '@/core/identity/guards/core-platform-jwt.guard.js';
+import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
+import { SuperadminLibrariesProfileConfigurationLibraryProfileQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-services/superadmin-libraries-profile-configuration-library-profile-query.service.js';
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/contracts/core-contracts.stub.js';
 
 @Controller('api/v1/superadmin/libraries/profile')
 @UseGuards(CorePlatformJwtGuard)

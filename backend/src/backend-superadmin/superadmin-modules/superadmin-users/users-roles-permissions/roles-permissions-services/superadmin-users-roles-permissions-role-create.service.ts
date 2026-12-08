@@ -1,9 +1,9 @@
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
-import { SUPERADMIN_USERS_ROLES_PERMISSIONS } from '../roles-permissions-constants/superadmin-users-roles-permissions-constants.ts';
+import { SUPERADMIN_USERS_ROLES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-constants/superadmin-users-roles-permissions-constants.js';
 import {
   SuperadminUsersRoleCreateSchema,
   SuperadminUsersRolePermissionUpdateSchema,
-} from '../roles-permissions-dto/superadmin-users-roles-permissions-role-create-request.dto.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-dto/superadmin-users-roles-permissions-role-create-request.dto.js';
 
 export interface RoleDefinitionRecord {
   readonly roleKey: string;

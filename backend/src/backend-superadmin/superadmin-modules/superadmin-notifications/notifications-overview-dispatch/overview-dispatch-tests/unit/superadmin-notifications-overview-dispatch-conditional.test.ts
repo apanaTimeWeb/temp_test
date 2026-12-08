@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SuperadminNotificationsOverviewDispatchCreateConditionalDispatch1796477800003 as Migration } from '../../overview-dispatch-migrations/1796477800003-SuperadminNotificationsOverviewDispatch-CreateConditionalDispatch.ts';
+import { SuperadminNotificationsOverviewDispatchCreateConditionalDispatch1796477800003 as Migration } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-migrations/1796477800003-SuperadminNotificationsOverviewDispatch-CreateConditionalDispatch.js';
 function runner(active:boolean,fail=false){const sql:string[]=[];return {sql,q:{isTransactionActive:active,query:async(s:string)=>{sql.push(s);if(fail&&s.includes('Refusing to remove nonempty'))throw Error('nonempty');}}};}
 test('requires transaction before either direction',async()=>{const r=runner(false);await assert.rejects(new Migration().up(r.q as never),/transaction/);await assert.rejects(new Migration().down(r.q as never),/transaction/);assert.deepEqual(r.sql,[]);});
 test('creates expected owner tables with write and truncate blockers',async()=>{const r=runner(true);await new Migration().up(r.q as never);assert.deepEqual(r.sql.filter(s=>s.startsWith('CREATE TABLE')).map(s=>s.split(' ')[2]),["public.superadmin_notifications_notifications"]);assert.equal(r.sql.filter(s=>s.includes('BEFORE INSERT OR UPDATE OR DELETE')).length,1);assert.equal(r.sql.filter(s=>s.includes('BEFORE TRUNCATE')).length,1);});

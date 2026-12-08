@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { SupportTicketsModule } from './support-tickets/support-tickets.module.ts';
+import { SupportTicketsModule } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/support-tickets.module.js';
 
 @Module({
   imports: [SupportTicketsModule],

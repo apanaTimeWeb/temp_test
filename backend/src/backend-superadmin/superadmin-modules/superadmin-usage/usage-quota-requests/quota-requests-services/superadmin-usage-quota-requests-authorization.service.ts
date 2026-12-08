@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { SuperadminUsageQuotaRequestsForbiddenException } from '../quota-requests-exceptions/superadmin-usage-quota-requests-exceptions.ts';
-import type { QuotaRequestsActorContext } from '../quota-requests-types/superadmin-usage-quota-requests-types.ts';
+import { SuperadminUsageQuotaRequestsForbiddenException } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-exceptions/superadmin-usage-quota-requests-exceptions.js';
+import type { QuotaRequestsActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
 
 @Injectable()
 export class SuperadminUsageQuotaRequestsAuthorizationService {

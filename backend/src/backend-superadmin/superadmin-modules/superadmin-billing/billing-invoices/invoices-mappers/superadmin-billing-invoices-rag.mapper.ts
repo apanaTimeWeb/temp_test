@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { SuperadminBillingInvoicesInvoiceListResponseDto } from '../invoices-dto/superadmin-billing-invoices-invoice-list-response.dto.ts';
+import type { SuperadminBillingInvoicesInvoiceListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-invoice-list-response.dto.js';
 
 export interface SuperadminBillingInvoicesRagDocument {
   readonly format: 'rag';

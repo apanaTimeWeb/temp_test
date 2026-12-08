@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { uuid } from '../../../../../core/database/database-policy.ts';
-import { snapshotLibraryDraft } from '../../../../../core/tenant-registry/repositories/core-library-draft.repository.ts';
-import type { LibraryDraft } from '../../../../../core/tenant-registry/repositories/core-library-draft.repository.ts';
+import { uuid } from '@/core/database/database-policy.js';
+import { snapshotLibraryDraft } from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
+import type { LibraryDraft } from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
 
 const settings = z.object({
   adminPanelEnabled: z.boolean().optional(),

@@ -1,7 +1,7 @@
 import type {
   LibraryUsageRecord,
   SystemUsageAggregates,
-} from '../overview-types/superadmin-usage-overview-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
 
 export class SuperadminUsageOverviewUsageListResponseDto {
   declare items: readonly LibraryUsageRecord[];

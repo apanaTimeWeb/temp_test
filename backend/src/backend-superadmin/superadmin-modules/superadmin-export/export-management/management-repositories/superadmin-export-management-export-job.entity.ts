@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Unregistered MASTER_DB candidate metadata owned by export-management.
 import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 @Entity('superadmin_export_jobs')
 @Check("CHK_superadmin_export_jobs_number", "length(btrim(export_number)) BETWEEN 1 AND 128")

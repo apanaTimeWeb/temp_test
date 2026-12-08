@@ -2,7 +2,7 @@
 // FLOW: Services -> superadmin-libraries-onboarding-setup-exceptions.ts -> canonical HTTP errorCode.
 
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_CONSTANTS } from '../onboarding-setup-constants/superadmin-libraries-onboarding-setup-constants.ts';
+import { SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-constants/superadmin-libraries-onboarding-setup-constants.js';
 
 export class SuperadminLibrariesOnboardingSetupException extends HttpException {
   readonly errorCode: string;

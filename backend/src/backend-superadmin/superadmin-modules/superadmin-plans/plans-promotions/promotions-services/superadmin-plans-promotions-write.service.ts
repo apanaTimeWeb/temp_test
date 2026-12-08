@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Conditional owner-local command orchestration; never registered as a public API.
 // Required host adapters are explicit dependencies, not fabricated production permissions or event contracts.
 import { createHash } from 'node:crypto';
-import { own, uuid, validatePromotionDraft, type PromotionSnapshot } from '../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
-import type { SuperadminPlansPromotionsWriteRepository, WriteTransaction, WriteReceipt } from '../promotions-repositories/superadmin-plans-promotions-write.repository.ts';
+import { own, uuid, validatePromotionDraft, type PromotionSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+import type { SuperadminPlansPromotionsWriteRepository, WriteTransaction, WriteReceipt } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-write.repository.js';
 
 type Operation = 'CREATE' | 'REPLACE';
 type Candidate = Readonly<Omit<PromotionSnapshot, 'id' | 'revision'>>;

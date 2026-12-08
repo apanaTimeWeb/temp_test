@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { SuperadminActiveSubscriberRecord } from '../active-subscribers-types/superadmin-subscriptions-active-subscribers-types.ts';
-import { SuperadminSubscriptionsActiveSubscribersReadRepository } from './superadmin-subscriptions-active-subscribers-read.repository.ts';
+import type { SuperadminActiveSubscriberRecord } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
+import { SuperadminSubscriptionsActiveSubscribersReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-repositories/superadmin-subscriptions-active-subscribers-read.repository.js';
 
 @Injectable()
 export class SuperadminSubscriptionsActiveSubscribersSearchRepository {

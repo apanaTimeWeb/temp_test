@@ -2,8 +2,8 @@
 // FLOW: CommandController -> superadmin-plans-promotions-promotion-create-request.dto.ts -> HttpBoundary / CommandService.
 
 import { z } from 'zod';
-import { SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS } from '../promotions-constants/superadmin-plans-promotions-constants.ts';
-import type { PromotionDiscountKind } from '../promotions-types/superadmin-plans-promotions-types.ts';
+import { SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-constants/superadmin-plans-promotions-constants.js';
+import type { PromotionDiscountKind } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-types/superadmin-plans-promotions-types.js';
 
 /**
  * Runtime Zod validation schema for creating a promotion (`POST /api/v1/superadmin/plans/promotions`).

@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Executable isolated read-lease and resource authorization integration tests.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {TenantReadTransactionLease,ManagedTenantReadDataSource,type ReadRunner,type ReadScope,type ActiveReadTenant,type ReadQuery} from '../../../../../../core/database/tenant-read-transaction.ts';
-import {bindBranchReadService} from '../../overview-services/superadmin-branches-overview-read-composition.service.ts';
+import {TenantReadTransactionLease,ManagedTenantReadDataSource,type ReadRunner,type ReadScope,type ActiveReadTenant,type ReadQuery} from '@/core/database/tenant-read-transaction.js';
+import {bindBranchReadService} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-read-composition.service.js';
 const library='11111111-1111-4111-8111-111111111111',actor='22222222-2222-4222-8222-222222222222',branch='33333333-3333-4333-8333-333333333333',other='44444444-4444-4444-8444-444444444444';
 const tenant:ActiveReadTenant={libraryId:library,databaseIdentifier:'tenant_one',status:'ACTIVE',revision:3,schemaVersion:'v1',attemptId:other,verifiedAt:'2026-12-06T00:00:00.000Z'};
 const row={id:branch,gym_id:library,code:'BR-01',name:'Main Branch',city:'Patna',status:'active',revision:0,capacity:null};
@@ -28,10 +28,10 @@ test('expired context during read denies further queries and rolls back',async()
 test('cleanup failures cannot be reported as successful results',async()=>{const f=fixture({releaseError:true});await assert.rejects(f.service.list(library,{}),/CLEANUP_FAILED/);const g=fixture({queryError:true,rollbackError:true});await assert.rejects(g.service.list(library,{}),e=>e instanceof AggregateError&&e.errors.length===2);assert.deepEqual(g.trace.slice(-4),['rollback','quarantine','release','unlease']);assert.ok(f.trace.includes('quarantine'));});
 test('initialized DataSource adapter checks identity and delegates runner and destroy',async()=>{const f=fixture();let destroyed=0;const ds={isInitialized:true,options:{type:'postgres',database:'tenant_one'},createQueryRunner:()=>f.runner,async destroy(){destroyed++;this.isInitialized=false;}};assert.throws(()=>new ManagedTenantReadDataSource(ds,'wrong_db'),/SOURCE_MISMATCH/);const bound=new ManagedTenantReadDataSource(ds,'tenant_one');assert.equal(bound.createQueryRunner(),f.runner);bound.quarantine();assert.throws(()=>bound.createQueryRunner(),/SOURCE_MISMATCH/);await bound.close();assert.equal(destroyed,1);assert.throws(()=>bound.createQueryRunner(),/SOURCE_MISMATCH/);});
 // Actual existing shared classes, with explicit test doubles only for external I/O.
-import {TenantContext} from '../../../../../../core/database/tenant-context.ts';
-import {TenantRegistry,type TenantRecord} from '../../../../../../core/database/tenant-registry.ts';
-import {DataSourceRouter,type DataSourceFactory} from '../../../../../../core/database/data-source-router.ts';
-import type {DatabasePolicy} from '../../../../../../core/database/database-policy.ts';
+import {TenantContext} from '@/core/database/tenant-context.js';
+import {TenantRegistry,type TenantRecord} from '@/core/database/tenant-registry.js';
+import {DataSourceRouter,type DataSourceFactory} from '@/core/database/data-source-router.js';
+import type {DatabasePolicy} from '@/core/database/database-policy.js';
 test('real context, registry and pool router compose with owner read service; scope expires on exit',async()=>{
  const f=fixture(),p:DatabasePolicy={masterDatabase:'master_db',schemaVersion:'v1',totalConnections:4,masterPool:2,tenantPool:2,maxTenantPools:1,acquireMs:100,idleMs:1000,statementMs:100,transactionMs:200};
  const record:TenantRecord={...tenant,status:'ACTIVE'},registry=new TenantRegistry({async get(id){return id===library?record:null;},async ownerOfDatabase(db){return db==='tenant_one'?library:null;},async compareAndAudit(){throw Error('read must not mutate registry');}},p);

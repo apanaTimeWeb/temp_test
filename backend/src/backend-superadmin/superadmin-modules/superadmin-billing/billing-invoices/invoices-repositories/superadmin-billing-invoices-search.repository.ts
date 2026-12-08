@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type {
   SuperadminBillingInvoiceRecord,
   SuperadminPaymentFailurePolicy,
-} from '../invoices-types/superadmin-billing-invoices-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
 @Injectable()
 export class SuperadminBillingInvoicesSearchRepository {

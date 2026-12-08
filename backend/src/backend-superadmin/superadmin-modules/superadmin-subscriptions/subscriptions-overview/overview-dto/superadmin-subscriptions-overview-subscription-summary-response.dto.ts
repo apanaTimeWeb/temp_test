@@ -1,4 +1,4 @@
-import type { SuperadminSubscriptionsKpiSummary } from '../overview-types/superadmin-subscriptions-overview-types.ts';
+import type { SuperadminSubscriptionsKpiSummary } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
 export class SuperadminSubscriptionsOverviewSubscriptionSummaryResponseDto {
   declare summary: SuperadminSubscriptionsKpiSummary;

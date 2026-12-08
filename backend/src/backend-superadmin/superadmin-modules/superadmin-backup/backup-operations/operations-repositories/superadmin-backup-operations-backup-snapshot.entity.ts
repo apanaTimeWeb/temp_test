@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Conditional MASTER_DB backup-snapshot persistence owned by backup-operations.
 // Not registered or authorized for live writes; does not execute storage, restore, purge or legal-hold operations.
 import { Entity, Column, Check, Index, Unique, ManyToOne, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 @Entity('superadmin_backup_snapshots')
 @Check("CHK_superadmin_backup_snapshots_number", "length(btrim(snapshot_number)) BETWEEN 1 AND 128")

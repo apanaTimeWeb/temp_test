@@ -2,7 +2,7 @@
 // FLOW: Host AppModule -> superadmin-branches.module.ts -> BranchesOverviewModule.
 
 import { Module } from '@nestjs/common';
-import { BranchesOverviewModule } from './branches-overview/branches-overview.module.ts';
+import { BranchesOverviewModule } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/branches-overview.module.js';
 
 @Module({
   imports: [BranchesOverviewModule],

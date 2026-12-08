@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { SuperadminBackupOperationsController } from './operations-controllers/superadmin-backup-operations.controller.ts';
-import { SuperadminBackupOperationsService } from './operations-services/superadmin-backup-operations.service.ts';
+import { SuperadminBackupOperationsController } from '@/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-controllers/superadmin-backup-operations.controller.js';
+import { SuperadminBackupOperationsService } from '@/backend-superadmin/superadmin-modules/superadmin-backup/backup-operations/operations-services/superadmin-backup-operations.service.js';
 
 @Module({
   controllers: [SuperadminBackupOperationsController],

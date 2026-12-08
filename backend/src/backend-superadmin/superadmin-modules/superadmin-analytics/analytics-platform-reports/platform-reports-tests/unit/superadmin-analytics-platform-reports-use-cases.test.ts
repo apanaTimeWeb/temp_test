@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminAnalyticsPlatformReportsService } from '../../platform-reports-services/superadmin-analytics-platform-reports.service.ts';
+import { SuperadminAnalyticsPlatformReportsService } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-services/superadmin-analytics-platform-reports.service.js';
 
 test('analytics-platform-reports returns platform KPIs with authz', () => {
   const service = new SuperadminAnalyticsPlatformReportsService();

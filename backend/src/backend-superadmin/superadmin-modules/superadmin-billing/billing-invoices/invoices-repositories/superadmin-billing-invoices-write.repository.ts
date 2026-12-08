@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Persist validated draft header+lines inside host-owned idempotent transaction; no issuance.
 import {randomUUID} from 'node:crypto';
 import type {EntityManager} from 'typeorm';
-import {snapshotInvoiceDraft,type InvoiceDraft} from '../invoices-domain/superadmin-billing-invoices-invoice.domain.js';
-import {SuperadminBillingInvoicesDraftPersistenceError,type DraftReceipt} from '../invoices-domain/superadmin-billing-invoices-draft-persistence.domain.js';
+import {snapshotInvoiceDraft,type InvoiceDraft} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-invoice.domain.js';
+import {SuperadminBillingInvoicesDraftPersistenceError,type DraftReceipt} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-domain/superadmin-billing-invoices-draft-persistence.domain.js';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export class SuperadminBillingInvoicesWriteRepository {
  async insert(manager:EntityManager,libraryId:string,subscriptionId:string|null,input:InvoiceDraft):Promise<DraftReceipt>{

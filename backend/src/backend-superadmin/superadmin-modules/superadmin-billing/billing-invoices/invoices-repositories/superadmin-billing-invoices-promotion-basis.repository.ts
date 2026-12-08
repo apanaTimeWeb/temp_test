@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Owner-local persisted draft evidence for advisory promotion quotes. No posting or eligibility grant.
-import {databaseName,invariant,uuid} from '../../../../../core/database/database-policy.ts';
+import {databaseName,invariant,uuid} from '@/core/database/database-policy.js';
 export interface DraftBasisTransaction {readonly queryRunner?:{readonly isTransactionActive:boolean}|null;query(sql:string,parameters?:unknown[]):Promise<unknown>}
 export interface InvoicePromotionBasis {readonly invoiceId:string;readonly libraryId:string;readonly subscriptionId:string;readonly revision:number;readonly subtotalMinor:string;readonly currency:string}
 const max=9223372036854775807n;

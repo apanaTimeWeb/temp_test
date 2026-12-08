@@ -1,5 +1,5 @@
 import { Controller, Get, Headers, Query } from '@nestjs/common';
-import { SuperadminNotificationsDeliveryLogsService } from '../delivery-logs-services/superadmin-notifications-delivery-logs.service.ts';
+import { SuperadminNotificationsDeliveryLogsService } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-services/superadmin-notifications-delivery-logs.service.js';
 
 @Controller('superadmin/notifications/delivery-logs')
 export class SuperadminNotificationsDeliveryLogsController {

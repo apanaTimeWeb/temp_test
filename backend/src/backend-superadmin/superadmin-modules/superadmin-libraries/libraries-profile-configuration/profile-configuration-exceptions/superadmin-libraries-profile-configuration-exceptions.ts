@@ -2,7 +2,7 @@
 // FLOW: Services -> superadmin-libraries-profile-configuration-exceptions.ts -> canonical HTTP errorCode.
 
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS } from '../profile-configuration-constants/superadmin-libraries-profile-configuration-constants.ts';
+import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-constants/superadmin-libraries-profile-configuration-constants.js';
 
 export class SuperadminLibrariesProfileConfigurationException extends HttpException {
   readonly errorCode: string;

@@ -1,6 +1,6 @@
-﻿import { invariant } from '../../../../../core/database/database-policy.ts';
-import type { LibraryReceipt, LibraryTx } from '../../../../../core/tenant-registry/repositories/core-library-draft.repository.ts';
-import type { DirectoryCommand } from '../overview-dto/superadmin-libraries-overview-library-update-request.dto.ts';
+﻿import { invariant } from '@/core/database/database-policy.js';
+import type { LibraryReceipt, LibraryTx } from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
+import type { DirectoryCommand } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-library-update-request.dto.js';
 
 type Change = Extract<DirectoryCommand, { kind: 'settings' | 'status' }>;
 export class LibrarySettingsRepository {

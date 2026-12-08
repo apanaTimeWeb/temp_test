@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Read authoritative usage and database time after locking the promotion row.
 // Conditional redemption schema must exist. Missing or inaccessible data is never zero.
-import {databaseName,invariant} from '../../../../../core/database/database-policy.ts';
-import {own,uuid,type PromotionSnapshot} from '../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
-import type {QuoteEvidence} from '../promotions-domain/superadmin-plans-promotions-discount-quote.domain.ts';
-import {SuperadminPlansPromotionsWriteRepository,type WriteTransaction} from './superadmin-plans-promotions-write.repository.ts';
+import {databaseName,invariant} from '@/core/database/database-policy.js';
+import {own,uuid,type PromotionSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+import type {QuoteEvidence} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-discount-quote.domain.js';
+import {SuperadminPlansPromotionsWriteRepository,type WriteTransaction} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-write.repository.js';
 export interface LockedQuoteEvidence {readonly promotion:PromotionSnapshot;readonly evidence:QuoteEvidence}
 export class SuperadminPlansPromotionsQuoteEvidenceRepository {
  private readonly promotions:SuperadminPlansPromotionsWriteRepository;

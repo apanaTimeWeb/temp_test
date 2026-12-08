@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { WebhooksEndpointsModule } from './webhooks-endpoints/webhooks-endpoints.module.ts';
+import { WebhooksEndpointsModule } from '@/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/webhooks-endpoints.module.js';
 
 @Module({
   imports: [WebhooksEndpointsModule],

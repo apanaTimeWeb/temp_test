@@ -1,10 +1,10 @@
 // RESPONSIBILITY: Conditional metadata command composition; host must provide verified transaction-bound authorization, retry and audit/outbox.
 import {createHash} from 'node:crypto';
-import {invariant} from '../../../../../core/database/database-policy.ts';
-import type {NoticeMetadata} from '../notices-domain/superadmin-communication-notices-metadata.domain.ts';
-import {noticeId,revision,snapshotMetadata,type NoticeSnapshot} from '../notices-domain/superadmin-communication-notices-snapshot.domain.ts';
-import type {SuperadminCommunicationNoticesWriteRepository} from '../notices-repositories/superadmin-communication-notices-write.repository.ts';
-import {active,type NoticeTransaction} from '../notices-repositories/superadmin-communication-notices-transaction.repository.ts';
+import {invariant} from '@/core/database/database-policy.js';
+import type {NoticeMetadata} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-metadata.domain.js';
+import {noticeId,revision,snapshotMetadata,type NoticeSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-snapshot.domain.js';
+import type {SuperadminCommunicationNoticesWriteRepository} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-write.repository.js';
+import {active,type NoticeTransaction} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-transaction.repository.js';
 export type NoticeAction='CREATE'|'REPLACE'|'DELETE';
 export interface NoticeCommandIdentity {readonly actorId:string;readonly scopeKey:string;readonly operation:NoticeAction;readonly key:string;readonly fingerprint:string;readonly resourceId:string|null}
 export interface NoticeReceipt {readonly id:string;readonly revision:number}

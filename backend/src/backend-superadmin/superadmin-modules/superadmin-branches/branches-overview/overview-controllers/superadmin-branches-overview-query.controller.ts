@@ -2,10 +2,10 @@
 // FLOW: HTTP GET -> superadmin-branches-overview-query.controller.ts -> BranchDirectoryQueryService.
 
 import { Controller, Get, Query, Req, UseGuards, UseFilters } from '@nestjs/common';
-import { CorePlatformJwtGuard } from '../../../../../core/identity/guards/core-platform-jwt.guard.ts';
-import { CoreApiExceptionFilter } from '../../../../../core/http/filters/core-api-exception.filter.ts';
-import { SuperadminBranchesOverviewBranchDirectoryQueryService } from '../overview-services/superadmin-branches-overview-branch-directory-query.service.ts';
-import type { StandalonePlatformActorContext } from '../contracts/core-contracts.stub.ts';
+import { CorePlatformJwtGuard } from '@/core/identity/guards/core-platform-jwt.guard.js';
+import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
+import { SuperadminBranchesOverviewBranchDirectoryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-directory-query.service.js';
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/contracts/core-contracts.stub.js';
 
 @Controller('api/v1/superadmin/branches')
 @UseGuards(CorePlatformJwtGuard)

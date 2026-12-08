@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SUPERADMIN_BILLING_INVOICE_STATUSES } from '../invoices-constants/superadmin-billing-invoices-constants.ts';
+import { SUPERADMIN_BILLING_INVOICE_STATUSES } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
 
 export const SuperadminBillingInvoicesUpdateRequestSchema = z
   .object({

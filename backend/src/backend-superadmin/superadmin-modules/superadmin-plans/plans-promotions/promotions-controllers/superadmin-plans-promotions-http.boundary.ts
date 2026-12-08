@@ -1,16 +1,16 @@
 // RESPONSIBILITY: Candidate HTTP boundary for owner-local Plans queries and mutations.
 // Bound only by an approved host; authentication is repeated inside existing DB-backed services.
-import type {ApiResponse} from '../../../../../core/types/api-response.types.ts';
-import {apiFailure} from '../../../../../core/http/services/core-api-error.service.ts';
-import {newRequestId,CorePlatformRequestService} from '../../../../../core/http/services/core-platform-request.service.ts';
-import type {SuperadminPlansPromotionsActivationService} from '../promotions-services/superadmin-plans-promotions-activation.service.ts';
-import type {SuperadminPlansPromotionsQueryActivationService} from '../promotions-services/superadmin-plans-promotions-query-activation.service.ts';
-import type {PromotionSnapshot} from '../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
-import {parsePromotionWireDraft,parsePromotionIfMatch} from '../promotions-domain/superadmin-plans-promotions-transport.domain.ts';
-import {mapPromotionSnapshotToDomain} from '../promotions-mappers/superadmin-plans-promotions-promotion.mapper.ts';
-import {mapPromotionsToRagMarkdown} from '../promotions-mappers/superadmin-plans-promotions-rag.mapper.ts';
-import {uuid} from '../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
-import {parseNumberedPage} from '../../../../../core/utils/pagination.utils.ts';
+import type {ApiResponse} from '@/core/types/api-response.types.js';
+import {apiFailure} from '@/core/http/services/core-api-error.service.js';
+import {newRequestId,CorePlatformRequestService} from '@/core/http/services/core-platform-request.service.js';
+import type {SuperadminPlansPromotionsActivationService} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-activation.service.js';
+import type {SuperadminPlansPromotionsQueryActivationService} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-query-activation.service.js';
+import type {PromotionSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+import {parsePromotionWireDraft,parsePromotionIfMatch} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-transport.domain.js';
+import {mapPromotionSnapshotToDomain} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-mappers/superadmin-plans-promotions-promotion.mapper.js';
+import {mapPromotionsToRagMarkdown} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-mappers/superadmin-plans-promotions-rag.mapper.js';
+import {uuid} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+import {parseNumberedPage} from '@/core/utils/pagination.utils.js';
 interface Headers {readonly authorization:unknown;readonly peerIp:unknown;readonly idempotencyKey?:unknown;readonly ifMatch?:unknown}
 interface HttpResult {readonly statusCode:number;readonly headers:Readonly<Record<string,string>>;readonly body:ApiResponse<unknown>}
 const headerKey=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;

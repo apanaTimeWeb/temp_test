@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { computeSystemUsageAggregates } from '../overview-domain/superadmin-usage-overview-read-model.domain.ts';
-import type { SystemUsageAggregates } from '../overview-types/superadmin-usage-overview-types.ts';
-import { SuperadminUsageOverviewSearchRepository } from './superadmin-usage-overview-search.repository.ts';
+import { computeSystemUsageAggregates } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-domain/superadmin-usage-overview-read-model.domain.js';
+import type { SystemUsageAggregates } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
+import { SuperadminUsageOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-search.repository.js';
 
 @Injectable()
 export class SuperadminUsageOverviewAnalyticsRepository {

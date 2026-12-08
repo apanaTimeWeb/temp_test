@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { LibraryUsageRecord } from '../overview-types/superadmin-usage-overview-types.ts';
+import type { LibraryUsageRecord } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
 
 @Injectable()
 export class SuperadminUsageOverviewSearchRepository {

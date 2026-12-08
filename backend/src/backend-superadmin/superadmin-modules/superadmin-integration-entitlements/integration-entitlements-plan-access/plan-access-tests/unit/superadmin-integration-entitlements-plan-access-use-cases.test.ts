@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminIntegrationEntitlementsPlanAccessService } from '../../plan-access-services/superadmin-integration-entitlements-plan-access.service.ts';
+import { SuperadminIntegrationEntitlementsPlanAccessService } from '@/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-services/superadmin-integration-entitlements-plan-access.service.js';
 
 test('integration-entitlements-plan-access upserts and lists plan entitlements', () => {
   const service = new SuperadminIntegrationEntitlementsPlanAccessService();

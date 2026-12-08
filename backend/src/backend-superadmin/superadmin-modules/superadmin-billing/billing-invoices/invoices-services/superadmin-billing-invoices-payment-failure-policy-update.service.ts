@@ -3,17 +3,17 @@ import {
   createBillingInvoicesCoreStubs,
   type BillingInvoicesAuditPort,
   type BillingInvoicesOutboxPort,
-} from '../contracts/core-contracts.stub.ts';
-import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '../invoices-constants/superadmin-billing-invoices-constants.ts';
-import { SUPERADMIN_BILLING_INVOICES_EVENTS } from '../invoices-constants/superadmin-billing-invoices-events.constants.ts';
-import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateSchema } from '../invoices-dto/superadmin-billing-invoices-payment-failure-policy-update-request.dto.ts';
-import { SuperadminBillingInvoicesValidationException } from '../invoices-exceptions/superadmin-billing-invoices-exceptions.ts';
-import { SuperadminBillingInvoicesSearchRepository } from '../invoices-repositories/superadmin-billing-invoices-search.repository.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/contracts/core-contracts.stub.js';
+import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
+import { SUPERADMIN_BILLING_INVOICES_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-events.constants.js';
+import { SuperadminBillingInvoicesPaymentFailurePolicyUpdateSchema } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-dto/superadmin-billing-invoices-payment-failure-policy-update-request.dto.js';
+import { SuperadminBillingInvoicesValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
+import { SuperadminBillingInvoicesSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-repositories/superadmin-billing-invoices-search.repository.js';
 import type {
   SuperadminBillingActorContext,
   SuperadminPaymentFailurePolicy,
-} from '../invoices-types/superadmin-billing-invoices-types.ts';
-import { SuperadminBillingInvoicesAuthorizationService } from './superadmin-billing-invoices-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
+import { SuperadminBillingInvoicesAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-services/superadmin-billing-invoices-authorization.service.js';
 
 @Injectable()
 export class SuperadminBillingInvoicesPaymentFailurePolicyUpdateService {

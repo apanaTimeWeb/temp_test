@@ -1,5 +1,5 @@
 import { Body, Controller, Headers, Post } from '@nestjs/common';
-import { SuperadminUsersSecurityAccountsGovernanceService } from '../security-accounts-services/superadmin-users-security-accounts-governance.service.ts';
+import { SuperadminUsersSecurityAccountsGovernanceService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-services/superadmin-users-security-accounts-governance.service.js';
 
 @Controller('superadmin/users/security-accounts')
 export class SuperadminUsersSecurityAccountsController {

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command response DTO for promotion create/update mutations (Rule 28 & Rule 116).
 // FLOW: CommandController -> superadmin-plans-promotions-command-response.dto.ts -> Canonical ApiSuccess envelope.
 
-import type { SuperadminPlansPromotionsPromotionItemResponseDto } from './superadmin-plans-promotions-promotion-list-response.dto.ts';
+import type { SuperadminPlansPromotionsPromotionItemResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-dto/superadmin-plans-promotions-promotion-list-response.dto.js';
 
 /**
  * Canonical command response envelope for `POST` and `PUT` on `/api/v1/superadmin/plans/promotions`.

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { SuperadminBillingInvoicesForbiddenException } from '../invoices-exceptions/superadmin-billing-invoices-exceptions.ts';
-import type { SuperadminBillingActorContext } from '../invoices-types/superadmin-billing-invoices-types.ts';
+import { SuperadminBillingInvoicesForbiddenException } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-exceptions/superadmin-billing-invoices-exceptions.js';
+import type { SuperadminBillingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
 @Injectable()
 export class SuperadminBillingInvoicesAuthorizationService {

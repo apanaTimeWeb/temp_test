@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminNotificationsTemplatesService } from '../../templates-services/superadmin-notifications-templates.service.ts';
+import { SuperadminNotificationsTemplatesService } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-services/superadmin-notifications-templates.service.js';
 
 test('notifications-templates upserts and lists templates', () => {
   const service = new SuperadminNotificationsTemplatesService();

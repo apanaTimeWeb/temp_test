@@ -3,24 +3,24 @@ import { randomUUID } from 'node:crypto';
 import {
   createUsersDirectoryCoreStubs,
   type UsersDirectoryAuditPort,
-} from '../contracts/core-contracts.stub.ts';
-import { SUPERADMIN_USERS_DIRECTORY_PERMISSIONS } from '../directory-constants/superadmin-users-directory-constants.ts';
-import { SUPERADMIN_USERS_DIRECTORY_EVENTS } from '../directory-constants/superadmin-users-directory-events.constants.ts';
-import type { SuperadminUsersDirectoryCommandResponseDto } from '../directory-dto/superadmin-users-directory-command-response.dto.ts';
-import { SuperadminUsersDirectoryFilterSchema } from '../directory-dto/superadmin-users-directory-filter.dto.ts';
-import { SuperadminUsersDirectoryUserCreateSchema } from '../directory-dto/superadmin-users-directory-user-create-request.dto.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/contracts/core-contracts.stub.js';
+import { SUPERADMIN_USERS_DIRECTORY_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-constants.js';
+import { SUPERADMIN_USERS_DIRECTORY_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-events.constants.js';
+import type { SuperadminUsersDirectoryCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-command-response.dto.js';
+import { SuperadminUsersDirectoryFilterSchema } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-filter.dto.js';
+import { SuperadminUsersDirectoryUserCreateSchema } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-user-create-request.dto.js';
 import {
   SuperadminUsersDirectoryConflictException,
   SuperadminUsersDirectoryValidationException,
-} from '../directory-exceptions/superadmin-users-directory-exceptions.ts';
-import { SuperadminUsersDirectoryRagMapper } from '../directory-mappers/superadmin-users-directory-rag.mapper.ts';
-import { SuperadminUsersDirectoryResponseMapper } from '../directory-mappers/superadmin-users-directory-response.mapper.ts';
-import { SuperadminUsersDirectorySearchRepository } from '../directory-repositories/superadmin-users-directory-search.repository.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-exceptions/superadmin-users-directory-exceptions.js';
+import { SuperadminUsersDirectoryRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-mappers/superadmin-users-directory-rag.mapper.js';
+import { SuperadminUsersDirectoryResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-mappers/superadmin-users-directory-response.mapper.js';
+import { SuperadminUsersDirectorySearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-repositories/superadmin-users-directory-search.repository.js';
 import type {
   SuperadminDirectoryUserRecord,
   UsersDirectoryActorContext,
-} from '../directory-types/superadmin-users-directory-types.ts';
-import { SuperadminUsersDirectoryAuthorizationService } from './superadmin-users-directory-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
+import { SuperadminUsersDirectoryAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-authorization.service.js';
 
 @Injectable()
 export class SuperadminUsersDirectoryUserCreateService {

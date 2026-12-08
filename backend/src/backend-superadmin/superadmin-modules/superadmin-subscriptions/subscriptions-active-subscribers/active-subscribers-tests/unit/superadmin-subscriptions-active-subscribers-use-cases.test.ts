@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createActiveSubscribersHarness } from '../harness/subscriptions-active-subscribers.harness.ts';
+import { createActiveSubscribersHarness } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-tests/harness/subscriptions-active-subscribers.harness.js';
 
 test('active-subscribers lists 8 seeded subscribers, filters overdue, computes KPIs, and emits RAG format', async () => {
   const { queryService, searchRepository, superadminActor } = createActiveSubscribersHarness();

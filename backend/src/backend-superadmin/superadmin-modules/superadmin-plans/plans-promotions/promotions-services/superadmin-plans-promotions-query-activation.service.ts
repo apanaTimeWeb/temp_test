@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Bind existing read service to verified platform permission evidence.
 // Two authorization checks use separate short transactions; never nest a pool lease during business reads.
-import type {CorePlatformCommandPolicyService} from '../../../../../core/authorization/services/core-platform-command-policy.service.ts';
-import {uuid,own,type PromotionSnapshot} from '../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
-import type {PromotionPage} from '../promotions-repositories/superadmin-plans-promotions-read.repository.ts';
-import {SuperadminPlansPromotionsReadService,type PromotionAuthority,type MasterPromotionSource} from './superadmin-plans-promotions-read.service.ts';
-import type {WriteTransaction} from '../promotions-repositories/superadmin-plans-promotions-write.repository.ts';
-import type {NumberedPage} from '../../../../../core/types/pagination.types.ts';
+import type {CorePlatformCommandPolicyService} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import {uuid,own,type PromotionSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+import type {PromotionPage} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-read.repository.js';
+import {SuperadminPlansPromotionsReadService,type PromotionAuthority,type MasterPromotionSource} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-read.service.js';
+import type {WriteTransaction} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-write.repository.js';
+import type {NumberedPage} from '@/core/types/pagination.types.js';
 interface VerifiedReadSource extends MasterPromotionSource {
  transaction<T>(isolation:'REPEATABLE READ',work:(tx:WriteTransaction)=>Promise<T>):Promise<T>;
 }

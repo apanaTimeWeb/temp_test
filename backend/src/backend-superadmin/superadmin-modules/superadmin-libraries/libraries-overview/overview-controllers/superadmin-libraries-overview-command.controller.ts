@@ -1,9 +1,9 @@
 ﻿import { Body, Controller, Header, Inject, Param, Post, Put, Req, Res, UseFilters, UseGuards } from '@nestjs/common';
-import { CoreApiExceptionFilter } from '../../../../../core/http/filters/core-api-exception.filter.ts';
-import { CorePlatformRequestService, newRequestId } from '../../../../../core/http/services/core-platform-request.service.ts';
-import { CorePlatformJwtGuard } from '../../../../../core/identity/guards/core-platform-jwt.guard.ts';
-import { parseDirectoryCommand, type DirectoryCommand } from '../overview-dto/superadmin-libraries-overview-library-update-request.dto.ts';
-import type { LibraryRuntime } from '../overview-services/superadmin-libraries-overview-runtime.factory.ts';
+import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
+import { CorePlatformRequestService, newRequestId } from '@/core/http/services/core-platform-request.service.js';
+import { CorePlatformJwtGuard } from '@/core/identity/guards/core-platform-jwt.guard.js';
+import { parseDirectoryCommand, type DirectoryCommand } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-library-update-request.dto.js';
+import type { LibraryRuntime } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-runtime.factory.js';
 
 export const DIRECTORY_RUNTIME = Symbol('library-directory-runtime');
 type Request = { headers: Record<string, string|undefined>; socket: { remoteAddress?: string } };

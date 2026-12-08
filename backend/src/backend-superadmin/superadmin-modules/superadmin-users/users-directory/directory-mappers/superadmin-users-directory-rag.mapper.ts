@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { SuperadminUsersDirectoryUserDirectoryResponseDto } from '../directory-dto/superadmin-users-directory-user-directory-response.dto.ts';
+import type { SuperadminUsersDirectoryUserDirectoryResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-user-directory-response.dto.js';
 
 export interface SuperadminUsersDirectoryRagDocument {
   readonly format: 'rag';

@@ -2,7 +2,7 @@
 // FLOW: CommandController -> superadmin-libraries-profile-configuration-library-profile-update-request.dto.ts -> ProfileUpdateService.
 
 import { z } from 'zod';
-import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS } from '../profile-configuration-constants/superadmin-libraries-profile-configuration-constants.ts';
+import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-constants/superadmin-libraries-profile-configuration-constants.js';
 
 export const LibraryProfileUpdateRequestSchema = z
   .object({

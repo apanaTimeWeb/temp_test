@@ -1,7 +1,7 @@
 import type {
   SuperadminSubscriptionHistoryEntry,
   SuperadminSubscriptionViewRecord,
-} from '../../overview-types/superadmin-subscriptions-overview-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
 export const SUBSCRIPTIONS_OVERVIEW_MOCK_SCENARIOS: readonly SuperadminSubscriptionViewRecord[] = [
   {

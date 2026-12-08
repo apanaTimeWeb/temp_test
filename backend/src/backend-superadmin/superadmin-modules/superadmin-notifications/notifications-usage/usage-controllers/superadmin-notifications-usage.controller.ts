@@ -1,5 +1,5 @@
 import { Controller, Get, Headers } from '@nestjs/common';
-import { SuperadminNotificationsUsageService } from '../usage-services/superadmin-notifications-usage.service.ts';
+import { SuperadminNotificationsUsageService } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-usage/usage-services/superadmin-notifications-usage.service.js';
 
 @Controller('superadmin/notifications/usage')
 export class SuperadminNotificationsUsageController {

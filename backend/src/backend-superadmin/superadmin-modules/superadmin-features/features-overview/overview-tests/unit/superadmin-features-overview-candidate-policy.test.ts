@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resolveCandidateFeature,type CandidateFeatureSnapshot,type CandidateOverride} from '../../overview-domain/superadmin-features-overview-candidate-policy.domain.ts';
+import {resolveCandidateFeature,type CandidateFeatureSnapshot,type CandidateOverride} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-domain/superadmin-features-overview-candidate-policy.domain.js';
 const now=new Date('2026-12-05T00:00:00Z');
 const base:CandidateFeatureSnapshot={libraryId:'l',featureId:'f',branchRefId:'b',tenantActive:true,branchVerified:true,featureActive:true,platformDefault:true,tier:'STARTER',starterPlanAllowed:false,professionalPlanAllowed:true,enterprisePlanAllowed:true,overrides:[]};
 const grant:CandidateOverride={libraryId:'l',featureId:'f',branchRefId:null,overrideStatus:'Force_Enabled',expiresAt:null,deletedAt:null};

@@ -1,4 +1,4 @@
-import type { SuperadminBillingActorContext } from '../invoices-types/superadmin-billing-invoices-types.ts';
+import type { SuperadminBillingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';
 
 export interface BillingInvoicesIdempotencyPort {
   execute<T>(key: string, scope: string, work: () => Promise<T>): Promise<T>;

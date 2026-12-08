@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { PlatformModuleStateRecord } from '../overview-types/superadmin-features-overview-types.ts';
+import type { PlatformModuleStateRecord } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
 @Injectable()
 export class SuperadminFeaturesOverviewSearchRepository {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SuperadminUsersSecurityAccountsSessionRevokeService} from '../../security-accounts-services/superadmin-users-security-accounts-session-revoke.service.ts';
-import {SuperadminUsersSecurityAccountsHistoryQueryService} from '../../security-accounts-services/superadmin-users-security-accounts-history-query.service.ts';
+import {SuperadminUsersSecurityAccountsSessionRevokeService} from '@/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-services/superadmin-users-security-accounts-session-revoke.service.js';
+import {SuperadminUsersSecurityAccountsHistoryQueryService} from '@/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-services/superadmin-users-security-accounts-history-query.service.js';
 const actor='11111111-1111-4111-8111-111111111111',ownSession='22222222-2222-4222-8222-222222222222',target='33333333-3333-4333-8333-333333333333',session='44444444-4444-4444-8444-444444444444',key='55555555-5555-4555-8555-555555555555';
 const request={token:'test-token',requestId:key,ipAddress:null};
 function fixture(options:{missingEvent?:boolean;deny?:boolean;eventFailure?:boolean;replay?:boolean}={}){

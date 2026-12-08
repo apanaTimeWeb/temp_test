@@ -2,8 +2,8 @@ import { Controller, Get, Headers } from '@nestjs/common';
 import {
   SUPERADMIN_BILLING_OUTSTANDING_REPORTS_PERMISSION,
   SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ROUTE_PREFIX,
-} from '../outstanding-revenue-reports-constants/superadmin-billing-outstanding-revenue-reports-constants.ts';
-import { SuperadminBillingOutstandingRevenueReportsQueryService } from '../outstanding-revenue-reports-services/superadmin-billing-outstanding-revenue-reports-query.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-constants/superadmin-billing-outstanding-revenue-reports-constants.js';
+import { SuperadminBillingOutstandingRevenueReportsQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-services/superadmin-billing-outstanding-revenue-reports-query.service.js';
 
 @Controller(SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ROUTE_PREFIX)
 export class SuperadminBillingOutstandingRevenueReportsQueryController {

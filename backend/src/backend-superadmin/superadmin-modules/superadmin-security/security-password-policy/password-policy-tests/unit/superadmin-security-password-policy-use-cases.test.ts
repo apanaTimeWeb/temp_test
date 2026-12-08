@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminSecurityPasswordPolicyService } from '../../password-policy-services/superadmin-security-password-policy.service.ts';
+import { SuperadminSecurityPasswordPolicyService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-services/superadmin-security-password-policy.service.js';
 
 test('security-password-policy validates length & expiry bounds', () => {
   const service = new SuperadminSecurityPasswordPolicyService();

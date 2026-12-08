@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Internal promotion reads; no public route, pricing mutation, or redemption.
-import {own,page,uuid,type PromotionSnapshot} from '../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
-import {SuperadminPlansPromotionsReadRepository,type PromotionQuery,type PromotionPage} from '../promotions-repositories/superadmin-plans-promotions-read.repository.ts';
-import {parseNumberedPage} from '../../../../../core/utils/pagination.utils.ts';
-import type {NumberedPage} from '../../../../../core/types/pagination.types.ts';
+import {own,page,uuid,type PromotionSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+import {SuperadminPlansPromotionsReadRepository,type PromotionQuery,type PromotionPage} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-read.repository.js';
+import {parseNumberedPage} from '@/core/utils/pagination.utils.js';
+import type {NumberedPage} from '@/core/types/pagination.types.js';
 export interface PromotionAuthority {authorize(operation:'READ_PROMOTIONS'|'READ_PROMOTION',id?:string):Promise<unknown>}
 export interface MasterPromotionSource {readonly isInitialized:boolean;readonly options:{readonly type:string;readonly database?:unknown};transaction<T>(isolation:'REPEATABLE READ',work:(q:PromotionQuery)=>Promise<T>):Promise<T>}
 export class SuperadminPlansPromotionsReadService {

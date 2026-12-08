@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, Post } from '@nestjs/common';
-import { SuperadminNotificationsOverviewDispatchService } from '../overview-dispatch-services/superadmin-notifications-overview-dispatch.service.ts';
+import { SuperadminNotificationsOverviewDispatchService } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-services/superadmin-notifications-overview-dispatch.service.js';
 
 @Controller('superadmin/notifications/overview-dispatch')
 export class SuperadminNotificationsOverviewDispatchController {

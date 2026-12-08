@@ -3,9 +3,9 @@
 
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { SuperadminBranchesOverviewBranchEntity } from './overview-repositories/superadmin-branches-overview-branch.entity.ts';
-import { SuperadminBranchesOverviewManagerAssignmentEntity } from './overview-repositories/superadmin-branches-overview-manager-assignment.entity.ts';
-import { SuperadminBranchesOverviewAuthorizationService } from './overview-services/superadmin-branches-overview-authorization.service.ts';
+import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
+import { SuperadminBranchesOverviewManagerAssignmentEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-manager-assignment.entity.js';
+import { SuperadminBranchesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-authorization.service.js';
 
 @Module({
   imports: [

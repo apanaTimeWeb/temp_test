@@ -3,7 +3,7 @@ import {
   SUPERADMIN_BILLING_CYCLES,
   SUPERADMIN_BILLING_INVOICES_LIMITS,
   SUPERADMIN_BILLING_INVOICE_STATUSES,
-} from '../invoices-constants/superadmin-billing-invoices-constants.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';
 
 export const SuperadminBillingInvoicesFilterSchema = z.object({
   search: z.string().trim().max(120).optional(),

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SuperadminDataArchivalRetentionPolicyTenantArchiveReadRepository as Repository} from '../../retention-policy-repositories/superadmin-data-archival-retention-policy-tenant-archive-read.repository.ts';
+import {SuperadminDataArchivalRetentionPolicyTenantArchiveReadRepository as Repository} from '@/backend-superadmin/superadmin-modules/superadmin-data-archival/data-archival-retention-policy/retention-policy-repositories/superadmin-data-archival-retention-policy-tenant-archive-read.repository.js';
 const library='00000000-0000-4000-8000-000000000001',record='00000000-0000-4000-8000-000000000002',actor='00000000-0000-4000-8000-000000000004';
 const row={id:record,library_id:library,...{"entity_type":"CLOSED_PATRONS","storage_tier":"HOT_POSTGRES","size_bytes":"9007199254740993"},storage_ref:'must-not-leak'};
 const scope={actorId:actor,libraryId:library,recordId:record};

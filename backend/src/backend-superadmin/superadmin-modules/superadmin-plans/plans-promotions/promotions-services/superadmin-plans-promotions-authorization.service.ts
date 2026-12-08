@@ -2,9 +2,9 @@
 // FLOW: Controllers/Services -> superadmin-plans-promotions-authorization.service.ts -> fail-closed actor check.
 
 import { Injectable, HttpStatus } from '@nestjs/common';
-import type { StandalonePlatformActorContext } from '../contracts/core-contracts.stub.ts';
-import { SuperadminPlansPromotionsException } from '../promotions-exceptions/superadmin-plans-promotions-exceptions.ts';
-import { SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS } from '../promotions-constants/superadmin-plans-promotions-constants.ts';
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/contracts/core-contracts.stub.js';
+import { SuperadminPlansPromotionsException } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-exceptions/superadmin-plans-promotions-exceptions.js';
+import { SUPERADMIN_PLANS_PROMOTIONS_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-constants/superadmin-plans-promotions-constants.js';
 
 /**
  * Enforces authenticated Superadmin actor presence and non-expired session before promotion operations.

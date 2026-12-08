@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { DataResiliencePostureModule } from './data-resilience-posture/data-resilience-posture.module.ts';
+import { DataResiliencePostureModule } from '@/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-posture/data-resilience-posture.module.js';
 
 @Module({
   imports: [DataResiliencePostureModule],

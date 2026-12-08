@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { SuperadminAnalyticsPlatformReportsController } from './platform-reports-controllers/superadmin-analytics-platform-reports.controller.ts';
-import { SuperadminAnalyticsPlatformReportsService } from './platform-reports-services/superadmin-analytics-platform-reports.service.ts';
+import { SuperadminAnalyticsPlatformReportsController } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-controllers/superadmin-analytics-platform-reports.controller.js';
+import { SuperadminAnalyticsPlatformReportsService } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-platform-reports/platform-reports-services/superadmin-analytics-platform-reports.service.js';
 
 @Module({
   controllers: [SuperadminAnalyticsPlatformReportsController],

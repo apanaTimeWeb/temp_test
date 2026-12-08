@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Conditional feature snapshot read; no writes, registration or public authorization.
-import type {PlanFeatureSnapshot,PlanEntitlementRow} from '../overview-domain/superadmin-features-overview-plan-entitlement.domain.ts';
-import type {CandidateOverride} from '../overview-domain/superadmin-features-overview-candidate-policy.domain.ts';
+import type {PlanFeatureSnapshot,PlanEntitlementRow} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-domain/superadmin-features-overview-plan-entitlement.domain.js';
+import type {CandidateOverride} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-domain/superadmin-features-overview-candidate-policy.domain.js';
 export interface SnapshotQuery {libraryId:string;featureKey:string;branchRefId?:string}
 export interface SnapshotQuerySource {query(sql:string,parameters?:unknown[]):Promise<unknown>}
 export interface SnapshotAuthority {

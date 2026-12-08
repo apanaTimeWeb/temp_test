@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { SubscriptionsActiveSubscribersModule } from './subscriptions-active-subscribers/subscriptions-active-subscribers.module.ts';
-import { SubscriptionsOverviewModule } from './subscriptions-overview/subscriptions-overview.module.ts';
+import { SubscriptionsActiveSubscribersModule } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/subscriptions-active-subscribers.module.js';
+import { SubscriptionsOverviewModule } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/subscriptions-overview.module.js';
 
 @Module({
   imports: [SubscriptionsOverviewModule, SubscriptionsActiveSubscribersModule],

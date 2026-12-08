@@ -1,5 +1,5 @@
 import { Controller, Get, Headers } from '@nestjs/common';
-import { SuperadminDataResilienceService } from '../posture-services/superadmin-data-resilience.service.ts';
+import { SuperadminDataResilienceService } from '@/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-posture/posture-services/superadmin-data-resilience.service.js';
 
 @Controller('superadmin/data-resilience')
 export class SuperadminDataResilienceController {

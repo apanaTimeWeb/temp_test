@@ -2,7 +2,7 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 import {
   SuperadminAccountingFinancialLedgerReadRepository,
   type AccountingLedgerJournalSummary,
-} from '../financial-ledger-repositories/superadmin-accounting-financial-ledger-read.repository.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-accounting/accounting-financial-ledger/financial-ledger-repositories/superadmin-accounting-financial-ledger-read.repository.js';
 
 @Injectable()
 export class SuperadminAccountingFinancialLedgerQueryService {

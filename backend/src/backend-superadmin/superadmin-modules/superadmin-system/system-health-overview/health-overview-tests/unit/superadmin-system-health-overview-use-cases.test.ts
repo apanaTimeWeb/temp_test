@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminSystemHealthOverviewService } from '../../health-overview-services/superadmin-system-health-overview.service.ts';
+import { SuperadminSystemHealthOverviewService } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-services/superadmin-system-health-overview.service.js';
 
 test('system-health-overview returns health status with authz', () => {
   const service = new SuperadminSystemHealthOverviewService();

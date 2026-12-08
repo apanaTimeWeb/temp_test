@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Conditional MASTER_DB legal-hold persistence owned by data-archival-retention-policy.
 // Not registered or authorized for live writes; does not execute storage, restore, purge or legal-hold operations.
 import { Entity, Column, Check, Index, ManyToOne, JoinColumn } from 'typeorm';
-import { ImmutableBaseEntity } from '../../../../../core/entities/immutable-base.entity.js';
+import { ImmutableBaseEntity } from '@/core/entities/immutable-base.entity.js';
 
 @Entity('superadmin_legal_holds')
 @Check("CHK_superadmin_legal_holds_action", "action IN ('HOLD','RELEASE')")

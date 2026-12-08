@@ -1,4 +1,4 @@
-import type { SuperadminActiveSubscriberRecord } from '../../active-subscribers-types/superadmin-subscriptions-active-subscribers-types.ts';
+import type { SuperadminActiveSubscriberRecord } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
 
 export const ACTIVE_SUBSCRIBERS_MOCK_SCENARIOS: readonly SuperadminActiveSubscriberRecord[] = [
   {

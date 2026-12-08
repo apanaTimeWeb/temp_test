@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminNotificationsDeliveryLogsService } from '../../delivery-logs-services/superadmin-notifications-delivery-logs.service.ts';
+import { SuperadminNotificationsDeliveryLogsService } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-delivery-logs/delivery-logs-services/superadmin-notifications-delivery-logs.service.js';
 
 test('notifications-delivery-logs filters by channel with authz', () => {
   const service = new SuperadminNotificationsDeliveryLogsService();

@@ -1,4 +1,4 @@
-import type { LibraryUsageRecord } from '../../overview-types/superadmin-usage-overview-types.ts';
+import type { LibraryUsageRecord } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
 
 function metric(current: number, limit: number, unit: string) {
   const ratio = limit > 0 ? current / limit : 0;

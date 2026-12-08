@@ -1,4 +1,4 @@
-import type { OutstandingRevenueBucketRecord } from '../../outstanding-revenue-reports-types/superadmin-billing-outstanding-revenue-reports-types.ts';
+import type { OutstandingRevenueBucketRecord } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-types/superadmin-billing-outstanding-revenue-reports-types.js';
 
 export const OUTSTANDING_REVENUE_MOCK_SCENARIOS: readonly OutstandingRevenueBucketRecord[] = [
   {

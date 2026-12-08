@@ -2,14 +2,14 @@
 // FLOW: QueryController/HttpBoundary -> superadmin-plans-pricing-catalog-plan-list-query.service.ts -> QueryActivationService + Mappers.
 
 import { Injectable } from '@nestjs/common';
-import type { NumberedPage } from '../../../../../core/types/pagination.types.ts';
-import type { PlanSnapshot } from '../pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts';
-import { mapPlanSnapshotToDomain } from '../pricing-catalog-mappers/superadmin-plans-pricing-catalog-pricing-plan.mapper.ts';
-import { mapPricingCatalogListResponse } from '../pricing-catalog-mappers/superadmin-plans-pricing-catalog-response.mapper.ts';
-import { mapPricingPlansToRagMarkdown } from '../pricing-catalog-mappers/superadmin-plans-pricing-catalog-rag.mapper.ts';
-import type { SuperadminPlansPricingCatalogListResponseDto } from '../pricing-catalog-dto/superadmin-plans-pricing-catalog-list-response.dto.ts';
-import type { StandalonePlatformActorContext } from '../contracts/core-contracts.stub.ts';
-import { SuperadminPlansPricingCatalogAuthorizationService } from './superadmin-plans-pricing-catalog-authorization.service.ts';
+import type { NumberedPage } from '@/core/types/pagination.types.js';
+import type { PlanSnapshot } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
+import { mapPlanSnapshotToDomain } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-mappers/superadmin-plans-pricing-catalog-pricing-plan.mapper.js';
+import { mapPricingCatalogListResponse } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-mappers/superadmin-plans-pricing-catalog-response.mapper.js';
+import { mapPricingPlansToRagMarkdown } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-mappers/superadmin-plans-pricing-catalog-rag.mapper.js';
+import type { SuperadminPlansPricingCatalogListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-dto/superadmin-plans-pricing-catalog-list-response.dto.js';
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/contracts/core-contracts.stub.js';
+import { SuperadminPlansPricingCatalogAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-authorization.service.js';
 
 export interface PlanListQueryExecutor {
   listPage(context: StandalonePlatformActorContext, input: unknown): Promise<NumberedPage<PlanSnapshot>>;

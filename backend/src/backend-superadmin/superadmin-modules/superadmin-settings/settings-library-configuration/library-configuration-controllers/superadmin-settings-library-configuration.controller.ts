@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, Put } from '@nestjs/common';
-import { SuperadminSettingsLibraryConfigurationService } from '../library-configuration-services/superadmin-settings-library-configuration.service.ts';
+import { SuperadminSettingsLibraryConfigurationService } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-services/superadmin-settings-library-configuration.service.js';
 
 @Controller('superadmin/settings/library-configuration')
 export class SuperadminSettingsLibraryConfigurationController {

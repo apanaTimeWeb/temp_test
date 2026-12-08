@@ -2,7 +2,7 @@ import type {
   SuperadminActorContext,
   SuperadminSubscriptionHistoryEntry,
   SuperadminSubscriptionViewRecord,
-} from '../overview-types/superadmin-subscriptions-overview-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
 export interface CoreIdempotencyPort {
   execute<T>(key: string, scope: string, work: () => Promise<T>): Promise<T>;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SuperadminNotificationsOverviewDispatchService } from '../../overview-dispatch-services/superadmin-notifications-overview-dispatch.service.ts';
+import { SuperadminNotificationsOverviewDispatchService } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-services/superadmin-notifications-overview-dispatch.service.js';
 
 test('notifications-overview-dispatch validates channels and dispatches notification', () => {
   const service = new SuperadminNotificationsOverviewDispatchService();

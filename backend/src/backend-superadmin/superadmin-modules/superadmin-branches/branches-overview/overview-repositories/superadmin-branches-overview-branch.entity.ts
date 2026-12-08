@@ -1,6 +1,6 @@
 // RESPONSIBILITY: TENANT_DB schema, sole owner superadmin/branches-overview.
 import { Entity, Column, Unique, Check, Index, OneToMany } from 'typeorm';
-import { BaseTenantEntity } from '../../../../../core/entities/base-tenant.entity.js';
+import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
 
 /**
  * TENANT_DB schema, sole owner superadmin/branches-overview.

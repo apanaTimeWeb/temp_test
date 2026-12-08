@@ -1,12 +1,12 @@
 // Verify the caller, consume the platform read rate limit and run the authorized directory query.
-import { uuid } from '../../../../../core/database/database-policy.ts';
-import type { CorePlatformRequestService } from '../../../../../core/http/services/core-platform-request.service.ts';
-import type { ApiSuccess } from '../../../../../core/types/api-response.types.ts';
-import { buildPaginationMeta } from '../../../../../core/utils/pagination.utils.ts';
-import { parseLibraryDirectoryQuery, parseLibraryPlanDirectoryQuery } from '../overview-dto/superadmin-libraries-overview-filter.dto.ts';
-import type { LibraryDirectoryRowDto } from '../overview-dto/superadmin-libraries-overview-library-directory-response.dto.ts';
-import { toLibraryDirectoryRow } from '../overview-mappers/superadmin-libraries-overview-response.mapper.ts';
-import type { LibraryRuntime } from './superadmin-libraries-overview-runtime.factory.ts';
+import { uuid } from '@/core/database/database-policy.js';
+import type { CorePlatformRequestService } from '@/core/http/services/core-platform-request.service.js';
+import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
+import { parseLibraryDirectoryQuery, parseLibraryPlanDirectoryQuery } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-filter.dto.js';
+import type { LibraryDirectoryRowDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-library-directory-response.dto.js';
+import { toLibraryDirectoryRow } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-mappers/superadmin-libraries-overview-response.mapper.js';
+import type { LibraryRuntime } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-runtime.factory.js';
 
 export class LibraryDirectoryQueryService {
   constructor(

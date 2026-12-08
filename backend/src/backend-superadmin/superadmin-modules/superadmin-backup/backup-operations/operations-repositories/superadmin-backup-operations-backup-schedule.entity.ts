@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Conditional MASTER_DB backup-schedule persistence owned by backup-operations.
 // Not registered or authorized for live writes; does not execute storage, restore, purge or legal-hold operations.
 import { Entity, Column, Check, Index, OneToMany } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 @Entity('superadmin_backup_schedules')
 @Check("CHK_superadmin_backup_schedules_name", "length(btrim(name)) BETWEEN 1 AND 200")

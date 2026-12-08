@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Headers, Param, Post } from '@nestjs/common';
-import { SuperadminApiAccessKeysService } from '../keys-services/superadmin-api-access-keys.service.ts';
+import { SuperadminApiAccessKeysService } from '@/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-services/superadmin-api-access-keys.service.js';
 
 @Controller('superadmin/api-access/keys')
 export class SuperadminApiAccessKeysController {

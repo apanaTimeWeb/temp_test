@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { DashboardOverviewModule } from './dashboard-overview/dashboard-overview.module.ts';
+import { DashboardOverviewModule } from '@/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/dashboard-overview.module.js';
 
 @Module({
   imports: [DashboardOverviewModule],

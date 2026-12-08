@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validateMetadata as validate } from '../../branding-domain/superadmin-settings-branding-branding-settings-metadata.domain.ts';
-import { SuperadminSettingsBrandingCreateConditionalBranding1796477900002 as Migration } from '../../branding-migrations/1796477900002-SuperadminSettingsBranding-CreateConditionalBranding.ts';
+import { validateMetadata as validate } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-domain/superadmin-settings-branding-branding-settings-metadata.domain.js';
+import { SuperadminSettingsBrandingCreateConditionalBranding1796477900002 as Migration } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-migrations/1796477900002-SuperadminSettingsBranding-CreateConditionalBranding.js';
 const sample={"displayName":"Library OS","primaryColor":"#FACC15","revision":0};
 function runner(active:boolean,fail=false){const sql:string[]=[];return {sql,q:{isTransactionActive:active,query:async(s:string)=>{sql.push(s);if(fail&&s.includes('Refusing to remove nonempty'))throw Error('nonempty');}}};}
 test('accepts only the documented candidate metadata shape',()=>{const result=validate(sample);assert.deepEqual(result,sample);assert.ok(Object.isFrozen(result));assert.throws(()=>validate({...sample,unexpected:'secret'}),/SHAPE_INVALID/);});

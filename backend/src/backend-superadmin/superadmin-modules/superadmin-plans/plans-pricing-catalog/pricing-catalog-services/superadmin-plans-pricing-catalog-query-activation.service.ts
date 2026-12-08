@@ -1,11 +1,11 @@
 // RESPONSIBILITY: Bind existing read service to verified platform permission evidence.
 // Two authorization checks use separate short transactions; never nest a pool lease during business reads.
-import type {CorePlatformCommandPolicyService} from '../../../../../core/authorization/services/core-platform-command-policy.service.ts';
-import {uuid,own,type PlanSnapshot} from '../pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts';
-import type {CatalogResult} from '../pricing-catalog-repositories/superadmin-plans-pricing-catalog-read.repository.ts';
-import {SuperadminPlansPricingCatalogReadService,type CatalogAuthority,type MasterCatalogSource} from './superadmin-plans-pricing-catalog-read.service.ts';
-import type {WriteTransaction} from '../pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.ts';
-import type {NumberedPage} from '../../../../../core/types/pagination.types.ts';
+import type {CorePlatformCommandPolicyService} from '@/core/authorization/services/core-platform-command-policy.service.js';
+import {uuid,own,type PlanSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
+import type {CatalogResult} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-read.repository.js';
+import {SuperadminPlansPricingCatalogReadService,type CatalogAuthority,type MasterCatalogSource} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-read.service.js';
+import type {WriteTransaction} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-repositories/superadmin-plans-pricing-catalog-write.repository.js';
+import type {NumberedPage} from '@/core/types/pagination.types.js';
 interface VerifiedReadSource extends MasterCatalogSource {
  transaction<T>(isolation:'REPEATABLE READ',work:(tx:WriteTransaction)=>Promise<T>):Promise<T>;
 }

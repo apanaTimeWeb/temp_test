@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mapPromotion,page,validatePromotionDraft,preparePromotionReplacement} from '../../promotions-domain/superadmin-plans-promotions-snapshot.domain.ts';
-import {SuperadminPlansPromotionsReadService as Service,type MasterPromotionSource} from '../../promotions-services/superadmin-plans-promotions-read.service.ts';
+import {mapPromotion,page,validatePromotionDraft,preparePromotionReplacement} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
+import {SuperadminPlansPromotionsReadService as Service,type MasterPromotionSource} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-services/superadmin-plans-promotions-read.service.js';
 const id='11111111-1111-4111-8111-111111111111',next='22222222-2222-4222-8222-222222222222',actor='33333333-3333-4333-8333-333333333333';
 const row={id,code:'SAVE10',description:null,active:true,discount_kind:'FIXED',discount_amount_minor:'9223372036854775807',currency:'INR',discount_percent:null,expires_at:new Date('2026-12-06T00:00:00Z'),max_uses:0,revision:2};
 function fixture(o:{rows?:unknown;identity?:unknown;denied?:boolean;revoke?:boolean;db?:string;fail?:boolean}={}){let held=false,checks=0;const trace:string[]=[],calls:{sql:string;params?:unknown[]}[]=[];const source:MasterPromotionSource={isInitialized:true,options:{type:'postgres',database:o.db??'master_db'},async transaction(iso,work){held=true;trace.push(iso);try{const result=await work({async query(sql,params){calls.push({sql,params});if(sql.startsWith('SET TRANSACTION'))return [];if(sql.includes('AS database_name'))return o.identity??[{database_name:'master_db',read_only:'on',isolation:'repeatable read'}];if(o.fail)throw Error('query failed');return o.rows??[row];}});trace.push('commit');return result;}catch(e){trace.push('rollback');throw e;}finally{held=false;}}};const service=new Service(source,'master_db',{async authorize(op,promotionId){assert.equal(held,false);trace.push(op);checks++;return {actorId:actor,allowed:!o.denied&&!(o.revoke&&checks===2),promotionId};}});return {service,calls,trace};}
@@ -38,7 +38,7 @@ test('replacement preparation preserves identity, detects changes and refuses st
 });
 
 // Conditional persistence tests use a query double; they never perform a live write.
-import { SuperadminPlansPromotionsWriteRepository as WriteRepository, type WriteTransaction } from '../../promotions-repositories/superadmin-plans-promotions-write.repository.ts';
+import { SuperadminPlansPromotionsWriteRepository as WriteRepository, type WriteTransaction } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-repositories/superadmin-plans-promotions-write.repository.js';
 function writeFixture(options: { active?: boolean; database?: string; readOnly?: string; result?: unknown; afterIdentity?: () => void } = {}) {
  const calls: {sql:string;params?:unknown[]}[]=[];
  const transaction: WriteTransaction={queryRunner:{isTransactionActive:options.active??true},async query(sql,params){

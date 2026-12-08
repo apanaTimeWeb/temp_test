@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { QuotaRequestsActorContext } from '../quota-requests-types/superadmin-usage-quota-requests-types.ts';
-import { SuperadminUsageQuotaRequestsQuotaRequestApproveService } from './superadmin-usage-quota-requests-quota-request-approve.service.ts';
-import { SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService } from './superadmin-usage-quota-requests-quota-request-kpis-query.service.ts';
-import { SuperadminUsageQuotaRequestsQuotaRequestListQueryService } from './superadmin-usage-quota-requests-quota-request-list-query.service.ts';
-import { SuperadminUsageQuotaRequestsQuotaRequestRejectService } from './superadmin-usage-quota-requests-quota-request-reject.service.ts';
+import type { QuotaRequestsActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
+import { SuperadminUsageQuotaRequestsQuotaRequestApproveService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-quota-request-approve.service.js';
+import { SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-quota-request-kpis-query.service.js';
+import { SuperadminUsageQuotaRequestsQuotaRequestListQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-quota-request-list-query.service.js';
+import { SuperadminUsageQuotaRequestsQuotaRequestRejectService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-quota-request-reject.service.js';
 
 @Injectable()
 export class SuperadminUsageQuotaRequestsOrchestratorService {

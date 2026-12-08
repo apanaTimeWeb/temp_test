@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Conditional MASTER_DB quota-request persistence, not quota or billing authority.
 import {Entity, Column, Check, Index, ManyToOne, JoinColumn} from 'typeorm';
-import {BaseMasterEntity} from '../../../../../core/entities/base-master.entity.js';
+import {BaseMasterEntity} from '@/core/entities/base-master.entity.js';
 /**
  * Conditional MASTER_DB quota-request persistence, not quota or billing authority.
  * Maps persistence table `superadmin_usage_quota_requests`.

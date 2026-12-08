@@ -1,6 +1,6 @@
 // Conditional MASTER_DB candidate; no active credential issuance or authentication.
 import { Entity, Column, Check, Index, Unique, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**
  * Conditional MASTER_DB candidate; no active credential issuance or authentication.

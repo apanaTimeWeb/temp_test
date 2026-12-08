@@ -1,7 +1,7 @@
 import type {
   FeaturesOverviewKpiSummary,
   PlatformModuleStateRecord,
-} from '../overview-types/superadmin-features-overview-types.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
 export function computeFeaturesOverviewKpiSummary(
   modules: readonly PlatformModuleStateRecord[],

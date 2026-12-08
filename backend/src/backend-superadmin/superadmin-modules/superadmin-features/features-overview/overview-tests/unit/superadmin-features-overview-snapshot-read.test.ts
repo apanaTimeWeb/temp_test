@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SuperadminFeaturesOverviewSnapshotReadRepository} from '../../overview-repositories/superadmin-features-overview-snapshot-read.repository.ts';
+import {SuperadminFeaturesOverviewSnapshotReadRepository} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-repositories/superadmin-features-overview-snapshot-read.repository.js';
 const id=(n:number)=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const query={libraryId:id(1),featureKey:'export',branchRefId:id(2)},now=new Date('2026-12-05T00:00:00Z');
 const row={library_id:id(1),subscription_id:id(3),subscription_status:'ACTIVE',starts_at:new Date('2026-12-01'),subscription_expires:null,plan_id:id(4),plan_revision:2,tier_type:'CUSTOM',feature_id:id(5),feature_key:'export',feature_revision:3,default_id:id(6),platform_default:true,starter_plan_allowed:false,professional_plan_allowed:false,enterprise_plan_allowed:true,entitlement_id:id(7),allowed:true,entitlement_plan_revision:2,entitlement_feature_revision:3,entitlement_revision:1,entitlement_actor:id(8),override_id:null,observed_at:now};

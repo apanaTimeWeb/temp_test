@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Internal platform metadata queries with authorization before and after one bounded consistent read transaction.
-import {invariant} from '../../../../../core/database/database-policy.ts';
-import {noticeId,pageInput,type NoticePage,type NoticeSnapshot} from '../notices-domain/superadmin-communication-notices-snapshot.domain.ts';
-import type {SuperadminCommunicationNoticesReadRepository} from '../notices-repositories/superadmin-communication-notices-read.repository.ts';
-import {active,type NoticeReadSource,type NoticeTransaction} from '../notices-repositories/superadmin-communication-notices-transaction.repository.ts';
+import {invariant} from '@/core/database/database-policy.js';
+import {noticeId,pageInput,type NoticePage,type NoticeSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-snapshot.domain.js';
+import type {SuperadminCommunicationNoticesReadRepository} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-read.repository.js';
+import {active,type NoticeReadSource,type NoticeTransaction} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-transaction.repository.js';
 export interface NoticeReadAuthorization {authorize(tx:NoticeTransaction,actorId:string,resourceId:string|null):Promise<boolean>}
 export class SuperadminCommunicationNoticesQueryService {
  constructor(private readonly source:NoticeReadSource,private readonly auth:NoticeReadAuthorization,private readonly repository:Pick<SuperadminCommunicationNoticesReadRepository,'findPage'|'findById'>){}

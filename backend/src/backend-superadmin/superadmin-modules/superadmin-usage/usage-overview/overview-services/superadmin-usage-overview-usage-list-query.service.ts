@@ -1,16 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { SUPERADMIN_USAGE_OVERVIEW_PERMISSIONS } from '../overview-constants/superadmin-usage-overview-constants.ts';
-import { SuperadminUsageOverviewFilterSchema } from '../overview-dto/superadmin-usage-overview-filter.dto.ts';
-import type { SuperadminUsageOverviewUsageListResponseDto } from '../overview-dto/superadmin-usage-overview-usage-list-response.dto.ts';
-import { SuperadminUsageOverviewValidationException } from '../overview-exceptions/superadmin-usage-overview-exceptions.ts';
+import { SUPERADMIN_USAGE_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-constants/superadmin-usage-overview-constants.js';
+import { SuperadminUsageOverviewFilterSchema } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-dto/superadmin-usage-overview-filter.dto.js';
+import type { SuperadminUsageOverviewUsageListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-dto/superadmin-usage-overview-usage-list-response.dto.js';
+import { SuperadminUsageOverviewValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-exceptions/superadmin-usage-overview-exceptions.js';
 import {
   SuperadminUsageOverviewRagMapper,
   type SuperadminUsageOverviewRagDocument,
-} from '../overview-mappers/superadmin-usage-overview-rag.mapper.ts';
-import { SuperadminUsageOverviewResponseMapper } from '../overview-mappers/superadmin-usage-overview-response.mapper.ts';
-import { SuperadminUsageOverviewSearchRepository } from '../overview-repositories/superadmin-usage-overview-search.repository.ts';
-import type { UsageOverviewActorContext } from '../overview-types/superadmin-usage-overview-types.ts';
-import { SuperadminUsageOverviewAuthorizationService } from './superadmin-usage-overview-authorization.service.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-mappers/superadmin-usage-overview-rag.mapper.js';
+import { SuperadminUsageOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-mappers/superadmin-usage-overview-response.mapper.js';
+import { SuperadminUsageOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-search.repository.js';
+import type { UsageOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
+import { SuperadminUsageOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-authorization.service.js';
 
 @Injectable()
 export class SuperadminUsageOverviewUsageListQueryService {

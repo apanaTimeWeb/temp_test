@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Exact owner-local metadata wire mapping; no derived usage or billing fields.
-import {own,uuid,validatePromotionDraft,type PromotionSnapshot} from './superadmin-plans-promotions-snapshot.domain.ts';
+import {own,uuid,validatePromotionDraft,type PromotionSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-domain/superadmin-plans-promotions-snapshot.domain.js';
 const fields=[["code","code"],["description","description"],["active","active"],["discountKind","discount_kind"],["discountAmountMinor","discount_amount_minor"],["currency","currency"],["discountPercent","discount_percent"],["expiresAt","expires_at"],["maxUses","max_uses"]] as const;
 const error='PROMOTIONS.TRANSPORT.INVALID';
 const validationId='00000000-0000-4000-8000-000000000000';

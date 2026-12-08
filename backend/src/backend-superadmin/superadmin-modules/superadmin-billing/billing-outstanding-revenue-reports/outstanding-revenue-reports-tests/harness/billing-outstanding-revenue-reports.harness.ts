@@ -1,8 +1,8 @@
-import { SUPERADMIN_BILLING_OUTSTANDING_REPORTS_PERMISSION } from '../../outstanding-revenue-reports-constants/superadmin-billing-outstanding-revenue-reports-constants.ts';
-import { SuperadminBillingOutstandingRevenueReportsResponseMapper } from '../../outstanding-revenue-reports-mappers/superadmin-billing-outstanding-revenue-reports-response.mapper.ts';
-import { SuperadminBillingOutstandingRevenueReportsReadRepository } from '../../outstanding-revenue-reports-repositories/superadmin-billing-outstanding-revenue-reports-read.repository.ts';
-import { SuperadminBillingOutstandingRevenueReportsQueryService } from '../../outstanding-revenue-reports-services/superadmin-billing-outstanding-revenue-reports-query.service.ts';
-import { seedOutstandingRevenueRepository } from './billing-outstanding-revenue-reports.seed.ts';
+import { SUPERADMIN_BILLING_OUTSTANDING_REPORTS_PERMISSION } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-constants/superadmin-billing-outstanding-revenue-reports-constants.js';
+import { SuperadminBillingOutstandingRevenueReportsResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-mappers/superadmin-billing-outstanding-revenue-reports-response.mapper.js';
+import { SuperadminBillingOutstandingRevenueReportsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-repositories/superadmin-billing-outstanding-revenue-reports-read.repository.js';
+import { SuperadminBillingOutstandingRevenueReportsQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-services/superadmin-billing-outstanding-revenue-reports-query.service.js';
+import { seedOutstandingRevenueRepository } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/outstanding-revenue-reports-tests/harness/billing-outstanding-revenue-reports.seed.js';
 
 export function createOutstandingRevenueReportsHarness() {
   const repository = new SuperadminBillingOutstandingRevenueReportsReadRepository();

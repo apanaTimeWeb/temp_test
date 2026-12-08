@@ -1,6 +1,6 @@
 // Conditional MASTER_DB configuration; does not enforce request limits.
 import { Entity, Column, Check, Unique } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 /**
  * Conditional MASTER_DB configuration; does not enforce request limits.
  * Maps persistence table `superadmin_api_rate_limits_api_rate_limit_policies`.

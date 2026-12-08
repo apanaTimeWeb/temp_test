@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Owner-local reads of registered MASTER_DB pricing plan rows, never tenant or sibling DDL.
-import {mapPlanSnapshot,page,own,uuid,type PlanSnapshot} from '../pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.ts';
-import {buildPaginationMeta,parseNumberedPage} from '../../../../../core/utils/pagination.utils.ts';
-import type {NumberedPage} from '../../../../../core/types/pagination.types.ts';
+import {mapPlanSnapshot,page,own,uuid,type PlanSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-domain/superadmin-plans-pricing-catalog-snapshot.domain.js';
+import {buildPaginationMeta,parseNumberedPage} from '@/core/utils/pagination.utils.js';
+import type {NumberedPage} from '@/core/types/pagination.types.js';
 export interface CatalogQuery {query(sql:string,parameters?:unknown[]):Promise<unknown>;}
 export interface CatalogResult {readonly items:readonly PlanSnapshot[];readonly nextAfterId:string|null;}
 const columns='id::text AS id,name,currency,monthly_minor::text AS monthly_minor,yearly_minor::text AS yearly_minor,half_yearly_minor::text AS half_yearly_minor,branch_limit,member_limit,admin_limit,staff_limit,sms_credits,whatsapp_credits,storage_limit_bytes::text AS storage_limit_bytes,api_access,export_access,advanced_reports,free_trial,trial_days,backup_policy,support_level,tier_type,is_popular,active,revision';

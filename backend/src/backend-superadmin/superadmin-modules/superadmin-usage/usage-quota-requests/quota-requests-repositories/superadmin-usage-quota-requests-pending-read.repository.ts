@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Conditional owner-local pending quota request read; no effective quota or write authority.
-import type {PendingQuotaSnapshot} from '../quota-requests-domain/superadmin-usage-quota-requests-review-preview.domain.ts';
+import type {PendingQuotaSnapshot} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-domain/superadmin-usage-quota-requests-review-preview.domain.js';
 export interface PendingQuerySource {query(sql:string,parameters?:unknown[]):Promise<unknown>}
 export interface PendingReadAuthority {authorize(libraryId:string,requestId:string):Promise<{actorId:string;libraryId:string;requestId:string}|null>}
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(v);

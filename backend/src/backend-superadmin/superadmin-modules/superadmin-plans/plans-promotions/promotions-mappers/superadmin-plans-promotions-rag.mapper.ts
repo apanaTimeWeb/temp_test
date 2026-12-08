@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Maps PromotionDomainRecord collections to token-optimized RAG markdown (Rule 117).
 // FLOW: QueryController (?format=rag) -> superadmin-plans-promotions-rag.mapper.ts -> sanitized Markdown string.
 
-import type { PromotionDomainRecord } from '../promotions-types/superadmin-plans-promotions-types.ts';
+import type { PromotionDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-types/superadmin-plans-promotions-types.js';
 
 /**
  * Renders promotion campaigns into flattened, token-optimized Markdown for `?format=rag` queries.

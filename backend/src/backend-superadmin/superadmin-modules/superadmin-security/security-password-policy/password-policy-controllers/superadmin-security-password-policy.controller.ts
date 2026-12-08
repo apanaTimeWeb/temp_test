@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, Put } from '@nestjs/common';
-import { SuperadminSecurityPasswordPolicyService } from '../password-policy-services/superadmin-security-password-policy.service.ts';
+import { SuperadminSecurityPasswordPolicyService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-services/superadmin-security-password-policy.service.js';
 
 @Controller('superadmin/security/password-policy')
 export class SuperadminSecurityPasswordPolicyController {

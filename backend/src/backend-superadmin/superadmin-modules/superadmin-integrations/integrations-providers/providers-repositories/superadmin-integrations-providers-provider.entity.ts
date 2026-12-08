@@ -1,6 +1,6 @@
 // Conditional MASTER_DB metadata; owner: integrations-providers. Do not register before host verification.
 import { Entity, Column, Check, Index, Unique } from 'typeorm';
-import { BaseMasterEntity } from '../../../../../core/entities/base-master.entity.js';
+import { BaseMasterEntity } from '@/core/entities/base-master.entity.js';
 
 /**
  * Conditional MASTER_DB metadata; owner: integrations-providers. Do not register before host verification.

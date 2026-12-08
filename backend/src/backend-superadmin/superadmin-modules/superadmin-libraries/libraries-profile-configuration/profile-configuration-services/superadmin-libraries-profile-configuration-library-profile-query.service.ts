@@ -2,15 +2,15 @@
 // FLOW: QueryController -> superadmin-libraries-profile-configuration-library-profile-query.service.ts -> ResponseMapper.
 
 import { Injectable } from '@nestjs/common';
-import type { StandalonePlatformActorContext } from '../contracts/core-contracts.stub.ts';
-import type { LibraryProfileConfigurationDomainRecord } from '../profile-configuration-types/superadmin-libraries-profile-configuration-types.ts';
-import type { SuperadminLibrariesProfileConfigurationLibraryProfileResponseDto } from '../profile-configuration-dto/superadmin-libraries-profile-configuration-library-profile-response.dto.ts';
+import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/contracts/core-contracts.stub.js';
+import type { LibraryProfileConfigurationDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-types/superadmin-libraries-profile-configuration-types.js';
+import type { SuperadminLibrariesProfileConfigurationLibraryProfileResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-dto/superadmin-libraries-profile-configuration-library-profile-response.dto.js';
 import {
   mapLibraryProfileToRagMarkdown,
   mapLibraryProfileToResponseDto,
-} from '../profile-configuration-mappers/superadmin-libraries-profile-configuration-response.mapper.ts';
-import { SuperadminLibrariesProfileConfigurationAuthorizationService } from './superadmin-libraries-profile-configuration-authorization.service.ts';
-import { LibraryProfileNotFoundException } from '../profile-configuration-exceptions/superadmin-libraries-profile-configuration-exceptions.ts';
+} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-mappers/superadmin-libraries-profile-configuration-response.mapper.js';
+import { SuperadminLibrariesProfileConfigurationAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-services/superadmin-libraries-profile-configuration-authorization.service.js';
+import { LibraryProfileNotFoundException } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-exceptions/superadmin-libraries-profile-configuration-exceptions.js';
 
 export interface LibraryProfileReadPort {
   findByActorId(actorId: string): Promise<LibraryProfileConfigurationDomainRecord | null>;

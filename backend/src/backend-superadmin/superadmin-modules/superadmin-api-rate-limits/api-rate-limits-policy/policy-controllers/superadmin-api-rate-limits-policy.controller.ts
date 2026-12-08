@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, Put } from '@nestjs/common';
-import { SuperadminApiRateLimitsPolicyService } from '../policy-services/superadmin-api-rate-limits-policy.service.ts';
+import { SuperadminApiRateLimitsPolicyService } from '@/backend-superadmin/superadmin-modules/superadmin-api-rate-limits/api-rate-limits-policy/policy-services/superadmin-api-rate-limits-policy.service.js';
 
 @Controller('superadmin/api-rate-limits/policy')
 export class SuperadminApiRateLimitsPolicyController {
