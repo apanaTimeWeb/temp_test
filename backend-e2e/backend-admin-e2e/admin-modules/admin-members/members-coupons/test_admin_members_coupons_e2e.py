@@ -70,6 +70,8 @@ class TestAdminMembersCouponsE2E:
         coupon_id = c_body["data"]["id"]
         assert c_body["data"]["code"] == payload["code"]
 
+        _assert_envelope(requests.get(ENDPOINT, headers=_headers(), timeout=10), HTTPStatus.OK)
+
         dup = requests.post(ENDPOINT, json=payload, headers=_headers(), timeout=10)
         _assert_envelope(dup, HTTPStatus.CONFLICT)
 

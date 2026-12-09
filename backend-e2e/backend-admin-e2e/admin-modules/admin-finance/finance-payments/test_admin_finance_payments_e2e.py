@@ -52,23 +52,45 @@ class TestAdminFinancePaymentsE2E:
 
     def test_payment_collect_list_and_reverse_lifecycle(self):
         _require_live()
-        if not BRANCH_ID or not MEMBER_ID:
-            pytest.skip("ADMIN_E2E_BRANCH_ID and ADMIN_E2E_MEMBER_ID required")
+        if not BRANCH_ID:
+            pytest.skip("ADMIN_E2E_BRANCH_ID required")
+        member_id = MEMBER_ID
+        if not member_id:
+            tag = str(uuid4())[:6]
+            m_res = requests.post(
+                f"{BASE_URL}/api/v1/admin/members",
+                json={
+                    "branchId": BRANCH_ID,
+                    "name": f"E2E PayMember {tag}",
+                    "email": f"paym+{tag}@library.in",
+                    "phone": "+919876500112",
+                    "joinDate": "2026-12-01",
+                    "expiryDate": "2027-01-01",
+                    "totalPaidMinor": 0,
+                    "dueFeeMinor": 120000,
+                    "currency": "INR",
+                },
+                headers=_headers(),
+                timeout=10,
+            )
+            member_id = _assert_envelope(m_res, HTTPStatus.CREATED)["data"]["id"]
         payload = {
             "branchId": BRANCH_ID,
-            "memberId": MEMBER_ID,
+            "memberId": member_id,
             "amountMinor": 120000,
             "lateFeeMinor": 5000,
             "currency": "INR",
             "mode": "UPI",
             "paymentDate": "2026-12-07",
-            "paymentType": "MONTHLY_FEE",
+            "remark": "MONTHLY_FEE",
         }
         created = requests.post(ENDPOINT, json=payload, headers=_headers(), timeout=10)
         c_body = _assert_envelope(created, HTTPStatus.CREATED)
         pay_id = c_body["data"]["id"]
         assert c_body["data"]["amountMinor"] == "120000"
         assert c_body["data"]["status"] == "PAID"
+
+        _assert_envelope(requests.get(ENDPOINT, headers=_headers(), timeout=10), HTTPStatus.OK)
 
         reversed_res = requests.patch(f"{ENDPOINT}/{pay_id}/reverse", headers=_headers(), timeout=10)
         r_body = _assert_envelope(reversed_res, HTTPStatus.OK)

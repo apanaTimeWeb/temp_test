@@ -67,6 +67,8 @@ class TestAdminMembersBlacklistE2E:
         entry_id = c_body["data"]["id"]
         assert c_body["data"]["status"] == "BLACKLISTED"
 
+        _assert_envelope(requests.get(ENDPOINT, headers=_headers(), timeout=10), HTTPStatus.OK)
+
         revoked = requests.patch(f"{ENDPOINT}/{entry_id}/revoke", headers=_headers(), timeout=10)
         r_body = _assert_envelope(revoked, HTTPStatus.OK)
         assert r_body["data"]["status"] == "REVOKED"

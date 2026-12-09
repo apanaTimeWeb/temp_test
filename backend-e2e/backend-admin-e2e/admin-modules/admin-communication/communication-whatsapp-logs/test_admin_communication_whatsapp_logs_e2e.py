@@ -69,6 +69,8 @@ class TestAdminCommunicationWhatsappLogsE2E:
         lid = c_body["data"]["id"]
         assert c_body["data"]["status"] == "QUEUED"
 
+        _assert_envelope(requests.get(ENDPOINT, headers=_headers(), timeout=10), HTTPStatus.OK)
+
         updated = requests.patch(
             f"{ENDPOINT}/{lid}/status",
             json={"status": "DELIVERED", "providerMessageId": f"wamid.{str(uuid4())[:8]}"},

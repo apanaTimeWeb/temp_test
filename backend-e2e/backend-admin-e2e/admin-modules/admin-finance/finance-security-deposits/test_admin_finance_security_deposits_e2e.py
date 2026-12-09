@@ -52,13 +52,34 @@ class TestAdminFinanceSecurityDepositsE2E:
 
     def test_deposit_collect_and_settle_lifecycle(self):
         _require_live()
-        if not BRANCH_ID or not MEMBER_ID:
-            pytest.skip("ADMIN_E2E_BRANCH_ID and ADMIN_E2E_MEMBER_ID required")
+        if not BRANCH_ID:
+            pytest.skip("ADMIN_E2E_BRANCH_ID required")
+        member_id = MEMBER_ID
+        if not member_id:
+            tag = str(uuid4())[:6]
+            m_res = requests.post(
+                f"{BASE_URL}/api/v1/admin/members",
+                json={
+                    "branchId": BRANCH_ID,
+                    "name": f"E2E DepMember {tag}",
+                    "email": f"depm+{tag}@library.in",
+                    "phone": "+919876500112",
+                    "joinDate": "2026-12-01",
+                    "expiryDate": "2027-01-01",
+                    "totalPaidMinor": 150000,
+                    "dueFeeMinor": 0,
+                    "currency": "INR",
+                },
+                headers=_headers(),
+                timeout=10,
+            )
+            member_id = _assert_envelope(m_res, HTTPStatus.CREATED)["data"]["id"]
         payload = {
             "branchId": BRANCH_ID,
-            "memberId": MEMBER_ID,
+            "memberId": member_id,
             "depositAmountMinor": 100000,
-            "depositType": "SEAT_KEY",
+            "collectedBy": "Branch Manager",
+            "collectedDate": "2026-12-07",
             "currency": "INR",
         }
         created = requests.post(ENDPOINT, json=payload, headers=_headers(), timeout=10)
@@ -66,9 +87,11 @@ class TestAdminFinanceSecurityDepositsE2E:
         dep_id = c_body["data"]["id"]
         assert c_body["data"]["status"] == "HELD"
 
+        _assert_envelope(requests.get(ENDPOINT, headers=_headers(), timeout=10), HTTPStatus.OK)
+
         settled = requests.patch(
             f"{ENDPOINT}/{dep_id}/settle",
-            json={"action": "REFUNDED", "deductedAmountMinor": 20000, "settlementNote": "Key replacement deducted"},
+            json={"action": "REFUNDED", "deductedAmountMinor": 20000, "deductionReason": "Key replacement deducted"},
             headers=_headers(),
             timeout=10,
         )

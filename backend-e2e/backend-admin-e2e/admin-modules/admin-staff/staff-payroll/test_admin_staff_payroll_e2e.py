@@ -66,11 +66,27 @@ class TestAdminStaffPayrollE2E:
 
     def test_payroll_create_duplicate_409_slip_and_disburse(self):
         _require_live()
-        if not BRANCH_ID or not STAFF_ID:
-            pytest.skip("ADMIN_E2E_BRANCH_ID and ADMIN_E2E_STAFF_ID required")
+        if not BRANCH_ID:
+            pytest.skip("ADMIN_E2E_BRANCH_ID required")
+        tag = str(uuid4())[:6]
+        s_res = requests.post(
+            f"{BASE_URL}/api/v1/admin/staff_users",
+            json={
+                "branchId": BRANCH_ID,
+                "name": f"E2E PayStaff {tag}",
+                "username": f"pay_{tag}",
+                "email": f"pay+{tag}@library.in",
+                "phone": "+919876543211",
+                "roleLabel": "Staff",
+                "baseSalaryMinor": "2500000",
+            },
+            headers=_headers(),
+            timeout=10,
+        )
+        staff_id = _assert_envelope(s_res, HTTPStatus.CREATED)["data"]["id"]
         payload = {
             "branchId": BRANCH_ID,
-            "staffId": STAFF_ID,
+            "staffId": staff_id,
             "payrollMonth": "2026-11",
             "grossAmountMinor": "2500000",
             "allowancesMinor": "200000",
@@ -78,11 +94,11 @@ class TestAdminStaffPayrollE2E:
             "advanceSalaryDeductionMinor": "0",
         }
         created = requests.post(ENDPOINT, json=payload, headers=_headers(), timeout=10)
-        if created.status_code == HTTPStatus.CONFLICT:
-            pytest.skip("Payroll already exists for 2026-11")
         c_body = _assert_envelope(created, HTTPStatus.CREATED)
         pid = c_body["data"]["id"]
         assert c_body["data"]["netAmountMinor"] == "2600000"
+
+        _assert_envelope(requests.post(ENDPOINT, json=payload, headers=_headers(), timeout=10), HTTPStatus.CONFLICT)
 
         slip = requests.get(f"{ENDPOINT}/{pid}/slip", headers=_headers(), timeout=10)
         s_body = _assert_envelope(slip, HTTPStatus.OK)

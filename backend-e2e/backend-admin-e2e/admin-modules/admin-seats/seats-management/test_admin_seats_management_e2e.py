@@ -79,6 +79,8 @@ class TestAdminSeatsManagementE2E:
         assert c_body["data"]["zoneLabel"] == "Hall A - Floor 1"
         assert c_body["data"]["status"] == "FREE"
 
+        _assert_envelope(requests.get(ENDPOINT, headers=_headers(), timeout=10), HTTPStatus.OK)
+
         dup = requests.post(ENDPOINT, json=payload, headers=_headers(), timeout=10)
         _assert_envelope(dup, HTTPStatus.CONFLICT)
 

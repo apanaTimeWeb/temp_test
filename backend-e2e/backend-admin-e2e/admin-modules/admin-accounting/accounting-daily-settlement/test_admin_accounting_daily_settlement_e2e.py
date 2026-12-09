@@ -53,15 +53,34 @@ class TestAdminAccountingDailySettlementE2E:
 
     def test_settlement_create_server_diff_calculation_and_approve(self):
         _require_live()
-        if not BRANCH_ID or not MANAGER_ID:
-            pytest.skip("ADMIN_E2E_BRANCH_ID and ADMIN_E2E_STAFF_ID required")
+        if not BRANCH_ID:
+            pytest.skip("ADMIN_E2E_BRANCH_ID required")
+        manager_id = MANAGER_ID
+        if not manager_id:
+            tag = str(uuid4())[:6]
+            s_res = requests.post(
+                f"{BASE_URL}/api/v1/admin/staff_users",
+                json={
+                    "branchId": BRANCH_ID,
+                    "name": f"E2E Manager {tag}",
+                    "username": f"mgr_{tag}",
+                    "email": f"mgr+{tag}@library.in",
+                    "phone": "+919876543211",
+                    "roleLabel": "Manager",
+                    "baseSalaryMinor": "2500000",
+                },
+                headers=_headers(),
+                timeout=10,
+            )
+            manager_id = _assert_envelope(s_res, HTTPStatus.CREATED)["data"]["id"]
+
         created = requests.post(
             ENDPOINT,
             json={
                 "branchId": BRANCH_ID,
                 "settlementDate": "2026-12-07",
                 "shiftName": f"Evening-{str(uuid4())[:4]}",
-                "managerId": MANAGER_ID,
+                "managerId": manager_id,
                 "openingCashMinor": 100000,
                 "cashCollectedMinor": 500000,
                 "upiCollectedMinor": 300000,
@@ -78,8 +97,65 @@ class TestAdminAccountingDailySettlementE2E:
         assert c_body["data"]["differenceMinor"] == "0"
         assert c_body["data"]["status"] == "PENDING_APPROVAL"
 
+        _assert_envelope(requests.get(ENDPOINT, headers=_headers(), timeout=10), HTTPStatus.OK)
+        _assert_envelope(requests.get(f"{ENDPOINT}/{sid}", headers=_headers(), timeout=10), HTTPStatus.OK)
+
+        verified = requests.patch(
+            f"{ENDPOINT}/{sid}/verify",
+            json={"status": "APPROVED", "approvedBy": "Verifier"},
+            headers=_headers(),
+            timeout=10,
+        )
+        v_body = _assert_envelope(verified, HTTPStatus.OK)
+        assert v_body["data"]["status"] == "APPROVED"
+
+        created2 = requests.post(
+            ENDPOINT,
+            json={
+                "branchId": BRANCH_ID,
+                "settlementDate": "2026-12-08",
+                "shiftName": f"Morning-{str(uuid4())[:4]}",
+                "managerId": manager_id,
+                "openingCashMinor": 100000,
+                "cashCollectedMinor": 500000,
+                "upiCollectedMinor": 300000,
+                "expensesPaidMinor": 50000,
+                "actualHandoverCashMinor": 500000,
+                "currency": "INR",
+            },
+            headers=_headers(),
+            timeout=10,
+        )
+        sid2 = _assert_envelope(created2, HTTPStatus.CREATED)["data"]["id"]
+        flagged = requests.patch(
+            f"{ENDPOINT}/{sid2}/flag-discrepancy",
+            json={"status": "DISCREPANCY_FLAGGED", "discrepancyReason": "Cash shortage 500"},
+            headers=_headers(),
+            timeout=10,
+        )
+        f_body = _assert_envelope(flagged, HTTPStatus.OK)
+        assert f_body["data"]["status"] == "DISCREPANCY_FLAGGED"
+
+        created3 = requests.post(
+            ENDPOINT,
+            json={
+                "branchId": BRANCH_ID,
+                "settlementDate": "2026-12-09",
+                "shiftName": f"Night-{str(uuid4())[:4]}",
+                "managerId": manager_id,
+                "openingCashMinor": 100000,
+                "cashCollectedMinor": 500000,
+                "upiCollectedMinor": 300000,
+                "expensesPaidMinor": 50000,
+                "actualHandoverCashMinor": 550000,
+                "currency": "INR",
+            },
+            headers=_headers(),
+            timeout=10,
+        )
+        sid3 = _assert_envelope(created3, HTTPStatus.CREATED)["data"]["id"]
         approved = requests.patch(
-            f"{ENDPOINT}/{sid}/approve",
+            f"{ENDPOINT}/{sid3}/approve",
             json={"status": "APPROVED", "approvedBy": "Super Auditor"},
             headers=_headers(),
             timeout=10,

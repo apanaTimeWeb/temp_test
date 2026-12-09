@@ -71,6 +71,8 @@ class TestAdminCommunicationComplaintsE2E:
         assert c_body["data"]["anonymous"] is True
         assert c_body["data"]["studentPhone"] is None
 
+        _assert_envelope(requests.get(ENDPOINT, headers=_headers(), timeout=10), HTTPStatus.OK)
+
         resolved = requests.patch(
             f"{ENDPOINT}/{cid}/status",
             json={"status": "RESOLVED", "resolvedBy": "IT Staff", "resolvedNote": "Router rebooted"},

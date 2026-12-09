@@ -52,13 +52,31 @@ class TestAdminStaffAttendanceE2E:
 
     def test_attendance_mark_regularize_roster_and_leave_lifecycle(self):
         _require_live()
-        if not BRANCH_ID or not STAFF_ID:
-            pytest.skip("ADMIN_E2E_BRANCH_ID and ADMIN_E2E_STAFF_ID required")
+        if not BRANCH_ID:
+            pytest.skip("ADMIN_E2E_BRANCH_ID required")
+        staff_id = STAFF_ID
+        if not staff_id:
+            tag = str(uuid4())[:6]
+            s_res = requests.post(
+                f"{BASE_URL}/api/v1/admin/staff_users",
+                json={
+                    "branchId": BRANCH_ID,
+                    "name": f"E2E AttStaff {tag}",
+                    "username": f"att_{tag}",
+                    "email": f"att+{tag}@library.in",
+                    "phone": "+919876543211",
+                    "roleLabel": "Staff",
+                    "baseSalaryMinor": "1800000",
+                },
+                headers=_headers(),
+                timeout=10,
+            )
+            staff_id = _assert_envelope(s_res, HTTPStatus.CREATED)["data"]["id"]
         marked = requests.post(
             ENDPOINT,
             json={
                 "branchId": BRANCH_ID,
-                "staffId": STAFF_ID,
+                "staffId": staff_id,
                 "attendanceDate": "2026-12-07",
                 "status": "LATE",
                 "shiftType": "MORNING",
@@ -70,11 +88,14 @@ class TestAdminStaffAttendanceE2E:
         m_body = _assert_envelope(marked, HTTPStatus.CREATED)
         assert m_body["data"]["status"] == "LATE"
 
+        _assert_envelope(requests.get(ENDPOINT, headers=_headers(), timeout=10), HTTPStatus.OK)
+        _assert_envelope(requests.get(f"{ENDPOINT}/roster", headers=_headers(), timeout=10), HTTPStatus.OK)
+
         reg = requests.post(
             f"{ENDPOINT}/regularize",
             json={
                 "branchId": BRANCH_ID,
-                "staffId": STAFF_ID,
+                "staffId": staff_id,
                 "attendanceDate": "2026-12-07",
                 "status": "PRESENT",
                 "regularizationNote": "Biometric delay verified",
@@ -89,7 +110,7 @@ class TestAdminStaffAttendanceE2E:
             f"{ENDPOINT}/leaves",
             json={
                 "branchId": BRANCH_ID,
-                "staffId": STAFF_ID,
+                "staffId": staff_id,
                 "fromDate": "2026-12-20",
                 "toDate": "2026-12-21",
                 "leaveType": "CASUAL",
@@ -101,6 +122,7 @@ class TestAdminStaffAttendanceE2E:
         )
         l_body = _assert_envelope(leave, HTTPStatus.CREATED)
         leave_id = l_body["data"]["id"]
+        _assert_envelope(requests.get(f"{ENDPOINT}/leaves", headers=_headers(), timeout=10), HTTPStatus.OK)
 
         dec = requests.patch(f"{ENDPOINT}/leaves/{leave_id}/decision", json={"status": "APPROVED"}, headers=_headers(), timeout=10)
         d_body = _assert_envelope(dec, HTTPStatus.OK)

@@ -69,6 +69,8 @@ class TestAdminCommunicationNotificationCenterE2E:
         nid = c_body["data"]["id"]
         assert c_body["data"]["isRead"] is False
 
+        _assert_envelope(requests.get(ENDPOINT, headers=_headers(), timeout=10), HTTPStatus.OK)
+
         read_res = requests.patch(f"{ENDPOINT}/{nid}/read", headers=_headers(), timeout=10)
         r_body = _assert_envelope(read_res, HTTPStatus.OK)
         assert r_body["data"]["isRead"] is True

@@ -7,7 +7,7 @@ import { MembersEnquiriesModule } from '@/backend-admin/admin-modules/admin-memb
 import { MembersPlansModule } from '@/backend-admin/admin-modules/admin-members/members-plans/members-plans.module.js';
 
 @Module({
-  imports: [MembersPlansModule, MembersCouponsModule, MembersEnquiriesModule, MembersDirectoryModule, MembersBlacklistModule],
-  exports: [MembersPlansModule, MembersCouponsModule, MembersEnquiriesModule, MembersDirectoryModule, MembersBlacklistModule],
+  imports: [MembersPlansModule, MembersCouponsModule, MembersBlacklistModule, MembersEnquiriesModule, MembersDirectoryModule],
+  exports: [MembersPlansModule, MembersCouponsModule, MembersBlacklistModule, MembersEnquiriesModule, MembersDirectoryModule],
 })
 export class AdminMembersDomainModule {}

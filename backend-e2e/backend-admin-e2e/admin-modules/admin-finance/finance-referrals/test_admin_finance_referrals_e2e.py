@@ -52,13 +52,33 @@ class TestAdminFinanceReferralsE2E:
 
     def test_referral_create_and_voucher_redemption_with_overdraw_409(self):
         _require_live()
-        if not BRANCH_ID or not MEMBER_ID:
-            pytest.skip("ADMIN_E2E_BRANCH_ID and ADMIN_E2E_MEMBER_ID required")
+        if not BRANCH_ID:
+            pytest.skip("ADMIN_E2E_BRANCH_ID required")
+        member_id = MEMBER_ID
+        if not member_id:
+            tag = str(uuid4())[:6]
+            m_res = requests.post(
+                f"{BASE_URL}/api/v1/admin/members",
+                json={
+                    "branchId": BRANCH_ID,
+                    "name": f"E2E RefMember {tag}",
+                    "email": f"refm+{tag}@library.in",
+                    "phone": "+919876500112",
+                    "joinDate": "2026-12-01",
+                    "expiryDate": "2027-01-01",
+                    "totalPaidMinor": 150000,
+                    "dueFeeMinor": 0,
+                    "currency": "INR",
+                },
+                headers=_headers(),
+                timeout=10,
+            )
+            member_id = _assert_envelope(m_res, HTTPStatus.CREATED)["data"]["id"]
         created = requests.post(
             ENDPOINT,
             json={
                 "branchId": BRANCH_ID,
-                "referrerMemberId": MEMBER_ID,
+                "referrerMemberId": member_id,
                 "referredMemberNames": ["Referred Student A"],
                 "bonusEarnedMinor": 50000,
                 "currency": "INR",
@@ -69,6 +89,8 @@ class TestAdminFinanceReferralsE2E:
         c_body = _assert_envelope(created, HTTPStatus.CREATED)
         ref_id = c_body["data"]["id"]
         assert c_body["data"]["balanceMinor"] == "50000"
+
+        _assert_envelope(requests.get(ENDPOINT, headers=_headers(), timeout=10), HTTPStatus.OK)
 
         v1 = requests.post(
             f"{ENDPOINT}/{ref_id}/vouchers",

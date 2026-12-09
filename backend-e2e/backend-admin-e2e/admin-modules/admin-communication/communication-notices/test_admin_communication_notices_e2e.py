@@ -70,5 +70,7 @@ class TestAdminCommunicationNoticesE2E:
         nid = c_body["data"]["id"]
         assert c_body["data"]["priority"] == "URGENT"
 
+        _assert_envelope(requests.get(ENDPOINT, headers=_headers(), timeout=10), HTTPStatus.OK)
+
         deleted = requests.delete(f"{ENDPOINT}/{nid}", headers=_headers(), timeout=10)
         _assert_envelope(deleted, HTTPStatus.OK)
