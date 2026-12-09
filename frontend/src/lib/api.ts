@@ -89,11 +89,11 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
         }
         return res as unknown as T;
       }
-      if (!frontendRuntimeConfig?.NEXT_PUBLIC_FRONTEND_DEMO_MODE) {
+      if (frontendRuntimeConfig?.NEXT_PUBLIC_FRONTEND_DEMO_MODE !== 'true') {
         return res as unknown as T;
       }
     } catch (err) {
-      if (!frontendRuntimeConfig?.NEXT_PUBLIC_FRONTEND_DEMO_MODE) {
+      if (frontendRuntimeConfig?.NEXT_PUBLIC_FRONTEND_DEMO_MODE !== 'true') {
         throw err;
       }
     }
