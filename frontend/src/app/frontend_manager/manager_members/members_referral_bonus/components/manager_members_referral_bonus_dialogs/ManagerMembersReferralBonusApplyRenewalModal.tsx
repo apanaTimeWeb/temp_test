@@ -138,7 +138,7 @@ export function ManagerMembersReferralBonusApplyRenewalModal({
               <span className="text-[11px] font-semibold uppercase tracking-wider text-secondary">
                 Referrer Student Profile
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30">
                 {referral.id}
               </span>
             </div>
@@ -189,7 +189,7 @@ export function ManagerMembersReferralBonusApplyRenewalModal({
                   onClick={() => setDiscountAmount(preset)}
                   className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold border motion-safe:transition-all cursor-pointer ${
                     discountAmount === preset
-                      ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50 shadow-sm'
+                      ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/50 shadow-sm'
                       : 'bg-surface border-border text-secondary hover:text-primary hover:bg-surface-zebra'
                   }`}
                 >

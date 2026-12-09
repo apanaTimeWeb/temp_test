@@ -145,7 +145,7 @@ export function ManagerCommunicationComplaintsToolbar({
             <button
               type="button"
               onClick={onExportExcel}
-              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 motion-safe:transition-colors cursor-pointer"
+              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 motion-safe:transition-colors cursor-pointer"
               title="Export Complaints Excel"
             >
               <FileSpreadsheet size={13} />

@@ -110,10 +110,10 @@ export function ManagerAssetsMaintenanceDetailsModal({
           <span
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
               logItem.status === 'completed'
-                ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
                 : logItem.status === 'in-progress'
-                ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30'
-                : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30'
+                : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
             }`}
           >
             {logItem.status === 'completed' ? (
@@ -175,12 +175,12 @@ export function ManagerAssetsMaintenanceDetailsModal({
 
         {/* Operating Expenses Synchronization Banner */}
         {logItem.cost > 0 && (
-          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs flex items-center justify-between text-emerald-300">
+          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs flex items-center justify-between text-emerald-700 dark:text-emerald-300">
             <span className="flex items-center gap-1.5 font-medium">
               <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400" />
               <span>Accounts Ledger Synchronization:</span>
             </span>
-            <span className="font-semibold text-emerald-400 bg-emerald-500/20 px-2.5 py-0.5 rounded-full text-[11px] border border-emerald-500/30">
+            <span className="font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/20 px-2.5 py-0.5 rounded-full text-[11px] border border-emerald-500/30">
               Auto-Posted to Expenses
             </span>
           </div>
@@ -213,8 +213,8 @@ export function ManagerAssetsMaintenanceDetailsModal({
                 }}
                 className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold shadow-xs cursor-pointer motion-safe:transition-all border ${
                   logItem.status === 'pending'
-                    ? 'border-amber-500/40 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25'
-                    : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
+                    ? 'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25'
+                    : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25'
                 }`}
               >
                 {logItem.status === 'pending' ? (

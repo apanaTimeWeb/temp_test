@@ -146,7 +146,7 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
             <h1 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
               {tManagerUi('whatsapp_logs')}
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
               <ShieldCheck size={13} /> Provider Cost Protection Active
             </span>
           </div>
@@ -226,7 +226,7 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
         typeLabel={viewLog?.type ? viewLog.type.replace('_', ' ').toUpperCase() : 'WHATSAPP'}
         statusLabel={viewLog?.status || 'Sent'}
         typeClassName="bg-primary-subtle text-primary border-border"
-        statusClassName="bg-emerald-500/10 text-emerald-400 border-emerald-500/25"
+        statusClassName="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
         onClose={() => setViewLog(null)}
         labels={{
           close: 'Close',

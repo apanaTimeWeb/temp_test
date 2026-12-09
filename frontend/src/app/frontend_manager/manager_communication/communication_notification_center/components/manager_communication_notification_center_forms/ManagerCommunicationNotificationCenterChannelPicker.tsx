@@ -59,7 +59,7 @@ export function ManagerCommunicationNotificationCenterChannelPicker({
           htmlFor="manager-notification-channel"
           className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-primary"
         >
-          <span className="w-5 h-5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 flex items-center justify-center shrink-0">
+          <span className="w-5 h-5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
             <Smartphone size={12} />
           </span>
           <span>{tManagerUi('message_channel')}</span>

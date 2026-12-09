@@ -15,7 +15,7 @@ export function ManagerSettingsBranchInfoKpis({ branchData }: { branchData: Mana
           <span className="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
             Total Seating
           </span>
-          <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+          <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs">
             <Armchair size={18} />
           </div>
         </div>
@@ -35,7 +35,7 @@ export function ManagerSettingsBranchInfoKpis({ branchData }: { branchData: Mana
           <span className="text-xs font-semibold uppercase tracking-wider text-purple-700 dark:text-purple-300">
             Floor Count
           </span>
-          <div className="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-400 flex items-center justify-center shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+          <div className="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs">
             <Layers size={18} />
           </div>
         </div>
@@ -55,7 +55,7 @@ export function ManagerSettingsBranchInfoKpis({ branchData }: { branchData: Mana
           <span className="text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">
             Daily Shifts
           </span>
-          <div className="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-400 flex items-center justify-center shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+          <div className="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs">
             <Clock size={18} />
           </div>
         </div>
@@ -75,7 +75,7 @@ export function ManagerSettingsBranchInfoKpis({ branchData }: { branchData: Mana
           <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
             Operating Schedule
           </span>
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 motion-safe:transition-transform group-hover:scale-110 shadow-xs">
             <CalendarCheck size={18} />
           </div>
         </div>

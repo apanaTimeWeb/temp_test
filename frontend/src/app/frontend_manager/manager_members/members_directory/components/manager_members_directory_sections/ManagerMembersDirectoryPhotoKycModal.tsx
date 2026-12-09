@@ -221,7 +221,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
               <button
                 type="button"
                 onClick={() => onQuickWhatsApp(member)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/35 hover:text-emerald-200 shadow-sm shadow-slate-200/60 dark:shadow-emerald-950/50 motion-safe:transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/35 hover:text-emerald-200 shadow-sm shadow-slate-200/60 dark:shadow-emerald-950/50 motion-safe:transition-all cursor-pointer"
               >
                 <MessageCircle size={14} /> Send WhatsApp
               </button>
@@ -232,7 +232,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-2 text-xs font-semibold rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-300 hover:text-white hover:bg-indigo-600/30 motion-safe:transition-all cursor-pointer"
+              className="px-3.5 py-2 text-xs font-semibold rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:text-slate-900 dark:hover:text-white hover:bg-indigo-600/30 motion-safe:transition-all cursor-pointer"
             >
               Close
             </button>

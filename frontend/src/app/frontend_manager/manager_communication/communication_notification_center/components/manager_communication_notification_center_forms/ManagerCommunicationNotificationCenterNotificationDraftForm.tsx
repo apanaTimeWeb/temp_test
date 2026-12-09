@@ -22,7 +22,7 @@ const QUICK_TEMPLATES = [
     type: 'Due reminder' as const,
     channel: 'SMS' as const,
     text: 'Dear Student, your monthly library subscription fee is due. Please settle your dues at the reception or via the student app to avoid seat lock.',
-    badgeStyle: 'hover:border-amber-500/40 hover:bg-amber-500/10 text-amber-300',
+    badgeStyle: 'hover:border-amber-500/40 hover:bg-amber-500/10 text-amber-700 dark:text-amber-300',
   },
   {
     name: 'Seat Renewal Notice',
@@ -30,7 +30,7 @@ const QUICK_TEMPLATES = [
     type: 'Membership expiry reminder' as const,
     channel: 'WhatsApp' as const,
     text: 'Hello! Your assigned reading seat reservation expires in 3 days. Renew your membership now to retain your favorite dedicated desk.',
-    badgeStyle: 'hover:border-emerald-500/40 hover:bg-emerald-500/10 text-emerald-300',
+    badgeStyle: 'hover:border-emerald-500/40 hover:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
   },
   {
     name: 'Library Announcement',
@@ -38,7 +38,7 @@ const QUICK_TEMPLATES = [
     type: 'Manual member notification' as const,
     channel: 'Email' as const,
     text: 'Notice to all students: The study hall air conditioning maintenance is scheduled tonight from 11 PM to 2 AM. Study halls will remain open with secondary ventilation.',
-    badgeStyle: 'hover:border-sky-500/40 hover:bg-sky-500/10 text-sky-300',
+    badgeStyle: 'hover:border-sky-500/40 hover:bg-sky-500/10 text-sky-700 dark:text-sky-300',
   },
 ];
 
@@ -128,7 +128,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
 
       {draftFeedback && (
         <div
-          className="mb-5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3.5 text-xs sm:text-sm text-emerald-400 flex items-center gap-2.5 font-semibold motion-safe:animate-fade-in"
+          className="mb-5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3.5 text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 flex items-center gap-2.5 font-semibold motion-safe:animate-fade-in"
           role="status"
           aria-live="polite"
           data-testid="manager-communication-notification-draft-feedback"
@@ -141,7 +141,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
       <form onSubmit={onValidateNotificationDraft} noValidate className="space-y-5">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="manager-notification-recipient" className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-primary">
-            <span className="w-5 h-5 rounded-md bg-indigo-500/10 border border-indigo-500/25 text-indigo-400 flex items-center justify-center shrink-0">
+            <span className="w-5 h-5 rounded-md bg-indigo-500/10 border border-indigo-500/25 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
               <User size={12} />
             </span>
             <span>{tManagerUi('recipient_member_id_or_name')}</span>
@@ -163,7 +163,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="manager-notification-type" className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-primary">
-            <span className="w-5 h-5 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-400 flex items-center justify-center shrink-0">
+            <span className="w-5 h-5 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
               <Layers size={12} />
             </span>
             <span>{tManagerUi('message_type')}</span>
@@ -198,7 +198,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
         {notificationFieldError('channel')}
 
         {selectedNotificationChannel === 'WhatsApp' && (
-          <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/25 rounded-xl flex gap-3 text-emerald-300 text-xs sm:text-sm">
+          <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/25 rounded-xl flex gap-3 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm">
             <Smartphone size={16} className="shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
             <p className="leading-relaxed">
               WhatsApp dispatch will use the verified student mobile number with instant two-way delivery report.
@@ -209,7 +209,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
         <div className="flex flex-col gap-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <label htmlFor="manager-notification-message" className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-primary">
-              <span className="w-5 h-5 rounded-md bg-sky-500/10 border border-sky-500/25 text-sky-400 flex items-center justify-center shrink-0">
+              <span className="w-5 h-5 rounded-md bg-sky-500/10 border border-sky-500/25 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
                 <MessageSquare size={12} />
               </span>
               <span>{tManagerUi('message_content')}</span>
@@ -264,7 +264,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
             <button
               type="button"
               onClick={() => setIsFlyerOpen(true)}
-              className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold h-11 px-4 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 motion-safe:transition-all cursor-pointer flex-1 sm:flex-initial"
+              className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold h-11 px-4 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 motion-safe:transition-all cursor-pointer flex-1 sm:flex-initial"
               title="Convert this draft into an official printable A4 noticeboard flyer"
             >
               <Printer size={14} className="text-amber-600 dark:text-amber-400" />

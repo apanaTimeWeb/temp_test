@@ -23,7 +23,7 @@ export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
           <div>
             <div className="flex items-center gap-2">
               <h4 className="text-xs font-bold text-primary">Smart Adjacent Seat Allocation (For Friends & Groups)</h4>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30">
                 Smart Cluster
               </span>
             </div>
@@ -55,7 +55,7 @@ export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
               onClick={() => onAllocateAdjacent(cluster.id)}
               className={`px-2.5 py-1 rounded-lg text-xs font-medium border motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${
                 isSelected
-                  ? 'bg-indigo-500/20 border-indigo-500 text-indigo-300 font-bold'
+                  ? 'bg-indigo-500/20 border-indigo-500 text-indigo-700 dark:text-indigo-300 font-bold'
                   : 'bg-card border-border text-secondary hover:text-primary hover:border-border-hover'
               }`}
             >
@@ -78,7 +78,7 @@ export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
             {manualRows.map((row, idx) => (
               <div
                 key={row.id}
-                className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-mono text-xs font-bold"
+                className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 font-mono text-xs font-bold"
               >
                 <span>{row.seatPreference || `S-${String(idx + 1).padStart(2, '0')}`}</span>
                 <span className="text-[10px] font-sans font-normal opacity-80 max-w-[80px] truncate">

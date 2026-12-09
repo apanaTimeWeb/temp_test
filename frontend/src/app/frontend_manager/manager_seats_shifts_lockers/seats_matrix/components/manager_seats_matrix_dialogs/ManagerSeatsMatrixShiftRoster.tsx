@@ -54,8 +54,8 @@ export function ManagerSeatsMatrixShiftRoster({ selectedSeat }: { selectedSeat: 
               <span
                 className={`font-mono text-[11px] px-2 py-0.5 rounded font-semibold ${
                   slot.isBooked
-                    ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
-                    : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                    ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
+                    : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
                 }`}
               >
                 {slot.label}

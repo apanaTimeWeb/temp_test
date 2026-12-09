@@ -64,10 +64,10 @@ export function ManagerAttendanceAbsenteeDetailsModal({
             <div
               className={`w-11 h-11 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 border ${
                 absentee.excused
-                  ? 'bg-blue-500/15 text-blue-400 border-blue-500/30'
+                  ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30'
                   : isCritical
-                  ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
-                  : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                  ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
+                  : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
               }`}
             >
               {absentee.initials || 'ST'}
@@ -81,7 +81,7 @@ export function ManagerAttendanceAbsenteeDetailsModal({
                   {absentee.shift} Shift
                 </span>
                 {absentee.excused && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase bg-blue-500/15 text-blue-400 border border-blue-500/30">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                     Excused Leave
                   </span>
                 )}
@@ -104,10 +104,10 @@ export function ManagerAttendanceAbsenteeDetailsModal({
         <div
           className={`p-4 rounded-xl border flex items-center justify-between ${
             absentee.excused
-              ? 'bg-blue-500/10 border-blue-500/25 text-blue-400'
+              ? 'bg-blue-500/10 border-blue-500/25 text-blue-600 dark:text-blue-400'
               : isCritical
-              ? 'bg-rose-500/10 border-rose-500/25 text-rose-400'
-              : 'bg-amber-500/10 border-amber-500/25 text-amber-400'
+              ? 'bg-rose-500/10 border-rose-500/25 text-rose-600 dark:text-rose-400'
+              : 'bg-amber-500/10 border-amber-500/25 text-amber-600 dark:text-amber-400'
           }`}
         >
           <div className="flex items-center gap-2.5">

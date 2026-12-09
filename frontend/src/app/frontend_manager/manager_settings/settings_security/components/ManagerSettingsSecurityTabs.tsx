@@ -81,10 +81,10 @@ export function ManagerSettingsSecurityTabs({
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                     tab.badgeVariant === 'success'
-                      ? 'bg-emerald-500/20 text-emerald-300'
+                      ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                       : tab.badgeVariant === 'warning'
-                      ? 'bg-amber-500/20 text-amber-300'
-                      : 'bg-indigo-500/20 text-indigo-300'
+                      ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                      : 'bg-indigo-500/20 text-indigo-700 dark:text-indigo-300'
                   }`}
                 >
                   {tab.badge}

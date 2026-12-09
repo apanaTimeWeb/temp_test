@@ -30,7 +30,7 @@ export function ManagerSettingsBranchInfoWifiCard({
 
       <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5 relative z-10">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/30">
+          <div className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/30">
             <Wifi size={14} />
           </div>
           <div>
@@ -42,7 +42,7 @@ export function ManagerSettingsBranchInfoWifiCard({
             </span>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
           <Radio size={10} className="motion-safe:animate-pulse text-amber-600 dark:text-amber-400" />
           <span>5G Active</span>
         </span>
@@ -144,7 +144,7 @@ export function ManagerSettingsBranchInfoWifiCard({
         </button>
       </div>
 
-      <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[10px] text-emerald-300 flex items-center gap-1.5 relative z-10">
+      <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[10px] text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5 relative z-10">
         <CheckCircle2 size={11} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
         <span>{t('wifi_operations_hint', 'Eliminates repeated Wi-Fi queries to branch manager.')}</span>
       </div>

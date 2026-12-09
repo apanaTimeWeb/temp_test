@@ -32,8 +32,8 @@ export function ManagerCommunicationNotificationCenterHistoryInspectModal({
               <span
                 className={`text-xs font-bold px-2 py-0.5 rounded-full border ${
                   row.status === 'Delivered'
-                    ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                    : 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                    : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
                 }`}
               >
                 {row.status}

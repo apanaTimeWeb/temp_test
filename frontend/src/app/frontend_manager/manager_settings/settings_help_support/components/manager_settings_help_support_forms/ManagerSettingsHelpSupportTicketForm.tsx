@@ -76,7 +76,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
                 htmlFor="manager-ticket-category"
                 className="flex items-center gap-2 text-sm font-semibold text-primary cursor-pointer"
               >
-                <span className="w-5 h-5 rounded-md bg-indigo-500/10 border border-indigo-500/25 text-indigo-400 flex items-center justify-center shrink-0">
+                <span className="w-5 h-5 rounded-md bg-indigo-500/10 border border-indigo-500/25 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                   <Layers size={12} />
                 </span>
                 <span>{tManagerUi('category')}</span>
@@ -120,7 +120,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
                 htmlFor="manager-ticket-priority"
                 className="flex items-center gap-2 text-sm font-semibold text-primary cursor-pointer"
               >
-                <span className="w-5 h-5 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-400 flex items-center justify-center shrink-0">
+                <span className="w-5 h-5 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                   <Flame size={12} />
                 </span>
                 <span>{tManagerUi('priority')}</span>
@@ -163,7 +163,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
               htmlFor="manager-ticket-subject"
               className="flex items-center gap-2 text-sm font-semibold text-primary cursor-pointer"
             >
-              <span className="w-5 h-5 rounded-md bg-sky-500/10 border border-sky-500/25 text-sky-400 flex items-center justify-center shrink-0">
+              <span className="w-5 h-5 rounded-md bg-sky-500/10 border border-sky-500/25 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
                 <PenLine size={12} />
               </span>
               <span>{tManagerUi('subject')}</span>
@@ -204,7 +204,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
               htmlFor="manager-ticket-description"
               className="flex items-center gap-2 text-sm font-semibold text-primary cursor-pointer"
             >
-              <span className="w-5 h-5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 flex items-center justify-center shrink-0">
+              <span className="w-5 h-5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <AlignLeft size={12} />
               </span>
               <span>{tManagerUi('description')}</span>
@@ -242,7 +242,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
         <div className="flex flex-col">
           <div className="flex items-center justify-between mb-1.5">
             <label className="flex items-center gap-2 text-sm font-semibold text-primary">
-              <span className="w-5 h-5 rounded-md bg-violet-500/10 border border-violet-500/25 text-violet-400 flex items-center justify-center shrink-0">
+              <span className="w-5 h-5 rounded-md bg-violet-500/10 border border-violet-500/25 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
                 <Paperclip size={12} />
               </span>
               <span>{tManagerUi('attachment_optional')}</span>
@@ -253,7 +253,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
           </div>
 
           <div className="border-2 border-dashed border-border hover:border-violet-500/40 rounded-xl p-6 flex flex-col items-center justify-center text-center bg-surface/30 hover:bg-surface/50 motion-safe:transition-all cursor-pointer">
-            <div className="w-12 h-12 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400 mb-2.5">
+            <div className="w-12 h-12 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-600 dark:text-violet-400 mb-2.5">
               <UploadCloud size={22} />
             </div>
             <p className="text-sm font-semibold text-primary mb-1">

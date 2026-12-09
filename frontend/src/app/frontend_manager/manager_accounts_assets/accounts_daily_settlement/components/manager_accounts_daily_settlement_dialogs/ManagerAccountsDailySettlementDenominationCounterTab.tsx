@@ -57,10 +57,10 @@ export function ManagerAccountsDailySettlementDenominationCounterTab({
         <div
           className={`p-3.5 rounded-xl border shadow-xs space-y-1 ${
             discrepancy === 0
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
               : discrepancy > 0
-              ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-400'
+              ? 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400'
+              : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400'
           }`}
         >
           <span className="text-[11px] font-semibold uppercase tracking-wider block">Cash Discrepancy</span>
@@ -159,7 +159,7 @@ export function ManagerAccountsDailySettlementDenominationCounterTab({
 
           <div>
             <label className="text-[11px] text-secondary font-medium block mb-1">Net Cash Handed Over to Library Owner</label>
-            <div className="px-3 py-2 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-400 font-mono font-bold text-sm flex items-center justify-between">
+            <div className="px-3 py-2 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-600 dark:text-sky-400 font-mono font-bold text-sm flex items-center justify-between">
               <span>To Handover:</span>
               <span>{formatInrRupees(handoverAmount)}</span>
             </div>

@@ -22,7 +22,7 @@ export function ManagerSettingsSecurityHeader({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
         {/* Left: Manager identity */}
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border border-indigo-500/30 text-indigo-400 flex items-center justify-center shrink-0 shadow-md">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border border-indigo-500/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 shadow-md">
             <User size={22} />
           </div>
 
@@ -31,7 +31,7 @@ export function ManagerSettingsSecurityHeader({
               <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
                 {profile.name}
               </h1>
-              <span className="rounded-full bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
+              <span className="rounded-full bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
                 {profile.role}
               </span>
             </div>
@@ -56,8 +56,8 @@ export function ManagerSettingsSecurityHeader({
           <div
             className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
               twoFactor.enabled
-                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                : 'border-amber-500/40 bg-amber-500/15 text-amber-300'
+                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                : 'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300'
             }`}
           >
             {twoFactor.enabled ? (

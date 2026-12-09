@@ -20,7 +20,7 @@ export function ManagerMembersAlumniKpiGrid({
           <span className="text-xs text-slate-700 dark:text-slate-300 font-semibold uppercase tracking-wider">Total Alumni Network</span>
           <p suppressHydrationWarning className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight font-sans">{totalCount}</p>
         </div>
-        <div className="w-11 h-11 rounded-xl bg-indigo-500/20 text-indigo-400 border border-indigo-500/40 flex items-center justify-center shrink-0 shadow-xs motion-safe:transition-transform group-hover:scale-110 relative z-10">
+        <div className="w-11 h-11 rounded-xl bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/40 flex items-center justify-center shrink-0 shadow-xs motion-safe:transition-transform group-hover:scale-110 relative z-10">
           <Users size={20} className="text-indigo-600 dark:text-indigo-400" />
         </div>
       </div>
@@ -33,7 +33,7 @@ export function ManagerMembersAlumniKpiGrid({
           <span className="text-xs text-slate-700 dark:text-slate-300 font-semibold uppercase tracking-wider">Exam Success Rate</span>
           <p suppressHydrationWarning className="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 tracking-tight font-sans">{kpis.successRate}</p>
         </div>
-        <div className="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center shrink-0 shadow-xs motion-safe:transition-transform group-hover:scale-110 relative z-10">
+        <div className="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 flex items-center justify-center shrink-0 shadow-xs motion-safe:transition-transform group-hover:scale-110 relative z-10">
           <Award size={20} className="text-emerald-600 dark:text-emerald-400" />
         </div>
       </div>
@@ -46,7 +46,7 @@ export function ManagerMembersAlumniKpiGrid({
           <span className="text-xs text-slate-700 dark:text-slate-300 font-semibold uppercase tracking-wider">Govt / PSU Officers</span>
           <p suppressHydrationWarning className="text-2xl sm:text-3xl font-extrabold text-sky-600 dark:text-sky-400 tracking-tight font-sans">{kpis.officersPercent}</p>
         </div>
-        <div className="w-11 h-11 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/40 flex items-center justify-center shrink-0 shadow-xs motion-safe:transition-transform group-hover:scale-110 relative z-10">
+        <div className="w-11 h-11 rounded-xl bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-500/40 flex items-center justify-center shrink-0 shadow-xs motion-safe:transition-transform group-hover:scale-110 relative z-10">
           <Building2 size={20} className="text-sky-600 dark:text-sky-400" />
         </div>
       </div>
@@ -59,7 +59,7 @@ export function ManagerMembersAlumniKpiGrid({
           <span className="text-xs text-slate-700 dark:text-slate-300 font-semibold uppercase tracking-wider">Average Tenure</span>
           <p suppressHydrationWarning className="text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400 tracking-tight font-sans">{kpis.avgTenure}</p>
         </div>
-        <div className="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-xs motion-safe:transition-transform group-hover:scale-110 relative z-10">
+        <div className="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-xs motion-safe:transition-transform group-hover:scale-110 relative z-10">
           <Clock size={20} className="text-amber-600 dark:text-amber-400" />
         </div>
       </div>

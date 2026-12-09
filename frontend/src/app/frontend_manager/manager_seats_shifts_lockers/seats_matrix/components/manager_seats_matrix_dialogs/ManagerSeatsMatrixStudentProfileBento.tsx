@@ -23,7 +23,7 @@ export function ManagerSeatsMatrixStudentProfileBento({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
       <div className="p-3.5 rounded-2xl bg-surface border border-border flex items-start gap-3 hover:border-primary motion-safe:transition-colors">
-        <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
           <Armchair size={17} />
         </div>
         <div className="min-w-0 flex-1">
@@ -42,7 +42,7 @@ export function ManagerSeatsMatrixStudentProfileBento({
       </div>
 
       <div className="p-3.5 rounded-2xl bg-surface border border-border flex items-start gap-3 hover:border-primary motion-safe:transition-colors">
-        <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
           <Clock size={17} />
         </div>
         <div className="min-w-0 flex-1">
@@ -55,7 +55,7 @@ export function ManagerSeatsMatrixStudentProfileBento({
       </div>
 
       <div className="p-3.5 rounded-2xl bg-surface border border-border flex items-start gap-3 hover:border-primary motion-safe:transition-colors">
-        <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
           <Calendar size={17} />
         </div>
         <div className="min-w-0 flex-1">
@@ -70,7 +70,7 @@ export function ManagerSeatsMatrixStudentProfileBento({
       </div>
 
       <div className="p-3.5 rounded-2xl bg-surface border border-border flex items-start gap-3 hover:border-primary motion-safe:transition-colors">
-        <div className="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
           <Phone size={17} />
         </div>
         <div className="min-w-0 flex-1">

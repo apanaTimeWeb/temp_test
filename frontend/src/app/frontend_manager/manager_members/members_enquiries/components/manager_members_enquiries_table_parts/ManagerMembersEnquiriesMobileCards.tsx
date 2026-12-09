@@ -42,7 +42,7 @@ export function ManagerMembersEnquiriesMobileCards({
     switch (shift) {
       case 'Morning':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
             <Sun size={10} className="text-amber-600 dark:text-amber-400" />
             {label}
           </span>
@@ -50,21 +50,21 @@ export function ManagerMembersEnquiriesMobileCards({
       case 'Afternoon':
       case 'Evening':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
             <Sunset size={10} className="text-indigo-600 dark:text-indigo-400" />
             {label}
           </span>
         );
       case 'Night':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30">
             <Moon size={10} className="text-purple-600 dark:text-purple-400" />
             {label}
           </span>
         );
       case 'Full Day':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
             <Clock size={10} className="text-cyan-600 dark:text-cyan-400" />
             {label}
           </span>
@@ -83,28 +83,28 @@ export function ManagerMembersEnquiriesMobileCards({
     switch (status) {
       case 'New':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
             <UserPlus size={10} className="text-sky-600 dark:text-sky-400" />
             {label}
           </span>
         );
       case 'Visited':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
             <MapPin size={10} className="text-amber-600 dark:text-amber-400" />
             {label}
           </span>
         );
       case 'Interested':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/15 text-purple-400 border border-purple-500/30">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30">
             <Flame size={10} className="text-purple-600 dark:text-purple-400" />
             {label}
           </span>
         );
       case 'Converted':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
             <CheckCircle2 size={10} className="text-emerald-600 dark:text-emerald-400" />
             {label}
           </span>
@@ -112,7 +112,7 @@ export function ManagerMembersEnquiriesMobileCards({
       case 'Lost':
         return (
           <span
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30"
             title={lostReason ? `Lost Reason: ${lostReason}` : undefined}
           >
             <XCircle size={10} className="text-rose-600 dark:text-rose-400" />
@@ -137,12 +137,12 @@ export function ManagerMembersEnquiriesMobileCards({
               <button type="button" className="crm-mobile-enquiry-main flex-1 text-left cursor-pointer" onClick={() => onOpenDetails(enq.id)}>
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-md">
+                    <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-md">
                       Sr. {effectivePage * pageSize + idx + 1}
                     </span>
                     <span className="font-bold text-slate-100 text-sm">{enq.name}</span>
                   </div>
-                  <span className="text-xs font-mono text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
+                  <span className="text-xs font-mono text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
                     {maskManagerEnquiriesPhone(enq.phone)}
                   </span>
                 </div>
@@ -178,7 +178,7 @@ export function ManagerMembersEnquiriesMobileCards({
               {/* WhatsApp Button (Emerald) */}
               <button
                 type="button"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/35 hover:text-emerald-200 motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-emerald-950/50"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/35 hover:text-emerald-200 motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-emerald-950/50"
                 aria-label={`WhatsApp: ${enq.name}`}
                 title="Send WhatsApp"
                 onClick={(e) => onSendWhatsApp(e, enq)}
@@ -191,7 +191,7 @@ export function ManagerMembersEnquiriesMobileCards({
               {/* View Button (Cyan) */}
               <button
                 type="button"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 border border-sky-500/40 hover:bg-sky-500/35 hover:text-sky-200 motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-sky-950/50"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-500/40 hover:bg-sky-500/35 hover:text-sky-200 motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-sky-950/50"
                 aria-label={tManagerUi('view_details')}
                 title={tManagerUi('view_details')}
                 onClick={() => onOpenDetails(enq.id)}
@@ -202,7 +202,7 @@ export function ManagerMembersEnquiriesMobileCards({
               {/* Convert Button (Indigo) */}
               <button
                 type="button"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 border border-indigo-500/40 hover:bg-indigo-500/35 hover:text-indigo-200 motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-indigo-950/50"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/40 hover:bg-indigo-500/35 hover:text-indigo-200 motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-indigo-950/50"
                 aria-label={tManagerUi('convert_to_admission')}
                 title={tManagerUi('convert_to_admission')}
                 onClick={(e) => onQuickConvert(e, enq)}

@@ -86,7 +86,7 @@ export function ManagerCommunicationComplaintsViewModal({
               </span>
               {statusBadge(viewItem.status)}
               {viewItem.priority === 'Urgent' && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30">
                   URGENT
                 </span>
               )}
@@ -191,7 +191,7 @@ export function ManagerCommunicationComplaintsViewModal({
                   onClose();
                   onResolveClick(viewItem);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 motion-safe:transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 motion-safe:transition-colors cursor-pointer"
               >
                 <CheckCircle2 size={13} />
                 <span>Resolve Ticket</span>

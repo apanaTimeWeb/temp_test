@@ -133,14 +133,14 @@ export function ManagerCommunicationComplaintsTable({
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span>{complaint.title}</span>
                       {complaint.priority === 'Urgent' && (
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-sm bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-sm bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30">
                           URGENT
                         </span>
                       )}
                     </div>
                     {/* Explicit Seat / Location Badge */}
                     <div>
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/25 font-mono text-[10px] font-bold">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 font-mono text-[10px] font-bold">
                         <Armchair size={10} className="text-amber-600 dark:text-amber-400 shrink-0" />
                         <span>{locationTag}</span>
                       </span>
@@ -195,7 +195,7 @@ export function ManagerCommunicationComplaintsTable({
                         type="button"
                         onClick={onStatusChange ? () => onStatusChange(complaint.id, 'In-Progress') : undefined}
                         disabled={!onStatusChange}
-                        className="p-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 motion-safe:transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 motion-safe:transition-colors cursor-pointer"
                         title="Mark as In-Progress"
                         aria-label={`Mark #${complaint.id} in progress`}
                       >
@@ -214,7 +214,7 @@ export function ManagerCommunicationComplaintsTable({
                             ? () => onStatusChange(complaint.id, 'Resolved')
                             : undefined
                         }
-                        className="p-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 motion-safe:transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 motion-safe:transition-colors cursor-pointer"
                         title="Resolve & Send WhatsApp"
                         aria-label={`Mark #${complaint.id} resolved`}
                       >
@@ -239,7 +239,7 @@ export function ManagerCommunicationComplaintsTable({
                         );
                         window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
                       }}
-                      className="p-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 motion-safe:transition-colors cursor-pointer"
+                      className="p-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 motion-safe:transition-colors cursor-pointer"
                       title="Open WhatsApp chat with student"
                       aria-label="WhatsApp student"
                     >

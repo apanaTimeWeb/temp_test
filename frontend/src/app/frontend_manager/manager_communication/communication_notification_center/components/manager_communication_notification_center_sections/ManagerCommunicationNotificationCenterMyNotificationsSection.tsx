@@ -22,8 +22,8 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
       time: tManagerUi('sample_notification_time_ten_minutes_ago'),
       icon: Bell,
       borderClass: 'border-l-4 border-l-emerald-500',
-      badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-      iconBox: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+      badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
+      iconBox: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
       activeFill: 'border-emerald-500',
       activeGlowClass: 'mnc-alert--emerald',
       tag: 'Admissions',
@@ -37,8 +37,8 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
       time: tManagerUi('sample_notification_time_two_hours_ago'),
       icon: AlertTriangle,
       borderClass: 'border-l-4 border-l-amber-500',
-      badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-      iconBox: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+      badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
+      iconBox: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
       activeFill: 'border-amber-500',
       activeGlowClass: 'mnc-alert--amber',
       tag: 'Maintenance',
@@ -52,8 +52,8 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
       time: tManagerUi('sample_notification_time_yesterday'),
       icon: ShieldAlert,
       borderClass: 'border-l-4 border-l-rose-500',
-      badgeClass: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
-      iconBox: 'bg-rose-500/10 text-rose-400 border-rose-500/20',
+      badgeClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30',
+      iconBox: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20',
       activeFill: 'border-rose-500',
       activeGlowClass: 'mnc-alert--rose',
       tag: 'Security & Billing',
@@ -113,7 +113,7 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
           <h2 className="text-lg sm:text-xl font-bold text-primary flex items-center gap-2">
             <span>{tManagerUi('my_system_notifications')}</span>
             {unreadCount > 0 && (
-              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 motion-safe:animate-pulse">
+              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 motion-safe:animate-pulse">
                 {unreadCount} New
               </span>
             )}
@@ -128,7 +128,7 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
             <button
               type="button"
               onClick={handleMarkAllRead}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 motion-safe:transition-all cursor-pointer"
             >
               <CheckCheck size={14} />
               <span>Mark all as read</span>

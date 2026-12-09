@@ -38,7 +38,7 @@ export function ManagerAccountsDailySettlementKpis({
             <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
               {labels.cashCollected}
             </span>
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <Coins size={20} />
             </div>
           </div>
@@ -47,7 +47,7 @@ export function ManagerAccountsDailySettlementKpis({
               <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 font-mono">
                 {formatCurrency(totalCash)}
               </div>
-              <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 [{dateScopeLabel}]
               </span>
             </div>
@@ -66,7 +66,7 @@ export function ManagerAccountsDailySettlementKpis({
             <span className="text-xs font-semibold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider">
               {labels.upiCollected}
             </span>
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 border border-cyan-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <QrCode size={20} />
             </div>
           </div>
@@ -75,7 +75,7 @@ export function ManagerAccountsDailySettlementKpis({
               <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-cyan-600 dark:text-cyan-400 font-mono">
                 {formatCurrency(totalUpi)}
               </div>
-              <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
                 [{dateScopeLabel}]
               </span>
             </div>
@@ -94,7 +94,7 @@ export function ManagerAccountsDailySettlementKpis({
             <span className="text-xs font-semibold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
               {labels.expenses}
             </span>
-            <div className="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <TrendingDown size={20} />
             </div>
           </div>
@@ -103,7 +103,7 @@ export function ManagerAccountsDailySettlementKpis({
               <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-600 dark:text-rose-400 font-mono">
                 {formatCurrency(totalExp)}
               </div>
-              <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
+              <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">
                 [{dateScopeLabel}]
               </span>
             </div>
@@ -122,7 +122,7 @@ export function ManagerAccountsDailySettlementKpis({
             <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
               {labels.net}
             </span>
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <Scale size={20} />
             </div>
           </div>
@@ -131,7 +131,7 @@ export function ManagerAccountsDailySettlementKpis({
               <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-amber-600 dark:text-amber-400 font-mono">
                 {formatCurrency(netSurplus)}
               </div>
-              <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                 [{dateScopeLabel}]
               </span>
             </div>

@@ -74,7 +74,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
         {/* Header */}
         <div className="menq-modal-rose-header px-6 py-4 border-b border-rose-500/30 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
               <AlertTriangle size={18} />
             </div>
             <div>
@@ -105,7 +105,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
             <span className="text-slate-500 font-mono ml-2">({enquiry.phone})</span>
           </div>
           {enquiry.shift && (
-            <span className="text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 rounded-md text-[11px]">
+            <span className="text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 rounded-md text-[11px]">
               Shift: {enquiry.shift}
             </span>
           )}

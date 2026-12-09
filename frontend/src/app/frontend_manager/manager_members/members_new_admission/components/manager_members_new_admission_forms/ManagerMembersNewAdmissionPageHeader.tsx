@@ -37,7 +37,7 @@ export function ManagerMembersNewAdmissionPageHeader({
         {admittedStudent && <ManagerMembersNewAdmissionSuccessBanner student={admittedStudent} onReset={onResetAdmission} />}
         {draftFeedback && <p className="mt-3 rounded-lg border border-warning bg-warning-bg p-3 text-sm text-warning" role="status" aria-live="polite" data-testid="manager-students-admission-draft-feedback">{draftFeedback}</p>}
         {conversionOrigin && (
-          <div className="mt-3 p-3.5 rounded-xl bg-indigo-500/15 border border-indigo-500/35 flex items-center justify-between text-xs text-indigo-300">
+          <div className="mt-3 p-3.5 rounded-xl bg-indigo-500/15 border border-indigo-500/35 flex items-center justify-between text-xs text-indigo-700 dark:text-indigo-300">
             <div className="flex items-center gap-2">
               <ShieldCheck size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
               <span>Converted from Enquiry <strong>#{conversionOrigin.enquiryId}</strong>: Information pre-filled for <strong>{conversionOrigin.name}</strong>.</span>

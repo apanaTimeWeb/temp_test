@@ -44,7 +44,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
               <span className="text-xs font-semibold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
                 {labels.totalExpenses}
               </span>
-              <div className="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
                 <TrendingDown size={20} />
               </div>
             </div>
@@ -67,7 +67,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
               <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
                 <span>Petty Cash Float</span>
               </span>
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
                 <Wallet size={20} />
               </div>
             </div>
@@ -92,7 +92,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
               <span className="text-xs font-semibold text-sky-600 dark:text-sky-400 uppercase tracking-wider">
                 Bank / Owner Account
               </span>
-              <div className="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
                 <Building size={20} />
               </div>
             </div>
@@ -117,7 +117,7 @@ export default function ManagerAccountsExpensesExpenseSummaryCards({
               <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
                 {labels.thisMonth}
               </span>
-              <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
                 <Calendar size={20} />
               </div>
             </div>

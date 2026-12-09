@@ -124,7 +124,7 @@ export function ManagerAccountsDailySettlementHandoverReceiptTab({
         <button
           type="button"
           onClick={onCopyWhatsApp}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 motion-safe:transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 motion-safe:transition-colors cursor-pointer"
         >
           <Send size={13} />
           <span>Send Summary on WhatsApp</span>

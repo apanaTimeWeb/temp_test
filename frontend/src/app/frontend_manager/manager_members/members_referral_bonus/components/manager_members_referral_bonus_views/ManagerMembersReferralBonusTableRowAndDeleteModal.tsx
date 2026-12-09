@@ -27,7 +27,7 @@ export function ManagerMembersReferralBonusTableRow({
         <span className="inline-flex items-center gap-1.5"><Gift size={13} className="text-warning shrink-0" /><span>{row.method}</span></span>
       </td>
       <td className="py-3 px-4 align-middle whitespace-nowrap">
-        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${row.status === 'Adjusted in Renewal' ? 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/30' : row.status === 'Credited' ? 'bg-success-bg text-success' : 'bg-warning-bg text-warning'}`}>
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${row.status === 'Adjusted in Renewal' ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30' : row.status === 'Credited' ? 'bg-success-bg text-success' : 'bg-warning-bg text-warning'}`}>
           {row.status === 'Adjusted in Renewal' ? <Receipt size={12} className="shrink-0 text-indigo-600 dark:text-indigo-400" /> : row.status === 'Credited' ? <CheckCircle2 size={12} className="shrink-0 text-success" /> : <Clock size={12} className="shrink-0 text-warning" />}
           <span>{row.status}</span>
         </span>
@@ -35,7 +35,7 @@ export function ManagerMembersReferralBonusTableRow({
       <td className="py-3 px-4 text-right align-middle whitespace-nowrap">
         <div className="inline-flex items-center gap-1.5 justify-end">
           {row.status === 'Adjusted in Renewal' ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30">
               <CheckCircle2 size={12} className="shrink-0 text-indigo-600 dark:text-indigo-400" />
               <span>Adjusted (-{row.bonus})</span>
             </span>

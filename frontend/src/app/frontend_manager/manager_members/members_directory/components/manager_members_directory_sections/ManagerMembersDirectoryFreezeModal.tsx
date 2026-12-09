@@ -82,7 +82,7 @@ export function ManagerMembersDirectoryFreezeModal({
       <div className="relative z-10 w-full max-w-2xl md-modal-card border border-amber-500/40 rounded-2xl shadow-2xl overflow-hidden motion-safe:animate-in fade-in zoom-in-95 motion-safe:duration-base my-auto text-slate-900 dark:text-white">
         <div className="px-6 py-4 md-freeze-header border-b border-amber-500/30 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
               <PauseCircle size={22} />
             </div>
             <div>
@@ -108,9 +108,9 @@ export function ManagerMembersDirectoryFreezeModal({
             <span className="font-mono text-slate-600 dark:text-slate-400 ml-2">({member.id})</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">Seat: {member.seat || 'General'}</span>
-            <span className="px-2 py-0.5 rounded-md bg-purple-500/15 border border-purple-500/30 text-purple-300">Shift: {member.shift || 'Morning'}</span>
-            <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-semibold">Current Expiry: {member.expiryDate}</span>
+            <span className="px-2 py-0.5 rounded-md bg-indigo-500/15 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300">Seat: {member.seat || 'General'}</span>
+            <span className="px-2 py-0.5 rounded-md bg-purple-500/15 border border-purple-500/30 text-purple-700 dark:text-purple-300">Shift: {member.shift || 'Morning'}</span>
+            <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-semibold">Current Expiry: {member.expiryDate}</span>
           </div>
         </div>
 
@@ -126,7 +126,7 @@ export function ManagerMembersDirectoryFreezeModal({
             </div>
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Freeze Duration</label>
-              <div className="flex items-center gap-1.5 h-10 px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
+              <div className="flex items-center gap-1.5 h-10 px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-bold">
                 <Clock size={14} className="text-amber-600 dark:text-amber-400" />
                 <span>{calculatedDays} Days Paused</span>
               </div>

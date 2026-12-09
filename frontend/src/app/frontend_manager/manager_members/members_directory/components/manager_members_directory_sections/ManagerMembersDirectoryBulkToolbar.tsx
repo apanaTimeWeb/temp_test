@@ -56,7 +56,7 @@ export function ManagerMembersDirectoryBulkToolbar({
         <button
           type="button"
           onClick={onClearSelection}
-          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 motion-safe:transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 motion-safe:transition-colors cursor-pointer"
           title="Clear Selection"
           aria-label="Clear selection"
         >

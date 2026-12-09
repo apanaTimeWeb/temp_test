@@ -115,7 +115,7 @@ export default function ManagerSettingsBranchInfoPage() {
           <button
             type="button"
             onClick={() => setIsWifiModalOpen(true)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 motion-safe:transition-all cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 motion-safe:transition-all cursor-pointer shadow-xs"
             title="Open Student Wi-Fi Front Desk Standee"
           >
             <Wifi size={13} className="text-amber-600 dark:text-amber-400" />

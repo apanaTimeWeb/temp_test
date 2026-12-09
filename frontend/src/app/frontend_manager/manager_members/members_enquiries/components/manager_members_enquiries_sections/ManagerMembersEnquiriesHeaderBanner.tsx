@@ -36,7 +36,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
         {/* Left: Titles & Meta Chips */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap text-xs">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
               Active Enquiries
             </span>
@@ -46,7 +46,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               Student Enquiries
             </h1>
-            <span className="text-xs px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-bold">
+            <span className="text-xs px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 font-bold">
               {filteredCount} Enquiries • {horizonLabel}
             </span>
           </div>
@@ -77,7 +77,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
             onClick={onRefresh}
             disabled={isFetching}
             title="Refresh CRM Pipeline"
-            className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-xs font-semibold text-indigo-300 hover:text-white hover:bg-indigo-600/30 hover:border-indigo-400 motion-safe:transition-all shadow-sm active:scale-95 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:text-slate-900 dark:hover:text-white hover:bg-indigo-600/30 hover:border-indigo-400 motion-safe:transition-all shadow-sm active:scale-95 disabled:opacity-60 cursor-pointer"
           >
             {isFetching ? <ButtonLoader icon="search" /> : <RefreshCw size={14} className="text-indigo-600 dark:text-indigo-400" />}
             <span className="hidden sm:inline">{isFetching ? 'Syncing...' : 'Sync Pipeline'}</span>

@@ -28,7 +28,7 @@ export function ManagerSettingsSecurityPasswordRules({ checks }: { checks: Passw
           <span
             key={key}
             className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-medium ${
-              passed ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+              passed ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
             }`}
           >
             {passed ? <CheckCircle2 size={11} /> : <XCircle size={11} />}

@@ -110,9 +110,9 @@ export function ManagerDashboardOverviewKpiGrid({
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                       tone === 'up'
-                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
                         : tone === 'down'
-                        ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                        ? 'bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30'
                         : 'bg-slate-700/40 text-slate-700 dark:text-slate-300 border border-slate-600/40'
                     }`}
                   >
@@ -122,7 +122,7 @@ export function ManagerDashboardOverviewKpiGrid({
                   </span>
                   <ChevronRight
                     size={15}
-                    className="text-slate-600 dark:text-slate-400 opacity-50 group-hover:text-white group-hover:translate-x-0.5 motion-safe:transition-all shrink-0"
+                    className="text-slate-600 dark:text-slate-400 opacity-50 group-hover:text-slate-900 dark:group-hover:text-white group-hover:translate-x-0.5 motion-safe:transition-all shrink-0"
                   />
                 </div>
               </div>

@@ -43,7 +43,7 @@ export function ManagerAssetsMaintenanceAutoExpenseCard({
             type="button"
             onClick={() => setExpensePaymentSource('petty_cash')}
             className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border motion-safe:transition-all cursor-pointer ${
-              expensePaymentSource === 'petty_cash' ? 'bg-emerald-500/25 text-emerald-300 border-emerald-500/40 shadow-xs' : 'bg-card text-secondary border-border'
+              expensePaymentSource === 'petty_cash' ? 'bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 shadow-xs' : 'bg-card text-secondary border-border'
             }`}
           >
             Petty Cash Float
@@ -52,7 +52,7 @@ export function ManagerAssetsMaintenanceAutoExpenseCard({
             type="button"
             onClick={() => setExpensePaymentSource('bank_direct')}
             className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border motion-safe:transition-all cursor-pointer ${
-              expensePaymentSource === 'bank_direct' ? 'bg-sky-500/25 text-sky-300 border-sky-500/40 shadow-xs' : 'bg-card text-secondary border-border'
+              expensePaymentSource === 'bank_direct' ? 'bg-sky-500/25 text-sky-700 dark:text-sky-300 border-sky-500/40 shadow-xs' : 'bg-card text-secondary border-border'
             }`}
           >
             Bank / Owner Direct

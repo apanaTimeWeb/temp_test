@@ -135,7 +135,7 @@ export function ManagerMembersDirectoryFilterBar({
           <button
             type="button"
             onClick={onResetFilters}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/35 hover:text-rose-100 motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-rose-950/40"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/40 hover:bg-rose-500/35 hover:text-rose-100 motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-rose-950/40"
             title="Clear all active filters"
           >
             <RotateCcw size={13} />

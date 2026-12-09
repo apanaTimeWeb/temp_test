@@ -27,9 +27,9 @@ export interface ManagerSettingsBranchInfoWifiModalProps {
 }
 
 const CONNECT_STEPS = [
-  { step: 1, text: 'Open Camera or QR App', badgeCls: 'bg-cyan-500/20 text-cyan-400' },
-  { step: 2, text: 'Point at Front Desk QR', badgeCls: 'bg-amber-500/20 text-amber-400' },
-  { step: 3, text: "Tap 'Join Network'", badgeCls: 'bg-emerald-500/20 text-emerald-400' },
+  { step: 1, text: 'Open Camera or QR App', badgeCls: 'bg-cyan-500/20 text-cyan-600 dark:text-cyan-400' },
+  { step: 2, text: 'Point at Front Desk QR', badgeCls: 'bg-amber-500/20 text-amber-600 dark:text-amber-400' },
+  { step: 3, text: "Tap 'Join Network'", badgeCls: 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400' },
 ] as const;
 
 export function ManagerSettingsBranchInfoWifiModal({
@@ -165,7 +165,7 @@ export function ManagerSettingsBranchInfoWifiModal({
 
         <div className="mgr-wifi-modal-header flex items-center justify-between px-5 py-4 border-b">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/20 to-cyan-500/20 border border-amber-500/30 text-amber-400 flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/20 to-cyan-500/20 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shadow-xs">
               <Wifi size={20} />
             </div>
             <div>
@@ -173,7 +173,7 @@ export function ManagerSettingsBranchInfoWifiModal({
                 <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                   Student Wi-Fi Connect QR Code
                 </h2>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
                   Front Desk Standee
                 </span>
@@ -223,7 +223,7 @@ export function ManagerSettingsBranchInfoWifiModal({
                 <Download size={14} className="text-cyan-600 dark:text-cyan-400" />
                 <span>Download SVG</span>
               </button>
-              <button type="button" onClick={copyFullShareText} className="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/30 font-semibold text-xs motion-safe:transition-all cursor-pointer" title="Copy formatted Wi-Fi text for WhatsApp">
+              <button type="button" onClick={copyFullShareText} className="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-700 dark:text-purple-300 border border-purple-500/30 font-semibold text-xs motion-safe:transition-all cursor-pointer" title="Copy formatted Wi-Fi text for WhatsApp">
                 <Copy size={14} />
                 <span>Copy Text</span>
               </button>

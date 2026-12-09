@@ -48,7 +48,7 @@ export function ManagerAttendanceQrKioskOverlay({
     >
       <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center font-bold">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
             <QrCode size={22} />
           </div>
           <div>
@@ -188,7 +188,7 @@ export function ManagerAttendanceQrKioskOverlay({
         {recentLog && !earlyEntryWarning && (
           <div className="w-full max-w-md p-4 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/60 border border-emerald-500 text-left space-y-1.5 shadow-xl motion-safe:animate-in motion-safe:zoom-in-95">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+              <span className="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40">
                 {recentLog.action === 'CHECK_IN' ? '✓ GATE OPENED: CHECK-IN' : '✓ GATE OPENED: CHECK-OUT'}
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400 font-mono">{recentLog.time}</span>

@@ -37,7 +37,7 @@ export function ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialog({
         {/* Header */}
         <div className="flex items-center justify-between pb-3.5 border-b border-border">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20 shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20 shadow-xs">
               <Smartphone size={18} />
             </div>
             <div>
@@ -137,7 +137,7 @@ export function ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialog({
 
         {/* Error Callout if any */}
         {log.error && (
-          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 flex items-start gap-2.5 text-xs text-rose-400">
+          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 flex items-start gap-2.5 text-xs text-rose-600 dark:text-rose-400">
             <AlertCircle size={15} className="shrink-0 mt-0.5" />
             <div>
               <span className="font-bold">{labels.error}:</span> {log.error}

@@ -27,13 +27,13 @@ export interface ManagerCommunicationWhatsappTemplatesVariablePreviewProps {
 }
 
 const TOKEN_BADGE_MAP: Record<string, { field: keyof StudentSampleProfile; badgeColor: string }> = {
-  '{name}': { field: 'name', badgeColor: 'bg-emerald-500/25 text-emerald-300 border-emerald-500/40' },
-  '{amount}': { field: 'amount', badgeColor: 'bg-amber-500/25 text-amber-300 border-amber-500/40' },
-  '{duedate}': { field: 'duedate', badgeColor: 'bg-rose-500/25 text-rose-300 border-rose-500/40' },
-  '{planname}': { field: 'planname', badgeColor: 'bg-purple-500/25 text-purple-300 border-purple-500/40' },
-  '{libraryname}': { field: 'libraryname', badgeColor: 'bg-indigo-500/25 text-indigo-300 border-indigo-500/40' },
-  '{phone}': { field: 'phone', badgeColor: 'bg-cyan-500/25 text-cyan-300 border-cyan-500/40' },
-  '{seat}': { field: 'seat', badgeColor: 'bg-sky-500/25 text-sky-300 border-sky-500/40' },
+  '{name}': { field: 'name', badgeColor: 'bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border-emerald-500/40' },
+  '{amount}': { field: 'amount', badgeColor: 'bg-amber-500/25 text-amber-700 dark:text-amber-300 border-amber-500/40' },
+  '{duedate}': { field: 'duedate', badgeColor: 'bg-rose-500/25 text-rose-700 dark:text-rose-300 border-rose-500/40' },
+  '{planname}': { field: 'planname', badgeColor: 'bg-purple-500/25 text-purple-700 dark:text-purple-300 border-purple-500/40' },
+  '{libraryname}': { field: 'libraryname', badgeColor: 'bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border-indigo-500/40' },
+  '{phone}': { field: 'phone', badgeColor: 'bg-cyan-500/25 text-cyan-700 dark:text-cyan-300 border-cyan-500/40' },
+  '{seat}': { field: 'seat', badgeColor: 'bg-sky-500/25 text-sky-700 dark:text-sky-300 border-sky-500/40' },
 };
 
 export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
@@ -126,17 +126,17 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
               Live Student Variable Preview
             </p>
             {diagnostics.isAllValid ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                 <CheckCircle2 size={11} />
                 Variables OK
               </span>
             ) : diagnostics.aliasTokens.length > 0 ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                 <AlertTriangle size={11} />
                 Non-Standard Variable
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
                 <AlertCircle size={11} />
                 Unknown Variable
               </span>
@@ -185,7 +185,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
                 setShowCustomInputs(false);
               }}
               className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border motion-safe:transition-all cursor-pointer ${
-                isSelected ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40 shadow-xs' : 'bg-card text-secondary hover:text-primary hover:bg-surface-hover border-border'
+                isSelected ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 shadow-xs' : 'bg-card text-secondary hover:text-primary hover:bg-surface-hover border-border'
               }`}
             >
               <span>{profile.name}</span>
@@ -200,7 +200,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
             setShowCustomInputs(true);
           }}
           className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border motion-safe:transition-all cursor-pointer ${
-            selectedProfileId === 'custom' ? 'bg-sky-500/15 text-sky-400 border-sky-500/40 shadow-xs' : 'bg-card text-secondary hover:text-primary hover:bg-surface-hover border-border'
+            selectedProfileId === 'custom' ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/40 shadow-xs' : 'bg-card text-secondary hover:text-primary hover:bg-surface-hover border-border'
           }`}
         >
           <SlidersHorizontal size={12} />
@@ -209,7 +209,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
       </div>
 
       {diagnostics.aliasTokens.length > 0 && (
-        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-start gap-2">
             <AlertTriangle size={15} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
@@ -233,7 +233,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
       )}
 
       {diagnostics.unknownTokens.length > 0 && (
-        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-start gap-2">
+        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-start gap-2">
           <AlertCircle size={15} className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
           <div>
             <p className="font-semibold text-rose-200">Unrecognized variables detected: {diagnostics.unknownTokens.join(', ')}</p>

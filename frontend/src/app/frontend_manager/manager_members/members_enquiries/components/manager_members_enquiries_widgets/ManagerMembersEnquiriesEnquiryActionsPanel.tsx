@@ -33,7 +33,7 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
               ))}
             </select>
           </div>
-          <button type="button" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-xs font-semibold cursor-not-allowed opacity-80" disabled title={unavailableMessage}>
+          <button type="button" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 text-xs font-semibold cursor-not-allowed opacity-80" disabled title={unavailableMessage}>
             <CheckCircle size={14} className="text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
             {updateUnavailableLabel}
           </button>
@@ -70,7 +70,7 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
         {onSendLocation && (
           <button
             type="button"
-            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-indigo-500/15 border border-indigo-500/35 hover:bg-indigo-500/25 text-indigo-300 hover:text-white font-bold text-xs motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-indigo-500/15 border border-indigo-500/35 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 hover:text-slate-900 dark:hover:text-white font-bold text-xs motion-safe:transition-all cursor-pointer"
             onClick={onSendLocation}
           >
             <MapPin size={15} className="text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
@@ -84,8 +84,8 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
             type="button"
             className={`inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl border text-xs font-bold motion-safe:transition-all ${
               status === 'Lost'
-                ? 'bg-rose-500/10 border-rose-500/20 text-rose-400 opacity-50 cursor-not-allowed'
-                : 'bg-rose-500/15 border-rose-500/35 text-rose-400 hover:bg-rose-500/25 hover:border-rose-500/50 hover:text-rose-300 cursor-pointer'
+                ? 'bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400 opacity-50 cursor-not-allowed'
+                : 'bg-rose-500/15 border-rose-500/35 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25 hover:border-rose-500/50 hover:text-rose-300 cursor-pointer'
             }`}
             disabled={status === 'Lost'}
             onClick={onMarkLost}
@@ -97,7 +97,7 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
         ) : (
           <button
             type="button"
-            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 font-bold text-xs opacity-75 cursor-not-allowed"
+            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-600 dark:text-rose-400 font-bold text-xs opacity-75 cursor-not-allowed"
             disabled
             title={unavailableMessage}
           >

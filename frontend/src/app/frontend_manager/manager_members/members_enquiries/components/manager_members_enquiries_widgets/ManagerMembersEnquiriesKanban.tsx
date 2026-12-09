@@ -60,7 +60,7 @@ export function ManagerMembersEnquiriesKanban({ isEmpty, getCardsByStatus }: Man
                 {getColumnIcon(col.id, 15)}
                 <span className="crm-kanban-col-label font-bold text-xs uppercase tracking-wider text-slate-800 dark:text-slate-200">{columnLabel}</span>
               </div>
-              <span className="crm-col-count inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              <span className="crm-col-count inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
                 {cards.length}
               </span>
             </div>

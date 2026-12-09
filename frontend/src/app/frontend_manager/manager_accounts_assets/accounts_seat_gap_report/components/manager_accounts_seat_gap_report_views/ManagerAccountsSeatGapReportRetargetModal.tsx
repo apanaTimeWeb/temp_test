@@ -120,13 +120,13 @@ export function ManagerAccountsSeatGapReportRetargetModal({
       <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card shadow-2xl overflow-hidden my-4">
         <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border bg-surface-highlight">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 border border-purple-500/30 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 flex items-center justify-center shrink-0">
               <Target size={20} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 id="retarget-modal-title" className="text-base font-bold text-primary">Seat Retargeting: Match Inquiries & Send Offer</h2>
-                <span className="text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                <span className="text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                   {seat.seatNo} • {seat.shift}
                 </span>
               </div>
@@ -147,7 +147,7 @@ export function ManagerAccountsSeatGapReportRetargetModal({
               Revenue Lost: <strong className="text-rose-200">{formatSeatGapMinorInr(seat.revenueLoss)}</strong>
             </span>
           </div>
-          <span className="text-[11px] text-amber-400 font-semibold bg-amber-500/20 px-2 py-0.5 rounded-md">
+          <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold bg-amber-500/20 px-2 py-0.5 rounded-md">
             🎯 {matchingLeads.length} Matching Student Leads Found
           </span>
         </div>
@@ -183,7 +183,7 @@ export function ManagerAccountsSeatGapReportRetargetModal({
             Cancel
           </button>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={handleBroadcastAll} className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 text-xs font-semibold motion-safe:transition-colors cursor-pointer" title="Send to all matching leads">
+            <button type="button" onClick={handleBroadcastAll} className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 text-xs font-semibold motion-safe:transition-colors cursor-pointer" title="Send to all matching leads">
               <Megaphone size={13} />
               <span>Broadcast to All ({matchingLeads.length})</span>
             </button>

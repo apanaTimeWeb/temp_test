@@ -146,7 +146,7 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
         cellRenderer: (p: NativeCellParams) => {
           if (p.value === 'Email') {
             return (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/20">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
                 <Mail size={12} aria-hidden="true" />
                 <span>{tManagerUi('email')}</span>
               </span>
@@ -154,14 +154,14 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
           }
           if (p.value === 'SMS') {
             return (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                 <MessageSquare size={12} aria-hidden="true" />
                 <span>{tManagerUi('sms')}</span>
               </span>
             );
           }
           return (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               <Smartphone size={12} aria-hidden="true" />
               <span>{tManagerUi('whatsapp')}</span>
             </span>
@@ -185,12 +185,12 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
         width: 120,
         cellRenderer: (p: NativeCellParams) =>
           p.value === 'Delivered' ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
               <CheckCheck size={12} />
               <span>Delivered</span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/25">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25">
               <AlertCircle size={12} />
               <span>Failed</span>
             </span>

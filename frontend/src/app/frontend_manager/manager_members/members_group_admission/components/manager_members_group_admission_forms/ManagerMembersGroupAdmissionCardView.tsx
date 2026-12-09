@@ -164,7 +164,7 @@ export function ManagerMembersGroupAdmissionCardView({
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-medium text-secondary">Assigned Seat *</label>
                 {index > 0 && isAdjacentSeat(row.seatPreference, manualRows[index - 1]?.seatPreference || '') && (
-                  <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.2 rounded">
+                  <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.2 rounded">
                     Adjacent Pair
                   </span>
                 )}

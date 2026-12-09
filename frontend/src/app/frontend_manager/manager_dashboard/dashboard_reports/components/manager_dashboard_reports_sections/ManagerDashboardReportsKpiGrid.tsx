@@ -18,8 +18,8 @@ const getReportTheme = (icon: string) => {
     case 'Users':
       return {
         cardBg: 'mgr-reports-kpi-surface--indigo border-indigo-500/40 shadow-lg shadow-slate-200/60 dark:shadow-indigo-950/40 hover:border-indigo-400/60 hover:shadow-indigo-950/60',
-        iconBox: 'bg-indigo-500/20 border-indigo-500/40 text-indigo-400',
-        badge: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+        iconBox: 'bg-indigo-500/20 border-indigo-500/40 text-indigo-600 dark:text-indigo-400',
+        badge: 'bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border-indigo-500/40',
         valColor: 'text-slate-900 dark:text-white',
         titleColor: 'text-indigo-700 dark:text-indigo-300',
         strokeClass: 'text-indigo-600 dark:text-indigo-400',
@@ -29,8 +29,8 @@ const getReportTheme = (icon: string) => {
     case 'CalendarCheck':
       return {
         cardBg: 'mgr-reports-kpi-surface--emerald border-emerald-500/40 shadow-lg shadow-slate-200/60 dark:shadow-emerald-950/40 hover:border-emerald-400/60 hover:shadow-emerald-950/60',
-        iconBox: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400',
-        badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+        iconBox: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-600 dark:text-emerald-400',
+        badge: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40',
         valColor: 'text-emerald-600 dark:text-emerald-400',
         titleColor: 'text-emerald-700 dark:text-emerald-300',
         strokeClass: 'text-emerald-600 dark:text-emerald-400',
@@ -40,8 +40,8 @@ const getReportTheme = (icon: string) => {
     case 'UserPlus':
       return {
         cardBg: 'mgr-reports-kpi-surface--cyan border-cyan-500/40 shadow-lg shadow-slate-200/60 dark:shadow-cyan-950/40 hover:border-cyan-400/60 hover:shadow-cyan-950/60',
-        iconBox: 'bg-cyan-500/20 border-cyan-500/40 text-cyan-400',
-        badge: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+        iconBox: 'bg-cyan-500/20 border-cyan-500/40 text-cyan-600 dark:text-cyan-400',
+        badge: 'bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border-cyan-500/40',
         valColor: 'text-cyan-600 dark:text-cyan-400',
         titleColor: 'text-cyan-700 dark:text-cyan-300',
         strokeClass: 'text-cyan-600 dark:text-cyan-400',
@@ -51,8 +51,8 @@ const getReportTheme = (icon: string) => {
     case 'Phone':
       return {
         cardBg: 'mgr-reports-kpi-surface--amber border-amber-500/40 shadow-lg shadow-slate-200/60 dark:shadow-amber-950/40 hover:border-amber-400/60 hover:shadow-amber-950/60',
-        iconBox: 'bg-amber-500/20 border-amber-500/40 text-amber-400',
-        badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+        iconBox: 'bg-amber-500/20 border-amber-500/40 text-amber-600 dark:text-amber-400',
+        badge: 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40',
         valColor: 'text-amber-600 dark:text-amber-400',
         titleColor: 'text-amber-700 dark:text-amber-300',
         strokeClass: 'text-amber-600 dark:text-amber-400',
@@ -62,8 +62,8 @@ const getReportTheme = (icon: string) => {
     default:
       return {
         cardBg: 'mgr-reports-kpi-surface--indigo border-indigo-500/40 shadow-lg shadow-slate-200/60 dark:shadow-indigo-950/40 hover:border-indigo-400/60 hover:shadow-indigo-950/60',
-        iconBox: 'bg-indigo-500/20 border-indigo-500/40 text-indigo-400',
-        badge: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+        iconBox: 'bg-indigo-500/20 border-indigo-500/40 text-indigo-600 dark:text-indigo-400',
+        badge: 'bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border-indigo-500/40',
         valColor: 'text-slate-900 dark:text-white',
         titleColor: 'text-indigo-700 dark:text-indigo-300',
         strokeClass: 'text-indigo-600 dark:text-indigo-400',
@@ -123,9 +123,9 @@ export function ManagerDashboardReportsKpiGrid({
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                       tone === 'up'
-                        ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                         : tone === 'down'
-                        ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                        ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30'
                         : 'bg-slate-700/40 text-slate-700 dark:text-slate-300 border border-slate-600/40'
                     }`}
                   >

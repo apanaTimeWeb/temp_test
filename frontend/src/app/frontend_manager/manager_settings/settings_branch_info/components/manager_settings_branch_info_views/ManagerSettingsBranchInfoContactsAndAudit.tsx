@@ -21,7 +21,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
         <div className="space-y-2 text-xs">
           <div className="flex items-center justify-between p-2.5 rounded-lg bg-sky-500/5 border border-sky-500/20 gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-md bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
                 <Phone size={13} />
               </div>
               <div className="min-w-0">
@@ -33,7 +33,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
 
           <div className="flex items-center justify-between p-2.5 rounded-lg bg-indigo-500/5 border border-indigo-500/20 gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-md bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                 <Mail size={13} />
               </div>
               <div className="min-w-0">
@@ -43,7 +43,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
             </div>
             <a
               href={`mailto:${branchData.email}`}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 text-[11px] font-semibold motion-safe:transition-all shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold motion-safe:transition-all shrink-0 cursor-pointer"
             >
               <span>Email</span>
               <ArrowUpRight size={11} />
@@ -52,7 +52,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
 
           <div className="flex items-center justify-between p-2.5 rounded-lg bg-rose-500/5 border border-rose-500/20 gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-md bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
                 <PhoneCall size={13} />
               </div>
               <div className="min-w-0">
@@ -64,7 +64,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
 
           <div className="flex items-center justify-between p-2.5 rounded-lg bg-teal-500/5 border border-teal-500/20 gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-md bg-teal-500/15 text-teal-400 flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-md bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
                 <LifeBuoy size={13} />
               </div>
               <div className="min-w-0">
@@ -74,7 +74,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
             </div>
             <a
               href={`mailto:${branchData.supportEmail}`}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-teal-500/20 hover:bg-teal-500/30 text-teal-300 text-[11px] font-semibold motion-safe:transition-all shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-teal-500/20 hover:bg-teal-500/30 text-teal-700 dark:text-teal-300 text-[11px] font-semibold motion-safe:transition-all shrink-0 cursor-pointer"
             >
               <span>Ticket</span>
               <ArrowUpRight size={11} />
@@ -95,7 +95,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
         </div>
 
         <div className="flex items-center gap-3 p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-amber-500/20 to-purple-500/20 border border-amber-500/30 text-amber-300 flex items-center justify-center font-bold text-xs shrink-0">
+          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-amber-500/20 to-purple-500/20 border border-amber-500/30 text-amber-700 dark:text-amber-300 flex items-center justify-center font-bold text-xs shrink-0">
             {branchData.managerName
               ? branchData.managerName.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()
               : 'M'}

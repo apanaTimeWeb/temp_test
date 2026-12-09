@@ -79,7 +79,7 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
                   <div className="fin-fines-kpi-icon p-2.5 rounded-xl border motion-safe:transition-transform group-hover:scale-110 shadow-xs">
                     <kpi.icon size={20} />
                   </div>
-                  <span className="text-xs text-slate-700 dark:text-slate-300 group-hover:text-white font-semibold flex items-center gap-1 group-hover:translate-x-0.5 motion-safe:transition-all">
+                  <span className="text-xs text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white font-semibold flex items-center gap-1 group-hover:translate-x-0.5 motion-safe:transition-all">
                     View list <ArrowRight size={13} />
                   </span>
                 </div>

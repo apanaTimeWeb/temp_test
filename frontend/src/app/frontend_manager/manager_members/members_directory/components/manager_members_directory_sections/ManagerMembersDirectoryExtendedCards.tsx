@@ -62,14 +62,14 @@ export function ManagerMembersDirectoryExtendedCards({
               <CalendarCheck size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span className="truncate">Monthly Attendance</span>
             </h4>
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
               Nov 2026
             </span>
           </div>
           <div className="space-y-2.5 text-xs">
             <div className="flex justify-between items-center gap-2 min-w-0">
               <span className="text-secondary shrink-0">Attendance Rate:</span>
-              <span className="font-bold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded text-right font-mono">
+              <span className="font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded text-right font-mono">
                 92.3% Present
               </span>
             </div>
@@ -155,7 +155,7 @@ export function ManagerMembersDirectoryExtendedCards({
           <div className="space-y-2.5 text-xs">
             <div className="flex justify-between items-center gap-2 min-w-0">
               <span className="text-secondary shrink-0">Target Preparation:</span>
-              <span className="font-bold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded text-right truncate" title={member.preparationFor}>{member.preparationFor || 'General Study'}</span>
+              <span className="font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded text-right truncate" title={member.preparationFor}>{member.preparationFor || 'General Study'}</span>
             </div>
             <div className="flex justify-between items-center gap-2 min-w-0">
               <span className="text-secondary shrink-0">Course / Stream:</span>

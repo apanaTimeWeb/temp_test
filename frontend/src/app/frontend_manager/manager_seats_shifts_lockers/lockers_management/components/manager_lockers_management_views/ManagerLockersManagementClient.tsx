@@ -274,12 +274,12 @@ export function ManagerLockersManagementClient() {
           <ManagerLockersManagementToolbar lockers={lockers} statusFilter={statusFilter} setStatusFilter={setStatusFilter} mainTableSearch={mainTableSearch} setMainTableSearch={setMainTableSearch} tManagerUi={tManagerUi} />
 
           {expiredLockersCount > 0 && statusFilter !== 'Expired' && (
-            <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 motion-safe:animate-in motion-safe:fade-in">
+            <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 motion-safe:animate-in motion-safe:fade-in">
               <div className="flex items-center gap-2">
                 <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400 shrink-0" />
                 <span><strong>{expiredLockersCount} Locker(s) with Expired Seat Plans:</strong> Student library tenures have ended, but physical keys are unreturned.</span>
               </div>
-              <button type="button" data-testid="manager-filter-expired-lockers-btn" onClick={() => setStatusFilter('Expired')} className="px-3 py-1 rounded-lg text-xs font-bold border border-amber-500/40 bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 motion-safe:transition-colors cursor-pointer shrink-0">
+              <button type="button" data-testid="manager-filter-expired-lockers-btn" onClick={() => setStatusFilter('Expired')} className="px-3 py-1 rounded-lg text-xs font-bold border border-amber-500/40 bg-amber-500/20 text-amber-700 dark:text-amber-300 hover:bg-amber-500/30 motion-safe:transition-colors cursor-pointer shrink-0">
                 View Expired Lockers
               </button>
             </div>

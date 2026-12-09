@@ -66,7 +66,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
             onClick={() => { setFilter('all'); setPage(0); }}
             className={`rounded-md px-2.5 py-1 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
               filter === 'all'
-                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -77,7 +77,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
             onClick={() => { setFilter('success'); setPage(0); }}
             className={`rounded-md px-2.5 py-1 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
               filter === 'success'
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -88,7 +88,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
             onClick={() => { setFilter('failed'); setPage(0); }}
             className={`rounded-md px-2.5 py-1 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
               filter === 'failed'
-                ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -128,12 +128,12 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
 
                     <td className="whitespace-nowrap px-4 py-3">
                       {item.status === 'success' ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.2 text-[10px] font-bold text-emerald-300">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.2 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                           <CheckCircle2 size={10} />
                           Success
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/15 px-2 py-0.2 text-[10px] font-bold text-rose-300">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/15 px-2 py-0.2 text-[10px] font-bold text-rose-700 dark:text-rose-300">
                           <XCircle size={10} />
                           Failed
                         </span>
@@ -188,11 +188,11 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-slate-900 dark:text-white">{item.timestamp}</span>
                   {item.status === 'success' ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.2 text-[10px] font-bold text-emerald-300">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.2 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                       <CheckCircle2 size={10} /> Success
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 border border-rose-500/30 px-2 py-0.2 text-[10px] font-bold text-rose-300">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 border border-rose-500/30 px-2 py-0.2 text-[10px] font-bold text-rose-700 dark:text-rose-300">
                       <XCircle size={10} /> Failed
                     </span>
                   )}
@@ -250,7 +250,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
                 disabled={effectivePage <= 0}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
               >
@@ -264,7 +264,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
 
               <button
                 type="button"
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
                 disabled={effectivePage >= totalPages - 1}
                 onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
               >

@@ -13,7 +13,7 @@ const STATUS_CLASS: Record<LockerStatus, string> = {
   Free: 'ss-badge ss-badge--success',
   Occupied: 'ss-badge ss-badge--danger',
   Maintenance: 'ss-badge ss-badge--warning',
-  Expired: 'ss-badge bg-amber-500/15 text-amber-400 border border-amber-500/30',
+  Expired: 'ss-badge bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30',
 };
 
 export function LockerIdCell(props: { value?: unknown }) {
@@ -47,7 +47,7 @@ export function LockerStatusCell(props: { value?: unknown; data?: Locker }) {
     <span
       className={
         isOverdue
-          ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30'
+          ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
           : STATUS_CLASS[status] ?? 'ss-badge ss-badge--inactive'
       }
     >
@@ -188,7 +188,7 @@ export function getLockerColumns({
                   <button
                     type="button"
                     data-testid="manager-locker-table-lost-key-btn"
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold border border-rose-500/30 text-rose-400 hover:bg-rose-500/10 motion-safe:transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold border border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 motion-safe:transition-colors cursor-pointer"
                     title="Report Lost Key and Impose Fine"
                     onClick={() => onReportLostKey(data)}
                   >

@@ -28,7 +28,7 @@ export function ManagerMembersNewAdmissionSecurityDepositCard({
               <label className="mgr-label !mb-0 font-bold text-primary" htmlFor="admission-security-deposit">
                 Refundable Security Deposit
               </label>
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30">
                 100% Refundable on Exit
               </span>
             </div>
@@ -75,7 +75,7 @@ export function ManagerMembersNewAdmissionSecurityDepositCard({
           />
         </div>
         {watchedLocker && (
-          <div className="text-xs text-amber-400 bg-amber-500/10 border border-amber-500/25 px-3 py-2 rounded-lg flex items-center gap-1.5 shrink-0">
+          <div className="text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/25 px-3 py-2 rounded-lg flex items-center gap-1.5 shrink-0">
             <Info size={14} />
             <span>Personal locker allotted — {formatAdmissionInr(500)} or {formatAdmissionInr(1000)} security deposit recommended.</span>
           </div>
@@ -153,7 +153,7 @@ export function ManagerMembersNewAdmissionPaymentStructureSelector({
           <div>
             <div className="flex items-center gap-1.5">
               <p className="text-xs font-bold text-foreground">Partial Payment (Token Advance)</p>
-              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-400">Auto Promise</span>
+              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400">Auto Promise</span>
             </div>
             <p className="text-[11px] text-muted-foreground mt-0.5">
               Pay a token / partial amount today and auto-schedule a verified Payment Promise for the balance.
@@ -200,7 +200,7 @@ export function ManagerMembersNewAdmissionPartialPromiseCard({
             </p>
           </div>
         </div>
-        <div className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30">
+        <div className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
           DUE: {formatAdmissionInr(balanceDue)}
         </div>
       </div>

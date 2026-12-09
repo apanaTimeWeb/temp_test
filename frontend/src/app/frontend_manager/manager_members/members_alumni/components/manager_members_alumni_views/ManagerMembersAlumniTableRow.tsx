@@ -71,7 +71,7 @@ export function ManagerMembersAlumniTableRow({
               href={getDepositSettlementFinanceUrl(alumnus.name, alumnus.phone)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-400 hover:text-amber-300 hover:underline px-2 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/25 motion-safe:transition-colors"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-300 hover:underline px-2 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/25 motion-safe:transition-colors"
               title={`Settle security deposit for ${alumnus.name} in Finance Security Deposits desk`}
             >
               <span>Settle</span>
@@ -79,12 +79,12 @@ export function ManagerMembersAlumniTableRow({
             </a>
           </div>
         ) : alumnus.depositSettlementStatus === 'Refunded' ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
             <CheckCircle2 size={12} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
             <span>{`Refunded ${alumnus.depositAmount ? formatAlumniInr(alumnus.depositAmount) : ''}`}</span>
           </span>
         ) : alumnus.depositSettlementStatus === 'Settled' ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
             <CheckCircle2 size={12} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
             <span>Settled</span>
           </span>

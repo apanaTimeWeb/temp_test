@@ -69,7 +69,7 @@ export function ManagerNavigationNotificationsPopover({
                 Notifications
               </span>
               {unreadCount > 0 ? (
-                <span className="rounded-full bg-indigo-500/20 border border-indigo-500/40 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">
+                <span className="rounded-full bg-indigo-500/20 border border-indigo-500/40 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">
                   {unreadCount} New
                 </span>
               ) : (
@@ -139,7 +139,7 @@ export function ManagerNavigationNotificationsPopover({
               href={MANAGER_NAVIGATION_NAVIGATION_ROUTES.NOTIFICATIONS}
               onClick={onClose}
               data-testid="manager-notifications-view-all"
-              className="flex items-center justify-center gap-1.5 w-full py-2 text-xs font-semibold text-indigo-300 hover:text-white hover:bg-indigo-600/30 rounded-xl motion-safe:transition-all"
+              className="flex items-center justify-center gap-1.5 w-full py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:text-slate-900 dark:hover:text-white hover:bg-indigo-600/30 rounded-xl motion-safe:transition-all"
             >
               <span>View All in Notification Center</span>
               <ChevronRight size={13} />

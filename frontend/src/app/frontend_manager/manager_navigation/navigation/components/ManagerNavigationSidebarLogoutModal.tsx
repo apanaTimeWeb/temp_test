@@ -101,7 +101,7 @@ export function ManagerNavigationSidebarLogoutModal({
         data-testid="manager-logout-dialog"
       >
         <div className="flex flex-col items-center text-center">
-          <div className="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center mb-3">
+          <div className="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 flex items-center justify-center mb-3">
             <LogOut size={24} strokeWidth={2.2} />
           </div>
           <h2 id="manager-logout-title" className="text-slate-900 dark:text-white text-lg font-bold text-center">

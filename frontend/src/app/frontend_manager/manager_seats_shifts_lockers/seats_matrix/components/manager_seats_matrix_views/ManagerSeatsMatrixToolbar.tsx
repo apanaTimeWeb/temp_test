@@ -95,7 +95,7 @@ export function ManagerSeatsMatrixToolbar({
             type="button"
             onClick={onOpenSwapModal}
             data-testid="manager-seat-matrix-swap-btn"
-            className="inline-flex items-center gap-1.5 text-xs font-bold py-1.5 px-3 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 motion-safe:transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-bold py-1.5 px-3 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 motion-safe:transition-colors cursor-pointer"
             title="Directly swap or relocate seats without vacating or losing data"
           >
             <ArrowLeftRight size={13} /> Swap Seats

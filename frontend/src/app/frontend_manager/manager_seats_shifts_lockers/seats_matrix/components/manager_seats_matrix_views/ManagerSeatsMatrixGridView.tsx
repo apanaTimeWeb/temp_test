@@ -140,11 +140,11 @@ export function ManagerSeatsMatrixGridView({
                         : 'hover:scale-105 active:scale-95'
                   } ${
                     seat.status === 'free'
-                      ? 'bg-surface border border-emerald-500/70 text-emerald-400 hover:bg-emerald-500/15 hover:border-emerald-400 hover:shadow-[0_0_12px_rgba(16,185,129,0.3)]'
+                      ? 'bg-surface border border-emerald-500/70 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/15 hover:border-emerald-400 hover:shadow-[0_0_12px_rgba(16,185,129,0.3)]'
                       : seat.status === 'occupied'
-                        ? 'bg-surface border border-rose-500/70 text-rose-400 hover:bg-rose-500/15 hover:border-rose-400 hover:shadow-[0_0_12px_rgba(244,63,94,0.3)]'
+                        ? 'bg-surface border border-rose-500/70 text-rose-600 dark:text-rose-400 hover:bg-rose-500/15 hover:border-rose-400 hover:shadow-[0_0_12px_rgba(244,63,94,0.3)]'
                         : seat.status === 'expiring'
-                          ? 'bg-surface border border-amber-400 text-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.2)] hover:bg-amber-500/15 hover:border-amber-300 hover:shadow-[0_0_14px_rgba(251,191,36,0.4)]'
+                          ? 'bg-surface border border-amber-400 text-amber-600 dark:text-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.2)] hover:bg-amber-500/15 hover:border-amber-300 hover:shadow-[0_0_14px_rgba(251,191,36,0.4)]'
                           : 'bg-floating border border-dashed border-border text-secondary opacity-60 hover:opacity-90'
                   }`}
                   title={

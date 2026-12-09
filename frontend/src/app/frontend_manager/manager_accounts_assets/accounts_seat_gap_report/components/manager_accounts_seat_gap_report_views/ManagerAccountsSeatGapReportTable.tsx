@@ -118,27 +118,27 @@ export function ManagerAccountsSeatGapReportTable({
                     <td className="py-3 px-4 text-xs text-secondary">{r.floor.toLowerCase().includes('floor') ? r.floor : `${r.floor} Floor`}</td>
                     <td className="py-3 px-4 text-xs text-secondary whitespace-nowrap">{formatKnownIsoCalendarDate(r.lastOccupied, locale)}</td>
                     <td className="py-3 px-4 text-right whitespace-nowrap">
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${isHighGap ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30' : isMidGap ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'bg-sky-500/15 text-sky-400 border border-sky-500/30'}`}>
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${isHighGap ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30' : isMidGap ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30' : 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30'}`}>
                         {r.gapDays} {tManagerUi('d') || 'days'}
                       </span>
                     </td>
                     <td className="py-3 px-4 text-right font-mono font-bold text-xs text-rose-600 dark:text-rose-400 whitespace-nowrap">{formatCurrency(r.revenueLoss)}</td>
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${r.status === 'vacant' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'}`}>
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${r.status === 'vacant' ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'}`}>
                         {r.status === 'vacant' ? <><Clock size={12} /><span>{tManagerUi('vacant')}</span></> : <><Wrench size={12} /><span>{tManagerUi('maintenance')}</span></>}
                       </span>
                     </td>
                     <td className="py-3 px-4 text-right whitespace-nowrap">
                       <div className="inline-flex items-center justify-end gap-1.5">
-                        <button type="button" onClick={() => onViewSeat(r)} className="p-1.5 rounded-lg text-sky-400 hover:text-sky-300 hover:bg-sky-500/15 motion-safe:transition-colors cursor-pointer" title="View Seat Gap Details" aria-label={`View details for seat ${r.seatNo}`}>
+                        <button type="button" onClick={() => onViewSeat(r)} className="p-1.5 rounded-lg text-sky-600 dark:text-sky-400 hover:text-sky-300 hover:bg-sky-500/15 motion-safe:transition-colors cursor-pointer" title="View Seat Gap Details" aria-label={`View details for seat ${r.seatNo}`}>
                           <Eye size={15} />
                         </button>
                         {r.status === 'vacant' && (
-                          <button type="button" onClick={() => onRetargetSeat(r)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 border border-purple-500/40 shadow-xs motion-safe:transition-all cursor-pointer" title={`Match inquiries & send offer for seat ${r.seatNo}`}>
+                          <button type="button" onClick={() => onRetargetSeat(r)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-500/20 hover:bg-purple-500/30 text-purple-600 dark:text-purple-400 border border-purple-500/40 shadow-xs motion-safe:transition-all cursor-pointer" title={`Match inquiries & send offer for seat ${r.seatNo}`}>
                             <Target size={12} /><span>Retarget</span>
                           </button>
                         )}
-                        <button type="button" onClick={() => onToggleSeatStatus(r)} className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold shadow-xs motion-safe:transition-all cursor-pointer ${r.status === 'vacant' ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 border border-amber-500/40' : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/40'}`} title={r.status === 'vacant' ? 'Mark seat under maintenance' : 'Mark seat as vacant & available'}>
+                        <button type="button" onClick={() => onToggleSeatStatus(r)} className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold shadow-xs motion-safe:transition-all cursor-pointer ${r.status === 'vacant' ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-600 dark:text-amber-400 border border-amber-500/40' : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40'}`} title={r.status === 'vacant' ? 'Mark seat under maintenance' : 'Mark seat as vacant & available'}>
                           {r.status === 'vacant' ? <><Wrench size={12} /><span>Service</span></> : <><CheckCircle2 size={12} /><span>Make Vacant</span></>}
                         </button>
                       </div>

@@ -33,7 +33,7 @@ export function ManagerAttendanceAbsenteeKpis({
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
               {tManagerUi('total_absentees')}
             </span>
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 border border-indigo-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <Users size={20} />
             </div>
           </div>
@@ -57,7 +57,7 @@ export function ManagerAttendanceAbsenteeKpis({
             <span className="text-xs font-semibold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
               Critical Risk (7+ D)
             </span>
-            <div className="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <AlertTriangle size={20} />
             </div>
           </div>
@@ -79,7 +79,7 @@ export function ManagerAttendanceAbsenteeKpis({
             <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
               Moderate (3-6 D)
             </span>
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <Clock size={20} />
             </div>
           </div>
@@ -101,7 +101,7 @@ export function ManagerAttendanceAbsenteeKpis({
             <span className="text-xs font-semibold text-sky-600 dark:text-sky-400 uppercase tracking-wider">
               On Leave / Excused
             </span>
-            <div className="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <FileCheck size={20} />
             </div>
           </div>
@@ -123,7 +123,7 @@ export function ManagerAttendanceAbsenteeKpis({
             <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
               {tManagerUi('parents_notified')}
             </span>
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <ShieldCheck size={20} />
             </div>
           </div>

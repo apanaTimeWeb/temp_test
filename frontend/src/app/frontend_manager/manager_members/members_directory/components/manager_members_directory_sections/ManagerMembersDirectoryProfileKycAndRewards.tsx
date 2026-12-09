@@ -68,13 +68,13 @@ export function ManagerMembersDirectoryProfileKycAndRewards({
     <>
       <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
         <div className="flex items-center gap-4 min-w-0">
-          <div className="w-12 h-12 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-400 shrink-0 border border-amber-500/30">
+          <div className="w-12 h-12 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 border border-amber-500/30">
             <Award size={24} />
           </div>
           <div className="min-w-0">
             <h4 className="font-bold text-primary flex items-center gap-2 flex-wrap">
               <span>{tManagerUi('referral_rewards')}</span>
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                 {referralPoints} {tManagerUi('points')}
               </span>
             </h4>
@@ -116,7 +116,7 @@ export function ManagerMembersDirectoryProfileKycAndRewards({
                       <p className="text-xs text-secondary font-mono mt-0.5 truncate">{doc.number || doc.fileName}</p>
                     </div>
                   </div>
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-semibold flex items-center gap-1 shrink-0 ${doc.status === 'Verified' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'}`}>
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-semibold flex items-center gap-1 shrink-0 ${doc.status === 'Verified' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'}`}>
                     {doc.status === 'Verified' ? <CheckCircle size={12} /> : <Clock size={12} />}
                     <span>{doc.status === 'Verified' ? tManagerUi('verified') : tManagerUi('pending')}</span>
                   </span>

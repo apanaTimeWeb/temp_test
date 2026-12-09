@@ -52,7 +52,7 @@ export function ManagerLockersManagementStudentModal({
                 <span
                   className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                     isPlanExpired
-                      ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                      ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
                       : isOccupied
                       ? 'bg-danger-subtle text-danger'
                       : locker.status === 'Free'
@@ -80,7 +80,7 @@ export function ManagerLockersManagementStudentModal({
 
         {/* Plan Overdue Warning */}
         {isPlanExpired && (
-          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-start gap-2.5">
+          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs flex items-start gap-2.5">
             <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
               <p className="font-bold">Student Seat Plan Ended without Key Return</p>
@@ -145,7 +145,7 @@ export function ManagerLockersManagementStudentModal({
 
             {/* Lost key report indicator if already flagged */}
             {locker.lostKeyReported && (
-              <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-center justify-between">
+              <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs flex items-center justify-between">
                 <span>🚨 Lost Key Fine Recorded:</span>
                 <strong className="font-mono">{formatManagerLockerInr(locker.lostKeyFine || 150, true)} Penalty</strong>
               </div>
@@ -161,7 +161,7 @@ export function ManagerLockersManagementStudentModal({
                     onClose();
                     onReportLostKey(locker);
                   }}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-rose-500/40 text-rose-400 hover:bg-rose-500/10 motion-safe:transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-rose-500/40 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 motion-safe:transition-colors cursor-pointer"
                   title="Report Lost Key & Apply Fine"
                 >
                   <KeyRound size={13} />

@@ -41,7 +41,7 @@ export function ManagerMembersEnquiriesTimeHorizonBar({
               className={`min-h-8 flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1 text-xs font-semibold rounded-lg motion-safe:transition-all cursor-pointer whitespace-nowrap ${
                 timeHorizon === opt.id
                   ? 'bg-indigo-600 text-white shadow-sm shadow-slate-200/60 dark:shadow-indigo-950/50'
-                  : 'text-slate-300 hover:text-white hover:bg-indigo-500/15'
+                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-indigo-500/15'
               }`}
             >
               {opt.label}

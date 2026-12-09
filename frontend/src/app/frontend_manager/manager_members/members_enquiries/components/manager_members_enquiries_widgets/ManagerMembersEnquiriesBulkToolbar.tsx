@@ -37,7 +37,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
     >
       {/* Left: Selection Counter & Quick Filter Chips */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-bold">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold">
           <CheckSquare size={14} className="text-emerald-600 dark:text-emerald-400" />
           <span>{selectedCount} Leads Selected</span>
         </div>
@@ -49,7 +49,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
           <button
             type="button"
             onClick={onSelectAllFiltered}
-            className="menq-chip-btn px-2.5 py-1 rounded-lg border border-indigo-500/25 hover:bg-indigo-500/15 text-slate-200 font-medium motion-safe:transition-colors cursor-pointer"
+            className="menq-chip-btn px-2.5 py-1 rounded-lg border border-indigo-500/25 hover:bg-indigo-500/15 text-slate-800 dark:text-slate-200 font-medium motion-safe:transition-colors cursor-pointer"
             title="Select all current filtered leads"
           >
             <span className="flex items-center gap-1.5">
@@ -62,7 +62,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
             <button
               type="button"
               onClick={() => onSelectByStatus('Visited')}
-              className="menq-chip-btn px-2.5 py-1 rounded-lg border border-cyan-500/25 hover:bg-cyan-500/15 text-slate-200 font-medium motion-safe:transition-colors cursor-pointer"
+              className="menq-chip-btn px-2.5 py-1 rounded-lg border border-cyan-500/25 hover:bg-cyan-500/15 text-slate-800 dark:text-slate-200 font-medium motion-safe:transition-colors cursor-pointer"
               title="Select all leads who visited"
             >
               <span className="flex items-center gap-1.5">
@@ -76,7 +76,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
             <button
               type="button"
               onClick={() => onSelectByStatus('New')}
-              className="menq-chip-btn px-2.5 py-1 rounded-lg border border-sky-500/25 hover:bg-sky-500/15 text-slate-200 font-medium motion-safe:transition-colors cursor-pointer"
+              className="menq-chip-btn px-2.5 py-1 rounded-lg border border-sky-500/25 hover:bg-sky-500/15 text-slate-800 dark:text-slate-200 font-medium motion-safe:transition-colors cursor-pointer"
               title="Select all new leads"
             >
               <span className="flex items-center gap-1.5">
@@ -90,7 +90,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
             <button
               type="button"
               onClick={() => onSelectByStatus('Interested')}
-              className="menq-chip-btn px-2.5 py-1 rounded-lg border border-purple-500/25 hover:bg-purple-500/15 text-slate-200 font-medium motion-safe:transition-colors cursor-pointer"
+              className="menq-chip-btn px-2.5 py-1 rounded-lg border border-purple-500/25 hover:bg-purple-500/15 text-slate-800 dark:text-slate-200 font-medium motion-safe:transition-colors cursor-pointer"
               title="Select all interested leads"
             >
               <span className="flex items-center gap-1.5">

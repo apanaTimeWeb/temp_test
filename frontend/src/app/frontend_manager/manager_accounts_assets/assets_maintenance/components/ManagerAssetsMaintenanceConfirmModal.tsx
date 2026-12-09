@@ -70,8 +70,8 @@ export function ManagerAssetsMaintenanceConfirmModal({
           <div
             className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${
               isCompleting
-                ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                : 'bg-sky-500/15 text-sky-400 border-sky-500/30'
+                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                : 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30'
             }`}
           >
             {isCompleting ? <CheckCircle2 size={22} /> : <Wrench size={22} />}

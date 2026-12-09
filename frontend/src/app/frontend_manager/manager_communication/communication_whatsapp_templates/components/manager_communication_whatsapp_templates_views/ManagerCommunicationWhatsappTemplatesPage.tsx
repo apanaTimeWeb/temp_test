@@ -147,7 +147,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
             <h1 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
               {tManagerUi('whatsapp_templates')}
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
               <ShieldCheck size={13} /> Cost Protection Active
             </span>
           </div>
@@ -179,7 +179,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
 
       {toastFeedback && (
         <div
-          className="flex items-center gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs sm:text-sm font-semibold motion-safe:animate-fade-in"
+          className="flex items-center gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs sm:text-sm font-semibold motion-safe:animate-fade-in"
           role="status"
         >
           <CheckCircle2 size={16} className="shrink-0" />
