@@ -237,9 +237,9 @@ export function AdminDashboardBranchLeaderboard({
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-border">
+      <div className="w-full overflow-x-auto rounded-xl border border-border">
         <table className="w-full text-left text-xs border-collapse">
-          <thead>
+          <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-surface-highlight">
               <th scope="col" className="p-3.5 uppercase font-bold text-text-secondary">{t('COL_RANK')}</th>
               {renderSortableHeader('branch', t('COL_BRANCH'))}

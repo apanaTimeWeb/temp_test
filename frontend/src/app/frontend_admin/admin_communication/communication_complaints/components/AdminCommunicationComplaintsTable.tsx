@@ -138,7 +138,7 @@ export function AdminCommunicationComplaintsTable({
 
   return (
     <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full border-collapse text-xs text-left">
           <thead>
             <tr className="border-b border-border bg-surface-highlight">

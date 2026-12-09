@@ -164,6 +164,7 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
 
       {/* Desktop Table */}
       <div className="hidden md:block overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+        <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-border bg-surface text-xs font-semibold uppercase text-text-secondary">
             <tr>
@@ -229,6 +230,7 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
             ))}
           </tbody>
         </table>
+        </div>
       </div>
 
       <AdminTablePagination

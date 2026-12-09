@@ -192,9 +192,9 @@ export default function AdminMembersDirectorySecondaryViews({ model }: AdminMemb
             </div>
           </form>
         )}
-        <div className="overflow-x-auto">
+        <div className="w-full overflow-x-auto">
           <table className="w-full min-w-100 border-collapse text-left text-sm">
-            <thead>
+            <thead className="whitespace-nowrap">
               <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
                 {renderDeptHeader('name', t('DEPARTMENT_NAME'))}
                 {renderDeptHeader('head', t('DEPARTMENT_HEAD'))}

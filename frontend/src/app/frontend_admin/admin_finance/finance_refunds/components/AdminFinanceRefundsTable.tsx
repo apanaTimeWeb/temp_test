@@ -115,7 +115,7 @@ export function AdminFinanceRefundsTable({
 
   return (
     <div className="space-y-4">
-      <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card overflow-x-auto">
+      <div className="w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card overflow-x-auto">
         <table className="min-w-230 w-full text-left">
           <thead>
             <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">

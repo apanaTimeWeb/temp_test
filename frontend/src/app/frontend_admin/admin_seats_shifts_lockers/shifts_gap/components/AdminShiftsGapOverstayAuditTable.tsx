@@ -98,9 +98,9 @@ export function AdminShiftsGapOverstayAuditTable() {
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-border bg-surface-highlight">
+      <div className="w-full overflow-x-auto rounded-xl border border-border bg-surface-highlight">
         <table className="w-full text-left text-xs border-collapse">
-          <thead>
+          <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-card text-text-secondary font-semibold uppercase tracking-wider">
               <th className="py-3 px-3.5">Branch</th>
               <th className="py-3 px-3.5">Shift Window</th>

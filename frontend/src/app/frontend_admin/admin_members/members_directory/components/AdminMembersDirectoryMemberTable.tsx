@@ -179,7 +179,7 @@ export default function AdminMembersMemberTable({
         </div>
       ) : (
         <>
-          <div className="hidden overflow-x-auto md:block">
+          <div className="w-full hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
               <thead className="bg-surface-highlight uppercase text-[11px] font-semibold text-text-secondary border-b border-border tracking-wider">
                 <tr>

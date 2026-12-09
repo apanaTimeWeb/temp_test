@@ -98,7 +98,7 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-border bg-surface text-xs font-semibold uppercase tracking-wider text-text-secondary">
             <tr>

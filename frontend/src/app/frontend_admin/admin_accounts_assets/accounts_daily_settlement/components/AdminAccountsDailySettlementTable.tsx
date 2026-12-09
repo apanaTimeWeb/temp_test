@@ -138,7 +138,7 @@ export function AdminAccountsDailySettlementTable({
 
   return (
     <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-sm border-collapse" aria-label={t('TITLE')}>
           <thead>
             <tr className="border-b border-border bg-muted text-xs font-semibold text-muted-foreground uppercase tracking-wider">

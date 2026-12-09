@@ -181,7 +181,7 @@ export function AdminSettingsSecurityAuditTrailPanel() {
 
       {/* Audit Log Table */}
       <div className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-sm border-collapse" aria-label="Anti-Fraud Audit Trail">
             <thead>
               <tr className="border-b border-border bg-muted text-xs font-semibold text-muted-foreground uppercase tracking-wider">

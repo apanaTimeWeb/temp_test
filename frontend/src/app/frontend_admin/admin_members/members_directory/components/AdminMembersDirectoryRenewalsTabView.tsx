@@ -95,9 +95,9 @@ export function AdminMembersDirectoryRenewalsTabView({
           </article>
         ))}
       </div>
-      <div className="mt-4 hidden overflow-x-auto md:block">
+      <div className="w-full mt-4 hidden overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
-          <thead>
+          <thead className="whitespace-nowrap">
             <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
               {renderHeader('member', t('RENEWALS_MEMBER'))}
               {renderHeader('plan', t('RENEWALS_CURRENT_PLAN'))}
