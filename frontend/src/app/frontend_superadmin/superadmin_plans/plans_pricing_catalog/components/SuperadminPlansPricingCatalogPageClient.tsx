@@ -124,6 +124,15 @@ export default function SuperadminPlansPricingCatalogPageClient() {
     const gbMatch = String(formValues.storage ?? '5').match(/\d+/);
     const storageBytes = String((Number(gbMatch?.[0] ?? 5) || 5) * 1024 * 1024 * 1024);
 
+    const freeTrial = Boolean(formValues.freeTrial ?? true);
+    const trialDays = freeTrial ? Math.max(1, Number(formValues.trialDays ?? 14)) : null;
+    const rawBackup = String(formValues.backupPolicy ?? 'Daily').toUpperCase();
+    const backupPolicy = rawBackup === 'WEEKLY' ? 'WEEKLY' : rawBackup === 'REALTIME' ? 'REALTIME' : 'DAILY';
+    const rawSupport = String(formValues.supportLevel ?? 'Standard').toUpperCase();
+    const supportLevel = rawSupport.includes('DEDICATED') ? 'DEDICATED' : rawSupport === 'PRIORITY' ? 'PRIORITY' : 'STANDARD';
+    const rawTier = String(formValues.tierType ?? 'Starter').toUpperCase();
+    const tierType = rawTier === 'PROFESSIONAL' ? 'PROFESSIONAL' : rawTier === 'ENTERPRISE' ? 'ENTERPRISE' : rawTier === 'CUSTOM' ? 'CUSTOM' : 'STARTER';
+
     const payload: SuperadminPlansPricingCatalogCreatePayload = {
       name: formValues.name.trim(),
       currency: 'INR',
@@ -140,11 +149,11 @@ export default function SuperadminPlansPricingCatalogPageClient() {
       apiAccess: Boolean(formValues.apiAccess ?? false),
       exportAccess: Boolean(formValues.exportAccess ?? true),
       advancedReports: Boolean(formValues.advancedReports ?? false),
-      freeTrial: Boolean(formValues.freeTrial ?? true),
-      trialDays: Number(formValues.trialDays ?? 14),
-      backupPolicy: formValues.backupPolicy ?? 'Daily',
-      supportLevel: formValues.supportLevel ?? 'Standard',
-      tierType: formValues.tierType ?? 'Starter',
+      freeTrial,
+      trialDays,
+      backupPolicy,
+      supportLevel,
+      tierType,
       isPopular: editPlan ? editPlan.isPopular : false,
       active: true,
     };
