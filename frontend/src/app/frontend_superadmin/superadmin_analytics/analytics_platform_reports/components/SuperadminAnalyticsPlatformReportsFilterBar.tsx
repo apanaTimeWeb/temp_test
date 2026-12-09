@@ -57,7 +57,7 @@ export function SuperadminAnalyticsPlatformReportsFilterBar({
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-white cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               aria-label="Clear search input"
             >
               <X size={14} />
@@ -70,7 +70,7 @@ export function SuperadminAnalyticsPlatformReportsFilterBar({
           <button
             type="button"
             onClick={onResetFilters}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 hover:text-white hover:bg-white/[0.08] motion-safe:transition-all cursor-pointer active:scale-95 shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/[0.08] motion-safe:transition-all cursor-pointer active:scale-95 shadow-xs"
             aria-label="Reset all filters"
           >
             <RotateCcw size={13} />

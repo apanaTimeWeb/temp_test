@@ -103,7 +103,7 @@ export default function SuperadminLibrariesCreateStepBranches({
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 motion-safe:transition-all cursor-pointer shrink-0 ${
               activeTab === idx
                 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
-                : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-white border border-slate-200 dark:border-slate-800'
+                : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
             }`}
           >
             <span>{b.branchName || `Branch ${idx + 1}`}</span>

@@ -50,7 +50,7 @@ export default function SuperadminUsageLayout({ children }: { children: ReactNod
         activeIconTile:
           'bg-gradient-to-br from-sky-500 via-blue-500 to-cyan-400 text-white shadow-md shadow-sky-500/40',
         inactiveIconTile:
-          'bg-sky-500/15 text-sky-400 border border-sky-500/30 group-hover:scale-105 group-hover:bg-gradient-to-br group-hover:from-sky-500 group-hover:to-cyan-400 group-hover:text-white',
+          'bg-sky-500/15 text-sky-400 border border-sky-500/30 group-hover:scale-105 group-hover:bg-gradient-to-br group-hover:from-sky-500 group-hover:to-cyan-400 group-hover:text-slate-900 dark:group-hover:text-white',
         activeTitle: 'text-slate-900 dark:text-white font-extrabold',
         activeBadge: 'bg-sky-500/25 text-sky-200 border-sky-400/40',
         pulseDot: 'bg-cyan-400',
@@ -71,7 +71,7 @@ export default function SuperadminUsageLayout({ children }: { children: ReactNod
         activeIconTile:
           'bg-gradient-to-br from-amber-400 via-yellow-500 to-orange-500 text-white shadow-md shadow-amber-500/40',
         inactiveIconTile:
-          'bg-amber-500/15 text-amber-400 border border-amber-500/30 group-hover:scale-105 group-hover:bg-gradient-to-br group-hover:from-amber-400 group-hover:to-orange-500 group-hover:text-white',
+          'bg-amber-500/15 text-amber-400 border border-amber-500/30 group-hover:scale-105 group-hover:bg-gradient-to-br group-hover:from-amber-400 group-hover:to-orange-500 group-hover:text-slate-900 dark:group-hover:text-white',
         activeTitle: 'text-slate-900 dark:text-white font-extrabold',
         activeBadge: 'bg-amber-500/25 text-amber-200 border-amber-400/40',
         pulseDot: 'bg-amber-400',

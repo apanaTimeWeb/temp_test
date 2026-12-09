@@ -67,7 +67,7 @@ export function SuperadminUsageQuotaRequestsFilters() {
           type="button"
           onClick={resetFilters}
           title="Reset Filters"
-          className="rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 p-2 text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer active:scale-95"
+          className="rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer active:scale-95"
         >
           <RotateCcw className="h-3.5 w-3.5" />
         </button>

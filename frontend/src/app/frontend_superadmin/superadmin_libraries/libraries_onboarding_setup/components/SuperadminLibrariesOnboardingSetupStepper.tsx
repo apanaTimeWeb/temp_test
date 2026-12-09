@@ -50,7 +50,7 @@ export default function SuperadminLibrariesOnboardingSetupStepper({
             id="skip-setup-btn"
             type="button"
             onClick={openSkipModal}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300/60 dark:border-slate-700/60 bg-slate-100/60 dark:bg-slate-800/60 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-600 motion-safe:transition-all cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300/60 dark:border-slate-700/60 bg-slate-100/60 dark:bg-slate-800/60 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-600 motion-safe:transition-all cursor-pointer shadow-xs"
             data-testid="superadmin-setup-wizard-setup-wizard-overview-skip-setup-btn-2"
           >
             <SkipForward size={13} className="text-slate-600 dark:text-slate-400" /> {tCopy("COPY.SKIP_SETUP")}
@@ -138,7 +138,7 @@ export default function SuperadminLibrariesOnboardingSetupStepper({
                     isActive
                       ? 'text-indigo-700 dark:text-indigo-300 font-bold'
                       : isDone
-                      ? 'text-slate-800 dark:text-slate-200 group-hover:text-white'
+                      ? 'text-slate-800 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white'
                       : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >

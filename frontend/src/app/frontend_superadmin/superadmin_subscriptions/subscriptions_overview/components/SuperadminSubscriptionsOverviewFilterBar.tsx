@@ -42,7 +42,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
           className="w-full pl-9 pr-8 py-1.5 text-xs rounded-xl border border-indigo-500/30 bg-white dark:bg-[#060818] text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
         />
         {searchQuery && (
-          <button type="button" onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-white">
+          <button type="button" onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
             <X size={12} />
           </button>
         )}

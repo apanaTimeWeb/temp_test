@@ -49,7 +49,7 @@ export default function SuperadminSupportTicketsGrantAccessModal({
               <p className="text-[11px] text-slate-600 dark:text-slate-400">Zero-Trust elevated delegation for member record troubleshooting</p>
             </div>
           </div>
-          <button type="button" onClick={() => setShowGrantAccessModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-white cursor-pointer">
+          <button type="button" onClick={() => setShowGrantAccessModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
             <X size={16} />
           </button>
         </div>
@@ -108,7 +108,7 @@ export default function SuperadminSupportTicketsGrantAccessModal({
           <button
             type="button"
             onClick={() => setShowGrantAccessModal(false)}
-            className="px-3.5 py-1.5 rounded-xl text-xs text-slate-600 dark:text-slate-400 hover:text-white active:scale-[0.97] cursor-pointer"
+            className="px-3.5 py-1.5 rounded-xl text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white active:scale-[0.97] cursor-pointer"
           >
             Cancel
           </button>

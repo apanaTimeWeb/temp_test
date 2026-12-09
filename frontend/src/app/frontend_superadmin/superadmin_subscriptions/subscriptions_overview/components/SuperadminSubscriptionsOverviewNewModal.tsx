@@ -75,7 +75,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
             <PlusCircle size={20} className="text-indigo-600 dark:text-indigo-400" />
             <h2 className="text-base sm:text-lg font-bold text-slate-100">Provision SaaS Subscription</h2>
           </div>
-          <button type="button" onClick={onClose} className="text-slate-600 dark:text-slate-400 hover:text-white p-1">
+          <button type="button" onClick={onClose} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1">
             <X size={18} />
           </button>
         </div>

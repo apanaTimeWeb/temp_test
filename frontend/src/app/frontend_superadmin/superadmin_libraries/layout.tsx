@@ -52,7 +52,7 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
         activeIconTile:
           'bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 text-white shadow-md shadow-blue-500/40',
         inactiveIconTile:
-          'bg-blue-500/15 text-blue-400 border border-blue-500/30 group-hover:scale-105 group-hover:bg-gradient-to-br group-hover:from-blue-500 group-hover:to-cyan-400 group-hover:text-white',
+          'bg-blue-500/15 text-blue-400 border border-blue-500/30 group-hover:scale-105 group-hover:bg-gradient-to-br group-hover:from-blue-500 group-hover:to-cyan-400 group-hover:text-slate-900 dark:group-hover:text-white',
         activeTitle: 'text-slate-900 dark:text-white font-extrabold',
         activeBadge: 'bg-blue-500/25 text-blue-200 border-blue-400/40',
         pulseDot: 'bg-cyan-400',
@@ -74,7 +74,7 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
         activeIconTile:
           'bg-gradient-to-br from-emerald-400 via-teal-500 to-amber-400 text-white shadow-md shadow-emerald-500/40',
         inactiveIconTile:
-          'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 group-hover:scale-105 group-hover:bg-gradient-to-br group-hover:from-emerald-400 group-hover:to-teal-500 group-hover:text-white',
+          'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 group-hover:scale-105 group-hover:bg-gradient-to-br group-hover:from-emerald-400 group-hover:to-teal-500 group-hover:text-slate-900 dark:group-hover:text-white',
         activeTitle: 'text-slate-900 dark:text-white font-extrabold',
         activeBadge: 'bg-emerald-500/25 text-emerald-200 border-emerald-400/40',
         pulseDot: 'bg-emerald-400',
@@ -96,7 +96,7 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
         activeIconTile:
           'bg-gradient-to-br from-purple-500 via-fuchsia-500 to-pink-500 text-white shadow-md shadow-purple-500/40',
         inactiveIconTile:
-          'bg-purple-500/15 text-purple-400 border border-purple-500/30 group-hover:scale-105 group-hover:bg-gradient-to-br group-hover:from-purple-500 group-hover:to-pink-500 group-hover:text-white',
+          'bg-purple-500/15 text-purple-400 border border-purple-500/30 group-hover:scale-105 group-hover:bg-gradient-to-br group-hover:from-purple-500 group-hover:to-pink-500 group-hover:text-slate-900 dark:group-hover:text-white',
         activeTitle: 'text-slate-900 dark:text-white font-extrabold',
         activeBadge: 'bg-purple-500/25 text-purple-200 border-purple-400/40',
         pulseDot: 'bg-fuchsia-400',
@@ -165,7 +165,7 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
                       className={`motion-safe:transition-all motion-safe:duration-200 ${
                         active
                           ? 'text-slate-900 dark:text-white opacity-90 translate-x-0.5 -translate-y-0.5'
-                          : 'text-slate-500 opacity-40 group-hover:text-white group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+                          : 'text-slate-500 opacity-40 group-hover:text-slate-900 dark:group-hover:text-white group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
                       }`}
                     />
                   </div>
@@ -174,7 +174,7 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
                   <div>
                     <h3
                       className={`text-sm sm:text-base font-bold tracking-tight transition-colors ${
-                        active ? theme.activeTitle : 'text-slate-800 dark:text-slate-200 group-hover:text-white'
+                        active ? theme.activeTitle : 'text-slate-800 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white'
                       }`}
                     >
                       {t(route.labelKey)}

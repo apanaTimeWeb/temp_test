@@ -94,7 +94,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
               <p className="text-xs text-indigo-700 dark:text-indigo-300 font-medium">{subscription.tenant}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="text-slate-600 dark:text-slate-400 hover:text-white p-1">
+          <button type="button" onClick={onClose} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1">
             <X size={18} />
           </button>
         </div>

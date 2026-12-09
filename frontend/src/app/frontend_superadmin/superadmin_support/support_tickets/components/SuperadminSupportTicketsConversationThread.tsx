@@ -93,7 +93,7 @@ export default function SuperadminSupportTicketsConversationThread({
             <button
               type="button"
               aria-pressed={!isInternalNote}
-              className={`text-xs font-bold px-3 py-1 rounded-lg motion-safe:transition-all cursor-pointer flex items-center gap-1.5 active:scale-[0.97] ${!isInternalNote ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+              className={`text-xs font-bold px-3 py-1 rounded-lg motion-safe:transition-all cursor-pointer flex items-center gap-1.5 active:scale-[0.97] ${!isInternalNote ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'}`}
               onClick={() => setIsInternalNote(false)}
               data-testid="superadmin-support-tickets-support-tickets-detail-public-reply-5"
             >
@@ -103,7 +103,7 @@ export default function SuperadminSupportTicketsConversationThread({
             <button
               type="button"
               aria-pressed={isInternalNote}
-              className={`text-xs font-bold px-3 py-1 rounded-lg motion-safe:transition-all cursor-pointer flex items-center gap-1.5 active:scale-[0.97] ${isInternalNote ? 'bg-amber-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+              className={`text-xs font-bold px-3 py-1 rounded-lg motion-safe:transition-all cursor-pointer flex items-center gap-1.5 active:scale-[0.97] ${isInternalNote ? 'bg-amber-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'}`}
               onClick={() => setIsInternalNote(true)}
               data-testid="superadmin-support-tickets-support-tickets-detail-internal-note-hidden-6"
             >
@@ -133,7 +133,7 @@ export default function SuperadminSupportTicketsConversationThread({
               type="button"
               onClick={onOpenAttachments}
               aria-label={t('COPY.ATTACH_FILE_UNAVAILABLE')}
-              className="text-slate-600 dark:text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex items-center gap-1.5 text-xs transition-colors"
+              className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex items-center gap-1.5 text-xs transition-colors"
               data-testid="superadmin-support-tickets-support-tickets-detail-attach-file-unavailable-8"
             >
               <Paperclip size={13} />

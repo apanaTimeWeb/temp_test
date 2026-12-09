@@ -186,7 +186,7 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
             ) : (
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-white motion-safe:transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white motion-safe:transition-all cursor-pointer"
                 onClick={requestCancelEdit}
                 title="Switch to Overview"
               >
@@ -197,7 +197,7 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
             <button
               type="button"
               aria-label={t('COPY.CLOSE_LIBRARY_DETAILS')}
-              className="p-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 hover:border-slate-600 motion-safe:transition-all cursor-pointer"
+              className="p-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 hover:border-slate-600 motion-safe:transition-all cursor-pointer"
               onClick={requestClose}
               title="Close drawer"
               data-testid="superadmin-libraries-libraries-close-library-details-2"
@@ -285,7 +285,7 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
             <button
               type="button"
               onClick={requestClose}
-              className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 motion-safe:transition-all cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 motion-safe:transition-all cursor-pointer"
             >
               Close
             </button>

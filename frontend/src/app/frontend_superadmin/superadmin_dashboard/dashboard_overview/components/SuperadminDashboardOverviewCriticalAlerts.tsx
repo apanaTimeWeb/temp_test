@@ -103,7 +103,7 @@ export default function SuperadminDashboardOverviewCriticalAlerts({
             className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
               activeFilter === 'all'
                 ? 'bg-rose-600 text-white shadow-sm'
-                : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-white border border-slate-200 dark:border-slate-800'
+                : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
             }`}
           >
             All ({alerts.length})
@@ -114,7 +114,7 @@ export default function SuperadminDashboardOverviewCriticalAlerts({
             className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
               activeFilter === 'payment_failure'
                 ? 'bg-rose-600 text-white shadow-sm'
-                : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-white border border-slate-200 dark:border-slate-800'
+                : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
             }`}
           >
             Payment Failures
@@ -125,7 +125,7 @@ export default function SuperadminDashboardOverviewCriticalAlerts({
             className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
               activeFilter === 'subscription_expiring'
                 ? 'bg-amber-600 text-white shadow-sm'
-                : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-white border border-slate-200 dark:border-slate-800'
+                : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
             }`}
           >
             Expiring Subscriptions
@@ -136,7 +136,7 @@ export default function SuperadminDashboardOverviewCriticalAlerts({
             className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
               activeFilter === 'failed_login'
                 ? 'bg-rose-600 text-white shadow-sm'
-                : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-white border border-slate-200 dark:border-slate-800'
+                : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
             }`}
           >
             Failed Logins
@@ -147,7 +147,7 @@ export default function SuperadminDashboardOverviewCriticalAlerts({
             className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
               activeFilter === 'job_failure'
                 ? 'bg-amber-600 text-white shadow-sm'
-                : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-white border border-slate-200 dark:border-slate-800'
+                : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
             }`}
           >
             Job Failures

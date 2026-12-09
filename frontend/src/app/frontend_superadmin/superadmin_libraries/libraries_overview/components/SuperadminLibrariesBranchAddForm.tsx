@@ -58,7 +58,7 @@ export default function SuperadminLibrariesBranchAddForm({
         <button
           type="button"
           onClick={onCancel}
-          className="text-slate-600 dark:text-slate-400 hover:text-white text-xs cursor-pointer"
+          className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs cursor-pointer"
         >
           Cancel
         </button>

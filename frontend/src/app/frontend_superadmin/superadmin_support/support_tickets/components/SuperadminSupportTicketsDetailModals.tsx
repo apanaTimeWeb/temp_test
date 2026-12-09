@@ -90,7 +90,7 @@ export default function SuperadminSupportTicketsDetailModals({
                 <Zap size={16} />
                 <span>Escalate Support Ticket</span>
               </h3>
-              <button type="button" onClick={() => setShowEscalateModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-white cursor-pointer">
+              <button type="button" onClick={() => setShowEscalateModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
                 <X size={16} />
               </button>
             </div>
@@ -124,7 +124,7 @@ export default function SuperadminSupportTicketsDetailModals({
               <button
                 type="button"
                 onClick={() => setShowEscalateModal(false)}
-                className="px-3.5 py-1.5 rounded-xl text-xs text-slate-600 dark:text-slate-400 hover:text-white active:scale-[0.97] cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white active:scale-[0.97] cursor-pointer"
               >
                 Cancel
               </button>
@@ -154,7 +154,7 @@ export default function SuperadminSupportTicketsDetailModals({
                 <CheckCircle2 size={16} />
                 <span>Resolve Support Ticket</span>
               </h3>
-              <button type="button" onClick={() => setShowResolveModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-white cursor-pointer">
+              <button type="button" onClick={() => setShowResolveModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
                 <X size={16} />
               </button>
             </div>
@@ -184,7 +184,7 @@ export default function SuperadminSupportTicketsDetailModals({
               <button
                 type="button"
                 onClick={() => setShowResolveModal(false)}
-                className="px-3.5 py-1.5 rounded-xl text-xs text-slate-600 dark:text-slate-400 hover:text-white active:scale-[0.97] cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white active:scale-[0.97] cursor-pointer"
               >
                 Cancel
               </button>
@@ -214,7 +214,7 @@ export default function SuperadminSupportTicketsDetailModals({
                 <RotateCcw size={16} />
                 <span>Reopen Ticket</span>
               </h3>
-              <button type="button" onClick={() => setShowReopenModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-white cursor-pointer">
+              <button type="button" onClick={() => setShowReopenModal(false)} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
                 <X size={16} />
               </button>
             </div>
@@ -234,7 +234,7 @@ export default function SuperadminSupportTicketsDetailModals({
               <button
                 type="button"
                 onClick={() => setShowReopenModal(false)}
-                className="px-3.5 py-1.5 rounded-xl text-xs text-slate-600 dark:text-slate-400 hover:text-white active:scale-[0.97] cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white active:scale-[0.97] cursor-pointer"
               >
                 Cancel
               </button>

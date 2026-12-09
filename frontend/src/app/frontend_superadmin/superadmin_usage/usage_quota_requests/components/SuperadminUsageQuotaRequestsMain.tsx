@@ -35,7 +35,7 @@ export function SuperadminUsageQuotaRequestsMain() {
         <div className="flex items-center gap-3">
           <Link
             href={SUPERADMIN_USAGE_QUOTA_REQUESTS_ROUTES.overview}
-            className="p-2.5 rounded-xl border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-300 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shadow-xs active:scale-95"
+            className="p-2.5 rounded-xl border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shadow-xs active:scale-95"
             title="Back to Usage Overview"
           >
             <ArrowLeft className="h-4 w-4" />

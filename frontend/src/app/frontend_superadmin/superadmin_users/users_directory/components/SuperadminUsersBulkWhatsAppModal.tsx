@@ -113,7 +113,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="rounded-lg p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             aria-label="Close WhatsApp dialog"
           >
             <X size={18} />
@@ -210,7 +210,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
                       onClick={() => handleOpenChat(u)}
                       className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                         isOpened
-                          ? 'border border-slate-300 dark:border-slate-700 bg-slate-100/60 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:text-white'
+                          ? 'border border-slate-300 dark:border-slate-700 bg-slate-100/60 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                           : 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
                       }`}
                     >

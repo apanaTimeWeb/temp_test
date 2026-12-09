@@ -107,7 +107,7 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
               <p className="text-xs text-slate-600 dark:text-slate-400">Simulate API invocations, rate limits, and Zero-Trust policy gatekeeping (HTTP 200 / 403 / 429).</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close modal" className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"><X size={18} /></button>
+          <button type="button" onClick={onClose} aria-label="Close modal" className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"><X size={18} /></button>
         </div>
 
         <div className="p-6 overflow-y-auto space-y-4 scrollbar-thin">
@@ -159,7 +159,7 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
                 </div>
                 <div className="flex items-center gap-1 text-xs">
                   {(['response', 'curl', 'headers'] as const).map((tab) => (
-                    <button key={tab} type="button" onClick={() => setActiveTab(tab)} className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${activeTab === tab ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:text-white'}`}>
+                    <button key={tab} type="button" onClick={() => setActiveTab(tab)} className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${activeTab === tab ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}>
                       {tab === 'response' ? 'Response Body' : tab === 'curl' ? 'cURL Command' : 'Request Headers'}
                     </button>
                   ))}

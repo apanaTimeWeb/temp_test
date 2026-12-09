@@ -78,7 +78,7 @@ export default function SuperadminSecurityMfaRecoveryModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-600 dark:text-slate-400 hover:text-white text-base font-bold p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-base font-bold p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             aria-label="Close recovery codes modal"
           >
             ✕

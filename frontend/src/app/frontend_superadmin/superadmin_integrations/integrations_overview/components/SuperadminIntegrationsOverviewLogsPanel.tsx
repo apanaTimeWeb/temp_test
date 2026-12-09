@@ -156,7 +156,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
                             e.stopPropagation();
                             onSelectLog(log);
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-white text-[11px] font-medium cursor-pointer transition-colors shadow-xs"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white text-[11px] font-medium cursor-pointer transition-colors shadow-xs"
                         >
                           <Eye size={12} /> Inspect
                         </button>

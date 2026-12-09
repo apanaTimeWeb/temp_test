@@ -151,7 +151,7 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
             <button
               type="button"
               onClick={handleAddGlobalIp}
-              className="px-3.5 py-1.5 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-white cursor-pointer transition-colors shadow-xs"
+              className="px-3.5 py-1.5 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white cursor-pointer transition-colors shadow-xs"
             >
               Add Subnet
             </button>

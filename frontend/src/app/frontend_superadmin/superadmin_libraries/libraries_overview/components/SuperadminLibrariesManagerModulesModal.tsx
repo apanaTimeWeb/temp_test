@@ -112,7 +112,7 @@ export default function SuperadminLibrariesManagerModulesModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors"
             title="Close dialog"
           >
             <X size={18} />
@@ -129,7 +129,7 @@ export default function SuperadminLibrariesManagerModulesModal({
             <button
               type="button"
               onClick={handleSelectAll}
-              className="text-[11px] text-indigo-700 dark:text-indigo-300 hover:text-white underline cursor-pointer"
+              className="text-[11px] text-indigo-700 dark:text-indigo-300 hover:text-slate-900 dark:hover:text-white underline cursor-pointer"
             >
               Enable All
             </button>
@@ -137,7 +137,7 @@ export default function SuperadminLibrariesManagerModulesModal({
             <button
               type="button"
               onClick={handleDeselectAll}
-              className="text-[11px] text-slate-600 dark:text-slate-400 hover:text-white underline cursor-pointer"
+              className="text-[11px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white underline cursor-pointer"
             >
               Disable All
             </button>

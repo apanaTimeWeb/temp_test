@@ -117,7 +117,7 @@ export function SuperadminAnalyticsPlatformReportsMain() {
               <button
                 type="button"
                 onClick={() => setSelectedRecord(null)}
-                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer transition-colors"
+                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/10 cursor-pointer transition-colors"
                 aria-label="Close details"
               >
                 <X size={18} />

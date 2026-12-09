@@ -29,7 +29,7 @@ export function SuperadminUsageOverviewFilters() {
               className={`rounded-xl px-3.5 py-1.5 text-xs font-bold motion-safe:transition-all motion-safe:duration-200 cursor-pointer ${
                 isActive
                   ? 'bg-sky-500 text-slate-950 shadow-md shadow-sky-500/25 scale-[1.02]'
-                  : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 border border-indigo-500/20'
+                  : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 border border-indigo-500/20'
               }`}
             >
               {tab.label}
@@ -67,7 +67,7 @@ export function SuperadminUsageOverviewFilters() {
             type="button"
             onClick={resetFilters}
             title="Reset Filters"
-            className="rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 p-2 text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer active:scale-95"
+            className="rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer active:scale-95"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>

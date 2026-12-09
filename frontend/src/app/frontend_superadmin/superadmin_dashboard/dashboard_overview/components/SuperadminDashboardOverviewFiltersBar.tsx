@@ -85,7 +85,7 @@ export default function SuperadminDashboardOverviewFiltersBar({
                     className={`px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                       isActive
                         ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30 ring-1 ring-indigo-400'
-                        : 'bg-slate-100/60 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300/50 dark:border-slate-700/50'
+                        : 'bg-slate-100/60 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300/50 dark:border-slate-700/50'
                     }`}
                   >
                     {range.label}

@@ -40,7 +40,7 @@ export default function SuperadminBillingCreditNoteModal({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-white"
+          className="absolute top-4 right-4 p-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
         >
           <X size={18} />
         </button>

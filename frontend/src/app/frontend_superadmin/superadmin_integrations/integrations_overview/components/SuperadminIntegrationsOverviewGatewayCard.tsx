@@ -133,7 +133,7 @@ export const SuperadminIntegrationsOverviewGatewayCard: React.FC<
             type="button"
             onClick={() => onTestPing(gateway.id)}
             disabled={isPinging || !gateway.isEnabled}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-w-20 justify-center shadow-xs"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-w-20 justify-center shadow-xs"
             title="Send test ping request to verify provider connection"
           >
             {isPinging ? <Loader2 size={12} className="motion-safe:animate-spin text-indigo-600 dark:text-indigo-400" /> : <Activity size={12} />}

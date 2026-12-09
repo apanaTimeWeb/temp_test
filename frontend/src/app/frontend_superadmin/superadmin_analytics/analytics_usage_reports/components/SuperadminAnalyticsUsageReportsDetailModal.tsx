@@ -50,7 +50,7 @@ export function SuperadminAnalyticsUsageReportsDetailModal({ record, onClose }: 
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-white hover:bg-white/[0.08] cursor-pointer transition-colors"
+            className="p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/[0.08] cursor-pointer transition-colors"
             aria-label="Close usage details"
           >
             <X size={18} />

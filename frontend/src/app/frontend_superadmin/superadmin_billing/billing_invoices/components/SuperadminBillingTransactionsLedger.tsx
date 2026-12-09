@@ -129,7 +129,7 @@ export default function SuperadminBillingTransactionsLedger() {
           <button
             type="button"
             onClick={() => { setSearchQuery(''); setMethodFilter('all'); setStatusFilter('all'); setPage(0); }}
-            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-white"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             title="Reset filters"
           >
             <RotateCcw size={14} />

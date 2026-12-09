@@ -101,7 +101,7 @@ export function SuperadminUsageOverviewDetailDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-2 text-slate-600 dark:text-slate-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
+            className="rounded-xl p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
             aria-label="Close quota inspection modal"
           >
             <X className="h-5 w-5" />

@@ -62,7 +62,7 @@ export default function SuperadminRolesOverviewHeader({
               className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold motion-safe:transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
                 activeTab === 'roles_matrix'
                   ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-slate-200/60 dark:shadow-indigo-950/50'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-white hover:bg-white/[0.05]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/[0.05]'
               }`}
             >
               <Layers size={14} className="shrink-0" />
@@ -74,7 +74,7 @@ export default function SuperadminRolesOverviewHeader({
               className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold motion-safe:transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
                 activeTab === 'user_security'
                   ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-slate-200/60 dark:shadow-indigo-950/50'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-white hover:bg-white/[0.05]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/[0.05]'
               }`}
             >
               <KeyRound size={14} className="shrink-0" />

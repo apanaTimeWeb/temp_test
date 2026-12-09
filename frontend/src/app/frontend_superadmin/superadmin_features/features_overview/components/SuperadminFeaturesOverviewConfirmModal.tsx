@@ -51,7 +51,7 @@ export default function SuperadminFeaturesOverviewConfirmModal({
             type="button"
             onClick={onCancel}
             aria-label="Close confirmation dialog"
-            className="text-slate-600 dark:text-slate-400 hover:text-white p-1 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer shrink-0"
+            className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer shrink-0"
           >
             <X size={18} />
           </button>

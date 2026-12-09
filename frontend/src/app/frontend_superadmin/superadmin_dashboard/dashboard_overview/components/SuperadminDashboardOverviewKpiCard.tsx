@@ -145,7 +145,7 @@ export default function SuperadminDashboardOverviewKpiCard({
         <div className="flex items-center gap-1.5 min-w-0">
           <p className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider truncate">{displayTitle}</p>
           {href && (
-            <ArrowUpRight size={14} className="text-slate-600 dark:text-slate-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-safe:transition-all shrink-0" />
+            <ArrowUpRight size={14} className="text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-safe:transition-all shrink-0" />
           )}
         </div>
         <div className={`p-2.5 rounded-xl border shrink-0 transition-transform group-hover:scale-110 ${theme.iconBox}`}>

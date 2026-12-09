@@ -86,7 +86,7 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
           </div>
           <button
             type="button"
-            className="sa-btn-icon text-slate-600 dark:text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 active:scale-95 motion-safe:transition-all cursor-pointer shrink-0"
+            className="sa-btn-icon text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 active:scale-95 motion-safe:transition-all cursor-pointer shrink-0"
             aria-label={t("COPY.CLOSE_SAMPLE_AUDIT_ENTRY")}
             onClick={onClose}
             data-testid="superadmin-audit-logs-audit-logs-detail-drawer-close-sample-audit-entry-1"

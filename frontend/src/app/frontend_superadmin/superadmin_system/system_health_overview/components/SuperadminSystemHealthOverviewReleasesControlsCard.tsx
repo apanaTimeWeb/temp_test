@@ -161,7 +161,7 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
                           </span>
                         )}
                       </div>
-                      <h4 className="text-sm font-bold text-slate-100 group-hover:text-white transition-colors truncate">
+                      <h4 className="text-sm font-bold text-slate-100 group-hover:text-slate-900 dark:group-hover:text-white transition-colors truncate">
                         {label}
                       </h4>
                       <p className="text-xs text-slate-300/80 leading-relaxed mt-1">

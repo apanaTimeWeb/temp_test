@@ -112,7 +112,7 @@ export const SuperadminIntegrationsOverviewApiKeyCard: React.FC<
         <button
           type="button"
           onClick={handleRotateClick}
-          className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-white cursor-pointer transition-colors shadow-xs"
+          className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white cursor-pointer transition-colors shadow-xs"
         >
           <RotateCcw size={11} /> Rotate Secret
         </button>

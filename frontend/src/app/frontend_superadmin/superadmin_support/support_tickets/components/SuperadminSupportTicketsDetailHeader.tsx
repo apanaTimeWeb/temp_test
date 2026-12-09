@@ -161,7 +161,7 @@ export default function SuperadminSupportTicketsDetailHeader({
             <button
               type="button"
               aria-label={t('COPY.CLOSE_TICKET_DETAILS')}
-              className="text-slate-600 dark:text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+              className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
               onClick={onClose}
               data-testid="superadmin-support-tickets-support-tickets-detail-close-ticket-details-1"
             >

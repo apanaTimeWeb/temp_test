@@ -225,7 +225,7 @@ export default function SuperadminFeaturesOverviewModuleCard({
                   type="button"
                   onClick={() => onResetLibraryModule(module.id)}
                   title="Reset to plan default"
-                  className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
                   <RotateCcw size={13} />
                 </button>

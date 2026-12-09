@@ -212,7 +212,7 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
                     <Clock size={11} />
                     SLA: {ticket.slaMinutesRemaining}m remaining
                   </span>
-                  <span className="text-slate-600 dark:text-slate-400 group-hover:text-white transition-colors">
+                  <span className="text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
                     {ticket.createdAt}
                   </span>
                 </div>

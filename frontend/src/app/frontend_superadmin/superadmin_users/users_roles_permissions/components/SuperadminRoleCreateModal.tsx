@@ -58,7 +58,7 @@ export default function SuperadminRoleCreateModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
       <div className="relative w-full max-w-md rounded-2xl border border-indigo-500/40 bg-white dark:bg-[#0d102b] p-6 shadow-2xl text-slate-900 dark:text-white">
-        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-slate-600 dark:text-slate-400 hover:text-white">
+        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
           <X size={18} />
         </button>
 

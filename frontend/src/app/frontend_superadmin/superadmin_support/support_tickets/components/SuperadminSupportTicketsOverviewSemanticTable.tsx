@@ -228,7 +228,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
                     onPageChange?.(idx);
                   }}
                   className={`w-7 h-7 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer active:scale-[0.97] ${
-                    activePage === idx ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                    activePage === idx ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   {idx + 1}

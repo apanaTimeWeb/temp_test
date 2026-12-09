@@ -51,7 +51,7 @@ export default function SuperadminFeaturesOverviewCategoryTabs({
               className={`p-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                 viewMode === 'grid'
                   ? 'bg-teal-500 text-slate-950 shadow-sm shadow-teal-500/30'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
               title="Grid Card View"
             >
@@ -63,7 +63,7 @@ export default function SuperadminFeaturesOverviewCategoryTabs({
               className={`p-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                 viewMode === 'table'
                   ? 'bg-teal-500 text-slate-950 shadow-sm shadow-teal-500/30'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
               title="Matrix Table View"
             >
@@ -85,7 +85,7 @@ export default function SuperadminFeaturesOverviewCategoryTabs({
               className={`px-3.5 py-1.5 text-xs rounded-xl font-bold whitespace-nowrap motion-safe:transition-all cursor-pointer border ${
                 isActive
                   ? 'bg-teal-500 text-slate-950 border-teal-400 shadow-md shadow-teal-500/25'
-                  : 'border-indigo-500/20 bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                  : 'border-indigo-500/20 bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
               }`}
             >
               {cat.label}

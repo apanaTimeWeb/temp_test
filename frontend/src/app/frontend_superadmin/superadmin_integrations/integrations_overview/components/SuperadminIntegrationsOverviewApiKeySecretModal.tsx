@@ -71,7 +71,7 @@ export const SuperadminIntegrationsOverviewApiKeySecretModal: React.FC<
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1 rounded-lg bg-slate-100/80 dark:bg-slate-800/80 border border-indigo-500/20 px-2.5 py-1 text-[11px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-white cursor-pointer shrink-0 transition-colors shadow-xs"
+              className="inline-flex items-center gap-1 rounded-lg bg-slate-100/80 dark:bg-slate-800/80 border border-indigo-500/20 px-2.5 py-1 text-[11px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white cursor-pointer shrink-0 transition-colors shadow-xs"
             >
               <Copy size={12} />
               {copied ? 'Copied!' : 'Copy'}

@@ -99,7 +99,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                               type="button"
                               onClick={() => onResetLibraryModule(mod.id)}
                               title="Reset to plan default"
-                              className="p-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                              className="p-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                             >
                               <RotateCcw size={12} />
                             </button>
@@ -192,7 +192,7 @@ export default function SuperadminFeaturesOverviewMatrixTable({
                         type="button"
                         onClick={() => onOpenOverride(mod)}
                         title="Manage Custom Override"
-                        className="p-1.5 rounded-lg border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-white transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                       >
                         <Settings2 size={13} />
                       </button>
