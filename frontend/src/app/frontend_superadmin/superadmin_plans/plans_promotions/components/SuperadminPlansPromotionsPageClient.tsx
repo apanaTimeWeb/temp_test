@@ -16,12 +16,13 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createIdempotencyKey } from '@/lib/api';
 import { SuperadminBillingPromoSchema, type SuperadminBillingPromoFormValues } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/schemas/SuperadminPlansPromotionsPromoSchema';
-import { Tag, Plus, X, Percent, TrendingUp, Clock, CheckCircle2 } from 'lucide-react';
+import { Tag, Plus, X, Percent, TrendingUp, Clock, CheckCircle2, Power } from 'lucide-react';
 import { FormatCurrency } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/utils/SuperadminPlansPromotionsFormatters';
 import type { SuperadminBillingPromoSample } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/types/SuperadminPlansPromotionsTypes';
 import {
   fetchPromotions,
   createPromotion,
+  updatePromotion,
   type SuperadminPlansPromotionsItemDto,
   type SuperadminPlansPromotionsCreatePayload,
 } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/api/superadmin_plans_promotions.api';
@@ -31,7 +32,7 @@ import { useSuperadminPlansPromotionsUnsavedChangesGuard } from '@/app/frontend_
 import { SUPERADMIN_BILLING_OVERVIEW_PAGE_CLIENT_FOCUSABLE_SELECTOR } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/constants/SuperadminPlansPromotionsStaticConstants';
 
 function mapPromoDtoToView(dto: SuperadminPlansPromotionsItemDto): SuperadminBillingPromoSample {
-  const isPercent = dto.discountKind === 'PERCENTAGE';
+  const isPercent = dto.discountKind === 'PERCENT' || dto.discountKind === 'PERCENTAGE';
   const discountLabel = isPercent
     ? `${dto.discountPercent ?? 0}%`
     : `₹${Math.round(Number(dto.discountAmountMinor ?? 0) / 100)}`;
@@ -59,10 +60,17 @@ export default function SuperadminPlansPromotionsPageClient() {
     queryKey: SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.list({}),
     queryFn: () => fetchPromotions(),
   });
+  const rawPromos = useMemo<SuperadminPlansPromotionsItemDto[]>(
+    () => (Array.isArray(promosEnvelope?.data) ? promosEnvelope.data : []),
+    [promosEnvelope],
+  );
+  const rawPromoById = useMemo(
+    () => new Map(rawPromos.map((dto) => [dto.id, dto])),
+    [rawPromos],
+  );
   const promos = useMemo<SuperadminBillingPromoSample[]>(() => {
-    const list = Array.isArray(promosEnvelope?.data) ? promosEnvelope.data : [];
-    return list.map(mapPromoDtoToView);
-  }, [promosEnvelope]);
+    return rawPromos.map(mapPromoDtoToView);
+  }, [rawPromos]);
   const [promoPreview, setPromoPreview] = useState<SuperadminBillingPromoFormValues | null>(null);
   // Promo Modal State
   const [showModal, setShowModal] = useState(false);
@@ -84,6 +92,50 @@ export default function SuperadminPlansPromotionsPageClient() {
       void queryClient.invalidateQueries({ queryKey: SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.all });
     },
   });
+
+  const updatePromoMutation = useMutation({
+    mutationFn: ({
+      id,
+      payload,
+      key,
+      ifMatchRevision,
+    }: {
+      id: string;
+      payload: SuperadminPlansPromotionsCreatePayload;
+      key: string;
+      ifMatchRevision: number;
+    }) => updatePromotion(id, payload, key, ifMatchRevision),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.all });
+    },
+  });
+
+  const handleTogglePromoActive = async (dto: SuperadminPlansPromotionsItemDto) => {
+    const isPercent = dto.discountKind === 'PERCENT' || dto.discountKind === 'PERCENTAGE';
+    const nextActive = !dto.active;
+    const payload: SuperadminPlansPromotionsCreatePayload = {
+      code: dto.code,
+      description: dto.description ?? null,
+      active: nextActive,
+      discountKind: isPercent ? 'PERCENT' : 'FIXED',
+      discountAmountMinor: isPercent ? null : String(dto.discountAmountMinor ?? '0'),
+      currency: isPercent ? null : (dto.currency ?? 'INR'),
+      discountPercent: isPercent ? Number(dto.discountPercent ?? 0).toFixed(4) : null,
+      expiresAt: dto.expiresAt ?? null,
+      maxUses: dto.maxUses ?? 1,
+    };
+    try {
+      await updatePromoMutation.mutateAsync({
+        id: dto.id,
+        payload,
+        key: createIdempotencyKey(),
+        ifMatchRevision: dto.revision ?? 0,
+      });
+      toast.success(nextActive ? `Coupon "${dto.code}" activated.` : `Coupon "${dto.code}" deactivated.`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to update coupon status.');
+    }
+  };
 
   const requestClosePromo = useCallback(async () => {
     if (isDirty && !await confirm(tCopy('COPY.UNSAVED_CHANGES_WARNING'))) return;
@@ -277,7 +329,7 @@ export default function SuperadminPlansPromotionsPageClient() {
                       <Tag className="h-5 w-5" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-mono font-bold tracking-widest text-slate-100">{p.code}</h3>
+                      <h3 className="text-lg font-mono font-bold tracking-widest text-slate-900 dark:text-slate-100">{p.code}</h3>
                       <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                         {tCopy("COPY.DISCOUNT")}{' '}
                         <strong className="text-emerald-600 dark:text-emerald-400 font-bold">
@@ -293,7 +345,7 @@ export default function SuperadminPlansPromotionsPageClient() {
 
                   <div className="flex items-center justify-between md:justify-end gap-6 w-full md:w-auto">
                     <div className="text-left md:text-right">
-                      <p className="text-xs font-bold text-slate-100">
+                      <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
                         {p.uses} <span className="text-slate-600 dark:text-slate-400 font-normal">/ {p.maxUses} {tCopy("COPY.USES")}</span>
                       </p>
                       <div className="w-28 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
@@ -312,6 +364,22 @@ export default function SuperadminPlansPromotionsPageClient() {
                     >
                       {isActive ? tCopy('COPY.ACTIVE') : tCopy('COPY.EXPIRED')}
                     </span>
+                    <button
+                      type="button"
+                      disabled={updatePromoMutation.isPending}
+                      onClick={() => {
+                        const dto = rawPromoById.get(p.id);
+                        if (dto) void handleTogglePromoActive(dto);
+                      }}
+                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 ${
+                        isActive
+                          ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20'
+                          : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20'
+                      }`}
+                    >
+                      <Power className="h-3.5 w-3.5" />
+                      {isActive ? 'Deactivate' : 'Activate'}
+                    </button>
                   </div>
                 </div>
               );
