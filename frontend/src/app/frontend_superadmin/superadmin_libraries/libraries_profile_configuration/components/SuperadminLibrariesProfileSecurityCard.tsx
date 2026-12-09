@@ -81,7 +81,7 @@ export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: Securi
                   value={currentPassword}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCurrentPassword(e.target.value)}
                   placeholder="Current master password"
-                  className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 motion-safe:transition-all pr-10"
+                  className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white dark:bg-slate-900/60 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 motion-safe:transition-all pr-10"
                   data-testid="superadmin_libraries_profile_configuration-current-password"
                 />
                 <button
@@ -108,7 +108,7 @@ export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: Securi
                   value={newPassword}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewPassword(e.target.value)}
                   placeholder="Minimum 8 characters"
-                  className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 motion-safe:transition-all pr-10"
+                  className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white dark:bg-slate-900/60 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 motion-safe:transition-all pr-10"
                   data-testid="superadmin_libraries_profile_configuration-new-password"
                 />
                 <button
@@ -135,7 +135,7 @@ export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: Securi
                   value={confirmPassword}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter new password"
-                  className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 motion-safe:transition-all pr-10"
+                  className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white dark:bg-slate-900/60 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 motion-safe:transition-all pr-10"
                   data-testid="superadmin_libraries_profile_configuration-confirm-password"
                 />
                 <button

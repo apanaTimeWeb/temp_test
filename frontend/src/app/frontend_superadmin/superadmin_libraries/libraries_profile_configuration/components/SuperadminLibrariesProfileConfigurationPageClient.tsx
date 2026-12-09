@@ -88,7 +88,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
             </div>
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-100">
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
                   {tCopy("COPY.MY_PROFILE")}
                 </h1>
                 <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-400">
@@ -189,7 +189,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
                 </div>
                 <div className="text-center sm:text-left space-y-1 flex-1">
                   <div className="flex items-center justify-center sm:justify-start gap-2">
-                    <h4 className="text-sm font-bold text-slate-100">Super Administrator Avatar</h4>
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">Super Administrator Avatar</h4>
                     <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">Primary</span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-400">

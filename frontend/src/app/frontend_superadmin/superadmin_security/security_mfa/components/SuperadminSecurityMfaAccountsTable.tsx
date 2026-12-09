@@ -52,7 +52,7 @@ export default function SuperadminSecurityMfaAccountsTable({
               value={accountSearch}
               onChange={(e) => { setAccountSearch(e.target.value); setPage(0); }}
               placeholder="Search admin name/email..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-card border border-border/80 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
+              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-card border border-border/80 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
             />
           </div>
           <select
