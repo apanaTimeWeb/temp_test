@@ -213,7 +213,7 @@ export function ManagerMembersEnquiriesTable({
       />
 
       {/* Desktop Responsive Table View */}
-      <div className="crm-table-wrap overflow-x-auto">
+      <div className="w-full crm-table-wrap overflow-x-auto">
         <table className="crm-table w-full text-left border-collapse">
           <thead>
             <tr className="menq-table-head-row border-b text-indigo-700 dark:text-indigo-300 text-xs uppercase font-bold tracking-wider">

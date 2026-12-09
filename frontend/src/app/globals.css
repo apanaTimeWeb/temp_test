@@ -305,7 +305,13 @@ html:not(.dark) .mgr-theme {
 .superadmin-theme .overflow-auto,
 .admin-theme .overflow-x-auto,
 .admin-theme .overflow-auto,
-.admin-theme .admin-table-wrapper {
+.admin-theme .admin-table-wrapper,
+.mgr-theme .overflow-x-auto,
+.mgr-theme .overflow-auto,
+.mgr-theme .mgr-table-wrap,
+.mgr-theme .eng-table-wrap,
+.mgr-theme .mc-scroll-x,
+.mgr-theme .mgr-card-body-flush-scroll {
   scrollbar-width: thin !important;
   scrollbar-color: var(--color-border) transparent !important;
   -ms-overflow-style: auto !important;
@@ -315,7 +321,13 @@ html:not(.dark) .mgr-theme {
 .superadmin-theme .overflow-auto::-webkit-scrollbar,
 .admin-theme .overflow-x-auto::-webkit-scrollbar,
 .admin-theme .overflow-auto::-webkit-scrollbar,
-.admin-theme .admin-table-wrapper::-webkit-scrollbar {
+.admin-theme .admin-table-wrapper::-webkit-scrollbar,
+.mgr-theme .overflow-x-auto::-webkit-scrollbar,
+.mgr-theme .overflow-auto::-webkit-scrollbar,
+.mgr-theme .mgr-table-wrap::-webkit-scrollbar,
+.mgr-theme .eng-table-wrap::-webkit-scrollbar,
+.mgr-theme .mc-scroll-x::-webkit-scrollbar,
+.mgr-theme .mgr-card-body-flush-scroll::-webkit-scrollbar {
   display: block !important;
   height: 6px !important;
   width: 6px !important;
@@ -325,7 +337,13 @@ html:not(.dark) .mgr-theme {
 .superadmin-theme .overflow-auto::-webkit-scrollbar-track,
 .admin-theme .overflow-x-auto::-webkit-scrollbar-track,
 .admin-theme .overflow-auto::-webkit-scrollbar-track,
-.admin-theme .admin-table-wrapper::-webkit-scrollbar-track {
+.admin-theme .admin-table-wrapper::-webkit-scrollbar-track,
+.mgr-theme .overflow-x-auto::-webkit-scrollbar-track,
+.mgr-theme .overflow-auto::-webkit-scrollbar-track,
+.mgr-theme .mgr-table-wrap::-webkit-scrollbar-track,
+.mgr-theme .eng-table-wrap::-webkit-scrollbar-track,
+.mgr-theme .mc-scroll-x::-webkit-scrollbar-track,
+.mgr-theme .mgr-card-body-flush-scroll::-webkit-scrollbar-track {
   background: transparent !important;
 }
 
@@ -333,7 +351,13 @@ html:not(.dark) .mgr-theme {
 .superadmin-theme .overflow-auto::-webkit-scrollbar-thumb,
 .admin-theme .overflow-x-auto::-webkit-scrollbar-thumb,
 .admin-theme .overflow-auto::-webkit-scrollbar-thumb,
-.admin-theme .admin-table-wrapper::-webkit-scrollbar-thumb {
+.admin-theme .admin-table-wrapper::-webkit-scrollbar-thumb,
+.mgr-theme .overflow-x-auto::-webkit-scrollbar-thumb,
+.mgr-theme .overflow-auto::-webkit-scrollbar-thumb,
+.mgr-theme .mgr-table-wrap::-webkit-scrollbar-thumb,
+.mgr-theme .eng-table-wrap::-webkit-scrollbar-thumb,
+.mgr-theme .mc-scroll-x::-webkit-scrollbar-thumb,
+.mgr-theme .mgr-card-body-flush-scroll::-webkit-scrollbar-thumb {
   background-color: var(--color-border) !important;
   border-radius: 9999px;
 }
@@ -342,7 +366,13 @@ html:not(.dark) .mgr-theme {
 .superadmin-theme .overflow-auto::-webkit-scrollbar-thumb:hover,
 .admin-theme .overflow-x-auto::-webkit-scrollbar-thumb:hover,
 .admin-theme .overflow-auto::-webkit-scrollbar-thumb:hover,
-.admin-theme .admin-table-wrapper::-webkit-scrollbar-thumb:hover {
+.admin-theme .admin-table-wrapper::-webkit-scrollbar-thumb:hover,
+.mgr-theme .overflow-x-auto::-webkit-scrollbar-thumb:hover,
+.mgr-theme .overflow-auto::-webkit-scrollbar-thumb:hover,
+.mgr-theme .mgr-table-wrap::-webkit-scrollbar-thumb:hover,
+.mgr-theme .eng-table-wrap::-webkit-scrollbar-thumb:hover,
+.mgr-theme .mc-scroll-x::-webkit-scrollbar-thumb:hover,
+.mgr-theme .mgr-card-body-flush-scroll::-webkit-scrollbar-thumb:hover {
   background-color: var(--color-primary) !important;
 }
 

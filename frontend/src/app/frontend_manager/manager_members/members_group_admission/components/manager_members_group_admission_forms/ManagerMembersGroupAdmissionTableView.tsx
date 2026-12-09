@@ -21,7 +21,7 @@ export function ManagerMembersGroupAdmissionTableView({
   return (
     <div className="border border-border rounded-xl overflow-x-auto w-full">
       <table className="w-full text-xs min-w-[720px]">
-        <thead className="bg-surface-highlight border-b border-border text-left font-bold text-secondary uppercase sticky top-0">
+        <thead className="bg-surface-highlight border-b border-border text-left font-bold text-secondary uppercase sticky top-0 whitespace-nowrap">
           <tr>
             <th className="p-2.5 w-10">#</th>
             <th className="p-2.5 min-w-[160px]">Student Name *</th>

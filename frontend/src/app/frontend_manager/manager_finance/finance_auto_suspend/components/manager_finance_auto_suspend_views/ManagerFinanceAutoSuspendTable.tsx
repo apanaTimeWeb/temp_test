@@ -95,8 +95,9 @@ export default function ManagerFinanceAutoSuspendTable({
 
   return (
     <>
+      <div className="w-full overflow-x-auto">
       <table className="w-full min-w-[850px]">
-        <thead>
+        <thead className="whitespace-nowrap">
           <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-secondary font-semibold">
             {renderSortableHeader('studentName', labels.student)}
             {renderSortableHeader('seat', labels.seat)}
@@ -182,6 +183,7 @@ export default function ManagerFinanceAutoSuspendTable({
           )}
         </tbody>
       </table>
+      </div>
 
       {totalRows > 0 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-4 py-3 text-sm text-secondary">

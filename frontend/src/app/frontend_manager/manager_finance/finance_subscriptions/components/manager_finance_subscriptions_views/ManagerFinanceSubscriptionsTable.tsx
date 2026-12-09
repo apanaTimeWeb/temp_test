@@ -119,9 +119,9 @@ export default function ManagerFinanceSubscriptionsTable({
     );
   };
   return (
-    <div className="fin-card overflow-x-auto">
+    <div className="w-full fin-card overflow-x-auto">
       <table className="w-full min-w-[1050px]">
-        <thead>
+        <thead className="whitespace-nowrap">
           <tr className="fin-table-header-row bg-surface-highlight text-xs uppercase text-secondary font-semibold">
             {renderSortableHeader('studentName', labels.student)}
             {renderSortableHeader('smartId', labels.smartId)}

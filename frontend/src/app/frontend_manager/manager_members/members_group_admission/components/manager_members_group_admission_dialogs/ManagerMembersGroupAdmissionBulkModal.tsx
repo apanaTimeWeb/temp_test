@@ -172,9 +172,9 @@ export function ManagerMembersGroupAdmissionBulkModal({
             <p className="text-xs font-bold uppercase text-secondary shrink-0">
               Preview: {parsedRows.length} Students Parsed
             </p>
-            <div className="max-h-48 overflow-y-auto overflow-x-auto border border-border rounded-lg text-xs">
+            <div className="w-full max-h-48 overflow-y-auto overflow-x-auto border border-border rounded-lg text-xs">
               <table className="w-full text-left min-w-[460px]">
-                <thead className="bg-surface-highlight border-b border-border font-semibold sticky top-0">
+                <thead className="bg-surface-highlight border-b border-border font-semibold sticky top-0 whitespace-nowrap">
                   <tr>
                     <th className="p-2">Name</th>
                     <th className="p-2">Phone</th>

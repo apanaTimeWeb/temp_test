@@ -165,9 +165,9 @@ export function ManagerSettingsHelpSupportTicketsTable({
         onExportCsv={onExportCsv}
       />
 
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse">
-          <thead>
+          <thead className="whitespace-nowrap">
             <tr className="bg-surface-highlight border-b border-border text-secondary text-xs uppercase font-semibold">
               {renderSortableHeader('id', tManagerUi('ticket_id'))}
               {renderSortableHeader('subject', tManagerUi('subject'))}

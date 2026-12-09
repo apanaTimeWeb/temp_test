@@ -41,7 +41,7 @@ export function ManagerSeatsHistoryNativeTable<T extends object>({ rows, columns
 
   return (
     <div className="w-full">
-      <div className="overflow-x-auto -mx-3.5 sm:mx-0 px-3.5 sm:px-0">
+      <div className="w-full overflow-x-auto -mx-3.5 sm:mx-0 px-3.5 sm:px-0">
         <table className="ss-table min-w-[760px] w-full text-left" aria-label={label}>
           <thead>
             <tr className="border-b border-border bg-floating text-xs uppercase text-secondary font-semibold">

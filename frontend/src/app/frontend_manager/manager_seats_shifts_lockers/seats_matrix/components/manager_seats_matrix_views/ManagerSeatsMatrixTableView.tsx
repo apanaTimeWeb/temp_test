@@ -93,9 +93,9 @@ export function ManagerSeatsMatrixTableView({
         </span>
       </div>
 
-      <div className="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
+      <div className="w-full overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
         <table className="mgr-table min-w-[680px] w-full text-left text-sm">
-          <thead>
+          <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-floating text-secondary text-xs uppercase font-semibold">
               {renderSortableHeader('id', 'Seat ID', 'w-1/12')}
               {renderSortableHeader('wing', 'Wing / Zone', 'w-2/12')}

@@ -40,7 +40,7 @@ export function ManagerLockersManagementNativeTable<T extends object>({ rows, co
   const endItem = Math.min((effectivePage + 1) * pageSize, totalRows);
 
   return (
-    <div className="ss-table-wrapper overflow-x-auto">
+    <div className="w-full ss-table-wrapper overflow-x-auto">
       <table className="ss-table w-full min-w-[640px]" aria-label={label}>
         <thead>
           <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-secondary font-semibold">

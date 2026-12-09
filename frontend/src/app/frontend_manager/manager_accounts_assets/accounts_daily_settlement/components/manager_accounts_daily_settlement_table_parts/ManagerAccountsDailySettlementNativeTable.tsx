@@ -41,7 +41,7 @@ export default function ManagerAccountsDailySettlementNativeTable<T extends obje
   const startItem = rows.length === 0 ? 0 : effectivePage * pageSize + 1;
   const endItem = Math.min((effectivePage + 1) * pageSize, rows.length);
   return <div className="w-full min-w-0">
-    <div className="overflow-x-auto">
+    <div className="w-full overflow-x-auto">
       <table className="w-full border-collapse text-left" aria-rowcount={rows.length + 1}>
         <thead><tr className="border-b border-border bg-surface-highlight text-xs uppercase text-secondary font-semibold">
           {columns.map((column, index) => {

@@ -92,10 +92,10 @@ export function ManagerCommunicationComplaintsTable({
   };
 
   return (
-    <div className="mc-scroll-x overflow-x-auto">
+    <div className="w-full mc-scroll-x overflow-x-auto">
       <table className="mc-table w-full">
         <caption className="sr-only">{tManagerUi('complaints')}</caption>
-        <thead>
+        <thead className="whitespace-nowrap">
           <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-secondary font-semibold">
             <th scope="col" className="px-3 py-3">
               #

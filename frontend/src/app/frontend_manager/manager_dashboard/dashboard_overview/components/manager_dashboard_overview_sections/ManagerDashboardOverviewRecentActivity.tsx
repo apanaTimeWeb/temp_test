@@ -116,9 +116,9 @@ export function ManagerDashboardOverviewRecentActivity({
               {tManagerUi('no_recent_admissions_available')}
             </ManagerDashboardOverviewEmptyState>
           ) : (
-            <div className="mgr-table-wrapper overflow-x-auto">
+            <div className="w-full mgr-table-wrapper overflow-x-auto">
               <table className="mgr-activity-table mgr-table w-full table-fixed text-left text-xs">
-                <thead>
+                <thead className="whitespace-nowrap">
                   <tr className="border-b border-border text-muted-foreground uppercase text-[11px] font-semibold tracking-wider">
                     <th scope="col" className="w-5/12 pb-2.5">{tManagerUi('name')}</th>
                     <th scope="col" className="w-4/12 pb-2.5">{tManagerUi('smart_id')}</th>
@@ -193,9 +193,9 @@ export function ManagerDashboardOverviewRecentActivity({
               {tManagerUi('no_recent_enquiries_available')}
             </ManagerDashboardOverviewEmptyState>
           ) : (
-            <div className="mgr-table-wrapper overflow-x-auto">
+            <div className="w-full mgr-table-wrapper overflow-x-auto">
               <table className="mgr-activity-table mgr-table w-full table-fixed text-left text-xs">
-                <thead>
+                <thead className="whitespace-nowrap">
                   <tr className="border-b border-border text-muted-foreground uppercase text-[11px] font-semibold tracking-wider">
                     <th scope="col" className="w-5/12 pb-2.5">{tManagerUi('name')}</th>
                     <th scope="col" className="w-4/12 pb-2.5">{tManagerUi('phone')}</th>

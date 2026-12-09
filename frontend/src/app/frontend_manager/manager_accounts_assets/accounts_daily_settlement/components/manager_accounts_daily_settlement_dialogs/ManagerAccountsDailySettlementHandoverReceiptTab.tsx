@@ -70,8 +70,9 @@ export function ManagerAccountsDailySettlementHandoverReceiptTab({
 
         <div>
           <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Currency Denominations Detail</h4>
+          <div className="w-full overflow-x-auto">
           <table className="w-full text-xs text-left border border-slate-200">
-            <thead className="bg-slate-100 text-slate-600 font-semibold border-b">
+            <thead className="bg-slate-100 text-slate-600 font-semibold border-b whitespace-nowrap">
               <tr>
                 <th className="py-1 px-3">Denomination</th>
                 <th className="py-1 px-3 text-center">Count</th>
@@ -92,6 +93,7 @@ export function ManagerAccountsDailySettlementHandoverReceiptTab({
               })}
             </tbody>
           </table>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-6 pt-6 border-t border-slate-200">
