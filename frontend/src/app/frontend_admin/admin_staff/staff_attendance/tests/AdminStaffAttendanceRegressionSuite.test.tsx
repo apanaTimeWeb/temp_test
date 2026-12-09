@@ -1,9 +1,15 @@
 import { AdminStaffAttendancePage } from '@/app/frontend_admin/admin_staff/staff_attendance/components/AdminStaffAttendancePage';
 import { AdminStaffAttendanceHarness } from '@/app/frontend_admin/admin_staff/staff_attendance/tests/harness/AdminStaffAttendanceHarness';
 import { fireEvent,render,screen } from '@testing-library/react';
-import { describe,expect,it } from 'vitest';
+import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
 
 describe('AdminStaffAttendanceRegressionSuite', () => {
+  beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_FRONTEND_DEMO_MODE', 'true');
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
   it('renders page header, KPI cards, and default attendance table', () => {
     render(
       <AdminStaffAttendanceHarness>

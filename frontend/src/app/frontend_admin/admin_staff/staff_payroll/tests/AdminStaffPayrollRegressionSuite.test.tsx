@@ -1,9 +1,15 @@
 import { AdminStaffPayrollPage } from '@/app/frontend_admin/admin_staff/staff_payroll/components/AdminStaffPayrollPage';
 import { AdminStaffPayrollHarness } from '@/app/frontend_admin/admin_staff/staff_payroll/tests/harness/AdminStaffPayrollHarness';
 import { fireEvent,render,screen } from '@testing-library/react';
-import { describe,expect,it } from 'vitest';
+import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
 
 describe('AdminStaffPayrollRegressionSuite', () => {
+  beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_FRONTEND_DEMO_MODE', 'true');
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
   it('renders page header, KPI summary cards, and default salary table', () => {
     render(
       <AdminStaffPayrollHarness>
