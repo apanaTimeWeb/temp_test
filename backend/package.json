@@ -97,7 +97,7 @@
     "build:plans-host": "tsc -p tsconfig.plans-host.json",
     "dev": "node scripts/dev-watch.mjs",
     "test:phase13-host-lifecycle": "node --test src/core/host/tests/core-host-lifecycle.test.mjs",
-    "start:plans-host": "node --env-file=.env dist/main.js",
+    "start:plans-host": "node --import ./src/core/runtime/register-dist-alias.mjs --env-file=.env dist/main.js",
     "test:phase13-promotions-quote": "node --test src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-quote.test.mjs",
     "test:phase13-invoice-quote": "node --test src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-tests/unit/superadmin-billing-invoices-promotion-basis.test.mjs src/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-tests/unit/superadmin-plans-promotions-invoice-quote.test.mjs",
     "test:phase12-notices-persistence": "node --test src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-tests/unit/superadmin-communication-notices-persistence.test.mjs",
