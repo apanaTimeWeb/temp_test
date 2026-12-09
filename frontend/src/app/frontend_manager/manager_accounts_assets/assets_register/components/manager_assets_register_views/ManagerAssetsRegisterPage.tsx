@@ -19,15 +19,41 @@ import { useManagerAssetsCurrencyFormatter } from '@/app/frontend_manager/manage
 import type { ManagerAssetsRegisterMainProps } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterMainTypes';
 import { exportAssetsRegisterCsv } from '@/app/frontend_manager/manager_accounts_assets/assets_register/utils/ManagerAssetsRegisterExportHelpers';
 import { Download, Plus, Printer } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsRegisterMainProps) {
   const tManagerUi = useTranslations('manager.manager_assets.ui');
+  const isDemoMode = isFrontendDemoModeEnabled();
   const formatManagerAssetsCurrency = useManagerAssetsCurrencyFormatter();
 
-  const [assets, setAssets] = useState<ManagerAssetsRegisterAsset[]>(MANAGER_ACCOUNTING_SAMPLE_ASSETS as ManagerAssetsRegisterAsset[]);
+  const [assets, setAssets] = useState<ManagerAssetsRegisterAsset[]>(() =>
+    isDemoMode ? (MANAGER_ACCOUNTING_SAMPLE_ASSETS as ManagerAssetsRegisterAsset[]) : []
+  );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/assets/register', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setAssets(rows as ManagerAssetsRegisterAsset[]);
+      })
+      .catch(() => {
+        if (active) setAssets([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
   const [statusFilter, setStatusFilter] = useState('all');
   const [catFilter, setCatFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');

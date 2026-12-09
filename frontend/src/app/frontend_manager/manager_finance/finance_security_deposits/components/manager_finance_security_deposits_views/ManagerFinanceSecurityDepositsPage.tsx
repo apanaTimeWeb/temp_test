@@ -20,6 +20,8 @@ import {
   formatDepositInr,
 } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsHelpers';
 import { ArrowDown, ArrowUp, ArrowUpDown, Search, X } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -32,7 +34,31 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
   const { values: urlFilters, setValue: setUrlFilter } = useManagerSecurityDepositsUrlFilters(URL_FILTERS);
   const statusFilter = urlFilters.status;
 
-  const [depositsList, setDepositsList] = useState<ManagerFinanceSecurityDepositsSampleDeposit[]>(MANAGER_FINANCE_SAMPLE_DEPOSITS);
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [depositsList, setDepositsList] = useState<ManagerFinanceSecurityDepositsSampleDeposit[]>(() =>
+    isDemoMode ? MANAGER_FINANCE_SAMPLE_DEPOSITS : []
+  );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/finance/security-deposits', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setDepositsList(rows as ManagerFinanceSecurityDepositsSampleDeposit[]);
+      })
+      .catch(() => {
+        if (active) setDepositsList([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
   const [searchQuery, setSearchQuery] = useState('');
   const [timeHorizon, setTimeHorizon] = useState<ManagerDepositsTimeHorizon>('all');
   const [customStartDate, setCustomStartDate] = useState('');

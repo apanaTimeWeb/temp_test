@@ -1,5 +1,7 @@
 import { ManagerDashboardOverviewDataSchema } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/schemas/ManagerDashboardOverviewSchema';
 import type { ManagerDashboardOverviewData } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewTypes';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 
 /** The supplied frontend contract does not define an external dashboard overview API endpoint. */
 export class ManagerDashboardOverviewContractBlockedError extends Error {
@@ -44,8 +46,12 @@ export const HARDCODED_DASHBOARD_DATA: ManagerDashboardOverviewData = ManagerDas
 });
 
 export async function fetchManagerDashboardData(options?: { fallbackToMock?: boolean }): Promise<ManagerDashboardOverviewData> {
-  if (options?.fallbackToMock || process.env.NEXT_PUBLIC_USE_MOCKS === 'true') {
+  if (isFrontendDemoModeEnabled() || options?.fallbackToMock) {
     return HARDCODED_DASHBOARD_DATA;
   }
-  throw new ManagerDashboardOverviewContractBlockedError();
+  const response = await apiFetch<unknown>('/api/v1/manager/dashboard/overview', { method: 'GET' });
+  if (!response.success || !response.data) {
+    throw new Error(response.message || 'Unable to load manager dashboard overview.');
+  }
+  return ManagerDashboardOverviewDataSchema.parse(response.data);
 }

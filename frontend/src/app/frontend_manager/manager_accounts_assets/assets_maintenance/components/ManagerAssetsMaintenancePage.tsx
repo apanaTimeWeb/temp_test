@@ -22,8 +22,10 @@ import {
   formatMaintenanceMinorInr,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
 import { Download, Plus, Printer } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 const INITIAL_LOGS: MaintenanceLogItem[] = (getManagerAssetsMaintenanceSampleLogs() as MaintenanceLogItem[]).map((log, idx) => ({
@@ -34,9 +36,33 @@ const INITIAL_LOGS: MaintenanceLogItem[] = (getManagerAssetsMaintenanceSampleLog
 
 export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssetsMaintenanceMainProps) {
   const tManagerUi = useTranslations('manager.manager_assets_maintenance.ui');
+  const isDemoMode = isFrontendDemoModeEnabled();
   const formatManagerAssetMaintenanceCurrency = useManagerAssetsMaintenanceCurrencyFormatter();
 
-  const [logsList, setLogsList] = useState<MaintenanceLogItem[]>(INITIAL_LOGS);
+  const [logsList, setLogsList] = useState<MaintenanceLogItem[]>(() =>
+    isDemoMode ? INITIAL_LOGS : []
+  );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/assets/maintenance', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setLogsList(rows as MaintenanceLogItem[]);
+      })
+      .catch(() => {
+        if (active) setLogsList([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
   const [statusFilter, setStatusFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');

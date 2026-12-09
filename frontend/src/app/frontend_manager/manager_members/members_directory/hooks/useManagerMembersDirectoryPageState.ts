@@ -1,5 +1,7 @@
 import { getManagerMembersDirectoryDemoSnapshot } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.demo_data';
 import type { ManagerMembersDirectoryRecord,ManagerMembersDirectoryTab } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useEffect,useMemo,useState } from 'react';
 
 /** DATA FLOW: Feature-owned inputs/state -> hook result for its caller; no backend/API flow is inferred without source evidence. */
@@ -42,7 +44,60 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
       setProfileSearch('LIB-001');
     }
   }, [routeIntent.view, routeIntent.id, routeIntent.name, routeIntent.phone, routeIntent.smartId, routeIntent.seat]);
-  const [members, setMembers] = useState<ManagerMembersDirectoryRecord[]>(() => getManagerMembersDirectoryDemoSnapshot());
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [members, setMembers] = useState<ManagerMembersDirectoryRecord[]>(() =>
+    isDemoMode ? getManagerMembersDirectoryDemoSnapshot() : []
+  );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/members/directory', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        const mapped: ManagerMembersDirectoryRecord[] = rows.map((raw) => {
+          const r = raw as Record<string, unknown>;
+          const st = String(r.status ?? 'ACTIVE').trim().toUpperCase();
+          const status: ManagerMembersDirectoryRecord['status'] =
+            st === 'EXPIRED'
+              ? 'Expired'
+              : st === 'SUSPENDED'
+                ? 'Suspended'
+                : st === 'BLOCKED'
+                  ? 'Blocked'
+                  : st === 'ON_LEAVE'
+                    ? 'On Leave'
+                    : 'Active';
+          return {
+            id: String(r.id ?? ''),
+            smartId: r.memberCode ? String(r.memberCode) : r.smartId ? String(r.smartId) : undefined,
+            name: String(r.name ?? 'Member'),
+            phone: String(r.phone ?? '—'),
+            email: String(r.email ?? '—'),
+            type: String(r.planName ?? r.type ?? r.category ?? 'Standard'),
+            status,
+            joinDate: String(r.joinDate ?? '').slice(0, 10),
+            expiryDate: String(r.expiryDate ?? '').slice(0, 10),
+            seat: r.seatNumber ? String(r.seatNumber) : r.seat ? String(r.seat) : undefined,
+            shift: r.shiftName ? String(r.shiftName) : r.shift ? String(r.shift) : undefined,
+            floor: r.floor ? String(r.floor) : undefined,
+            locker: r.lockerNumber ? String(r.lockerNumber) : r.locker ? String(r.locker) : undefined,
+          };
+        });
+        setMembers(mapped);
+      })
+      .catch(() => {
+        if (active) setMembers([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
 
   const updateMember = (updatedMember: ManagerMembersDirectoryRecord) => {
     setMembers((prev) => prev.map((m) => (m.id === updatedMember.id ? updatedMember : m)));

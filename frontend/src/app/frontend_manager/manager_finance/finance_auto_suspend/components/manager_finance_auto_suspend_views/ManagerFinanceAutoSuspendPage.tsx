@@ -24,14 +24,45 @@ import {
   exportAutoSuspendCsv,
 } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/utils/ManagerFinanceAutoSuspendCsvAndWhatsapp';
 import { Ban, ShieldAlert } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanceAutoSuspendRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_auto_suspend.ui');
-  const config: Config = MANAGER_FINANCE_SAMPLE_AUTO_SUSPEND_CONFIG;
-  const [suspended, setSuspended] = useState<SuspendedStudent[]>([...MANAGER_FINANCE_SAMPLE_SUSPENDED_STUDENTS]);
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [config, setConfig] = useState<Config>(() =>
+    isDemoMode
+      ? MANAGER_FINANCE_SAMPLE_AUTO_SUSPEND_CONFIG
+      : { ...MANAGER_FINANCE_SAMPLE_AUTO_SUSPEND_CONFIG, currentlySuspended: 0, autoRestoredThisMonth: 0, manualRestores: 0 }
+  );
+  const [suspended, setSuspended] = useState<SuspendedStudent[]>(() =>
+    isDemoMode ? [...MANAGER_FINANCE_SAMPLE_SUSPENDED_STUDENTS] : []
+  );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/finance/auto-suspend', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setSuspended(rows as SuspendedStudent[]);
+        setConfig((prev) => ({ ...prev, currentlySuspended: rows.length }));
+      })
+      .catch(() => {
+        if (active) setSuspended([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
   const [selectedWhatsAppStudent, setSelectedWhatsAppStudent] = useState<SuspendedStudent | null>(null);
   const [remindedStudents, setRemindedStudents] = useState<Record<number, string>>({});
   const [isKioskModalOpen, setIsKioskModalOpen] = useState(false);

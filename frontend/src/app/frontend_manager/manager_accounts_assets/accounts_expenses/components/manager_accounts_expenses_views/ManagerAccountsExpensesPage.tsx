@@ -24,6 +24,8 @@ import {
   isExpenseInTimeHorizon,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesHelpers';
 import { Plus, Printer, RefreshCw } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -40,10 +42,32 @@ const TIME_HORIZON_OPTIONS: Array<{ id: ManagerExpensesTimeHorizon; label: strin
 
 export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccountsExpensesMainProps) {
   const tManagerUi = useTranslations('manager.manager_expenses.ui');
+  const isDemoMode = isFrontendDemoModeEnabled();
   const formatManagerExpensesCurrency = useManagerExpensesCurrencyFormatter();
 
-  const initialExpenses: Expense[] = useMemo(() => buildInitialDemoExpenses(MOCK as Expense[]), []);
+  const initialExpenses: Expense[] = useMemo(() => (isDemoMode ? buildInitialDemoExpenses(MOCK as Expense[]) : []), [isDemoMode]);
   const [expenses, setExpenses] = useState<Expense[]>(initialExpenses);
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/accounts/expenses', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setExpenses(rows as Expense[]);
+      })
+      .catch(() => {
+        if (active) setExpenses([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
   const [catFilter, setCatFilter] = useState('all');
   const [modeFilter, setModeFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');

@@ -15,14 +15,67 @@ import { sanitizeManagerLockersCsvCell } from '@/app/frontend_manager/manager_se
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, DoorClosed, Download, LayoutGrid, List, Plus } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
 export function ManagerLockersManagementClient() {
   const tManagerUi = useTranslations('manager.manager_lockers.ui');
-  const [lockers, setLockers] = useState<Locker[]>([...MANAGER_LOCKERS_SAMPLE_DATA]);
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [lockers, setLockers] = useState<Locker[]>(() =>
+    isDemoMode ? [...MANAGER_LOCKERS_SAMPLE_DATA] : []
+  );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/lockers', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        const mapped: Locker[] = rows.map((raw) => {
+          const r = raw as Record<string, unknown>;
+          const st = String(r.status ?? 'FREE').trim().toUpperCase();
+          const status: Locker['status'] =
+            st === 'OCCUPIED'
+              ? 'Occupied'
+              : st === 'EXPIRED'
+                ? 'Expired'
+                : st === 'MAINTENANCE' || st === 'REPAIR'
+                  ? 'Maintenance'
+                  : 'Free';
+          const lockerNo = String(r.lockerNumber ?? r.lockerCode ?? r.id ?? '');
+          const studentName = r.studentName ? String(r.studentName) : r.student ? String(r.student) : '';
+          return {
+            id: lockerNo,
+            lockerId: lockerNo,
+            status,
+            assignedTo: studentName,
+            studentId: r.smartId ? String(r.smartId) : r.memberCode ? String(r.memberCode) : '',
+            assignedSince: r.assignedSince ? String(r.assignedSince).slice(0, 10) : '',
+            student: studentName || undefined,
+            smartId: r.smartId ? String(r.smartId) : r.memberCode ? String(r.memberCode) : undefined,
+            keyNo: r.keyNumber ? String(r.keyNumber) : r.keyNo ? String(r.keyNo) : undefined,
+            deposit: r.depositMinor !== undefined ? Math.round(Number(r.depositMinor) / 100) : typeof r.deposit === 'number' ? r.deposit : undefined,
+            expiry: r.expiryDate ? String(r.expiryDate).slice(0, 10) : r.expiry ? String(r.expiry).slice(0, 10) : undefined,
+          };
+        });
+        setLockers(mapped);
+      })
+      .catch(() => {
+        if (active) setLockers([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [selectedLockerStudent, setSelectedLockerStudent] = useState<Locker | null>(null);
   const [statusFilter, setStatusFilter] = useState('all');

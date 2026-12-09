@@ -6,8 +6,10 @@ import { useManagerTrustScoresUrlFilters } from '@/app/frontend_manager/manager_
 import type { ManagerFinanceTrustScoresRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_trust_scores/types/ManagerFinanceTrustScoresComponentTypes';
 import { exportTrustScoresCsv } from '@/app/frontend_manager/manager_finance/finance_trust_scores/utils/ManagerFinanceTrustScoresHelpers';
 import { Download, Printer, Search, X } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 // RESPONSIBILITY: Entry page for the manager_trust_scores module.
 // DATA FLOW: Next.js Router -> Page -> Components
@@ -19,6 +21,29 @@ const URL_FILTERS = {
 
 export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: ManagerFinanceTrustScoresRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_trust_scores.ui');
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [liveStudents, setLiveStudents] = useState<typeof MANAGER_FINANCE_SAMPLE_TRUST_SCORE_STUDENTS>([]);
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/finance/trust-scores', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const list = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setLiveStudents(list as typeof MANAGER_FINANCE_SAMPLE_TRUST_SCORE_STUDENTS);
+      })
+      .catch(() => {
+        if (active) setLiveStudents([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
   const { values: urlFilters, setValue: setUrlFilter } = useManagerTrustScoresUrlFilters(URL_FILTERS);
   const levelFilter = urlFilters.level;
   const shiftFilter = urlFilters.shift;
@@ -51,13 +76,14 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return MANAGER_FINANCE_SAMPLE_TRUST_SCORE_STUDENTS.filter((s) => {
+    const source = isDemoMode ? MANAGER_FINANCE_SAMPLE_TRUST_SCORE_STUDENTS : liveStudents;
+    return source.filter((s) => {
       const lm = levelFilter === 'all' || s.badge === levelFilter;
       const sm = shiftFilter === 'all' || s.shift === shiftFilter;
       const qm = !q || s.studentName.toLowerCase().includes(q) || s.smartId.toLowerCase().includes(q);
       return lm && sm && qm;
     });
-  }, [levelFilter, shiftFilter, searchQuery]);
+  }, [isDemoMode, levelFilter, liveStudents, searchQuery, shiftFilter]);
 
   const sortedRows = useMemo(() => {
     if (!sortField) return filtered;

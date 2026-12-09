@@ -10,6 +10,8 @@ import { MANAGER_ENGAGEMENT_SAMPLE_ATTENDANCE } from '@/app/frontend_manager/man
 import type { AttStatus, ManagerAttendanceDailyTimeField, Student } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyComponentTypes';
 import type { ManagerAttendanceDailyMainProps } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyMainTypes';
 import { exportManagerAttendanceDailyCsv } from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyCsv';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -33,9 +35,51 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
   const yesterdayStr = toLocalDateInputValue(yesterdayDate);
 
   const [activeTab, setActiveTab] = useState<'roster' | 'turnover'>('roster');
+  const isDemoMode = isFrontendDemoModeEnabled();
   const [date, setDate] = useState(() => todayStr);
   const [shift, setShift] = useState('All');
-  const [students, setStudents] = useState<Student[]>(INIT_STUDENTS);
+  const [students, setStudents] = useState<Student[]>(() => (isDemoMode ? INIT_STUDENTS : []));
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>(`/api/v1/manager/attendance/daily?date=${encodeURIComponent(date)}`, { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        const mapped: Student[] = rows.map((raw) => {
+          const r = raw as Record<string, unknown>;
+          const st = String(r.status ?? 'PRESENT').toUpperCase();
+          const status: AttStatus =
+            st === 'ABSENT' ? 'absent' : st === 'LATE' ? 'late' : st === 'PRESENT' ? 'present' : null;
+          const name = String(r.memberName ?? r.name ?? 'Student');
+          return {
+            id: String(r.memberId ?? r.id ?? ''),
+            smartId: String(r.smartId ?? r.memberCode ?? r.memberId ?? '—'),
+            initials: name.trim().slice(0, 2).toUpperCase() || 'ST',
+            name,
+            seat: String(r.seatCode ?? r.seat ?? '—'),
+            shift: String(r.shiftName ?? r.shift ?? 'Morning'),
+            inTime: String(r.inTime ?? '—'),
+            outTime: String(r.outTime ?? '—'),
+            status,
+            phone: String(r.phone ?? '—'),
+            consecutiveAbsent: Number(r.consecutiveAbsentDays ?? r.consecutiveAbsent ?? 0),
+          };
+        });
+        setStudents(mapped);
+      })
+      .catch(() => {
+        if (active) setStudents([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [date, isDemoMode]);
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);

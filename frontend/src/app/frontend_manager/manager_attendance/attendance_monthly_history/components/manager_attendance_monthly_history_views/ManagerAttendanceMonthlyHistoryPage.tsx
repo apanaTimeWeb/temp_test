@@ -8,6 +8,8 @@ import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_ROUTES } from '@/app/frontend_manage
 import { MANAGER_ATTENDANCE_MONTHLY_HISTORY_SAMPLE_STUDENTS } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/hooks/ManagerAttendanceMonthlyHistoryDemoRepository';
 import type { ManagerAttendanceMonthlyHistoryMainProps } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/types/ManagerAttendanceMonthlyHistoryMainTypes';
 import type { Student } from '@/app/frontend_manager/manager_attendance/attendance_monthly_history/types/ManagerAttendanceMonthlyHistoryTypes';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ArrowLeft, CalendarDays } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -29,10 +31,36 @@ export default function ManagerAttendanceMonthlyHistoryPage({
   const resolvedMonth = month ?? searchParams?.get('month') ?? undefined;
   const resolvedView = view ?? searchParams?.get('view') ?? undefined;
 
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [students, setStudents] = useState<Student[]>(() => (isDemoMode ? INIT_STUDENTS : []));
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    const qs = resolvedMonth ? `?month=${encodeURIComponent(resolvedMonth)}` : '';
+    void apiFetch<unknown>(`/api/v1/manager/attendance/monthly-history${qs}`, { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setStudents(rows as Student[]);
+      })
+      .catch(() => {
+        if (active) setStudents([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode, resolvedMonth]);
+
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(() => {
     if (!resolvedId && !resolvedSmartId) return null;
+    const source = isDemoMode ? INIT_STUDENTS : [];
     return (
-      INIT_STUDENTS.find(
+      source.find(
         (s) =>
           (resolvedId && s.id === resolvedId) ||
           (resolvedSmartId && s.smartId.toLowerCase() === resolvedSmartId.toLowerCase())
@@ -43,13 +71,13 @@ export default function ManagerAttendanceMonthlyHistoryPage({
   useEffect(() => {
     if (!resolvedId && !resolvedSmartId) return;
     const matched =
-      INIT_STUDENTS.find(
+      students.find(
         (s) =>
           (resolvedId && s.id === resolvedId) ||
           (resolvedSmartId && s.smartId.toLowerCase() === resolvedSmartId.toLowerCase())
       ) ?? null;
     if (matched) setSelectedStudent(matched);
-  }, [resolvedId, resolvedSmartId]);
+  }, [resolvedId, resolvedSmartId, students]);
 
   return (
     <div className="space-y-6 w-full max-w-full" data-route-view={resolvedView} data-route-id={resolvedId}>
@@ -76,7 +104,7 @@ export default function ManagerAttendanceMonthlyHistoryPage({
       </div>
 
       <ManagerAttendanceMonthlyHistoryRegister
-        students={INIT_STUDENTS}
+        students={students}
         initialMonth={resolvedMonth}
         onOpenStudentHistory={(student) => setSelectedStudent(student)}
       />

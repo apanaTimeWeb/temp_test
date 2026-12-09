@@ -16,8 +16,10 @@ import type { FilterType, ManagerFinanceRenewalsRouteQueryProps } from '@/app/fr
 import { formatRenewalMinorInr } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsActionHelpers';
 import { exportManagerRenewalsCsv } from '@/app/frontend_manager/manager_finance/finance_renewals/utils/ManagerFinanceRenewalsCsv';
 import { CheckCircle } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 const URL_FILTERS = { filter: { defaultValue: 'expiring_7', allowedValues: ['expired', 'expiring_7', 'expiring_15'] } } as const;
 
@@ -28,7 +30,31 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
   const { values: urlFilters, setValue: setUrlFilter } = useManagerRenewalsUrlFilters(URL_FILTERS);
   const filter = urlFilters.filter as FilterType;
 
-  const [renewalsList, setRenewalsList] = useState(MANAGER_FINANCE_SAMPLE_RENEWALS);
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [renewalsList, setRenewalsList] = useState(() =>
+    isDemoMode ? MANAGER_FINANCE_SAMPLE_RENEWALS : []
+  );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/finance/renewals', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setRenewalsList(rows as typeof MANAGER_FINANCE_SAMPLE_RENEWALS);
+      })
+      .catch(() => {
+        if (active) setRenewalsList([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
   const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
   const [bulkWhatsAppScope, setBulkWhatsAppScope] = useState<typeof renewalsList>([]);

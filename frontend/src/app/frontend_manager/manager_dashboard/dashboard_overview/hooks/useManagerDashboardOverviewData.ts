@@ -12,7 +12,7 @@ import { useQuery } from '@tanstack/react-query';
 export function useManagerDashboardData() {
   return useQuery({
     queryKey: MANAGER_DASHBOARD_QUERY_KEYS.overview(),
-    queryFn: () => fetchManagerDashboardData({ fallbackToMock: true }),
+    queryFn: () => fetchManagerDashboardData(),
     staleTime: 30_000,
   });
 }

@@ -12,6 +12,8 @@ import { useManagerSubscriptionsUrlFilters } from '@/app/frontend_manager/manage
 import type { ManagerFinanceSubscriptionsRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_subscriptions/types/ManagerFinanceSubscriptionsComponentTypes';
 import { exportSubscriptionsCsv } from '@/app/frontend_manager/manager_finance/finance_subscriptions/utils/ManagerFinanceSubscriptionsHelpers';
 import { CheckCircle, Search, X } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -32,7 +34,29 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
   const statusFilter = urlFilters.status;
   const planFilter = urlFilters.plan;
   const shiftFilter = urlFilters.shift;
-  const [rows, setRows] = useState(MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS);
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [rows, setRows] = useState(() => (isDemoMode ? MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS : []));
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/finance/subscriptions', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const list = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setRows(list as typeof MANAGER_FINANCE_SAMPLE_SUBSCRIPTIONS);
+      })
+      .catch(() => {
+        if (active) setRows([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
   const [selectedSub, setSelectedSub] = useState<(typeof rows)[0] | null>(null);
   const [renewingSub, setRenewingSub] = useState<(typeof rows)[0] | null>(null);
   const [upgradingSub, setUpgradingSub] = useState<(typeof rows)[0] | null>(null);

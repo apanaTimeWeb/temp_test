@@ -1,6 +1,8 @@
 'use client';
 
 import { CheckCircle2, Coins, Handshake, Megaphone, Receipt, RotateCcw, Save, Send, UserX, ShieldCheck } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -28,6 +30,7 @@ const MAX_CHARS = 1024;
 
 export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: ManagerCommunicationWhatsappTemplatesRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_whatsapp_templates.ui');
+  const isDemoMode = isFrontendDemoModeEnabled();
 
   const templateLabel = (template: Template) => {
     switch (template.id) {
@@ -42,7 +45,28 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
     }
   };
 
-  const [templates, setTemplates] = useState<Template[]>(INIT);
+  const [templates, setTemplates] = useState<Template[]>(() => (isDemoMode ? INIT : []));
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/communication/whatsapp-templates', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setTemplates(rows as Template[]);
+      })
+      .catch(() => {
+        if (active) setTemplates([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
   const [activeId, setActiveId] = useState('welcome');
   const [showTest, setShowTest] = useState(false);
   const [testPhone, setTestPhone] = useState('');

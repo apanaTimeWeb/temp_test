@@ -22,16 +22,44 @@ import {
   filterGapRowsByTimeHorizon,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
 import { Download, Printer } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAccountsSeatGapReportMainProps) {
   const tManagerUi = useTranslations('manager.manager_seat_gap_report.ui');
+  const isDemoMode = isFrontendDemoModeEnabled();
   const locale = useLocale();
   const formatManagerSeatGapReportCurrency = useManagerSeatGapReportCurrencyFormatter();
 
-  const [gapList, setGapList] = useState<GapRow[]>(MANAGER_ACCOUNTING_SAMPLE_SEAT_GAPS as GapRow[]);
+  const [gapList, setGapList] = useState<GapRow[]>(() =>
+    isDemoMode ? (MANAGER_ACCOUNTING_SAMPLE_SEAT_GAPS as GapRow[]) : []
+  );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/accounts/seat-gap-report', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { rows?: unknown }).rows)
+            ? ((res.data as { rows: unknown[] }).rows)
+            : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+              ? ((res.data as { items: unknown[] }).items)
+              : [];
+        setGapList(rows as GapRow[]);
+      })
+      .catch(() => {
+        if (active) setGapList([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
   const [timeHorizon, setTimeHorizon] = useState<ManagerSeatGapTimeHorizon>('all');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');

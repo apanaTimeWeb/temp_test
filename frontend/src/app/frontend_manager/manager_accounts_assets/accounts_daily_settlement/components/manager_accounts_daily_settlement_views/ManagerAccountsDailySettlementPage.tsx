@@ -20,6 +20,8 @@ import type { ManagerAccountsDailySettlementMainProps } from '@/app/frontend_man
 import { formatInrRupees } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementDenominationHelpers';
 import { exportDailySettlementsCsv } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/utils/ManagerAccountsDailySettlementExport';
 import { useTranslations } from 'next-intl';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -34,11 +36,33 @@ const MOCK = MANAGER_ACCOUNTING_SAMPLE_DAILY_SETTLEMENTS;
 
 export default function ManagerAccountsDailySettlementPage({ view, id }: ManagerAccountsDailySettlementMainProps) {
   const tManagerUi = useTranslations('manager.manager_daily_settlement.ui');
+  const isDemoMode = isFrontendDemoModeEnabled();
   const formatManagerDailySettlementCurrency = useManagerDailySettlementCurrencyFormatter();
 
   const [settlementDate, setSettlementDate] = useState(() => toLocalDateInputValue(new Date()));
   const [timeHorizon, setTimeHorizon] = useState<ManagerDailySettlementTimeHorizon>('today');
-  const [entries, setEntries] = useState<Entry[]>([...MOCK]);
+  const [entries, setEntries] = useState<Entry[]>(() => (isDemoMode ? [...MOCK] : []));
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>(`/api/v1/manager/accounts/daily-settlements?date=${encodeURIComponent(settlementDate)}`, { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setEntries(rows as Entry[]);
+      })
+      .catch(() => {
+        if (active) setEntries([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode, settlementDate]);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [shiftFilter, setShiftFilter] = useState('all');

@@ -1,6 +1,8 @@
 'use client';
 
 import { Download, Printer, RotateCw, ShieldCheck } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -21,6 +23,29 @@ const LOGS = MANAGER_COMMUNICATION_SAMPLE_WHATSAPP_LOGS;
 
 export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: ManagerCommunicationWhatsappLogsRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_whatsapp_logs.ui');
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [liveLogs, setLiveLogs] = useState<WaLog[]>([]);
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/communication/whatsapp-logs', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setLiveLogs(rows as WaLog[]);
+      })
+      .catch(() => {
+        if (active) setLiveLogs([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
 
   const [typeFilter, setTypeFilter] = useState('All');
   const [channelFilter, setChannelFilter] = useState('All');
@@ -37,8 +62,9 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
   }, [search]);
 
   const normalizedSearch = debouncedSearch.trim().toLowerCase();
+  const sourceLogs = isDemoMode ? LOGS : liveLogs;
   const filtered = useMemo(() => {
-    return LOGS.filter((l) => {
+    return sourceLogs.filter((l) => {
       if (typeFilter !== 'All' && l.type !== typeFilter) return false;
       if (statusFilter !== 'All' && l.status !== statusFilter) return false;
       if (channelFilter !== 'All') {
@@ -58,7 +84,7 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
       }
       return true;
     });
-  }, [typeFilter, channelFilter, statusFilter, dateFrom, dateTo, normalizedSearch, debouncedSearch]);
+  }, [typeFilter, channelFilter, statusFilter, dateFrom, dateTo, normalizedSearch, debouncedSearch, sourceLogs]);
 
   const hasActiveFilters = Boolean(
     typeFilter !== 'All' || channelFilter !== 'All' || statusFilter !== 'All' || dateFrom || dateTo || search.trim()
