@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Own state and business logic for Roles, Permissions & User Account Security (Module 04).
 import { useState, useCallback, useMemo, useEffect } from 'react';
+import { toast } from 'sonner';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
@@ -83,10 +84,13 @@ export function useSuperadminRolesPermissions() {
 
     setRoles((prev) => [...prev, newRole]);
     void createRoleApi({
-      name: newRole.name,
-      description: newRole.description.length >= 5 ? newRole.description : `${newRole.name} custom role`,
+      name: newRole.name.slice(0, 50),
+      description: (newRole.description.length >= 5 ? newRole.description : `${newRole.name} custom role`).slice(0, 200),
       ...(data.baseTemplateRoleId ? { baseRoleKey: data.baseTemplateRoleId } : {}),
-    }).catch(() => undefined);
+    }).catch((err) => {
+      setRoles((prev) => prev.filter((r) => r.id !== newRole.id));
+      toast.error(err instanceof Error ? err.message : 'Failed to create role on server');
+    });
     return { success: true, role: newRole };
   }, [roles]);
 
@@ -113,10 +117,13 @@ export function useSuperadminRolesPermissions() {
 
     setRoles((prev) => [...prev, cloned]);
     void createRoleApi({
-      name: cloned.name,
+      name: cloned.name.slice(0, 50),
       description: cloned.description.slice(0, 200),
       baseRoleKey: sourceRoleId,
-    }).catch(() => undefined);
+    }).catch((err) => {
+      setRoles((prev) => prev.filter((r) => r.id !== cloned.id));
+      toast.error(err instanceof Error ? err.message : 'Failed to duplicate role on server');
+    });
     return { success: true, role: cloned };
   }, [roles]);
 
@@ -126,7 +133,9 @@ export function useSuperadminRolesPermissions() {
       if (r.id !== roleId) return r;
       return { ...r, permissions: updatedPermissions, updatedAt: new Date().toISOString().slice(0, 10) };
     }));
-    void updateRoleMatrix({ roleKey: roleId, permissions: updatedPermissions }).catch(() => undefined);
+    void updateRoleMatrix({ roleKey: roleId, permissions: updatedPermissions }).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to save role permissions');
+    });
   }, []);
 
   // 4. Delete Custom Role

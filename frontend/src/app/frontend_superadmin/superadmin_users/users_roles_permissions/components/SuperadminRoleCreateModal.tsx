@@ -36,14 +36,20 @@ export default function SuperadminRoleCreateModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setErrorMsg('Role name is required.');
+    const trimmedName = name.trim();
+    const resolvedDesc = description.trim() || `Custom role with ${scope} scope`;
+    if (trimmedName.length < 3 || trimmedName.length > 50) {
+      setErrorMsg('Role name must be between 3 and 50 characters.');
+      return;
+    }
+    if (resolvedDesc.length < 5 || resolvedDesc.length > 200) {
+      setErrorMsg('Description must be between 5 and 200 characters.');
       return;
     }
     const res = onSubmit({
-      name: name.trim(),
+      name: trimmedName,
       roleCategory: category,
-      description: description.trim() || `Custom role with ${scope} scope`,
+      description: resolvedDesc,
       scope,
       baseTemplateRoleId: templateId,
     });
@@ -82,7 +88,7 @@ export default function SuperadminRoleCreateModal({
         <form onSubmit={handleSubmit} className="my-4 space-y-3.5 text-xs">
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Role Name *</label>
-            <input maxLength={100}
+            <input maxLength={50}
               type="text"
               required
               placeholder="e.g. Senior Shift Supervisor"
