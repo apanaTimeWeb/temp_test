@@ -161,7 +161,7 @@ export default function SuperadminPlansPricingCatalogModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto" onClick={onClose}>
       <div
         ref={modalRef}
-        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-indigo-500/30 bg-[#0c0f28] p-5 sm:p-6 shadow-2xl space-y-4"
+        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0c0f28] p-5 sm:p-6 shadow-2xl space-y-4"
         role="dialog"
         aria-modal="true"
         aria-labelledby="subscription-plan-modal-title"
@@ -170,7 +170,7 @@ export default function SuperadminPlansPricingCatalogModal({
       >
         <div className="flex items-center justify-between pb-3 border-b border-indigo-500/20">
           <div className="flex items-center gap-2">
-            <Package size={20} className="text-indigo-400" />
+            <Package size={20} className="text-indigo-600 dark:text-indigo-400" />
             <h2 id="subscription-plan-modal-title" className="text-base sm:text-lg font-bold text-slate-100">
               {editPlan ? t('COPY.EDIT_PRICING_PLAN_PREVIEW') : t('COPY.CREATE_PRICING_PLAN_PREVIEW')}
             </h2>
@@ -179,7 +179,7 @@ export default function SuperadminPlansPricingCatalogModal({
             type="button"
             onClick={onClose}
             aria-label={t('COPY.CLOSE_PRICING_PLAN_DIALOG')}
-            className="text-slate-400 hover:text-slate-200 text-sm font-bold p-1 cursor-pointer"
+            className="text-slate-600 dark:text-slate-400 hover:text-slate-200 text-sm font-bold p-1 cursor-pointer"
             data-testid="superadmin-subscriptions-subscriptions-overview-close-pricing-plan-dialog-5"
           >
             <X size={18} />
@@ -188,7 +188,7 @@ export default function SuperadminPlansPricingCatalogModal({
 
         {/* Quick Tier Presets */}
         <div className="flex items-center gap-2 pb-2">
-          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Quick Presets:</span>
+          <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Quick Presets:</span>
           <button type="button" onClick={() => applyPreset('starter')} className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25 border border-indigo-500/30">
             Starter (1 Branch)
           </button>
@@ -204,21 +204,21 @@ export default function SuperadminPlansPricingCatalogModal({
           {/* Plan Name & Pricing */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1" htmlFor="subscription-plan-name">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1" htmlFor="subscription-plan-name">
                 {t('COPY.PLAN_NAME')}
               </label>
               <input
                 id="subscription-plan-name"
                 type="text"
                 maxLength={60}
-                className="w-full rounded-xl border border-indigo-500/25 bg-slate-900/60 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-500"
+                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-500"
                 {...register('name')}
                 data-testid="superadmin-subscriptions-subscriptions-overview-subscription-plan-name-6"
               />
-              {errors.name && <p className="mt-1 text-xs text-rose-400">{translateValidationMessage(errors.name.message)}</p>}
+              {errors.name && <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{translateValidationMessage(errors.name.message)}</p>}
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1" htmlFor="subscription-plan-price">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1" htmlFor="subscription-plan-price">
                 {t('COPY.PRICE_MO')} (₹)
               </label>
               <input maxLength={30}
@@ -226,17 +226,17 @@ export default function SuperadminPlansPricingCatalogModal({
                 type="number"
                 min={0.01}
                 step="0.01"
-                className="w-full rounded-xl border border-indigo-500/25 bg-slate-900/60 px-3 py-2 text-xs text-slate-100 focus:border-indigo-500"
+                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-100 focus:border-indigo-500"
                 {...register('price', { valueAsNumber: true })}
                 data-testid="superadmin-subscriptions-subscriptions-overview-subscription-plan-price-7"
               />
-              {errors.price && <p className="mt-1 text-xs text-rose-400">{translateValidationMessage(errors.price.message)}</p>}
+              {errors.price && <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{translateValidationMessage(errors.price.message)}</p>}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1" htmlFor="subscription-plan-price-half">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1" htmlFor="subscription-plan-price-half">
                 {t('COPY.PRICE_HALF_YEARLY')} (₹)
               </label>
               <input maxLength={30}
@@ -244,13 +244,13 @@ export default function SuperadminPlansPricingCatalogModal({
                 type="number"
                 min={0}
                 step="0.01"
-                className="w-full rounded-xl border border-indigo-500/25 bg-slate-900/60 px-3 py-2 text-xs text-slate-100 focus:border-indigo-500"
+                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-100 focus:border-indigo-500"
                 {...register('priceHalfYearly', { valueAsNumber: true })}
                 data-testid="superadmin-subscriptions-subscriptions-overview-subscription-plan-price-half-10"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1" htmlFor="subscription-plan-price-annual">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1" htmlFor="subscription-plan-price-annual">
                 {t('COPY.PRICE_ANNUAL')} (₹)
               </label>
               <input maxLength={30}
@@ -258,7 +258,7 @@ export default function SuperadminPlansPricingCatalogModal({
                 type="number"
                 min={0}
                 step="0.01"
-                className="w-full rounded-xl border border-indigo-500/25 bg-slate-900/60 px-3 py-2 text-xs text-slate-100 focus:border-indigo-500"
+                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-100 focus:border-indigo-500"
                 {...register('priceAnnual', { valueAsNumber: true })}
                 data-testid="superadmin-subscriptions-subscriptions-overview-subscription-plan-price-annual-11"
               />
@@ -274,7 +274,7 @@ export default function SuperadminPlansPricingCatalogModal({
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-indigo-500/20">
             <button
               type="button"
-              className="rounded-xl border border-border/80 bg-card/80 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800/60 cursor-pointer motion-safe:transition-all"
+              className="rounded-xl border border-border/80 bg-card/80 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 cursor-pointer motion-safe:transition-all"
               onClick={onClose}
               data-testid="superadmin-subscriptions-subscriptions-overview-cancel-11"
             >

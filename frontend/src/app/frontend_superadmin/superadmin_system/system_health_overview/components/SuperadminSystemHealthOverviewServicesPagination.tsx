@@ -19,7 +19,7 @@ export function SuperadminSystemHealthOverviewServicesPagination({
   onPageSizeChange,
 }: PaginationProps) {
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 border-t border-border/80 bg-slate-900/40 text-xs text-slate-400">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 border-t border-border/80 bg-white/40 dark:bg-slate-900/40 text-xs text-slate-600 dark:text-slate-400">
       <div className="flex items-center gap-3">
         <span>
           {totalItems === 0
@@ -31,7 +31,7 @@ export function SuperadminSystemHealthOverviewServicesPagination({
           <select
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="rounded-lg border border-border/80 bg-slate-900 px-2 py-0.5 text-xs text-slate-300 focus:outline-none cursor-pointer"
+            className="rounded-lg border border-border/80 bg-white dark:bg-slate-900 px-2 py-0.5 text-xs text-slate-700 dark:text-slate-300 focus:outline-none cursor-pointer"
           >
             <option value={5}>5</option>
             <option value={10}>10</option>
@@ -58,7 +58,7 @@ export function SuperadminSystemHealthOverviewServicesPagination({
               type="button"
               onClick={() => onPageChange(idx)}
               className={`w-7 h-7 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
-                page === idx ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                page === idx ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
               {idx + 1}

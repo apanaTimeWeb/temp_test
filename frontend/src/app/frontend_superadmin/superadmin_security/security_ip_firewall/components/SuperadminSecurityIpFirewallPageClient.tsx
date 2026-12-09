@@ -107,14 +107,14 @@ export default function SuperadminSecurityIpFirewallPageClient() {
 
       {/* Notice Callout */}
       <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200 backdrop-blur-md" role="status">
-        <AlertCircle size={18} className="mt-0.5 shrink-0 text-amber-400" aria-hidden="true" />
+        <AlertCircle size={18} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
         <p className="min-w-0 flex-1 leading-relaxed">
           {tCopy("COPY.SECURITY_POLICIES_SESSIONS_API_KEY_PREFIXES_FIREWALL_RULES_AND_THREAT_ROWS_ARE_SAMPLE_PREVIEW_DATA_THIS_SCREEN_DOES_NOT_ENFORCE_POLICIES_OR_TERMINATE_SESSIONS_WITHOUT_VERIFIED_HOST_SECURITY_API_CONTRACTS")}
         </p>
       </div>
 
       {/* Hero Header */}
-      <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-950/80 via-[#0a0d22] to-[#060810] p-5 sm:p-6 shadow-xl backdrop-blur-md">
+      <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-50/80 dark:from-indigo-950/80 via-white dark:via-[#0a0d22] to-slate-50 dark:to-[#060810] p-5 sm:p-6 shadow-xl backdrop-blur-md">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-3">
@@ -129,18 +129,18 @@ export default function SuperadminSecurityIpFirewallPageClient() {
                 Firewall Filtering Active
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-400 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
               Network perimeter filtering, CIDR whitelisting, and automated brute-force IP quarantine across global reverse proxies.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-bold text-rose-300">
-              <AlertCircle size={15} className="text-rose-400" aria-hidden="true" />
+              <AlertCircle size={15} className="text-rose-600 dark:text-rose-400" aria-hidden="true" />
               <span>{tCopy("COPY.CRITICAL_ZONE_SUPERADMIN_ONLY")}</span>
             </div>
             <div className="flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-2 text-xs font-bold text-indigo-300">
-              <Globe size={15} className="text-indigo-400" aria-hidden="true" />
+              <Globe size={15} className="text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
               <span>{SUPERADMIN_SECURITY_IP_RULES.length} IP Rules Active</span>
             </div>
           </div>
@@ -149,54 +149,54 @@ export default function SuperadminSecurityIpFirewallPageClient() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl border border-purple-500/20 bg-gradient-to-b from-[#1b0d2d]/80 to-[#0a0d24]/95 p-5 shadow-xl backdrop-blur-md hover:border-purple-500/40 motion-safe:transition-all">
+        <div className="rounded-2xl border border-purple-500/20 bg-gradient-to-b from-white dark:from-[#1b0d2d]/80 to-slate-50 dark:to-[#0a0d24]/95 p-5 shadow-xl backdrop-blur-md hover:border-purple-500/40 motion-safe:transition-all">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total IP Rules</span>
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Total IP Rules</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-purple-500/30 bg-purple-500/15 text-purple-400 shadow-inner">
               <Globe size={18} />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-purple-400 tabular-nums">{SUPERADMIN_SECURITY_IP_RULES.length}</div>
-          <div className="text-[11px] text-slate-400 mt-1">Configured subnets & CIDRs</div>
+          <div className="text-3xl font-extrabold text-purple-600 dark:text-purple-400 tabular-nums">{SUPERADMIN_SECURITY_IP_RULES.length}</div>
+          <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Configured subnets & CIDRs</div>
         </div>
 
-        <div className="rounded-2xl border border-rose-500/20 bg-gradient-to-b from-[#220a14]/80 to-[#0a0d24]/95 p-5 shadow-xl backdrop-blur-md hover:border-rose-500/40 motion-safe:transition-all">
+        <div className="rounded-2xl border border-rose-500/20 bg-gradient-to-b from-white dark:from-[#220a14]/80 to-slate-50 dark:to-[#0a0d24]/95 p-5 shadow-xl backdrop-blur-md hover:border-rose-500/40 motion-safe:transition-all">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Blocked CIDRs</span>
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Blocked CIDRs</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/15 text-rose-400 shadow-inner">
               <Ban size={18} />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-rose-400 tabular-nums">{blockedCount}</div>
-          <div className="text-[11px] text-slate-400 mt-1">Zero-tolerance ingress drop</div>
+          <div className="text-3xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">{blockedCount}</div>
+          <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Zero-tolerance ingress drop</div>
         </div>
 
-        <div className="rounded-2xl border border-emerald-500/20 bg-gradient-to-b from-[#06201a]/80 to-[#0a0d24]/95 p-5 shadow-xl backdrop-blur-md hover:border-emerald-500/40 motion-safe:transition-all">
+        <div className="rounded-2xl border border-emerald-500/20 bg-gradient-to-b from-white dark:from-[#06201a]/80 to-slate-50 dark:to-[#0a0d24]/95 p-5 shadow-xl backdrop-blur-md hover:border-emerald-500/40 motion-safe:transition-all">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Allowed Networks</span>
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Allowed Networks</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400 shadow-inner">
               <ShieldCheck size={18} />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-emerald-400 tabular-nums">{allowedCount}</div>
-          <div className="text-[11px] text-slate-400 mt-1">Trusted HQ & branch gateways</div>
+          <div className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">{allowedCount}</div>
+          <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Trusted HQ & branch gateways</div>
         </div>
 
-        <div className="rounded-2xl border border-amber-500/20 bg-gradient-to-b from-[#241306]/80 to-[#0a0d24]/95 p-5 shadow-xl backdrop-blur-md hover:border-amber-500/40 motion-safe:transition-all">
+        <div className="rounded-2xl border border-amber-500/20 bg-gradient-to-b from-white dark:from-[#241306]/80 to-slate-50 dark:to-[#0a0d24]/95 p-5 shadow-xl backdrop-blur-md hover:border-amber-500/40 motion-safe:transition-all">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Edge Filtering</span>
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Edge Filtering</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/15 text-amber-400 shadow-inner">
               <Flame size={18} />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-amber-400 tabular-nums">Enforcing</div>
-          <div className="text-[11px] text-slate-400 mt-1">Edge firewall sync verified</div>
+          <div className="text-3xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">Enforcing</div>
+          <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Edge firewall sync verified</div>
         </div>
       </div>
 
       {/* Content */}
       <div
-        className="rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-[#0c0f2b] via-[#090b20] to-[#060818] shadow-2xl overflow-hidden backdrop-blur-xl min-h-[420px] flex flex-col"
+        className="rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0c0f2b] via-white dark:via-[#090b20] to-slate-50 dark:to-[#060818] shadow-2xl overflow-hidden backdrop-blur-xl min-h-[420px] flex flex-col"
         aria-label="IP Firewall Settings"
         tabIndex={0}
       >

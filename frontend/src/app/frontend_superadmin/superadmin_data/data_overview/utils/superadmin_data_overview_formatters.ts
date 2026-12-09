@@ -23,17 +23,17 @@ export function getStatusBadgeVariant(status: string): { bg: string; text: strin
     case 'OPTIMAL':
     case 'COMPLIANT':
     case 'VERIFIED_100_PERCENT':
-      return { bg: 'bg-emerald-500/10', text: 'text-emerald-400', label: 'Verified / Compliant' };
+      return { bg: 'bg-emerald-500/10', text: 'text-emerald-600 dark:text-emerald-400', label: 'Verified / Compliant' };
     case 'IN_PROGRESS':
-      return { bg: 'bg-amber-500/10', text: 'text-amber-400', label: 'In Progress' };
+      return { bg: 'bg-amber-500/10', text: 'text-amber-600 dark:text-amber-400', label: 'In Progress' };
     case 'DEGRADED':
     case 'WARNING':
-      return { bg: 'bg-amber-500/15', text: 'text-amber-300', label: 'Attention' };
+      return { bg: 'bg-amber-500/15', text: 'text-amber-700 dark:text-amber-300', label: 'Attention' };
     case 'BREACHED':
     case 'FAILED':
     case 'ATTENTION_REQUIRED':
-      return { bg: 'bg-rose-500/10', text: 'text-rose-400', label: 'Breached / Action Required' };
+      return { bg: 'bg-rose-500/10', text: 'text-rose-600 dark:text-rose-400', label: 'Breached / Action Required' };
     default:
-      return { bg: 'bg-neutral-800', text: 'text-neutral-400', label: status };
+      return { bg: 'bg-slate-100 dark:bg-neutral-800', text: 'text-slate-600 dark:text-neutral-400', label: status };
   }
 }

@@ -46,7 +46,7 @@ export default function SuperadminSystemHealthOverviewRestartModal({
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in motion-safe:duration-200">
-      <div className="relative w-full max-w-md rounded-2xl border border-amber-500/40 bg-[#0c1022] p-6 shadow-2xl text-slate-100 flex flex-col">
+      <div className="relative w-full max-w-md rounded-2xl border border-amber-500/40 bg-white dark:bg-[#0c1022] p-6 shadow-2xl text-slate-100 flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border/80">
           <div className="flex items-center gap-3">
@@ -55,14 +55,14 @@ export default function SuperadminSystemHealthOverviewRestartModal({
             </div>
             <div>
               <h2 className="text-base font-bold text-slate-100">Restart Microservice</h2>
-              <p className="text-xs text-slate-400">Initiate graceful rolling restart</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">Initiate graceful rolling restart</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             disabled={restarting}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -70,12 +70,12 @@ export default function SuperadminSystemHealthOverviewRestartModal({
         </div>
 
         {/* Content */}
-        <div className="py-4 space-y-3 text-xs text-slate-300">
+        <div className="py-4 space-y-3 text-xs text-slate-700 dark:text-slate-300">
           <p>
-            Are you sure you want to gracefully restart <strong className="text-white">{service.name}</strong> on instance <span className="font-mono text-emerald-400">{service.node}</span>?
+            Are you sure you want to gracefully restart <strong className="text-slate-900 dark:text-white">{service.name}</strong> on instance <span className="font-mono text-emerald-600 dark:text-emerald-400">{service.node}</span>?
           </p>
           <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-200/90 space-y-1">
-            <p className="font-semibold text-amber-300">Rolling Reload Policy:</p>
+            <p className="font-semibold text-amber-700 dark:text-amber-300">Rolling Reload Policy:</p>
             <p className="text-[11px]">
               Active requests will drain naturally over 5 seconds while traffic routes to warm peer replicas.
             </p>
@@ -88,7 +88,7 @@ export default function SuperadminSystemHealthOverviewRestartModal({
             type="button"
             onClick={onClose}
             disabled={restarting}
-            className="px-3.5 py-1.5 rounded-xl border border-border/80 hover:bg-slate-800 text-slate-300 text-xs font-semibold motion-safe:transition-all cursor-pointer"
+            className="px-3.5 py-1.5 rounded-xl border border-border/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold motion-safe:transition-all cursor-pointer"
           >
             Cancel
           </button>

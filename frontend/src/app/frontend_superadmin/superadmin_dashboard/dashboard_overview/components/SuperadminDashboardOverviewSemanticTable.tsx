@@ -45,7 +45,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
       {/* Search Filter Toolbar */}
       <div className="flex items-center justify-end border-b border-border p-3 sm:p-4 bg-card/60">
         <label className="relative flex items-center text-sm text-secondary">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-indigo-400 pointer-events-none z-10" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-indigo-600 dark:text-indigo-400 pointer-events-none z-10" />
           <span className="sr-only">{tCopy('COPY.TABLE_FILTER_ROWS')}</span>
           <input maxLength={100}
             type="search"
@@ -85,7 +85,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
                   key={field}
                   scope="col"
                   aria-sort={canSort ? ariaSort : undefined}
-                  className={`border-b border-border px-4 py-3.5 font-semibold text-xs uppercase tracking-wider text-slate-300 ${getColumnWidthClass(column.width, column.minWidth, field)}`}
+                  className={`border-b border-border px-4 py-3.5 font-semibold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 ${getColumnWidthClass(column.width, column.minWidth, field)}`}
                 >
                   {canSort ? (
                     <button
@@ -99,7 +99,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
                       data-testid={`superadmin-dashboard-dashboard-semantic-table-table-sort-by-2-${String(field)}`}
                     >
                       <span>{column.headerName ?? field}</span>
-                      <span className="text-indigo-400 font-bold">{sort?.field === field ? (sort.direction === 'asc' ? ' ↑' : ' ↓') : ''}</span>
+                      <span className="text-indigo-600 dark:text-indigo-400 font-bold">{sort?.field === field ? (sort.direction === 'asc' ? ' ↑' : ' ↓') : ''}</span>
                     </button>
                   ) : (
                     column.headerName ?? field

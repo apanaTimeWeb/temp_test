@@ -61,11 +61,11 @@ export function SuperadminUsageQuotaRequestsTable({
     return requests.slice(page * pageSize, (page + 1) * pageSize);
   }, [requests, page, pageSize]);
   return (
-    <div className="rounded-2xl border border-indigo-500/25 bg-[#0a0d24]/90 overflow-hidden shadow-2xl backdrop-blur-xl">
+    <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0a0d24]/90 overflow-hidden shadow-2xl backdrop-blur-xl">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="border-b border-indigo-500/20 bg-[#060818]/90 text-slate-400 uppercase tracking-wider font-bold">
+            <tr className="border-b border-indigo-500/20 bg-white dark:bg-[#060818]/90 text-slate-600 dark:text-slate-400 uppercase tracking-wider font-bold">
               <th className="py-3.5 px-4 whitespace-nowrap">Library & Plan</th>
               <th className="py-3.5 px-4 whitespace-nowrap">Resource Type</th>
               <th className="py-3.5 px-4 whitespace-nowrap">Current → Requested</th>
@@ -85,11 +85,11 @@ export function SuperadminUsageQuotaRequestsTable({
                 <tr key={req.id} className="hover:bg-indigo-500/[0.06] transition-colors group">
                   {/* Library & Plan */}
                   <td className="py-3.5 px-4">
-                    <div className="font-bold text-white group-hover:text-amber-300 transition-colors">
+                    <div className="font-bold text-slate-900 dark:text-white group-hover:text-amber-300 transition-colors">
                       {req.libraryName}
                     </div>
-                    <div className="text-[10px] text-slate-400 mt-0.5 flex items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-indigo-500/25">
+                    <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
+                      <span className="px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-indigo-500/25">
                         {req.planName}
                       </span>
                     </div>
@@ -108,40 +108,40 @@ export function SuperadminUsageQuotaRequestsTable({
                   {/* Current vs Requested Limit */}
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     <div className="flex items-center gap-2 font-mono">
-                      <span className="text-slate-400 font-semibold">
+                      <span className="text-slate-600 dark:text-slate-400 font-semibold">
                         {req.currentLimit} {req.unit}
                       </span>
                       <ArrowRight className="h-3 w-3 text-slate-500" />
-                      <span className="text-emerald-400 font-bold">
+                      <span className="text-emerald-600 dark:text-emerald-400 font-bold">
                         {req.requestedLimit} {req.unit}
                       </span>
                     </div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">
+                    <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">
                       Used: {req.currentUsage} / {req.currentLimit}
                     </div>
                   </td>
 
                   {/* Business Justification */}
                   <td className="py-3.5 px-4 min-w-[220px] max-w-[320px]">
-                    <p className="text-slate-300 line-clamp-2 leading-relaxed">
+                    <p className="text-slate-700 dark:text-slate-300 line-clamp-2 leading-relaxed">
                       {req.businessJustification}
                     </p>
                     {req.reviewNotes && (
-                      <p className="text-[10px] text-emerald-400 mt-1 flex items-center gap-1">
+                      <p className="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1">
                         <CheckCircle2 className="h-2.5 w-2.5" /> {req.reviewNotes}
                       </p>
                     )}
                     {req.rejectionReason && (
-                      <p className="text-[10px] text-rose-400 mt-1 flex items-center gap-1">
+                      <p className="text-[10px] text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1">
                         <XCircle className="h-2.5 w-2.5" /> {req.rejectionReason}
                       </p>
                     )}
                   </td>
 
                   {/* Submitted By */}
-                  <td className="py-3.5 px-4 whitespace-nowrap text-slate-300">
-                    <div className="font-semibold text-white">{req.submittedBy.name}</div>
-                    <div className="text-[10px] text-slate-400">{req.submittedBy.role}</div>
+                  <td className="py-3.5 px-4 whitespace-nowrap text-slate-700 dark:text-slate-300">
+                    <div className="font-semibold text-slate-900 dark:text-white">{req.submittedBy.name}</div>
+                    <div className="text-[10px] text-slate-600 dark:text-slate-400">{req.submittedBy.role}</div>
                   </td>
 
                   {/* Status Badge */}
@@ -174,7 +174,7 @@ export function SuperadminUsageQuotaRequestsTable({
                         </button>
                       </div>
                     ) : (
-                      <span className="text-[11px] text-slate-400 italic">Resolved</span>
+                      <span className="text-[11px] text-slate-600 dark:text-slate-400 italic">Resolved</span>
                     )}
                   </td>
                 </tr>

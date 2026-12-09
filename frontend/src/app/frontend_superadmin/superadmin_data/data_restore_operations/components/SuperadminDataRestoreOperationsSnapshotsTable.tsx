@@ -104,7 +104,7 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
 
           {/* Search input */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input maxLength={100}
               type="text"
               value={searchQuery}
@@ -143,7 +143,7 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
                       <span className="font-semibold text-slate-900 dark:text-white">
                         {s.snapshotNumber}
                       </span>
-                      <span className="text-[10px] text-slate-400 block font-mono">
+                      <span className="text-[10px] text-slate-600 dark:text-slate-400 block font-mono">
                         {s.metadata.databaseVersion}
                       </span>
                     </div>

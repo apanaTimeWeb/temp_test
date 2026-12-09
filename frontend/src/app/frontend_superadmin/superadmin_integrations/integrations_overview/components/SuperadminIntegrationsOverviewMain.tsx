@@ -95,11 +95,11 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
   return (
     <div className="space-y-6" data-testid="superadmin-integrations-main">
       {/* ── Hero Header: Cyber-Luxury Dark Theme ── */}
-      <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-[#180a2b]/90 via-[#0a0d24] to-[#060810] p-5 sm:p-6 shadow-xl relative overflow-hidden">
+      <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-white dark:from-[#180a2b]/90 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#060810] p-5 sm:p-6 shadow-xl relative overflow-hidden">
         <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-purple-500/10 blur-2xl" />
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
           <div className="flex items-start sm:items-center gap-3.5">
-            <div className="p-3 rounded-2xl bg-gradient-to-br from-purple-500/20 to-indigo-500/20 text-purple-300 border border-purple-500/30 shadow-inner shrink-0">
+            <div className="p-3 rounded-2xl bg-gradient-to-br from-purple-500/20 to-indigo-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 shadow-inner shrink-0">
               <Cable size={26} strokeWidth={2.2} />
             </div>
             <div>
@@ -111,7 +111,7 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
                   SaaS Enterprise Hub
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
                 Control payment gateways, SMS, WhatsApp, Email, Cloud Storage, Barcode/QR, Biometrics, Webhooks & API keys.
               </p>
             </div>
@@ -119,7 +119,7 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
 
           {/* Secondary Navigation Top Tab Bar */}
           <div
-            className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-900/90 border border-indigo-500/25 backdrop-blur-md shadow-lg overflow-x-auto shrink-0"
+            className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/25 backdrop-blur-md shadow-lg overflow-x-auto shrink-0"
             role="tablist"
           >
             {[
@@ -141,7 +141,7 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl motion-safe:transition-all cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold shadow-md shadow-indigo-500/25'
-                      : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/60'
                   }`}
                 >
                   <Icon size={14} />
@@ -172,7 +172,7 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
 
       {/* ── Provider Cost Protection Banner ── */}
       <div className="flex items-center gap-2 rounded-xl border border-purple-500/30 bg-purple-500/10 px-3.5 py-2 text-xs font-medium text-purple-200">
-        <ShieldCheck className="h-4 w-4 text-purple-400 shrink-0" />
+        <ShieldCheck className="h-4 w-4 text-purple-600 dark:text-purple-400 shrink-0" />
         <span><strong>Provider Cost Protection:</strong> Server API gateways (Meta WhatsApp Cloud API, MSG91 SMS, Twilio) charge per outbound message to platform provider billing. Automated 1x single dispatches are reserved for critical events; tenant duplicate alerts utilize free client channels.</span>
       </div>
 

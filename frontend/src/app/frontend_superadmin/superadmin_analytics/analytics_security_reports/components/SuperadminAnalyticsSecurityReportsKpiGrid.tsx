@@ -27,10 +27,10 @@ export function SuperadminAnalyticsSecurityReportsKpiGrid({ kpis }: Props) {
       value: formatSecurityNumber(data.totalLogins),
       subtitle: 'Authenticated sessions',
       icon: ShieldCheck,
-      cardBg: 'bg-gradient-to-br from-[#061e14]/95 via-[#061810]/90 to-[#0a2e1d]/85 border-emerald-500/30 hover:border-emerald-400/50 shadow-emerald-950/40',
+      cardBg: 'bg-gradient-to-br from-white dark:from-[#061e14]/95 via-white dark:via-[#061810]/90 to-slate-50 dark:to-[#0a2e1d]/85 border-emerald-500/30 hover:border-emerald-400/50 shadow-slate-200/60 dark:shadow-emerald-950/40',
       iconStyle: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400 shadow-emerald-500/20',
       blurColor: 'bg-emerald-500/15',
-      valueColor: 'text-emerald-300',
+      valueColor: 'text-emerald-700 dark:text-emerald-300',
       badgeStyle: 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
       dotColor: 'bg-emerald-400',
     },
@@ -39,10 +39,10 @@ export function SuperadminAnalyticsSecurityReportsKpiGrid({ kpis }: Props) {
       value: formatSecurityNumber(data.failedLogins),
       subtitle: 'Auth rejections logged',
       icon: ShieldAlert,
-      cardBg: 'bg-gradient-to-br from-[#1c1408]/95 via-[#1c1408]/90 to-[#2c200c]/85 border-amber-500/30 hover:border-amber-400/50 shadow-amber-950/40',
+      cardBg: 'bg-gradient-to-br from-white dark:from-[#1c1408]/95 via-white dark:via-[#1c1408]/90 to-slate-50 dark:to-[#2c200c]/85 border-amber-500/30 hover:border-amber-400/50 shadow-slate-200/60 dark:shadow-amber-950/40',
       iconStyle: 'bg-amber-500/20 border-amber-500/40 text-amber-400 shadow-amber-500/20',
       blurColor: 'bg-amber-500/15',
-      valueColor: 'text-amber-300',
+      valueColor: 'text-amber-700 dark:text-amber-300',
       badgeStyle: 'text-amber-300 bg-amber-500/15 border-amber-500/30',
       dotColor: 'bg-amber-400',
     },
@@ -51,10 +51,10 @@ export function SuperadminAnalyticsSecurityReportsKpiGrid({ kpis }: Props) {
       value: formatSecurityNumber(data.lockedAccounts),
       subtitle: 'Security lockouts',
       icon: Lock,
-      cardBg: 'bg-gradient-to-br from-[#1c0810]/95 via-[#1c0810]/90 to-[#2c0c1a]/85 border-rose-500/30 hover:border-rose-400/50 shadow-rose-950/40',
+      cardBg: 'bg-gradient-to-br from-white dark:from-[#1c0810]/95 via-white dark:via-[#1c0810]/90 to-slate-50 dark:to-[#2c0c1a]/85 border-rose-500/30 hover:border-rose-400/50 shadow-slate-200/60 dark:shadow-rose-950/40',
       iconStyle: 'bg-rose-500/20 border-rose-500/40 text-rose-400 shadow-rose-500/20',
       blurColor: 'bg-rose-500/15',
-      valueColor: 'text-rose-300',
+      valueColor: 'text-rose-700 dark:text-rose-300',
       badgeStyle: 'text-rose-300 bg-rose-500/15 border-rose-500/30',
       dotColor: 'bg-rose-400 motion-safe:animate-pulse',
     },
@@ -63,7 +63,7 @@ export function SuperadminAnalyticsSecurityReportsKpiGrid({ kpis }: Props) {
       value: formatSecurityNumber(data.permissionChanges),
       subtitle: 'Role & privilege shifts',
       icon: UserCog,
-      cardBg: 'bg-gradient-to-br from-[#0e0c28]/95 via-[#0a0920]/90 to-[#1a1444]/85 border-indigo-500/30 hover:border-indigo-400/50 shadow-indigo-950/40',
+      cardBg: 'bg-gradient-to-br from-white dark:from-[#0e0c28]/95 via-white dark:via-[#0a0920]/90 to-slate-50 dark:to-[#1a1444]/85 border-indigo-500/30 hover:border-indigo-400/50 shadow-slate-200/60 dark:shadow-indigo-950/40',
       iconStyle: 'bg-indigo-500/20 border-indigo-500/40 text-indigo-400 shadow-indigo-500/20',
       blurColor: 'bg-indigo-500/15',
       valueColor: 'text-indigo-200',
@@ -75,7 +75,7 @@ export function SuperadminAnalyticsSecurityReportsKpiGrid({ kpis }: Props) {
       value: formatSecurityNumber(data.dataExports),
       subtitle: 'Tenant extractions',
       icon: DownloadCloud,
-      cardBg: 'bg-gradient-to-br from-[#0c0f2a]/95 via-[#090d24]/90 to-[#141a45]/85 border-sky-500/30 hover:border-sky-400/50 shadow-sky-950/40',
+      cardBg: 'bg-gradient-to-br from-white dark:from-[#0c0f2a]/95 via-white dark:via-[#090d24]/90 to-slate-50 dark:to-[#141a45]/85 border-sky-500/30 hover:border-sky-400/50 shadow-slate-200/60 dark:shadow-sky-950/40',
       iconStyle: 'bg-sky-500/20 border-sky-500/40 text-sky-400 shadow-sky-500/20',
       blurColor: 'bg-sky-500/15',
       valueColor: 'text-sky-200',
@@ -87,10 +87,10 @@ export function SuperadminAnalyticsSecurityReportsKpiGrid({ kpis }: Props) {
       value: formatSecurityNumber(data.suspiciousActivities),
       subtitle: 'Flagged IP anomalies',
       icon: AlertTriangle,
-      cardBg: 'bg-gradient-to-br from-[#20080e]/95 via-[#18050a]/90 to-[#320c15]/85 border-rose-500/35 hover:border-rose-400/55 shadow-rose-950/50',
+      cardBg: 'bg-gradient-to-br from-white dark:from-[#20080e]/95 via-white dark:via-[#18050a]/90 to-[#320c15]/85 border-rose-500/35 hover:border-rose-400/55 shadow-slate-200/60 dark:shadow-rose-950/50',
       iconStyle: 'bg-rose-500/20 border-rose-500/40 text-rose-400 shadow-rose-500/20',
       blurColor: 'bg-rose-500/15',
-      valueColor: 'text-rose-300',
+      valueColor: 'text-rose-700 dark:text-rose-300',
       badgeStyle: 'text-rose-300 bg-rose-500/15 border-rose-500/30',
       dotColor: 'bg-rose-400 motion-safe:animate-pulse',
     },
@@ -110,7 +110,7 @@ export function SuperadminAnalyticsSecurityReportsKpiGrid({ kpis }: Props) {
           >
             <div className={`pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full blur-xl motion-safe:transition-all motion-safe:duration-500 group-hover:scale-125 ${card.blurColor}`} />
             <div className="relative flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                 {card.title}
               </span>
               <div className={`p-2 rounded-xl border shrink-0 transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md ${card.iconStyle}`}>

@@ -136,18 +136,18 @@ export default function SuperadminSystemHealthOverviewServicesTable() {
 
   return (
     <>
-      <div className="rounded-2xl border border-emerald-500/25 bg-gradient-to-b from-[#0b0e24] via-slate-900/90 to-[#080b1a] shadow-xl overflow-hidden mb-6">
-        <div className="flex flex-col gap-4 p-5 sm:p-6 border-b border-border/80 bg-slate-900/50">
+      <div className="rounded-2xl border border-emerald-500/25 bg-gradient-to-b from-white dark:from-[#0b0e24] via-white dark:via-slate-900/90 to-slate-50 dark:to-[#080b1a] shadow-xl overflow-hidden mb-6">
+        <div className="flex flex-col gap-4 p-5 sm:p-6 border-b border-border/80 bg-white/50 dark:bg-slate-900/50">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-bold text-slate-100 flex items-center gap-2.5">
-                <Server size={20} className="text-emerald-400" />
+                <Server size={20} className="text-emerald-600 dark:text-emerald-400" />
                 <span>Core Microservices & Server Telemetry</span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
                   {services.filter((s) => s.status === 'Healthy').length}/{services.length} Healthy
                 </span>
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                 Real-time heartbeat probes, memory allocation & latency benchmarks across AWS ap-south-1 nodes
               </p>
             </div>
@@ -178,7 +178,7 @@ export default function SuperadminSystemHealthOverviewServicesTable() {
                   className={`px-3 py-1.5 rounded-xl font-medium whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                     active
                       ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 shadow-sm'
-                      : 'border border-slate-800 bg-slate-900/40 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                      : 'border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/40 text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
                   }`}
                 >
                   {cat} <span className="text-[10px] opacity-70 ml-1">({count})</span>
@@ -189,7 +189,7 @@ export default function SuperadminSystemHealthOverviewServicesTable() {
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-border/40">
             <div className="relative flex-1 sm:max-w-xs">
-              <Search size={14} className="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search size={14} className="text-slate-600 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input maxLength={100}
                 type="search"
                 value={search}
@@ -198,12 +198,12 @@ export default function SuperadminSystemHealthOverviewServicesTable() {
                   setPage(0);
                 }}
                 placeholder="Search service, cluster node, or tag..."
-                className="w-full rounded-xl border border-emerald-500/25 bg-slate-900/80 pl-9 pr-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:border-emerald-400 focus:outline-none transition-colors"
+                className="w-full rounded-xl border border-emerald-500/25 bg-white/80 dark:bg-slate-900/80 pl-9 pr-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:border-emerald-400 focus:outline-none transition-colors"
               />
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1.5 text-xs text-slate-400">
+              <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
                 <Filter size={13} />
                 <span>Status:</span>
               </div>
@@ -213,7 +213,7 @@ export default function SuperadminSystemHealthOverviewServicesTable() {
                   setStatusFilter(e.target.value);
                   setPage(0);
                 }}
-                className="rounded-xl border border-emerald-500/25 bg-slate-900/80 px-3 py-1.5 text-xs text-slate-200 focus:border-emerald-400 focus:outline-none cursor-pointer"
+                className="rounded-xl border border-emerald-500/25 bg-white/80 dark:bg-slate-900/80 px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:border-emerald-400 focus:outline-none cursor-pointer"
               >
                 <option value="All">All Statuses ({services.length})</option>
                 <option value="Healthy">Healthy ({services.filter((s) => s.status === 'Healthy').length})</option>
@@ -226,7 +226,7 @@ export default function SuperadminSystemHealthOverviewServicesTable() {
 
         <div className="overflow-x-auto w-full">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-slate-900/90 text-slate-400 uppercase tracking-wider font-semibold border-b border-border/80">
+            <thead className="bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold border-b border-border/80">
               <tr>
                 <th className="px-5 py-3.5">Service Name & Layer</th>
                 <th className="px-5 py-3.5">Cluster Instance</th>
@@ -237,11 +237,11 @@ export default function SuperadminSystemHealthOverviewServicesTable() {
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/40 text-slate-200">
+            <tbody className="divide-y divide-border/40 text-slate-800 dark:text-slate-200">
               {paginatedNodes.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-5 py-12 text-center text-slate-400">
-                    <p className="text-sm font-semibold text-slate-300">No services match the active filter</p>
+                  <td colSpan={7} className="px-5 py-12 text-center text-slate-600 dark:text-slate-400">
+                    <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">No services match the active filter</p>
                     <p className="text-xs text-slate-500 mt-1">Try resetting your search query or category filter</p>
                   </td>
                 </tr>

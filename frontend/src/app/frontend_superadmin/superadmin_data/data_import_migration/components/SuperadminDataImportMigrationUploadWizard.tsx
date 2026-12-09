@@ -143,7 +143,7 @@ export function SuperadminDataImportMigrationUploadWizard({
                   <span className="text-xs font-semibold text-slate-900 dark:text-white">
                     {selectedFile.name}
                   </span>
-                  <span className="text-[11px] text-slate-400 block">
+                  <span className="text-[11px] text-slate-600 dark:text-slate-400 block">
                     {(selectedFile.size / 1024).toFixed(1)} KB — Ready for validation
                   </span>
                 </div>
@@ -152,7 +152,7 @@ export function SuperadminDataImportMigrationUploadWizard({
                   <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
                     Click to browse or drop migration file here
                   </span>
-                  <span className="text-[11px] text-slate-400 block mt-0.5">
+                  <span className="text-[11px] text-slate-600 dark:text-slate-400 block mt-0.5">
                     Supported: Excel (.xlsx), CSV, JSON, Koha MARC21 (.mrc)
                   </span>
                 </div>
@@ -176,7 +176,7 @@ export function SuperadminDataImportMigrationUploadWizard({
             disabled={!selectedFile || isValidating}
             className="group inline-flex items-center gap-2.5 px-5 py-2.5 text-xs font-extrabold text-white bg-gradient-to-r from-amber-600 via-orange-500 to-amber-600 hover:from-amber-500 hover:to-orange-400 disabled:opacity-50 rounded-xl shadow-lg shadow-amber-600/30 hover:shadow-amber-500/50 hover:scale-[1.02] active:scale-[0.97] motion-safe:transition-all motion-safe:duration-300 cursor-pointer"
           >
-            <span className="p-1 rounded-md bg-white/20 text-white border border-white/30 group-hover:scale-110 transition-transform">
+            <span className="p-1 rounded-md bg-white/20 text-slate-900 dark:text-white border border-white/30 group-hover:scale-110 transition-transform">
               <Play className="w-3.5 h-3.5 fill-current" />
             </span>
             <span>{isValidating ? 'Validating Dry Run...' : 'Run Pre-flight Dry Run'}</span>

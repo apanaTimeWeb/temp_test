@@ -37,7 +37,7 @@ export function SuperadminDataOverviewStorageBreakdown({ storage }: SuperadminDa
       </div>
 
       {/* Multi-segment visual bar */}
-      <div className="w-full h-3 rounded-full bg-neutral-800 overflow-hidden flex">
+      <div className="w-full h-3 rounded-full bg-slate-100 dark:bg-neutral-800 overflow-hidden flex">
         {storage.map((item) => {
           const swatchClass = STORAGE_SWATCH_CLASS_BY_HEX[item.colorHex.toLowerCase()] ?? 'sa-swatch-default';
           const widthClass = `sa-w-${Math.max(0, Math.min(100, Math.round(item.percentage)))}`;
@@ -56,7 +56,7 @@ export function SuperadminDataOverviewStorageBreakdown({ storage }: SuperadminDa
         {storage.map((item) => {
           const swatchClass = STORAGE_SWATCH_CLASS_BY_HEX[item.colorHex.toLowerCase()] ?? 'sa-swatch-default';
           return (
-            <div key={item.category} className="p-3 rounded-lg bg-neutral-900/40 border border-border/50">
+            <div key={item.category} className="p-3 rounded-lg bg-white/40 dark:bg-neutral-900/40 border border-border/50">
               <div className="flex items-center gap-2">
                 <span className={`w-2.5 h-2.5 rounded-full ${swatchClass}`} />
                 <span className="text-xs font-semibold text-foreground truncate">{item.category}</span>

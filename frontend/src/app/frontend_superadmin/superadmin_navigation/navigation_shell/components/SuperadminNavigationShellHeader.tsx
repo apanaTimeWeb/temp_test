@@ -144,10 +144,10 @@ export default function SuperadminNavigationShellHeader({ onMenuClick, menuExpan
           aria-label={t('COPY.OPEN_COMMAND_PALETTE')}
           data-testid="superadmin-navigation-header-open-command-palette-2"
         >
-          <Search size={15} aria-hidden="true" className="text-slate-400 group-hover:text-indigo-400 motion-safe:transition-colors shrink-0" />
-          <span className="sa-command-palette-trigger-label text-xs text-slate-400 w-full truncate">{t('COPY.SEARCH_OR_JUMP_TO')}</span>
-          <span className="sa-command-palette-trigger-shortcut absolute right-2.5 top-1/2 -translate-y-1/2 hidden md:flex items-center gap-1 bg-white/[0.06] border border-white/10 rounded px-1.5 py-0.5 pointer-events-none">
-            <span className="text-[10px] font-semibold text-slate-400">Ctrl K</span>
+          <Search size={15} aria-hidden="true" className="text-slate-600 dark:text-slate-400 group-hover:text-indigo-400 motion-safe:transition-colors shrink-0" />
+          <span className="sa-command-palette-trigger-label text-xs text-slate-600 dark:text-slate-400 w-full truncate">{t('COPY.SEARCH_OR_JUMP_TO')}</span>
+          <span className="sa-command-palette-trigger-shortcut absolute right-2.5 top-1/2 -translate-y-1/2 hidden md:flex items-center gap-1 bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 rounded px-1.5 py-0.5 pointer-events-none">
+            <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-400">Ctrl K</span>
           </span>
         </button>
       </div>
@@ -204,7 +204,7 @@ export default function SuperadminNavigationShellHeader({ onMenuClick, menuExpan
             aria-label={t('COPY.SUPER_ADMIN')}
             data-testid="superadmin-navigation-header-account-11"
           >
-            <div className="w-[34px] h-[34px] rounded-full bg-gradient-to-br from-indigo-500 via-purple-600 to-amber-500 text-white flex items-center justify-center font-bold text-xs shadow-md shadow-indigo-950/50 shrink-0" aria-hidden="true">
+            <div className="w-[34px] h-[34px] rounded-full bg-gradient-to-br from-indigo-500 via-purple-600 to-amber-500 text-white flex items-center justify-center font-bold text-xs shadow-md shadow-slate-200/60 dark:shadow-indigo-950/50 shrink-0" aria-hidden="true">
               <Shield size={17} strokeWidth={2.2} />
             </div>
             <div className="sa-avatar-details hidden sm:flex">
@@ -225,19 +225,19 @@ export default function SuperadminNavigationShellHeader({ onMenuClick, menuExpan
                   <Shield size={20} strokeWidth={2.2} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-white truncate">{userName}</p>
-                  <p className="text-[11px] text-slate-400 truncate">superadmin@library.com</p>
+                  <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{userName}</p>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">superadmin@library.com</p>
                 </div>
               </div>
 
               <div className="flex flex-col gap-1.5 py-2 px-3 text-xs border-b border-white/[0.08]">
-                <div className="flex items-center justify-between text-slate-400">
+                <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
                   <span>Role:</span>
-                  <span className="font-semibold text-amber-400">Platform Owner</span>
+                  <span className="font-semibold text-amber-600 dark:text-amber-400">Platform Owner</span>
                 </div>
-                <div className="flex items-center justify-between text-slate-400">
+                <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
                   <span>Status:</span>
-                  <span className="inline-flex items-center gap-1.5 text-emerald-400 font-medium text-[11px]">
+                  <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium text-[11px]">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
                     Online
                   </span>

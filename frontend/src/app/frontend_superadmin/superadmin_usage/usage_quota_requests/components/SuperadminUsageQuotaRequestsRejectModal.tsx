@@ -54,8 +54,8 @@ export function SuperadminUsageQuotaRequestsRejectModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in motion-safe:duration-200">
-      <div className="w-full max-w-md rounded-2xl border border-rose-500/30 bg-[#0a0d24] p-6 shadow-2xl shadow-rose-950/50 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-50/80 dark:bg-slate-950/80 backdrop-blur-md animate-in fade-in motion-safe:duration-200">
+      <div className="w-full max-w-md rounded-2xl border border-rose-500/30 bg-white dark:bg-[#0a0d24] p-6 shadow-2xl shadow-slate-200/60 dark:shadow-rose-950/50 space-y-4 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-indigo-500/20 pb-3">
           <div className="flex items-center gap-3">
@@ -63,28 +63,28 @@ export function SuperadminUsageQuotaRequestsRejectModal({
               <XCircle className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">Reject Quota Request</h3>
-              <p className="text-xs text-slate-400">{request.libraryName}</p>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Reject Quota Request</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400">{request.libraryName}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="rounded-xl p-1.5 text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Request Context */}
-        <div className="rounded-xl border border-indigo-500/20 bg-slate-950/60 p-3 text-xs space-y-1.5">
+        <div className="rounded-xl border border-indigo-500/20 bg-slate-50/60 dark:bg-slate-950/60 p-3 text-xs space-y-1.5">
           <div className="flex justify-between">
-            <span className="text-slate-400">Resource:</span>
-            <span className="font-bold text-white">{request.resourceType}</span>
+            <span className="text-slate-600 dark:text-slate-400">Resource:</span>
+            <span className="font-bold text-slate-900 dark:text-white">{request.resourceType}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-slate-400">Requested:</span>
-            <span className="text-rose-400 font-semibold">
+            <span className="text-slate-600 dark:text-slate-400">Requested:</span>
+            <span className="text-rose-600 dark:text-rose-400 font-semibold">
               {request.requestedLimit} {request.unit}
             </span>
           </div>
@@ -103,17 +103,17 @@ export function SuperadminUsageQuotaRequestsRejectModal({
           <input type="hidden" {...register('requestId')} />
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1">
-              Reason for Denial <span className="text-rose-400">*</span>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Reason for Denial <span className="text-rose-600 dark:text-rose-400">*</span>
             </label>
             <textarea maxLength={1000}
               rows={3}
               {...register('rejectionReason')}
               placeholder="e.g. Please upgrade to Enterprise Plan instead of standalone branch addon..."
-              className="w-full rounded-xl border border-indigo-500/25 bg-slate-950/80 p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-rose-500"
+              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 p-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-rose-500"
             />
             {errors.rejectionReason && (
-              <p className="mt-1 text-[11px] text-rose-400">{errors.rejectionReason.message}</p>
+              <p className="mt-1 text-[11px] text-rose-600 dark:text-rose-400">{errors.rejectionReason.message}</p>
             )}
           </div>
 
@@ -122,7 +122,7 @@ export function SuperadminUsageQuotaRequestsRejectModal({
               type="button"
               onClick={onClose}
               disabled={isRejecting}
-              className="px-4 py-2 rounded-xl border border-slate-700 text-xs text-slate-300 hover:bg-slate-800 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               Cancel
             </button>

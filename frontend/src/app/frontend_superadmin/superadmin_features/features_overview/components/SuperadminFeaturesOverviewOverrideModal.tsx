@@ -78,29 +78,29 @@ export default function SuperadminFeaturesOverviewOverrideModal({
 
   return (
     <div
-      className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md overflow-hidden animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-5 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-md overflow-hidden animate-in fade-in motion-safe:duration-200"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-xl rounded-3xl border border-indigo-500/30 bg-[#0a0d24] text-white shadow-2xl shadow-indigo-950/80 overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 motion-safe:duration-200">
+      <div className="w-full max-w-xl rounded-3xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24] text-slate-900 dark:text-white shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/80 overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 motion-safe:duration-200">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-indigo-500/20 bg-[#060818]/95 backdrop-blur-md">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-indigo-500/20 bg-white dark:bg-[#060818]/95 backdrop-blur-md">
           <div className="flex items-center gap-3">
             <span className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
               <KeyRound size={20} />
             </span>
             <div>
-              <h2 className="text-base font-bold text-white">Custom Exception Override</h2>
-              <p className="text-xs text-slate-400">
-                Module: <span className="text-white font-semibold">{module.name}</span>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">Custom Exception Override</h2>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Module: <span className="text-slate-900 dark:text-white font-semibold">{module.name}</span>
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -117,7 +117,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
 
           {/* Target Tenant Organization */}
           <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
               Target Library Organization *
             </label>
             <select
@@ -126,7 +126,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
                 setTenantId(e.target.value);
                 setBranchId('');
               }}
-              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-indigo-500/25 bg-slate-950/80 text-white focus:outline-none focus:ring-1 focus:ring-teal-500 cursor-pointer"
+              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-teal-500 cursor-pointer"
             >
               {tenants.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -138,13 +138,13 @@ export default function SuperadminFeaturesOverviewOverrideModal({
 
           {/* Branch Target (Optional) */}
           <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
               Branch Scope (Optional)
             </label>
             <select
               value={branchId}
               onChange={(e) => setBranchId(e.target.value)}
-              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-indigo-500/25 bg-slate-950/80 text-white focus:outline-none focus:ring-1 focus:ring-teal-500 cursor-pointer"
+              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-teal-500 cursor-pointer"
             >
               <option value="">Whole Organization (All Branches)</option>
               {selectedTenant?.branches.map((b) => (
@@ -153,19 +153,19 @@ export default function SuperadminFeaturesOverviewOverrideModal({
                 </option>
               ))}
             </select>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
               Leave blank to apply this override to all branches of this organization.
             </p>
           </div>
 
           {/* Action: Force Enabled or Force Disabled Toggle */}
-          <div className="p-4 rounded-2xl border border-indigo-500/20 bg-slate-950/60 space-y-3">
+          <div className="p-4 rounded-2xl border border-indigo-500/20 bg-slate-50/60 dark:bg-slate-950/60 space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <label className="block text-xs font-bold text-slate-200">
+                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
                   Override Enforcement State
                 </label>
-                <p className="text-[11px] text-slate-400 mt-0.5">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                   {overrideStatus === 'Force_Enabled'
                     ? 'Force Enable: Grant access even if plan restricts'
                     : 'Force Disable: Deny access even if plan permits'}
@@ -183,7 +183,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
 
           {/* Audit Reason */}
           <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
               Audit Justification / Reason *
             </label>
             <textarea maxLength={1000}
@@ -191,47 +191,47 @@ export default function SuperadminFeaturesOverviewOverrideModal({
               onChange={(e) => setReason(e.target.value)}
               placeholder="e.g., Granted 30-day trial for marketing campaign or compliance block..."
               rows={2}
-              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-indigo-500/25 bg-slate-950/80 text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
             />
           </div>
 
           {/* Expiry Date (Optional) */}
           <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
               Optional Expiry Date (Temporary Exception)
             </label>
             <input maxLength={100}
               type="date"
               value={expiresAt}
               onChange={(e) => setExpiresAt(e.target.value)}
-              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-indigo-500/25 bg-slate-950/80 text-white focus:outline-none focus:ring-1 focus:ring-teal-500"
+              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-teal-500"
             />
           </div>
 
           {/* Existing Overrides for this module */}
           {moduleOverrides.length > 0 && (
             <div className="pt-3 border-t border-indigo-500/20">
-              <h4 className="text-xs font-bold text-slate-300 mb-2">
+              <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
                 Active Exceptions for this Module ({moduleOverrides.length})
               </h4>
               <div className="space-y-2 max-h-32 overflow-y-auto pr-1 scrollbar-thin">
                 {moduleOverrides.map((ovr) => (
                   <div
                     key={ovr.id}
-                    className="p-3 rounded-xl border border-indigo-500/15 bg-slate-950/70 flex items-center justify-between text-xs"
+                    className="p-3 rounded-xl border border-indigo-500/15 bg-slate-50/70 dark:bg-slate-950/70 flex items-center justify-between text-xs"
                   >
                     <div>
-                      <div className="font-bold text-white">
+                      <div className="font-bold text-slate-900 dark:text-white">
                         {ovr.tenantName} {ovr.branchName ? `(${ovr.branchName})` : ''}
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">
-                        Status: <span className="text-amber-400 font-bold">{ovr.overrideStatus}</span> • {ovr.reason}
+                      <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
+                        Status: <span className="text-amber-600 dark:text-amber-400 font-bold">{ovr.overrideStatus}</span> • {ovr.reason}
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => onDelete(ovr.id)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                       title="Remove Override"
                     >
                       <Trash2 size={14} />
@@ -247,7 +247,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 text-xs font-semibold hover:bg-slate-800 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               Cancel
             </button>

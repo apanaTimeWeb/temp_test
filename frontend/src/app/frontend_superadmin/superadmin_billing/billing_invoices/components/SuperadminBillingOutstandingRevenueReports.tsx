@@ -66,16 +66,16 @@ export default function SuperadminBillingOutstandingRevenueReports() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-indigo-500/25 bg-gradient-to-r from-indigo-950/60 to-[#0c0f2b] backdrop-blur-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-indigo-500/25 bg-gradient-to-r from-indigo-50/60 dark:from-indigo-950/60 to-slate-50 dark:to-[#0c0f2b] backdrop-blur-xl">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <BarChart3 className="text-indigo-400" size={20} />
-            <h2 className="text-lg font-bold text-white tracking-tight">Outstanding Receivables & Revenue Reports</h2>
+            <BarChart3 className="text-indigo-600 dark:text-indigo-400" size={20} />
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Outstanding Receivables & Revenue Reports</h2>
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">
               <AlertTriangle size={11} /> Dunning Active
             </span>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             Aging analysis of overdue subscription dues, automated dunning dispatch, and monthly/annual collection breakdowns.
           </p>
         </div>
@@ -92,47 +92,47 @@ export default function SuperadminBillingOutstandingRevenueReports() {
 
       {/* KPI Cards: Revenue & Aging Buckets */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl border border-emerald-500/20 bg-gradient-to-b from-[#06201a]/80 to-[#090d29]/95">
-          <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">November Collections</div>
-          <div className="text-2xl font-extrabold text-emerald-400 font-mono">₹42,939</div>
-          <div className="text-[10px] text-slate-400 mt-1 flex items-center gap-1">
-            <TrendingUp size={12} className="text-emerald-400" /> +14.2% MoM growth
+        <div className="p-4 rounded-2xl border border-emerald-500/20 bg-gradient-to-b from-white dark:from-[#06201a]/80 to-slate-50 dark:to-[#090d29]/95">
+          <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">November Collections</div>
+          <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">₹42,939</div>
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1 flex items-center gap-1">
+            <TrendingUp size={12} className="text-emerald-600 dark:text-emerald-400" /> +14.2% MoM growth
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-[#0e1338]/80 to-[#090d29]/95">
-          <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Annual FY26-27 Revenue</div>
-          <div className="text-2xl font-extrabold text-indigo-300 font-mono">₹4,82,600</div>
-          <div className="text-[10px] text-slate-400 mt-1">₹73,616 GST Collected (18%)</div>
+        <div className="p-4 rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0e1338]/80 to-slate-50 dark:to-[#090d29]/95">
+          <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">Annual FY26-27 Revenue</div>
+          <div className="text-2xl font-extrabold text-indigo-700 dark:text-indigo-300 font-mono">₹4,82,600</div>
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1">₹73,616 GST Collected (18%)</div>
         </div>
 
-        <div className="p-4 rounded-2xl border border-amber-500/20 bg-gradient-to-b from-[#241705]/80 to-[#090d29]/95">
-          <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">0-30 Days Overdue</div>
-          <div className="text-2xl font-extrabold text-amber-400 font-mono">₹14,750</div>
-          <div className="text-[10px] text-slate-400 mt-1">2 Delinquent Libraries</div>
+        <div className="p-4 rounded-2xl border border-amber-500/20 bg-gradient-to-b from-white dark:from-[#241705]/80 to-slate-50 dark:to-[#090d29]/95">
+          <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">0-30 Days Overdue</div>
+          <div className="text-2xl font-extrabold text-amber-600 dark:text-amber-400 font-mono">₹14,750</div>
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1">2 Delinquent Libraries</div>
         </div>
 
-        <div className="p-4 rounded-2xl border border-rose-500/20 bg-gradient-to-b from-[#220a14]/80 to-[#090d29]/95">
-          <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">31-60+ Days Overdue</div>
-          <div className="text-2xl font-extrabold text-rose-400 font-mono">₹5,900</div>
-          <div className="text-[10px] text-slate-400 mt-1 flex items-center gap-1 text-rose-300">
+        <div className="p-4 rounded-2xl border border-rose-500/20 bg-gradient-to-b from-white dark:from-[#220a14]/80 to-slate-50 dark:to-[#090d29]/95">
+          <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">31-60+ Days Overdue</div>
+          <div className="text-2xl font-extrabold text-rose-600 dark:text-rose-400 font-mono">₹5,900</div>
+          <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1 flex items-center gap-1 text-rose-700 dark:text-rose-300">
             <ShieldAlert size={12} /> Eligible for Suspension
           </div>
         </div>
       </div>
 
       {/* Overdue Delinquent Tenants Table */}
-      <div className="rounded-2xl border border-indigo-500/25 bg-[#090d29]/95 overflow-hidden shadow-xl">
-        <div className="p-4 border-b border-indigo-500/20 bg-[#06081a]/95 flex items-center justify-between">
+      <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#090d29]/95 overflow-hidden shadow-xl">
+        <div className="p-4 border-b border-indigo-500/20 bg-white dark:bg-[#06081a]/95 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <AlertOctagon size={16} className="text-rose-400" />
-            <h3 className="text-sm font-bold text-white">Overdue Subscriptions & Automated Dunning Queue</h3>
+            <AlertOctagon size={16} className="text-rose-600 dark:text-rose-400" />
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Overdue Subscriptions & Automated Dunning Queue</h3>
           </div>
-          <span className="text-xs text-slate-400">{records.length} Pending Collections</span>
+          <span className="text-xs text-slate-600 dark:text-slate-400">{records.length} Pending Collections</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="border-b border-indigo-500/15 bg-[#060818] text-slate-400 uppercase tracking-wider font-semibold text-[11px]">
+            <thead className="border-b border-indigo-500/15 bg-white dark:bg-[#060818] text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold text-[11px]">
               <tr>
                 <th className="p-3.5">Tenant Library</th>
                 <th className="p-3.5">Invoice ID</th>
@@ -142,11 +142,11 @@ export default function SuperadminBillingOutstandingRevenueReports() {
                 <th className="p-3.5 text-right">Dunning Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-indigo-500/10 text-slate-300">
+            <tbody className="divide-y divide-indigo-500/10 text-slate-700 dark:text-slate-300">
               {paginatedRecords.map((r) => (
                 <tr key={r.id} className="hover:bg-indigo-500/10 transition-colors">
                   <td className="p-3.5 font-bold text-slate-100">{r.tenant}</td>
-                  <td className="p-3.5 font-mono text-indigo-300">{r.invoiceId}</td>
+                  <td className="p-3.5 font-mono text-indigo-700 dark:text-indigo-300">{r.invoiceId}</td>
                   <td className="p-3.5">
                     <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${
                       r.daysOverdue > 30
@@ -156,9 +156,9 @@ export default function SuperadminBillingOutstandingRevenueReports() {
                       <Clock size={10} /> {r.daysOverdue} Days
                     </span>
                   </td>
-                  <td className="p-3.5 text-right font-mono font-bold text-rose-400">₹{r.amount.toLocaleString('en-IN')}</td>
+                  <td className="p-3.5 text-right font-mono font-bold text-rose-600 dark:text-rose-400">₹{r.amount.toLocaleString('en-IN')}</td>
                   <td className="p-3.5">
-                    <div className="text-slate-200 font-medium">{r.contact}</div>
+                    <div className="text-slate-800 dark:text-slate-200 font-medium">{r.contact}</div>
                     <div className="text-[10px] text-slate-500">{r.phone}</div>
                   </td>
                   <td className="p-3.5 text-right space-x-2">

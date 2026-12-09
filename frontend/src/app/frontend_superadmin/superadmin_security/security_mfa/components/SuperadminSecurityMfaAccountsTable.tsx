@@ -36,17 +36,17 @@ export default function SuperadminSecurityMfaAccountsTable({
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-border/80 pb-4">
         <div>
           <h3 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
-            <ShieldAlert size={18} className="text-emerald-400" />
+            <ShieldAlert size={18} className="text-emerald-600 dark:text-emerald-400" />
             <span>Administrator MFA Enrollment & Compliance Status</span>
           </h3>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
             Live status of SuperAdmin break-glass accounts, operations leads, and tenant administrators.
           </p>
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <div className="relative flex-1 sm:w-56">
-            <Search size={14} className="absolute left-3 top-2.5 text-slate-400" />
+            <Search size={14} className="absolute left-3 top-2.5 text-slate-600 dark:text-slate-400" />
             <input maxLength={100}
               type="search"
               value={accountSearch}
@@ -58,7 +58,7 @@ export default function SuperadminSecurityMfaAccountsTable({
           <select
             value={roleFilter}
             onChange={(e) => { setRoleFilter(e.target.value as 'All' | 'SuperAdmin' | 'Admin'); setPage(0); }}
-            className="px-2.5 py-1.5 text-xs rounded-xl bg-card border border-border/80 text-slate-200 focus:outline-none focus:border-indigo-500"
+            className="px-2.5 py-1.5 text-xs rounded-xl bg-card border border-border/80 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-500"
           >
             <option value="All">All Roles</option>
             <option value="SuperAdmin">SuperAdmin</option>
@@ -68,8 +68,8 @@ export default function SuperadminSecurityMfaAccountsTable({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs text-slate-300">
-          <thead className="bg-card/60 text-slate-400 font-semibold uppercase tracking-wider border-b border-border/70">
+        <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
+          <thead className="bg-card/60 text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider border-b border-border/70">
             <tr>
               <th className="py-2.5 px-3">Administrator Account</th>
               <th className="py-2.5 px-3">Role Scope</th>
@@ -88,7 +88,7 @@ export default function SuperadminSecurityMfaAccountsTable({
                 <tr key={acc.id} className="hover:bg-card/40 transition-colors">
                   <td className="py-3 px-3 font-sans">
                     <p className="font-bold text-slate-100">{acc.name}</p>
-                    <p className="text-[11px] text-slate-400">{acc.email}</p>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400">{acc.email}</p>
                   </td>
                   <td className="py-3 px-3 font-sans">
                     <span
@@ -101,9 +101,9 @@ export default function SuperadminSecurityMfaAccountsTable({
                       {acc.role}
                     </span>
                   </td>
-                  <td className="py-3 px-3 font-sans text-slate-200">{acc.method}</td>
-                  <td className="py-3 px-3 text-slate-400">{acc.enrolledAt}</td>
-                  <td className="py-3 px-3 text-slate-300 font-sans">{acc.lastVerified}</td>
+                  <td className="py-3 px-3 font-sans text-slate-800 dark:text-slate-200">{acc.method}</td>
+                  <td className="py-3 px-3 text-slate-600 dark:text-slate-400">{acc.enrolledAt}</td>
+                  <td className="py-3 px-3 text-slate-700 dark:text-slate-300 font-sans">{acc.lastVerified}</td>
                   <td className="py-3 px-3 font-sans">
                     <span
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${

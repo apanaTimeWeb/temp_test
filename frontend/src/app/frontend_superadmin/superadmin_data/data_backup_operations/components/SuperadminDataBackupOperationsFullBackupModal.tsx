@@ -56,7 +56,7 @@ export function SuperadminDataBackupOperationsFullBackupModal({
       data-testid="data_backup-full-backup-modal"
     >
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card shadow-xl animate-in fade-in zoom-in-95 motion-safe:duration-200">
-        <div className="flex items-center justify-between p-4 border-b border-border bg-neutral-900/40">
+        <div className="flex items-center justify-between p-4 border-b border-border bg-white/40 dark:bg-neutral-900/40">
           <div className="flex items-center gap-2 text-foreground font-bold text-sm">
             <span className="p-1.5 rounded-lg bg-pink-500/10 text-pink-400">
               <Server size={16} />
@@ -66,7 +66,7 @@ export function SuperadminDataBackupOperationsFullBackupModal({
           <button
             type="button"
             onClick={handleModalClose}
-            className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-neutral-800 transition-colors"
+            className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors"
             aria-label="Close modal"
           >
             <X size={16} />
@@ -79,10 +79,10 @@ export function SuperadminDataBackupOperationsFullBackupModal({
             <input maxLength={100}
               type="text"
               {...register('snapshotLabel')}
-              className="w-full px-3 py-2 rounded-lg bg-neutral-900 border border-border text-foreground font-mono text-xs focus:outline-none focus:border-pink-500"
+              className="w-full px-3 py-2 rounded-lg bg-white dark:bg-neutral-900 border border-border text-foreground font-mono text-xs focus:outline-none focus:border-pink-500"
             />
             {errors.snapshotLabel && (
-              <span className="text-rose-400 text-[11px] mt-1 block">{errors.snapshotLabel.message}</span>
+              <span className="text-rose-600 dark:text-rose-400 text-[11px] mt-1 block">{errors.snapshotLabel.message}</span>
             )}
           </div>
 
@@ -90,7 +90,7 @@ export function SuperadminDataBackupOperationsFullBackupModal({
             <label className="block font-semibold text-foreground mb-1">Backup Scope</label>
             <select
               {...register('scope')}
-              className="w-full px-3 py-2 rounded-lg bg-neutral-900 border border-border text-foreground focus:outline-none focus:border-pink-500 text-xs"
+              className="w-full px-3 py-2 rounded-lg bg-white dark:bg-neutral-900 border border-border text-foreground focus:outline-none focus:border-pink-500 text-xs"
             >
               <option value="FULL_PLATFORM">Full Platform (Database + WAL Logs + Documents)</option>
               <option value="TENANT_DATABASES">All Tenant Databases Only</option>
@@ -98,7 +98,7 @@ export function SuperadminDataBackupOperationsFullBackupModal({
             </select>
           </div>
 
-          <div className="space-y-2 p-3 rounded-lg bg-neutral-900/50 border border-border/50">
+          <div className="space-y-2 p-3 rounded-lg bg-white/50 dark:bg-neutral-900/50 border border-border/50">
             <div className="flex items-center justify-between">
               <div>
                 <div className="font-semibold text-foreground">Dual-Cloud Replication Sync</div>
@@ -121,10 +121,10 @@ export function SuperadminDataBackupOperationsFullBackupModal({
             <textarea maxLength={1000}
               rows={2}
               {...register('reason')}
-              className="w-full px-3 py-2 rounded-lg bg-neutral-900 border border-border text-foreground focus:outline-none focus:border-pink-500 text-xs"
+              className="w-full px-3 py-2 rounded-lg bg-white dark:bg-neutral-900 border border-border text-foreground focus:outline-none focus:border-pink-500 text-xs"
               placeholder="State reason for initiating this full platform backup"
             />
-            {errors.reason && <span className="text-rose-400 text-[11px] mt-1 block">{errors.reason.message}</span>}
+            {errors.reason && <span className="text-rose-600 dark:text-rose-400 text-[11px] mt-1 block">{errors.reason.message}</span>}
           </div>
 
           <div className="pt-3 border-t border-border flex items-center justify-end gap-2">
@@ -132,7 +132,7 @@ export function SuperadminDataBackupOperationsFullBackupModal({
               type="button"
               onClick={handleModalClose}
               disabled={isSubmitting}
-              className="px-3.5 py-2 rounded-lg font-semibold text-muted-foreground hover:bg-neutral-800 transition-colors"
+              className="px-3.5 py-2 rounded-lg font-semibold text-muted-foreground hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors"
             >
               Cancel
             </button>

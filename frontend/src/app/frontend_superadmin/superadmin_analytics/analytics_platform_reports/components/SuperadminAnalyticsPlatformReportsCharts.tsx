@@ -69,9 +69,9 @@ export function SuperadminAnalyticsPlatformReportsCharts({
               <div key={item.status} className="space-y-1">
                 <div className="flex justify-between text-xs">
                   <span className={`font-semibold ${colorCfg.text}`}>{item.status}</span>
-                  <span className="text-slate-400 font-mono">{item.count} ({item.percentage}%)</span>
+                  <span className="text-slate-600 dark:text-slate-400 font-mono">{item.count} ({item.percentage}%)</span>
                 </div>
-                <div className="h-2 w-full rounded-full bg-slate-900 border border-indigo-500/20 overflow-hidden">
+                <div className="h-2 w-full rounded-full bg-white dark:bg-slate-900 border border-indigo-500/20 overflow-hidden">
                   <div
                     className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(item.percentage)))} rounded-full ${item.status === 'ACTIVE' ? 'bg-emerald-400' : item.status === 'SUSPENDED' ? 'bg-amber-400' : item.status === 'CHURNED' ? 'bg-rose-400' : 'bg-slate-400'}`}
                   />
@@ -81,7 +81,7 @@ export function SuperadminAnalyticsPlatformReportsCharts({
           })}
         </div>
 
-        <p className="text-[11px] text-slate-400 border-t border-indigo-500/20 pt-2 text-center">
+        <p className="text-[11px] text-slate-600 dark:text-slate-400 border-t border-indigo-500/20 pt-2 text-center">
           94.5% overall health score across SaaS tenants
         </p>
       </div>

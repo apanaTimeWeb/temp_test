@@ -17,8 +17,8 @@ export default function SuperadminFeaturesOverviewErrorFallback({
         <AlertTriangle size={28} />
       </div>
       <div>
-        <h3 className="text-base font-bold text-white">Feature Governance Failed to Load</h3>
-        <p className="text-xs text-neutral-400 mt-1">
+        <h3 className="text-base font-bold text-slate-900 dark:text-white">Feature Governance Failed to Load</h3>
+        <p className="text-xs text-slate-600 dark:text-neutral-400 mt-1">
           {error?.message || 'An unexpected error occurred while resolving module permissions and overrides.'}
         </p>
       </div>

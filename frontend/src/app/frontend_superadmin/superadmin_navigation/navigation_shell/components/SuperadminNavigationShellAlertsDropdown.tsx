@@ -79,15 +79,15 @@ export default function SuperadminNavigationShellAlertsDropdown({
       className="sa-notif-dropdown"
     >
       {/* Header */}
-      <div className="sa-notif-dropdown-header flex items-center justify-between p-3.5 border-b border-indigo-500/20 bg-[#0c102b]/95">
+      <div className="sa-notif-dropdown-header flex items-center justify-between p-3.5 border-b border-indigo-500/20 bg-white dark:bg-[#0c102b]/95">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-xs uppercase tracking-wider text-white">Platform Alerts</span>
+          <span className="font-bold text-xs uppercase tracking-wider text-slate-900 dark:text-white">Platform Alerts</span>
           {unreadAlertsCount > 0 ? (
             <span className="rounded-full bg-indigo-500/20 border border-indigo-500/40 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">
               {unreadAlertsCount} New
             </span>
           ) : (
-            <span className="rounded-full bg-slate-800 border border-slate-700 px-2 py-0.5 text-[10px] font-medium text-slate-400">
+            <span className="rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:text-slate-400">
               All caught up
             </span>
           )}
@@ -96,7 +96,7 @@ export default function SuperadminNavigationShellAlertsDropdown({
           <button
             type="button"
             onClick={onMarkAllRead}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer"
             data-testid="superadmin-navigation-header-mark-read-9"
           >
             <CheckCircle size={12} />
@@ -108,7 +108,7 @@ export default function SuperadminNavigationShellAlertsDropdown({
       {/* Notification Items List */}
       <div className="sa-notif-list max-h-72 overflow-y-auto divide-y divide-white/5">
         {alerts.length === 0 ? (
-          <div className="p-6 text-center text-xs text-slate-400">
+          <div className="p-6 text-center text-xs text-slate-600 dark:text-slate-400">
             No active notifications
           </div>
         ) : (
@@ -134,14 +134,14 @@ export default function SuperadminNavigationShellAlertsDropdown({
                 </div>
                 <div className="sa-notif-item-content min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1 mb-0.5">
-                    <p className={`sa-notif-item-title text-xs font-semibold truncate ${alert.unread ? 'text-white' : 'text-slate-300'}`}>
+                    <p className={`sa-notif-item-title text-xs font-semibold truncate ${alert.unread ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
                       {alert.title}
                     </p>
-                    <span className="sa-notif-item-time text-[10px] text-slate-400 shrink-0 font-mono">
+                    <span className="sa-notif-item-time text-[10px] text-slate-600 dark:text-slate-400 shrink-0 font-mono">
                       {alert.time}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
                     {alert.description}
                   </p>
                 </div>
@@ -157,11 +157,11 @@ export default function SuperadminNavigationShellAlertsDropdown({
       </div>
 
       {/* Footer */}
-      <div className="sa-notif-dropdown-footer p-3 border-t border-indigo-500/20 bg-[#0c102b]/60 flex items-center justify-between">
+      <div className="sa-notif-dropdown-footer p-3 border-t border-indigo-500/20 bg-white dark:bg-[#0c102b]/60 flex items-center justify-between">
         <Link
           href={SUPERADMIN_NAVIGATION_ROUTES.audit_logs}
           onClick={onClose}
-          className="sa-panel-view-all w-full text-center text-xs font-semibold text-indigo-400 hover:text-indigo-300 py-1 transition-colors"
+          className="sa-panel-view-all w-full text-center text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 py-1 transition-colors"
           data-testid="superadmin-navigation-header-view-logs-10"
         >
           {t('COPY.VIEW_ALL_LOGS')} →

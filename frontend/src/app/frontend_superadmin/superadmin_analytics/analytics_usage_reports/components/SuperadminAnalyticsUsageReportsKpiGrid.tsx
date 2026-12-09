@@ -29,7 +29,7 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
       value: formatUsageNumber(data.totalMembers),
       subtitle: 'Enrolled across libraries',
       icon: Users,
-      cardBg: 'bg-gradient-to-br from-[#0c0f2a]/95 via-[#090d24]/90 to-[#141a45]/85 border-sky-500/30 hover:border-sky-400/50 shadow-sky-950/40',
+      cardBg: 'bg-gradient-to-br from-white dark:from-[#0c0f2a]/95 via-white dark:via-[#090d24]/90 to-slate-50 dark:to-[#141a45]/85 border-sky-500/30 hover:border-sky-400/50 shadow-slate-200/60 dark:shadow-sky-950/40',
       iconStyle: 'bg-sky-500/20 border-sky-500/40 text-sky-400 shadow-sky-500/20',
       blurColor: 'bg-sky-500/15',
       valueColor: 'text-sky-200',
@@ -41,7 +41,7 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
       value: formatUsageNumber(data.totalStaff),
       subtitle: 'Managers & clerks',
       icon: UserCheck,
-      cardBg: 'bg-gradient-to-br from-[#0e0c28]/95 via-[#0a0920]/90 to-[#1a1444]/85 border-indigo-500/30 hover:border-indigo-400/50 shadow-indigo-950/40',
+      cardBg: 'bg-gradient-to-br from-white dark:from-[#0e0c28]/95 via-white dark:via-[#0a0920]/90 to-slate-50 dark:to-[#1a1444]/85 border-indigo-500/30 hover:border-indigo-400/50 shadow-slate-200/60 dark:shadow-indigo-950/40',
       iconStyle: 'bg-indigo-500/20 border-indigo-500/40 text-indigo-400 shadow-indigo-500/20',
       blurColor: 'bg-indigo-500/15',
       valueColor: 'text-indigo-200',
@@ -53,10 +53,10 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
       value: formatUsageNumber(data.activeBranches),
       subtitle: 'Provisioned nodes',
       icon: GitBranch,
-      cardBg: 'bg-gradient-to-br from-[#061e14]/95 via-[#061810]/90 to-[#0a2e1d]/85 border-emerald-500/30 hover:border-emerald-400/50 shadow-emerald-950/40',
+      cardBg: 'bg-gradient-to-br from-white dark:from-[#061e14]/95 via-white dark:via-[#061810]/90 to-slate-50 dark:to-[#0a2e1d]/85 border-emerald-500/30 hover:border-emerald-400/50 shadow-slate-200/60 dark:shadow-emerald-950/40',
       iconStyle: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400 shadow-emerald-500/20',
       blurColor: 'bg-emerald-500/15',
-      valueColor: 'text-emerald-300',
+      valueColor: 'text-emerald-700 dark:text-emerald-300',
       badgeStyle: 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
       dotColor: 'bg-emerald-400 motion-safe:animate-pulse',
     },
@@ -65,7 +65,7 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
       value: formatStorageSize(data.storageUsedGb * 1024),
       subtitle: `Quota: ${data.storageQuotaGb} GB`,
       icon: HardDrive,
-      cardBg: 'bg-gradient-to-br from-[#1a0a2a]/95 via-[#130722]/90 to-[#280d3f]/85 border-purple-500/30 hover:border-purple-400/50 shadow-purple-950/40',
+      cardBg: 'bg-gradient-to-br from-white dark:from-[#1a0a2a]/95 via-white dark:via-[#130722]/90 to-slate-50 dark:to-[#280d3f]/85 border-purple-500/30 hover:border-purple-400/50 shadow-slate-200/60 dark:shadow-purple-950/40',
       iconStyle: 'bg-purple-500/20 border-purple-500/40 text-purple-400 shadow-purple-500/20',
       blurColor: 'bg-purple-500/15',
       valueColor: 'text-purple-200',
@@ -77,10 +77,10 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
       value: formatUsageNumber(data.apiCallsCount),
       subtitle: 'Monthly REST ingress',
       icon: Cpu,
-      cardBg: 'bg-gradient-to-br from-[#1c1408]/95 via-[#1c1408]/90 to-[#2c200c]/85 border-amber-500/30 hover:border-amber-400/50 shadow-amber-950/40',
+      cardBg: 'bg-gradient-to-br from-white dark:from-[#1c1408]/95 via-white dark:via-[#1c1408]/90 to-slate-50 dark:to-[#2c200c]/85 border-amber-500/30 hover:border-amber-400/50 shadow-slate-200/60 dark:shadow-amber-950/40',
       iconStyle: 'bg-amber-500/20 border-amber-500/40 text-amber-400 shadow-amber-500/20',
       blurColor: 'bg-amber-500/15',
-      valueColor: 'text-amber-300',
+      valueColor: 'text-amber-700 dark:text-amber-300',
       badgeStyle: 'text-amber-300 bg-amber-500/15 border-amber-500/30',
       dotColor: 'bg-amber-400',
     },
@@ -89,10 +89,10 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
       value: `${formatUsageNumber(data.smsConsumed)} / ${formatUsageNumber(data.whatsappConsumed)}`,
       subtitle: 'Transactional dispatch',
       icon: MessageSquare,
-      cardBg: 'bg-gradient-to-br from-[#072017]/95 via-[#051912]/90 to-[#0c3123]/85 border-teal-500/30 hover:border-teal-400/50 shadow-teal-950/40',
+      cardBg: 'bg-gradient-to-br from-white dark:from-[#072017]/95 via-white dark:via-[#051912]/90 to-slate-50 dark:to-[#0c3123]/85 border-teal-500/30 hover:border-teal-400/50 shadow-slate-200/60 dark:shadow-teal-950/40',
       iconStyle: 'bg-teal-500/20 border-teal-500/40 text-teal-400 shadow-teal-500/20',
       blurColor: 'bg-teal-500/15',
-      valueColor: 'text-teal-300',
+      valueColor: 'text-teal-700 dark:text-teal-300',
       badgeStyle: 'text-teal-300 bg-teal-500/15 border-teal-500/30',
       dotColor: 'bg-teal-400 motion-safe:animate-pulse',
     },
@@ -112,7 +112,7 @@ export function SuperadminAnalyticsUsageReportsKpiGrid({ kpis }: Props) {
           >
             <div className={`pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full blur-xl motion-safe:transition-all motion-safe:duration-500 group-hover:scale-125 ${card.blurColor}`} />
             <div className="relative flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                 {card.title}
               </span>
               <div className={`p-2 rounded-xl border shrink-0 transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md ${card.iconStyle}`}>

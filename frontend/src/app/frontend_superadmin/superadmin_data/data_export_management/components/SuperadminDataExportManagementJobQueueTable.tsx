@@ -136,7 +136,7 @@ export function SuperadminDataExportManagementJobQueueTable({
                       <span className="font-semibold text-slate-900 dark:text-white font-mono">
                         {job.exportNumber}
                       </span>
-                      <span className="text-[10px] text-slate-400 block">
+                      <span className="text-[10px] text-slate-600 dark:text-slate-400 block">
                         {formatTimestamp(job.createdAt)}
                       </span>
                     </div>
@@ -159,7 +159,7 @@ export function SuperadminDataExportManagementJobQueueTable({
                       )}
                     </span>
                     {job.scope === 'BRANCH' && (
-                      <span className="text-[10px] text-slate-400 block pl-1">
+                      <span className="text-[10px] text-slate-600 dark:text-slate-400 block pl-1">
                         Parent: {job.tenantName}
                       </span>
                     )}
@@ -225,7 +225,7 @@ export function SuperadminDataExportManagementJobQueueTable({
                       )}
                     </div>
                   ) : (
-                    <span className="text-slate-400">—</span>
+                    <span className="text-slate-600 dark:text-slate-400">—</span>
                   )}
                 </td>
 

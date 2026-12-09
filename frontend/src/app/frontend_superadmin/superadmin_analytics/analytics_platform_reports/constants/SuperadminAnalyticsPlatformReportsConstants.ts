@@ -28,15 +28,15 @@ export const DEFAULT_PLATFORM_REPORTS_FILTERS: SuperadminAnalyticsPlatformReport
 };
 
 export const PLATFORM_STATUS_COLORS: Record<string, { bg: string; text: string }> = {
-  ACTIVE: { bg: 'bg-emerald-500/10 border-emerald-500/30', text: 'text-emerald-400' },
-  SUSPENDED: { bg: 'bg-amber-500/10 border-amber-500/30', text: 'text-amber-400' },
-  INACTIVE: { bg: 'bg-slate-500/10 border-slate-500/30', text: 'text-slate-400' },
-  CHURNED: { bg: 'bg-rose-500/10 border-rose-500/30', text: 'text-rose-400' },
+  ACTIVE: { bg: 'bg-emerald-500/10 border-emerald-500/30', text: 'text-emerald-600 dark:text-emerald-400' },
+  SUSPENDED: { bg: 'bg-amber-500/10 border-amber-500/30', text: 'text-amber-600 dark:text-amber-400' },
+  INACTIVE: { bg: 'bg-slate-500/10 border-slate-500/30', text: 'text-slate-600 dark:text-slate-400' },
+  CHURNED: { bg: 'bg-rose-500/10 border-rose-500/30', text: 'text-rose-600 dark:text-rose-400' },
 };
 
 export const PLATFORM_PAYMENT_STATUS_COLORS: Record<string, { bg: string; text: string }> = {
-  PAID: { bg: 'bg-emerald-500/10 border-emerald-500/30', text: 'text-emerald-400' },
-  PENDING: { bg: 'bg-amber-500/10 border-amber-500/30', text: 'text-amber-400' },
-  FAILED: { bg: 'bg-rose-500/10 border-rose-500/30', text: 'text-rose-400' },
-  OVERDUE: { bg: 'bg-purple-500/10 border-purple-500/30', text: 'text-purple-400' },
+  PAID: { bg: 'bg-emerald-500/10 border-emerald-500/30', text: 'text-emerald-600 dark:text-emerald-400' },
+  PENDING: { bg: 'bg-amber-500/10 border-amber-500/30', text: 'text-amber-600 dark:text-amber-400' },
+  FAILED: { bg: 'bg-rose-500/10 border-rose-500/30', text: 'text-rose-600 dark:text-rose-400' },
+  OVERDUE: { bg: 'bg-purple-500/10 border-purple-500/30', text: 'text-purple-600 dark:text-purple-400' },
 };

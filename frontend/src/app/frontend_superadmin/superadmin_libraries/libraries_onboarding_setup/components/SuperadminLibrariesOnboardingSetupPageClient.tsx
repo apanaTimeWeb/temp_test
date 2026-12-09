@@ -118,7 +118,7 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
             <h2 className="sa-wizard-step-title text-xl sm:text-2xl font-bold text-slate-100">
               {tCopy(STEPS[step - 1].titleKey)}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
               {tCopy(STEPS[step - 1].descKey)}
             </p>
           </div>
@@ -133,14 +133,14 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
         {/* ── Step 5: Launch ── */}
         {step === 5 && (
           <div className="space-y-6">
-            <div className="sa-wizard-summary-card rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-indigo-950/20 via-card to-card p-6 shadow-xl shadow-black/20 space-y-4">
+            <div className="sa-wizard-summary-card rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-indigo-50/20 dark:from-indigo-950/20 via-card to-card p-6 shadow-xl shadow-black/20 space-y-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-400 shadow-md">
                   <Building2 size={22} />
                 </div>
                 <div>
                   <h3 className="sa-wizard-summary-title text-xl font-bold text-slate-100">{branch.name}</h3>
-                  <p className="sa-wizard-summary-address text-xs sm:text-sm text-slate-400">
+                  <p className="sa-wizard-summary-address text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                     {branch.address}, {branch.city}
                   </p>
                 </div>
@@ -149,8 +149,8 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
               {/* Tenant & Single Admin Identity Banner */}
               <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div>
-                  <span className="font-semibold text-slate-300">Tenant / Single Admin Identity:</span>
-                  <p className="text-white font-bold">{branch.name} Owner Account</p>
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">Tenant / Single Admin Identity:</span>
+                  <p className="text-slate-900 dark:text-white font-bold">{branch.name} Owner Account</p>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="px-2.5 py-0.5 rounded-full font-bold text-[11px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
@@ -163,39 +163,39 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
               </div>
               <div className="flex flex-wrap gap-2.5 pt-2 border-t border-border/60">
                 <span className="sa-wizard-summary-badge sa-wizard-summary-badge--shifts inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
-                  <Clock size={13} className="text-emerald-400" /> {shifts.shifts.length} {tCopy("COPY.SHIFTS_ADDED")}
+                  <Clock size={13} className="text-emerald-600 dark:text-emerald-400" /> {shifts.shifts.length} {tCopy("COPY.SHIFTS_ADDED")}
                 </span>
                 <span className="sa-wizard-summary-badge sa-wizard-summary-badge--seats inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/15 border border-sky-500/30 text-sky-300">
-                  <Armchair size={13} className="text-sky-400" /> {seats.count} {tCopy("COPY.SEATS_CREATED")}
+                  <Armchair size={13} className="text-sky-600 dark:text-sky-400" /> {seats.count} {tCopy("COPY.SEATS_CREATED")}
                 </span>
                 <span className="sa-wizard-summary-badge sa-wizard-summary-badge--plans inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/15 border border-purple-500/30 text-purple-300">
-                  <CreditCard size={13} className="text-purple-400" /> {plans.plans.length} {tCopy("COPY.PLANS_READY")}
+                  <CreditCard size={13} className="text-purple-600 dark:text-purple-400" /> {plans.plans.length} {tCopy("COPY.PLANS_READY")}
                 </span>
                 {branch.gst && (
                   <span className="sa-wizard-summary-badge sa-wizard-summary-badge--gst inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 border border-amber-500/30 text-amber-300">
-                    <CheckCircle size={13} className="text-amber-400" /> {tCopy("COPY.GST_ENABLED")}
+                    <CheckCircle size={13} className="text-amber-600 dark:text-amber-400" /> {tCopy("COPY.GST_ENABLED")}
                   </span>
                 )}
               </div>
             </div>
 
             <div className="sa-wizard-shifts-preview rounded-xl border border-border/70 bg-card/60 p-4 space-y-2">
-              <p className="sa-wizard-preview-section-label text-xs font-semibold uppercase tracking-wider text-slate-400">{tCopy("COPY.SHIFTS")}</p>
+              <p className="sa-wizard-preview-section-label text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">{tCopy("COPY.SHIFTS")}</p>
               <div className="flex flex-wrap gap-2">
                 {shifts.shifts.map((s) => (
-                  <span key={s.name} className="sa-wizard-preview-chip inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-surface border border-border text-xs font-medium text-slate-200">
-                    <Clock size={12} className="text-emerald-400" /> {s.name}: {s.start} – {s.end}
+                  <span key={s.name} className="sa-wizard-preview-chip inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-surface border border-border text-xs font-medium text-slate-800 dark:text-slate-200">
+                    <Clock size={12} className="text-emerald-600 dark:text-emerald-400" /> {s.name}: {s.start} – {s.end}
                   </span>
                 ))}
               </div>
             </div>
 
             <div className="sa-wizard-plans-preview rounded-xl border border-border/70 bg-card/60 p-4 space-y-2">
-              <p className="sa-wizard-preview-section-label text-xs font-semibold uppercase tracking-wider text-slate-400">{tCopy("COPY.FEE_PLANS")}</p>
+              <p className="sa-wizard-preview-section-label text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">{tCopy("COPY.FEE_PLANS")}</p>
               <div className="flex flex-wrap gap-2">
                 {plans.plans.map((pl) => (
-                  <span key={pl.name} className="sa-wizard-preview-chip inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-surface border border-border text-xs font-medium text-slate-200">
-                    <CreditCard size={12} className="text-purple-400" /> {pl.name} · {pl.days}{tCopy("COPY.D")} {formatSuperadminSetupWizardMajorPreviewCurrency(pl.price, 'INR', locale)}
+                  <span key={pl.name} className="sa-wizard-preview-chip inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-surface border border-border text-xs font-medium text-slate-800 dark:text-slate-200">
+                    <CreditCard size={12} className="text-purple-600 dark:text-purple-400" /> {pl.name} · {pl.days}{tCopy("COPY.D")} {formatSuperadminSetupWizardMajorPreviewCurrency(pl.price, 'INR', locale)}
                   </span>
                 ))}
               </div>
@@ -214,7 +214,7 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
             >
               <Rocket size={20} className="text-indigo-200" /> {tCopy("COPY.SHOW_LAUNCH_AVAILABILITY")}
             </button>
-            <p id="setup-launch-note" className="text-xs text-amber-300 text-center">{tCopy("COPY.SETUP_LAUNCH_IS_UNAVAILABLE_WITHOUT_THE_HOST_SETUP_WRITE_CONTRACT_THIS_PREVIEW_WILL_NOT_CHANGE_PLATFORM_DATA")}</p>
+            <p id="setup-launch-note" className="text-xs text-amber-700 dark:text-amber-300 text-center">{tCopy("COPY.SETUP_LAUNCH_IS_UNAVAILABLE_WITHOUT_THE_HOST_SETUP_WRITE_CONTRACT_THIS_PREVIEW_WILL_NOT_CHANGE_PLATFORM_DATA")}</p>
           </div>
         )}
 
@@ -231,7 +231,7 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
             >
               <ChevronLeft size={16} /> {tCopy("COPY.BACK")}
             </button>
-            <span className="sa-wizard-footer-step-count text-xs font-semibold text-slate-400">
+            <span className="sa-wizard-footer-step-count text-xs font-semibold text-slate-600 dark:text-slate-400">
               {tCopy("COPY.STEP")} {step} {tCopy("COPY.OF")} {STEPS.length}
             </span>
             <button
@@ -249,7 +249,7 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
             <button
               type="button"
               onClick={prevStep}
-              className="sa-wizard-back-link text-xs sm:text-sm font-semibold text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer inline-flex items-center gap-1.5"
+              className="sa-wizard-back-link text-xs sm:text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer inline-flex items-center gap-1.5"
               data-testid="superadmin-setup-wizard-setup-wizard-overview-back-to-fee-plans-6"
             >
               <ChevronLeft size={15} />

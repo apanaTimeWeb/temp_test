@@ -37,7 +37,7 @@ export function SuperadminAnalyticsBillingReportsMain() {
       data-testid="superadmin-analytics-billing-reports-main"
     >
       {/* ── Top Header Toolbar ── */}
-      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-900/90 via-[#0d1338]/90 to-slate-900/90 border border-amber-500/25 p-5 sm:p-7 shadow-2xl backdrop-blur-md">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-50 dark:from-slate-900/90 via-white dark:via-[#0d1338]/90 to-slate-100 dark:to-slate-900/90 border border-amber-500/25 p-5 sm:p-7 shadow-2xl backdrop-blur-md">
         <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-amber-500/10 blur-3xl" />
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
           <div className="space-y-1">
@@ -45,10 +45,10 @@ export function SuperadminAnalyticsBillingReportsMain() {
               <Receipt size={13} aria-hidden="true" />
               <span>Revenue & Invoicing Intelligence</span>
             </div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
               Billing & Financial Reports
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
               MRR, ARR, plan-wise income, pending invoices, failed collections, and audit logs
             </p>
           </div>
@@ -58,10 +58,10 @@ export function SuperadminAnalyticsBillingReportsMain() {
               type="button"
               onClick={() => refetch()}
               disabled={isPending}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-indigo-500/25 hover:border-amber-500/50 hover:bg-amber-500/10 text-slate-200 text-xs font-semibold motion-safe:transition-all shadow-sm cursor-pointer disabled:opacity-50 active:scale-95"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-950/80 border border-indigo-500/25 hover:border-amber-500/50 hover:bg-amber-500/10 text-slate-800 dark:text-slate-200 text-xs font-semibold motion-safe:transition-all shadow-sm cursor-pointer disabled:opacity-50 active:scale-95"
               title="Refresh billing data"
             >
-              <RefreshCw size={13} className={isPending ? 'motion-safe:animate-spin text-amber-400' : 'text-amber-400'} />
+              <RefreshCw size={13} className={isPending ? 'motion-safe:animate-spin text-amber-600 dark:text-amber-400' : 'text-amber-600 dark:text-amber-400'} />
               <span>Refresh</span>
             </button>
 

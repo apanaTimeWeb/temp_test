@@ -52,13 +52,13 @@ export default function SuperadminLibrariesBranchAddForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-xl border border-indigo-500/30 bg-[#0e1333] p-4 space-y-3.5 animate-in fade-in motion-safe:duration-150">
+    <form onSubmit={handleSubmit} className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#0e1333] p-4 space-y-3.5 animate-in fade-in motion-safe:duration-150">
       <div className="flex items-center justify-between pb-2 border-b border-indigo-500/20">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-300">New Branch Details</h4>
+        <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">New Branch Details</h4>
         <button
           type="button"
           onClick={onCancel}
-          className="text-slate-400 hover:text-white text-xs cursor-pointer"
+          className="text-slate-600 dark:text-slate-400 hover:text-white text-xs cursor-pointer"
         >
           Cancel
         </button>
@@ -70,86 +70,86 @@ export default function SuperadminLibrariesBranchAddForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block text-[11px] font-semibold text-slate-300 mb-1">Branch Name *</label>
+          <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Branch Name *</label>
           <input maxLength={100}
             type="text"
             required
             placeholder="e.g. Gomti Nagar Branch"
             value={branchName}
             onChange={(e) => setBranchName(e.target.value)}
-            className="w-full px-3 py-1.5 text-xs rounded-lg border border-indigo-500/30 bg-input text-white focus:outline-none focus:border-indigo-400"
+            className="w-full px-3 py-1.5 text-xs rounded-lg border border-indigo-500/30 bg-input text-slate-900 dark:text-white focus:outline-none focus:border-indigo-400"
           />
         </div>
         <div>
-          <label className="block text-[11px] font-semibold text-slate-300 mb-1">Branch Code / Tag</label>
+          <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Branch Code / Tag</label>
           <input maxLength={30}
             type="text"
             placeholder="e.g. GN-02"
             value={branchCode}
             onChange={(e) => setBranchCode(e.target.value)}
-            className="w-full px-3 py-1.5 text-xs rounded-lg border border-indigo-500/30 bg-input text-white focus:outline-none focus:border-indigo-400"
+            className="w-full px-3 py-1.5 text-xs rounded-lg border border-indigo-500/30 bg-input text-slate-900 dark:text-white focus:outline-none focus:border-indigo-400"
           />
         </div>
         <div>
-          <label className="block text-[11px] font-semibold text-slate-300 mb-1">City</label>
+          <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">City</label>
           <input maxLength={100}
             type="text"
             placeholder="e.g. Lucknow"
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            className="w-full px-3 py-1.5 text-xs rounded-lg border border-indigo-500/30 bg-input text-white focus:outline-none focus:border-indigo-400"
+            className="w-full px-3 py-1.5 text-xs rounded-lg border border-indigo-500/30 bg-input text-slate-900 dark:text-white focus:outline-none focus:border-indigo-400"
           />
         </div>
         <div>
-          <label className="block text-[11px] font-semibold text-slate-300 mb-1">Street Address</label>
+          <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Street Address</label>
           <input maxLength={250}
             type="text"
             placeholder="e.g. Sector 4, Main Market"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            className="w-full px-3 py-1.5 text-xs rounded-lg border border-indigo-500/30 bg-input text-white focus:outline-none focus:border-indigo-400"
+            className="w-full px-3 py-1.5 text-xs rounded-lg border border-indigo-500/30 bg-input text-slate-900 dark:text-white focus:outline-none focus:border-indigo-400"
           />
         </div>
         <div>
-          <label className="block text-[11px] font-semibold text-slate-300 mb-1">Seat Capacity</label>
+          <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Seat Capacity</label>
           <input
             type="number"
             min="10"
             max="2000"
             value={seats}
             onChange={(e) => setSeats(Number(e.target.value))}
-            className="w-full px-3 py-1.5 text-xs rounded-lg border border-indigo-500/30 bg-input text-white focus:outline-none focus:border-indigo-400"
+            className="w-full px-3 py-1.5 text-xs rounded-lg border border-indigo-500/30 bg-input text-slate-900 dark:text-white focus:outline-none focus:border-indigo-400"
           />
         </div>
         <div>
-          <label className="block text-[11px] font-semibold text-slate-300 mb-1">Daily Shifts</label>
+          <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Daily Shifts</label>
           <input
             type="number"
             min="1"
             max="6"
             value={shifts}
             onChange={(e) => setShifts(Number(e.target.value))}
-            className="w-full px-3 py-1.5 text-xs rounded-lg border border-indigo-500/30 bg-input text-white focus:outline-none focus:border-indigo-400"
+            className="w-full px-3 py-1.5 text-xs rounded-lg border border-indigo-500/30 bg-input text-slate-900 dark:text-white focus:outline-none focus:border-indigo-400"
           />
         </div>
         <div>
-          <label className="block text-[11px] font-semibold text-slate-300 mb-1">Assigned Branch Manager</label>
+          <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Assigned Branch Manager</label>
           <input maxLength={100}
             type="text"
             placeholder="e.g. Priya Sharma"
             value={managerName}
             onChange={(e) => setManagerName(e.target.value)}
-            className="w-full px-3 py-1.5 text-xs rounded-lg border border-indigo-500/30 bg-input text-white focus:outline-none focus:border-indigo-400"
+            className="w-full px-3 py-1.5 text-xs rounded-lg border border-indigo-500/30 bg-input text-slate-900 dark:text-white focus:outline-none focus:border-indigo-400"
           />
         </div>
         <div>
-          <label className="block text-[11px] font-semibold text-slate-300 mb-1">Manager Phone</label>
+          <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Manager Phone</label>
           <input maxLength={100}
             type="text"
             placeholder="e.g. +91 98765 43210"
             value={managerPhone}
             onChange={(e) => setManagerPhone(e.target.value)}
-            className="w-full px-3 py-1.5 text-xs rounded-lg border border-indigo-500/30 bg-input text-white focus:outline-none focus:border-indigo-400"
+            className="w-full px-3 py-1.5 text-xs rounded-lg border border-indigo-500/30 bg-input text-slate-900 dark:text-white focus:outline-none focus:border-indigo-400"
           />
         </div>
       </div>
@@ -158,7 +158,7 @@ export default function SuperadminLibrariesBranchAddForm({
         <button
           type="button"
           onClick={onCancel}
-          className="px-3 py-1.5 text-xs rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"
+          className="px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
         >
           Cancel
         </button>

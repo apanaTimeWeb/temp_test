@@ -71,7 +71,7 @@ export default function SuperadminSystemHealthOverviewInfrastructure() {
   return (
     <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6" aria-label={t("COPY.SAMPLE_INFRASTRUCTURE_RESOURCES")}>
       {/* Compute Infrastructure */}
-      <div className="rounded-2xl border border-sky-500/25 bg-gradient-to-br from-sky-950/40 via-[#0a0d24] to-[#070914] p-6 shadow-xl flex flex-col justify-between">
+      <div className="rounded-2xl border border-sky-500/25 bg-gradient-to-br from-sky-50/40 dark:from-sky-950/40 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#070914] p-6 shadow-xl flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2.5">
@@ -80,7 +80,7 @@ export default function SuperadminSystemHealthOverviewInfrastructure() {
               </div>
               <div>
                 <h2 className="text-sm font-bold text-slate-100">{t("COPY.COMPUTE_INFRASTRUCTURE")}</h2>
-                <span className="text-[11px] text-slate-400">{t("COPY.SAMPLE_REGION_UNVERIFIED")}</span>
+                <span className="text-[11px] text-slate-600 dark:text-slate-400">{t("COPY.SAMPLE_REGION_UNVERIFIED")}</span>
               </div>
             </div>
 
@@ -97,24 +97,24 @@ export default function SuperadminSystemHealthOverviewInfrastructure() {
 
           <div className="space-y-4">
             {infraNodes.map((node) => (
-              <div key={node.id} className="p-3 rounded-xl bg-slate-900/60 border border-slate-800/80">
+              <div key={node.id} className="p-3 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80">
                 <div className="flex justify-between items-end mb-2">
                   <div className="flex items-center gap-2">
-                    <Cpu size={14} className="text-sky-400" aria-hidden="true" />
+                    <Cpu size={14} className="text-sky-600 dark:text-sky-400" aria-hidden="true" />
                     <div>
                       <p className="text-xs font-semibold text-slate-100">{t(node.nameKey)}</p>
-                      <span className="text-[10px] text-slate-400 font-mono">ID: {node.id}</span>
+                      <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">ID: {node.id}</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-xs font-mono text-slate-400">{node.ping} {t("COPY.SAMPLE_PING")}</span>
-                    <span className={`text-xs font-bold font-mono ${node.usage > 85 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                    <span className="text-xs font-mono text-slate-600 dark:text-slate-400">{node.ping} {t("COPY.SAMPLE_PING")}</span>
+                    <span className={`text-xs font-bold font-mono ${node.usage > 85 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                       {node.usage}{t("COPY.SAMPLE_CPU")}
                     </span>
                   </div>
                 </div>
 
-                <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+                <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                   <div
                     className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(node.usage)))} rounded-full motion-safe:transition-all motion-safe:duration-500 ${
                       node.usage > 85
@@ -128,9 +128,9 @@ export default function SuperadminSystemHealthOverviewInfrastructure() {
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-          <span>Cluster Throughput: <strong className="text-sky-300">1.4 GB/s Net I/O</strong></span>
-          <span className="text-emerald-400 flex items-center gap-1">
+        <div className="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400">
+          <span>Cluster Throughput: <strong className="text-sky-700 dark:text-sky-300">1.4 GB/s Net I/O</strong></span>
+          <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
             <CheckCircle2 size={11} />
             Auto-healing enabled
           </span>
@@ -138,7 +138,7 @@ export default function SuperadminSystemHealthOverviewInfrastructure() {
       </div>
 
       {/* Database & Storage */}
-      <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-950/40 via-[#0a0d24] to-[#070914] p-6 shadow-xl flex flex-col justify-between">
+      <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-50/40 dark:from-indigo-950/40 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#070914] p-6 shadow-xl flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2.5">
@@ -147,7 +147,7 @@ export default function SuperadminSystemHealthOverviewInfrastructure() {
               </div>
               <div>
                 <h2 className="text-sm font-bold text-slate-100">{t("COPY.DATABASE_STORAGE")}</h2>
-                <span className="text-[11px] text-slate-400">{t("COPY.REPLICATION_STATUS_NOT_CONNECTED")}</span>
+                <span className="text-[11px] text-slate-600 dark:text-slate-400">{t("COPY.REPLICATION_STATUS_NOT_CONNECTED")}</span>
               </div>
             </div>
 
@@ -164,22 +164,22 @@ export default function SuperadminSystemHealthOverviewInfrastructure() {
 
           <div className="space-y-4">
             {dbNodes.map((node) => (
-              <div key={node.id} className="p-3 rounded-xl bg-slate-900/60 border border-slate-800/80">
+              <div key={node.id} className="p-3 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80">
                 <div className="flex justify-between items-end mb-2">
                   <div className="flex items-center gap-2">
-                    <HardDrive size={14} className="text-indigo-400" aria-hidden="true" />
+                    <HardDrive size={14} className="text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
                     <div>
                       <p className="text-xs font-semibold text-slate-100">{t(node.nameKey)}</p>
-                      <span className="text-[10px] text-slate-400 font-mono">ID: {node.id}</span>
+                      <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">ID: {node.id}</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-slate-400">{t(node.metricKey)}:</span>
-                    <span className="text-xs font-bold font-mono text-indigo-300">{node.val}</span>
+                    <span className="text-xs text-slate-600 dark:text-slate-400">{t(node.metricKey)}:</span>
+                    <span className="text-xs font-bold font-mono text-indigo-700 dark:text-indigo-300">{node.val}</span>
                   </div>
                 </div>
 
-                <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+                <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                   <div
                     className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(node.pct)))} rounded-full bg-gradient-to-r from-indigo-500 to-purple-400 motion-safe:transition-all motion-safe:duration-500`}
                   />
@@ -189,9 +189,9 @@ export default function SuperadminSystemHealthOverviewInfrastructure() {
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-          <span>Replica Lag: <strong className="text-indigo-300">&lt; 1.5ms</strong></span>
-          <span className="text-emerald-400 flex items-center gap-1">
+        <div className="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400">
+          <span>Replica Lag: <strong className="text-indigo-700 dark:text-indigo-300">&lt; 1.5ms</strong></span>
+          <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
             <CheckCircle2 size={11} />
             WAL Streaming Synced
           </span>

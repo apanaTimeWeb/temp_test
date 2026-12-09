@@ -64,16 +64,16 @@ export default function SuperadminDashboardOverviewFiltersBar({
   return (
     <section
       aria-label="Dashboard Metric Filters"
-      className="w-full mb-6 rounded-2xl border border-slate-800/80 bg-gradient-to-r from-[#0c1322] via-[#0f172a] to-[#0c1322] p-4 sm:p-5 shadow-xl backdrop-blur-md"
+      className="w-full mb-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-r from-white dark:from-[#0c1322] via-white dark:via-[#0f172a] to-slate-50 dark:to-[#0c1322] p-4 sm:p-5 shadow-xl backdrop-blur-md"
     >
       <div className="flex flex-col gap-4">
         {/* Top Row: Time Range Pills & Reset */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 border-b border-slate-800/60 pb-3.5">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 border-b border-slate-200/60 dark:border-slate-800/60 pb-3.5">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-400">
               <Calendar size={15} />
             </div>
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-300">Time Range:</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Time Range:</span>
             <div className="flex items-center gap-1.5 flex-wrap">
               {TIME_RANGES.map((range) => {
                 const isActive = filters.timeRange === range.id;
@@ -85,7 +85,7 @@ export default function SuperadminDashboardOverviewFiltersBar({
                     className={`px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                       isActive
                         ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30 ring-1 ring-indigo-400'
-                        : 'bg-slate-800/60 text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-700/50'
+                        : 'bg-slate-100/60 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300/50 dark:border-slate-700/50'
                     }`}
                   >
                     {range.label}
@@ -112,18 +112,18 @@ export default function SuperadminDashboardOverviewFiltersBar({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {/* Account Filter */}
           <div className="relative">
-            <label htmlFor="filter-account" className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 mb-1">
-              <Building size={12} className="text-indigo-400" />
+            <label htmlFor="filter-account" className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              <Building size={12} className="text-indigo-600 dark:text-indigo-400" />
               <span>Account (Library)</span>
             </label>
             <select
               id="filter-account"
               value={filters.account}
               onChange={(e) => onChange({ ...filters, account: e.target.value })}
-              className="w-full rounded-xl border border-slate-700/60 bg-slate-900/90 px-3 py-2 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 motion-safe:transition-all cursor-pointer"
+              className="w-full rounded-xl border border-slate-300/60 dark:border-slate-700/60 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 motion-safe:transition-all cursor-pointer"
             >
               {ACCOUNT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value} className="bg-slate-900 text-slate-200">
+                <option key={opt.value} value={opt.value} className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200">
                   {opt.label}
                 </option>
               ))}
@@ -132,18 +132,18 @@ export default function SuperadminDashboardOverviewFiltersBar({
 
           {/* Branch Filter */}
           <div className="relative">
-            <label htmlFor="filter-branch" className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 mb-1">
-              <GitBranch size={12} className="text-cyan-400" />
+            <label htmlFor="filter-branch" className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              <GitBranch size={12} className="text-cyan-600 dark:text-cyan-400" />
               <span>Branch</span>
             </label>
             <select
               id="filter-branch"
               value={filters.branch}
               onChange={(e) => onChange({ ...filters, branch: e.target.value })}
-              className="w-full rounded-xl border border-slate-700/60 bg-slate-900/90 px-3 py-2 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500 motion-safe:transition-all cursor-pointer"
+              className="w-full rounded-xl border border-slate-300/60 dark:border-slate-700/60 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500 motion-safe:transition-all cursor-pointer"
             >
               {BRANCH_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value} className="bg-slate-900 text-slate-200">
+                <option key={opt.value} value={opt.value} className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200">
                   {opt.label}
                 </option>
               ))}
@@ -152,18 +152,18 @@ export default function SuperadminDashboardOverviewFiltersBar({
 
           {/* Plan Filter */}
           <div className="relative">
-            <label htmlFor="filter-plan" className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 mb-1">
-              <Layers size={12} className="text-purple-400" />
+            <label htmlFor="filter-plan" className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              <Layers size={12} className="text-purple-600 dark:text-purple-400" />
               <span>Plan Tier</span>
             </label>
             <select
               id="filter-plan"
               value={filters.plan}
               onChange={(e) => onChange({ ...filters, plan: e.target.value })}
-              className="w-full rounded-xl border border-slate-700/60 bg-slate-900/90 px-3 py-2 text-xs text-slate-200 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500 motion-safe:transition-all cursor-pointer"
+              className="w-full rounded-xl border border-slate-300/60 dark:border-slate-700/60 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500 motion-safe:transition-all cursor-pointer"
             >
               {PLAN_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value} className="bg-slate-900 text-slate-200">
+                <option key={opt.value} value={opt.value} className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200">
                   {opt.label}
                 </option>
               ))}
@@ -172,18 +172,18 @@ export default function SuperadminDashboardOverviewFiltersBar({
 
           {/* Status Filter */}
           <div className="relative">
-            <label htmlFor="filter-status" className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 mb-1">
-              <ShieldAlert size={12} className="text-amber-400" />
+            <label htmlFor="filter-status" className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              <ShieldAlert size={12} className="text-amber-600 dark:text-amber-400" />
               <span>Account Status</span>
             </label>
             <select
               id="filter-status"
               value={filters.status}
               onChange={(e) => onChange({ ...filters, status: e.target.value })}
-              className="w-full rounded-xl border border-slate-700/60 bg-slate-900/90 px-3 py-2 text-xs text-slate-200 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 motion-safe:transition-all cursor-pointer"
+              className="w-full rounded-xl border border-slate-300/60 dark:border-slate-700/60 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 motion-safe:transition-all cursor-pointer"
             >
               {STATUS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value} className="bg-slate-900 text-slate-200">
+                <option key={opt.value} value={opt.value} className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200">
                   {opt.label}
                 </option>
               ))}

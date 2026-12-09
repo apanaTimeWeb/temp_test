@@ -119,7 +119,7 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
                       <span className="font-semibold text-slate-900 dark:text-white font-mono text-[11px]">
                         {item.recordIdentifier}
                       </span>
-                      <span className="text-[10px] text-slate-400 block font-mono">
+                      <span className="text-[10px] text-slate-600 dark:text-slate-400 block font-mono">
                         Orig: {formatTimestamp(item.originalCreatedAt)}
                       </span>
                     </div>
@@ -146,7 +146,7 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
 
                 <td className="py-3 px-4 font-mono text-[11px] text-slate-600 dark:text-slate-400">
                   <span className="inline-flex items-center gap-1">
-                    <HardDrive className="w-3 h-3 text-slate-400" />
+                    <HardDrive className="w-3 h-3 text-slate-600 dark:text-slate-400" />
                     {item.storageTier}
                   </span>
                 </td>

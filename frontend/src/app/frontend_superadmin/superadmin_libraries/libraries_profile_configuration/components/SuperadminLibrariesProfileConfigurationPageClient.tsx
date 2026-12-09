@@ -79,7 +79,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
   return (
     <div className="space-y-8 w-full max-w-full min-w-0 pb-16">
       {/* ── Top Hero Header (No breadcrumb, sleek cyber-luxury layout) ── */}
-      <div className="relative overflow-hidden rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-card via-card/95 to-indigo-950/25 p-6 sm:p-8 shadow-xl shadow-black/20">
+      <div className="relative overflow-hidden rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-card via-card/95 to-indigo-100/70 dark:to-indigo-950/25 p-6 sm:p-8 shadow-xl shadow-black/20">
         <div className="absolute top-0 right-0 -mt-10 -mr-10 h-56 w-56 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none" />
         <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-5">
           <div className="flex items-center gap-4">
@@ -96,18 +96,18 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
                   Online
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-xl">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-xl">
                 Manage your superadmin profile details, contact information, and master security credentials.
               </p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 shadow-xs">
-              <ShieldCheck size={13} className="text-emerald-400" />
+              <ShieldCheck size={13} className="text-emerald-600 dark:text-emerald-400" />
               Verified Superadmin
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-300 shadow-xs">
-              <Award size={13} className="text-indigo-400" />
+              <Award size={13} className="text-indigo-600 dark:text-indigo-400" />
               Root Authority
             </span>
           </div>
@@ -116,22 +116,22 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
         {/* Quick Identity Telemetry Bar */}
         <div className="mt-6 pt-5 border-t border-indigo-500/15 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
           <div>
-            <span className="text-slate-400 block font-medium">Access Tier</span>
-            <span className="text-slate-200 font-semibold mt-0.5 block">Tier 0 (Unrestricted)</span>
+            <span className="text-slate-600 dark:text-slate-400 block font-medium">Access Tier</span>
+            <span className="text-slate-800 dark:text-slate-200 font-semibold mt-0.5 block">Tier 0 (Unrestricted)</span>
           </div>
           <div>
-            <span className="text-slate-400 block font-medium">2FA Protection</span>
-            <span className="text-emerald-400 font-semibold mt-0.5 flex items-center gap-1">
+            <span className="text-slate-600 dark:text-slate-400 block font-medium">2FA Protection</span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5 flex items-center gap-1">
               <Check size={12} /> Active (TOTP)
             </span>
           </div>
           <div>
-            <span className="text-slate-400 block font-medium">Active Session</span>
-            <span className="text-slate-200 font-semibold mt-0.5 block">Current Workspace</span>
+            <span className="text-slate-600 dark:text-slate-400 block font-medium">Active Session</span>
+            <span className="text-slate-800 dark:text-slate-200 font-semibold mt-0.5 block">Current Workspace</span>
           </div>
           <div>
-            <span className="text-slate-400 block font-medium">Security Clearance</span>
-            <span className="text-indigo-300 font-semibold mt-0.5 block">Level 5 (Platform Root)</span>
+            <span className="text-slate-600 dark:text-slate-400 block font-medium">Security Clearance</span>
+            <span className="text-indigo-700 dark:text-indigo-300 font-semibold mt-0.5 block">Level 5 (Platform Root)</span>
           </div>
         </div>
       </div>
@@ -177,13 +177,13 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
                     type="button"
                     title="Upload or change profile avatar"
                     aria-label="Upload profile avatar"
-                    className="absolute inset-0 rounded-full bg-slate-950/75 backdrop-blur-xs flex flex-col items-center justify-center text-indigo-300 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                    className="absolute inset-0 rounded-full bg-slate-50/75 dark:bg-slate-950/75 backdrop-blur-xs flex flex-col items-center justify-center text-indigo-700 dark:text-indigo-300 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                     data-testid="superadmin-system-system-profile-change-photo-btn-1"
                     onClick={() => {
                       setAvatarUploadMessage('Avatar upload ready. Select JPG or PNG file under 5MB.');
                     }}
                   >
-                    <Camera size={20} className="text-indigo-300" />
+                    <Camera size={20} className="text-indigo-700 dark:text-indigo-300" />
                     <span className="text-[10px] font-semibold mt-1">Change</span>
                   </button>
                 </div>
@@ -192,13 +192,13 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
                     <h4 className="text-sm font-bold text-slate-100">Super Administrator Avatar</h4>
                     <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">Primary</span>
                   </div>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
                     Official avatar displayed across system audit logs, library branches, and communications.
                   </p>
-                  <p className="text-[11px] text-slate-400 pt-0.5">Recommended format: Square JPG or PNG, minimum 400x400px.</p>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 pt-0.5">Recommended format: Square JPG or PNG, minimum 400x400px.</p>
                   {avatarUploadMessage && (
-                    <p className="text-xs text-indigo-300 font-medium pt-1 flex items-center gap-1.5">
-                      <Check size={13} className="text-emerald-400" /> {avatarUploadMessage}
+                    <p className="text-xs text-indigo-700 dark:text-indigo-300 font-medium pt-1 flex items-center gap-1.5">
+                      <Check size={13} className="text-emerald-600 dark:text-emerald-400" /> {avatarUploadMessage}
                     </p>
                   )}
                 </div>
@@ -208,8 +208,8 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="space-y-1.5 md:col-span-2">
                   <Label htmlFor="profile-name">
-                    <User size={13} className="text-indigo-400" />
-                    {tCopy("COPY.FULL_NAME")}<span className="text-rose-400">*</span>
+                    <User size={13} className="text-indigo-600 dark:text-indigo-400" />
+                    {tCopy("COPY.FULL_NAME")}<span className="text-rose-600 dark:text-rose-400">*</span>
                   </Label>
                   <Input
                     id="profile-name"
@@ -220,7 +220,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
                     placeholder="Enter your full name"
                   />
                   {errors.fullName && (
-                    <p id="profile-name-error" className="text-xs text-rose-400 font-medium" role="alert">
+                    <p id="profile-name-error" className="text-xs text-rose-600 dark:text-rose-400 font-medium" role="alert">
                       {translateValidationMessage(errors.fullName.message)}
                     </p>
                   )}
@@ -228,8 +228,8 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
 
                 <div className="space-y-1.5">
                   <Label htmlFor="profile-email">
-                    <Mail size={13} className="text-indigo-400" />
-                    {tCopy("COPY.EMAIL")}<span className="text-rose-400">*</span>
+                    <Mail size={13} className="text-indigo-600 dark:text-indigo-400" />
+                    {tCopy("COPY.EMAIL")}<span className="text-rose-600 dark:text-rose-400">*</span>
                   </Label>
                   <Input
                     id="profile-email"
@@ -241,7 +241,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
                     placeholder="admin@libraryos.com"
                   />
                   {errors.email && (
-                    <p id="profile-email-error" className="text-xs text-rose-400 font-medium" role="alert">
+                    <p id="profile-email-error" className="text-xs text-rose-600 dark:text-rose-400 font-medium" role="alert">
                       {translateValidationMessage(errors.email.message)}
                     </p>
                   )}
@@ -249,8 +249,8 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
 
                 <div className="space-y-1.5">
                   <Label htmlFor="profile-phone">
-                    <Phone size={13} className="text-indigo-400" />
-                    {tCopy("COPY.PHONE")}<span className="text-rose-400">*</span>
+                    <Phone size={13} className="text-indigo-600 dark:text-indigo-400" />
+                    {tCopy("COPY.PHONE")}<span className="text-rose-600 dark:text-rose-400">*</span>
                   </Label>
                   <Input
                     id="profile-phone"
@@ -262,7 +262,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
                     placeholder="+91 98765 43210"
                   />
                   {errors.phone && (
-                    <p id="profile-phone-error" className="text-xs text-rose-400 font-medium" role="alert">
+                    <p id="profile-phone-error" className="text-xs text-rose-600 dark:text-rose-400 font-medium" role="alert">
                       {translateValidationMessage(errors.phone.message)}
                     </p>
                   )}
@@ -272,7 +272,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
 
             {profilePreviewMessage && (
               <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs sm:text-sm text-emerald-300" role="status">
-                <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
+                <CheckCircle2 size={18} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span className="font-medium">{profilePreviewMessage}</span>
               </div>
             )}
@@ -286,7 +286,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
               data-testid="superadmin_libraries_profile_configuration-validate-profile-preview-btn"
               className="w-full sm:w-auto text-xs"
             >
-              <CheckCircle2 size={15} className="text-indigo-400" />
+              <CheckCircle2 size={15} className="text-indigo-600 dark:text-indigo-400" />
               Verify Inputs
             </Button>
             <Button

@@ -83,8 +83,8 @@ export default function SuperadminFeaturesOverviewModuleCard({
     <div
       className={`p-5 rounded-2xl border motion-safe:transition-all motion-safe:duration-200 flex flex-col justify-between shadow-lg backdrop-blur-xl ${
         isEffectiveAllowed
-          ? 'border-indigo-500/30 bg-[#0a0d24]/90 hover:border-indigo-500/50 shadow-indigo-950/30'
-          : 'border-rose-500/25 bg-slate-950/80 hover:border-rose-500/40'
+          ? 'border-indigo-500/30 bg-white dark:bg-[#0a0d24]/90 hover:border-indigo-500/50 shadow-slate-200/60 dark:shadow-indigo-950/30'
+          : 'border-rose-500/25 bg-slate-50/80 dark:bg-slate-950/80 hover:border-rose-500/40'
       }`}
     >
       <div>
@@ -95,19 +95,19 @@ export default function SuperadminFeaturesOverviewModuleCard({
               className={`p-2.5 rounded-xl shrink-0 ${
                 isEffectiveAllowed
                   ? 'bg-teal-500/15 text-teal-400 border border-teal-500/30 shadow-xs'
-                  : 'bg-slate-900 text-slate-500 border border-slate-800'
+                  : 'bg-white dark:bg-slate-900 text-slate-500 border border-slate-200 dark:border-slate-800'
               }`}
             >
               <Icon size={20} />
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-bold text-white text-sm leading-tight truncate">{module.name}</h3>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-indigo-500/20">
+                <h3 className="font-bold text-slate-900 dark:text-white text-sm leading-tight truncate">{module.name}</h3>
+                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-indigo-500/20">
                   {module.minPlanTier}
                 </span>
               </div>
-              <span className="text-[11px] text-slate-400 font-mono mt-0.5 block truncate">key: {module.key}</span>
+              <span className="text-[11px] text-slate-600 dark:text-slate-400 font-mono mt-0.5 block truncate">key: {module.key}</span>
             </div>
           </div>
 
@@ -122,7 +122,7 @@ export default function SuperadminFeaturesOverviewModuleCard({
                   title={`Platform Default: ${isGlobalAllowed ? 'Enabled' : 'Disabled'}`}
                   ariaLabel={`Platform default toggle for ${module.name}`}
                 />
-                <span className={`text-[9px] uppercase tracking-wider font-extrabold ${isGlobalAllowed ? 'text-emerald-400' : 'text-rose-400'}`}>
+                <span className={`text-[9px] uppercase tracking-wider font-extrabold ${isGlobalAllowed ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                   {isGlobalAllowed ? 'PLATFORM: ON' : 'KILLSWITCH: OFF'}
                 </span>
               </>
@@ -135,7 +135,7 @@ export default function SuperadminFeaturesOverviewModuleCard({
                   title={`L1 Platform Master Killswitch for ${module.name}`}
                   ariaLabel={`L1 Master Killswitch for ${module.name}`}
                 />
-                <span className={`text-[9px] uppercase tracking-wider font-extrabold ${isGlobalAllowed ? 'text-emerald-400' : 'text-rose-400'}`}>
+                <span className={`text-[9px] uppercase tracking-wider font-extrabold ${isGlobalAllowed ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                   {isGlobalAllowed ? 'L1: ARMED' : 'L1: BLOCKED'}
                 </span>
               </>
@@ -144,7 +144,7 @@ export default function SuperadminFeaturesOverviewModuleCard({
         </div>
 
         {/* Description */}
-        <p className="text-xs text-slate-400 mt-3 line-clamp-2 leading-relaxed">
+        <p className="text-xs text-slate-600 dark:text-slate-400 mt-3 line-clamp-2 leading-relaxed">
           {module.description}
         </p>
 
@@ -153,7 +153,7 @@ export default function SuperadminFeaturesOverviewModuleCard({
           {module.apiEndpoints.map((ep) => (
             <span
               key={ep}
-              className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-950/80 border border-indigo-500/20 text-slate-400"
+              className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-50/80 dark:bg-slate-950/80 border border-indigo-500/20 text-slate-600 dark:text-slate-400"
             >
               {ep}
             </span>
@@ -164,31 +164,31 @@ export default function SuperadminFeaturesOverviewModuleCard({
         <div className="mt-3.5 pt-3 border-t border-indigo-500/20 grid grid-cols-3 gap-2 text-[11px]">
           <div className="flex items-center gap-1.5">
             {state.starterPlanAllowed ? (
-              <CheckCircle2 size={13} className="text-emerald-400 shrink-0" />
+              <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
             ) : (
               <XCircle size={13} className="text-slate-600 shrink-0" />
             )}
-            <span className={state.starterPlanAllowed ? 'text-slate-200 font-medium' : 'text-slate-500'}>
+            <span className={state.starterPlanAllowed ? 'text-slate-800 dark:text-slate-200 font-medium' : 'text-slate-500'}>
               Starter
             </span>
           </div>
           <div className="flex items-center gap-1.5">
             {state.professionalPlanAllowed ? (
-              <CheckCircle2 size={13} className="text-emerald-400 shrink-0" />
+              <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
             ) : (
               <XCircle size={13} className="text-slate-600 shrink-0" />
             )}
-            <span className={state.professionalPlanAllowed ? 'text-slate-200 font-medium' : 'text-slate-500'}>
+            <span className={state.professionalPlanAllowed ? 'text-slate-800 dark:text-slate-200 font-medium' : 'text-slate-500'}>
               Pro
             </span>
           </div>
           <div className="flex items-center gap-1.5">
             {state.enterprisePlanAllowed ? (
-              <CheckCircle2 size={13} className="text-emerald-400 shrink-0" />
+              <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
             ) : (
               <XCircle size={13} className="text-slate-600 shrink-0" />
             )}
-            <span className={state.enterprisePlanAllowed ? 'text-slate-200 font-medium' : 'text-slate-500'}>
+            <span className={state.enterprisePlanAllowed ? 'text-slate-800 dark:text-slate-200 font-medium' : 'text-slate-500'}>
               Enterprise
             </span>
           </div>
@@ -196,12 +196,12 @@ export default function SuperadminFeaturesOverviewModuleCard({
 
         {/* SuperAdmin Control for Selected Library (Tenant Scope) */}
         {!isGlobalScope && onToggleLibraryModule && (
-          <div className="mt-3.5 p-3 rounded-xl border border-indigo-500/20 bg-slate-950/70 flex items-center justify-between gap-3">
+          <div className="mt-3.5 p-3 rounded-xl border border-indigo-500/20 bg-slate-50/70 dark:bg-slate-950/70 flex items-center justify-between gap-3">
             <div>
-              <span className="text-[11px] font-bold text-slate-200 block">
+              <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200 block">
                 Library Access Control:
               </span>
-              <span className="text-[10px] text-slate-400">
+              <span className="text-[10px] text-slate-600 dark:text-slate-400">
                 {!isGlobalAllowed
                   ? 'Globally Blocked by Platform Killswitch'
                   : effective.override
@@ -225,7 +225,7 @@ export default function SuperadminFeaturesOverviewModuleCard({
                   type="button"
                   onClick={() => onResetLibraryModule(module.id)}
                   title="Reset to plan default"
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
                   <RotateCcw size={13} />
                 </button>
@@ -240,11 +240,11 @@ export default function SuperadminFeaturesOverviewModuleCard({
         <div className="flex items-center justify-between text-xs">
           <div className="flex items-center gap-1.5">
             {isEffectiveAllowed ? (
-              <span className="font-bold text-emerald-400 flex items-center gap-1.5">
+              <span className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                 <ShieldCheck size={14} /> Effective: Active
               </span>
             ) : (
-              <span className="font-bold text-rose-400 flex items-center gap-1.5">
+              <span className="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
                 <ShieldAlert size={14} /> Effective: Denied
               </span>
             )}
@@ -256,7 +256,7 @@ export default function SuperadminFeaturesOverviewModuleCard({
           )}
         </div>
 
-        <p className="text-[11px] text-slate-400 truncate" title={effective.reason}>
+        <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate" title={effective.reason}>
           {effective.reason}
         </p>
 
@@ -264,7 +264,7 @@ export default function SuperadminFeaturesOverviewModuleCard({
           <button
             type="button"
             onClick={() => onOpenOverride(module)}
-            className="w-full px-3 py-2 rounded-xl border border-indigo-500/25 bg-slate-900/80 hover:bg-slate-800 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 motion-safe:transition-all shadow-xs cursor-pointer active:scale-95"
+            className="w-full px-3 py-2 rounded-xl border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 motion-safe:transition-all shadow-xs cursor-pointer active:scale-95"
           >
             <Settings2 size={13} />
             <span>Manage Custom Override</span>

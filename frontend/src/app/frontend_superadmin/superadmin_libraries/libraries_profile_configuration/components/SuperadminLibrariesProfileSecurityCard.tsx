@@ -70,9 +70,9 @@ export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: Securi
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {/* Current Password */}
             <div className="space-y-1.5">
-              <label htmlFor="current-password" className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
-                <KeyRound size={12} className="text-amber-400" />
-                {tCopy("COPY.CURRENT_PASSWORD")}<span className="text-rose-400">*</span>
+              <label htmlFor="current-password" className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
+                <KeyRound size={12} className="text-amber-600 dark:text-amber-400" />
+                {tCopy("COPY.CURRENT_PASSWORD")}<span className="text-rose-600 dark:text-rose-400">*</span>
               </label>
               <div className="relative">
                 <input
@@ -81,13 +81,13 @@ export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: Securi
                   value={currentPassword}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCurrentPassword(e.target.value)}
                   placeholder="Current master password"
-                  className="w-full rounded-xl border border-slate-700/80 bg-slate-900/60 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 motion-safe:transition-all pr-10"
+                  className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 motion-safe:transition-all pr-10"
                   data-testid="superadmin_libraries_profile_configuration-current-password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowCurrentPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
                   title={showCurrentPassword ? 'Hide password' : 'Show password'}
                 >
                   {showCurrentPassword ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -97,9 +97,9 @@ export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: Securi
 
             {/* New Password */}
             <div className="space-y-1.5">
-              <label htmlFor="new-password" className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
-                <KeyRound size={12} className="text-amber-400" />
-                {tCopy("COPY.NEW_PASSWORD")}<span className="text-rose-400">*</span>
+              <label htmlFor="new-password" className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
+                <KeyRound size={12} className="text-amber-600 dark:text-amber-400" />
+                {tCopy("COPY.NEW_PASSWORD")}<span className="text-rose-600 dark:text-rose-400">*</span>
               </label>
               <div className="relative">
                 <input
@@ -108,13 +108,13 @@ export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: Securi
                   value={newPassword}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewPassword(e.target.value)}
                   placeholder="Minimum 8 characters"
-                  className="w-full rounded-xl border border-slate-700/80 bg-slate-900/60 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 motion-safe:transition-all pr-10"
+                  className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 motion-safe:transition-all pr-10"
                   data-testid="superadmin_libraries_profile_configuration-new-password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNewPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
                   title={showNewPassword ? 'Hide password' : 'Show password'}
                 >
                   {showNewPassword ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -124,9 +124,9 @@ export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: Securi
 
             {/* Confirm Password */}
             <div className="space-y-1.5">
-              <label htmlFor="confirm-password" className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
-                <KeyRound size={12} className="text-amber-400" />
-                {tCopy("COPY.CONFIRM_NEW_PASSWORD")}<span className="text-rose-400">*</span>
+              <label htmlFor="confirm-password" className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
+                <KeyRound size={12} className="text-amber-600 dark:text-amber-400" />
+                {tCopy("COPY.CONFIRM_NEW_PASSWORD")}<span className="text-rose-600 dark:text-rose-400">*</span>
               </label>
               <div className="relative">
                 <input
@@ -135,13 +135,13 @@ export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: Securi
                   value={confirmPassword}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter new password"
-                  className="w-full rounded-xl border border-slate-700/80 bg-slate-900/60 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 motion-safe:transition-all pr-10"
+                  className="w-full rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 motion-safe:transition-all pr-10"
                   data-testid="superadmin_libraries_profile_configuration-confirm-password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
                   title={showConfirmPassword ? 'Hide password' : 'Show password'}
                 >
                   {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -151,16 +151,16 @@ export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: Securi
           </div>
 
           {/* Password Requirement Tips */}
-          <div className="p-3.5 rounded-xl border border-border/60 bg-background/40 flex flex-wrap items-center gap-y-2 gap-x-6 text-xs text-slate-400">
-            <span className="font-semibold text-slate-300">Password Checklist:</span>
-            <span className={`inline-flex items-center gap-1 ${newPassword.length >= 8 ? 'text-emerald-400 font-medium' : 'text-slate-400'}`}>
-              <Check size={13} className={newPassword.length >= 8 ? 'text-emerald-400' : 'text-slate-500'} /> At least 8 characters
+          <div className="p-3.5 rounded-xl border border-border/60 bg-background/40 flex flex-wrap items-center gap-y-2 gap-x-6 text-xs text-slate-600 dark:text-slate-400">
+            <span className="font-semibold text-slate-700 dark:text-slate-300">Password Checklist:</span>
+            <span className={`inline-flex items-center gap-1 ${newPassword.length >= 8 ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-600 dark:text-slate-400'}`}>
+              <Check size={13} className={newPassword.length >= 8 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'} /> At least 8 characters
             </span>
-            <span className={`inline-flex items-center gap-1 ${/[0-9]/.test(newPassword) ? 'text-emerald-400 font-medium' : 'text-slate-400'}`}>
-              <Check size={13} className={/[0-9]/.test(newPassword) ? 'text-emerald-400' : 'text-slate-500'} /> Contains number (0-9)
+            <span className={`inline-flex items-center gap-1 ${/[0-9]/.test(newPassword) ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-600 dark:text-slate-400'}`}>
+              <Check size={13} className={/[0-9]/.test(newPassword) ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'} /> Contains number (0-9)
             </span>
-            <span className={`inline-flex items-center gap-1 ${/[^A-Za-z0-9]/.test(newPassword) ? 'text-emerald-400 font-medium' : 'text-slate-400'}`}>
-              <Check size={13} className={/[^A-Za-z0-9]/.test(newPassword) ? 'text-emerald-400' : 'text-slate-500'} /> Contains special symbol
+            <span className={`inline-flex items-center gap-1 ${/[^A-Za-z0-9]/.test(newPassword) ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-600 dark:text-slate-400'}`}>
+              <Check size={13} className={/[^A-Za-z0-9]/.test(newPassword) ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'} /> Contains special symbol
             </span>
           </div>
 
@@ -174,9 +174,9 @@ export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: Securi
               role="status"
             >
               {passwordStatus.isError ? (
-                <AlertCircle size={18} className="text-rose-400 shrink-0" />
+                <AlertCircle size={18} className="text-rose-600 dark:text-rose-400 shrink-0" />
               ) : (
-                <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
+                <CheckCircle2 size={18} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
               )}
               <span className="font-medium">{passwordStatus.message}</span>
             </div>
@@ -184,7 +184,7 @@ export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: Securi
         </form>
       </CardContent>
       <CardFooter className="flex items-center justify-between pt-4 border-t border-indigo-500/15">
-        <span className="text-xs text-slate-400 hidden sm:inline">
+        <span className="text-xs text-slate-600 dark:text-slate-400 hidden sm:inline">
           Password updates take effect on subsequent logins across all sessions.
         </span>
         <button

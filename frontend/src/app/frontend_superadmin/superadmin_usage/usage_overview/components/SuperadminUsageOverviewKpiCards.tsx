@@ -13,7 +13,7 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
         {[1, 2, 3, 4, 5, 6].map((i) => (
-          <div key={i} className="h-28 rounded-2xl border border-indigo-500/20 bg-[#0a0d24]/60 motion-safe:animate-pulse" />
+          <div key={i} className="h-28 rounded-2xl border border-indigo-500/20 bg-white dark:bg-[#0a0d24]/60 motion-safe:animate-pulse" />
         ))}
       </div>
     );
@@ -36,9 +36,9 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
       pct: branchPct,
       icon: Building2,
       border: 'border-sky-500/30',
-      bg: 'bg-gradient-to-br from-sky-950/40 via-[#0a0d24] to-[#060814]',
+      bg: 'bg-gradient-to-br from-sky-50/40 dark:from-sky-950/40 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#060814]',
       iconTile: 'bg-sky-500/15 border-sky-500/30 text-sky-400',
-      text: 'text-sky-400',
+      text: 'text-sky-600 dark:text-sky-400',
       bar: 'bg-gradient-to-r from-sky-500 to-cyan-400',
     },
     {
@@ -49,9 +49,9 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
       pct: adminStaffPct,
       icon: ShieldCheck,
       border: 'border-indigo-500/30',
-      bg: 'bg-gradient-to-br from-indigo-950/40 via-[#0a0d24] to-[#060814]',
+      bg: 'bg-gradient-to-br from-indigo-50/40 dark:from-indigo-950/40 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#060814]',
       iconTile: 'bg-indigo-500/15 border-indigo-500/30 text-indigo-400',
-      text: 'text-indigo-400',
+      text: 'text-indigo-600 dark:text-indigo-400',
       bar: 'bg-gradient-to-r from-indigo-500 to-purple-400',
     },
     {
@@ -62,9 +62,9 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
       pct: memberPct,
       icon: Users,
       border: 'border-emerald-500/30',
-      bg: 'bg-gradient-to-br from-emerald-950/40 via-[#0a0d24] to-[#060814]',
+      bg: 'bg-gradient-to-br from-emerald-50/40 dark:from-emerald-950/40 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#060814]',
       iconTile: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
-      text: 'text-emerald-400',
+      text: 'text-emerald-600 dark:text-emerald-400',
       bar: 'bg-gradient-to-r from-emerald-500 to-teal-400',
     },
     {
@@ -75,9 +75,9 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
       pct: storagePct,
       icon: HardDrive,
       border: 'border-purple-500/30',
-      bg: 'bg-gradient-to-br from-purple-950/40 via-[#0a0d24] to-[#060814]',
+      bg: 'bg-gradient-to-br from-purple-50/40 dark:from-purple-950/40 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#060814]',
       iconTile: 'bg-purple-500/15 border-purple-500/30 text-purple-400',
-      text: 'text-purple-400',
+      text: 'text-purple-600 dark:text-purple-400',
       bar: 'bg-gradient-to-r from-purple-500 to-pink-400',
     },
     {
@@ -88,9 +88,9 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
       pct: smsPct,
       icon: MessageSquare,
       border: 'border-amber-500/30',
-      bg: 'bg-gradient-to-br from-amber-950/40 via-[#0a0d24] to-[#060814]',
+      bg: 'bg-gradient-to-br from-amber-50/40 dark:from-amber-950/40 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#060814]',
       iconTile: 'bg-amber-500/15 border-amber-500/30 text-amber-400',
-      text: 'text-amber-400',
+      text: 'text-amber-600 dark:text-amber-400',
       bar: 'bg-gradient-to-r from-amber-500 to-orange-400',
     },
     {
@@ -102,9 +102,9 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
       pctLabel: 'Healthy',
       icon: Database,
       border: 'border-cyan-500/30',
-      bg: 'bg-gradient-to-br from-cyan-950/40 via-[#0a0d24] to-[#060814]',
+      bg: 'bg-gradient-to-br from-cyan-50/40 dark:from-cyan-950/40 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#060814]',
       iconTile: 'bg-cyan-500/15 border-cyan-500/30 text-cyan-400',
-      text: 'text-cyan-400',
+      text: 'text-cyan-600 dark:text-cyan-400',
       bar: 'bg-gradient-to-r from-cyan-500 to-blue-400',
     },
   ];
@@ -126,18 +126,18 @@ export function SuperadminUsageOverviewKpiCards({ summary }: SuperadminUsageOver
                 </span>
                 <span className="truncate">{kpi.title}</span>
               </span>
-              <span className="font-mono text-[11px] font-bold text-slate-300 shrink-0 ml-1">
+              <span className="font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300 shrink-0 ml-1">
                 {kpi.pctLabel ?? `${kpi.pct}%`}
               </span>
             </div>
 
             {/* Middle row: Large Metric Value */}
-            <div className="text-base sm:text-lg font-black text-white tracking-tight truncate">
-              {kpi.used} <span className="text-xs font-normal text-slate-400">/ {kpi.limit}</span>
+            <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
+              {kpi.used} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">/ {kpi.limit}</span>
             </div>
 
             {/* Bottom row: Styled Progress Bar */}
-            <div className="w-full bg-slate-900 border border-indigo-500/15 h-1.5 rounded-full overflow-hidden">
+            <div className="w-full bg-white dark:bg-slate-900 border border-indigo-500/15 h-1.5 rounded-full overflow-hidden">
               <div
                 className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(kpi.pct)))} rounded-full motion-safe:transition-all motion-safe:duration-500 ${kpi.bar}`}
               />

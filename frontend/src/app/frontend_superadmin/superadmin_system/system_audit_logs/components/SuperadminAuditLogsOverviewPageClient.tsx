@@ -168,7 +168,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
 
       {/* Notice Callout */}
       <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200 backdrop-blur-md" role="status">
-        <AlertCircle size={18} className="mt-0.5 shrink-0 text-amber-400" aria-hidden="true" />
+        <AlertCircle size={18} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
         <p className="min-w-0 flex-1 leading-relaxed">
           {t('COPY.SAMPLE_AUDIT_DATA_ONLY_THIS_ARCHIVE_IS_NOT_CONNECTED_TO_A_LIVE_AUDIT_STREAM_THESE_ROWS_DO_NOT_VERIFY_REAL_OPERATIONS')}
         </p>
@@ -178,16 +178,16 @@ export default function SuperadminAuditLogsOverviewPageClient() {
 
       <SuperadminAuditLogsOverviewKpiCards stats={stats} />
 
-      <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-[#0c0f2b] via-[#090b20] to-[#060818] shadow-2xl overflow-hidden backdrop-blur-xl">
-        <div className="sa-actions-bar flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5 border-b border-indigo-500/20 bg-indigo-950/25">
+      <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0c0f2b] via-white dark:via-[#090b20] to-slate-50 dark:to-[#060818] shadow-2xl overflow-hidden backdrop-blur-xl">
+        <div className="sa-actions-bar flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5 border-b border-indigo-500/20 bg-indigo-50/25 dark:bg-indigo-950/25">
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative">
-              <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-400 pointer-events-none" />
+              <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-600 dark:text-indigo-400 pointer-events-none" />
               <input maxLength={100}
                 aria-label={t('COPY.SEARCH_AUDIT_SAMPLE_BY_TARGET_OR_USER')}
                 type="search"
                 placeholder={t('COPY.SEARCH_SAMPLE_BY_TARGET_OR_USER')}
-                className="sa-input pl-9 pr-8 py-2 rounded-xl border border-indigo-500/30 bg-[#07091a]/80 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 w-56 sm:w-64"
+                className="sa-input pl-9 pr-8 py-2 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 w-56 sm:w-64"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 data-testid="superadmin-audit-logs-audit-logs-overview-search-audit-sample-by-target-or-user-2"
@@ -196,7 +196,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
                 <button
                   type="button"
                   onClick={() => setSearchTerm('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-white"
                   title="Clear search"
                 >
                   <X size={12} />
@@ -207,7 +207,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
             <label className="sr-only" htmlFor="superadmin-audit-logs-action-filter">{t('COPY.FILTER_SAMPLE_LOGS_BY_ACTION')}</label>
             <select
               id="superadmin-audit-logs-action-filter"
-              className="sa-select px-3 py-2 rounded-xl border border-indigo-500/30 bg-[#07091a]/80 text-xs text-slate-200 focus:outline-none focus:border-indigo-400 cursor-pointer"
+              className="sa-select px-3 py-2 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-400 cursor-pointer"
               value={actionFilter}
               onChange={(e) => setActionFilter(e.target.value)}
               data-testid="superadmin-audit-logs-audit-logs-overview-superadmin-audit-logs-action-filter-3"
@@ -226,7 +226,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 text-xs font-semibold cursor-pointer motion-safe:transition-all"
                 title="Clear all filters"
               >
-                <RotateCcw size={12} className="text-rose-400" />
+                <RotateCcw size={12} className="text-rose-600 dark:text-rose-400" />
                 <span>Reset</span>
               </button>
             )}
@@ -263,17 +263,17 @@ export default function SuperadminAuditLogsOverviewPageClient() {
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-700 text-xs font-semibold cursor-pointer motion-safe:transition-all"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100/70 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer motion-safe:transition-all"
               title="Print Audit Report"
             >
-              <Printer size={13} className="text-slate-400" />
+              <Printer size={13} className="text-slate-600 dark:text-slate-400" />
               <span>Print</span>
             </button>
 
-            <label className="flex items-center gap-2 text-xs text-slate-400 ml-1">
+            <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 ml-1">
               {t('COPY.PAGE_SIZE')}
               <select
-                className="sa-select px-2.5 py-1.5 rounded-xl border border-indigo-500/30 bg-[#07091a]/80 text-xs text-slate-200 focus:outline-none focus:border-indigo-400"
+                className="sa-select px-2.5 py-1.5 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-400"
                 aria-label={t('COPY.PAGE_SIZE')}
                 value={pageSize}
                 onChange={(event) => {

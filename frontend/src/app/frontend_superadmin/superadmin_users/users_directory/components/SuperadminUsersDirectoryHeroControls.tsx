@@ -81,7 +81,7 @@ export default function SuperadminUsersDirectoryHeroControls({
                 <span>RBAC Active</span>
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-400 mt-0.5">{t('COPY.USERS_OVERVIEW_SUMMARY')}</p>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">{t('COPY.USERS_OVERVIEW_SUMMARY')}</p>
           </div>
         </div>
 
@@ -89,21 +89,21 @@ export default function SuperadminUsersDirectoryHeroControls({
           <button
             type="button"
             onClick={onOpenInvite}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm shadow-indigo-950/40"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-indigo-950/40"
             title="Invite or provision new admin/staff user"
             data-testid="superadmin-users-invite-user-btn"
           >
-            <UserPlus size={14} className="text-white" />
+            <UserPlus size={14} className="text-slate-900 dark:text-white" />
             <span>Invite Staff</span>
           </button>
           <button
             type="button"
             onClick={onOpenBulkWhatsApp}
             disabled={filteredUsers.length === 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm shadow-emerald-950/40 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-emerald-950/40 disabled:opacity-40 disabled:cursor-not-allowed"
             title="Broadcast WhatsApp message to users"
           >
-            <MessageSquare size={14} className="text-emerald-400" />
+            <MessageSquare size={14} className="text-emerald-600 dark:text-emerald-400" />
             <span>Bulk WhatsApp ({filteredUsers.length})</span>
           </button>
           <button
@@ -113,7 +113,7 @@ export default function SuperadminUsersDirectoryHeroControls({
             title="Export filtered users as CSV"
             data-testid="superadmin-users-users-overview-export-sample-users-csv-5"
           >
-            <Download size={14} className="text-teal-400" />
+            <Download size={14} className="text-teal-600 dark:text-teal-400" />
             <span>CSV</span>
           </button>
           <button
@@ -122,7 +122,7 @@ export default function SuperadminUsersDirectoryHeroControls({
             type="button"
             title="Export filtered users as Excel (.xls)"
           >
-            <FileSpreadsheet size={14} className="text-indigo-400" />
+            <FileSpreadsheet size={14} className="text-indigo-600 dark:text-indigo-400" />
             <span>Excel</span>
           </button>
           <button
@@ -131,7 +131,7 @@ export default function SuperadminUsersDirectoryHeroControls({
             type="button"
             title="Print user directory roster"
           >
-            <Printer size={14} className="text-sky-400" />
+            <Printer size={14} className="text-sky-600 dark:text-sky-400" />
             <span>Print</span>
           </button>
         </div>
@@ -139,7 +139,7 @@ export default function SuperadminUsersDirectoryHeroControls({
 
       {/* 3 KPI Cards */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label={t('COPY.USERS_OVERVIEW_SUMMARY')}>
-        <div className="relative overflow-hidden rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-indigo-950/40 via-card/90 to-card p-5 shadow-sm motion-safe:transition-all hover:border-indigo-500/50">
+        <div className="relative overflow-hidden rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-indigo-50/40 dark:from-indigo-950/40 via-card/90 to-card p-5 shadow-sm motion-safe:transition-all hover:border-indigo-500/50">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-indigo-300/80 uppercase tracking-wider">{t('COPY.TABLE_COLUMN_USER')}</span>
             <div className="p-2.5 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400">
@@ -148,17 +148,17 @@ export default function SuperadminUsersDirectoryHeroControls({
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-extrabold text-slate-100 tabular-nums">{users.length}</span>
-            <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-400">
+            <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
               <TrendingUp size={12} />
               +8%
             </span>
           </div>
-          <div className="mt-3 h-1.5 w-full rounded-full bg-indigo-950/60 overflow-hidden">
+          <div className="mt-3 h-1.5 w-full rounded-full bg-indigo-50/60 dark:bg-indigo-950/60 overflow-hidden">
             <div className="h-full sa-w-85 bg-gradient-to-r from-indigo-500 to-indigo-400 rounded-full" />
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-950/40 via-card/90 to-card p-5 shadow-sm motion-safe:transition-all hover:border-emerald-500/50">
+        <div className="relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-50/40 dark:from-emerald-950/40 via-card/90 to-card p-5 shadow-sm motion-safe:transition-all hover:border-emerald-500/50">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-emerald-300/80 uppercase tracking-wider">{t('COPY.ACTIVE_USER_COUNT')}</span>
             <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
@@ -172,12 +172,12 @@ export default function SuperadminUsersDirectoryHeroControls({
               Live
             </span>
           </div>
-          <div className="mt-3 h-1.5 w-full rounded-full bg-emerald-950/60 overflow-hidden">
+          <div className="mt-3 h-1.5 w-full rounded-full bg-emerald-50/60 dark:bg-emerald-950/60 overflow-hidden">
             <div className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round((activeCount / Math.max(1, users.length)) * 100)))} bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full`} />
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-sky-500/30 bg-gradient-to-br from-sky-950/40 via-card/90 to-card p-5 shadow-sm motion-safe:transition-all hover:border-sky-500/50">
+        <div className="relative overflow-hidden rounded-2xl border border-sky-500/30 bg-gradient-to-br from-sky-50/40 dark:from-sky-950/40 via-card/90 to-card p-5 shadow-sm motion-safe:transition-all hover:border-sky-500/50">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-sky-300/80 uppercase tracking-wider">{t('COPY.TWO_FACTOR_ENABLED_COUNT')}</span>
             <div className="p-2.5 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400">
@@ -186,11 +186,11 @@ export default function SuperadminUsersDirectoryHeroControls({
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-extrabold text-slate-100 tabular-nums">{twoFactorCount}</span>
-            <span className="text-xs text-sky-400 font-medium">
+            <span className="text-xs text-sky-600 dark:text-sky-400 font-medium">
               {Math.round((twoFactorCount / Math.max(1, users.length)) * 100)}% Enforced
             </span>
           </div>
-          <div className="mt-3 h-1.5 w-full rounded-full bg-sky-950/60 overflow-hidden">
+          <div className="mt-3 h-1.5 w-full rounded-full bg-sky-50/60 dark:bg-sky-950/60 overflow-hidden">
             <div className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round((twoFactorCount / Math.max(1, users.length)) * 100)))} bg-gradient-to-r from-sky-500 to-sky-400 rounded-full`} />
           </div>
         </div>

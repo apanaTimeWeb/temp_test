@@ -9,8 +9,8 @@ export default function SuperadminFeaturesOverviewNotFound() {
         <Sliders size={28} />
       </div>
       <div>
-        <h2 className="text-base font-bold text-white">Feature Route Not Found</h2>
-        <p className="text-xs text-neutral-400 mt-1">
+        <h2 className="text-base font-bold text-slate-900 dark:text-white">Feature Route Not Found</h2>
+        <p className="text-xs text-slate-600 dark:text-neutral-400 mt-1">
           The requested feature governance route could not be found.
         </p>
       </div>

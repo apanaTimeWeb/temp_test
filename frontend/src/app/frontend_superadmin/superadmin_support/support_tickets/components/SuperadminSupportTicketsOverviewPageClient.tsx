@@ -180,7 +180,7 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
         totalCount={tickets.length}
       />
 
-      <div className="rounded-2xl border border-indigo-500/20 bg-[#090d26]/80 p-4 shadow-xl">
+      <div className="rounded-2xl border border-indigo-500/20 bg-white dark:bg-[#090d26]/80 p-4 shadow-xl">
         <SuperadminSupportTicketsOverviewSemanticTable
           rowData={filtered}
           columnDefs={colDefs}

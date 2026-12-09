@@ -17,10 +17,10 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {/* 1. Monthly Dispatched - Sky / Indigo */}
-      <div className="group relative overflow-hidden rounded-2xl border border-sky-500/30 bg-gradient-to-br from-[#0c0f2a]/95 via-[#090d24]/90 to-[#141a45]/85 p-5 shadow-lg shadow-indigo-950/40 motion-safe:transition-all motion-safe:duration-300 hover:scale-[1.01] hover:border-sky-400/50 hover:shadow-xl hover:shadow-indigo-950/50">
+      <div className="group relative overflow-hidden rounded-2xl border border-sky-500/30 bg-gradient-to-br from-white dark:from-[#0c0f2a]/95 via-white dark:via-[#090d24]/90 to-slate-50 dark:to-[#141a45]/85 p-5 shadow-lg shadow-slate-200/60 dark:shadow-indigo-950/40 motion-safe:transition-all motion-safe:duration-300 hover:scale-[1.01] hover:border-sky-400/50 hover:shadow-xl hover:shadow-indigo-950/50">
         <div className="pointer-events-none absolute -right-6 -bottom-6 h-28 w-28 rounded-full bg-sky-500/15 blur-2xl motion-safe:transition-all motion-safe:duration-500 group-hover:bg-sky-500/25" />
         <div className="relative flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
             Monthly Dispatched
           </span>
           <div className="p-2.5 rounded-xl border shrink-0 transition-transform motion-safe:duration-200 group-hover:scale-110 shadow-md shadow-sky-500/20 bg-sky-500/20 border-sky-500/40 text-sky-400">
@@ -44,7 +44,7 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
       </div>
 
       {/* 2. Delivery Success Rate - Emerald / Green */}
-      <div className="group relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-[#061e14]/95 via-[#061810]/90 to-[#0a2e1d]/85 p-5 shadow-lg shadow-emerald-950/40 motion-safe:transition-all motion-safe:duration-300 hover:scale-[1.01] hover:border-emerald-400/50 hover:shadow-xl hover:shadow-emerald-950/50">
+      <div className="group relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-white dark:from-[#061e14]/95 via-white dark:via-[#061810]/90 to-slate-50 dark:to-[#0a2e1d]/85 p-5 shadow-lg shadow-slate-200/60 dark:shadow-emerald-950/40 motion-safe:transition-all motion-safe:duration-300 hover:scale-[1.01] hover:border-emerald-400/50 hover:shadow-xl hover:shadow-emerald-950/50">
         <div className="pointer-events-none absolute -right-6 -bottom-6 h-28 w-28 rounded-full bg-emerald-500/15 blur-2xl motion-safe:transition-all motion-safe:duration-500 group-hover:bg-emerald-500/25" />
         <div className="relative flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-400/90">
@@ -55,7 +55,7 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
           </div>
         </div>
         <div className="mt-3 flex items-baseline justify-between gap-2">
-          <p className="text-3xl font-black tracking-tight text-emerald-300">
+          <p className="text-3xl font-black tracking-tight text-emerald-700 dark:text-emerald-300">
             {usage?.overallDeliveryRate ?? 98.35}%
           </p>
           <span className="inline-flex items-center text-[11px] font-semibold text-emerald-300 bg-emerald-500/20 border border-emerald-500/35 px-2.5 py-0.5 rounded-full">
@@ -71,7 +71,7 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
       </div>
 
       {/* 3. Failures & Bounces - Rose / Red */}
-      <div className="group relative overflow-hidden rounded-2xl border border-rose-500/30 bg-gradient-to-br from-[#1c0810]/95 via-[#1c0810]/90 to-[#2c0c1a]/85 p-5 shadow-lg shadow-rose-950/40 motion-safe:transition-all motion-safe:duration-300 hover:scale-[1.01] hover:border-rose-400/50 hover:shadow-xl hover:shadow-rose-950/50">
+      <div className="group relative overflow-hidden rounded-2xl border border-rose-500/30 bg-gradient-to-br from-white dark:from-[#1c0810]/95 via-white dark:via-[#1c0810]/90 to-slate-50 dark:to-[#2c0c1a]/85 p-5 shadow-lg shadow-slate-200/60 dark:shadow-rose-950/40 motion-safe:transition-all motion-safe:duration-300 hover:scale-[1.01] hover:border-rose-400/50 hover:shadow-xl hover:shadow-rose-950/50">
         <div className="pointer-events-none absolute -right-6 -bottom-6 h-28 w-28 rounded-full bg-rose-500/15 blur-2xl motion-safe:transition-all motion-safe:duration-500 group-hover:bg-rose-500/25" />
         <div className="relative flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-rose-400/90">
@@ -82,7 +82,7 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
           </div>
         </div>
         <div className="mt-3 flex items-baseline justify-between gap-2">
-          <p className="text-3xl font-black tracking-tight text-rose-300">
+          <p className="text-3xl font-black tracking-tight text-rose-700 dark:text-rose-300">
             {failedCount}
           </p>
           <span
@@ -104,7 +104,7 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
       </div>
 
       {/* 4. Automated Triggers - Purple / Violet */}
-      <div className="group relative overflow-hidden rounded-2xl border border-purple-500/30 bg-gradient-to-br from-[#1a0a2a]/95 via-[#130722]/90 to-[#280d3f]/85 p-5 shadow-lg shadow-purple-950/40 motion-safe:transition-all motion-safe:duration-300 hover:scale-[1.01] hover:border-purple-400/50 hover:shadow-xl hover:shadow-purple-950/50">
+      <div className="group relative overflow-hidden rounded-2xl border border-purple-500/30 bg-gradient-to-br from-white dark:from-[#1a0a2a]/95 via-white dark:via-[#130722]/90 to-slate-50 dark:to-[#280d3f]/85 p-5 shadow-lg shadow-slate-200/60 dark:shadow-purple-950/40 motion-safe:transition-all motion-safe:duration-300 hover:scale-[1.01] hover:border-purple-400/50 hover:shadow-xl hover:shadow-purple-950/50">
         <div className="pointer-events-none absolute -right-6 -bottom-6 h-28 w-28 rounded-full bg-purple-500/15 blur-2xl motion-safe:transition-all motion-safe:duration-500 group-hover:bg-purple-500/25" />
         <div className="relative flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-purple-300/90">

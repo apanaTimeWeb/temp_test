@@ -25,14 +25,14 @@ export default function SuperadminUserSecurityAccountsTable({
     return users.slice(page * pageSize, (page + 1) * pageSize);
   }, [users, page, pageSize]);
   return (
-    <div className="rounded-2xl border border-indigo-500/25 bg-[#0c0f28]/95 shadow-md overflow-hidden">
+    <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0c0f28]/95 shadow-md overflow-hidden">
       <div className="p-4 border-b border-indigo-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-            <KeyRound size={16} className="text-indigo-400" />
+          <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <KeyRound size={16} className="text-indigo-600 dark:text-indigo-400" />
             <span>Admin & Staff Account Security Directory</span>
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">Live session counts, account locks, MFA enrollment, and password controls.</p>
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Live session counts, account locks, MFA enrollment, and password controls.</p>
         </div>
         <span className="text-xs text-indigo-300 font-semibold px-2.5 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/20 shrink-0">
           {users.length} Authorized Accounts
@@ -41,7 +41,7 @@ export default function SuperadminUserSecurityAccountsTable({
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
-          <thead className="bg-[#101438] text-slate-300 border-b border-indigo-500/20 font-bold uppercase tracking-wider text-[11px]">
+          <thead className="bg-white dark:bg-[#101438] text-slate-700 dark:text-slate-300 border-b border-indigo-500/20 font-bold uppercase tracking-wider text-[11px]">
             <tr>
               <th scope="col" className="py-3 px-4">User Identity</th>
               <th scope="col" className="py-3 px-4">Assigned Role</th>
@@ -53,24 +53,24 @@ export default function SuperadminUserSecurityAccountsTable({
               <th scope="col" className="py-3 px-4 min-w-[220px] text-right">Security Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-indigo-500/10 text-slate-200">
+          <tbody className="divide-y divide-indigo-500/10 text-slate-800 dark:text-slate-200">
             {paginatedUsers.map((user) => (
               <tr key={user.id} className="hover:bg-indigo-500/5 transition-colors">
                 {/* User Identity */}
                 <td className="py-3 px-4">
-                  <div className="font-bold text-white text-sm">{user.name}</div>
-                  <div className="text-[11px] text-slate-400">{user.email}</div>
+                  <div className="font-bold text-slate-900 dark:text-white text-sm">{user.name}</div>
+                  <div className="text-[11px] text-slate-600 dark:text-slate-400">{user.email}</div>
                   <div className="text-[10px] text-slate-500 font-mono">{user.phone}</div>
                 </td>
 
                 {/* Role */}
                 <td className="py-3 px-4 whitespace-nowrap">
-                  <span className="inline-flex items-center gap-1 font-semibold text-indigo-300">
-                    <ShieldCheck size={12} className="text-indigo-400" />
+                  <span className="inline-flex items-center gap-1 font-semibold text-indigo-700 dark:text-indigo-300">
+                    <ShieldCheck size={12} className="text-indigo-600 dark:text-indigo-400" />
                     {user.roleName}
                   </span>
                   {user.hasTemporaryPermissions && (
-                    <div className="text-[10px] text-amber-300 mt-0.5" title={user.temporaryPermissionExpiry}>
+                    <div className="text-[10px] text-amber-700 dark:text-amber-300 mt-0.5" title={user.temporaryPermissionExpiry}>
                       ⚡ Temp Elevation Active
                     </div>
                   )}
@@ -80,11 +80,11 @@ export default function SuperadminUserSecurityAccountsTable({
                 <td className="py-3 px-4">
                   {user.libraryName ? (
                     <div>
-                      <div className="font-semibold text-slate-200">{user.libraryName}</div>
-                      <div className="text-[10px] text-slate-400">{user.branchName || 'All Assigned Branches'}</div>
+                      <div className="font-semibold text-slate-800 dark:text-slate-200">{user.libraryName}</div>
+                      <div className="text-[10px] text-slate-600 dark:text-slate-400">{user.branchName || 'All Assigned Branches'}</div>
                     </div>
                   ) : (
-                    <span className="text-purple-300 font-semibold">Global Platform Internal</span>
+                    <span className="text-purple-700 dark:text-purple-300 font-semibold">Global Platform Internal</span>
                   )}
                 </td>
 
@@ -103,22 +103,22 @@ export default function SuperadminUserSecurityAccountsTable({
                 {/* MFA */}
                 <td className="py-3 px-4 whitespace-nowrap">
                   {user.mfaEnabled ? (
-                    <span className="text-emerald-400 font-semibold">Enrolled & Verified</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Enrolled & Verified</span>
                   ) : (
-                    <span className="text-amber-400 font-semibold">Pending Enrollment</span>
+                    <span className="text-amber-600 dark:text-amber-400 font-semibold">Pending Enrollment</span>
                   )}
                 </td>
 
                 {/* Sessions */}
                 <td className="py-3 px-4 whitespace-nowrap">
-                  <span className="inline-flex items-center gap-1 text-slate-300 font-semibold">
-                    <Laptop size={12} className="text-indigo-400" />
+                  <span className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300 font-semibold">
+                    <Laptop size={12} className="text-indigo-600 dark:text-indigo-400" />
                     {user.activeSessions.length} live
                   </span>
                 </td>
 
                 {/* Last Active */}
-                <td className="py-3 px-4 whitespace-nowrap text-slate-400">
+                <td className="py-3 px-4 whitespace-nowrap text-slate-600 dark:text-slate-400">
                   <div className="flex items-center gap-1.5">
                     <Clock size={12} className="text-slate-500 shrink-0" />
                     <span>{user.lastActive}</span>

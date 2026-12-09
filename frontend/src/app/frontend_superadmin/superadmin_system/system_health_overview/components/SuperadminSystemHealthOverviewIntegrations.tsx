@@ -83,11 +83,11 @@ export default function SuperadminSystemHealthOverviewIntegrations() {
   return (
     <section className="grid grid-cols-1 lg:grid-cols-2 gap-6" aria-label={t("COPY.SAMPLE_INTEGRATIONS_AND_BACKGROUND_JOBS")}>
       {/* API Integrations */}
-      <div className="rounded-2xl border border-rose-500/25 bg-gradient-to-br from-rose-950/40 via-[#0a0d24] to-[#070914] p-6 shadow-xl flex flex-col justify-between">
+      <div className="rounded-2xl border border-rose-500/25 bg-gradient-to-br from-rose-50/40 dark:from-rose-950/40 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#070914] p-6 shadow-xl flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-              <Globe size={18} className="text-rose-400" aria-hidden="true" />
+              <Globe size={18} className="text-rose-600 dark:text-rose-400" aria-hidden="true" />
               <span>{t("COPY.API_INTEGRATIONS_WEBHOOKS")}</span>
             </h2>
             <span className="text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-lg">
@@ -104,16 +104,16 @@ export default function SuperadminSystemHealthOverviewIntegrations() {
               return (
                 <div
                   key={api.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-rose-500/30 motion-safe:transition-all group"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 hover:border-rose-500/30 motion-safe:transition-all group"
                 >
                   <div className="flex items-center gap-3">
                     <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 group-hover:scale-105 transition-transform">
                       <IntegrationIcon size={16} aria-hidden="true" />
                     </div>
                     <div>
-                      <h3 className="text-xs font-bold text-slate-200">{t(api.nameKey)}</h3>
-                      <p className="text-[11px] text-slate-400">
-                        {t("COPY.UPTIME")} <strong className="text-slate-300">{api.uptime}</strong>
+                      <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200">{t(api.nameKey)}</h3>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                        {t("COPY.UPTIME")} <strong className="text-slate-700 dark:text-slate-300">{api.uptime}</strong>
                       </p>
                     </div>
                   </div>
@@ -122,17 +122,17 @@ export default function SuperadminSystemHealthOverviewIntegrations() {
                     <div className="text-left sm:text-right">
                       <div
                         className={`flex items-center gap-1 text-[11px] font-bold whitespace-nowrap ${
-                          isOperational ? 'text-emerald-400' : 'text-amber-400'
+                          isOperational ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
                         }`}
                       >
                         {isOperational ? (
-                          <CheckCircle2 size={12} className="text-emerald-400 shrink-0" />
+                          <CheckCircle2 size={12} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                         ) : (
                           <AlertTriangle size={12} className="shrink-0" />
                         )}
                         <span className="whitespace-nowrap">{isOperational ? 'Operational' : t(api.statusKey)}</span>
                       </div>
-                      <p className="text-[11px] font-mono text-slate-400 mt-0.5 whitespace-nowrap">
+                      <p className="text-[11px] font-mono text-slate-600 dark:text-slate-400 mt-0.5 whitespace-nowrap">
                         {api.latency === '—' ? 'Latency: —' : `${api.latency} ${t("COPY.PING")}`}
                       </p>
                     </div>
@@ -153,18 +153,18 @@ export default function SuperadminSystemHealthOverviewIntegrations() {
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-          <span>Webhook Retries: <strong className="text-rose-300">Exponential Backoff (3 max)</strong></span>
-          <span className="text-emerald-400">0 dropped webhooks</span>
+        <div className="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400">
+          <span>Webhook Retries: <strong className="text-rose-700 dark:text-rose-300">Exponential Backoff (3 max)</strong></span>
+          <span className="text-emerald-600 dark:text-emerald-400">0 dropped webhooks</span>
         </div>
       </div>
 
       {/* Cron Jobs */}
-      <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-950/40 via-[#0a0d24] to-[#070914] p-6 shadow-xl flex flex-col justify-between">
+      <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-50/40 dark:from-amber-950/40 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#070914] p-6 shadow-xl flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-              <RefreshCw size={18} className="text-amber-400" aria-hidden="true" />
+              <RefreshCw size={18} className="text-amber-600 dark:text-amber-400" aria-hidden="true" />
               <span>{t("COPY.BACKGROUND_TASKS_CRON")}</span>
             </h2>
             <span className="text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-lg">
@@ -180,11 +180,11 @@ export default function SuperadminSystemHealthOverviewIntegrations() {
               return (
                 <div
                   key={job.id}
-                  className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-amber-500/30 motion-safe:transition-all group"
+                  className="p-3.5 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 hover:border-amber-500/30 motion-safe:transition-all group"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2">
-                      <h3 className="text-xs font-bold text-slate-200">{t(job.nameKey)}</h3>
+                      <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200">{t(job.nameKey)}</h3>
                       <span
                         className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border ${
                           isCompleted
@@ -207,20 +207,20 @@ export default function SuperadminSystemHealthOverviewIntegrations() {
                     </button>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+                  <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-slate-400">
                     <span className="flex items-center gap-1">
                       <Clock size={11} aria-hidden="true" />
                       <span>{t(job.scheduleKey)}</span>
                     </span>
                     <span>
                       {t("COPY.LAST_RUN")}{' '}
-                      <strong className="text-slate-200">
+                      <strong className="text-slate-800 dark:text-slate-200">
                         {job.lastRun === 'Just now' ? 'Just now' : t(job.lastRunKey)}
                       </strong>
                     </span>
                     <span>
                       {t("COPY.TOOK")}{' '}
-                      <strong className="text-emerald-400 font-mono">{job.duration}</strong>
+                      <strong className="text-emerald-600 dark:text-emerald-400 font-mono">{job.duration}</strong>
                     </span>
                   </div>
                 </div>
@@ -229,9 +229,9 @@ export default function SuperadminSystemHealthOverviewIntegrations() {
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-          <span>Worker Concurrency: <strong className="text-amber-300">BullMQ (4 threads)</strong></span>
-          <span className="text-emerald-400">0 stalled jobs</span>
+        <div className="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400">
+          <span>Worker Concurrency: <strong className="text-amber-700 dark:text-amber-300">BullMQ (4 threads)</strong></span>
+          <span className="text-emerald-600 dark:text-emerald-400">0 stalled jobs</span>
         </div>
       </div>
     </section>

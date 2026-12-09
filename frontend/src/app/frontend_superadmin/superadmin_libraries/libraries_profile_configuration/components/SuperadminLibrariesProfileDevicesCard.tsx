@@ -37,8 +37,8 @@ export default function SuperadminLibrariesProfileDevicesCard() {
               <Smartphone size={18} />
             </div>
             <div className="space-y-1">
-              <h4 className="text-sm font-semibold text-slate-200">Authenticator App (TOTP)</h4>
-              <p className="text-xs text-slate-400">
+              <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Authenticator App (TOTP)</h4>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Google Authenticator or compatible RFC 6238 app configured for step-up verification.
               </p>
               <span className="inline-block mt-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
@@ -52,8 +52,8 @@ export default function SuperadminLibrariesProfileDevicesCard() {
               <Laptop size={18} />
             </div>
             <div className="space-y-1">
-              <h4 className="text-sm font-semibold text-slate-200">Current Active Device</h4>
-              <p className="text-xs text-slate-400">
+              <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Current Active Device</h4>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Desktop Browser • Secure TLS 1.3 Session • IP Verification Active
               </p>
               <span className="inline-block mt-1 text-[11px] font-medium text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">

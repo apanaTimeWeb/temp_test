@@ -28,11 +28,11 @@ interface KpiCardTheme {
 const KPI_THEMES: Record<string, KpiCardTheme> = {
   requests: {
     border: 'border-emerald-500/25 hover:border-emerald-500/45',
-    bg: 'bg-gradient-to-br from-[#061e14]/95 via-[#08281a]/90 to-[#0c3624]/80',
-    shadow: 'shadow-lg shadow-emerald-950/30 hover:shadow-xl hover:shadow-emerald-950/45',
+    bg: 'bg-gradient-to-br from-white dark:from-[#061e14]/95 via-white dark:via-[#08281a]/90 to-slate-50 dark:to-[#0c3624]/80',
+    shadow: 'shadow-lg shadow-slate-200/60 dark:shadow-emerald-950/30 hover:shadow-xl hover:shadow-emerald-950/45',
     glow: 'bg-emerald-500/10 group-hover:bg-emerald-500/25',
     iconBox: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
-    valueColor: 'text-emerald-400',
+    valueColor: 'text-emerald-600 dark:text-emerald-400',
     unitColor: 'text-emerald-300/80',
     badge: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/25',
     pulseDot: 'bg-emerald-400',
@@ -42,11 +42,11 @@ const KPI_THEMES: Record<string, KpiCardTheme> = {
   },
   latency: {
     border: 'border-amber-500/25 hover:border-amber-500/45',
-    bg: 'bg-gradient-to-br from-[#1c1408]/95 via-[#1c1408]/90 to-[#2c200c]/80',
-    shadow: 'shadow-lg shadow-amber-950/30 hover:shadow-xl hover:shadow-amber-950/45',
+    bg: 'bg-gradient-to-br from-white dark:from-[#1c1408]/95 via-white dark:via-[#1c1408]/90 to-slate-50 dark:to-[#2c200c]/80',
+    shadow: 'shadow-lg shadow-slate-200/60 dark:shadow-amber-950/30 hover:shadow-xl hover:shadow-amber-950/45',
     glow: 'bg-amber-500/10 group-hover:bg-amber-500/25',
     iconBox: 'bg-amber-500/15 border-amber-500/30 text-amber-400',
-    valueColor: 'text-amber-400',
+    valueColor: 'text-amber-600 dark:text-amber-400',
     unitColor: 'text-amber-300/80',
     badge: 'text-amber-300 bg-amber-500/10 border-amber-500/25',
     pulseDot: 'bg-amber-400',
@@ -56,11 +56,11 @@ const KPI_THEMES: Record<string, KpiCardTheme> = {
   },
   errors: {
     border: 'border-rose-500/25 hover:border-rose-500/45',
-    bg: 'bg-gradient-to-br from-[#1c0810]/95 via-[#1c0810]/90 to-[#2c0c1a]/80',
-    shadow: 'shadow-lg shadow-rose-950/30 hover:shadow-xl hover:shadow-rose-950/45',
+    bg: 'bg-gradient-to-br from-white dark:from-[#1c0810]/95 via-white dark:via-[#1c0810]/90 to-slate-50 dark:to-[#2c0c1a]/80',
+    shadow: 'shadow-lg shadow-slate-200/60 dark:shadow-rose-950/30 hover:shadow-xl hover:shadow-rose-950/45',
     glow: 'bg-rose-500/10 group-hover:bg-rose-500/25',
     iconBox: 'bg-rose-500/15 border-rose-500/30 text-rose-400',
-    valueColor: 'text-rose-400',
+    valueColor: 'text-rose-600 dark:text-rose-400',
     unitColor: 'text-rose-300/80',
     badge: 'text-rose-300 bg-rose-500/10 border-rose-500/25',
     pulseDot: 'bg-rose-400',
@@ -70,11 +70,11 @@ const KPI_THEMES: Record<string, KpiCardTheme> = {
   },
   websockets: {
     border: 'border-cyan-500/25 hover:border-cyan-500/45',
-    bg: 'bg-gradient-to-br from-[#081822]/95 via-[#081822]/90 to-[#0d2636]/80',
-    shadow: 'shadow-lg shadow-cyan-950/30 hover:shadow-xl hover:shadow-cyan-950/45',
+    bg: 'bg-gradient-to-br from-white dark:from-[#081822]/95 via-white dark:via-[#081822]/90 to-slate-50 dark:to-[#0d2636]/80',
+    shadow: 'shadow-lg shadow-slate-200/60 dark:shadow-cyan-950/30 hover:shadow-xl hover:shadow-cyan-950/45',
     glow: 'bg-cyan-500/10 group-hover:bg-cyan-500/25',
     iconBox: 'bg-cyan-500/15 border-cyan-500/30 text-cyan-400',
-    valueColor: 'text-cyan-400',
+    valueColor: 'text-cyan-600 dark:text-cyan-400',
     unitColor: 'text-cyan-300/80',
     badge: 'text-cyan-300 bg-cyan-500/10 border-cyan-500/25',
     pulseDot: 'bg-cyan-400',
@@ -160,7 +160,7 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
             </div>
 
             {/* Label */}
-            <p className="relative text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
+            <p className="relative text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
               {t(kpi.labelKey)}
             </p>
 
@@ -176,7 +176,7 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
             <div className="relative flex items-center justify-between text-[11px] mt-2.5 mb-2 font-mono">
               {kpi.id === 'requests' && (
                 <>
-                  <span className="text-emerald-400 flex items-center font-medium">
+                  <span className="text-emerald-600 dark:text-emerald-400 flex items-center font-medium">
                     <ArrowUpRight size={12} className="mr-0.5" /> +4.2% peak
                   </span>
                   <span className="text-emerald-200/70">Max: 2,410</span>
@@ -184,19 +184,19 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
               )}
               {kpi.id === 'latency' && (
                 <>
-                  <span className="text-amber-400 font-medium">P50: 16ms</span>
+                  <span className="text-amber-600 dark:text-amber-400 font-medium">P50: 16ms</span>
                   <span className="text-amber-200/70">P99: 78ms</span>
                 </>
               )}
               {kpi.id === 'errors' && (
                 <>
-                  <span className="text-rose-400 font-medium">0 critical</span>
+                  <span className="text-rose-600 dark:text-rose-400 font-medium">0 critical</span>
                   <span className="text-rose-200/70">99.9% budget</span>
                 </>
               )}
               {kpi.id === 'websockets' && (
                 <>
-                  <span className="text-cyan-400 font-medium flex items-center gap-1">
+                  <span className="text-cyan-600 dark:text-cyan-400 font-medium flex items-center gap-1">
                     <Zap size={11} /> 14.8 MB/s I/O
                   </span>
                   <span className="text-cyan-200/70">0 drops</span>
@@ -215,7 +215,7 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
             </div>
 
             {/* Progress Accent */}
-            <div className="relative mt-2.5 h-1 w-full overflow-hidden rounded-full bg-slate-800/80">
+            <div className="relative mt-2.5 h-1 w-full overflow-hidden rounded-full bg-slate-100/80 dark:bg-slate-800/80">
               <div
                 className={`h-full sa-w-${kpi.id === 'errors' ? 98 : Math.max(0, Math.min(100, Math.round(75 + (jitter % 10))))} bg-gradient-to-r ${theme.progressBar} motion-safe:transition-all motion-safe:duration-500`}
               />

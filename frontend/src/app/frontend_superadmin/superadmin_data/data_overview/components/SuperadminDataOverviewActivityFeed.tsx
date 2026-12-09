@@ -24,13 +24,13 @@ export function SuperadminDataOverviewActivityFeed({
       case 'BACKUP':
         return <Clock size={14} className="text-pink-400" />;
       case 'RESTORE':
-        return <RotateCcw size={14} className="text-emerald-400" />;
+        return <RotateCcw size={14} className="text-emerald-600 dark:text-emerald-400" />;
       case 'EXPORT':
-        return <ArrowUpFromLine size={14} className="text-sky-400" />;
+        return <ArrowUpFromLine size={14} className="text-sky-600 dark:text-sky-400" />;
       case 'IMPORT':
-        return <ArrowDownToLine size={14} className="text-violet-400" />;
+        return <ArrowDownToLine size={14} className="text-violet-600 dark:text-violet-400" />;
       case 'ARCHIVE':
-        return <Archive size={14} className="text-amber-400" />;
+        return <Archive size={14} className="text-amber-600 dark:text-amber-400" />;
       default:
         return <History size={14} className="text-muted-foreground" />;
     }
@@ -73,7 +73,7 @@ export function SuperadminDataOverviewActivityFeed({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-border bg-neutral-900/40 text-muted-foreground uppercase tracking-wider font-semibold">
+              <tr className="border-b border-border bg-white/40 dark:bg-neutral-900/40 text-muted-foreground uppercase tracking-wider font-semibold">
                 <th className="py-3 px-4">Event & Scope</th>
                 <th className="py-3 px-4">Target Tenant</th>
                 <th className="py-3 px-4">Timestamp</th>
@@ -97,7 +97,7 @@ export function SuperadminDataOverviewActivityFeed({
                       </div>
                     </td>
                     <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded bg-neutral-800 text-foreground font-mono text-[11px]">
+                      <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-neutral-800 text-foreground font-mono text-[11px]">
                         {displayValue(act.tenantName)}
                       </span>
                     </td>

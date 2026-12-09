@@ -124,7 +124,7 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
           {tCopy('COPY.COULD_NOT_LOAD_NOTICES_FROM_THE_CONFIGURED_ENDPOINT')}{' '}
           <button
             type="button"
-            className="underline ml-2 text-rose-300 font-semibold cursor-pointer"
+            className="underline ml-2 text-rose-700 dark:text-rose-300 font-semibold cursor-pointer"
             onClick={() => {
               void queryClient.invalidateQueries({ queryKey: SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS.lists() });
               void noticesQuery.refetch();
@@ -148,7 +148,7 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
 
       {/* Cost Protection Notice Banner */}
       <div className="flex items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3.5 py-2 text-xs font-medium text-sky-300">
-        <ShieldCheck className="h-4 w-4 text-sky-400 shrink-0" />
+        <ShieldCheck className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0" />
         <span><strong>Communication Cost Protection:</strong> Routine broadcasts utilize In-App Notifications and WhatsApp Web (Zero API Cost). Paid SMS/WhatsApp Cloud API transmissions are reserved for priority dispatches to preserve platform provider quota.</span>
       </div>
 
@@ -167,20 +167,20 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
 
       {/* Operational Disclaimer Pill */}
       <p className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-300 flex items-center gap-2.5 shadow-sm" role="status">
-        <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+        <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
         <span>{tCopy('COPY.CREATE_EDIT_DELETE_AND_BROADCAST_ACTIONS_ARE_PREVIEW_ONLY_OR_UNAVAILABLE_UNTIL_APPROVED_WRITE_BROADCAST_CONTRACTS_ARE_SUPPLIED')}</span>
       </p>
 
       {/* Modern Semantic Table View */}
-      <div className="rounded-3xl border border-indigo-500/20 bg-slate-950/80 overflow-hidden shadow-2xl p-4 sm:p-5 backdrop-blur-md">
+      <div className="rounded-3xl border border-indigo-500/20 bg-slate-50/80 dark:bg-slate-950/80 overflow-hidden shadow-2xl p-4 sm:p-5 backdrop-blur-md">
         {noticesQuery.isPending ? (
           <div className="flex items-center justify-center py-16">
-            <p className="text-sm text-slate-400">{tCopy('COPY.LOADING_NOTICES')}</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400">{tCopy('COPY.LOADING_NOTICES')}</p>
           </div>
         ) : filteredNotices.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">
             <span className="text-4xl">📢</span>
-            <p className="text-sm font-semibold text-slate-400">{tCopy('COPY.NO_NOTICES_POSTED_YET')}</p>
+            <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">{tCopy('COPY.NO_NOTICES_POSTED_YET')}</p>
             <button
               type="button"
               onClick={openAdd}

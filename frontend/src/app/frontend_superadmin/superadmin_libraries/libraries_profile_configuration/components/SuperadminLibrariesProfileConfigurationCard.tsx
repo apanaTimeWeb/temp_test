@@ -31,7 +31,7 @@ export function CardTitle({ children, className = '' }: { children: React.ReactN
 }
 
 export function CardDescription({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <p className={cn('text-xs text-slate-400 mt-0.5', className)}>{children}</p>;
+  return <p className={cn('text-xs text-slate-600 dark:text-slate-400 mt-0.5', className)}>{children}</p>;
 }
 
 export function CardContent({ children, className = '' }: { children: React.ReactNode; className?: string }) {

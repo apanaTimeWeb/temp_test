@@ -107,32 +107,32 @@ export default function SuperadminLibrariesCreateAccountModal({
       }}
     >
       <div
-        className="relative w-full max-w-4xl rounded-2xl border border-indigo-500/40 bg-[#0d102b] shadow-2xl text-white max-h-[90vh] overflow-hidden flex flex-col animate-in zoom-in-95 motion-safe:duration-200 ease-out"
+        className="relative w-full max-w-4xl rounded-2xl border border-indigo-500/40 bg-white dark:bg-[#0d102b] shadow-2xl text-slate-900 dark:text-white max-h-[90vh] overflow-hidden flex flex-col animate-in zoom-in-95 motion-safe:duration-200 ease-out"
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-5 border-b border-indigo-500/20 bg-gradient-to-r from-indigo-950/80 via-[#151c38] to-indigo-950/80 flex items-center justify-between">
+        <div className="p-5 border-b border-indigo-500/20 bg-gradient-to-r from-indigo-50/80 dark:from-indigo-950/80 via-white dark:via-[#151c38] to-indigo-100/70 dark:to-indigo-950/80 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400">
               <Building2 size={22} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-white">Create New Library Account (SuperAdmin Only)</h2>
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">Create New Library Account (SuperAdmin Only)</h2>
                 <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                   PROVISIONING
                 </span>
               </div>
-              <p className="text-xs text-slate-400">Workspace provisioning, main Admin access, and multi-branch setup</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">Workspace provisioning, main Admin access, and multi-branch setup</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={handleClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -140,23 +140,23 @@ export default function SuperadminLibrariesCreateAccountModal({
 
         {/* Stepper Bar */}
         {!provisioningResult && (
-          <div className="px-5 py-3 border-b border-indigo-500/20 bg-[#0c0f28] flex items-center justify-between overflow-x-auto text-xs shrink-0">
-            <div className={`flex items-center gap-2 ${step >= 1 ? 'text-indigo-400 font-bold' : 'text-slate-500'}`}>
+          <div className="px-5 py-3 border-b border-indigo-500/20 bg-white dark:bg-[#0c0f28] flex items-center justify-between overflow-x-auto text-xs shrink-0">
+            <div className={`flex items-center gap-2 ${step >= 1 ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-500'}`}>
               <Building2 size={14} />
               <span>A. Organization</span>
             </div>
             <span className="text-slate-600">➔</span>
-            <div className={`flex items-center gap-2 ${step >= 2 ? 'text-purple-400 font-bold' : 'text-slate-500'}`}>
+            <div className={`flex items-center gap-2 ${step >= 2 ? 'text-purple-600 dark:text-purple-400 font-bold' : 'text-slate-500'}`}>
               <UserCheck size={14} />
               <span>B. Main Admin</span>
             </div>
             <span className="text-slate-600">➔</span>
-            <div className={`flex items-center gap-2 ${step >= 3 ? 'text-cyan-400 font-bold' : 'text-slate-500'}`}>
+            <div className={`flex items-center gap-2 ${step >= 3 ? 'text-cyan-600 dark:text-cyan-400 font-bold' : 'text-slate-500'}`}>
               <GitBranch size={14} />
               <span>C. Branches</span>
             </div>
             <span className="text-slate-600">➔</span>
-            <div className={`flex items-center gap-2 ${step === 4 ? 'text-emerald-400 font-bold' : 'text-slate-500'}`}>
+            <div className={`flex items-center gap-2 ${step === 4 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500'}`}>
               <Layers size={14} />
               <span>D. Provisioning</span>
             </div>
@@ -206,25 +206,25 @@ export default function SuperadminLibrariesCreateAccountModal({
 
         {/* Modal Footer Controls */}
         {!provisioningResult && (
-          <div className="p-4 border-t border-indigo-500/20 bg-[#0c0f28]/95 flex items-center justify-between shrink-0">
+          <div className="p-4 border-t border-indigo-500/20 bg-white dark:bg-[#0c0f28]/95 flex items-center justify-between shrink-0">
             <button
               type="button"
               disabled={step === 1}
               onClick={() => setStep((s) => (s > 1 ? ((s - 1) as 1 | 2 | 3 | 4) : s))}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-700 bg-slate-800 text-xs font-semibold text-slate-300 hover:text-white disabled:opacity-30 disabled:pointer-events-none motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-white disabled:opacity-30 disabled:pointer-events-none motion-safe:transition-all cursor-pointer"
             >
               <ChevronLeft size={14} />
               <span>Previous</span>
             </button>
 
-            <span className="text-xs text-slate-400 font-medium">Step {step} of 4</span>
+            <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">Step {step} of 4</span>
 
             {step < 4 ? (
               <button
                 type="button"
                 disabled={!canGoNext()}
                 onClick={() => setStep((s) => (s < 4 ? ((s + 1) as 1 | 2 | 3 | 4) : s))}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-indigo-600 hover:from-indigo-500 hover:to-indigo-400 text-white text-xs font-bold shadow-md shadow-indigo-950/60 disabled:opacity-40 disabled:pointer-events-none motion-safe:transition-all cursor-pointer active:scale-95"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-indigo-600 hover:from-indigo-500 hover:to-indigo-400 text-white text-xs font-bold shadow-md shadow-slate-200/60 dark:shadow-indigo-950/60 disabled:opacity-40 disabled:pointer-events-none motion-safe:transition-all cursor-pointer active:scale-95"
               >
                 <span>Continue</span>
                 <ChevronRight size={14} />
@@ -233,7 +233,7 @@ export default function SuperadminLibrariesCreateAccountModal({
               <button
                 type="button"
                 onClick={handleClose}
-                className="px-4 py-2 rounded-xl border border-slate-700 text-xs font-semibold text-slate-400 hover:text-white transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-white transition-colors cursor-pointer"
               >
                 Cancel
               </button>

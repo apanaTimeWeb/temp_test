@@ -41,14 +41,14 @@ export default function SuperadminUserSecurityControlsTab({
   return (
     <div className="space-y-3.5">
       {/* Account Lock Toggle */}
-      <div className="p-3.5 rounded-xl border border-indigo-500/20 bg-slate-900/60 space-y-2.5">
+      <div className="p-3.5 rounded-xl border border-indigo-500/20 bg-white/60 dark:bg-slate-900/60 space-y-2.5">
         <div className="flex items-center justify-between">
           <div>
-            <p className="font-bold text-white flex items-center gap-1.5">
-              {user.isLocked ? <Lock size={14} className="text-rose-400" /> : <Unlock size={14} className="text-emerald-400" />}
+            <p className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+              {user.isLocked ? <Lock size={14} className="text-rose-600 dark:text-rose-400" /> : <Unlock size={14} className="text-emerald-600 dark:text-emerald-400" />}
               Account Access Lock
             </p>
-            <p className="text-slate-400 mt-0.5">Immediately blocks login and terminates active sessions.</p>
+            <p className="text-slate-600 dark:text-slate-400 mt-0.5">Immediately blocks login and terminates active sessions.</p>
           </div>
           <button
             type="button"
@@ -71,10 +71,10 @@ export default function SuperadminUserSecurityControlsTab({
       </div>
 
       {/* Password Reset */}
-      <div className="p-3.5 rounded-xl border border-indigo-500/20 bg-slate-900/60 flex items-center justify-between">
+      <div className="p-3.5 rounded-xl border border-indigo-500/20 bg-white/60 dark:bg-slate-900/60 flex items-center justify-between">
         <div>
-          <p className="font-bold text-white">Trigger Secure Password Reset</p>
-          <p className="text-slate-400 mt-0.5">Dispatches a one-time invitation link to user email.</p>
+          <p className="font-bold text-slate-900 dark:text-white">Trigger Secure Password Reset</p>
+          <p className="text-slate-600 dark:text-slate-400 mt-0.5">Dispatches a one-time invitation link to user email.</p>
         </div>
         <button
           type="button"
@@ -86,18 +86,18 @@ export default function SuperadminUserSecurityControlsTab({
       </div>
 
       {/* MFA Reset */}
-      <div className="p-3.5 rounded-xl border border-indigo-500/20 bg-slate-900/60 flex items-center justify-between">
+      <div className="p-3.5 rounded-xl border border-indigo-500/20 bg-white/60 dark:bg-slate-900/60 flex items-center justify-between">
         <div>
-          <p className="font-bold text-white">MFA Security Reset</p>
-          <p className="text-slate-400 mt-0.5">Status: {user.mfaEnabled ? 'MFA Configured & Active' : 'MFA Not Enrolled'}</p>
+          <p className="font-bold text-slate-900 dark:text-white">MFA Security Reset</p>
+          <p className="text-slate-600 dark:text-slate-400 mt-0.5">Status: {user.mfaEnabled ? 'MFA Configured & Active' : 'MFA Not Enrolled'}</p>
         </div>
         {showMfaConfirm ? (
           <div className="flex items-center gap-2">
-            <span className="text-[11px] text-amber-300 font-semibold">Confirm MFA Reset?</span>
+            <span className="text-[11px] text-amber-700 dark:text-amber-300 font-semibold">Confirm MFA Reset?</span>
             <button
               type="button"
               onClick={() => setShowMfaConfirm(false)}
-              className="px-2 py-1 text-[11px] rounded border border-slate-700 text-slate-300 cursor-pointer"
+              className="px-2 py-1 text-[11px] rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
             >
               Cancel
             </button>
@@ -126,15 +126,15 @@ export default function SuperadminUserSecurityControlsTab({
       </div>
 
       {/* Temporary Permissions Expiry */}
-      <form onSubmit={handleGrantTemp} className="p-3.5 rounded-xl border border-purple-500/30 bg-purple-950/20 space-y-2.5">
-        <p className="font-bold text-purple-300">Grant Temporary Permissions with Auto-Expiry</p>
+      <form onSubmit={handleGrantTemp} className="p-3.5 rounded-xl border border-purple-500/30 bg-purple-50/20 dark:bg-purple-950/20 space-y-2.5">
+        <p className="font-bold text-purple-700 dark:text-purple-300">Grant Temporary Permissions with Auto-Expiry</p>
         <div className="flex items-center gap-3">
           <div className="w-1/3">
-            <label className="text-[11px] text-slate-400">Duration</label>
+            <label className="text-[11px] text-slate-600 dark:text-slate-400">Duration</label>
             <select
               value={tempDays}
               onChange={(e) => setTempDays(Number(e.target.value))}
-              className="w-full mt-1 rounded-lg border border-purple-500/30 bg-input p-1.5 text-xs text-white"
+              className="w-full mt-1 rounded-lg border border-purple-500/30 bg-input p-1.5 text-xs text-slate-900 dark:text-white"
             >
               <option value={1}>24 Hours</option>
               <option value={7}>7 Days</option>
@@ -143,13 +143,13 @@ export default function SuperadminUserSecurityControlsTab({
             </select>
           </div>
           <div className="flex-1">
-            <label className="text-[11px] text-slate-400">Audit Justification / Note</label>
+            <label className="text-[11px] text-slate-600 dark:text-slate-400">Audit Justification / Note</label>
             <input maxLength={250}
               type="text"
               placeholder="e.g. Interim duty cover during vacation"
               value={tempNote}
               onChange={(e) => setTempNote(e.target.value)}
-              className="w-full mt-1 rounded-lg border border-purple-500/30 bg-input p-1.5 text-xs text-white"
+              className="w-full mt-1 rounded-lg border border-purple-500/30 bg-input p-1.5 text-xs text-slate-900 dark:text-white"
             />
           </div>
         </div>

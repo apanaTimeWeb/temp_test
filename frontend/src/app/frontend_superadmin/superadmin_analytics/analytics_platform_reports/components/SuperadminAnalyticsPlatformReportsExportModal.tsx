@@ -64,25 +64,25 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50/80 dark:bg-slate-950/80 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="export-platform-title"
     >
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 rounded-3xl border border-indigo-500/30 bg-[#0a0d24]/95 text-white shadow-2xl shadow-indigo-950/60 backdrop-blur-xl space-y-5 animate-in fade-in-50 zoom-in-95">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 rounded-3xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24]/95 text-slate-900 dark:text-white shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/60 backdrop-blur-xl space-y-5 animate-in fade-in-50 zoom-in-95">
         <div className="flex items-center justify-between border-b border-indigo-500/20 pb-3">
           <div>
-            <h2 id="export-platform-title" className="text-base font-bold text-white tracking-tight">
+            <h2 id="export-platform-title" className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
               Export & Download Platform Reports
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Target dataset: <span className="text-sky-400 font-semibold">{records.length}</span> filtered library accounts
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+              Target dataset: <span className="text-sky-600 dark:text-sky-400 font-semibold">{records.length}</span> filtered library accounts
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.08] cursor-pointer transition-colors"
+            className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-white hover:bg-white/[0.08] cursor-pointer transition-colors"
             aria-label="Close export modal"
           >
             <X size={18} />
@@ -100,8 +100,8 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
               <FileSpreadsheet size={20} />
             </div>
             <div>
-              <p className="text-xs font-bold text-white">Excel Export</p>
-              <p className="text-[11px] text-slate-400">Formatted .xlsx/.xls workbook</p>
+              <p className="text-xs font-bold text-slate-900 dark:text-white">Excel Export</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400">Formatted .xlsx/.xls workbook</p>
             </div>
           </button>
 
@@ -115,8 +115,8 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
               <FileText size={20} />
             </div>
             <div>
-              <p className="text-xs font-bold text-white">CSV Export</p>
-              <p className="text-[11px] text-slate-400">Standard delimiter raw data</p>
+              <p className="text-xs font-bold text-slate-900 dark:text-white">CSV Export</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400">Standard delimiter raw data</p>
             </div>
           </button>
 
@@ -130,8 +130,8 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
               <FileText size={20} />
             </div>
             <div>
-              <p className="text-xs font-bold text-white">PDF Document</p>
-              <p className="text-[11px] text-slate-400">Formatted report layout</p>
+              <p className="text-xs font-bold text-slate-900 dark:text-white">PDF Document</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400">Formatted report layout</p>
             </div>
           </button>
 
@@ -145,8 +145,8 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
               <Printer size={20} />
             </div>
             <div>
-              <p className="text-xs font-bold text-white">Print View</p>
-              <p className="text-[11px] text-slate-400">Direct printer output</p>
+              <p className="text-xs font-bold text-slate-900 dark:text-white">Print View</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400">Direct printer output</p>
             </div>
           </button>
         </div>
@@ -164,7 +164,7 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-indigo-500/20 cursor-pointer motion-safe:transition-all"
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-white border border-indigo-500/20 cursor-pointer motion-safe:transition-all"
           >
             Cancel
           </button>

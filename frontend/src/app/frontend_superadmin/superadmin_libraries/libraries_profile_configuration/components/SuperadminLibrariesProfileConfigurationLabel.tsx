@@ -16,7 +16,7 @@ export const SuperadminLibrariesProfileConfigurationLabel = forwardRef<HTMLLabel
       aria-label={ariaLabel}
       aria-describedby={ariaDescribedBy}
       data-testid={dataTestId}
-      className={cn('sys-label text-xs font-semibold uppercase tracking-wider text-slate-300 inline-flex items-center gap-1.5 mb-1', className)}
+      className={cn('sys-label text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 inline-flex items-center gap-1.5 mb-1', className)}
     >
       {children}
     </label>

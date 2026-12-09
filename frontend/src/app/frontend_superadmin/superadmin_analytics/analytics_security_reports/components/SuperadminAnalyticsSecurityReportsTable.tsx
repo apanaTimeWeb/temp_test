@@ -21,19 +21,19 @@ interface Props {
 function getEventIcon(type: SecurityEventType) {
   switch (type) {
     case 'LOGIN_SUCCESS':
-      return <ShieldCheck size={14} className="text-emerald-400" />;
+      return <ShieldCheck size={14} className="text-emerald-600 dark:text-emerald-400" />;
     case 'LOGIN_FAILED':
-      return <ShieldAlert size={14} className="text-amber-400" />;
+      return <ShieldAlert size={14} className="text-amber-600 dark:text-amber-400" />;
     case 'ACCOUNT_LOCKED':
-      return <Lock size={14} className="text-rose-400" />;
+      return <Lock size={14} className="text-rose-600 dark:text-rose-400" />;
     case 'PERMISSION_CHANGED':
-      return <Key size={14} className="text-purple-400" />;
+      return <Key size={14} className="text-purple-600 dark:text-purple-400" />;
     case 'DATA_EXPORTED':
-      return <FileOutput size={14} className="text-sky-400" />;
+      return <FileOutput size={14} className="text-sky-600 dark:text-sky-400" />;
     case 'SUSPICIOUS_ACTIVITY':
       return <AlertTriangle size={14} className="text-rose-500 motion-safe:animate-pulse" />;
     default:
-      return <ShieldAlert size={14} className="text-slate-400" />;
+      return <ShieldAlert size={14} className="text-slate-600 dark:text-slate-400" />;
   }
 }
 
@@ -47,7 +47,7 @@ function getSeverityBadge(severity: SecuritySeverity) {
       return 'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-xs shadow-amber-500/20';
     case 'LOW':
     default:
-      return 'bg-slate-500/20 text-slate-300 border-slate-500/40';
+      return 'bg-slate-500/20 text-slate-700 dark:text-slate-300 border-slate-500/40';
   }
 }
 
@@ -69,22 +69,22 @@ export function SuperadminAnalyticsSecurityReportsTable({
 
   return (
     <div
-      className="rounded-2xl border border-indigo-500/25 bg-[#0a0d24]/90 backdrop-blur-md overflow-hidden shadow-2xl shadow-indigo-950/40"
+      className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0a0d24]/90 backdrop-blur-md overflow-hidden shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/40"
       data-testid="security-reports-table-container"
     >
       {/* ── Table Header Banner ── */}
-      <div className="p-4 sm:p-5 border-b border-indigo-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-950/40">
+      <div className="p-4 sm:p-5 border-b border-indigo-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/40 dark:bg-slate-950/40">
         <div>
-          <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
             <span>Security Audit Trail & Threat Telemetry</span>
             <span className="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-400 font-mono text-[11px] font-semibold">
               {records.length} events
             </span>
           </h3>
-          <p className="text-[11px] text-slate-400 mt-0.5">High-priority authentication events, risk severity, and access monitoring</p>
+          <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">High-priority authentication events, risk severity, and access monitoring</p>
         </div>
-        <span className="text-xs text-slate-400 font-medium">
-          Page <span className="text-white font-semibold">{currentPage}</span> of <span className="text-white font-semibold">{totalPages}</span>
+        <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">
+          Page <span className="text-slate-900 dark:text-white font-semibold">{currentPage}</span> of <span className="text-slate-900 dark:text-white font-semibold">{totalPages}</span>
         </span>
       </div>
 
@@ -92,7 +92,7 @@ export function SuperadminAnalyticsSecurityReportsTable({
       <div className="overflow-x-auto scrollbar-thin">
         <table className="w-full text-left text-xs" data-testid="security-reports-table">
           <thead>
-            <tr className="bg-slate-950/80 text-slate-400 uppercase text-[10px] tracking-wider border-b border-indigo-500/20 font-bold">
+            <tr className="bg-slate-50/80 dark:bg-slate-950/80 text-slate-600 dark:text-slate-400 uppercase text-[10px] tracking-wider border-b border-indigo-500/20 font-bold">
               <th className="py-3.5 px-4">Timestamp</th>
               <th className="py-3.5 px-4">Security Event</th>
               <th className="py-3.5 px-4 text-center">Severity</th>
@@ -114,14 +114,14 @@ export function SuperadminAnalyticsSecurityReportsTable({
                 >
                   {/* Timestamp */}
                   <td className="py-3.5 px-4 whitespace-nowrap">
-                    <span className="font-mono text-slate-400 text-[11px]">{r.timestamp}</span>
+                    <span className="font-mono text-slate-600 dark:text-slate-400 text-[11px]">{r.timestamp}</span>
                   </td>
 
                   {/* Event Type with Icon */}
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     <div className="flex items-center gap-2">
                       {getEventIcon(r.eventType)}
-                      <span className="font-semibold text-white">
+                      <span className="font-semibold text-slate-900 dark:text-white">
                         {formatSecurityEventLabel(r.eventType)}
                       </span>
                     </div>
@@ -141,14 +141,14 @@ export function SuperadminAnalyticsSecurityReportsTable({
                   {/* Library & Branch */}
                   <td className="py-3.5 px-4">
                     <div>
-                      <p className="font-bold text-white leading-tight">{r.libraryName}</p>
-                      <p className="text-[10px] text-slate-400 mt-0.5">{r.branchName}</p>
+                      <p className="font-bold text-slate-900 dark:text-white leading-tight">{r.libraryName}</p>
+                      <p className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">{r.branchName}</p>
                     </div>
                   </td>
 
                   {/* Actor / User */}
                   <td className="py-3.5 px-4 whitespace-nowrap">
-                    <span className="font-medium text-slate-200">{r.adminName}</span>
+                    <span className="font-medium text-slate-800 dark:text-slate-200">{r.adminName}</span>
                   </td>
 
                   {/* Action: View full audit payload in popup */}
@@ -171,9 +171,9 @@ export function SuperadminAnalyticsSecurityReportsTable({
       </div>
 
       {/* ── Table Footer & Pagination ── */}
-      <div className="p-3.5 border-t border-indigo-500/20 bg-slate-950/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <div className="p-3.5 border-t border-indigo-500/20 bg-slate-50/40 dark:bg-slate-950/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
         <div>
-          Showing <span className="text-white font-medium">{records.length}</span> of <span className="text-white font-medium">{totalCount}</span> logged security events
+          Showing <span className="text-slate-900 dark:text-white font-medium">{records.length}</span> of <span className="text-slate-900 dark:text-white font-medium">{totalCount}</span> logged security events
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -181,7 +181,7 @@ export function SuperadminAnalyticsSecurityReportsTable({
             type="button"
             onClick={() => onPageChange(Math.max(1, currentPage - 1))}
             disabled={currentPage <= 1}
-            className="p-1.5 rounded-xl border border-indigo-500/25 bg-slate-900/80 hover:bg-indigo-500/20 text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all"
+            className="p-1.5 rounded-xl border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 hover:bg-indigo-500/20 text-slate-800 dark:text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all"
             aria-label="Previous page"
           >
             <ChevronLeft size={14} />
@@ -193,7 +193,7 @@ export function SuperadminAnalyticsSecurityReportsTable({
             type="button"
             onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
             disabled={currentPage >= totalPages}
-            className="p-1.5 rounded-xl border border-indigo-500/25 bg-slate-900/80 hover:bg-indigo-500/20 text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all"
+            className="p-1.5 rounded-xl border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 hover:bg-indigo-500/20 text-slate-800 dark:text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-all"
             aria-label="Next page"
           >
             <ChevronRight size={14} />

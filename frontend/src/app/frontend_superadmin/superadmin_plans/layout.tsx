@@ -35,11 +35,11 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
                   className={`inline-flex items-center gap-2 rounded-t-xl px-4 py-2.5 text-xs sm:text-sm font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                     active
                       ? 'border-b-2 border-indigo-400 bg-indigo-500/10 text-indigo-300 shadow-xs'
-                      : 'border-b-2 border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                      : 'border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/40'
                   }`}
                   data-testid={`superadmin_plans-secondary-link-${route.key}`}
                 >
-                  <Icon className={`h-4 w-4 ${active ? 'text-indigo-400' : 'text-slate-500'}`} />
+                  <Icon className={`h-4 w-4 ${active ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500'}`} />
                   <span>{route.label}</span>
                 </Link>
               </li>

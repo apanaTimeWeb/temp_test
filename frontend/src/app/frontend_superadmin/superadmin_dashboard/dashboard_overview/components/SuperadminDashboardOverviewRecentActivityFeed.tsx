@@ -32,18 +32,18 @@ export default function SuperadminDashboardOverviewRecentActivityFeed({ items }:
   const t = useTranslations('SUPERADMIN_DASHBOARD');
 
   return (
-    <section className="rounded-2xl border border-indigo-500/25 bg-[#0c0f28]/95 shadow-md overflow-hidden mt-6" aria-labelledby="superadmin-recent-activity-title">
+    <section className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0c0f28]/95 shadow-md overflow-hidden mt-6" aria-labelledby="superadmin-recent-activity-title">
       {/* Feed Header */}
       <div className="p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3 border-b border-border/80">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-indigo-500/15 border border-indigo-500/30">
-            <Clock size={18} className="text-indigo-400" />
+            <Clock size={18} className="text-indigo-600 dark:text-indigo-400" />
           </div>
           <div>
-            <h2 id="superadmin-recent-activity-title" className="text-base sm:text-lg font-bold text-white">
+            <h2 id="superadmin-recent-activity-title" className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
               {t("COPY.RECENT_PLATFORM_ACTIVITY")}
             </h2>
-            <p className="text-xs text-slate-400">Live system audit events & notifications</p>
+            <p className="text-xs text-slate-600 dark:text-slate-400">Live system audit events & notifications</p>
           </div>
         </div>
 
@@ -53,7 +53,7 @@ export default function SuperadminDashboardOverviewRecentActivityFeed({ items }:
           data-testid="superadmin-dashboard-dashboard_overview-link-1"
         >
           <span>{t("COPY.VIEW_ALL_LOGS")}</span>
-          <ExternalLink size={13} className="text-indigo-400" />
+          <ExternalLink size={13} className="text-indigo-600 dark:text-indigo-400" />
         </Link>
       </div>
 
@@ -70,16 +70,16 @@ export default function SuperadminDashboardOverviewRecentActivityFeed({ items }:
               <div className="flex items-center gap-3.5 min-w-0">
                 <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${getDotStyle(item.dotCls)}`} aria-hidden="true" />
                 <div className="min-w-0">
-                  <p className="text-xs sm:text-sm font-semibold text-white group-hover:text-indigo-300 transition-colors truncate">
+                  <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white group-hover:text-indigo-300 transition-colors truncate">
                     {item.titleKey ? t(item.titleKey) : item.title}
                   </p>
-                  <p className="text-xs text-slate-400 truncate">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 truncate">
                     {item.descriptionKey ? t(item.descriptionKey) : item.description}
                   </p>
                 </div>
               </div>
 
-              <span className="text-[11px] font-medium text-slate-400 bg-surface/80 px-2.5 py-1 rounded-md border border-border/80 shrink-0 self-start sm:self-center">
+              <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 bg-surface/80 px-2.5 py-1 rounded-md border border-border/80 shrink-0 self-start sm:self-center">
                 {item.timeLabelKey ? t(item.timeLabelKey) : item.timeLabel}
               </span>
             </div>

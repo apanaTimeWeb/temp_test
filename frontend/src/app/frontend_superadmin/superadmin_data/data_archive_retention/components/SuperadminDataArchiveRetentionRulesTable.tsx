@@ -70,7 +70,7 @@ export function SuperadminDataArchiveRetentionRulesTable({
                       <span className="font-semibold text-slate-900 dark:text-white font-mono text-[11px]">
                         {rule.entityType}
                       </span>
-                      <span className="text-[10px] text-slate-400 block max-w-xs truncate">
+                      <span className="text-[10px] text-slate-600 dark:text-slate-400 block max-w-xs truncate">
                         {rule.description}
                       </span>
                     </div>
@@ -105,7 +105,7 @@ export function SuperadminDataArchiveRetentionRulesTable({
                   <span className="text-slate-600 dark:text-slate-400 text-[11px]">
                     {rule.autoPurgeSchedule}
                   </span>
-                  <span className="text-[10px] text-slate-400 block">
+                  <span className="text-[10px] text-slate-600 dark:text-slate-400 block">
                     Last Run: {formatTimestamp(rule.lastRunAt)}
                   </span>
                 </td>

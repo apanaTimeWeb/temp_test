@@ -46,15 +46,15 @@ export default function SuperadminLibrariesOnboardingSetupSkipModal({ onClose, o
       <div ref={modalRef} className="sa-wizard-modal relative w-full max-w-lg rounded-2xl border border-indigo-500/25 bg-card/95 backdrop-blur-xl p-6 shadow-2xl shadow-black/50 space-y-5 animate-in fade-in-0 zoom-in-95 text-center sm:text-left" role="dialog" aria-modal="true" aria-labelledby="setup-skip-modal-title" tabIndex={-1}>
         <div className="flex items-center justify-between">
           <div className="sa-wizard-modal-icon flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
-            <AlertTriangle size={24} className="text-amber-400" />
+            <AlertTriangle size={24} className="text-amber-600 dark:text-amber-400" />
           </div>
-          <button type="button" onClick={onClose} className="sa-wizard-modal-close p-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer" aria-label={tCopy("COPY.CLOSE_SKIP_SETUP_DIALOG")} data-testid="superadmin-setup-wizard-setup-wizard-skip-close-skip-setup-dialog-3"><X size={16} /></button>
+          <button type="button" onClick={onClose} className="sa-wizard-modal-close p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer" aria-label={tCopy("COPY.CLOSE_SKIP_SETUP_DIALOG")} data-testid="superadmin-setup-wizard-setup-wizard-skip-close-skip-setup-dialog-3"><X size={16} /></button>
         </div>
 
         <div>
           <h3 id="setup-skip-modal-title" className="sa-wizard-modal-title text-xl font-bold text-slate-100">{tCopy("COPY.SKIP_LIBRARY_SETUP")}</h3>
-          <p className="sa-wizard-modal-desc text-xs sm:text-sm text-slate-300 mt-1">{tCopy("COPY.YOUR_LIBRARY_WILL_HAVE")} <strong className="text-amber-300">{tCopy("COPY.NO_SHIFTS_NO_SEATS_AND_NO_FEE_PLANS")}</strong> {tCopy("COPY.CONFIGURED")}</p>
-          <p className="sa-wizard-modal-desc text-xs text-slate-400 mt-1">{tCopy("COPY.YOU_CAN_COMPLETE_SETUP_ANYTIME_FROM")} <span className="sa-wizard-modal-desc-link text-indigo-400 font-medium">{tCopy("COPY.DASHBOARD_SETTINGS_SETUP_WIZARD")}</span>.</p>
+          <p className="sa-wizard-modal-desc text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1">{tCopy("COPY.YOUR_LIBRARY_WILL_HAVE")} <strong className="text-amber-700 dark:text-amber-300">{tCopy("COPY.NO_SHIFTS_NO_SEATS_AND_NO_FEE_PLANS")}</strong> {tCopy("COPY.CONFIGURED")}</p>
+          <p className="sa-wizard-modal-desc text-xs text-slate-600 dark:text-slate-400 mt-1">{tCopy("COPY.YOU_CAN_COMPLETE_SETUP_ANYTIME_FROM")} <span className="sa-wizard-modal-desc-link text-indigo-600 dark:text-indigo-400 font-medium">{tCopy("COPY.DASHBOARD_SETTINGS_SETUP_WIZARD")}</span>.</p>
         </div>
 
         <div className="sa-wizard-modal-consequences space-y-2 rounded-xl border border-border/80 bg-background/60 p-3.5">
@@ -63,7 +63,7 @@ export default function SuperadminLibrariesOnboardingSetupSkipModal({ onClose, o
             { icon: '⚠️', text: tCopy('COPY.SKIP_CONSEQUENCE_FEE_PLAN_REQUIRED') },
             { icon: '✅', text: tCopy('COPY.SKIP_CONSEQUENCE_DASHBOARD_REMAINS_AVAILABLE') },
           ].map(({ icon, text }) => (
-            <div key={text} className="sa-wizard-consequence-chip flex items-center gap-2.5 text-xs text-slate-300">
+            <div key={text} className="sa-wizard-consequence-chip flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300">
               <span className="sa-wizard-consequence-icon shrink-0">{icon}</span>
               <span>{text}</span>
             </div>

@@ -63,7 +63,7 @@ export default function SuperadminLibrariesOnboardingSetupStep2Form({ onNext, in
             className="sa-wizard-remove-btn p-2 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 disabled:opacity-30 disabled:cursor-not-allowed motion-safe:transition-all cursor-pointer"
             aria-label={tCopy("COPY.REMOVE_SHIFT_NUMBER_ARIA_LABEL", { index: i + 1 })}
            data-testid={`superadmin-setup-wizard-setup-wizard-step2-form-remove-shift-number-aria-label-4-${String(field.id)}`}>
-            <Trash2 size={14} className="text-rose-400" />
+            <Trash2 size={14} className="text-rose-600 dark:text-rose-400" />
           </button>
         </div>
       ))}
@@ -73,7 +73,7 @@ export default function SuperadminLibrariesOnboardingSetupStep2Form({ onNext, in
         onClick={() => append({ name: '', start: '06:00', end: '12:00' })}
         className="sa-btn-dashed w-full py-2.5 rounded-xl border-2 border-dashed border-indigo-500/30 hover:border-indigo-500/60 bg-indigo-500/5 hover:bg-indigo-500/10 text-indigo-300 font-semibold text-sm flex items-center justify-center gap-2 motion-safe:transition-all cursor-pointer"
        data-testid="superadmin-setup-wizard-setup-wizard-step2-form-add-another-shift-5">
-        <Plus size={15} className="text-indigo-400" /> {tCopy("COPY.ADD_ANOTHER_SHIFT")}
+        <Plus size={15} className="text-indigo-600 dark:text-indigo-400" /> {tCopy("COPY.ADD_ANOTHER_SHIFT")}
       </button>
     </form>
   );

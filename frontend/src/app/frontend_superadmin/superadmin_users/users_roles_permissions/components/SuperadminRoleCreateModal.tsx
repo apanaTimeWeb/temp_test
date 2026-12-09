@@ -57,8 +57,8 @@ export default function SuperadminRoleCreateModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="relative w-full max-w-md rounded-2xl border border-indigo-500/40 bg-[#0d102b] p-6 shadow-2xl text-white">
-        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white">
+      <div className="relative w-full max-w-md rounded-2xl border border-indigo-500/40 bg-white dark:bg-[#0d102b] p-6 shadow-2xl text-slate-900 dark:text-white">
+        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-slate-600 dark:text-slate-400 hover:text-white">
           <X size={18} />
         </button>
 
@@ -67,13 +67,13 @@ export default function SuperadminRoleCreateModal({
             <ShieldPlus size={22} />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-white">Create New Role Definition</h2>
-            <p className="text-xs text-slate-400">Configure access tier, scope boundary and base permissions.</p>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Create New Role Definition</h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400">Configure access tier, scope boundary and base permissions.</p>
           </div>
         </div>
 
         {errorMsg && (
-          <div className="mt-4 p-3 rounded-xl border border-rose-500/30 bg-rose-950/40 text-xs text-rose-300 flex items-center gap-2">
+          <div className="mt-4 p-3 rounded-xl border border-rose-500/30 bg-rose-50/40 dark:bg-rose-950/40 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
             <AlertCircle size={15} className="shrink-0" />
             <span>{errorMsg}</span>
           </div>
@@ -81,24 +81,24 @@ export default function SuperadminRoleCreateModal({
 
         <form onSubmit={handleSubmit} className="my-4 space-y-3.5 text-xs">
           <div>
-            <label className="block font-semibold text-slate-300 mb-1">Role Name *</label>
+            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Role Name *</label>
             <input maxLength={100}
               type="text"
               required
               placeholder="e.g. Senior Shift Supervisor"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-indigo-500/30 bg-input p-2.5 text-xs text-white focus:border-indigo-400 outline-none"
+              className="w-full rounded-xl border border-indigo-500/30 bg-input p-2.5 text-xs text-slate-900 dark:text-white focus:border-indigo-400 outline-none"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-300 mb-1">Category</label>
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Category</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as RoleCategory)}
-                className="w-full rounded-xl border border-indigo-500/30 bg-input p-2.5 text-xs text-white focus:border-indigo-400 outline-none"
+                className="w-full rounded-xl border border-indigo-500/30 bg-input p-2.5 text-xs text-slate-900 dark:text-white focus:border-indigo-400 outline-none"
               >
                 <option value="tenant_library">Tenant & Branch</option>
                 <option value="internal_platform">Platform Internal</option>
@@ -107,11 +107,11 @@ export default function SuperadminRoleCreateModal({
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-300 mb-1">Access Scope</label>
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Access Scope</label>
               <select
                 value={scope}
                 onChange={(e) => setScope(e.target.value as RoleAccessScope)}
-                className="w-full rounded-xl border border-indigo-500/30 bg-input p-2.5 text-xs text-white focus:border-indigo-400 outline-none"
+                className="w-full rounded-xl border border-indigo-500/30 bg-input p-2.5 text-xs text-slate-900 dark:text-white focus:border-indigo-400 outline-none"
               >
                 <option value="single_branch">Single Branch Desk</option>
                 <option value="tenant_all_branches">All Tenant Branches</option>
@@ -122,11 +122,11 @@ export default function SuperadminRoleCreateModal({
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-300 mb-1">Clone Base Permissions From</label>
+            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Clone Base Permissions From</label>
             <select
               value={templateId}
               onChange={(e) => setTemplateId(e.target.value)}
-              className="w-full rounded-xl border border-indigo-500/30 bg-input p-2.5 text-xs text-white focus:border-indigo-400 outline-none"
+              className="w-full rounded-xl border border-indigo-500/30 bg-input p-2.5 text-xs text-slate-900 dark:text-white focus:border-indigo-400 outline-none"
             >
               <option value="">-- Start from Blank (No Permissions) --</option>
               {existingRoles.map((r) => (
@@ -138,13 +138,13 @@ export default function SuperadminRoleCreateModal({
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-300 mb-1">Role Description / Purpose</label>
+            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Role Description / Purpose</label>
             <textarea maxLength={1000}
               rows={2}
               placeholder="e.g. Assigned to morning supervisors handling seat check-ins and member admissions..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-indigo-500/30 bg-input p-2.5 text-xs text-white focus:border-indigo-400 outline-none"
+              className="w-full rounded-xl border border-indigo-500/30 bg-input p-2.5 text-xs text-slate-900 dark:text-white focus:border-indigo-400 outline-none"
             />
           </div>
 
@@ -152,7 +152,7 @@ export default function SuperadminRoleCreateModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-slate-700 text-xs font-semibold text-slate-300 hover:bg-slate-800"
+              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               Cancel
             </button>

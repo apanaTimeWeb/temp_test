@@ -123,41 +123,41 @@ export default function SuperadminPaymentFailureRulesModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl border border-indigo-500/30 bg-[#0c0f28] p-5 sm:p-6 shadow-2xl space-y-4"
+        className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0c0f28] p-5 sm:p-6 shadow-2xl space-y-4"
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between pb-3 border-b border-indigo-500/20">
           <div className="flex items-center gap-2">
-            <ShieldAlert size={20} className="text-amber-400" />
+            <ShieldAlert size={20} className="text-amber-600 dark:text-amber-400" />
             <div>
               <h2 className="text-base sm:text-lg font-bold text-slate-100">Payment Failure Conditions & Data Retention Rules</h2>
-              <p className="text-xs text-slate-400">Strict automated failure handling and zero-data-loss architecture policies</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">Strict automated failure handling and zero-data-loss architecture policies</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+            className="text-slate-600 dark:text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Safety Rule Box */}
-        <div className="rounded-xl border border-emerald-500/40 bg-gradient-to-r from-emerald-950/40 to-slate-900 p-4 space-y-2">
-          <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm">
+        <div className="rounded-xl border border-emerald-500/40 bg-gradient-to-r from-emerald-50/40 dark:from-emerald-950/40 to-slate-100 dark:to-slate-900 p-4 space-y-2">
+          <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-sm">
             <ShieldCheck size={18} />
             <span>Immutable Safety Rule: Zero Data Loss on Payment Failure</span>
           </div>
-          <p className="text-xs text-slate-300 leading-relaxed">
+          <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
             Payment failure or subscription expiry <strong>never deletes database records</strong>.
             The system strictly transitions the tenant:
-            <span className="font-semibold text-amber-300"> Reminders → 7-Day Grace Period → Restricted Read-Only Mode</span>.
+            <span className="font-semibold text-amber-700 dark:text-amber-300"> Reminders → 7-Day Grace Period → Restricted Read-Only Mode</span>.
             Crucially, <strong>Data Export</strong> and <strong>Platform Billing Access</strong> remain available 24/7 so the tenant can settle invoices or export their records at any time.
           </p>
-          <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-emerald-300 font-medium">
+          <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">
             <span className="inline-flex items-center gap-1 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
               <Database size={11} /> 100% Database Records Preserved
             </span>
@@ -172,10 +172,10 @@ export default function SuperadminPaymentFailureRulesModal({
 
         {/* System Behavior Grid */}
         <div className="space-y-2">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-300">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
             Automated Gateway & System Behaviors (9 Conditions)
           </h3>
-          <div className="divide-y divide-border/40 rounded-xl border border-indigo-500/20 bg-slate-900/60 overflow-hidden text-xs">
+          <div className="divide-y divide-border/40 rounded-xl border border-indigo-500/20 bg-white/60 dark:bg-slate-900/60 overflow-hidden text-xs">
             {conditions.map((item, index) => (
               <div key={index} className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="space-y-0.5">
@@ -185,7 +185,7 @@ export default function SuperadminPaymentFailureRulesModal({
                       {item.status}
                     </span>
                   </div>
-                  <p className="text-slate-300 text-[11px]">{item.behavior}</p>
+                  <p className="text-slate-700 dark:text-slate-300 text-[11px]">{item.behavior}</p>
                 </div>
               </div>
             ))}
@@ -196,26 +196,26 @@ export default function SuperadminPaymentFailureRulesModal({
         <div className="pt-2 border-t border-indigo-500/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-400 font-medium">Grace Buffer:</span>
+              <span className="text-slate-600 dark:text-slate-400 font-medium">Grace Buffer:</span>
               <input
                 type="number"
                 min={3}
                 max={30}
                 value={graceDays}
                 onChange={(e) => setGraceDays(Number(e.target.value))}
-                className="w-16 rounded-lg border border-indigo-500/30 bg-slate-900 px-2 py-1 text-slate-100 font-bold text-center"
+                className="w-16 rounded-lg border border-indigo-500/30 bg-white dark:bg-slate-900 px-2 py-1 text-slate-100 font-bold text-center"
               />
-              <span className="text-slate-400">days</span>
+              <span className="text-slate-600 dark:text-slate-400">days</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-400 font-medium">Max Retries:</span>
+              <span className="text-slate-600 dark:text-slate-400 font-medium">Max Retries:</span>
               <input
                 type="number"
                 min={1}
                 max={5}
                 value={maxRetries}
                 onChange={(e) => setMaxRetries(Number(e.target.value))}
-                className="w-14 rounded-lg border border-indigo-500/30 bg-slate-900 px-2 py-1 text-slate-100 font-bold text-center"
+                className="w-14 rounded-lg border border-indigo-500/30 bg-white dark:bg-slate-900 px-2 py-1 text-slate-100 font-bold text-center"
               />
             </div>
           </div>
@@ -242,7 +242,7 @@ export default function SuperadminPaymentFailureRulesModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-1.5 rounded-xl border border-border/80 bg-slate-800 text-slate-200 font-semibold hover:bg-slate-700 transition-colors cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl border border-border/80 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
             >
               Done
             </button>

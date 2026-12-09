@@ -85,14 +85,14 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">
       {/* Notice Callout */}
       <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200 backdrop-blur-md" role="status">
-        <AlertCircle size={18} className="mt-0.5 shrink-0 text-amber-400" aria-hidden="true" />
+        <AlertCircle size={18} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
         <p className="min-w-0 flex-1 leading-relaxed">
           {tCopy("COPY.SECURITY_POLICIES_SESSIONS_API_KEY_PREFIXES_FIREWALL_RULES_AND_THREAT_ROWS_ARE_SAMPLE_PREVIEW_DATA_THIS_SCREEN_DOES_NOT_ENFORCE_POLICIES_OR_TERMINATE_SESSIONS_WITHOUT_VERIFIED_HOST_SECURITY_API_CONTRACTS")}
         </p>
       </div>
 
       {/* Hero Header */}
-      <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-950/70 via-[#18110b] to-[#060810] p-5 sm:p-6 shadow-xl backdrop-blur-md">
+      <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-50/70 dark:from-amber-950/70 via-white dark:via-[#18110b] to-slate-50 dark:to-[#060810] p-5 sm:p-6 shadow-xl backdrop-blur-md">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-3">
@@ -107,18 +107,18 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
                 Protection Active
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-400 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
               Multi-tier login defenses, progressive credential delay algorithms, and suspicious login lockout policies across administrative tiers.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-bold text-rose-300">
-              <AlertCircle size={15} className="text-rose-400" aria-hidden="true" />
+              <AlertCircle size={15} className="text-rose-600 dark:text-rose-400" aria-hidden="true" />
               <span>{tCopy("COPY.CRITICAL_ZONE_SUPERADMIN_ONLY")}</span>
             </div>
             <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-bold text-emerald-300">
-              <ShieldCheck size={15} className="text-emerald-400" aria-hidden="true" />
+              <ShieldCheck size={15} className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
               <span>Max 5 Retries Enforced</span>
             </div>
           </div>
@@ -127,60 +127,60 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl border border-amber-500/20 bg-gradient-to-b from-[#241306]/80 to-[#0a0d24]/95 p-5 shadow-xl backdrop-blur-md hover:border-amber-500/40 motion-safe:transition-all">
+        <div className="rounded-2xl border border-amber-500/20 bg-gradient-to-b from-white dark:from-[#241306]/80 to-slate-50 dark:to-[#0a0d24]/95 p-5 shadow-xl backdrop-blur-md hover:border-amber-500/40 motion-safe:transition-all">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Brute-Force Shield</span>
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Brute-Force Shield</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/15 text-amber-400 shadow-inner">
               <Lock size={18} />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-amber-400 tabular-nums">Enforcing</div>
-          <div className="text-[11px] text-slate-400 mt-1">Progressive IP delay active</div>
+          <div className="text-3xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">Enforcing</div>
+          <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Progressive IP delay active</div>
         </div>
 
-        <div className="rounded-2xl border border-rose-500/20 bg-gradient-to-b from-[#220a14]/80 to-[#0a0d24]/95 p-5 shadow-xl backdrop-blur-md hover:border-rose-500/40 motion-safe:transition-all">
+        <div className="rounded-2xl border border-rose-500/20 bg-gradient-to-b from-white dark:from-[#220a14]/80 to-slate-50 dark:to-[#0a0d24]/95 p-5 shadow-xl backdrop-blur-md hover:border-rose-500/40 motion-safe:transition-all">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Lockout Threshold</span>
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Lockout Threshold</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/15 text-rose-400 shadow-inner">
               <ShieldAlert size={18} />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-rose-400 tabular-nums">5 Retries</div>
-          <div className="text-[11px] text-slate-400 mt-1">30-min auto account lockout</div>
+          <div className="text-3xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">5 Retries</div>
+          <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">30-min auto account lockout</div>
         </div>
 
-        <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-[#0e1338]/90 to-[#0a0d24]/95 p-5 shadow-xl backdrop-blur-md hover:border-indigo-500/40 motion-safe:transition-all">
+        <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0e1338]/90 to-slate-50 dark:to-[#0a0d24]/95 p-5 shadow-xl backdrop-blur-md hover:border-indigo-500/40 motion-safe:transition-all">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Session Inactivity</span>
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Session Inactivity</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-400 shadow-inner">
               <Timer size={18} />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-indigo-300 tabular-nums">15 Mins</div>
-          <div className="text-[11px] text-slate-400 mt-1">Idle token invalidation</div>
+          <div className="text-3xl font-extrabold text-indigo-700 dark:text-indigo-300 tabular-nums">15 Mins</div>
+          <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Idle token invalidation</div>
         </div>
 
-        <div className="rounded-2xl border border-emerald-500/20 bg-gradient-to-b from-[#06201a]/80 to-[#0a0d24]/95 p-5 shadow-xl backdrop-blur-md hover:border-emerald-500/40 motion-safe:transition-all">
+        <div className="rounded-2xl border border-emerald-500/20 bg-gradient-to-b from-white dark:from-[#06201a]/80 to-slate-50 dark:to-[#0a0d24]/95 p-5 shadow-xl backdrop-blur-md hover:border-emerald-500/40 motion-safe:transition-all">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">SuperAdmin MFA</span>
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">SuperAdmin MFA</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400 shadow-inner">
               <ShieldCheck size={18} />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-emerald-400 tabular-nums">Mandatory</div>
-          <div className="text-[11px] text-slate-400 mt-1">Zero-Trust privileged access</div>
+          <div className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">Mandatory</div>
+          <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Zero-Trust privileged access</div>
         </div>
       </div>
 
       {/* Navigation Tabs Bar */}
-      <div className="flex items-center gap-2 border-b border-indigo-500/20 bg-[#080b20]/90 p-2.5 rounded-2xl overflow-x-auto text-xs">
+      <div className="flex items-center gap-2 border-b border-indigo-500/20 bg-white dark:bg-[#080b20]/90 p-2.5 rounded-2xl overflow-x-auto text-xs">
         <button
           type="button"
           onClick={() => setActiveTab('Login Security')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold motion-safe:transition-all cursor-pointer ${
             activeTab === 'Login Security'
               ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border border-transparent'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-transparent'
           }`}
         >
           <ShieldAlert size={14} />
@@ -192,7 +192,7 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold motion-safe:transition-all cursor-pointer ${
             activeTab === '2FA & MFA'
               ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border border-transparent'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-transparent'
           }`}
         >
           <Fingerprint size={14} />
@@ -204,7 +204,7 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold motion-safe:transition-all cursor-pointer ${
             activeTab === 'Password Policy'
               ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 shadow-sm'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border border-transparent'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/40 border border-transparent'
           }`}
         >
           <KeyRound size={14} />
@@ -214,7 +214,7 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
 
       {/* Content Card */}
       <div
-        className="rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-[#0c0f2b] via-[#090b20] to-[#060818] shadow-2xl overflow-hidden backdrop-blur-xl min-h-[420px] flex flex-col"
+        className="rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0c0f2b] via-white dark:via-[#090b20] to-slate-50 dark:to-[#060818] shadow-2xl overflow-hidden backdrop-blur-xl min-h-[420px] flex flex-col"
         aria-label="Login Security Settings"
         tabIndex={0}
       >
