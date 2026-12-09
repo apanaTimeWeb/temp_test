@@ -300,31 +300,30 @@ html:not(.dark) .mgr-theme {
   height: 0 !important;
 }
 
-/* Keep horizontal table scrollbars visible & draggable in Superadmin */
+/* Keep horizontal table scrollbars visible & draggable per Design System Section 12.3 */
 .superadmin-theme .overflow-x-auto {
   scrollbar-width: thin !important;
-  scrollbar-color: rgba(99, 102, 241, 0.45) transparent !important;
+  scrollbar-color: var(--color-border) transparent !important;
   -ms-overflow-style: auto !important;
 }
 
 .superadmin-theme .overflow-x-auto::-webkit-scrollbar {
   display: block !important;
-  height: 8px !important;
-  width: 8px !important;
+  height: 6px !important;
+  width: 6px !important;
 }
 
 .superadmin-theme .overflow-x-auto::-webkit-scrollbar-track {
-  background: rgba(148, 163, 184, 0.12) !important;
-  border-radius: 9999px;
+  background: transparent !important;
 }
 
 .superadmin-theme .overflow-x-auto::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, 0.45) !important;
+  background-color: var(--color-border) !important;
   border-radius: 9999px;
 }
 
 .superadmin-theme .overflow-x-auto::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 102, 241, 0.75) !important;
+  background-color: var(--color-primary) !important;
 }
 
 /* ============================================================

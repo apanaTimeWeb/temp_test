@@ -16,7 +16,7 @@ export default async function PublicAuthLayout({ children }: { children: ReactNo
   const localeFontClass = locale === 'hi' ? devanagari.className : inter.className;
   return (
     <div className={`${localeFontClass} relative min-h-screen bg-page text-primary`}>
-      <div className="fixed top-4 right-4 z-50 rounded-full bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border border-slate-200 dark:border-white/10 shadow-sm">
+      <div className="fixed top-4 right-4 z-20 rounded-full bg-header-translucent backdrop-blur-md border border-border shadow-popover">
         <ThemeToggle />
       </div>
       {children}
