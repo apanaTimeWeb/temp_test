@@ -2,7 +2,8 @@
 // RESPONSIBILITY: Own state and lifecycle for Branch Management (Module 03).
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
-import { createIdempotencyKey } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { toast } from 'sonner';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchSuperadminBranchesApi,
@@ -21,6 +22,10 @@ export function useSuperadminBranchesOverview() {
     isFrontendDemoModeEnabled() ? INITIAL_BRANCH_AUDIT_LOGS : [],
   );
 
+  const [availableLibraries, setAvailableLibraries] = useState<typeof SUPERADMIN_AVAILABLE_LIBRARIES>(() =>
+    isFrontendDemoModeEnabled() ? SUPERADMIN_AVAILABLE_LIBRARIES : [],
+  );
+
   useEffect(() => {
     let active = true;
     void fetchSuperadminBranchesApi().then((res) => {
@@ -28,6 +33,21 @@ export function useSuperadminBranchesOverview() {
       if (active && items) {
         setBranches(items as any);
       }
+    }).catch(() => undefined);
+    void apiFetch<unknown>('/api/v1/superadmin/libraries', { method: 'GET' }).then((res) => {
+      const items = extractSuperadminArray(res);
+      if (!active || !items || items.length === 0) return;
+      const mapped = items.map((raw) => {
+        const lib = raw as Record<string, unknown>;
+        return {
+          id: String(lib.id ?? ''),
+          name: String(lib.name ?? lib.libraryName ?? 'Library'),
+          plan: String(lib.plan ?? 'Pro'),
+          maxBranchesAllowed: Number(lib.maxBranchesAllowed ?? lib.maxBranches ?? 10),
+          currentBranchCount: Number(lib.branches ?? lib.currentBranchCount ?? 0),
+        };
+      }).filter((l) => Boolean(l.id));
+      if (mapped.length > 0) setAvailableLibraries(mapped);
     }).catch(() => undefined);
     return () => { active = false; };
   }, []);
@@ -45,7 +65,7 @@ export function useSuperadminBranchesOverview() {
   }, []);
 
   const createBranch = useCallback((data: Omit<SuperadminBranchRecord, 'id' | 'createdAt' | 'status'>): { success: boolean; error?: string } => {
-    const parentLib = SUPERADMIN_AVAILABLE_LIBRARIES.find((l) => l.id === data.libraryId);
+    const parentLib = availableLibraries.find((l) => l.id === data.libraryId);
     if (parentLib && parentLib.currentBranchCount >= parentLib.maxBranchesAllowed) {
       return {
         success: false,
@@ -64,14 +84,47 @@ export function useSuperadminBranchesOverview() {
       lastAuditAction: 'Branch Created (SuperAdmin)',
     };
     setBranches((prev) => [newBranch, ...prev]);
-    void createSuperadminBranchApi(data as Omit<SuperadminBranchRecord, 'id' | 'createdAt'>, createIdempotencyKey()).catch(() => undefined);
+    const allowedModuleList = Object.entries(data.allowedModules ?? {})
+      .filter(([, enabled]) => Boolean(enabled))
+      .map(([key]) => key);
+    const backendPayload = {
+      name: data.name.trim(),
+      code: data.code.trim().toUpperCase(),
+      libraryId: data.libraryId,
+      city: data.city.trim(),
+      address: data.address.trim(),
+      capacity: Math.max(1, Number(data.capacity) || 1),
+      shifts: Number((data as unknown as Record<string, unknown>).shifts) || 2,
+      managerName: data.managerName.trim(),
+      managerPhone: data.managerPhone.trim(),
+      managerEmail: data.managerEmail.trim(),
+      openingDate: data.openingDate,
+      workingHours: data.workingHours,
+      weeklyHolidays: data.weeklyHolidays,
+      status: 'active' as const,
+      allowedModules: allowedModuleList.length > 0 ? allowedModuleList : ['catalog', 'circulation', 'seats', 'fees'],
+    };
+    void createSuperadminBranchApi(
+      backendPayload as unknown as Omit<SuperadminBranchRecord, 'id' | 'createdAt'>,
+      createIdempotencyKey(),
+    )
+      .then((res) => {
+        const createdId = res.success && res.data && typeof res.data === 'object' && 'id' in res.data ? String(res.data.id) : undefined;
+        if (createdId) {
+          setBranches((prev) => prev.map((b) => (b.id === newBranch.id ? { ...b, id: createdId } : b)));
+        }
+      })
+      .catch((err) => {
+        setBranches((prev) => prev.filter((b) => b.id !== newBranch.id));
+        toast.error(err instanceof Error ? err.message : 'Failed to create branch on server');
+      });
     recordAudit({
       branchId: newBranch.id, branchCode: newBranch.code, branchName: newBranch.name,
       action: 'CREATE', performedBy: 'SuperAdmin',
       details: `Created under tenant "${data.libraryName}" with capacity ${data.capacity}`,
     });
     return { success: true };
-  }, [branches, recordAudit]);
+  }, [availableLibraries, branches, recordAudit]);
 
   const updateBranch = useCallback((id: string, updates: Partial<SuperadminBranchRecord>) => {
     setBranches((prev) => prev.map((b) => b.id === id ? { ...b, ...updates, lastAuditAction: 'Details Updated' } : b));
@@ -147,7 +200,7 @@ export function useSuperadminBranchesOverview() {
   return {
     branches, filteredBranches, auditLogs, search, setSearch,
     selectedLibraryId, setSelectedLibraryId, statusFilter, setStatusFilter,
-    availableLibraries: SUPERADMIN_AVAILABLE_LIBRARIES,
+    availableLibraries,
     createBranch, updateBranch, activateBranch, suspendBranch,
     deactivateBranch, closeBranch, restoreBranch, transferManager,
     changeAdmin, changePlan,
