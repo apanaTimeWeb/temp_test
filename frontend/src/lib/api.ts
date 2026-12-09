@@ -140,10 +140,19 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
   if (init?.body && typeof FormData !== 'undefined' && !(init.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
+  if (typeof window !== 'undefined' && !headers.has('Authorization')) {
+    const token = window.localStorage?.getItem('auth_token') || window.localStorage?.getItem('token');
+    if (token && token.trim().length > 0) {
+      headers.set('Authorization', `Bearer ${token.trim()}`);
+    }
+  }
   if (init?.locale) {
     headers.set('Accept-Language', resolveRequestLocale(init.locale));
   }
   if (idempotencyKey) headers.set('Idempotency-Key', idempotencyKey);
+  else if (MUTATING_METHODS.has(method) && !headers.has('Idempotency-Key')) {
+    headers.set('Idempotency-Key', createIdempotencyKey());
+  }
 
   const { idempotencyKey: _idempotencyKey, locale: _locale, ...requestInit } = init || {};
   const response = await fetch(finalUrl, {

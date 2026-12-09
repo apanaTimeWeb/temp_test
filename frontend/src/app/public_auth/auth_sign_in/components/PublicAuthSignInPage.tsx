@@ -127,11 +127,19 @@ export default function PublicAuthSignInPage() {
   const onSubmit = async (data: PublicAuthLoginFormData) => {
     try {
       const idempotencyKey = await getKey();
-      await loginMutation.mutateAsync({
+      const loginEnvelope = await loginMutation.mutateAsync({
         payload: { email: data.email, password: data.password, role: data.role },
         idempotencyKey,
       });
       clearKey();
+
+      if (typeof window !== 'undefined' && loginEnvelope?.data) {
+        const sessionData = loginEnvelope.data as { accessToken?: string };
+        if (typeof sessionData.accessToken === 'string' && sessionData.accessToken.length > 0) {
+          window.localStorage.setItem('auth_token', sessionData.accessToken);
+        }
+        window.localStorage.setItem('user', JSON.stringify(loginEnvelope.data));
+      }
 
       setLoginSuccess(true);
       const target = PUBLIC_AUTH_ROLE_REDIRECTS[data.role] ?? '/admin';
