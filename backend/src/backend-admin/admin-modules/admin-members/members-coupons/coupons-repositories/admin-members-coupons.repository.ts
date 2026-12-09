@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_coupons (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -75,7 +76,7 @@ export class AdminMembersCouponsRepository {
     couponId: string,
     patch: { status?: string; maxUses?: number; validUntil?: string },
   ): Promise<AdminMembersCouponDomain | null> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_coupons
        SET status = COALESCE($3, status),
            max_uses = COALESCE($4::int, max_uses),
@@ -94,7 +95,7 @@ export class AdminMembersCouponsRepository {
    * [Scope: TENANT_DB] Soft-deletes a coupon scoped to gymId.
    */
   async softDeleteCoupon(manager: EntityManager, gymId: string, couponId: string): Promise<boolean> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_coupons
        SET deleted_at = clock_timestamp(), updated_at = CURRENT_TIMESTAMP
        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL

@@ -40,15 +40,16 @@ export class AdminAccountingExpenseCreateDto {
   @Matches(/^[A-Z]{3}$/)
   declare currency?: string;
 
-  @ApiProperty({ example: 'Satyam Gupta (Admin)', maxLength: 120 })
+  @ApiPropertyOptional({ example: 'Satyam Gupta (Admin)', maxLength: 120 })
+  @IsOptional()
   @IsString()
   @MinLength(2)
   @MaxLength(120)
-  declare paidBy: string;
+  declare paidBy?: string;
 
-  @ApiProperty({ enum: ['CASH', 'UPI', 'CARD', 'BANK'] })
-  @IsIn(['CASH', 'UPI', 'CARD', 'BANK'])
-  declare mode: 'CASH' | 'UPI' | 'CARD' | 'BANK';
+  @ApiProperty({ enum: ['CASH', 'UPI', 'CARD', 'BANK', 'BANK_TRANSFER'] })
+  @IsIn(['CASH', 'UPI', 'CARD', 'BANK', 'BANK_TRANSFER'])
+  declare mode: 'CASH' | 'UPI' | 'CARD' | 'BANK' | 'BANK_TRANSFER';
 
   @ApiPropertyOptional({ maxLength: 120 })
   @IsOptional()
@@ -85,11 +86,12 @@ export class AdminAccountingExpenseApprovalDto {
   @IsIn(['APPROVED', 'REJECTED'])
   declare status: 'APPROVED' | 'REJECTED';
 
-  @ApiProperty({ maxLength: 120 })
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
   @IsString()
   @MinLength(2)
   @MaxLength(120)
-  declare approvedBy: string;
+  declare approvedBy?: string;
 
   @ApiPropertyOptional({ maxLength: 255 })
   @IsOptional()

@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_notifications.
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {
@@ -97,7 +98,7 @@ export class AdminCommunicationNotificationCenterRepository {
   }
 
   async markRead(manager: EntityManager, gymId: string, id: string, branchId?: string): Promise<AdminCommunicationNotificationDomain> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_notifications
           SET is_read = true, updated_at = NOW(), revision = revision + 1
         WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
@@ -115,7 +116,7 @@ export class AdminCommunicationNotificationCenterRepository {
       params.push(branchId);
       branchFilter = ` AND branch_id = $${params.length}::uuid`;
     }
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_notifications
           SET is_read = true, updated_at = NOW(), revision = revision + 1
         WHERE gym_id = $1::uuid AND is_read = false AND deleted_at IS NULL${branchFilter}

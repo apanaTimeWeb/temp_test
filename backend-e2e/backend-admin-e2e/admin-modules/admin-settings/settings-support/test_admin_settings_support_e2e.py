@@ -20,7 +20,7 @@ def _require_live():
 
 
 def _headers(gym_id: str | None = GYM_ID) -> dict[str, str]:
-    h = {"Content-Type": "application/json"}
+    h = {"Content-Type": "application/json", "Idempotency-Key": str(uuid4())}
     if TOKEN:
         h["Authorization"] = f"Bearer {TOKEN}"
     if gym_id is not None:
@@ -87,4 +87,4 @@ class TestAdminSettingsSupportE2E:
         assert any(t["id"] == ticket_id for t in l_body["data"])
 
         isolated = requests.get(f"{ENDPOINT}/{ticket_id}", headers=_headers(str(uuid4())), timeout=10)
-        _assert_envelope(isolated, HTTPStatus.NOT_FOUND)
+        _assert_envelope(isolated, HTTPStatus.FORBIDDEN)

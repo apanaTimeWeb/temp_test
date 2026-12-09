@@ -20,7 +20,7 @@ def _require_live():
 
 
 def _headers(gym_id: str | None = GYM_ID) -> dict[str, str]:
-    h = {"Content-Type": "application/json"}
+    h = {"Content-Type": "application/json", "Idempotency-Key": str(uuid4())}
     if TOKEN:
         h["Authorization"] = f"Bearer {TOKEN}"
     if gym_id is not None:
@@ -83,7 +83,7 @@ class TestAdminMembersDirectoryE2E:
         assert c_body["data"]["status"] == "ACTIVE"
         assert c_body["data"]["totalPaidMinor"] == "150000"
 
-        _assert_envelope(requests.get(f"{ENDPOINT}/{member_id}", headers=_headers(str(uuid4())), timeout=10), HTTPStatus.NOT_FOUND)
+        _assert_envelope(requests.get(f"{ENDPOINT}/{member_id}", headers=_headers(str(uuid4())), timeout=10), HTTPStatus.FORBIDDEN)
 
         updated = requests.patch(f"{ENDPOINT}/{member_id}", json={"category": "UPSC Aspirant"}, headers=_headers(), timeout=10)
         u_body = _assert_envelope(updated, HTTPStatus.OK)

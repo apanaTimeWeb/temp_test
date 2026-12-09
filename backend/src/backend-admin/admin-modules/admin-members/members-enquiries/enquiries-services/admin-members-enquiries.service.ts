@@ -107,7 +107,7 @@ export class AdminMembersEnquiriesService {
           source: dto.source?.trim() ?? null,
           handledBy: dto.handledBy?.trim() ?? null,
           notes: dto.notes?.trim() ?? null,
-          enquiryDate: dto.enquiryDate ? dto.enquiryDate.slice(0, 10) : null,
+          enquiryDate: dto.enquiryDate ? dto.enquiryDate.slice(0, 10) : new Date().toISOString().slice(0, 10),
         });
         return { success: true, message: 'ADMIN.ENQUIRY_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
       });

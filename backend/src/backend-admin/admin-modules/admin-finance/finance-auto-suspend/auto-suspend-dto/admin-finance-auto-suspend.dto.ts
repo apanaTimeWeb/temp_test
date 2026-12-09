@@ -31,6 +31,30 @@ export class AdminFinanceAutoSuspendUpsertDto {
   @IsOptional()
   @IsBoolean()
   declare releaseSeatOnSuspend?: boolean;
+
+  @ApiPropertyOptional({ minimum: 1, maximum: 90 })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(90)
+  declare absenteeThresholdDays?: number;
+
+  @ApiPropertyOptional({ minimum: 0, maximum: 90 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(90)
+  declare feeOverdueThresholdDays?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  declare autoReleaseSeat?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  declare sendWhatsappWarning?: boolean;
 }
 
 export class AdminFinanceAutoSuspendListQueryDto extends PaginationQueryDto {}

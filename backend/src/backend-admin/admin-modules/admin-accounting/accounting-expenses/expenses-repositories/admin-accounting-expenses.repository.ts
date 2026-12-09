@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_expenses & admin_expense_categories (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -132,7 +133,7 @@ export class AdminAccountingExpensesRepository {
     rejectionReason: string | null,
     branchId?: string,
   ): Promise<AdminAccountingExpenseDomain | null> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_expenses
        SET status = $3,
            approved_by = $4,

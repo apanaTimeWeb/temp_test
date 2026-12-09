@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Write repository for TENANT_DB admin_branch_settings (Rule 7, 99).
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -18,7 +19,7 @@ export class AdminSettingsBranchesWriteRepository {
    * [Scope: TENANT_DB] Upserts branch operational settings.
    */
   async upsertBranchSetting(manager: EntityManager, input: UpsertBranchSettingInput): Promise<AdminSettingsBranchDomain> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_branch_settings
         (id, gym_id, branch_id, manager_name, timing_label, total_capacity, status, revision)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, 0)

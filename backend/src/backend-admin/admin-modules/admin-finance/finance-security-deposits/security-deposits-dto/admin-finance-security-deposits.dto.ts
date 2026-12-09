@@ -41,15 +41,27 @@ export class AdminFinanceSecurityDepositCreateDto {
 }
 
 export class AdminFinanceSecurityDepositSettleDto {
-  @ApiProperty({ enum: ['REFUNDED', 'FORFEITED'] })
+  @ApiPropertyOptional({ enum: ['REFUNDED', 'FORFEITED'] })
+  @IsOptional()
   @IsIn(['REFUNDED', 'FORFEITED'])
-  declare status: 'REFUNDED' | 'FORFEITED';
+  declare status?: 'REFUNDED' | 'FORFEITED';
+
+  @ApiPropertyOptional({ enum: ['REFUNDED', 'FORFEITED'] })
+  @IsOptional()
+  @IsIn(['REFUNDED', 'FORFEITED'])
+  declare action?: 'REFUNDED' | 'FORFEITED';
 
   @ApiPropertyOptional({ default: 0, minimum: 0 })
   @IsOptional()
   @IsInt()
   @Min(0)
   declare deductionAmountMinor?: number;
+
+  @ApiPropertyOptional({ default: 0, minimum: 0 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  declare deductedAmountMinor?: number;
 
   @ApiPropertyOptional({ maxLength: 255 })
   @IsOptional()

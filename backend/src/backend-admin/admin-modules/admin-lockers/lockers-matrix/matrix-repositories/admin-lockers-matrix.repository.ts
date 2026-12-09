@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_lockers (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -76,7 +77,7 @@ export class AdminLockersMatrixRepository {
     patch: { status?: string; allottedMemberId?: string; allottedByManager?: string; allottedDate?: string; expiryDate?: string },
     branchId?: string,
   ): Promise<AdminLockersMatrixDomain | null> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_lockers
        SET status = COALESCE($3, status),
            allotted_member_id = COALESCE($4::uuid, allotted_member_id),

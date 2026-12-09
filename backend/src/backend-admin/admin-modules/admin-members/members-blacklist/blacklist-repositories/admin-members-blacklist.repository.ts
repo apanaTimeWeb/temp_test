@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_blacklist_entries (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -119,7 +120,7 @@ export class AdminMembersBlacklistRepository {
    * [Scope: TENANT_DB] Revokes an active blacklist ban.
    */
   async revokeBlacklistEntry(manager: EntityManager, gymId: string, entryId: string, branchId?: string): Promise<AdminMembersBlacklistDomain | null> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_blacklist_entries
        SET status = 'REVOKED', revision = revision + 1, updated_at = CURRENT_TIMESTAMP
        WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL

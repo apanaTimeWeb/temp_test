@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_whatsapp_logs.
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {
@@ -108,7 +109,7 @@ export class AdminCommunicationWhatsappLogsRepository {
     providerMessageId?: string | null,
     branchId?: string,
   ): Promise<AdminCommunicationWhatsappLogDomain> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_whatsapp_logs
           SET status = $3,
               error_message = COALESCE($4, error_message),

@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Parameterized SQL repository for staff attendance, roster slots & leave requests.
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {
@@ -121,7 +122,7 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
     status: 'APPROVED' | 'REJECTED',
     branchId?: string,
   ): Promise<AdminStaffLeaveRequestDomain> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_staff_leave_requests
           SET status = $3, updated_at = NOW(), revision = revision + 1
         WHERE gym_id = $1::uuid AND id = $2::uuid AND ($4::uuid IS NULL OR branch_id = $4::uuid) AND deleted_at IS NULL

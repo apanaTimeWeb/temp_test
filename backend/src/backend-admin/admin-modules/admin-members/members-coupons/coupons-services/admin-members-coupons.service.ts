@@ -70,7 +70,10 @@ export class AdminMembersCouponsService {
       throw new AdminMembersCouponsValidationException('Validation failed', fieldErrors);
     }
     if (dto.code.trim().length === 0) throw new AdminMembersCouponsValidationException('Coupon code must not be blank');
-    if (dto.discountType === 'PERCENT' && dto.discountValue > 100) {
+    const normalizedDiscountType = dto.discountType === 'PERCENTAGE' ? 'PERCENT' : dto.discountType;
+    const rawValidUntil = dto.validUntil ?? dto.expiryDate;
+    if (!rawValidUntil) throw new AdminMembersCouponsValidationException('validUntil or expiryDate is required');
+    if (normalizedDiscountType === 'PERCENT' && dto.discountValue > 100) {
       throw new AdminMembersCouponsValidationException('Percentage discount cannot exceed 100');
     }
 
@@ -79,11 +82,11 @@ export class AdminMembersCouponsService {
       const created = await this.repository.createCoupon(ds.manager, {
         gymId: validGymId,
         code: dto.code.trim().toUpperCase(),
-        discountType: dto.discountType,
+        discountType: normalizedDiscountType,
         discountValue: dto.discountValue,
         currency: dto.currency ?? 'INR',
         maxUses: dto.maxUses ?? 100,
-        validUntil: dto.validUntil.slice(0, 10),
+        validUntil: rawValidUntil.slice(0, 10),
         branchApplicability: dto.branchApplicability?.trim() ?? null,
       });
       return { success: true, message: 'ADMIN.MEMBERS_COUPON_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };

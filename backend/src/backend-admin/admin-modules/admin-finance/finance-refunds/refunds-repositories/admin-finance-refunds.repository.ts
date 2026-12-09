@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_refunds (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -94,12 +95,12 @@ export class AdminFinanceRefundsRepository {
     input: { status: string; processedBy: string | null; rejectionReason: string | null },
     branchId?: string,
   ): Promise<AdminFinanceRefundDomain | null> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_refunds
-       SET status = $3,
+       SET status = $3::text,
            processed_by = COALESCE($4, processed_by),
            rejection_reason = COALESCE($5, rejection_reason),
-           processed_date = CASE WHEN $3 IN ('PROCESSED', 'DISBURSED') THEN CURRENT_DATE ELSE processed_date END,
+           processed_date = CASE WHEN $3::text IN ('PROCESSED', 'DISBURSED') THEN CURRENT_DATE ELSE processed_date END,
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
        WHERE gym_id = $1::uuid AND id = $2::uuid AND ($6::uuid IS NULL OR branch_id = $6::uuid) AND deleted_at IS NULL

@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_payments + member ledger sync (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { ConflictException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -107,7 +108,7 @@ export class AdminFinancePaymentsRepository {
     );
 
     if (input.couponId) {
-      const redeemed = (await manager.query(
+      const redeemed = extractReturningRows(await manager.query(
         `UPDATE public.admin_coupons
          SET used_count = used_count + 1, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
          WHERE gym_id = $1::uuid AND id = $2::uuid AND used_count < max_uses AND deleted_at IS NULL
@@ -139,7 +140,7 @@ export class AdminFinancePaymentsRepository {
    * [Scope: TENANT_DB] Reverses a payment record scoped to gymId & branchId, compensates member balance & posts reversal journal.
    */
   async reversePayment(manager: EntityManager, gymId: string, paymentId: string, branchId?: string): Promise<AdminFinancePaymentDomain | null> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_payments
        SET status = 'REVERSED', revision = revision + 1, updated_at = CURRENT_TIMESTAMP
        WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND status IN ('PAID', 'COMPLETED') AND deleted_at IS NULL

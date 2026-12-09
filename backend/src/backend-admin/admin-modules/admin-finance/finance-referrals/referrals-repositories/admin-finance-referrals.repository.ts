@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_referrals & admin_referral_vouchers (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -101,7 +102,7 @@ export class AdminFinanceReferralsRepository {
     input: { amountMinor: number; mode: string; utrReference: string | null; authorizedBy: string; notes: string | null },
     branchId?: string,
   ): Promise<AdminFinanceReferralVoucherDomain | null> {
-    const debited = (await manager.query(
+    const debited = extractReturningRows(await manager.query(
       `UPDATE public.admin_referrals
        SET redeemed_minor = redeemed_minor + $3::bigint,
            balance_minor = balance_minor - $3::bigint,

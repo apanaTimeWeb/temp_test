@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_auto_suspend_rules & automated member suspension (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -41,7 +42,7 @@ export class AdminFinanceAutoSuspendRepository {
     manager: EntityManager,
     input: { gymId: string; branchId: string; enabled: boolean; overdueGraceDays: number; maxConsecutiveAbsentDays: number; releaseSeatOnSuspend: boolean },
   ): Promise<AdminFinanceAutoSuspendRuleDomain> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_auto_suspend_rules
         (id, gym_id, branch_id, enabled, overdue_grace_days, max_consecutive_absent_days, release_seat_on_suspend, revision)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, 0)
@@ -82,7 +83,7 @@ export class AdminFinanceAutoSuspendRepository {
     const rule = rules[0];
     if (!rule || !rule.enabled) return 0;
 
-    const updated = (await manager.query(
+    const updated = extractReturningRows(await manager.query(
       `UPDATE public.admin_members
        SET status = 'SUSPENDED',
            seat_id = CASE WHEN $5::boolean THEN NULL ELSE seat_id END,

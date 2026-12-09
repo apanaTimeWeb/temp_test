@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_daily_settlements (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -71,7 +72,7 @@ export class AdminAccountingDailySettlementRepository extends AdminAccountingDai
     input: { status: string; resolutionAction: string | null; approvedBy: string; adminNotes: string | null },
     branchId?: string,
   ): Promise<AdminAccountingDailySettlementDomain | null> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_daily_settlements
        SET status = $3,
            resolution_action = COALESCE($4, resolution_action),

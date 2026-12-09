@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_members with plan/shift/seat/locker/enquiry coordination (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -12,6 +13,9 @@ import { AdminMembersDirectoryRepositoryBase } from '@/backend-admin/admin-modul
 
 @Injectable()
 export class AdminMembersDirectoryRepository extends AdminMembersDirectoryRepositoryBase {
+  constructor(mapper: AdminMembersDirectoryMapper) {
+    super(mapper);
+  }
 
   /**
    * [Scope: TENANT_DB] Updates member profile, status, or resource allocations.
@@ -35,7 +39,7 @@ export class AdminMembersDirectoryRepository extends AdminMembersDirectoryReposi
     },
     branchId?: string,
   ): Promise<AdminMembersDirectoryDomain | null> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_members
        SET name = COALESCE($3, name),
            phone = COALESCE($4, phone),
@@ -84,7 +88,7 @@ export class AdminMembersDirectoryRepository extends AdminMembersDirectoryReposi
    * [Scope: TENANT_DB] Soft-deletes a member scoped to gymId.
    */
   async softDeleteMember(manager: EntityManager, gymId: string, memberId: string, branchId?: string): Promise<boolean> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_members
        SET deleted_at = clock_timestamp(), updated_at = CURRENT_TIMESTAMP
        WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL

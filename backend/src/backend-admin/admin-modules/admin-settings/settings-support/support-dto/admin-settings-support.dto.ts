@@ -8,9 +8,9 @@ export class AdminSettingsSupportCreateTicketDto {
   @IsUUID()
   declare branchId: string;
 
-  @ApiProperty({ enum: ['bug', 'feature', 'billing', 'other'] })
-  @IsIn(['bug', 'feature', 'billing', 'other'])
-  declare category: 'bug' | 'feature' | 'billing' | 'other';
+  @ApiProperty({ enum: ['bug', 'feature', 'billing', 'other', 'BUG', 'FEATURE', 'BILLING', 'OTHER'] })
+  @IsIn(['bug', 'feature', 'billing', 'other', 'BUG', 'FEATURE', 'BILLING', 'OTHER'])
+  declare category: 'bug' | 'feature' | 'billing' | 'other' | 'BUG' | 'FEATURE' | 'BILLING' | 'OTHER';
 
   @ApiProperty({ example: 'Biometric sync delayed at branch gate', minLength: 3, maxLength: 160 })
   @IsString()

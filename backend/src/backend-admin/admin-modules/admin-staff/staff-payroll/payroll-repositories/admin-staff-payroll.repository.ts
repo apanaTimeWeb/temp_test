@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Parameterized SQL repository for monthly staff payroll generation, slips & disbursal.
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -137,7 +138,7 @@ export class AdminStaffPayrollRepository {
     transactionRef: string | null,
     branchId?: string,
   ): Promise<AdminStaffPayrollDomain> {
-    const existing = (await manager.query(
+    const existing = extractReturningRows(await manager.query(
       `SELECT status, net_amount_minor::text AS net_amount_minor, currency
        FROM public.admin_staff_payrolls
        WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
@@ -149,7 +150,7 @@ export class AdminStaffPayrollRepository {
       throw new AdminStaffPayrollConflictException('Payroll has already been disbursed');
     }
 
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_staff_payrolls
           SET status = 'DISBURSED',
               payment_method = $3,

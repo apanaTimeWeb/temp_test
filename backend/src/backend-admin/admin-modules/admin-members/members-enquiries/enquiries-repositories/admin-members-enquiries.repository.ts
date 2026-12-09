@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_enquiries & admin_enquiry_follow_ups (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -132,7 +133,7 @@ export class AdminMembersEnquiriesRepository {
     convertedMemberId: string | null,
     branchId?: string,
   ): Promise<AdminMembersEnquiryDomain | null> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_enquiries
        SET status = $3,
            lost_reason = COALESCE($4, lost_reason),

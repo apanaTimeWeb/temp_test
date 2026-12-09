@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_membership_plans (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -90,7 +91,7 @@ export class AdminMembersPlansRepository {
       status?: string;
     },
   ): Promise<AdminMembersPlanDomain | null> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_membership_plans
        SET name = COALESCE($3, name),
            price_minor = COALESCE($4::bigint, price_minor),
@@ -126,7 +127,7 @@ export class AdminMembersPlansRepository {
    * [Scope: TENANT_DB] Soft-deletes a membership plan scoped to gymId.
    */
   async softDeletePlan(manager: EntityManager, gymId: string, planId: string): Promise<boolean> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_membership_plans
        SET deleted_at = clock_timestamp(), updated_at = CURRENT_TIMESTAMP
        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL

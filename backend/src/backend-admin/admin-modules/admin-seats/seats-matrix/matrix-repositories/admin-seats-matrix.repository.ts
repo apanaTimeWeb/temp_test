@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Repository for real-time seat matrix joining admin_seats, admin_members, and admin_shifts (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type { AdminSeatsMatrixCellDomain } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-domain/admin-seats-matrix.domain.js';
@@ -79,7 +80,7 @@ export class AdminSeatsMatrixRepository {
    * [Scope: TENANT_DB] Updates hardware status of a seat in the matrix.
    */
   async updateSeatStatus(manager: EntityManager, gymId: string, seatId: string, status: string, branchId?: string): Promise<boolean> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_seats
        SET status = $3, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
        WHERE gym_id = $1::uuid AND id = $2::uuid AND ($4::uuid IS NULL OR branch_id = $4::uuid) AND deleted_at IS NULL

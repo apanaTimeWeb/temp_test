@@ -97,6 +97,8 @@ export class AdminFinanceSecurityDepositsService {
     const dto = plainToInstance(AdminFinanceSecurityDepositSettleDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
     if (errors.length > 0) throw new AdminFinanceDepositsValidationException('Validation failed');
+    const resolvedStatus = dto.status ?? dto.action;
+    if (!resolvedStatus) throw new AdminFinanceDepositsValidationException('status or action is required');
 
     const ds = this.assertDb();
     try {
@@ -106,8 +108,8 @@ export class AdminFinanceSecurityDepositsService {
           validGymId,
           validId,
           {
-            status: dto.status,
-            deductionAmountMinor: dto.deductionAmountMinor ?? 0,
+            status: resolvedStatus,
+            deductionAmountMinor: dto.deductionAmountMinor ?? dto.deductedAmountMinor ?? 0,
             deductionReason: dto.deductionReason?.trim() ?? null,
             refundedDate: dto.refundedDate?.slice(0, 10) ?? null,
           },

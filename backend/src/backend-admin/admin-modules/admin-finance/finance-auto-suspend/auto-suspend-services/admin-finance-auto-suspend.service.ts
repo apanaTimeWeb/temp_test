@@ -66,12 +66,23 @@ export class AdminFinanceAutoSuspendService {
       const saved = await this.repository.upsertRule(ds.manager, {
         gymId: validGymId,
         branchId: dto.branchId.toLowerCase(),
-        enabled: dto.enabled ?? false,
-        overdueGraceDays: dto.overdueGraceDays ?? 7,
-        maxConsecutiveAbsentDays: dto.maxConsecutiveAbsentDays ?? 14,
-        releaseSeatOnSuspend: dto.releaseSeatOnSuspend ?? false,
+        enabled: dto.enabled ?? true,
+        overdueGraceDays: dto.overdueGraceDays ?? dto.feeOverdueThresholdDays ?? 7,
+        maxConsecutiveAbsentDays: dto.maxConsecutiveAbsentDays ?? dto.absenteeThresholdDays ?? 14,
+        releaseSeatOnSuspend: dto.releaseSeatOnSuspend ?? dto.autoReleaseSeat ?? false,
       });
-      return { success: true, message: 'ADMIN.AUTO_SUSPEND_RULE_UPDATED', data: saved, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return {
+        success: true,
+        message: 'ADMIN.AUTO_SUSPEND_RULE_UPDATED',
+        data: {
+          ...saved,
+          absenteeThresholdDays: saved.maxConsecutiveAbsentDays,
+          feeOverdueThresholdDays: saved.overdueGraceDays,
+          autoReleaseSeat: saved.releaseSeatOnSuspend,
+        } as typeof saved,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminFinanceAutoSuspendTransactionFailedException();

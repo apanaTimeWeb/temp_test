@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Fail-closed JWT authentication guard & TenantContext hydration for backend-admin (Rule 0G, Rule 39, Rule 83).
 // FLOW: HTTP Request -> AdminCoreJwtAuthGuard -> Actor/Session/Tenant verification -> request.tenantContext
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   Optional,
@@ -107,8 +108,14 @@ export class AdminCoreJwtAuthGuard implements CanActivate {
 
     const headerTenantRaw = request?.headers?.['x-library-id'];
     const headerTenant = Array.isArray(headerTenantRaw) ? headerTenantRaw[0] : headerTenantRaw;
-    if (typeof headerTenant === 'string' && headerTenant.length > 0 && headerTenant !== libraryIdRaw) {
-      throw new ForbiddenException('AUTH.TENANT_CONTEXT.MISMATCH');
+    if (typeof headerTenant === 'string') {
+      const trimmedTenant = headerTenant.trim();
+      if (!uuid(trimmedTenant)) {
+        throw new BadRequestException('AUTH.INVALID_LIBRARY_ID');
+      }
+      if (trimmedTenant.toLowerCase() !== libraryIdRaw.toLowerCase()) {
+        throw new ForbiddenException('AUTH.TENANT_CONTEXT.MISMATCH');
+      }
     }
 
     if (this.dataSource?.isInitialized) {

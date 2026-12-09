@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_whatsapp_templates.
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {
@@ -108,7 +109,7 @@ export class AdminCommunicationWhatsappTemplatesRepository {
       sets.push(`dispatch_mode = $${params.length}`);
     }
 
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_whatsapp_templates SET ${sets.join(', ')}
         WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL RETURNING *`,
       params,
@@ -118,7 +119,7 @@ export class AdminCommunicationWhatsappTemplatesRepository {
   }
 
   async softDeleteTemplate(manager: EntityManager, gymId: string, id: string): Promise<{ id: string }> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_whatsapp_templates SET deleted_at = NOW(), updated_at = NOW()
         WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL RETURNING id`,
       [gymId, id],

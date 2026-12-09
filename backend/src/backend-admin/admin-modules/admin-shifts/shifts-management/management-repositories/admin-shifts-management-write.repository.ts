@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Write repository for TENANT_DB admin_shifts (Rule 7, 99).
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -70,7 +71,7 @@ export class AdminShiftsManagementWriteRepository {
     },
     branchId?: string,
   ): Promise<AdminShiftsManagementDomain | null> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_shifts
        SET name = COALESCE($3, name),
            start_time = COALESCE($4, start_time),
@@ -104,7 +105,7 @@ export class AdminShiftsManagementWriteRepository {
    * [Scope: TENANT_DB] Soft-deletes a shift scoped to gymId.
    */
   async softDeleteShift(manager: EntityManager, gymId: string, shiftId: string, branchId?: string): Promise<boolean> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_shifts
        SET deleted_at = clock_timestamp(), updated_at = CURRENT_TIMESTAMP
        WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL

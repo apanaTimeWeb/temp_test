@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_notices.
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {
@@ -89,7 +90,7 @@ export class AdminCommunicationNoticesRepository {
   }
 
   async softDeleteNotice(manager: EntityManager, gymId: string, id: string, branchId?: string): Promise<{ id: string }> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_notices SET deleted_at = NOW(), updated_at = NOW()
         WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL RETURNING id`,
       [gymId, id, branchId ?? null],

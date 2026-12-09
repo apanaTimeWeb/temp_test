@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_members with plan/shift/seat/locker/enquiry coordination (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { ConflictException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -144,7 +145,7 @@ export abstract class AdminMembersDirectoryRepositoryBase {
     if (!rows[0]) throw new InternalServerErrorException('MEMBER_INSERT_EMPTY_RESULT');
 
     if (input.seatId) {
-      const seatRows = (await manager.query(
+      const seatRows = extractReturningRows(await manager.query(
         `UPDATE public.admin_seats
          SET status = 'OCCUPIED', revision = revision + 1, updated_at = CURRENT_TIMESTAMP
          WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND status = 'FREE' AND deleted_at IS NULL
@@ -157,7 +158,7 @@ export abstract class AdminMembersDirectoryRepositoryBase {
     }
 
     if (input.lockerId) {
-      const lockerRows = (await manager.query(
+      const lockerRows = extractReturningRows(await manager.query(
         `UPDATE public.admin_lockers
          SET status = 'OCCUPIED', allotted_member_id = $4::uuid, allotted_date = CURRENT_DATE,
              expiry_date = $5::date, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
@@ -171,7 +172,7 @@ export abstract class AdminMembersDirectoryRepositoryBase {
     }
 
     if (input.enquiryId) {
-      const enqRows = (await manager.query(
+      const enqRows = extractReturningRows(await manager.query(
         `UPDATE public.admin_enquiries
          SET status = 'CONVERTED', converted_member_id = $4::uuid, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
          WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND status <> 'CONVERTED' AND deleted_at IS NULL

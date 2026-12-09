@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_complaints.
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type {
@@ -139,7 +140,7 @@ export class AdminCommunicationComplaintsRepository {
       branchPredicate = ` AND branch_id = $${params.length}::uuid`;
     }
 
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_complaints SET ${sets.join(', ')}
         WHERE gym_id = $1::uuid AND id = $2::uuid${branchPredicate} AND deleted_at IS NULL RETURNING *`,
       params,

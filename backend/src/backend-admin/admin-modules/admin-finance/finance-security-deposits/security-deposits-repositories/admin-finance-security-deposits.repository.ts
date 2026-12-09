@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_security_deposits (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -83,7 +84,7 @@ export class AdminFinanceSecurityDepositsRepository {
     input: { status: string; deductionAmountMinor: number; deductionReason: string | null; refundedDate: string | null },
     branchId?: string,
   ): Promise<AdminFinanceSecurityDepositDomain | null> {
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_security_deposits
        SET status = $3,
            deduction_amount_minor = $4::bigint,

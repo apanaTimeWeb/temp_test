@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Write repository for TENANT_DB admin_profile_settings (Rule 7, 99).
 // FLOW: Service -> AdminSettingsProfileWriteRepository -> TENANT_DB
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
@@ -28,7 +29,7 @@ export class AdminSettingsProfileWriteRepository {
         .join('') ||
         null);
 
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_profile_settings
         (id, gym_id, library_name, initials, contact_email, contact_phone, business_timezone, currency_code, logo_url, bio, revision)
        VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10, 0)

@@ -10,9 +10,9 @@ export class AdminMembersCouponCreateDto {
   @MaxLength(40)
   declare code: string;
 
-  @ApiProperty({ enum: ['FLAT', 'PERCENT'] })
-  @IsIn(['FLAT', 'PERCENT'])
-  declare discountType: 'FLAT' | 'PERCENT';
+  @ApiProperty({ enum: ['FLAT', 'PERCENT', 'PERCENTAGE'] })
+  @IsIn(['FLAT', 'PERCENT', 'PERCENTAGE'])
+  declare discountType: 'FLAT' | 'PERCENT' | 'PERCENTAGE';
 
   @ApiProperty({ example: 10, minimum: 1 })
   @IsInt()
@@ -31,9 +31,15 @@ export class AdminMembersCouponCreateDto {
   @Min(1)
   declare maxUses?: number;
 
-  @ApiProperty({ example: '2027-12-31' })
+  @ApiPropertyOptional({ example: '2027-12-31' })
+  @IsOptional()
   @IsDateString()
-  declare validUntil: string;
+  declare validUntil?: string;
+
+  @ApiPropertyOptional({ example: '2027-12-31' })
+  @IsOptional()
+  @IsDateString()
+  declare expiryDate?: string;
 
   @ApiPropertyOptional({ default: 'All Branches', maxLength: 120 })
   @IsOptional()
