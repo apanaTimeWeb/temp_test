@@ -40,7 +40,7 @@ function mapRow(r: Record<string, unknown> | undefined): BranchOverviewDomainRec
   const row = r ?? {};
   return {
     id: String(row.id ?? ''),
-    libraryId: String(row.gym_id ?? ''),
+    libraryId: String(row.library_id ?? ''),
     code: String(row.code ?? ''),
     name: String(row.name ?? ''),
     city: String(row.city ?? ''),
@@ -83,7 +83,7 @@ function mapRow(r: Record<string, unknown> | undefined): BranchOverviewDomainRec
             const limit = Math.max(1, Math.min(100, Number(f.limit ?? 20)));
             const offset = (page - 1) * limit;
             const rows = (await dataSource.query(
-              `SELECT id::text, gym_id::text, code, name, city, address, capacity, shifts_count, email, phone, status, allowed_modules, revision
+              `SELECT id::text, library_id::text, code, name, city, address, capacity, shifts_count, email, phone, status, allowed_modules, revision
                FROM public.branches WHERE deleted_at IS NULL
                ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
               [limit, offset],
@@ -119,9 +119,9 @@ function mapRow(r: Record<string, unknown> | undefined): BranchOverviewDomainRec
             for (const m of p.allowedModules ?? []) modulesObj[m] = true;
             const rows = (await dataSource.query(
               `INSERT INTO public.branches
-                (id, gym_id, code, name, city, address, phone, email, opening_date, working_hours, weekly_holidays, capacity, shifts_count, allowed_modules, status, revision)
+                (id, library_id, code, name, city, address, phone, email, opening_date, working_hours, weekly_holidays, capacity, shifts_count, allowed_modules, status, revision)
                VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9::date, $10, $11, $12, $13, $14::jsonb, $15, 0)
-               RETURNING id::text, gym_id::text, code, name, city, address, capacity, shifts_count, email, phone, status, allowed_modules, revision`,
+               RETURNING id::text, library_id::text, code, name, city, address, capacity, shifts_count, email, phone, status, allowed_modules, revision`,
               [
                 id,
                 p.libraryId,
@@ -157,7 +157,7 @@ function mapRow(r: Record<string, unknown> | undefined): BranchOverviewDomainRec
               `UPDATE public.branches
                SET status = 'closed', closure_notes = $2, closed_at = CURRENT_TIMESTAMP, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
                WHERE id = $1::uuid AND deleted_at IS NULL
-               RETURNING id::text, gym_id::text, code, name, city, address, capacity, shifts_count, email, phone, status, allowed_modules, revision`,
+               RETURNING id::text, library_id::text, code, name, city, address, capacity, shifts_count, email, phone, status, allowed_modules, revision`,
               [p.branchId, p.closureNotes],
             ));
             return mapRow(rows[0]);
@@ -177,7 +177,7 @@ function mapRow(r: Record<string, unknown> | undefined): BranchOverviewDomainRec
               `UPDATE public.branches
                SET email = $2, phone = $3, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
                WHERE id = $1::uuid AND deleted_at IS NULL
-               RETURNING id::text, gym_id::text, code, name, city, address, capacity, shifts_count, email, phone, status, allowed_modules, revision`,
+               RETURNING id::text, library_id::text, code, name, city, address, capacity, shifts_count, email, phone, status, allowed_modules, revision`,
               [p.branchId, p.newManagerEmail, p.newManagerPhone],
             ));
             return { ...mapRow(rows[0]), managerName: p.newManagerName };
@@ -196,7 +196,7 @@ export class BranchesOverviewModule implements OnModuleInit {
     await this.dataSource.query(`
       CREATE TABLE IF NOT EXISTS public.branches (
         id uuid PRIMARY KEY,
-        gym_id uuid NOT NULL,
+        library_id uuid NOT NULL,
         code text NOT NULL,
         name text NOT NULL,
         city text NOT NULL,

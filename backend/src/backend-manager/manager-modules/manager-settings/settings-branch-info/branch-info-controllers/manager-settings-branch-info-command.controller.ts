@@ -32,9 +32,9 @@ export class ManagerSettingsBranchInfoCommandController {
   @ApiOperation({ summary: 'Update branch operational timings, support contact, or Wi-Fi credentials' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   updateBranchInfo(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: UpdateManagerBranchInfoDto,
   ): Promise<ApiSuccess<ManagerBranchInfoDomain>> {
-    return this.service.updateBranchInfo(gymId, dto);
+    return this.service.updateBranchInfo(libraryId, dto);
   }
 }

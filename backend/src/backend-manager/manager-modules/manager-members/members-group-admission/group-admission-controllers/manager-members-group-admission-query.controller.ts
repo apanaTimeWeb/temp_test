@@ -30,10 +30,10 @@ export class ManagerMembersGroupAdmissionQueryController {
   @ApiOperation({ summary: 'List group admission batches' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listGroups(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerGroupAdmissionListQueryDto,
   ): Promise<ApiSuccess<ManagerGroupAdmissionDomain[]>> {
-    return this.service.listGroups(gymId, query.branchId);
+    return this.service.listGroups(libraryId, query.branchId);
   }
 
   @Get(':id')
@@ -42,9 +42,9 @@ export class ManagerMembersGroupAdmissionQueryController {
   @ApiOperation({ summary: 'Get group admission batch detail with enrolled members' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getGroupById(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<ManagerGroupAdmissionDomain>> {
-    return this.service.getGroupById(gymId, id);
+    return this.service.getGroupById(libraryId, id);
   }
 }

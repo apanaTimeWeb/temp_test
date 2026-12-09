@@ -37,11 +37,11 @@ export class AdminMembersEnquiriesQueryController {
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async listEnquiries(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @Query('branchId') branchId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminMembersEnquiryDomain[]> | unknown> {
-    const res = await this.service.listEnquiries(gymId, resolveAuthorizedBranchId(tenantContext, branchId));
+    const res = await this.service.listEnquiries(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
     return format === 'rag' ? mapAdminMembersEnquiriesListToRag(res.data) : res;
   }
 
@@ -53,9 +53,9 @@ export class AdminMembersEnquiriesQueryController {
   @ApiParam({ name: 'id', format: 'uuid' })
   getEnquiry(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminMembersEnquiryDomain>> {
-    return this.service.getEnquiry(gymId, id, tenantContext?.branchId);
+    return this.service.getEnquiry(libraryId, id, tenantContext?.branchId);
   }
 }

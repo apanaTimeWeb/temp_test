@@ -30,12 +30,12 @@ export class AdminFinanceRefundsCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   createRefund(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminFinanceRefundCreateDto,
   ): Promise<ApiSuccess<AdminFinanceRefundDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createRefund(gymId, payload);
+    return this.service.createRefund(libraryId, payload);
   }
 
   @Patch(':id/status')
@@ -46,10 +46,10 @@ export class AdminFinanceRefundsCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   updateStatus(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminFinanceRefundStatusDto,
   ): Promise<ApiSuccess<AdminFinanceRefundDomain>> {
-    return this.service.updateStatus(gymId, id, body, tenantContext?.branchId, tenantContext?.actorId);
+    return this.service.updateStatus(libraryId, id, body, tenantContext?.branchId, tenantContext?.actorId);
   }
 }

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Isolated types for admin settings profile.
 // FLOW: Repositories / Services -> admin-settings-profile.types.ts
 export interface UpsertProfileSettingInput {
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly libraryName: string;
   readonly contactEmail: string;
   readonly contactPhone: string;

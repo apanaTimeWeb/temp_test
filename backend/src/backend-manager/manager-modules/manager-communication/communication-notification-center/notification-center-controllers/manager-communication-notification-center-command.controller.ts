@@ -27,10 +27,10 @@ export class ManagerCommunicationNotificationCenterCommandController {
   @ApiOperation({ summary: 'Mark a notification as read' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   markRead(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<ManagerNotificationDomain>> {
-    return this.service.markRead(gymId, id);
+    return this.service.markRead(libraryId, id);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -41,9 +41,9 @@ export class ManagerCommunicationNotificationCenterCommandController {
   @ApiOperation({ summary: 'Mark all branch notifications as read' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   clearAll(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerNotificationCenterQueryDto,
   ): Promise<ApiSuccess<{ cleared: boolean }>> {
-    return this.service.clearAll(gymId, query.branchId);
+    return this.service.clearAll(libraryId, query.branchId);
   }
 }

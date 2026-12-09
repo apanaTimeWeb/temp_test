@@ -35,11 +35,11 @@ export class AdminSettingsProfileService {
     private readonly mapper: AdminSettingsProfileMapper,
   ) {}
 
-  private assertGymId(gymId?: string): string {
-    const trimmed = gymId?.trim();
+  private assertLibraryId(libraryId?: string): string {
+    const trimmed = libraryId?.trim();
     if (!trimmed || !UUID_RE.test(trimmed)) {
       throw new AdminSettingsProfileValidationException('Valid x-library-id UUID header is required', {
-        gymId: ['Valid x-library-id UUID header is required'],
+        libraryId: ['Valid x-library-id UUID header is required'],
       });
     }
     return trimmed.toLowerCase();
@@ -52,12 +52,12 @@ export class AdminSettingsProfileService {
     return this.dataSource;
   }
 
-  async getProfile(gymId?: string): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
-    const validGymId = this.assertGymId(gymId);
+  async getProfile(libraryId?: string): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
+    const validLibraryId = this.assertLibraryId(libraryId);
     const ds = this.assertDb();
 
     try {
-      const domain = await this.readRepository.findByGymId(ds.manager, validGymId);
+      const domain = await this.readRepository.findByLibraryId(ds.manager, validLibraryId);
       if (!domain) {
         throw new AdminSettingsProfileNotFoundException();
       }
@@ -75,10 +75,10 @@ export class AdminSettingsProfileService {
   }
 
   async updateProfile(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     rawInput: unknown,
   ): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
-    const validGymId = this.assertGymId(gymId);
+    const validLibraryId = this.assertLibraryId(libraryId);
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminSettingsProfileValidationException('Invalid profile update payload');
     }
@@ -96,7 +96,7 @@ export class AdminSettingsProfileService {
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const existing = await this.readRepository.findByGymId(manager, validGymId);
+        const existing = await this.readRepository.findByLibraryId(manager, validLibraryId);
         const libraryName = (dto.libraryName ?? existing?.libraryName ?? '').trim();
         const contactEmail = (dto.contactEmail ?? dto.email ?? existing?.contactEmail ?? '').trim().toLowerCase();
         const contactPhone = (dto.contactPhone ?? dto.phone ?? existing?.contactPhone ?? '').replace(/\s+/g, '');
@@ -106,7 +106,7 @@ export class AdminSettingsProfileService {
         }
 
         const updated = await this.writeRepository.upsertProfile(manager, {
-          gymId: validGymId,
+          libraryId: validLibraryId,
           libraryName,
           contactEmail,
           contactPhone,

@@ -13,7 +13,7 @@ export const buildSqlQuery1 = (where: string | number): string => `SELECT
         (m.expiry_date IS NOT NULL AND m.expiry_date BETWEEN CURRENT_DATE AND (CURRENT_DATE + INTERVAL '3 days')::date) AS is_expiring
        FROM public.admin_seats s
        LEFT JOIN public.admin_members m
-         ON m.gym_id = s.gym_id AND m.seat_id = s.id AND m.deleted_at IS NULL AND m.status = 'ACTIVE'
+         ON m.library_id = s.library_id AND m.seat_id = s.id AND m.deleted_at IS NULL AND m.status = 'ACTIVE'
        LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(m.shift_id, s.shift_id) AND sh.deleted_at IS NULL
       WHERE ${where}
       ORDER BY s.seat_code ASC`;

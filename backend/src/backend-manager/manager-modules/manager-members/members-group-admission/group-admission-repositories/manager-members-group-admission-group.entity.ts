@@ -13,7 +13,7 @@ export enum ManagerGroupAdmissionStatus {
  * TENANT_DB schema for bulk/institutional group admissions.
  */
 @Entity('manager_admission_groups')
-@Index('IDX_mgr_grp_adm_gym_br_st', ['gymId', 'branchId', 'status'])
+@Index('IDX_mgr_grp_adm_gym_br_st', ['libraryId', 'branchId', 'status'])
 @Check('CHK_mgr_grp_adm_cnt_pos', 'member_count >= 1')
 @Check('CHK_mgr_grp_adm_fee_nonneg', 'total_fee_minor >= 0 AND discount_minor >= 0')
 export class ManagerMembersGroupAdmissionGroupEntity extends BaseBranchScopedEntity {

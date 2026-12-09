@@ -33,10 +33,10 @@ export class ManagerCommunicationComplaintsCommandController {
   @ApiOperation({ summary: 'Log a new member complaint' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   createComplaint(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: CreateManagerComplaintDto,
   ): Promise<ApiSuccess<ManagerCommunicationComplaintDomain>> {
-    return this.service.createComplaint(gymId, dto);
+    return this.service.createComplaint(libraryId, dto);
   }
 
   @Patch(':id/status')
@@ -45,10 +45,10 @@ export class ManagerCommunicationComplaintsCommandController {
   @ApiOperation({ summary: 'Update or resolve a member complaint' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   resolveComplaint(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() dto: ResolveManagerComplaintDto,
   ): Promise<ApiSuccess<ManagerCommunicationComplaintDomain>> {
-    return this.service.resolveComplaint(gymId, id, dto);
+    return this.service.resolveComplaint(libraryId, id, dto);
   }
 }

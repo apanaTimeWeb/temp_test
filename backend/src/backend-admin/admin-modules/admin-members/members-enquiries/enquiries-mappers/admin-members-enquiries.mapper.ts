@@ -7,7 +7,7 @@ import type {
 
 export interface AdminEnquiryDbRow {
   readonly id: string;
-  readonly gym_id: string;
+  readonly library_id: string;
   readonly branch_id: string;
   readonly name: string;
   readonly phone: string;
@@ -36,7 +36,7 @@ export class AdminMembersEnquiriesMapper {
   toDomain(row: AdminEnquiryDbRow, followUps?: AdminMembersEnquiryFollowUpDomain[]): AdminMembersEnquiryDomain {
     return {
       id: row.id,
-      gymId: row.gym_id,
+      libraryId: row.library_id,
       branchId: row.branch_id,
       name: row.name,
       phone: row.phone,

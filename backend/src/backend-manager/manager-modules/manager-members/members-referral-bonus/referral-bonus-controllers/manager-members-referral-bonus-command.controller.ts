@@ -33,10 +33,10 @@ export class ManagerMembersReferralBonusCommandController {
   @ApiOperation({ summary: 'Create a referral bonus entry for a referring member' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   createReferralBonus(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: CreateManagerReferralBonusDto,
   ): Promise<ApiSuccess<ManagerReferralBonusDomain>> {
-    return this.service.createReferralBonus(gymId, dto);
+    return this.service.createReferralBonus(libraryId, dto);
   }
 
   @Patch(':id/approve')
@@ -45,10 +45,10 @@ export class ManagerMembersReferralBonusCommandController {
   @ApiOperation({ summary: 'Approve and redeem a referral bonus payout' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   approveReferralBonus(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() dto: ApproveManagerReferralBonusDto,
   ): Promise<ApiSuccess<ManagerReferralBonusDomain>> {
-    return this.service.approveReferralBonus(gymId, id, dto);
+    return this.service.approveReferralBonus(libraryId, id, dto);
   }
 }

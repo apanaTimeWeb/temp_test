@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Pure domain model for dashboard overview KPIs.
 export interface AdminDashboardOverviewDomain {
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string | null;
   readonly totalMembers: number;
   readonly activeMembers: number;

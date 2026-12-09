@@ -40,12 +40,12 @@ export class AdminDashboardOverviewService {
     return this.dataSource;
   }
 
-  async getOverview(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminDashboardOverviewDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async getOverview(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminDashboardOverviewDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const overview = await this.repository.getOverview(ds.manager, validGymId, validBranchId);
+      const overview = await this.repository.getOverview(ds.manager, validLibraryId, validBranchId);
       return { success: true, message: 'ADMIN.DASHBOARD_OVERVIEW_RETRIEVED', data: overview, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

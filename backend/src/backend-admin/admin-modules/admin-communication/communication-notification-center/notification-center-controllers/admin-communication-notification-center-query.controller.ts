@@ -32,7 +32,7 @@ export class AdminCommunicationNotificationCenterQueryController {
   @ApiQuery({ name: 'unreadOnly', required: false })
   @ApiQuery({ name: 'format', required: false })
   async listNotifications(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('category') category?: string,
@@ -41,7 +41,7 @@ export class AdminCommunicationNotificationCenterQueryController {
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminCommunicationNotificationDomain[]> | unknown> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listNotifications(gymId, authorizedBranchId, category, priority, unreadOnly);
+    const res = await this.service.listNotifications(libraryId, authorizedBranchId, category, priority, unreadOnly);
     if (format === 'rag') {
       return mapAdminCommunicationNotificationCenterListToRag(res.data);
     }

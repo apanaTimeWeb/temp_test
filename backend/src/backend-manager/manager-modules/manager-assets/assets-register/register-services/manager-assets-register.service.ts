@@ -48,14 +48,14 @@ export class ManagerAssetsRegisterService {
   }
 
   async listAssets(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerAssetsRegisterQueryDto,
   ): Promise<ApiSuccess<ManagerAssetRegisterDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listAssets(ds.manager, validGymId, query);
+      const data = await this.repository.listAssets(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.ASSETS_LISTED',
@@ -70,14 +70,14 @@ export class ManagerAssetsRegisterService {
   }
 
   async exportCsv(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerAssetsRegisterQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listAssets(ds.manager, validGymId, query);
+      const rows = await this.repository.listAssets(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Asset Code', 'Name', 'Category', 'Location', 'Cost', 'Vendor', 'Status'].join(',');
       const lines = rows.map((r) =>
@@ -109,14 +109,14 @@ export class ManagerAssetsRegisterService {
   }
 
   async createAsset(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: CreateManagerAssetDto,
   ): Promise<ApiSuccess<ManagerAssetRegisterDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.createAsset(em, validGymId, dto));
+      const data = await ds.transaction((em) => this.repository.createAsset(em, validLibraryId, dto));
       return {
         success: true,
         message: 'MANAGER.ASSET_CREATED',
@@ -131,16 +131,16 @@ export class ManagerAssetsRegisterService {
   }
 
   async updateAsset(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     dto: UpdateManagerAssetDto,
   ): Promise<ApiSuccess<ManagerAssetRegisterDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.updateAsset(em, validGymId, validId, dto));
+      const data = await ds.transaction((em) => this.repository.updateAsset(em, validLibraryId, validId, dto));
       return {
         success: true,
         message: 'MANAGER.ASSET_UPDATED',
@@ -155,15 +155,15 @@ export class ManagerAssetsRegisterService {
   }
 
   async deleteAsset(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
   ): Promise<ApiSuccess<{ id: string; deleted: boolean }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.softDeleteAsset(em, validGymId, validId));
+      const data = await ds.transaction((em) => this.repository.softDeleteAsset(em, validLibraryId, validId));
       return {
         success: true,
         message: 'MANAGER.ASSET_DELETED',

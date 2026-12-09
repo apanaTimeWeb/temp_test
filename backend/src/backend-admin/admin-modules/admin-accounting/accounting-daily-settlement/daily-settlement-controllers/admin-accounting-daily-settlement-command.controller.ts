@@ -33,12 +33,12 @@ export class AdminAccountingDailySettlementCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   createSettlement(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminAccountingDailySettlementCreateDto,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createSettlement(gymId, payload);
+    return this.service.createSettlement(libraryId, payload);
   }
 
   @Patch(':id/verify')
@@ -49,11 +49,11 @@ export class AdminAccountingDailySettlementCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   verifySettlement(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminAccountingDailySettlementVerifyDto,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
-    return this.service.verifySettlement(gymId, id, body, tenantContext?.branchId, tenantContext?.actorId);
+    return this.service.verifySettlement(libraryId, id, body, tenantContext?.branchId, tenantContext?.actorId);
   }
 
   @Patch(':id/approve')
@@ -64,11 +64,11 @@ export class AdminAccountingDailySettlementCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   approveSettlement(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminAccountingDailySettlementVerifyDto,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
-    return this.service.verifySettlement(gymId, id, { ...body, status: 'APPROVED' }, tenantContext?.branchId, tenantContext?.actorId);
+    return this.service.verifySettlement(libraryId, id, { ...body, status: 'APPROVED' }, tenantContext?.branchId, tenantContext?.actorId);
   }
 
   @Patch(':id/flag-discrepancy')
@@ -79,10 +79,10 @@ export class AdminAccountingDailySettlementCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   flagDiscrepancy(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminAccountingDailySettlementVerifyDto,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
-    return this.service.verifySettlement(gymId, id, { ...body, status: 'DISCREPANCY_FLAGGED' }, tenantContext?.branchId, tenantContext?.actorId);
+    return this.service.verifySettlement(libraryId, id, { ...body, status: 'DISCREPANCY_FLAGGED' }, tenantContext?.branchId, tenantContext?.actorId);
   }
 }

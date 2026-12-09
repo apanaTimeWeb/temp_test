@@ -7,7 +7,7 @@ import type {
 
 export interface AdminComplaintSqlRow {
   id: string;
-  gym_id: string;
+  library_id: string;
   branch_id: string;
   branch_name?: string | null;
   member_id: string | null;
@@ -30,7 +30,7 @@ export interface AdminComplaintSqlRow {
 export function mapAdminComplaintRow(row: AdminComplaintSqlRow): AdminCommunicationComplaintDomain {
   return {
     id: row.id,
-    gymId: row.gym_id,
+    libraryId: row.library_id,
     branchId: row.branch_id,
     branchName: row.branch_name ?? null,
     memberId: row.anonymous ? null : row.member_id,

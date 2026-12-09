@@ -27,10 +27,10 @@ export class ManagerCommunicationWhatsappLogsQueryController {
   @ApiOperation({ summary: 'List WhatsApp delivery logs for branch' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listLogs(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerWhatsappLogsQueryDto,
   ): Promise<ApiSuccess<ManagerWhatsappLogDomain[]>> {
-    return this.service.listLogs(gymId, query);
+    return this.service.listLogs(libraryId, query);
   }
 
   @Get('export-csv')
@@ -39,9 +39,9 @@ export class ManagerCommunicationWhatsappLogsQueryController {
   @ApiOperation({ summary: 'Export WhatsApp delivery logs as CSV' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerWhatsappLogsQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(gymId, query);
+    return this.service.exportCsv(libraryId, query);
   }
 }

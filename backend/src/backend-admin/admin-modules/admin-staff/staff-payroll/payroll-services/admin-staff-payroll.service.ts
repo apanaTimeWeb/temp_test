@@ -47,18 +47,18 @@ export class AdminStaffPayrollService {
   }
 
   async listPayrolls(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
     payrollMonth?: string,
     status?: string,
   ): Promise<ApiSuccess<AdminStaffPayrollDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
       const items = await this.repository.listPayrolls(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validBranchId,
         payrollMonth?.trim() || undefined,
         status?.trim() || undefined,
@@ -70,13 +70,13 @@ export class AdminStaffPayrollService {
     }
   }
 
-  async getSlip(gymId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async getSlip(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const slip = await this.repository.getSlipById(ds.manager, validGymId, validId, validBranchId);
+      const slip = await this.repository.getSlipById(ds.manager, validLibraryId, validId, validBranchId);
       return { success: true, message: 'ADMIN.STAFF_PAYROLL_SLIP_RETRIEVED', data: slip, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -84,8 +84,8 @@ export class AdminStaffPayrollService {
     }
   }
 
-  async createPayroll(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createPayroll(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminStaffPayrollValidationException('Invalid payroll payload');
     }
@@ -105,7 +105,7 @@ export class AdminStaffPayrollService {
     const ds = this.assertDb();
     try {
       const created = await this.repository.createPayroll(ds.manager, {
-        gymId: validGymId,
+        libraryId: validLibraryId,
         branchId: dto.branchId.toLowerCase(),
         staffId: dto.staffId.toLowerCase(),
         payrollMonth: dto.payrollMonth,
@@ -124,8 +124,8 @@ export class AdminStaffPayrollService {
     }
   }
 
-  async disbursePayroll(gymId: string | undefined, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async disbursePayroll(libraryId: string | undefined, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminStaffPayrollValidationException('Invalid disbursal payload');
@@ -139,7 +139,7 @@ export class AdminStaffPayrollService {
       return await ds.transaction(async (manager) => {
         const disbursed = await this.repository.disbursePayroll(
           manager,
-          validGymId,
+          validLibraryId,
           dto.payrollId.toLowerCase(),
           dto.paymentMethod,
           dto.transactionRef?.trim() ?? null,

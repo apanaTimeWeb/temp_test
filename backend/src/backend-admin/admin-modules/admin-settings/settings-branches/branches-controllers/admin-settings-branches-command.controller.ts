@@ -32,12 +32,12 @@ export class AdminSettingsBranchesCommandController {
   @ApiParam({ name: 'branchId', format: 'uuid' })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsBranchResponseDto })
   upsertBranch(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('branchId') branchId: string,
     @Body() body: AdminSettingsBranchUpsertRequestDto,
   ): Promise<ApiSuccess<AdminSettingsBranchResponseDto>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId) ?? branchId;
-    return this.service.upsertBranch(gymId, authorizedBranchId, body);
+    return this.service.upsertBranch(libraryId, authorizedBranchId, body);
   }
 }

@@ -44,14 +44,14 @@ export class ManagerFinanceSubscriptionsService {
   }
 
   async listSubscriptions(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerFinanceSubscriptionsQueryDto,
   ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listSubscriptions(ds.manager, validGymId, query);
+      const data = await this.repository.listSubscriptions(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.SUBSCRIPTIONS_LISTED',
@@ -66,14 +66,14 @@ export class ManagerFinanceSubscriptionsService {
   }
 
   async exportCsv(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerFinanceSubscriptionsQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listSubscriptions(ds.manager, validGymId, query);
+      const rows = await this.repository.listSubscriptions(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Smart ID', 'Name', 'Plan', 'Shift', 'Start Date', 'End Date', 'Total', 'Paid', 'Due', 'Status'].join(',');
       const lines = rows.map((r) =>
@@ -108,15 +108,15 @@ export class ManagerFinanceSubscriptionsService {
   }
 
   async getSubscriptionById(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
   ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getSubscriptionById(ds.manager, validGymId, validId);
+      const data = await this.repository.getSubscriptionById(ds.manager, validLibraryId, validId);
       return {
         success: true,
         message: 'MANAGER.SUBSCRIPTION_LOADED',
@@ -131,15 +131,15 @@ export class ManagerFinanceSubscriptionsService {
   }
 
   async cancelSubscription(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
   ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.cancelSubscription(em, validGymId, validId));
+      const data = await ds.transaction((em) => this.repository.cancelSubscription(em, validLibraryId, validId));
       return {
         success: true,
         message: 'MANAGER.SUBSCRIPTION_CANCELLED',

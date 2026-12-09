@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Pure domain model for admin support tickets (Rule 89).
 export interface AdminSettingsSupportTicketDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly ticketCode: string;
   readonly category: string;

@@ -13,8 +13,8 @@ export enum AdminPayrollDisbursalStatus {
  * TENANT_DB schema for monthly staff salary calculations & payouts.
  */
 @Entity('admin_staff_payrolls')
-@Unique('UQ_adm_stf_pay_staff_mo', ['gymId', 'staffId', 'payrollMonth'])
-@Index('IDX_adm_stf_pay_gym_mo_st', ['gymId', 'payrollMonth', 'status'])
+@Unique('UQ_adm_stf_pay_staff_mo', ['libraryId', 'staffId', 'payrollMonth'])
+@Index('IDX_adm_stf_pay_gym_mo_st', ['libraryId', 'payrollMonth', 'status'])
 @Check('CHK_adm_stf_pay_amt_nonneg', 'gross_amount_minor >= 0 AND deductions_minor >= 0 AND net_amount_minor >= 0')
 export class AdminStaffPayrollSalaryEntity extends BaseBranchScopedEntity {
 

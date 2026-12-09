@@ -32,9 +32,9 @@ export class AdminSettingsSecurityCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsSecurityPolicyResponseDto })
   upsertPolicy(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminSettingsSecurityPolicyUpsertDto,
   ): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain>> {
-    return this.service.upsertPolicy(gymId, body);
+    return this.service.upsertPolicy(libraryId, body);
   }
 }

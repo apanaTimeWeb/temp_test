@@ -15,15 +15,15 @@ export class AdminSettingsSupportReadRepository {
   /**
    * [Scope: TENANT_DB] Lists support tickets for a tenant.
    */
-  async listByGymId(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminSettingsSupportTicketDomain[]> {
+  async listByLibraryId(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminSettingsSupportTicketDomain[]> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id,
+      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
               ticket_code, category, subject, description, priority, status, replies_count,
               superadmin_ticket_id::text AS superadmin_ticket_id, created_at
        FROM public.admin_support_tickets
-       WHERE gym_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
        ORDER BY created_at DESC LIMIT 100`,
-      [gymId, branchId ?? null],
+      [libraryId, branchId ?? null],
     )) as AdminSupportTicketDbRow[];
 
     return rows.map((r) => this.mapper.toDomain(r));
@@ -32,15 +32,15 @@ export class AdminSettingsSupportReadRepository {
   /**
    * [Scope: TENANT_DB] Finds a single support ticket scoped to the tenant.
    */
-  async findById(manager: EntityManager, gymId: string, ticketId: string, branchId?: string): Promise<AdminSettingsSupportTicketDomain | null> {
+  async findById(manager: EntityManager, libraryId: string, ticketId: string, branchId?: string): Promise<AdminSettingsSupportTicketDomain | null> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id,
+      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
               ticket_code, category, subject, description, priority, status, replies_count,
               superadmin_ticket_id::text AS superadmin_ticket_id, created_at
        FROM public.admin_support_tickets
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
        LIMIT 1`,
-      [gymId, ticketId, branchId ?? null],
+      [libraryId, ticketId, branchId ?? null],
     )) as AdminSupportTicketDbRow[];
 
     return rows[0] ? this.mapper.toDomain(rows[0]) : null;
@@ -49,10 +49,10 @@ export class AdminSettingsSupportReadRepository {
   /**
    * [Scope: TENANT_DB] Verifies branch ownership for the tenant.
    */
-  async branchExists(manager: EntityManager, gymId: string, branchId: string): Promise<boolean> {
+  async branchExists(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
     const rows = (await manager.query(
-      `SELECT id::text AS id FROM public.branches WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
-      [gymId, branchId],
+      `SELECT id::text AS id FROM public.branches WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, branchId],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
   }

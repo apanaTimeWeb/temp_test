@@ -52,11 +52,11 @@ export class ManagerMembersIdCardGeneratorRepository {
 
   async listIdCards(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     filters: { branchId?: string; memberId?: string },
   ): Promise<ManagerMemberIdCardDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `c.gym_id = $1::uuid AND c.deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `c.library_id = $1::uuid AND c.deleted_at IS NULL`;
     if (filters.branchId) {
       params.push(filters.branchId);
       where += ` AND c.branch_id = $${params.length}::uuid`;
@@ -86,14 +86,14 @@ export class ManagerMembersIdCardGeneratorRepository {
 
   async generateCard(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     dto: GenerateManagerIdCardDto,
   ): Promise<ManagerMemberIdCardDomain> {
     const memberRows = (await manager.query(
       `SELECT id, branch_id, member_code, expiry_date::text
          FROM public.admin_members
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, dto.memberId],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, dto.memberId],
     )) as Array<{ id: string; branch_id: string; member_code: string; expiry_date: string | null }>;
 
     const member = memberRows[0];
@@ -101,16 +101,16 @@ export class ManagerMembersIdCardGeneratorRepository {
 
     const cardId = randomUUID();
     const cardNumber = `CARD-${member.member_code}-${Math.floor(100 + Math.random() * 900)}`;
-    const qrPayload = JSON.stringify({ gymId, memberId: member.id, smartId: member.member_code, cardNumber });
+    const qrPayload = JSON.stringify({ libraryId, memberId: member.id, smartId: member.member_code, cardNumber });
     const issuedDate = new Date().toISOString().slice(0, 10);
 
     await manager.query(
       `INSERT INTO public.manager_member_id_cards (
-        id, gym_id, branch_id, member_id, card_number, qr_payload, template_code, issued_date, expiry_date, print_count, status
+        id, library_id, branch_id, member_id, card_number, qr_payload, template_code, issued_date, expiry_date, print_count, status
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7, $8::date, $9::date, 0, 'ACTIVE')`,
       [
         cardId,
-        gymId,
+        libraryId,
         member.branch_id,
         member.id,
         cardNumber,
@@ -121,7 +121,7 @@ export class ManagerMembersIdCardGeneratorRepository {
       ],
     );
 
-    const cards = await this.listIdCards(manager, gymId, { memberId: member.id });
+    const cards = await this.listIdCards(manager, libraryId, { memberId: member.id });
     const created = cards.find((c) => c.id === cardId);
     if (!created) throw new ManagerMembersIdCardNotFoundException('Generated ID card not found');
     return created;
@@ -129,19 +129,19 @@ export class ManagerMembersIdCardGeneratorRepository {
 
   async recordPrint(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     cardId: string,
   ): Promise<ManagerMemberIdCardDomain> {
     const updated = (await manager.query(
       `UPDATE public.manager_member_id_cards
           SET print_count = print_count + 1, updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING member_id`,
-      [gymId, cardId],
+      [libraryId, cardId],
     )) as Array<{ member_id: string }>;
 
     if (!updated[0]) throw new ManagerMembersIdCardNotFoundException('ID card not found');
-    const cards = await this.listIdCards(manager, gymId, { memberId: updated[0].member_id });
+    const cards = await this.listIdCards(manager, libraryId, { memberId: updated[0].member_id });
     const card = cards.find((c) => c.id === cardId);
     if (!card) throw new ManagerMembersIdCardNotFoundException('ID card not found');
     return card;

@@ -33,10 +33,10 @@ export class ManagerFinancePaymentPromisesCommandController {
   @ApiOperation({ summary: 'Create a payment promise for a member' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   createPromise(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: CreateManagerPaymentPromiseDto,
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain>> {
-    return this.service.createPromise(gymId, dto);
+    return this.service.createPromise(libraryId, dto);
   }
 
   @Patch(':id')
@@ -45,11 +45,11 @@ export class ManagerFinancePaymentPromisesCommandController {
   @ApiOperation({ summary: 'Update a payment promise expected date or amount' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   updatePromise(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() dto: UpdateManagerPaymentPromiseDto,
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain>> {
-    return this.service.updatePromise(gymId, id, dto);
+    return this.service.updatePromise(libraryId, id, dto);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -60,9 +60,9 @@ export class ManagerFinancePaymentPromisesCommandController {
   @ApiOperation({ summary: 'Mark a payment promise fulfilled and record fee receipt' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   markPaid(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain>> {
-    return this.service.markPaid(gymId, id);
+    return this.service.markPaid(libraryId, id);
   }
 }

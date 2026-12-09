@@ -4,7 +4,7 @@ import type { AdminFinanceSecurityDepositDomain } from '@/backend-admin/admin-mo
 
 export interface AdminSecurityDepositDbRow {
   readonly id: string;
-  readonly gym_id: string;
+  readonly library_id: string;
   readonly branch_id: string;
   readonly member_id: string;
   readonly deposit_amount_minor: string;
@@ -24,7 +24,7 @@ export class AdminFinanceSecurityDepositsMapper {
   toDomain(row: AdminSecurityDepositDbRow): AdminFinanceSecurityDepositDomain {
     return {
       id: row.id,
-      gymId: row.gym_id,
+      libraryId: row.library_id,
       branchId: row.branch_id,
       memberId: row.member_id,
       depositAmountMinor: String(row.deposit_amount_minor),

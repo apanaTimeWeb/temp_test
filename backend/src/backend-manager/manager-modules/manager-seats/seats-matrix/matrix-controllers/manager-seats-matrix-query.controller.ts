@@ -33,10 +33,10 @@ export class ManagerSeatsMatrixQueryController {
   @ApiOperation({ summary: 'Get visual seat matrix with occupant and expiry status' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getSeatMatrix(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerSeatsMatrixQueryDto,
   ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain[]>> {
-    return this.service.getSeatMatrix(gymId, query);
+    return this.service.getSeatMatrix(libraryId, query);
   }
 
   @Get('allocations')
@@ -45,9 +45,9 @@ export class ManagerSeatsMatrixQueryController {
   @ApiOperation({ summary: 'List active member seat/shift/locker allocations' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listAllocations(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerSeatsMatrixQueryDto,
   ): Promise<ApiSuccess<ManagerSeatsAllocationRowDomain[]>> {
-    return this.service.listAllocations(gymId, query.branchId);
+    return this.service.listAllocations(libraryId, query.branchId);
   }
 }

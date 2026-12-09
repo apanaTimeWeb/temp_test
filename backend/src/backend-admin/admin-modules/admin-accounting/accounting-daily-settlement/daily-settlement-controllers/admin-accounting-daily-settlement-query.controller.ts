@@ -33,11 +33,11 @@ export class AdminAccountingDailySettlementQueryController {
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async listSettlements(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @Query('branchId') branchId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain[]> | unknown> {
-    const res = await this.service.listSettlements(gymId, resolveAuthorizedBranchId(tenantContext, branchId));
+    const res = await this.service.listSettlements(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
     return format === 'rag' ? mapAdminAccountingDailySettlementListToRag(res.data) : res;
   }
 
@@ -49,10 +49,10 @@ export class AdminAccountingDailySettlementQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   getKpis(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<Record<string, unknown>>> {
-    return this.service.getKpis(gymId, resolveAuthorizedBranchId(tenantContext, branchId)) as Promise<ApiSuccess<Record<string, unknown>>>;
+    return this.service.getKpis(libraryId, resolveAuthorizedBranchId(tenantContext, branchId)) as Promise<ApiSuccess<Record<string, unknown>>>;
   }
 
   @Get(':id')
@@ -63,9 +63,9 @@ export class AdminAccountingDailySettlementQueryController {
   @ApiParam({ name: 'id', format: 'uuid' })
   getSettlementById(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
-    return this.service.getSettlementById(gymId, id, tenantContext?.branchId);
+    return this.service.getSettlementById(libraryId, id, tenantContext?.branchId);
   }
 }

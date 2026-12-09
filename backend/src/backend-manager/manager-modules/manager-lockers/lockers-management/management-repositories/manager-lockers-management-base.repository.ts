@@ -62,11 +62,11 @@ export abstract class ManagerLockersManagementRepositoryBase {
 
   async listLockers(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerLockersListQueryDto,
   ): Promise<ManagerLockerItemDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `l.gym_id = $1::uuid AND l.deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `l.library_id = $1::uuid AND l.deleted_at IS NULL`;
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND l.branch_id = $${params.length}::uuid`;
@@ -103,15 +103,15 @@ export abstract class ManagerLockersManagementRepositoryBase {
 
   async allotLocker(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     lockerId: string,
     dto: AllotManagerLockerDto,
   ): Promise<ManagerLockerItemDomain> {
     const lockerRows = (await manager.query(
       `SELECT id, branch_id, status FROM public.admin_lockers
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, lockerId],
+      [libraryId, lockerId],
     )) as Array<{ id: string; branch_id: string; status: string }>;
 
     const locker = lockerRows[0];
@@ -122,9 +122,9 @@ export abstract class ManagerLockersManagementRepositoryBase {
 
     const memberRows = (await manager.query(
       `SELECT id, branch_id FROM public.admin_members
-        WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, locker.branch_id, dto.memberId],
+      [libraryId, locker.branch_id, dto.memberId],
     )) as Array<{ id: string; branch_id: string }>;
 
     if (!memberRows[0]) {
@@ -141,9 +141,9 @@ export abstract class ManagerLockersManagementRepositoryBase {
               allotted_date = $6::date,
               expiry_date = $7::date,
               updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
       [
-        gymId,
+        libraryId,
         lockerId,
         dto.memberId,
         dto.allottedByStaffId ?? null,
@@ -155,11 +155,11 @@ export abstract class ManagerLockersManagementRepositoryBase {
 
     await manager.query(
       `UPDATE public.admin_members SET locker_id = $3::uuid, updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, dto.memberId, lockerId],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, dto.memberId, lockerId],
     );
 
-    const list = await this.listLockers(manager, gymId, { branchId: locker.branch_id });
+    const list = await this.listLockers(manager, libraryId, { branchId: locker.branch_id });
     const updated = list.find((l) => l.uuid === lockerId);
     if (!updated) throw new ManagerLockersManagementNotFoundException('Locker not found');
     return updated;

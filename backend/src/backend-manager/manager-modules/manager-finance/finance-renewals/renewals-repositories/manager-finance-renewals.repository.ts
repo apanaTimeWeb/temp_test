@@ -20,12 +20,12 @@ import { ManagerFinanceRenewalsNotFoundException } from '@/backend-manager/manag
 export class ManagerFinanceRenewalsRepository {
   async listRenewals(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerFinanceRenewalsListQueryDto,
   ): Promise<ManagerFinanceRenewalRowDomain[]> {
     const daysAhead = query.daysAhead ?? 14;
-    const params: unknown[] = [gymId, daysAhead];
-    let where = `m.gym_id = $1::uuid AND m.deleted_at IS NULL
+    const params: unknown[] = [libraryId, daysAhead];
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL
       AND m.expiry_date IS NOT NULL
       AND m.expiry_date <= (CURRENT_DATE + ($2 || ' days')::interval)::date`;
 
@@ -58,16 +58,16 @@ export class ManagerFinanceRenewalsRepository {
 
   async renewMember(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     memberId: string,
     dto: RenewManagerMemberDto,
   ): Promise<ManagerFinanceRenewalResultDomain> {
     const memberRows = (await manager.query(
       `SELECT id, branch_id, shift_id, expiry_date::text, currency
          FROM public.admin_members
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, memberId],
+      [libraryId, memberId],
     )) as Array<{ id: string; branch_id: string; shift_id: string | null; expiry_date: string | null; currency: string }>;
 
     const member = memberRows[0];
@@ -76,8 +76,8 @@ export class ManagerFinanceRenewalsRepository {
     const planRows = (await manager.query(
       `SELECT id, price_minor::text, duration_days, currency
          FROM public.admin_membership_plans
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, dto.planId],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, dto.planId],
     )) as Array<{ id: string; price_minor: string; duration_days: number; currency: string }>;
 
     const plan = planRows[0];
@@ -106,18 +106,18 @@ export class ManagerFinanceRenewalsRepository {
               total_paid_minor = COALESCE(total_paid_minor, 0) + $6::bigint,
               due_fee_minor = $7::bigint,
               updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, memberId, dto.planId, feeStatus, newExpiryDate, dto.amountPaidMinor, dueFeeMinor],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, memberId, dto.planId, feeStatus, newExpiryDate, dto.amountPaidMinor, dueFeeMinor],
     );
 
     await manager.query(
       `INSERT INTO public.manager_member_subscriptions (
-        id, gym_id, branch_id, member_id, plan_id, shift_id, start_date, end_date,
+        id, library_id, branch_id, member_id, plan_id, shift_id, start_date, end_date,
         base_amount_minor, discount_minor, total_amount_minor, paid_amount_minor, due_amount_minor, currency, status
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::date, $8::date, $9::bigint, $10::bigint, $11::bigint, $12::bigint, $13::bigint, $14, 'ACTIVE')`,
       [
         randomUUID(),
-        gymId,
+        libraryId,
         member.branch_id,
         memberId,
         dto.planId,
@@ -135,12 +135,12 @@ export class ManagerFinanceRenewalsRepository {
 
     await manager.query(
       `INSERT INTO public.admin_payments (
-        id, gym_id, branch_id, receipt_number, member_id, payment_date, amount_minor,
+        id, library_id, branch_id, receipt_number, member_id, payment_date, amount_minor,
         late_fee_minor, currency, mode, status, remark
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, $7::bigint, 0, $8, $9, 'PAID', $10)`,
       [
         randomUUID(),
-        gymId,
+        libraryId,
         member.branch_id,
         receiptNumber,
         memberId,
@@ -164,14 +164,14 @@ export class ManagerFinanceRenewalsRepository {
 
   async sendReminder(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     memberId: string,
   ): Promise<{ memberId: string; sent: boolean }> {
     const rows = (await manager.query(
       `SELECT id, branch_id, name, expiry_date::text
          FROM public.admin_members
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, memberId],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, memberId],
     )) as Array<{ id: string; branch_id: string; name: string; expiry_date: string | null }>;
 
     const member = rows[0];
@@ -179,11 +179,11 @@ export class ManagerFinanceRenewalsRepository {
 
     await manager.query(
       `INSERT INTO public.admin_notifications (
-        id, gym_id, branch_id, title, message, category, priority, is_read
+        id, library_id, branch_id, title, message, category, priority, is_read
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, 'RENEWAL', 'HIGH', false)`,
       [
         randomUUID(),
-        gymId,
+        libraryId,
         member.branch_id,
         `Renewal Reminder: ${member.name}`,
         `Membership renewal reminder triggered for ${member.name} (expiry: ${member.expiry_date ?? 'N/A'})`,

@@ -35,11 +35,11 @@ export class ManagerFinanceRenewalsCommandController {
   @ApiOperation({ summary: 'Renew a member subscription, extend expiry, and issue payment receipt' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   renewMember(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() dto: RenewManagerMemberDto,
   ): Promise<ApiSuccess<ManagerFinanceRenewalResultDomain>> {
-    return this.service.renewMember(gymId, id, dto);
+    return this.service.renewMember(libraryId, id, dto);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -50,9 +50,9 @@ export class ManagerFinanceRenewalsCommandController {
   @ApiOperation({ summary: 'Trigger and log a renewal reminder for a member' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   sendReminder(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ memberId: string; sent: boolean }>> {
-    return this.service.sendReminder(gymId, id);
+    return this.service.sendReminder(libraryId, id);
   }
 }

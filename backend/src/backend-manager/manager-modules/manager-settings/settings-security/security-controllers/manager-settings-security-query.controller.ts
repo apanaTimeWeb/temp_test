@@ -29,9 +29,9 @@ export class ManagerSettingsSecurityQueryController {
   @ApiOperation({ summary: 'Get branch security policy and recent fraud/audit alerts' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getSecurityOverview(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerSettingsSecurityQueryDto,
   ): Promise<ApiSuccess<ManagerSettingsSecurityOverviewDomain>> {
-    return this.service.getSecurityOverview(gymId, query.branchId);
+    return this.service.getSecurityOverview(libraryId, query.branchId);
   }
 }

@@ -6,7 +6,7 @@ import type {
 
 export interface AdminWhatsappLogSqlRow {
   id: string;
-  gym_id: string;
+  library_id: string;
   branch_id: string;
   branch_name?: string | null;
   member_id: string | null;
@@ -25,7 +25,7 @@ export interface AdminWhatsappLogSqlRow {
 export function mapAdminWhatsappLogRow(row: AdminWhatsappLogSqlRow): AdminCommunicationWhatsappLogDomain {
   return {
     id: row.id,
-    gymId: row.gym_id,
+    libraryId: row.library_id,
     branchId: row.branch_id,
     branchName: row.branch_name ?? null,
     memberId: row.member_id,

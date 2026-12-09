@@ -20,8 +20,8 @@ export enum AdminSettlementDiscrepancyResolution {
  * TENANT_DB schema for daily cash/UPI settlement records (minor units / paise).
  */
 @Entity('admin_daily_settlements')
-@Unique('UQ_adm_settle_gym_br_dt_sh', ['gymId', 'branchId', 'settlementDate', 'shiftName'])
-@Index('IDX_adm_settle_gym_status', ['gymId', 'status'])
+@Unique('UQ_adm_settle_gym_br_dt_sh', ['libraryId', 'branchId', 'settlementDate', 'shiftName'])
+@Index('IDX_adm_settle_gym_status', ['libraryId', 'status'])
 @Check('CHK_adm_settle_cash_nonneg', 'opening_cash_minor >= 0 AND cash_collected_minor >= 0 AND upi_collected_minor >= 0')
 export class AdminAccountingDailySettlementRecordEntity extends BaseBranchScopedEntity {
 

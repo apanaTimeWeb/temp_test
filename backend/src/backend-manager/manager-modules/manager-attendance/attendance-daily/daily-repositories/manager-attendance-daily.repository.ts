@@ -57,12 +57,12 @@ export class ManagerAttendanceDailyRepository {
 
   async listDailyAttendance(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerAttendanceDailyQueryDto,
   ): Promise<ManagerAttendanceDailyRecordDomain[]> {
     const targetDate = query.date ? query.date.slice(0, 10) : new Date().toISOString().slice(0, 10);
-    const params: unknown[] = [gymId, targetDate];
-    let where = `a.gym_id = $1::uuid AND a.attendance_date = $2::date AND a.deleted_at IS NULL`;
+    const params: unknown[] = [libraryId, targetDate];
+    let where = `a.library_id = $1::uuid AND a.attendance_date = $2::date AND a.deleted_at IS NULL`;
 
     if (query.branchId) {
       params.push(query.branchId);
@@ -97,14 +97,14 @@ export class ManagerAttendanceDailyRepository {
 
   async markAttendance(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     dto: MarkManagerDailyAttendanceDto,
   ): Promise<ManagerAttendanceDailyRecordDomain> {
     const memberRows = (await manager.query(
       `SELECT id, branch_id, shift_id, seat_id
          FROM public.admin_members
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, dto.memberId],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, dto.memberId],
     )) as Array<{ id: string; branch_id: string; shift_id: string | null; seat_id: string | null }>;
 
     const member = memberRows[0];
@@ -113,8 +113,8 @@ export class ManagerAttendanceDailyRepository {
     const targetDate = dto.date ? dto.date.slice(0, 10) : new Date().toISOString().slice(0, 10);
     const existing = (await manager.query(
       `SELECT id FROM public.manager_member_attendances
-        WHERE gym_id = $1::uuid AND member_id = $2::uuid AND attendance_date = $3::date AND deleted_at IS NULL`,
-      [gymId, dto.memberId, targetDate],
+        WHERE library_id = $1::uuid AND member_id = $2::uuid AND attendance_date = $3::date AND deleted_at IS NULL`,
+      [libraryId, dto.memberId, targetDate],
     )) as Array<{ id: string }>;
 
     let recordId: string;
@@ -129,9 +129,9 @@ export class ManagerAttendanceDailyRepository {
                 excused = COALESCE($7, excused),
                 leave_reason = COALESCE($8, leave_reason),
                 updated_at = NOW()
-          WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
         [
-          gymId,
+          libraryId,
           recordId,
           dto.status,
           dto.inTime ?? null,
@@ -145,7 +145,7 @@ export class ManagerAttendanceDailyRepository {
       recordId = randomUUID();
       await manager.query(
         `INSERT INTO public.manager_member_attendances (
-          id, gym_id, branch_id, member_id, shift_id, seat_id, attendance_date,
+          id, library_id, branch_id, member_id, shift_id, seat_id, attendance_date,
           status, in_time, out_time, check_in_method, is_overstay, overstay_minutes, excused, leave_reason
         ) VALUES (
           $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::date,
@@ -153,7 +153,7 @@ export class ManagerAttendanceDailyRepository {
         )`,
         [
           recordId,
-          gymId,
+          libraryId,
           member.branch_id,
           member.id,
           member.shift_id,
@@ -173,19 +173,19 @@ export class ManagerAttendanceDailyRepository {
       await manager.query(
         `UPDATE public.admin_members
             SET consecutive_absent_days = COALESCE(consecutive_absent_days, 0) + 1, updated_at = NOW()
-          WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [gymId, dto.memberId],
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, dto.memberId],
       );
     } else if (dto.status === 'PRESENT' || dto.status === 'CHECKED_IN' || dto.status === 'LATE') {
       await manager.query(
         `UPDATE public.admin_members
             SET consecutive_absent_days = 0, updated_at = NOW()
-          WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [gymId, dto.memberId],
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, dto.memberId],
       );
     }
 
-    const rows = await this.listDailyAttendance(manager, gymId, { date: targetDate, branchId: member.branch_id });
+    const rows = await this.listDailyAttendance(manager, libraryId, { date: targetDate, branchId: member.branch_id });
     const found = rows.find((r) => r.id === recordId);
     if (!found) throw new ManagerAttendanceDailyNotFoundException('Marked attendance record not found');
     return found;

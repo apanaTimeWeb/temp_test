@@ -33,12 +33,12 @@ export class AdminMembersDirectoryCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   createMember(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminMembersDirectoryCreateDto,
   ): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createMember(gymId, payload);
+    return this.service.createMember(libraryId, payload);
   }
 
   @Patch(':id')
@@ -49,11 +49,11 @@ export class AdminMembersDirectoryCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   updateMember(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminMembersDirectoryUpdateDto,
   ): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
-    return this.service.updateMember(gymId, id, body, tenantContext?.branchId);
+    return this.service.updateMember(libraryId, id, body, tenantContext?.branchId);
   }
 
   @Delete(':id')
@@ -64,9 +64,9 @@ export class AdminMembersDirectoryCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteMember(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
-    return this.service.deleteMember(gymId, id, tenantContext?.branchId);
+    return this.service.deleteMember(libraryId, id, tenantContext?.branchId);
   }
 }

@@ -25,12 +25,12 @@ interface AbsenteeRow {
 export class ManagerAttendanceAbsenteeReportRepository {
   async listAbsentees(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerAbsenteeReportQueryDto,
   ): Promise<ManagerAbsenteeReportRowDomain[]> {
     const minDays = query.minDays ?? 1;
-    const params: unknown[] = [gymId, minDays];
-    let where = `m.gym_id = $1::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE' AND COALESCE(m.consecutive_absent_days, 0) >= $2`;
+    const params: unknown[] = [libraryId, minDays];
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE' AND COALESCE(m.consecutive_absent_days, 0) >= $2`;
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND m.branch_id = $${params.length}::uuid`;
@@ -46,13 +46,13 @@ export class ManagerAttendanceAbsenteeReportRepository {
         COALESCE(m.consecutive_absent_days, 0)::int AS consecutive_absent_days,
         (SELECT MAX(a.attendance_date)::text
            FROM public.manager_member_attendances a
-          WHERE a.gym_id = m.gym_id AND a.member_id = m.id AND a.deleted_at IS NULL
+          WHERE a.library_id = m.library_id AND a.member_id = m.id AND a.deleted_at IS NULL
             AND a.status IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'LATE')) AS last_seen,
         m.parent_phone,
         COALESCE((
           SELECT a.parent_notified
             FROM public.manager_member_attendances a
-           WHERE a.gym_id = m.gym_id AND a.member_id = m.id AND a.deleted_at IS NULL
+           WHERE a.library_id = m.library_id AND a.member_id = m.id AND a.deleted_at IS NULL
              AND a.status = 'ABSENT'
            ORDER BY a.attendance_date DESC LIMIT 1
         ), false) AS parent_notified
@@ -78,13 +78,13 @@ export class ManagerAttendanceAbsenteeReportRepository {
 
   async notifyParent(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     memberId: string,
   ): Promise<ManagerAbsenteeReportRowDomain> {
     const memberRows = (await manager.query(
       `SELECT id, branch_id FROM public.admin_members
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, memberId],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, memberId],
     )) as Array<{ id: string; branch_id: string }>;
 
     if (!memberRows[0]) throw new ManagerAttendanceAbsenteeReportNotFoundException('Member not found');
@@ -94,13 +94,13 @@ export class ManagerAttendanceAbsenteeReportRepository {
           SET parent_notified = true, updated_at = NOW()
         WHERE id = (
           SELECT id FROM public.manager_member_attendances
-           WHERE gym_id = $1::uuid AND member_id = $2::uuid AND status = 'ABSENT' AND deleted_at IS NULL
+           WHERE library_id = $1::uuid AND member_id = $2::uuid AND status = 'ABSENT' AND deleted_at IS NULL
            ORDER BY attendance_date DESC LIMIT 1
         )`,
-      [gymId, memberId],
+      [libraryId, memberId],
     );
 
-    const list = await this.listAbsentees(manager, gymId, { branchId: memberRows[0].branch_id, minDays: 1 });
+    const list = await this.listAbsentees(manager, libraryId, { branchId: memberRows[0].branch_id, minDays: 1 });
     const found = list.find((r) => r.memberId === memberId);
     if (found) return found;
 

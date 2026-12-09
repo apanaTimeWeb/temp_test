@@ -52,14 +52,14 @@ export class ManagerFinanceCollectFeeService {
   }
 
   async lookupStudents(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerCollectFeeLookupQueryDto,
   ): Promise<ApiSuccess<ManagerCollectFeeLookupItemDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.lookupStudents(ds.manager, validGymId, query);
+      const data = await this.repository.lookupStudents(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.COLLECT_FEE_STUDENTS_FOUND',
@@ -74,15 +74,15 @@ export class ManagerFinanceCollectFeeService {
   }
 
   async getStudentPlan(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     studentId: string,
   ): Promise<ApiSuccess<ManagerCollectFeeStudentPlanDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validStudentId = this.assertUuid(studentId, 'studentId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getStudentPlan(ds.manager, validGymId, validStudentId);
+      const data = await this.repository.getStudentPlan(ds.manager, validLibraryId, validStudentId);
       return {
         success: true,
         message: 'MANAGER.COLLECT_FEE_STUDENT_PLAN_LOADED',
@@ -96,8 +96,8 @@ export class ManagerFinanceCollectFeeService {
     }
   }
 
-  getPaymentModes(gymId: string | undefined): ApiSuccess<readonly string[]> {
-    this.assertUuid(gymId, 'gymId');
+  getPaymentModes(libraryId: string | undefined): ApiSuccess<readonly string[]> {
+    this.assertUuid(libraryId, 'libraryId');
     return {
       success: true,
       message: 'MANAGER.COLLECT_FEE_PAYMENT_MODES',
@@ -108,14 +108,14 @@ export class ManagerFinanceCollectFeeService {
   }
 
   async collectFee(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: CreateManagerCollectFeeDto,
   ): Promise<ApiSuccess<ManagerCollectFeeReceiptDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.collectFee(em, validGymId, dto));
+      const data = await ds.transaction((em) => this.repository.collectFee(em, validLibraryId, dto));
       return {
         success: true,
         message: 'MANAGER.FEE_COLLECTED',

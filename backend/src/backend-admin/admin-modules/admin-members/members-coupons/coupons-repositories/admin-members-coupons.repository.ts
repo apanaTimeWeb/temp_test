@@ -17,14 +17,14 @@ export class AdminMembersCouponsRepository {
   /**
    * [Scope: TENANT_DB] Lists coupons for a tenant.
    */
-  async listByGymId(manager: EntityManager, gymId: string): Promise<AdminMembersCouponDomain[]> {
+  async listByLibraryId(manager: EntityManager, libraryId: string): Promise<AdminMembersCouponDomain[]> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, code, discount_type, discount_value, currency,
+      `SELECT id::text AS id, library_id::text AS library_id, code, discount_type, discount_value, currency,
               used_count, max_uses, valid_until::text AS valid_until, branch_applicability, status, created_at
        FROM public.admin_coupons
-       WHERE gym_id = $1::uuid AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND deleted_at IS NULL
        ORDER BY created_at DESC`,
-      [gymId],
+      [libraryId],
     )) as AdminCouponDbRow[];
     return rows.map((r) => this.mapper.toDomain(r));
   }
@@ -35,7 +35,7 @@ export class AdminMembersCouponsRepository {
   async createCoupon(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       code: string;
       discountType: 'FLAT' | 'PERCENT';
       discountValue: number;
@@ -47,13 +47,13 @@ export class AdminMembersCouponsRepository {
   ): Promise<AdminMembersCouponDomain> {
     const rows = (await manager.query(
       `INSERT INTO public.admin_coupons
-        (id, gym_id, code, discount_type, discount_value, currency, used_count, max_uses, valid_until, branch_applicability, status, revision)
+        (id, library_id, code, discount_type, discount_value, currency, used_count, max_uses, valid_until, branch_applicability, status, revision)
        VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, 0, $7, $8::date, $9, 'ACTIVE', 0)
-       RETURNING id::text AS id, gym_id::text AS gym_id, code, discount_type, discount_value, currency,
+       RETURNING id::text AS id, library_id::text AS library_id, code, discount_type, discount_value, currency,
                  used_count, max_uses, valid_until::text AS valid_until, branch_applicability, status, created_at`,
       [
         randomUUID(),
-        input.gymId,
+        input.libraryId,
         input.code,
         input.discountType,
         input.discountValue,
@@ -68,11 +68,11 @@ export class AdminMembersCouponsRepository {
   }
 
   /**
-   * [Scope: TENANT_DB] Updates coupon status/limits scoped to gymId.
+   * [Scope: TENANT_DB] Updates coupon status/limits scoped to libraryId.
    */
   async updateCoupon(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     couponId: string,
     patch: { status?: string; maxUses?: number; validUntil?: string },
   ): Promise<AdminMembersCouponDomain | null> {
@@ -83,24 +83,24 @@ export class AdminMembersCouponsRepository {
            valid_until = COALESCE($5::date, valid_until),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-       RETURNING id::text AS id, gym_id::text AS gym_id, code, discount_type, discount_value, currency,
+       WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       RETURNING id::text AS id, library_id::text AS library_id, code, discount_type, discount_value, currency,
                  used_count, max_uses, valid_until::text AS valid_until, branch_applicability, status, created_at`,
-      [gymId, couponId, patch.status ?? null, patch.maxUses ?? null, patch.validUntil ?? null],
+      [libraryId, couponId, patch.status ?? null, patch.maxUses ?? null, patch.validUntil ?? null],
     )) as AdminCouponDbRow[];
     return rows[0] ? this.mapper.toDomain(rows[0]) : null;
   }
 
   /**
-   * [Scope: TENANT_DB] Soft-deletes a coupon scoped to gymId.
+   * [Scope: TENANT_DB] Soft-deletes a coupon scoped to libraryId.
    */
-  async softDeleteCoupon(manager: EntityManager, gymId: string, couponId: string): Promise<boolean> {
+  async softDeleteCoupon(manager: EntityManager, libraryId: string, couponId: string): Promise<boolean> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_coupons
        SET deleted_at = clock_timestamp(), updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
        RETURNING id::text AS id`,
-      [gymId, couponId],
+      [libraryId, couponId],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
   }

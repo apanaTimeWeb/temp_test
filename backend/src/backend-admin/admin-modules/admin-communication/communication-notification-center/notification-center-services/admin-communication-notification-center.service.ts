@@ -44,20 +44,20 @@ export class AdminCommunicationNotificationCenterService {
   }
 
   async listNotifications(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
     category?: string,
     priority?: string,
     unreadOnly?: string,
   ): Promise<ApiSuccess<AdminCommunicationNotificationDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const normCategory = category?.trim() && category.trim().toLowerCase() !== 'all' ? category.trim() : undefined;
     const ds = this.assertDb();
     try {
       const items = await this.repository.listNotifications(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validBranchId,
         normCategory,
         priority?.trim() || undefined,
@@ -70,8 +70,8 @@ export class AdminCommunicationNotificationCenterService {
     }
   }
 
-  async createNotification(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminCommunicationNotificationDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createNotification(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminCommunicationNotificationDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminNotificationCenterValidationException('Invalid notification payload');
     }
@@ -88,7 +88,7 @@ export class AdminCommunicationNotificationCenterService {
     const ds = this.assertDb();
     try {
       const created = await this.repository.createNotification(ds.manager, {
-        gymId: validGymId,
+        libraryId: validLibraryId,
         branchId: dto.branchId.toLowerCase(),
         title,
         message,
@@ -104,13 +104,13 @@ export class AdminCommunicationNotificationCenterService {
     }
   }
 
-  async markRead(gymId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminCommunicationNotificationDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async markRead(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminCommunicationNotificationDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.markRead(ds.manager, validGymId, validId, validBranchId);
+      const updated = await this.repository.markRead(ds.manager, validLibraryId, validId, validBranchId);
       return { success: true, message: 'ADMIN.NOTIFICATION_MARKED_READ', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -118,12 +118,12 @@ export class AdminCommunicationNotificationCenterService {
     }
   }
 
-  async markAllRead(gymId: string | undefined, branchId?: string): Promise<ApiSuccess<{ updatedCount: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async markAllRead(libraryId: string | undefined, branchId?: string): Promise<ApiSuccess<{ updatedCount: number }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const res = await this.repository.markAllRead(ds.manager, validGymId, validBranchId);
+      const res = await this.repository.markAllRead(ds.manager, validLibraryId, validBranchId);
       return { success: true, message: 'ADMIN.NOTIFICATIONS_ALL_READ', data: res, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

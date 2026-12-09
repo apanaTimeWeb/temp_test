@@ -54,10 +54,10 @@ export class SuperadminBillingInvoicesCreditNoteEntity extends ImmutableBaseEnti
   declare invoiceRelation: unknown;
 
   @ManyToOne("SuperadminAccountingFinancialLedgerJournalEntity", {nullable:false,onDelete:'RESTRICT',cascade:false})
-  @JoinColumn([{"name":"journal_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_superadmin_billing_credit_notes_journal_scope"},{"name":"library_id","referencedColumnName":"gymId","foreignKeyConstraintName":"FK_superadmin_billing_credit_notes_journal_scope"},{"name":"currency","referencedColumnName":"currency","foreignKeyConstraintName":"FK_superadmin_billing_credit_notes_journal_scope"}])
+  @JoinColumn([{"name":"journal_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_superadmin_billing_credit_notes_journal_scope"},{"name":"library_id","referencedColumnName":"libraryId","foreignKeyConstraintName":"FK_superadmin_billing_credit_notes_journal_scope"},{"name":"currency","referencedColumnName":"currency","foreignKeyConstraintName":"FK_superadmin_billing_credit_notes_journal_scope"}])
   declare journalRelation: unknown;
 
   @ManyToOne("SuperadminAccountingFinancialLedgerJournalEntity", {nullable:false,onDelete:'RESTRICT',cascade:false})
-  @JoinColumn([{"name":"original_journal_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_superadmin_billing_credit_notes_original_journal"},{"name":"library_id","referencedColumnName":"gymId","foreignKeyConstraintName":"FK_superadmin_billing_credit_notes_original_journal"},{"name":"currency","referencedColumnName":"currency","foreignKeyConstraintName":"FK_superadmin_billing_credit_notes_original_journal"}])
+  @JoinColumn([{"name":"original_journal_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_superadmin_billing_credit_notes_original_journal"},{"name":"library_id","referencedColumnName":"libraryId","foreignKeyConstraintName":"FK_superadmin_billing_credit_notes_original_journal"},{"name":"currency","referencedColumnName":"currency","foreignKeyConstraintName":"FK_superadmin_billing_credit_notes_original_journal"}])
   declare originalJournalRelation: unknown;
 }

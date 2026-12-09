@@ -31,10 +31,10 @@ export class ManagerFinanceFinesPaymentsQueryController {
   @ApiOperation({ summary: 'List member fines and payment statuses' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listFines(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerFinesPaymentsQueryDto,
   ): Promise<ApiSuccess<ManagerFinanceFineDomain[]>> {
-    return this.service.listFines(gymId, query);
+    return this.service.listFines(libraryId, query);
   }
 
   @Get('export-csv')
@@ -43,9 +43,9 @@ export class ManagerFinanceFinesPaymentsQueryController {
   @ApiOperation({ summary: 'Export fines ledger as CSV' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerFinesPaymentsQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(gymId, query);
+    return this.service.exportCsv(libraryId, query);
   }
 }

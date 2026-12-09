@@ -6,7 +6,7 @@ import type {
 
 export interface AdminWhatsappTemplateSqlRow {
   id: string;
-  gym_id: string;
+  library_id: string;
   template_key: string;
   title: string;
   category: string | null;
@@ -21,7 +21,7 @@ export interface AdminWhatsappTemplateSqlRow {
 export function mapAdminWhatsappTemplateRow(row: AdminWhatsappTemplateSqlRow): AdminCommunicationWhatsappTemplateDomain {
   return {
     id: row.id,
-    gymId: row.gym_id,
+    libraryId: row.library_id,
     templateKey: row.template_key,
     title: row.title,
     category: row.category,

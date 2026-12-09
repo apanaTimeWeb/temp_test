@@ -47,14 +47,14 @@ export class ManagerAccountingExpensesService {
   }
 
   async listExpenses(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerExpensesQueryDto,
   ): Promise<ApiSuccess<ManagerAccountingExpenseDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listExpenses(ds.manager, validGymId, query);
+      const data = await this.repository.listExpenses(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.EXPENSES_LISTED',
@@ -69,14 +69,14 @@ export class ManagerAccountingExpensesService {
   }
 
   async exportCsv(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerExpensesQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listExpenses(ds.manager, validGymId, query);
+      const rows = await this.repository.listExpenses(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Date', 'Category', 'Description', 'Amount', 'Mode', 'Vendor', 'Status'].join(',');
       const lines = rows.map((r) =>
@@ -108,14 +108,14 @@ export class ManagerAccountingExpensesService {
   }
 
   async createExpense(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: CreateManagerExpenseDto,
   ): Promise<ApiSuccess<ManagerAccountingExpenseDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.createExpense(em, validGymId, dto));
+      const data = await ds.transaction((em) => this.repository.createExpense(em, validLibraryId, dto));
       return {
         success: true,
         message: 'MANAGER.EXPENSE_CREATED',
@@ -130,15 +130,15 @@ export class ManagerAccountingExpensesService {
   }
 
   async deleteExpense(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
   ): Promise<ApiSuccess<{ id: string; deleted: boolean }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.softDeleteExpense(em, validGymId, validId));
+      const data = await ds.transaction((em) => this.repository.softDeleteExpense(em, validLibraryId, validId));
       return {
         success: true,
         message: 'MANAGER.EXPENSE_DELETED',

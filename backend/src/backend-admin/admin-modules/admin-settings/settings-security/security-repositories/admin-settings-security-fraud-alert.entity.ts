@@ -13,7 +13,7 @@ export enum AdminFraudAlertSeverity {
  * TENANT_DB schema for anti-fraud alerts (manual fee reductions, seat overrides).
  */
 @Entity('admin_security_fraud_alerts')
-@Index('IDX_adm_sec_fraud_gym_sev', ['gymId', 'branchId', 'severity'])
+@Index('IDX_adm_sec_fraud_gym_sev', ['libraryId', 'branchId', 'severity'])
 export class AdminSettingsSecurityFraudAlertEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'severity', type: 'enum', enum: AdminFraudAlertSeverity, default: AdminFraudAlertSeverity.HIGH_RISK, comment: 'Alert severity.' })

@@ -30,9 +30,9 @@ export class ManagerMembersAlumniQueryController {
   @ApiOperation({ summary: 'List alumni records with exam/placement status and deposit settlement' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listAlumni(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerMembersAlumniListQueryDto,
   ): Promise<ApiSuccess<ManagerMembersAlumniDomain[]>> {
-    return this.service.listAlumni(gymId, query.branchId);
+    return this.service.listAlumni(libraryId, query.branchId);
   }
 }

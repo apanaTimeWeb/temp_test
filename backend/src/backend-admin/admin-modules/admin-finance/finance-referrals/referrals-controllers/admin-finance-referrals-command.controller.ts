@@ -36,12 +36,12 @@ export class AdminFinanceReferralsCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   createReferral(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminFinanceReferralCreateDto,
   ): Promise<ApiSuccess<AdminFinanceReferralDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createReferral(gymId, payload);
+    return this.service.createReferral(libraryId, payload);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -54,10 +54,10 @@ export class AdminFinanceReferralsCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   issueVoucher(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminFinanceReferralVoucherCreateDto,
   ): Promise<ApiSuccess<AdminFinanceReferralVoucherDomain>> {
-    return this.service.issueVoucher(gymId, id, body, tenantContext?.branchId, tenantContext?.actorId);
+    return this.service.issueVoucher(libraryId, id, body, tenantContext?.branchId, tenantContext?.actorId);
   }
 }

@@ -35,13 +35,13 @@ export class AdminStaffDirectoryQueryController {
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async listStaff(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @Query('branchId') branchId?: string,
     @Query('status') status?: string,
     @Query('roleLabel') roleLabel?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain[]> | unknown> {
-    const res = await this.service.listStaff(gymId, resolveAuthorizedBranchId(tenantContext, branchId), status, roleLabel);
+    const res = await this.service.listStaff(libraryId, resolveAuthorizedBranchId(tenantContext, branchId), status, roleLabel);
     return format === 'rag' ? mapAdminStaffDirectoryListToRag(res.data) : res;
   }
 
@@ -53,9 +53,9 @@ export class AdminStaffDirectoryQueryController {
   @ApiParam({ name: 'id', format: 'uuid' })
   getStaffById(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
-    return this.service.getStaffById(gymId, id, tenantContext?.branchId);
+    return this.service.getStaffById(libraryId, id, tenantContext?.branchId);
   }
 }

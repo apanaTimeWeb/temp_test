@@ -18,11 +18,11 @@ import { ManagerCommunicationComplaintsNotFoundException } from '@/backend-manag
 export class ManagerCommunicationComplaintsRepository {
   async listComplaints(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerComplaintsQueryDto,
   ): Promise<ManagerCommunicationComplaintDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `c.gym_id = $1::uuid AND c.deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `c.library_id = $1::uuid AND c.deleted_at IS NULL`;
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND c.branch_id = $${params.length}::uuid`;
@@ -54,18 +54,18 @@ export class ManagerCommunicationComplaintsRepository {
 
   async createComplaint(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     dto: CreateManagerComplaintDto,
   ): Promise<ManagerCommunicationComplaintDomain> {
     const id = randomUUID();
     await manager.query(
       `INSERT INTO public.admin_complaints (
-        id, gym_id, branch_id, member_id, anonymous, subject, description,
+        id, library_id, branch_id, member_id, anonymous, subject, description,
         status, priority, category, is_escalated_to_hq, seat_number
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7, 'OPEN', $8, $9, false, $10)`,
       [
         id,
-        gymId,
+        libraryId,
         dto.branchId,
         dto.memberId ?? null,
         dto.anonymous ?? false,
@@ -77,13 +77,13 @@ export class ManagerCommunicationComplaintsRepository {
       ],
     );
 
-    const list = await this.listComplaints(manager, gymId, { branchId: dto.branchId });
+    const list = await this.listComplaints(manager, libraryId, { branchId: dto.branchId });
     return list.find((c) => c.id === id)!;
   }
 
   async resolveComplaint(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
     dto: ResolveManagerComplaintDto,
   ): Promise<ManagerCommunicationComplaintDomain> {
@@ -96,13 +96,13 @@ export class ManagerCommunicationComplaintsRepository {
               resolved_date = CASE WHEN $3 = 'RESOLVED' THEN $5::date ELSE resolved_date END,
               is_escalated_to_hq = COALESCE($6, is_escalated_to_hq),
               updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING branch_id`,
-      [gymId, id, dto.status, dto.resolvedNote?.trim() ?? null, today, dto.escalateToHq ?? null],
+      [libraryId, id, dto.status, dto.resolvedNote?.trim() ?? null, today, dto.escalateToHq ?? null],
     )) as Array<{ branch_id: string }>;
 
     if (!updated[0]) throw new ManagerCommunicationComplaintsNotFoundException('Complaint not found');
-    const list = await this.listComplaints(manager, gymId, { branchId: updated[0].branch_id });
+    const list = await this.listComplaints(manager, libraryId, { branchId: updated[0].branch_id });
     return list.find((c) => c.id === id)!;
   }
 }

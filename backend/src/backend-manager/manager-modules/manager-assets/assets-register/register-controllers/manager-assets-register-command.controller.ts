@@ -33,10 +33,10 @@ export class ManagerAssetsRegisterCommandController {
   @ApiOperation({ summary: 'Register a new branch asset' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   createAsset(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: CreateManagerAssetDto,
   ): Promise<ApiSuccess<ManagerAssetRegisterDomain>> {
-    return this.service.createAsset(gymId, dto);
+    return this.service.createAsset(libraryId, dto);
   }
 
   @Patch(':id')
@@ -45,11 +45,11 @@ export class ManagerAssetsRegisterCommandController {
   @ApiOperation({ summary: 'Update a branch asset record' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   updateAsset(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() dto: UpdateManagerAssetDto,
   ): Promise<ApiSuccess<ManagerAssetRegisterDomain>> {
-    return this.service.updateAsset(gymId, id, dto);
+    return this.service.updateAsset(libraryId, id, dto);
   }
 
   @Delete(':id')
@@ -58,9 +58,9 @@ export class ManagerAssetsRegisterCommandController {
   @ApiOperation({ summary: 'Soft delete a branch asset record' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   deleteAsset(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string; deleted: boolean }>> {
-    return this.service.deleteAsset(gymId, id);
+    return this.service.deleteAsset(libraryId, id);
   }
 }

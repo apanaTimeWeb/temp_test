@@ -28,13 +28,13 @@ export class AdminSeatsMatrixQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'format', required: false })
   async getMatrix(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminSeatsMatrixCellDomain[]> | unknown> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.getMatrix(gymId, authorizedBranchId);
+    const res = await this.service.getMatrix(libraryId, authorizedBranchId);
     if (format === 'rag') {
       return mapAdminSeatsMatrixListToRag(res.data);
     }

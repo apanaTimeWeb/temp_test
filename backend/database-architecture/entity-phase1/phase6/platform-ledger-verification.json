@@ -54,7 +54,7 @@
     "status": "INTERNAL_PLATFORM_DESIGN_APPROVED_BY_CONSOLIDATED_PHASE6_DIRECTION",
     "masterDb": "superadmin_accounting_ledger_accounts/journals/entries",
     "tenantDb": "Operational tenant ledger_entries remains separate and unimplemented here",
-    "gymId": "canonical libraries.id",
+    "libraryId": "canonical libraries.id",
     "owner": "superadmin/accounting-financial-ledger",
     "reason": "Accounting owns financial journal under canonical taxonomy; internal bounded context not frontend route; explicit platform prefix; no duplicate operational table",
     "newBackendOnlyDomain": true,

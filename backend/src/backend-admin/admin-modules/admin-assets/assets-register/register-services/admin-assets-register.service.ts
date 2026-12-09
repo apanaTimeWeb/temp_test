@@ -51,19 +51,19 @@ export class AdminAssetsRegisterService {
   }
 
   async listAssets(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
     category?: string,
     status?: string,
     amcStatus?: string,
   ): Promise<ApiSuccess<AdminAssetDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
       const items = await this.repository.listAssets(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validBranchId,
         category?.trim() || undefined,
         status?.trim() || undefined,
@@ -76,12 +76,12 @@ export class AdminAssetsRegisterService {
     }
   }
 
-  async getKpis(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminAssetsRegisterKpisDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async getKpis(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminAssetsRegisterKpisDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const kpis = await this.repository.getKpis(ds.manager, validGymId, validBranchId);
+      const kpis = await this.repository.getKpis(ds.manager, validLibraryId, validBranchId);
       return { success: true, message: 'ADMIN.ASSETS_KPIS_RETRIEVED', data: kpis, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -89,13 +89,13 @@ export class AdminAssetsRegisterService {
     }
   }
 
-  async getAssetById(gymId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminAssetDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async getAssetById(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminAssetDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const asset = await this.repository.getById(ds.manager, validGymId, validId, validBranchId);
+      const asset = await this.repository.getById(ds.manager, validLibraryId, validId, validBranchId);
       return { success: true, message: 'ADMIN.ASSET_RETRIEVED', data: asset, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -103,8 +103,8 @@ export class AdminAssetsRegisterService {
     }
   }
 
-  async createAsset(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminAssetDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createAsset(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminAssetDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminAssetsRegisterValidationException('Invalid asset payload');
     }
@@ -121,7 +121,7 @@ export class AdminAssetsRegisterService {
     const ds = this.assertDb();
     try {
       const created = await this.repository.createAsset(ds.manager, {
-        gymId: validGymId,
+        libraryId: validLibraryId,
         branchId: dto.branchId.toLowerCase(),
         assetCode,
         name,
@@ -151,8 +151,8 @@ export class AdminAssetsRegisterService {
     }
   }
 
-  async updateAsset(gymId: string | undefined, id: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminAssetDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async updateAsset(libraryId: string | undefined, id: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminAssetDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
@@ -169,7 +169,7 @@ export class AdminAssetsRegisterService {
     try {
       const updated = await this.repository.updateAsset(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validId,
         {
           name: dto.name?.trim(),
@@ -191,8 +191,8 @@ export class AdminAssetsRegisterService {
     }
   }
 
-  async updateAmc(gymId: string | undefined, id: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminAssetDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async updateAmc(libraryId: string | undefined, id: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminAssetDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
@@ -206,7 +206,7 @@ export class AdminAssetsRegisterService {
     try {
       const updated = await this.repository.updateAmc(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validId,
         {
           amcStatus: dto.amcStatus,
@@ -225,13 +225,13 @@ export class AdminAssetsRegisterService {
     }
   }
 
-  async deleteAsset(gymId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<{ id: string }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async deleteAsset(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<{ id: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const deleted = await this.repository.softDeleteAsset(ds.manager, validGymId, validId, validBranchId);
+      const deleted = await this.repository.softDeleteAsset(ds.manager, validLibraryId, validId, validBranchId);
       return { success: true, message: 'ADMIN.ASSET_DELETED', data: deleted, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

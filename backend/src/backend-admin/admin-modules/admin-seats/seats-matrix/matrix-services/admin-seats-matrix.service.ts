@@ -42,12 +42,12 @@ export class AdminSeatsMatrixService {
     return this.dataSource;
   }
 
-  async getMatrix(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminSeatsMatrixCellDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async getMatrix(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminSeatsMatrixCellDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const cells = await this.repository.getSeatMatrix(ds.manager, validGymId, validBranchId);
+      const cells = await this.repository.getSeatMatrix(ds.manager, validLibraryId, validBranchId);
       return { success: true, message: 'ADMIN.SEAT_MATRIX_RETRIEVED', data: cells, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -56,12 +56,12 @@ export class AdminSeatsMatrixService {
   }
 
   async updateStatus(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     seatId: string,
     rawInput: unknown,
     branchId?: string,
   ): Promise<ApiSuccess<{ id: string; status: string }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validSeatId = this.assertUuid(seatId, 'seatId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminSeatsMatrixValidationException('Invalid status payload');
@@ -71,7 +71,7 @@ export class AdminSeatsMatrixService {
 
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.updateSeatStatus(ds.manager, validGymId, validSeatId, dto.status, validBranchId);
+      const updated = await this.repository.updateSeatStatus(ds.manager, validLibraryId, validSeatId, dto.status, validBranchId);
       if (!updated) throw new AdminSeatsMatrixNotFoundException();
       return {
         success: true,

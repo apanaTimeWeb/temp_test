@@ -27,13 +27,13 @@ export class AdminShiftsManagementQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'format', required: false })
   async listShifts(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminShiftsManagementDomain[]> | unknown> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listShifts(gymId, authorizedBranchId);
+    const res = await this.service.listShifts(libraryId, authorizedBranchId);
     if (format === 'rag') {
       return mapAdminShiftsManagementListToRag(res.data);
     }

@@ -32,10 +32,10 @@ export class ManagerAttendanceAbsenteeReportCommandController {
   @ApiOperation({ summary: 'Send batch parent notifications for all unnotified absentees' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   sendAlerts(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerAbsenteeReportQueryDto,
   ): Promise<ApiSuccess<{ notifiedCount: number }>> {
-    return this.service.sendAlerts(gymId, query);
+    return this.service.sendAlerts(libraryId, query);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -46,10 +46,10 @@ export class ManagerAttendanceAbsenteeReportCommandController {
   @ApiOperation({ summary: 'Mark parent notified for a consecutive absentee member' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   notifyParent(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('memberId') memberId: string,
     @Body() _dto: NotifyAbsenteeParentDto,
   ): Promise<ApiSuccess<ManagerAbsenteeReportRowDomain>> {
-    return this.service.notifyParent(gymId, memberId);
+    return this.service.notifyParent(libraryId, memberId);
   }
 }

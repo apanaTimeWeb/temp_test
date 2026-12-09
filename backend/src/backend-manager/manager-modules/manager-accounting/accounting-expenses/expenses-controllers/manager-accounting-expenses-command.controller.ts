@@ -32,10 +32,10 @@ export class ManagerAccountingExpensesCommandController {
   @ApiOperation({ summary: 'Create a branch expense or petty cash voucher' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   createExpense(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: CreateManagerExpenseDto,
   ): Promise<ApiSuccess<ManagerAccountingExpenseDomain>> {
-    return this.service.createExpense(gymId, dto);
+    return this.service.createExpense(libraryId, dto);
   }
 
   @Delete(':id')
@@ -44,9 +44,9 @@ export class ManagerAccountingExpensesCommandController {
   @ApiOperation({ summary: 'Soft delete a branch expense record' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   deleteExpense(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string; deleted: boolean }>> {
-    return this.service.deleteExpense(gymId, id);
+    return this.service.deleteExpense(libraryId, id);
   }
 }

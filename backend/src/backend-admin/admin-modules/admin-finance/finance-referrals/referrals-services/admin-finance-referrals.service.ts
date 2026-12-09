@@ -48,12 +48,12 @@ export class AdminFinanceReferralsService {
     return this.dataSource;
   }
 
-  async listReferrals(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminFinanceReferralDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listReferrals(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminFinanceReferralDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByGymId(ds.manager, validGymId, validBranchId);
+      const items = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId);
       return { success: true, message: 'ADMIN.FINANCE_REFERRALS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -61,8 +61,8 @@ export class AdminFinanceReferralsService {
     }
   }
 
-  async createReferral(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminFinanceReferralDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createReferral(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminFinanceReferralDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminFinanceReferralsValidationException('Invalid referral payload');
     const dto = plainToInstance(AdminFinanceReferralCreateDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -72,7 +72,7 @@ export class AdminFinanceReferralsService {
     try {
       return await ds.transaction(async (manager) => {
         const created = await this.repository.createReferral(manager, {
-          gymId: validGymId,
+          libraryId: validLibraryId,
           branchId: dto.branchId.toLowerCase(),
           referrerMemberId: dto.referrerMemberId.toLowerCase(),
           referredMemberNames: dto.referredMemberNames ?? [],
@@ -88,13 +88,13 @@ export class AdminFinanceReferralsService {
   }
 
   async issueVoucher(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     referralId: string,
     rawInput: unknown,
     branchId?: string,
     trustedActorId?: string,
   ): Promise<ApiSuccess<AdminFinanceReferralVoucherDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validReferralId = this.assertUuid(referralId, 'referralId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
@@ -108,7 +108,7 @@ export class AdminFinanceReferralsService {
       return await ds.transaction(async (manager) => {
         const voucher = await this.repository.issueVoucher(
           manager,
-          validGymId,
+          validLibraryId,
           validReferralId,
           {
             amountMinor: dto.amountMinor,

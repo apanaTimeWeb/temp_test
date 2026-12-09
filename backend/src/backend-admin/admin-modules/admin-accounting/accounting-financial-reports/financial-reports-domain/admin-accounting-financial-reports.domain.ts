@@ -13,7 +13,7 @@ export interface AdminFinancialReportCategoryBreakdown {
 }
 
 export interface AdminAccountingFinancialReportDomain {
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string | null;
   readonly startDate: string | null;
   readonly endDate: string | null;

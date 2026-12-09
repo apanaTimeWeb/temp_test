@@ -33,11 +33,11 @@ export class ManagerLockersManagementCommandController {
   @ApiOperation({ summary: 'Allot an available locker to a member' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   allotLocker(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('lockerId') lockerId: string,
     @Body() dto: AllotManagerLockerDto,
   ): Promise<ApiSuccess<ManagerLockerItemDomain>> {
-    return this.service.allotLocker(gymId, lockerId, dto);
+    return this.service.allotLocker(libraryId, lockerId, dto);
   }
 
   @Patch(':lockerId/release')
@@ -46,10 +46,10 @@ export class ManagerLockersManagementCommandController {
   @ApiOperation({ summary: 'Release an occupied locker back to available inventory' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   releaseLocker(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('lockerId') lockerId: string,
   ): Promise<ApiSuccess<ManagerLockerItemDomain>> {
-    return this.service.releaseLocker(gymId, lockerId);
+    return this.service.releaseLocker(libraryId, lockerId);
   }
 
   @Patch(':lockerId/report-lost-key')
@@ -58,10 +58,10 @@ export class ManagerLockersManagementCommandController {
   @ApiOperation({ summary: 'Report a lost locker key and create an optional fine for the occupant' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   reportLostKey(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('lockerId') lockerId: string,
     @Body() dto: ReportLostLockerKeyDto,
   ): Promise<ApiSuccess<ManagerLockerItemDomain>> {
-    return this.service.reportLostKey(gymId, lockerId, dto);
+    return this.service.reportLostKey(libraryId, lockerId, dto);
   }
 }

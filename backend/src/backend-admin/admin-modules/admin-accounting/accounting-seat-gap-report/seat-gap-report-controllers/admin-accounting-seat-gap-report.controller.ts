@@ -30,13 +30,13 @@ export class AdminAccountingSeatGapReportQueryController {
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async getSeatGapReport(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @Query('branchId') branchId?: string,
     @Query('shift') shift?: string,
     @Query('status') status?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminAccountingSeatGapSummaryDomain> | unknown> {
-    const res = await this.service.getSeatGapReport(gymId, resolveAuthorizedBranchId(tenantContext, branchId), shift, status);
+    const res = await this.service.getSeatGapReport(libraryId, resolveAuthorizedBranchId(tenantContext, branchId), shift, status);
     return format === 'rag' ? mapAdminAccountingSeatGapReportListToRag([res.data]) : res;
   }
 }

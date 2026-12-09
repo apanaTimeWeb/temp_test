@@ -43,13 +43,13 @@ export class ManagerMembersAlumniService {
     return this.dataSource;
   }
 
-  async listAlumni(gymId?: string, branchId?: string): Promise<ApiSuccess<ManagerMembersAlumniDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listAlumni(libraryId?: string, branchId?: string): Promise<ApiSuccess<ManagerMembersAlumniDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listAlumni(ds.manager, validGymId, validBranchId);
+      const data = await this.repository.listAlumni(ds.manager, validLibraryId, validBranchId);
       return {
         success: true,
         message: 'MANAGER.ALUMNI_LISTED',
@@ -64,14 +64,14 @@ export class ManagerMembersAlumniService {
   }
 
   async createAlumniRecord(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: CreateManagerAlumniRecordDto,
   ): Promise<ApiSuccess<ManagerMembersAlumniDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.archiveMemberAsAlumni(em, validGymId, dto));
+      const data = await ds.transaction((em) => this.repository.archiveMemberAsAlumni(em, validLibraryId, dto));
       return {
         success: true,
         message: 'MANAGER.ALUMNI_RECORDED',

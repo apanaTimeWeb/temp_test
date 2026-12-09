@@ -27,13 +27,13 @@ export class AdminSettingsSupportQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'format', required: false })
   async listTickets(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain[]> | unknown> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listTickets(gymId, authorizedBranchId);
+    const res = await this.service.listTickets(libraryId, authorizedBranchId);
     if (format === 'rag') {
       return mapAdminSettingsSupportListToRag(res.data);
     }
@@ -48,12 +48,12 @@ export class AdminSettingsSupportQueryController {
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiQuery({ name: 'format', required: false })
   async getTicket(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain> | unknown> {
-    const res = await this.service.getTicket(gymId, id, tenantContext?.branchId);
+    const res = await this.service.getTicket(libraryId, id, tenantContext?.branchId);
     if (format === 'rag') {
       return mapAdminSettingsSupportListToRag([res.data]);
     }

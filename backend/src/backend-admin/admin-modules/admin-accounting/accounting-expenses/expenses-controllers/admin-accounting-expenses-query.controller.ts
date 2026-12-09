@@ -36,11 +36,11 @@ export class AdminAccountingExpensesQueryController {
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async listExpenses(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @Query('branchId') branchId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain[]> | unknown> {
-    const res = await this.service.listExpenses(gymId, resolveAuthorizedBranchId(tenantContext, branchId));
+    const res = await this.service.listExpenses(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
     return format === 'rag' ? mapAdminAccountingExpensesListToRag(res.data) : res;
   }
 
@@ -49,7 +49,7 @@ export class AdminAccountingExpensesQueryController {
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
   @ApiOperation({ summary: 'List expense categories' })
   @ApiHeader({ name: 'x-library-id', required: true })
-  listCategories(@AdminTenantId() gymId?: string): Promise<ApiSuccess<AdminAccountingExpenseCategoryDomain[]>> {
-    return this.service.listCategories(gymId);
+  listCategories(@AdminTenantId() libraryId?: string): Promise<ApiSuccess<AdminAccountingExpenseCategoryDomain[]>> {
+    return this.service.listCategories(libraryId);
   }
 }

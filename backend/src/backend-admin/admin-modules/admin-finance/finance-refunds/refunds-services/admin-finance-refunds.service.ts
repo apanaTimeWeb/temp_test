@@ -42,12 +42,12 @@ export class AdminFinanceRefundsService {
     return this.dataSource;
   }
 
-  async listRefunds(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminFinanceRefundDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listRefunds(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminFinanceRefundDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByGymId(ds.manager, validGymId, validBranchId);
+      const items = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId);
       return { success: true, message: 'ADMIN.FINANCE_REFUNDS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -55,8 +55,8 @@ export class AdminFinanceRefundsService {
     }
   }
 
-  async createRefund(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminFinanceRefundDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createRefund(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminFinanceRefundDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminFinanceRefundsValidationException('Invalid refund payload');
     const dto = plainToInstance(AdminFinanceRefundCreateDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -65,7 +65,7 @@ export class AdminFinanceRefundsService {
     const ds = this.assertDb();
     try {
       const created = await this.repository.createRefund(ds.manager, {
-        gymId: validGymId,
+        libraryId: validLibraryId,
         branchId: dto.branchId.toLowerCase(),
         memberId: dto.memberId.toLowerCase(),
         paymentId: dto.paymentId?.toLowerCase() ?? null,
@@ -86,13 +86,13 @@ export class AdminFinanceRefundsService {
   }
 
   async updateStatus(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     refundId: string,
     rawInput: unknown,
     branchId?: string,
     trustedActorId?: string,
   ): Promise<ApiSuccess<AdminFinanceRefundDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(refundId, 'refundId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
@@ -106,7 +106,7 @@ export class AdminFinanceRefundsService {
       return await ds.transaction(async (manager) => {
         const updated = await this.repository.updateStatus(
           manager,
-          validGymId,
+          validLibraryId,
           validId,
           {
             status: dto.status,

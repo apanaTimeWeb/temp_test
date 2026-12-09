@@ -17,15 +17,15 @@ export class AdminMembersPlansRepository {
   /**
    * [Scope: TENANT_DB] Lists membership plans for a tenant.
    */
-  async listByGymId(manager: EntityManager, gymId: string): Promise<AdminMembersPlanDomain[]> {
+  async listByLibraryId(manager: EntityManager, libraryId: string): Promise<AdminMembersPlanDomain[]> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, name, price_minor::text AS price_minor, currency,
+      `SELECT id::text AS id, library_id::text AS library_id, name, price_minor::text AS price_minor, currency,
               duration_label, duration_days, features, shift_rates_minor, multi_shift_discount,
               branch_applicability, status, created_at
        FROM public.admin_membership_plans
-       WHERE gym_id = $1::uuid AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND deleted_at IS NULL
        ORDER BY created_at DESC`,
-      [gymId],
+      [libraryId],
     )) as AdminMembershipPlanDbRow[];
     return rows.map((r) => this.mapper.toDomain(r));
   }
@@ -36,7 +36,7 @@ export class AdminMembersPlansRepository {
   async createPlan(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       name: string;
       priceMinor: number;
       currency: string;
@@ -50,14 +50,14 @@ export class AdminMembersPlansRepository {
   ): Promise<AdminMembersPlanDomain> {
     const rows = (await manager.query(
       `INSERT INTO public.admin_membership_plans
-        (id, gym_id, name, price_minor, currency, duration_label, duration_days, features, shift_rates_minor, multi_shift_discount, branch_applicability, status, revision)
+        (id, library_id, name, price_minor, currency, duration_label, duration_days, features, shift_rates_minor, multi_shift_discount, branch_applicability, status, revision)
        VALUES ($1::uuid, $2::uuid, $3, $4::bigint, $5, $6, $7, $8::jsonb, $9::jsonb, $10, $11, 'ACTIVE', 0)
-       RETURNING id::text AS id, gym_id::text AS gym_id, name, price_minor::text AS price_minor, currency,
+       RETURNING id::text AS id, library_id::text AS library_id, name, price_minor::text AS price_minor, currency,
                  duration_label, duration_days, features, shift_rates_minor, multi_shift_discount,
                  branch_applicability, status, created_at`,
       [
         randomUUID(),
-        input.gymId,
+        input.libraryId,
         input.name,
         String(input.priceMinor),
         input.currency,
@@ -74,11 +74,11 @@ export class AdminMembersPlansRepository {
   }
 
   /**
-   * [Scope: TENANT_DB] Updates a membership plan scoped to gymId.
+   * [Scope: TENANT_DB] Updates a membership plan scoped to libraryId.
    */
   async updatePlan(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     planId: string,
     patch: {
       name?: string;
@@ -103,12 +103,12 @@ export class AdminMembersPlansRepository {
            status = COALESCE($10, status),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-       RETURNING id::text AS id, gym_id::text AS gym_id, name, price_minor::text AS price_minor, currency,
+       WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       RETURNING id::text AS id, library_id::text AS library_id, name, price_minor::text AS price_minor, currency,
                  duration_label, duration_days, features, shift_rates_minor, multi_shift_discount,
                  branch_applicability, status, created_at`,
       [
-        gymId,
+        libraryId,
         planId,
         patch.name ?? null,
         patch.priceMinor !== undefined ? String(patch.priceMinor) : null,
@@ -124,15 +124,15 @@ export class AdminMembersPlansRepository {
   }
 
   /**
-   * [Scope: TENANT_DB] Soft-deletes a membership plan scoped to gymId.
+   * [Scope: TENANT_DB] Soft-deletes a membership plan scoped to libraryId.
    */
-  async softDeletePlan(manager: EntityManager, gymId: string, planId: string): Promise<boolean> {
+  async softDeletePlan(manager: EntityManager, libraryId: string, planId: string): Promise<boolean> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_membership_plans
        SET deleted_at = clock_timestamp(), updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
        RETURNING id::text AS id`,
-      [gymId, planId],
+      [libraryId, planId],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
   }

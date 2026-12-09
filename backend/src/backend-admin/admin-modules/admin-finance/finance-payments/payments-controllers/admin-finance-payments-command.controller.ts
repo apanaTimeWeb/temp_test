@@ -30,12 +30,12 @@ export class AdminFinancePaymentsCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   createPayment(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminFinancePaymentCreateDto,
   ): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createPayment(gymId, payload, tenantContext?.actorId);
+    return this.service.createPayment(libraryId, payload, tenantContext?.actorId);
   }
 
   @Patch(':id/reverse')
@@ -46,9 +46,9 @@ export class AdminFinancePaymentsCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   reversePayment(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
-    return this.service.reversePayment(gymId, id, tenantContext?.branchId);
+    return this.service.reversePayment(libraryId, id, tenantContext?.branchId);
   }
 }

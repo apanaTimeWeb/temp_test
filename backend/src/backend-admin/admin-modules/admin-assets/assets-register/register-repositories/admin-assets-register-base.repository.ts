@@ -35,13 +35,13 @@ interface KpisRow {
 export abstract class AdminAssetsRegisterRepositoryBase {
   async listAssets(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
     category?: string,
     status?: string,
     amcStatus?: string,
   ): Promise<AdminAssetDomain[]> {
-    const params: unknown[] = [gymId];
+    const params: unknown[] = [libraryId];
     let sql = SQL_QUERY_1;
     if (branchId) {
       params.push(branchId);
@@ -63,8 +63,8 @@ export abstract class AdminAssetsRegisterRepositoryBase {
     const rows = (await manager.query(sql, params)) as AdminAssetSqlRow[];
     return rows.map(mapAdminAssetRowToDomain);
   }
-  async getKpis(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminAssetsRegisterKpisDomain> {
-    const params: unknown[] = [gymId];
+  async getKpis(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminAssetsRegisterKpisDomain> {
+    const params: unknown[] = [libraryId];
     let branchFilter = '';
     if (branchId) {
       params.push(branchId);
@@ -82,7 +82,7 @@ export abstract class AdminAssetsRegisterRepositoryBase {
          COALESCE(SUM(purchase_cost_minor), 0)::text AS total_purchase_cost_minor,
          COALESCE(SUM(current_book_value_minor), 0)::text AS total_book_value_minor
        FROM public.admin_assets
-      WHERE gym_id = $1::uuid AND deleted_at IS NULL${branchFilter}`,
+      WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}`,
       params,
     )) as KpisRow[];
     const row = rows[0] ?? {
@@ -109,10 +109,10 @@ export abstract class AdminAssetsRegisterRepositoryBase {
       currency: 'INR',
     };
   }
-  async getById(manager: EntityManager, gymId: string, id: string, branchId?: string): Promise<AdminAssetDomain> {
+  async getById(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<AdminAssetDomain> {
     const rows = (await manager.query(
       SQL_QUERY_2,
-      [gymId, id, branchId ?? null],
+      [libraryId, id, branchId ?? null],
     )) as AdminAssetSqlRow[];
     if (rows.length === 0) throw new AdminAssetsRegisterNotFoundException();
     return mapAdminAssetRowToDomain(rows[0]!);
@@ -120,7 +120,7 @@ export abstract class AdminAssetsRegisterRepositoryBase {
   async createAsset(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       branchId: string;
       assetCode: string;
       name: string;
@@ -145,15 +145,15 @@ export abstract class AdminAssetsRegisterRepositoryBase {
     },
   ): Promise<AdminAssetDomain> {
     const branchCheck = (await manager.query(
-      `SELECT id FROM public.branches WHERE id = $1::uuid AND gym_id = $2::uuid AND deleted_at IS NULL`,
-      [input.branchId, input.gymId],
+      `SELECT id FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL`,
+      [input.branchId, input.libraryId],
     )) as Array<{ id: string }>;
     if (branchCheck.length === 0) {
       throw new AdminAssetsRegisterValidationException('Referenced branchId does not exist for this gym');
     }
     const dupCheck = (await manager.query(
-      `SELECT id FROM public.admin_assets WHERE gym_id = $1::uuid AND LOWER(asset_code) = LOWER($2) AND deleted_at IS NULL`,
-      [input.gymId, input.assetCode],
+      `SELECT id FROM public.admin_assets WHERE library_id = $1::uuid AND LOWER(asset_code) = LOWER($2) AND deleted_at IS NULL`,
+      [input.libraryId, input.assetCode],
     )) as Array<{ id: string }>;
     if (dupCheck.length > 0) {
       throw new AdminAssetsRegisterConflictException('Asset code already exists for this gym');
@@ -161,7 +161,7 @@ export abstract class AdminAssetsRegisterRepositoryBase {
     const rows = (await manager.query(
       SQL_QUERY_3,
       [
-        input.gymId,
+        input.libraryId,
         input.branchId,
         input.assetCode,
         input.name,

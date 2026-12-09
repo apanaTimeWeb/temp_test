@@ -18,11 +18,11 @@ import { ManagerAssetsRegisterNotFoundException } from '@/backend-manager/manage
 export class ManagerAssetsRegisterRepository {
   async listAssets(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerAssetsRegisterQueryDto,
   ): Promise<ManagerAssetRegisterDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `gym_id = $1::uuid AND deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `library_id = $1::uuid AND deleted_at IS NULL`;
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND branch_id = $${params.length}::uuid`;
@@ -53,7 +53,7 @@ export class ManagerAssetsRegisterRepository {
 
   async createAsset(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     dto: CreateManagerAssetDto,
   ): Promise<ManagerAssetRegisterDomain> {
     const id = randomUUID();
@@ -62,7 +62,7 @@ export class ManagerAssetsRegisterRepository {
 
     await manager.query(
       `INSERT INTO public.admin_assets (
-        id, gym_id, branch_id, asset_code, name, category, location_within_branch,
+        id, library_id, branch_id, asset_code, name, category, location_within_branch,
         purchase_date, purchase_cost_minor, current_book_value_minor, currency,
         vendor_name, amc_status, status, serial_number, notes
       ) VALUES (
@@ -72,7 +72,7 @@ export class ManagerAssetsRegisterRepository {
       )`,
       [
         id,
-        gymId,
+        libraryId,
         dto.branchId,
         assetCode,
         dto.name.trim(),
@@ -86,7 +86,7 @@ export class ManagerAssetsRegisterRepository {
       ],
     );
 
-    const list = await this.listAssets(manager, gymId, { branchId: dto.branchId });
+    const list = await this.listAssets(manager, libraryId, { branchId: dto.branchId });
     const created = list.find((a) => a.id === id);
     if (!created) throw new ManagerAssetsRegisterNotFoundException('Created asset not found');
     return created;
@@ -94,7 +94,7 @@ export class ManagerAssetsRegisterRepository {
 
   async updateAsset(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
     dto: UpdateManagerAssetDto,
   ): Promise<ManagerAssetRegisterDomain> {
@@ -105,10 +105,10 @@ export class ManagerAssetsRegisterRepository {
               status = COALESCE($5, status),
               notes = COALESCE($6, notes),
               updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING branch_id`,
       [
-        gymId,
+        libraryId,
         id,
         dto.name?.trim() ?? null,
         dto.locationWithinBranch?.trim() ?? null,
@@ -118,20 +118,20 @@ export class ManagerAssetsRegisterRepository {
     )) as Array<{ branch_id: string }>;
 
     if (!updated[0]) throw new ManagerAssetsRegisterNotFoundException('Asset not found');
-    const list = await this.listAssets(manager, gymId, { branchId: updated[0].branch_id });
+    const list = await this.listAssets(manager, libraryId, { branchId: updated[0].branch_id });
     return list.find((a) => a.id === id)!;
   }
 
   async softDeleteAsset(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
   ): Promise<{ id: string; deleted: boolean }> {
     const updated = (await manager.query(
       `UPDATE public.admin_assets SET deleted_at = NOW(), updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING id`,
-      [gymId, id],
+      [libraryId, id],
     )) as Array<{ id: string }>;
 
     if (!updated[0]) throw new ManagerAssetsRegisterNotFoundException('Asset not found');

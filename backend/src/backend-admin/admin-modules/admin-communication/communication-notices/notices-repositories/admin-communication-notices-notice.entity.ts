@@ -13,7 +13,7 @@ export enum AdminNoticePriority {
  * TENANT_DB schema for notices broadcast to members.
  */
 @Entity('admin_notices')
-@Index('IDX_adm_notices_gym_valid', ['gymId', 'validTill'])
+@Index('IDX_adm_notices_gym_valid', ['libraryId', 'validTill'])
 @Index('IDX_adm_notices_sa_id', ['superadminNoticeId'])
 export class AdminCommunicationNoticesNoticeEntity extends BaseBranchScopedEntity {
 

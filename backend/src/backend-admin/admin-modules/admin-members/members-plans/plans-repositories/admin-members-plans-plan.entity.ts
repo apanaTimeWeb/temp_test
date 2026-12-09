@@ -12,8 +12,8 @@ export enum AdminMembershipPlanStatus {
  * TENANT_DB schema for tenant membership plans and shift-specific rates.
  */
 @Entity('admin_membership_plans')
-@Unique('UQ_adm_mem_plans_gym_name', ['gymId', 'name'])
-@Index('IDX_adm_mem_plans_gym_status', ['gymId', 'status'])
+@Unique('UQ_adm_mem_plans_gym_name', ['libraryId', 'name'])
+@Index('IDX_adm_mem_plans_gym_status', ['libraryId', 'status'])
 @Check('CHK_adm_mem_plans_price_nonneg', 'price_minor >= 0')
 @Check('CHK_adm_mem_plans_days_pos', 'duration_days > 0')
 export class AdminMembersPlansPlanEntity extends BaseTenantEntity {

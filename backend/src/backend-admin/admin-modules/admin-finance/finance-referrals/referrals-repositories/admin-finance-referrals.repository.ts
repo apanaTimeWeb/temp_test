@@ -14,25 +14,25 @@ export class AdminFinanceReferralsRepository {
   /**
    * [Scope: TENANT_DB] Lists referral bonus accounts for tenant/branch.
    */
-  async listByGymId(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminFinanceReferralDomain[]> {
+  async listByLibraryId(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminFinanceReferralDomain[]> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id,
+      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
               referrer_member_id::text AS referrer_member_id, referred_member_names,
               bonus_earned_minor::text AS bonus_earned_minor, redeemed_minor::text AS redeemed_minor,
               balance_minor::text AS balance_minor, currency, created_at
        FROM public.admin_referrals
-       WHERE gym_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
        ORDER BY created_at DESC LIMIT 300`,
-      [gymId, branchId ?? null],
+      [libraryId, branchId ?? null],
     )) as Array<{
-      id: string; gym_id: string; branch_id: string; referrer_member_id: string;
+      id: string; library_id: string; branch_id: string; referrer_member_id: string;
       referred_member_names: string[]; bonus_earned_minor: string; redeemed_minor: string;
       balance_minor: string; currency: string; created_at: Date | string;
     }>;
 
     return rows.map((r) => ({
       id: r.id,
-      gymId: r.gym_id,
+      libraryId: r.library_id,
       branchId: r.branch_id,
       referrerMemberId: r.referrer_member_id,
       referredMemberNames: Array.isArray(r.referred_member_names) ? r.referred_member_names : [],
@@ -49,19 +49,19 @@ export class AdminFinanceReferralsRepository {
    */
   async createReferral(
     manager: EntityManager,
-    input: { gymId: string; branchId: string; referrerMemberId: string; referredMemberNames: string[]; bonusEarnedMinor: number; currency: string },
+    input: { libraryId: string; branchId: string; referrerMemberId: string; referredMemberNames: string[]; bonusEarnedMinor: number; currency: string },
   ): Promise<AdminFinanceReferralDomain> {
     const rows = (await manager.query(
       `INSERT INTO public.admin_referrals
-        (id, gym_id, branch_id, referrer_member_id, referred_member_names, bonus_earned_minor, redeemed_minor, balance_minor, currency, revision)
+        (id, library_id, branch_id, referrer_member_id, referred_member_names, bonus_earned_minor, redeemed_minor, balance_minor, currency, revision)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::jsonb, $6::bigint, 0, $6::bigint, $7, 0)
-       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id,
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
                  referrer_member_id::text AS referrer_member_id, referred_member_names,
                  bonus_earned_minor::text AS bonus_earned_minor, redeemed_minor::text AS redeemed_minor,
                  balance_minor::text AS balance_minor, currency, created_at`,
-      [randomUUID(), input.gymId, input.branchId, input.referrerMemberId, JSON.stringify(input.referredMemberNames), String(input.bonusEarnedMinor), input.currency],
+      [randomUUID(), input.libraryId, input.branchId, input.referrerMemberId, JSON.stringify(input.referredMemberNames), String(input.bonusEarnedMinor), input.currency],
     )) as Array<{
-      id: string; gym_id: string; branch_id: string; referrer_member_id: string;
+      id: string; library_id: string; branch_id: string; referrer_member_id: string;
       referred_member_names: string[]; bonus_earned_minor: string; redeemed_minor: string;
       balance_minor: string; currency: string; created_at: Date | string;
     }>;
@@ -71,16 +71,16 @@ export class AdminFinanceReferralsRepository {
       const journalId = randomUUID();
       await manager.query(
         `INSERT INTO public.ledger_entries
-          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+          (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
          VALUES
           ($1::uuid, $2::uuid, $3::uuid, 'REFERRAL_PROMOTION_EXPENSE', 'DEBIT', $4::bigint, $5),
           ($6::uuid, $2::uuid, $3::uuid, 'MEMBER_REFERRAL_LIABILITY', 'CREDIT', $4::bigint, $5)`,
-        [randomUUID(), input.gymId, journalId, String(input.bonusEarnedMinor), input.currency, randomUUID()],
+        [randomUUID(), input.libraryId, journalId, String(input.bonusEarnedMinor), input.currency, randomUUID()],
       );
     }
     return {
       id: r.id,
-      gymId: r.gym_id,
+      libraryId: r.library_id,
       branchId: r.branch_id,
       referrerMemberId: r.referrer_member_id,
       referredMemberNames: Array.isArray(r.referred_member_names) ? r.referred_member_names : [],
@@ -97,7 +97,7 @@ export class AdminFinanceReferralsRepository {
    */
   async issueVoucher(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     referralId: string,
     input: { amountMinor: number; mode: string; utrReference: string | null; authorizedBy: string; notes: string | null },
     branchId?: string,
@@ -108,21 +108,21 @@ export class AdminFinanceReferralsRepository {
            balance_minor = balance_minor - $3::bigint,
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($4::uuid IS NULL OR branch_id = $4::uuid) AND balance_minor >= $3::bigint AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($4::uuid IS NULL OR branch_id = $4::uuid) AND balance_minor >= $3::bigint AND deleted_at IS NULL
        RETURNING currency, branch_id::text AS branch_id`,
-      [gymId, referralId, String(input.amountMinor), branchId ?? null],
+      [libraryId, referralId, String(input.amountMinor), branchId ?? null],
     )) as Array<{ currency: string; branch_id: string }>;
     if (!debited[0]) return null;
 
     const rows = (await manager.query(
       `INSERT INTO public.admin_referral_payout_vouchers
-        (id, gym_id, branch_id, referral_id, amount_minor, currency, mode, utr_reference, authorized_by, notes, revision)
+        (id, library_id, branch_id, referral_id, amount_minor, currency, mode, utr_reference, authorized_by, notes, revision)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, $6, $7, $8, $9, $10, 0)
        RETURNING id::text AS id, branch_id::text AS branch_id, referral_id::text AS referral_id,
                  amount_minor::text AS amount_minor, currency, mode, utr_reference, authorized_by, notes, created_at`,
       [
         randomUUID(),
-        gymId,
+        libraryId,
         debited[0].branch_id,
         referralId,
         String(input.amountMinor),
@@ -150,11 +150,11 @@ export class AdminFinanceReferralsRepository {
       const journalId = randomUUID();
       await manager.query(
         `INSERT INTO public.ledger_entries
-          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+          (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
          VALUES
           ($1::uuid, $2::uuid, $3::uuid, 'MEMBER_REFERRAL_LIABILITY', 'DEBIT', $4::bigint, $5),
           ($6::uuid, $2::uuid, $3::uuid, 'REFERRAL_VOUCHER_PAYOUT', 'CREDIT', $4::bigint, $5)`,
-        [randomUUID(), gymId, journalId, String(input.amountMinor), v.currency, randomUUID()],
+        [randomUUID(), libraryId, journalId, String(input.amountMinor), v.currency, randomUUID()],
       );
     }
     return {

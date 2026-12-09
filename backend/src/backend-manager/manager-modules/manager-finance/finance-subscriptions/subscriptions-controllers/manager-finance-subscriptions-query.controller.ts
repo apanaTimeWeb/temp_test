@@ -29,10 +29,10 @@ export class ManagerFinanceSubscriptionsQueryController {
   @ApiOperation({ summary: 'List member subscription records' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listSubscriptions(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerFinanceSubscriptionsQueryDto,
   ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain[]>> {
-    return this.service.listSubscriptions(gymId, query);
+    return this.service.listSubscriptions(libraryId, query);
   }
 
   @Get('export-csv')
@@ -41,10 +41,10 @@ export class ManagerFinanceSubscriptionsQueryController {
   @ApiOperation({ summary: 'Export member subscriptions as CSV' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerFinanceSubscriptionsQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(gymId, query);
+    return this.service.exportCsv(libraryId, query);
   }
 
   @Get(':id')
@@ -53,9 +53,9 @@ export class ManagerFinanceSubscriptionsQueryController {
   @ApiOperation({ summary: 'Get single member subscription detail' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getSubscriptionById(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain>> {
-    return this.service.getSubscriptionById(gymId, id);
+    return this.service.getSubscriptionById(libraryId, id);
   }
 }

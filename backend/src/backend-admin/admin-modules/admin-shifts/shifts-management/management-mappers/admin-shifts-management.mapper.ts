@@ -4,7 +4,7 @@ import type { AdminShiftsManagementDomain } from '@/backend-admin/admin-modules/
 
 export interface AdminShiftDbRow {
   readonly id: string;
-  readonly gym_id: string;
+  readonly library_id: string;
   readonly branch_id: string;
   readonly name: string;
   readonly start_time: string;
@@ -21,7 +21,7 @@ export class AdminShiftsManagementMapper {
   toDomain(row: AdminShiftDbRow): AdminShiftsManagementDomain {
     return {
       id: row.id,
-      gymId: row.gym_id,
+      libraryId: row.library_id,
       branchId: row.branch_id,
       name: row.name,
       startTime: row.start_time,

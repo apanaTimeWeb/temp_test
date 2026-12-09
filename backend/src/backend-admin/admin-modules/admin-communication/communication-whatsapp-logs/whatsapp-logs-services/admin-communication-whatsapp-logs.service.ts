@@ -47,18 +47,18 @@ export class AdminCommunicationWhatsappLogsService {
   }
 
   async listLogs(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
     status?: string,
     messageType?: string,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappLogDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
       const items = await this.repository.listLogs(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validBranchId,
         status?.trim() || undefined,
         messageType?.trim() || undefined,
@@ -70,8 +70,8 @@ export class AdminCommunicationWhatsappLogsService {
     }
   }
 
-  async createLog(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminCommunicationWhatsappLogDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createLog(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminCommunicationWhatsappLogDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminWhatsappLogsValidationException('Invalid WhatsApp log payload');
     }
@@ -85,7 +85,7 @@ export class AdminCommunicationWhatsappLogsService {
     const ds = this.assertDb();
     try {
       const created = await this.repository.createLog(ds.manager, {
-        gymId: validGymId,
+        libraryId: validLibraryId,
         branchId: dto.branchId.toLowerCase(),
         memberId: dto.memberId?.toLowerCase() ?? null,
         templateId: dto.templateId?.toLowerCase() ?? null,
@@ -104,12 +104,12 @@ export class AdminCommunicationWhatsappLogsService {
   }
 
   async updateStatus(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     rawInput: unknown,
     branchId?: string,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappLogDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
@@ -123,7 +123,7 @@ export class AdminCommunicationWhatsappLogsService {
     try {
       const updated = await this.repository.updateStatus(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validId,
         dto.status,
         dto.errorMessage?.trim(),

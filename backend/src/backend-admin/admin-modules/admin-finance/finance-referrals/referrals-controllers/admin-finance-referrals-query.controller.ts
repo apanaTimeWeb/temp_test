@@ -36,11 +36,11 @@ export class AdminFinanceReferralsQueryController {
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async listReferrals(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @Query('branchId') branchId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminFinanceReferralDomain[]> | unknown> {
-    const res = await this.service.listReferrals(gymId, resolveAuthorizedBranchId(tenantContext, branchId));
+    const res = await this.service.listReferrals(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
     return format === 'rag' ? mapAdminFinanceReferralsListToRag(res.data) : res;
   }
 }

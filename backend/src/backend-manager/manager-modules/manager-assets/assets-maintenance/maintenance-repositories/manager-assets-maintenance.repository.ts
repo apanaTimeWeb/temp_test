@@ -18,11 +18,11 @@ import { ManagerAssetsMaintenanceNotFoundException } from '@/backend-manager/man
 export class ManagerAssetsMaintenanceRepository {
   async listLogs(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerAssetsMaintenanceQueryDto,
   ): Promise<ManagerAssetMaintenanceDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `l.gym_id = $1::uuid AND l.deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `l.library_id = $1::uuid AND l.deleted_at IS NULL`;
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND l.branch_id = $${params.length}::uuid`;
@@ -56,14 +56,14 @@ export class ManagerAssetsMaintenanceRepository {
 
   async createLog(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     dto: CreateManagerAssetMaintenanceDto,
   ): Promise<ManagerAssetMaintenanceDomain> {
     const assetRows = (await manager.query(
       `SELECT id, branch_id, currency FROM public.admin_assets
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, dto.assetId],
+      [libraryId, dto.assetId],
     )) as Array<{ id: string; branch_id: string; currency: string }>;
 
     const asset = assetRows[0];
@@ -74,11 +74,11 @@ export class ManagerAssetsMaintenanceRepository {
 
     await manager.query(
       `INSERT INTO public.manager_asset_maintenance_logs (
-        id, gym_id, branch_id, asset_id, issue, reported_date, scheduled_date, vendor_name, cost_minor, currency, status
+        id, library_id, branch_id, asset_id, issue, reported_date, scheduled_date, vendor_name, cost_minor, currency, status
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6::date, $7::date, $8, $9::bigint, $10, 'OPEN')`,
       [
         id,
-        gymId,
+        libraryId,
         asset.branch_id,
         asset.id,
         dto.issue.trim(),
@@ -92,26 +92,26 @@ export class ManagerAssetsMaintenanceRepository {
 
     await manager.query(
       `UPDATE public.admin_assets SET status = 'UNDER_MAINTENANCE', updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, asset.id],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, asset.id],
     );
 
-    const list = await this.listLogs(manager, gymId, { branchId: asset.branch_id });
+    const list = await this.listLogs(manager, libraryId, { branchId: asset.branch_id });
     return list.find((l) => l.id === id)!;
   }
 
   async updateStatus(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
     dto: UpdateManagerAssetMaintenanceStatusDto,
   ): Promise<ManagerAssetMaintenanceDomain> {
     const rows = (await manager.query(
       `SELECT id, branch_id, asset_id, expense_id, issue, vendor_name, cost_minor::text, currency
          FROM public.manager_asset_maintenance_logs
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, id],
+      [libraryId, id],
     )) as Array<{
       id: string;
       branch_id: string;
@@ -135,12 +135,12 @@ export class ManagerAssetsMaintenanceRepository {
         expenseId = randomUUID();
         await manager.query(
           `INSERT INTO public.admin_expenses (
-            id, gym_id, branch_id, expense_date, category_name, description, amount_minor,
+            id, library_id, branch_id, expense_date, category_name, description, amount_minor,
             currency, paid_by, mode, vendor_name, status
           ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::date, 'Maintenance', $5, $6::bigint, $7, 'Manager', 'CASH', $8, 'PENDING')`,
           [
             expenseId,
-            gymId,
+            libraryId,
             log.branch_id,
             today,
             `Asset maintenance: ${log.issue}`,
@@ -154,8 +154,8 @@ export class ManagerAssetsMaintenanceRepository {
       await manager.query(
         `UPDATE public.admin_assets
             SET status = 'WORKING', last_service_date = $3::date, updated_at = NOW()
-          WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [gymId, log.asset_id, today],
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, log.asset_id, today],
       );
     }
 
@@ -166,11 +166,11 @@ export class ManagerAssetsMaintenanceRepository {
               expense_id = $5::uuid,
               completed_date = CASE WHEN $3 = 'COMPLETED' THEN $6::date ELSE completed_date END,
               updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, id, dto.status, finalCost, expenseId, today],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, id, dto.status, finalCost, expenseId, today],
     );
 
-    const list = await this.listLogs(manager, gymId, { branchId: log.branch_id });
+    const list = await this.listLogs(manager, libraryId, { branchId: log.branch_id });
     return list.find((l) => l.id === id)!;
   }
 }

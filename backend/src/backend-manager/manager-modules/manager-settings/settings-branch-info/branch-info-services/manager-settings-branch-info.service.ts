@@ -43,13 +43,13 @@ export class ManagerSettingsBranchInfoService {
     return this.dataSource;
   }
 
-  async getBranchInfo(gymId?: string, branchId?: string): Promise<ApiSuccess<ManagerBranchInfoDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async getBranchInfo(libraryId?: string, branchId?: string): Promise<ApiSuccess<ManagerBranchInfoDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getBranchInfo(ds.manager, validGymId, validBranchId);
+      const data = await this.repository.getBranchInfo(ds.manager, validLibraryId, validBranchId);
       return {
         success: true,
         message: 'MANAGER.BRANCH_INFO_LOADED',
@@ -64,14 +64,14 @@ export class ManagerSettingsBranchInfoService {
   }
 
   async updateBranchInfo(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: UpdateManagerBranchInfoDto,
   ): Promise<ApiSuccess<ManagerBranchInfoDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.updateBranchInfo(em, validGymId, dto));
+      const data = await ds.transaction((em) => this.repository.updateBranchInfo(em, validLibraryId, dto));
       return {
         success: true,
         message: 'MANAGER.BRANCH_INFO_UPDATED',

@@ -13,8 +13,8 @@ export enum ManagerIdCardStatus {
  * TENANT_DB schema for member digital/printed Smart ID cards.
  */
 @Entity('manager_member_id_cards')
-@Unique('UQ_mgr_id_card_gym_num', ['gymId', 'cardNumber'])
-@Index('IDX_mgr_id_card_member', ['gymId', 'memberId'])
+@Unique('UQ_mgr_id_card_gym_num', ['libraryId', 'cardNumber'])
+@Index('IDX_mgr_id_card_member', ['libraryId', 'memberId'])
 @Check('CHK_mgr_id_card_print_nonneg', 'print_count >= 0')
 export class ManagerMembersIdCardGeneratorCardEntity extends BaseBranchScopedEntity {
 

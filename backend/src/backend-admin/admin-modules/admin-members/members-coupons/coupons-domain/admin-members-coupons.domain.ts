@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Pure domain model for member discount coupons (Rule 89).
 export interface AdminMembersCouponDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly code: string;
   readonly discountType: 'FLAT' | 'PERCENT';
   readonly discountValue: number;

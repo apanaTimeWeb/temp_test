@@ -48,14 +48,14 @@ export class ManagerCommunicationComplaintsService {
   }
 
   async listComplaints(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerComplaintsQueryDto,
   ): Promise<ApiSuccess<ManagerCommunicationComplaintDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listComplaints(ds.manager, validGymId, query);
+      const data = await this.repository.listComplaints(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.COMPLAINTS_LISTED',
@@ -70,14 +70,14 @@ export class ManagerCommunicationComplaintsService {
   }
 
   async createComplaint(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: CreateManagerComplaintDto,
   ): Promise<ApiSuccess<ManagerCommunicationComplaintDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.createComplaint(em, validGymId, dto));
+      const data = await ds.transaction((em) => this.repository.createComplaint(em, validLibraryId, dto));
       return {
         success: true,
         message: 'MANAGER.COMPLAINT_CREATED',
@@ -92,16 +92,16 @@ export class ManagerCommunicationComplaintsService {
   }
 
   async resolveComplaint(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     dto: ResolveManagerComplaintDto,
   ): Promise<ApiSuccess<ManagerCommunicationComplaintDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.resolveComplaint(em, validGymId, validId, dto));
+      const data = await ds.transaction((em) => this.repository.resolveComplaint(em, validLibraryId, validId, dto));
       return {
         success: true,
         message: 'MANAGER.COMPLAINT_UPDATED',

@@ -14,11 +14,11 @@ import { ManagerCommunicationWhatsappLogsNotFoundException } from '@/backend-man
 export class ManagerCommunicationWhatsappLogsRepository {
   async listLogs(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerWhatsappLogsQueryDto,
   ): Promise<ManagerWhatsappLogDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `w.gym_id = $1::uuid AND w.deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `w.library_id = $1::uuid AND w.deleted_at IS NULL`;
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND w.branch_id = $${params.length}::uuid`;
@@ -49,14 +49,14 @@ export class ManagerCommunicationWhatsappLogsRepository {
 
   async resendMessage(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
   ): Promise<ManagerWhatsappLogDomain> {
     const existing = (await manager.query(
       `SELECT branch_id, member_id, template_id, recipient_phone, message_type, dispatch_mode, message_content
          FROM public.admin_whatsapp_logs
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, id],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, id],
     )) as Array<{
       branch_id: string;
       member_id: string | null;
@@ -73,12 +73,12 @@ export class ManagerCommunicationWhatsappLogsRepository {
     const newId = randomUUID();
     await manager.query(
       `INSERT INTO public.admin_whatsapp_logs (
-        id, gym_id, branch_id, member_id, template_id, recipient_phone,
+        id, library_id, branch_id, member_id, template_id, recipient_phone,
         status, message_type, dispatch_mode, message_content
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6, 'QUEUED', $7, $8, $9)`,
       [
         newId,
-        gymId,
+        libraryId,
         src.branch_id,
         src.member_id,
         src.template_id,
@@ -89,7 +89,7 @@ export class ManagerCommunicationWhatsappLogsRepository {
       ],
     );
 
-    const list = await this.listLogs(manager, gymId, { branchId: src.branch_id });
+    const list = await this.listLogs(manager, libraryId, { branchId: src.branch_id });
     return list.find((w) => w.id === newId)!;
   }
 }

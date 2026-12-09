@@ -12,8 +12,8 @@ export enum AdminBranchOperationalStatus {
  * TENANT_DB schema for branch-scoped operational settings managed by Admin.
  */
 @Entity('admin_branch_settings')
-@Unique('UQ_adm_br_set_gym_branch', ['gymId', 'branchId'])
-@Index('IDX_adm_br_set_gym_status', ['gymId', 'status'])
+@Unique('UQ_adm_br_set_gym_branch', ['libraryId', 'branchId'])
+@Index('IDX_adm_br_set_gym_status', ['libraryId', 'status'])
 @Check('CHK_adm_br_set_cap', 'total_capacity >= 0')
 export class AdminSettingsBranchesBranchSettingEntity extends BaseBranchScopedEntity {
   @Column({ name: 'manager_name', type: 'varchar', length: 120, nullable: true, comment: 'Assigned branch manager display name.' })

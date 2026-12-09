@@ -2,7 +2,7 @@
 // FLOW: Mapper -> Domain -> Service
 export interface AdminSettingsProfileDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly libraryName: string;
   readonly initials: string | null;
   readonly contactEmail: string;

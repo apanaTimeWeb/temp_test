@@ -31,10 +31,10 @@ export class ManagerFinanceSecurityDepositsQueryController {
   @ApiOperation({ summary: 'List member security deposits and refund balances' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listDeposits(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerSecurityDepositsQueryDto,
   ): Promise<ApiSuccess<ManagerFinanceSecurityDepositDomain[]>> {
-    return this.service.listDeposits(gymId, query);
+    return this.service.listDeposits(libraryId, query);
   }
 
   @Get('export-csv')
@@ -43,9 +43,9 @@ export class ManagerFinanceSecurityDepositsQueryController {
   @ApiOperation({ summary: 'Export security deposits ledger as CSV' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerSecurityDepositsQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(gymId, query);
+    return this.service.exportCsv(libraryId, query);
   }
 }

@@ -29,10 +29,10 @@ export class AdminMembersCouponsCommandController {
   @ApiOperation({ summary: 'Create a discount coupon' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createCoupon(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminMembersCouponCreateDto,
   ): Promise<ApiSuccess<AdminMembersCouponDomain>> {
-    return this.service.createCoupon(gymId, body);
+    return this.service.createCoupon(libraryId, body);
   }
 
   @Patch(':id')
@@ -42,11 +42,11 @@ export class AdminMembersCouponsCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateCoupon(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminMembersCouponUpdateDto,
   ): Promise<ApiSuccess<AdminMembersCouponDomain>> {
-    return this.service.updateCoupon(gymId, id, body);
+    return this.service.updateCoupon(libraryId, id, body);
   }
 
   @Delete(':id')
@@ -56,9 +56,9 @@ export class AdminMembersCouponsCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteCoupon(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
-    return this.service.deleteCoupon(gymId, id);
+    return this.service.deleteCoupon(libraryId, id);
   }
 }

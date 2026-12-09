@@ -12,7 +12,7 @@ export enum AdminWhatsappDispatchMode {
  * TENANT_DB schema for customizable WhatsApp notification templates.
  */
 @Entity('admin_whatsapp_templates')
-@Unique('UQ_adm_wa_tpl_gym_key', ['gymId', 'templateKey'])
+@Unique('UQ_adm_wa_tpl_gym_key', ['libraryId', 'templateKey'])
 export class AdminCommunicationWhatsappTemplatesTemplateEntity extends BaseTenantEntity {
   @Column({ name: 'template_key', type: 'varchar', length: 64, comment: 'Template identifier (welcome, fee_reminder, renewal, receipt, notice, absentee, ptp).' })
   declare templateKey: string;

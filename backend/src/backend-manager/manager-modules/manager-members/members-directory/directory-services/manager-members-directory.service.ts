@@ -47,14 +47,14 @@ export class ManagerMembersDirectoryService {
   }
 
   async listMembers(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerMembersDirectoryListQueryDto,
   ): Promise<ApiSuccess<ManagerMembersDirectoryDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listMembers(ds.manager, validGymId, query);
+      const data = await this.repository.listMembers(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.MEMBERS_DIRECTORY_LISTED',
@@ -69,14 +69,14 @@ export class ManagerMembersDirectoryService {
   }
 
   async exportCsv(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerMembersDirectoryListQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listMembers(ds.manager, validGymId, query);
+      const rows = await this.repository.listMembers(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Smart ID', 'Name', 'Phone', 'Email', 'Status', 'Seat', 'Shift', 'Join Date', 'Expiry Date'].join(',');
       const lines = rows.map((r) =>
@@ -109,13 +109,13 @@ export class ManagerMembersDirectoryService {
     }
   }
 
-  async getMemberById(gymId: string | undefined, id: string): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async getMemberById(libraryId: string | undefined, id: string): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getMemberById(ds.manager, validGymId, validId);
+      const data = await this.repository.getMemberById(ds.manager, validLibraryId, validId);
       return {
         success: true,
         message: 'MANAGER.MEMBER_DETAIL_LOADED',
@@ -130,16 +130,16 @@ export class ManagerMembersDirectoryService {
   }
 
   async updateMemberStatus(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     status: string,
   ): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.updateMemberStatus(em, validGymId, validId, status));
+      const data = await ds.transaction((em) => this.repository.updateMemberStatus(em, validLibraryId, validId, status));
       return {
         success: true,
         message: 'MANAGER.MEMBER_STATUS_UPDATED',
@@ -154,16 +154,16 @@ export class ManagerMembersDirectoryService {
   }
 
   async updateMemberProfile(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     dto: UpdateManagerMemberProfileDto,
   ): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.updateMemberProfile(em, validGymId, validId, dto));
+      const data = await ds.transaction((em) => this.repository.updateMemberProfile(em, validLibraryId, validId, dto));
       return {
         success: true,
         message: 'MANAGER.MEMBER_PROFILE_UPDATED',

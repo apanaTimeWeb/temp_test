@@ -21,11 +21,11 @@ import { ManagerFinanceCollectFeeNotFoundException } from '@/backend-manager/man
 export class ManagerFinanceCollectFeeRepository {
   async lookupStudents(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerCollectFeeLookupQueryDto,
   ): Promise<ManagerCollectFeeLookupItemDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `m.gym_id = $1::uuid AND m.deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL`;
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND m.branch_id = $${params.length}::uuid`;
@@ -55,7 +55,7 @@ export class ManagerFinanceCollectFeeRepository {
 
   async getStudentPlan(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     studentId: string,
   ): Promise<ManagerCollectFeeStudentPlanDomain> {
     const rows = (await manager.query(
@@ -67,8 +67,8 @@ export class ManagerFinanceCollectFeeRepository {
         m.currency, m.expiry_date::text AS "expiryDate"
        FROM public.admin_members m
        LEFT JOIN public.admin_membership_plans p ON p.id = m.plan_id AND p.deleted_at IS NULL
-      WHERE m.gym_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL`,
-      [gymId, studentId],
+      WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL`,
+      [libraryId, studentId],
     )) as ManagerCollectFeeStudentPlanDomain[];
 
     if (!rows[0]) throw new ManagerFinanceCollectFeeNotFoundException('Member not found');
@@ -77,15 +77,15 @@ export class ManagerFinanceCollectFeeRepository {
 
   async collectFee(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     dto: CreateManagerCollectFeeDto,
   ): Promise<ManagerCollectFeeReceiptDomain> {
     const memberRows = (await manager.query(
       `SELECT id, branch_id, due_fee_minor::text, currency
          FROM public.admin_members
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, dto.memberId],
+      [libraryId, dto.memberId],
     )) as Array<{ id: string; branch_id: string; due_fee_minor: string; currency: string }>;
 
     const member = memberRows[0];
@@ -99,7 +99,7 @@ export class ManagerFinanceCollectFeeRepository {
 
     await manager.query(
       `INSERT INTO public.admin_payments (
-        id, gym_id, branch_id, receipt_number, member_id, coupon_id,
+        id, library_id, branch_id, receipt_number, member_id, coupon_id,
         payment_date, amount_minor, late_fee_minor, currency, mode, txn_id, received_by, status, remark
       ) VALUES (
         $1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::uuid,
@@ -107,7 +107,7 @@ export class ManagerFinanceCollectFeeRepository {
       )`,
       [
         paymentId,
-        gymId,
+        libraryId,
         member.branch_id,
         receiptNumber,
         member.id,
@@ -133,8 +133,8 @@ export class ManagerFinanceCollectFeeRepository {
               due_fee_minor = $4::bigint,
               fee_status = $5,
               updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, member.id, dto.amountMinor + lateFeeMinor, remainingDue, feeStatus],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, member.id, dto.amountMinor + lateFeeMinor, remainingDue, feeStatus],
     );
 
     await manager.query(
@@ -144,10 +144,10 @@ export class ManagerFinanceCollectFeeRepository {
               updated_at = NOW()
         WHERE id = (
           SELECT id FROM public.manager_member_subscriptions
-           WHERE gym_id = $1::uuid AND member_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL
+           WHERE library_id = $1::uuid AND member_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL
            ORDER BY created_at DESC LIMIT 1
         )`,
-      [gymId, member.id, dto.amountMinor],
+      [libraryId, member.id, dto.amountMinor],
     );
 
     return {

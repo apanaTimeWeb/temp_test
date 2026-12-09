@@ -25,7 +25,7 @@
     },
     {
       "logical": "ledger_entries",
-      "reason": "R3 master proposal lacks mandatory gym_id; Rule39A tenant ledger and master SaaS ledger distinction unresolved"
+      "reason": "R3 master proposal lacks mandatory library_id; Rule39A tenant ledger and master SaaS ledger distinction unresolved"
     },
     {
       "logical": "payment_transaction_receipts",
@@ -122,7 +122,7 @@
     },
     {
       "id": "119",
-      "result": "R3 ledger lacks mandatory gym_id and master vs tenant accounting owner unresolved; draft-only schema disallows issuance and payment status. No balances or money posting."
+      "result": "R3 ledger lacks mandatory library_id and master vs tenant accounting owner unresolved; draft-only schema disallows issuance and payment status. No balances or money posting."
     },
     {
       "id": "67/77",

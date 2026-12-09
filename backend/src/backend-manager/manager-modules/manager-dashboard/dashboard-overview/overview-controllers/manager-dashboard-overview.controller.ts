@@ -26,10 +26,10 @@ export class ManagerDashboardOverviewQueryController {
   @ApiOperation({ summary: 'Get Manager dashboard overview (KPIs, seat map, action items, recent admissions & enquiries)' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getOverview(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDashboardOverviewQueryDto,
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
-    return this.service.getOverview(gymId, query.branchId);
+    return this.service.getOverview(libraryId, query.branchId);
   }
 
   @Get('kpis')
@@ -38,10 +38,10 @@ export class ManagerDashboardOverviewQueryController {
   @ApiOperation({ summary: 'Get Manager dashboard KPI cards' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getKpis(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDashboardOverviewQueryDto,
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
-    return this.service.getOverview(gymId, query.branchId);
+    return this.service.getOverview(libraryId, query.branchId);
   }
 
   @Get('recent-activity')
@@ -50,10 +50,10 @@ export class ManagerDashboardOverviewQueryController {
   @ApiOperation({ summary: 'Get Manager dashboard recent admissions and enquiries' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getRecentActivity(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDashboardOverviewQueryDto,
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
-    return this.service.getOverview(gymId, query.branchId);
+    return this.service.getOverview(libraryId, query.branchId);
   }
 
   @Get('occupancy-summary')
@@ -62,10 +62,10 @@ export class ManagerDashboardOverviewQueryController {
   @ApiOperation({ summary: 'Get Manager dashboard seat occupancy summary' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getOccupancySummary(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDashboardOverviewQueryDto,
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
-    return this.service.getOverview(gymId, query.branchId);
+    return this.service.getOverview(libraryId, query.branchId);
   }
 
   @Get('quick-stats')
@@ -74,9 +74,9 @@ export class ManagerDashboardOverviewQueryController {
   @ApiOperation({ summary: 'Get Manager dashboard quick action stats' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getQuickStats(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDashboardOverviewQueryDto,
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
-    return this.service.getOverview(gymId, query.branchId);
+    return this.service.getOverview(libraryId, query.branchId);
   }
 }

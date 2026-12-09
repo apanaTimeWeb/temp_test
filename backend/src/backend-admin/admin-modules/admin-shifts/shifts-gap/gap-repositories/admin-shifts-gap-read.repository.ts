@@ -11,7 +11,7 @@ export class AdminShiftsGapReadRepository {
    */
   async computeShiftGaps(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
   ): Promise<AdminShiftsGapItemDomain[]> {
     const rows = (await manager.query(
@@ -21,8 +21,8 @@ export class AdminShiftsGapReadRepository {
                   COUNT(m.id)::int AS occupied_seats
            FROM public.admin_shifts s
            LEFT JOIN public.admin_members m
-             ON m.shift_id = s.id AND m.gym_id = s.gym_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
-           WHERE s.gym_id = $1::uuid AND s.branch_id = $2::uuid AND s.deleted_at IS NULL
+             ON m.shift_id = s.id AND m.library_id = s.library_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
+           WHERE s.library_id = $1::uuid AND s.branch_id = $2::uuid AND s.deleted_at IS NULL
            GROUP BY s.id, s.branch_id, s.name, s.start_time, s.end_time, s.capacity
            ORDER BY s.start_time ASC`
         : `SELECT s.id::text AS shift_id, s.branch_id::text AS branch_id, s.name AS shift_name,
@@ -30,11 +30,11 @@ export class AdminShiftsGapReadRepository {
                   COUNT(m.id)::int AS occupied_seats
            FROM public.admin_shifts s
            LEFT JOIN public.admin_members m
-             ON m.shift_id = s.id AND m.gym_id = s.gym_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
-           WHERE s.gym_id = $1::uuid AND s.deleted_at IS NULL
+             ON m.shift_id = s.id AND m.library_id = s.library_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
+           WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL
            GROUP BY s.id, s.branch_id, s.name, s.start_time, s.end_time, s.capacity
            ORDER BY s.start_time ASC`,
-      branchId ? [gymId, branchId] : [gymId],
+      branchId ? [libraryId, branchId] : [libraryId],
     )) as Array<{
       shift_id: string;
       branch_id: string;

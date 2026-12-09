@@ -31,10 +31,10 @@ export class ManagerAssetsMaintenanceQueryController {
   @ApiOperation({ summary: 'List asset maintenance tickets and logs' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listLogs(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerAssetsMaintenanceQueryDto,
   ): Promise<ApiSuccess<ManagerAssetMaintenanceDomain[]>> {
-    return this.service.listLogs(gymId, query);
+    return this.service.listLogs(libraryId, query);
   }
 
   @Get('export-csv')
@@ -43,9 +43,9 @@ export class ManagerAssetsMaintenanceQueryController {
   @ApiOperation({ summary: 'Export asset maintenance logs as CSV' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerAssetsMaintenanceQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(gymId, query);
+    return this.service.exportCsv(libraryId, query);
   }
 }

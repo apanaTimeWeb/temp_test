@@ -21,11 +21,11 @@ import {
 export class ManagerFinanceFinesPaymentsRepository {
   async listFines(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerFinesPaymentsQueryDto,
   ): Promise<ManagerFinanceFineDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `f.gym_id = $1::uuid AND f.deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `f.library_id = $1::uuid AND f.deleted_at IS NULL`;
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND f.branch_id = $${params.length}::uuid`;
@@ -56,10 +56,10 @@ export class ManagerFinanceFinesPaymentsRepository {
 
   private async getFineById(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
   ): Promise<ManagerFinanceFineDomain> {
-    const list = await this.listFines(manager, gymId, {});
+    const list = await this.listFines(manager, libraryId, {});
     const found = list.find((f) => f.id === id);
     if (!found) throw new ManagerFinanceFinesPaymentsNotFoundException('Fine record not found');
     return found;
@@ -67,15 +67,15 @@ export class ManagerFinanceFinesPaymentsRepository {
 
   async waiveFine(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     fineId: string,
     dto: WaiveManagerFineDto,
   ): Promise<ManagerFinanceFineDomain> {
     const rows = (await manager.query(
       `SELECT id, amount_minor::text, status FROM public.manager_fines
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, fineId],
+      [libraryId, fineId],
     )) as Array<{ id: string; amount_minor: string; status: string }>;
 
     const fine = rows[0];
@@ -93,25 +93,25 @@ export class ManagerFinanceFinesPaymentsRepository {
               waive_reason = $4,
               status = $5,
               updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, fineId, waiveAmt, dto.reason.trim(), newStatus],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, fineId, waiveAmt, dto.reason.trim(), newStatus],
     );
 
-    return this.getFineById(manager, gymId, fineId);
+    return this.getFineById(manager, libraryId, fineId);
   }
 
   async collectFine(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     fineId: string,
     dto: CollectManagerFineDto,
   ): Promise<ManagerFinanceFineDomain> {
     const rows = (await manager.query(
       `SELECT id, branch_id, member_id, amount_minor::text, waived_minor::text, currency, status
          FROM public.manager_fines
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, fineId],
+      [libraryId, fineId],
     )) as Array<{
       id: string;
       branch_id: string;
@@ -134,12 +134,12 @@ export class ManagerFinanceFinesPaymentsRepository {
 
     await manager.query(
       `INSERT INTO public.admin_payments (
-        id, gym_id, branch_id, receipt_number, member_id, payment_date, amount_minor,
+        id, library_id, branch_id, receipt_number, member_id, payment_date, amount_minor,
         late_fee_minor, currency, mode, status, remark
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, 0, $7::bigint, $8, $9, 'PAID', $10)`,
       [
         paymentId,
-        gymId,
+        libraryId,
         fine.branch_id,
         `RCP-FINE-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
         fine.member_id,
@@ -157,10 +157,10 @@ export class ManagerFinanceFinesPaymentsRepository {
               status = 'PAID',
               paid_at = NOW(),
               updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, fineId, paymentId],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, fineId, paymentId],
     );
 
-    return this.getFineById(manager, gymId, fineId);
+    return this.getFineById(manager, libraryId, fineId);
   }
 }

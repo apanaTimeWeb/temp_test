@@ -65,11 +65,11 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
   }
   async getSeatMatrix(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     filters: { branchId?: string; shiftId?: string },
   ): Promise<ManagerSeatMatrixItemDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `s.gym_id = $1::uuid AND s.deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `s.library_id = $1::uuid AND s.deleted_at IS NULL`;
     if (filters.branchId) {
       params.push(filters.branchId);
       where += ` AND s.branch_id = $${params.length}::uuid`;
@@ -96,11 +96,11 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
   }
   async listAllocations(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
   ): Promise<ManagerSeatsAllocationRowDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `m.gym_id = $1::uuid AND m.deleted_at IS NULL AND m.seat_id IS NOT NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.seat_id IS NOT NULL`;
     if (branchId) {
       params.push(branchId);
       where += ` AND m.branch_id = $${params.length}::uuid`;
@@ -125,14 +125,14 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
   }
   async allocateSeat(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     dto: AllocateManagerSeatDto,
   ): Promise<ManagerSeatMatrixItemDomain> {
     const seatRows = (await manager.query(
       `SELECT id, status FROM public.admin_seats
-        WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, dto.branchId, dto.seatId],
+      [libraryId, dto.branchId, dto.seatId],
     )) as Array<{ id: string; status: string }>;
     const targetSeat = seatRows[0];
     if (!targetSeat) throw new ManagerSeatsMatrixNotFoundException('Seat not found');
@@ -141,9 +141,9 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
     }
     const memberRows = (await manager.query(
       `SELECT id, seat_id, locker_id FROM public.admin_members
-        WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, dto.branchId, dto.memberId],
+      [libraryId, dto.branchId, dto.memberId],
     )) as Array<{ id: string; seat_id: string | null; locker_id: string | null }>;
     const member = memberRows[0];
     if (!member) throw new ManagerSeatsMatrixNotFoundException('Member not found in branch');
@@ -151,33 +151,33 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
     if (member.seat_id) {
       await manager.query(
         `UPDATE public.admin_seats SET status = 'AVAILABLE', updated_at = NOW()
-          WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [gymId, member.seat_id],
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, member.seat_id],
       );
       await manager.query(
         `UPDATE public.manager_seat_allocation_history
             SET status = 'TRANSFERRED', occupied_till = $3::date, updated_at = NOW()
-          WHERE gym_id = $1::uuid AND member_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL`,
-        [gymId, member.id, today],
+          WHERE library_id = $1::uuid AND member_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL`,
+        [libraryId, member.id, today],
       );
     }
     await manager.query(
       `UPDATE public.admin_seats SET status = 'OCCUPIED', shift_id = $3::uuid, updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, dto.seatId, dto.shiftId],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, dto.seatId, dto.shiftId],
     );
     await manager.query(
       `UPDATE public.admin_members SET seat_id = $3::uuid, shift_id = $4::uuid, updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, dto.memberId, dto.seatId, dto.shiftId],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, dto.memberId, dto.seatId, dto.shiftId],
     );
     await manager.query(
       `INSERT INTO public.manager_seat_allocation_history (
-        id, gym_id, branch_id, seat_id, member_id, shift_id, locker_id, occupied_from, duration_days, reason, status
+        id, library_id, branch_id, seat_id, member_id, shift_id, locker_id, occupied_from, duration_days, reason, status
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::uuid, $8::date, $9, $10, 'ACTIVE')`,
       [
         randomUUID(),
-        gymId,
+        libraryId,
         dto.branchId,
         dto.seatId,
         dto.memberId,
@@ -188,7 +188,7 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
         dto.reason?.trim() || 'Seat Change',
       ],
     );
-    const matrix = await this.getSeatMatrix(manager, gymId, { branchId: dto.branchId });
+    const matrix = await this.getSeatMatrix(manager, libraryId, { branchId: dto.branchId });
     const item = matrix.find((s) => s.uuid === dto.seatId);
     if (!item) throw new ManagerSeatsMatrixNotFoundException('Allocated seat not found');
     return item;

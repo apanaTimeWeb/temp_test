@@ -47,11 +47,11 @@ export class AdminMembersPlansService {
     return this.dataSource;
   }
 
-  async listPlans(gymId?: string): Promise<ApiSuccess<AdminMembersPlanDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listPlans(libraryId?: string): Promise<ApiSuccess<AdminMembersPlanDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByGymId(ds.manager, validGymId);
+      const items = await this.repository.listByLibraryId(ds.manager, validLibraryId);
       return { success: true, message: 'ADMIN.MEMBERS_PLANS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -59,8 +59,8 @@ export class AdminMembersPlansService {
     }
   }
 
-  async createPlan(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersPlanDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createPlan(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersPlanDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersPlansValidationException('Invalid plan payload');
     const dto = plainToInstance(AdminMembersPlanCreateDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -76,7 +76,7 @@ export class AdminMembersPlansService {
     const ds = this.assertDb();
     try {
       const created = await this.repository.createPlan(ds.manager, {
-        gymId: validGymId,
+        libraryId: validLibraryId,
         name: dto.name.trim(),
         priceMinor: dto.priceMinor,
         currency: dto.currency ?? 'INR',
@@ -95,8 +95,8 @@ export class AdminMembersPlansService {
     }
   }
 
-  async updatePlan(gymId: string | undefined, planId: string, rawInput: unknown): Promise<ApiSuccess<AdminMembersPlanDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async updatePlan(libraryId: string | undefined, planId: string, rawInput: unknown): Promise<ApiSuccess<AdminMembersPlanDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validPlanId = this.assertUuid(planId, 'planId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersPlansValidationException('Invalid plan update payload');
     const dto = plainToInstance(AdminMembersPlanUpdateDto, rawInput);
@@ -109,7 +109,7 @@ export class AdminMembersPlansService {
 
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.updatePlan(ds.manager, validGymId, validPlanId, {
+      const updated = await this.repository.updatePlan(ds.manager, validLibraryId, validPlanId, {
         name: dto.name?.trim(),
         priceMinor: dto.priceMinor,
         durationLabel: dto.durationLabel?.trim(),
@@ -128,12 +128,12 @@ export class AdminMembersPlansService {
     }
   }
 
-  async deletePlan(gymId: string | undefined, planId: string): Promise<ApiSuccess<{ deleted: boolean }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async deletePlan(libraryId: string | undefined, planId: string): Promise<ApiSuccess<{ deleted: boolean }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validPlanId = this.assertUuid(planId, 'planId');
     const ds = this.assertDb();
     try {
-      const deleted = await this.repository.softDeletePlan(ds.manager, validGymId, validPlanId);
+      const deleted = await this.repository.softDeletePlan(ds.manager, validLibraryId, validPlanId);
       if (!deleted) throw new AdminMembersPlansNotFoundException();
       return { success: true, message: 'ADMIN.MEMBERS_PLAN_DELETED', data: { deleted: true }, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {

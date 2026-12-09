@@ -18,11 +18,11 @@ import { ManagerFinancePaymentPromisesNotFoundException } from '@/backend-manage
 export class ManagerFinancePaymentPromisesRepository {
   async listPromises(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerPaymentPromisesQueryDto,
   ): Promise<ManagerFinancePaymentPromiseDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `p.gym_id = $1::uuid AND p.deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `p.library_id = $1::uuid AND p.deleted_at IS NULL`;
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND p.branch_id = $${params.length}::uuid`;
@@ -52,10 +52,10 @@ export class ManagerFinancePaymentPromisesRepository {
 
   private async getById(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
   ): Promise<ManagerFinancePaymentPromiseDomain> {
-    const list = await this.listPromises(manager, gymId, {});
+    const list = await this.listPromises(manager, libraryId, {});
     const found = list.find((p) => p.id === id);
     if (!found) throw new ManagerFinancePaymentPromisesNotFoundException('Payment promise not found');
     return found;
@@ -63,13 +63,13 @@ export class ManagerFinancePaymentPromisesRepository {
 
   async createPromise(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     dto: CreateManagerPaymentPromiseDto,
   ): Promise<ManagerFinancePaymentPromiseDomain> {
     const memberRows = (await manager.query(
       `SELECT id, branch_id, currency FROM public.admin_members
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, dto.memberId],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, dto.memberId],
     )) as Array<{ id: string; branch_id: string; currency: string }>;
 
     const member = memberRows[0];
@@ -78,11 +78,11 @@ export class ManagerFinancePaymentPromisesRepository {
     const id = randomUUID();
     await manager.query(
       `INSERT INTO public.manager_payment_promises (
-        id, gym_id, branch_id, member_id, promised_amount_minor, currency, expected_date, times_changed, status, notes
+        id, library_id, branch_id, member_id, promised_amount_minor, currency, expected_date, times_changed, status, notes
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, $6, $7::date, 0, 'PENDING', $8)`,
       [
         id,
-        gymId,
+        libraryId,
         member.branch_id,
         member.id,
         dto.promisedAmountMinor,
@@ -92,20 +92,20 @@ export class ManagerFinancePaymentPromisesRepository {
       ],
     );
 
-    return this.getById(manager, gymId, id);
+    return this.getById(manager, libraryId, id);
   }
 
   async updatePromise(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
     dto: UpdateManagerPaymentPromiseDto,
   ): Promise<ManagerFinancePaymentPromiseDomain> {
     const existing = (await manager.query(
       `SELECT id, expected_date::text FROM public.manager_payment_promises
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, id],
+      [libraryId, id],
     )) as Array<{ id: string; expected_date: string }>;
 
     if (!existing[0]) throw new ManagerFinancePaymentPromisesNotFoundException('Payment promise not found');
@@ -118,9 +118,9 @@ export class ManagerFinancePaymentPromisesRepository {
               notes = COALESCE($5, notes),
               times_changed = times_changed + $6,
               updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
       [
-        gymId,
+        libraryId,
         id,
         dto.expectedDate ? dto.expectedDate.slice(0, 10) : null,
         dto.promisedAmountMinor ?? null,
@@ -129,20 +129,20 @@ export class ManagerFinancePaymentPromisesRepository {
       ],
     );
 
-    return this.getById(manager, gymId, id);
+    return this.getById(manager, libraryId, id);
   }
 
   async markPaid(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
   ): Promise<ManagerFinancePaymentPromiseDomain> {
     const existing = (await manager.query(
       `SELECT id, branch_id, member_id, promised_amount_minor::text, currency
          FROM public.manager_payment_promises
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, id],
+      [libraryId, id],
     )) as Array<{
       id: string;
       branch_id: string;
@@ -158,18 +158,18 @@ export class ManagerFinancePaymentPromisesRepository {
     await manager.query(
       `UPDATE public.manager_payment_promises
           SET status = 'FULFILLED', fulfilled_date = $3::date, updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, id, today],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, id, today],
     );
 
     await manager.query(
       `INSERT INTO public.admin_payments (
-        id, gym_id, branch_id, receipt_number, member_id, payment_date, amount_minor,
+        id, library_id, branch_id, receipt_number, member_id, payment_date, amount_minor,
         late_fee_minor, currency, mode, status, remark
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, $7::bigint, 0, $8, 'CASH', 'PAID', 'Payment promise fulfilled')`,
       [
         randomUUID(),
-        gymId,
+        libraryId,
         promise.branch_id,
         `RCP-PTP-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
         promise.member_id,
@@ -185,10 +185,10 @@ export class ManagerFinancePaymentPromisesRepository {
               due_fee_minor = GREATEST(0, COALESCE(due_fee_minor, 0) - $3::bigint),
               fee_status = CASE WHEN GREATEST(0, COALESCE(due_fee_minor, 0) - $3::bigint) = 0 THEN 'PAID' ELSE 'DUE' END,
               updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, promise.member_id, Number(promise.promised_amount_minor)],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, promise.member_id, Number(promise.promised_amount_minor)],
     );
 
-    return this.getById(manager, gymId, id);
+    return this.getById(manager, libraryId, id);
   }
 }

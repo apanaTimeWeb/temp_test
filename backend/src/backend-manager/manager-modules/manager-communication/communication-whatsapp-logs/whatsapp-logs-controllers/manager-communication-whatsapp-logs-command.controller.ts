@@ -29,9 +29,9 @@ export class ManagerCommunicationWhatsappLogsCommandController {
   @ApiOperation({ summary: 'Re-queue a failed or sent WhatsApp message' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   resendMessage(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<ManagerWhatsappLogDomain>> {
-    return this.service.resendMessage(gymId, id);
+    return this.service.resendMessage(libraryId, id);
   }
 }

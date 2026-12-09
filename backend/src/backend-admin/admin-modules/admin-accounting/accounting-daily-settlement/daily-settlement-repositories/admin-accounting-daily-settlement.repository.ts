@@ -8,7 +8,7 @@ import type { AdminAccountingDailySettlementDomain } from '@/backend-admin/admin
 import { AdminAccountingDailySettlementRepositoryBase } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement-base.repository.js';
 
 interface SettlementRow {
-  id: string; gym_id: string; branch_id: string; settlement_date: string; shift_name: string;
+  id: string; library_id: string; branch_id: string; settlement_date: string; shift_name: string;
   manager_id: string; manager_name: string | null; opening_cash_minor: string; cash_collected_minor: string;
   upi_collected_minor: string; expenses_paid_minor: string; expected_closing_cash_minor: string;
   actual_handover_cash_minor: string; difference_minor: string; currency: string;
@@ -26,7 +26,7 @@ export class AdminAccountingDailySettlementRepository extends AdminAccountingDai
   async createSettlement(
     manager: EntityManager,
     input: {
-      gymId: string; branchId: string; settlementDate: string; shiftName: string; managerId: string;
+      libraryId: string; branchId: string; settlementDate: string; shiftName: string; managerId: string;
       managerName: string | null; openingCashMinor: number; cashCollectedMinor: number; upiCollectedMinor: number;
       expensesPaidMinor: number; actualHandoverCashMinor: number; currency: string;
       bankDepositSlipUrl: string | null; bankReferenceNumber: string | null; managerNotes: string | null;
@@ -36,14 +36,14 @@ export class AdminAccountingDailySettlementRepository extends AdminAccountingDai
     const difference = input.actualHandoverCashMinor - expectedClosing;
     const rows = (await manager.query(
       `INSERT INTO public.admin_daily_settlements
-        (id, gym_id, branch_id, settlement_date, shift_name, manager_id, manager_name, opening_cash_minor,
+        (id, library_id, branch_id, settlement_date, shift_name, manager_id, manager_name, opening_cash_minor,
          cash_collected_minor, upi_collected_minor, expenses_paid_minor, expected_closing_cash_minor,
          actual_handover_cash_minor, difference_minor, currency, bank_deposit_slip_url, bank_reference_number,
          manager_notes, status, revision)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4::date, $5, $6::uuid, $7, $8::bigint,
                $9::bigint, $10::bigint, $11::bigint, $12::bigint,
                $13::bigint, $14::bigint, $15, $16, $17, $18, 'PENDING_APPROVAL', 0)
-       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, settlement_date::text AS settlement_date,
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, settlement_date::text AS settlement_date,
                  shift_name, manager_id::text AS manager_id, manager_name, opening_cash_minor::text AS opening_cash_minor,
                  cash_collected_minor::text AS cash_collected_minor, upi_collected_minor::text AS upi_collected_minor,
                  expenses_paid_minor::text AS expenses_paid_minor, expected_closing_cash_minor::text AS expected_closing_cash_minor,
@@ -51,7 +51,7 @@ export class AdminAccountingDailySettlementRepository extends AdminAccountingDai
                  currency, bank_deposit_slip_url, bank_reference_number, manager_notes, admin_notes,
                  status, resolution_action, approved_by, approved_at, created_at`,
       [
-        randomUUID(), input.gymId, input.branchId, input.settlementDate, input.shiftName, input.managerId,
+        randomUUID(), input.libraryId, input.branchId, input.settlementDate, input.shiftName, input.managerId,
         input.managerName, String(input.openingCashMinor), String(input.cashCollectedMinor), String(input.upiCollectedMinor),
         String(input.expensesPaidMinor), String(expectedClosing), String(input.actualHandoverCashMinor), String(difference),
         input.currency, input.bankDepositSlipUrl, input.bankReferenceNumber, input.managerNotes,
@@ -67,7 +67,7 @@ export class AdminAccountingDailySettlementRepository extends AdminAccountingDai
    */
   async verifySettlement(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     settlementId: string,
     input: { status: string; resolutionAction: string | null; approvedBy: string; adminNotes: string | null },
     branchId?: string,
@@ -81,15 +81,15 @@ export class AdminAccountingDailySettlementRepository extends AdminAccountingDai
            admin_notes = COALESCE($6, admin_notes),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($7::uuid IS NULL OR branch_id = $7::uuid) AND deleted_at IS NULL
-       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, settlement_date::text AS settlement_date,
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($7::uuid IS NULL OR branch_id = $7::uuid) AND deleted_at IS NULL
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, settlement_date::text AS settlement_date,
                  shift_name, manager_id::text AS manager_id, manager_name, opening_cash_minor::text AS opening_cash_minor,
                  cash_collected_minor::text AS cash_collected_minor, upi_collected_minor::text AS upi_collected_minor,
                  expenses_paid_minor::text AS expenses_paid_minor, expected_closing_cash_minor::text AS expected_closing_cash_minor,
                  actual_handover_cash_minor::text AS actual_handover_cash_minor, difference_minor::text AS difference_minor,
                  currency, bank_deposit_slip_url, bank_reference_number, manager_notes, admin_notes,
                  status, resolution_action, approved_by, approved_at, created_at`,
-      [gymId, settlementId, input.status, input.resolutionAction, input.approvedBy, input.adminNotes, branchId ?? null],
+      [libraryId, settlementId, input.status, input.resolutionAction, input.approvedBy, input.adminNotes, branchId ?? null],
     )) as SettlementRow[];
     return rows[0] ? this.mapRow(rows[0]) : null;
   }

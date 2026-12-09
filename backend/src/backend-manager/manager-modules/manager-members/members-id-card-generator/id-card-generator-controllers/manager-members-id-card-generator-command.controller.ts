@@ -32,10 +32,10 @@ export class ManagerMembersIdCardGeneratorCommandController {
   @ApiOperation({ summary: 'Generate a digital/printable ID card for a member' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   generateCard(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: GenerateManagerIdCardDto,
   ): Promise<ApiSuccess<ManagerMemberIdCardDomain>> {
-    return this.service.generateCard(gymId, dto);
+    return this.service.generateCard(libraryId, dto);
   }
 
   @Patch(':id/print')
@@ -44,9 +44,9 @@ export class ManagerMembersIdCardGeneratorCommandController {
   @ApiOperation({ summary: 'Increment print count for an issued ID card' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   recordPrint(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<ManagerMemberIdCardDomain>> {
-    return this.service.recordPrint(gymId, id);
+    return this.service.recordPrint(libraryId, id);
   }
 }

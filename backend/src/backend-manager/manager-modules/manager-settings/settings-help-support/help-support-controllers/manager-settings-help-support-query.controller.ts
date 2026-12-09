@@ -34,10 +34,10 @@ export class ManagerSettingsHelpSupportQueryController {
   @ApiOperation({ summary: 'List support tickets raised by branch manager' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listTickets(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerHelpSupportQueryDto,
   ): Promise<ApiSuccess<ManagerSupportTicketDomain[]>> {
-    return this.service.listTickets(gymId, query);
+    return this.service.listTickets(libraryId, query);
   }
 
   @Get('tickets/:id')
@@ -46,10 +46,10 @@ export class ManagerSettingsHelpSupportQueryController {
   @ApiOperation({ summary: 'Get single support ticket detail' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getTicketById(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<ManagerSupportTicketDomain>> {
-    return this.service.getTicketById(gymId, id);
+    return this.service.getTicketById(libraryId, id);
   }
 
   @Get('announcements')
@@ -58,10 +58,10 @@ export class ManagerSettingsHelpSupportQueryController {
   @ApiOperation({ summary: 'List active platform and admin announcements' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listAnnouncements(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerHelpSupportQueryDto,
   ): Promise<ApiSuccess<ManagerSupportAnnouncementDomain[]>> {
-    return this.service.listAnnouncements(gymId, query.branchId);
+    return this.service.listAnnouncements(libraryId, query.branchId);
   }
 
   @Get('system-status')
@@ -70,8 +70,8 @@ export class ManagerSettingsHelpSupportQueryController {
   @ApiOperation({ summary: 'Get operational system status for manager portal' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getSystemStatus(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
   ): Promise<ApiSuccess<ManagerSystemStatusDomain>> {
-    return this.service.getSystemStatus(gymId);
+    return this.service.getSystemStatus(libraryId);
   }
 }

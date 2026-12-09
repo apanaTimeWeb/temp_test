@@ -7,7 +7,7 @@ import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
  * TENANT_DB schema for Admin security rules (MFA, password rotation, session timeout).
  */
 @Entity('admin_security_policies')
-@Unique('UQ_adm_sec_pol_gym_id', ['gymId'])
+@Unique('UQ_adm_sec_pol_library_id', ['libraryId'])
 @Check('CHK_adm_sec_pol_timeout', 'session_timeout_minutes BETWEEN 5 AND 1440')
 export class AdminSettingsSecurityPolicyEntity extends BaseTenantEntity {
   @Column({ name: 'mfa_required', type: 'boolean', default: false, comment: 'Enforce 2FA for Admin/Manager logins.' })

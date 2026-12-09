@@ -50,14 +50,14 @@ export class ManagerSeatsMatrixService {
   }
 
   async getSeatMatrix(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerSeatsMatrixQueryDto,
   ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getSeatMatrix(ds.manager, validGymId, query);
+      const data = await this.repository.getSeatMatrix(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.SEAT_MATRIX_LOADED',
@@ -72,15 +72,15 @@ export class ManagerSeatsMatrixService {
   }
 
   async listAllocations(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     branchId?: string,
   ): Promise<ApiSuccess<ManagerSeatsAllocationRowDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listAllocations(ds.manager, validGymId, validBranchId);
+      const data = await this.repository.listAllocations(ds.manager, validLibraryId, validBranchId);
       return {
         success: true,
         message: 'MANAGER.SEAT_ALLOCATIONS_LISTED',
@@ -95,14 +95,14 @@ export class ManagerSeatsMatrixService {
   }
 
   async allocateSeat(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: AllocateManagerSeatDto,
   ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.allocateSeat(em, validGymId, dto));
+      const data = await ds.transaction((em) => this.repository.allocateSeat(em, validLibraryId, dto));
       return {
         success: true,
         message: 'MANAGER.SEAT_ALLOCATED',
@@ -116,13 +116,13 @@ export class ManagerSeatsMatrixService {
     }
   }
 
-  async releaseSeat(gymId: string | undefined, seatId: string): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async releaseSeat(libraryId: string | undefined, seatId: string): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validSeatId = this.assertUuid(seatId, 'seatId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.releaseSeat(em, validGymId, validSeatId));
+      const data = await ds.transaction((em) => this.repository.releaseSeat(em, validLibraryId, validSeatId));
       return {
         success: true,
         message: 'MANAGER.SEAT_RELEASED',

@@ -21,7 +21,7 @@ export enum AdminExpenseApprovalStatus {
  * TENANT_DB schema for recorded operating expenses.
  */
 @Entity('admin_expenses')
-@Index('IDX_adm_exp_gym_branch_date', ['gymId', 'branchId', 'expenseDate'])
+@Index('IDX_adm_exp_gym_branch_date', ['libraryId', 'branchId', 'expenseDate'])
 @Check('CHK_adm_exp_amt_pos', 'amount_minor > 0')
 export class AdminAccountingExpensesExpenseEntity extends BaseBranchScopedEntity {
 

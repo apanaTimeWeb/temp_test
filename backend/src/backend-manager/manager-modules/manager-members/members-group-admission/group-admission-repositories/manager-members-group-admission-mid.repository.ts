@@ -38,10 +38,10 @@ export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerM
 
   async listGroups(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
   ): Promise<ManagerGroupAdmissionDomain[]> {
-    const params: unknown[] = [gymId];
+    const params: unknown[] = [libraryId];
     const branchFilter = branchId ? ` AND branch_id = $2::uuid` : '';
     if (branchId) params.push(branchId);
 
@@ -56,12 +56,12 @@ export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerM
 
   async getGroupById(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     groupId: string,
   ): Promise<ManagerGroupAdmissionDomain> {
     const rows = (await manager.query(
       SQL_QUERY_1,
-      [gymId, groupId],
+      [libraryId, groupId],
     )) as GroupRow[];
 
     const group = rows[0];
@@ -69,7 +69,7 @@ export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerM
 
     const members = (await manager.query(
       SQL_QUERY_2,
-      [gymId, groupId],
+      [libraryId, groupId],
     )) as ManagerGroupAdmissionMemberSummary[];
 
     return this.mapGroup(group, members);

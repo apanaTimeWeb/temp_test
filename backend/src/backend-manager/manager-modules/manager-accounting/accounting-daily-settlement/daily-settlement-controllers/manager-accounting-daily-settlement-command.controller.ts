@@ -35,10 +35,10 @@ export class ManagerAccountingDailySettlementCommandController {
   @ApiOperation({ summary: 'Submit daily cash handover settlement for a shift' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   settleShift(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('shift') shift: string,
     @Body() dto: SettleManagerShiftDto,
   ): Promise<ApiSuccess<ManagerDailySettlementDomain>> {
-    return this.service.settleShift(gymId, shift, dto);
+    return this.service.settleShift(libraryId, shift, dto);
   }
 }

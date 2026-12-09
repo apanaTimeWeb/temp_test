@@ -43,15 +43,15 @@ export class ManagerAccountingSeatGapReportService {
   }
 
   async getReport(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
   ): Promise<ApiSuccess<ManagerSeatGapReportRowDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getSeatGapReport(ds.manager, validGymId, validBranchId);
+      const data = await this.repository.getSeatGapReport(ds.manager, validLibraryId, validBranchId);
       return {
         success: true,
         message: 'MANAGER.SEAT_GAP_REPORT_LOADED',
@@ -66,15 +66,15 @@ export class ManagerAccountingSeatGapReportService {
   }
 
   async exportCsv(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.getSeatGapReport(ds.manager, validGymId, validBranchId);
+      const rows = await this.repository.getSeatGapReport(ds.manager, validLibraryId, validBranchId);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Shift', 'Timing', 'Capacity', 'Occupied', 'Vacant', 'Occupancy %', 'Actual Revenue', 'Potential Revenue', 'Revenue Gap'].join(',');
       const lines = rows.map((r) =>

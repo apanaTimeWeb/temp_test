@@ -44,14 +44,14 @@ export class ManagerSeatsHistoryService {
   }
 
   async listHistory(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerSeatsHistoryQueryDto,
   ): Promise<ApiSuccess<ManagerSeatsHistoryRowDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listHistory(ds.manager, validGymId, query);
+      const data = await this.repository.listHistory(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.SEATS_HISTORY_LISTED',

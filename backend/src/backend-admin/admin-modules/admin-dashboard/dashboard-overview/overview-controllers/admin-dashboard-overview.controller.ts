@@ -27,13 +27,13 @@ export class AdminDashboardOverviewQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'format', required: false })
   async getOverview(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminDashboardOverviewDomain> | unknown> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.getOverview(gymId, authorizedBranchId);
+    const res = await this.service.getOverview(libraryId, authorizedBranchId);
     if (format === 'rag') {
       return mapAdminDashboardOverviewListToRag([res.data]);
     }

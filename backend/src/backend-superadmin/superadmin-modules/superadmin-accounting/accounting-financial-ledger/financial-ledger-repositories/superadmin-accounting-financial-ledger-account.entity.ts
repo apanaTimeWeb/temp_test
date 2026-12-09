@@ -12,12 +12,12 @@ import {BaseMasterEntity} from '@/core/entities/base-master.entity.js';
 @Check("CHK_superadmin_accounting_ledger_accounts_type", "account_type IN ('ASSET','LIABILITY','EQUITY','REVENUE','EXPENSE')")
 @Check("CHK_superadmin_accounting_ledger_accounts_currency", "currency ~ '^[A-Z]{3}$'")
 @Check("CHK_superadmin_accounting_ledger_accounts_status", "status IN ('ACTIVE','INACTIVE')")
-@Unique("UQ_superadmin_accounting_ledger_accounts_scope_code", ["gymId","currency","accountCode"])
-@Unique("UQ_superadmin_accounting_ledger_accounts_id_scope", ["id","gymId","currency"])
-@Index("IDX_superadmin_accounting_ledger_accounts_gym_status", ["gymId","status"])
+@Unique("UQ_superadmin_accounting_ledger_accounts_scope_code", ["libraryId","currency","accountCode"])
+@Unique("UQ_superadmin_accounting_ledger_accounts_id_scope", ["id","libraryId","currency"])
+@Index("IDX_superadmin_accounting_ledger_accounts_gym_status", ["libraryId","status"])
 export class SuperadminAccountingFinancialLedgerAccountEntity extends BaseMasterEntity {
-  @Column({ ...{"name":"gym_id","type":"uuid","nullable":false} ,comment:"Persisted gymId value for superadmin_accounting_ledger_accounts records."})
-  declare gymId: string;
+  @Column({ ...{"name":"library_id","type":"uuid","nullable":false} ,comment:"Persisted libraryId value for superadmin_accounting_ledger_accounts records."})
+  declare libraryId: string;
 
   @Column({ ...{"name":"account_code","type":"text","nullable":false} ,comment:"Persisted accountCode value for superadmin_accounting_ledger_accounts records."})
   declare accountCode: string;
@@ -32,7 +32,7 @@ export class SuperadminAccountingFinancialLedgerAccountEntity extends BaseMaster
   declare status: string;
 
   @ManyToOne("CoreLibrariesEntity", {nullable: false, onDelete: 'RESTRICT', cascade: false})
-  @JoinColumn({"name":"gym_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_sa_ledger_accounts_library"})
+  @JoinColumn({"name":"library_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_sa_ledger_accounts_library"})
   declare libraryRelation: unknown;
 
   @OneToMany("SuperadminAccountingFinancialLedgerEntryEntity", "accountRelation")

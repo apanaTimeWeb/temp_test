@@ -33,9 +33,9 @@ export class ManagerMembersNewAdmissionQueryController {
   @ApiOperation({ summary: 'Get admission dropdown options (plans, shifts, available seats, available lockers)' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getOptions(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerNewAdmissionOptionsQueryDto,
   ): Promise<ApiSuccess<ManagerNewAdmissionOptionsDomain>> {
-    return this.service.getOptions(gymId, query.branchId);
+    return this.service.getOptions(libraryId, query.branchId);
   }
 }

@@ -36,9 +36,9 @@ export class ManagerSettingsHelpSupportCommandController {
   @ApiOperation({ summary: 'Create a new support ticket' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   createTicket(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: CreateManagerSupportTicketDto,
   ): Promise<ApiSuccess<ManagerSupportTicketDomain>> {
-    return this.service.createTicket(gymId, dto);
+    return this.service.createTicket(libraryId, dto);
   }
 }

@@ -4,7 +4,7 @@ import type { AdminLockersMatrixDomain } from '@/backend-admin/admin-modules/adm
 
 export interface AdminLockerDbRow {
   readonly id: string;
-  readonly gym_id: string;
+  readonly library_id: string;
   readonly branch_id: string;
   readonly locker_code: string;
   readonly status: string;
@@ -20,7 +20,7 @@ export class AdminLockersMatrixMapper {
   toDomain(row: AdminLockerDbRow): AdminLockersMatrixDomain {
     return {
       id: row.id,
-      gymId: row.gym_id,
+      libraryId: row.library_id,
       branchId: row.branch_id,
       lockerCode: row.locker_code,
       status: row.status,

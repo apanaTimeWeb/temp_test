@@ -44,14 +44,14 @@ export class ManagerAttendanceMonthlyHistoryService {
   }
 
   async getMonthlySummaries(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerAttendanceMonthlyHistoryQueryDto,
   ): Promise<ApiSuccess<ManagerStudentMonthlyAttendanceDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getMonthlySummaries(ds.manager, validGymId, query);
+      const data = await this.repository.getMonthlySummaries(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.MONTHLY_ATTENDANCE_LOADED',
@@ -66,14 +66,14 @@ export class ManagerAttendanceMonthlyHistoryService {
   }
 
   async exportCsv(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerAttendanceMonthlyHistoryQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.getMonthlySummaries(ds.manager, validGymId, query);
+      const rows = await this.repository.getMonthlySummaries(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Smart ID', 'Name', 'Shift', 'Seat', 'Month', 'Present', 'Absent', 'Late', 'Rate %', 'Study Hours'].join(',');
       const lines = rows.map((r) =>

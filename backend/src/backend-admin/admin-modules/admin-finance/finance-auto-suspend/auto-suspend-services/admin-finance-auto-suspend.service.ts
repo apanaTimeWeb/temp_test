@@ -41,12 +41,12 @@ export class AdminFinanceAutoSuspendService {
     return this.dataSource;
   }
 
-  async listRules(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminFinanceAutoSuspendRuleDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listRules(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminFinanceAutoSuspendRuleDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByGymId(ds.manager, validGymId, validBranchId);
+      const items = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId);
       return { success: true, message: 'ADMIN.AUTO_SUSPEND_RULES_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -54,8 +54,8 @@ export class AdminFinanceAutoSuspendService {
     }
   }
 
-  async upsertRule(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminFinanceAutoSuspendRuleDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async upsertRule(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminFinanceAutoSuspendRuleDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminFinanceAutoSuspendValidationException('Invalid auto-suspend payload');
     const dto = plainToInstance(AdminFinanceAutoSuspendUpsertDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -64,7 +64,7 @@ export class AdminFinanceAutoSuspendService {
     const ds = this.assertDb();
     try {
       const saved = await this.repository.upsertRule(ds.manager, {
-        gymId: validGymId,
+        libraryId: validLibraryId,
         branchId: dto.branchId.toLowerCase(),
         enabled: dto.enabled ?? true,
         overdueGraceDays: dto.overdueGraceDays ?? dto.feeOverdueThresholdDays ?? 7,
@@ -89,13 +89,13 @@ export class AdminFinanceAutoSuspendService {
     }
   }
 
-  async executeRun(gymId: string | undefined, branchId: string): Promise<ApiSuccess<{ suspendedCount: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async executeRun(libraryId: string | undefined, branchId: string): Promise<ApiSuccess<{ suspendedCount: number }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = this.assertUuid(branchId, 'branchId');
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const suspendedCount = await this.repository.executeAutoSuspend(manager, validGymId, validBranchId);
+        const suspendedCount = await this.repository.executeAutoSuspend(manager, validLibraryId, validBranchId);
         return { success: true, message: 'ADMIN.AUTO_SUSPEND_EXECUTED', data: { suspendedCount }, requestId: randomUUID(), statusCode: HttpStatus.OK };
       });
     } catch (err) {

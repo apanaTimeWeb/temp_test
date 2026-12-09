@@ -33,11 +33,11 @@ export class ManagerFinanceSecurityDepositsCommandController {
   @ApiOperation({ summary: 'Record a deduction against a security deposit' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   deductDeposit(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() dto: DeductManagerSecurityDepositDto,
   ): Promise<ApiSuccess<ManagerFinanceSecurityDepositDomain>> {
-    return this.service.deductDeposit(gymId, id, dto);
+    return this.service.deductDeposit(libraryId, id, dto);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -48,10 +48,10 @@ export class ManagerFinanceSecurityDepositsCommandController {
   @ApiOperation({ summary: 'Refund remaining security deposit balance and create refund record' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   refundDeposit(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() dto: RefundManagerSecurityDepositDto,
   ): Promise<ApiSuccess<ManagerFinanceSecurityDepositDomain>> {
-    return this.service.refundDeposit(gymId, id, dto);
+    return this.service.refundDeposit(libraryId, id, dto);
   }
 }

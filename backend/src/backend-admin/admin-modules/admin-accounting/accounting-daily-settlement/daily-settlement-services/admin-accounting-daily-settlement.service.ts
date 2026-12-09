@@ -46,12 +46,12 @@ export class AdminAccountingDailySettlementService {
     return this.dataSource;
   }
 
-  async listSettlements(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminAccountingDailySettlementDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listSettlements(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminAccountingDailySettlementDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByGymId(ds.manager, validGymId, validBranchId);
+      const items = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId);
       return { success: true, message: 'ADMIN.DAILY_SETTLEMENTS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -59,8 +59,8 @@ export class AdminAccountingDailySettlementService {
     }
   }
 
-  async createSettlement(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createSettlement(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminAccountingSettlementValidationException('Invalid settlement payload');
     const dto = plainToInstance(AdminAccountingDailySettlementCreateDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -69,7 +69,7 @@ export class AdminAccountingDailySettlementService {
     const ds = this.assertDb();
     try {
       const created = await this.repository.createSettlement(ds.manager, {
-        gymId: validGymId,
+        libraryId: validLibraryId,
         branchId: dto.branchId.toLowerCase(),
         settlementDate: dto.settlementDate.slice(0, 10),
         shiftName: dto.shiftName.trim(),
@@ -94,7 +94,7 @@ export class AdminAccountingDailySettlementService {
   }
 
   async getKpis(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
   ): Promise<
     ApiSuccess<{
@@ -108,11 +108,11 @@ export class AdminAccountingDailySettlementService {
       currency: string;
     }>
   > {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const kpis = await this.repository.getKpis(ds.manager, validGymId, validBranchId);
+      const kpis = await this.repository.getKpis(ds.manager, validLibraryId, validBranchId);
       return { success: true, message: 'ADMIN.DAILY_SETTLEMENTS_KPIS', data: kpis, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -120,13 +120,13 @@ export class AdminAccountingDailySettlementService {
     }
   }
 
-  async getSettlementById(gymId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async getSettlementById(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'settlementId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const item = await this.repository.getById(ds.manager, validGymId, validId, validBranchId);
+      const item = await this.repository.getById(ds.manager, validLibraryId, validId, validBranchId);
       if (!item) throw new AdminAccountingSettlementNotFoundException();
       return { success: true, message: 'ADMIN.DAILY_SETTLEMENT_RETRIEVED', data: item, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
@@ -136,13 +136,13 @@ export class AdminAccountingDailySettlementService {
   }
 
   async verifySettlement(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     rawInput: unknown,
     branchId?: string,
     trustedActorId?: string,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'settlementId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
@@ -158,7 +158,7 @@ export class AdminAccountingDailySettlementService {
     try {
       const updated = await this.repository.verifySettlement(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validId,
         {
           status: resolvedStatus,

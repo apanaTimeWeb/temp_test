@@ -26,9 +26,9 @@ export class ManagerDashboardReportsQueryController {
   @ApiOperation({ summary: 'Get Manager dashboard analytics reports (occupancy, growth, attendance, absentees, conversions, maintenance, shift profitability)' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getReports(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDashboardReportsQueryDto,
   ): Promise<ApiSuccess<ManagerDashboardReportsDomain>> {
-    return this.service.getReports(gymId, query.branchId, query.range);
+    return this.service.getReports(libraryId, query.branchId, query.range);
   }
 }

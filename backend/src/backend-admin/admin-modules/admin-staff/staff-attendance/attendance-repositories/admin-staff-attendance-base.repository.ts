@@ -27,31 +27,31 @@ import {
  * [Scope: TENANT_DB] admin-staff-attendance-base.repository implementation.
  */
 export abstract class AdminStaffAttendanceRepositoryBase {
-  protected async assertBranchAndStaff(manager: EntityManager, gymId: string, branchId: string, staffId: string): Promise<void> {
+  protected async assertBranchAndStaff(manager: EntityManager, libraryId: string, branchId: string, staffId: string): Promise<void> {
     const rows = (await manager.query(
-      `SELECT id FROM public.admin_staff WHERE id = $1::uuid AND gym_id = $2::uuid AND branch_id = $3::uuid AND deleted_at IS NULL`,
-      [staffId, gymId, branchId],
+      `SELECT id FROM public.admin_staff WHERE id = $1::uuid AND library_id = $2::uuid AND branch_id = $3::uuid AND deleted_at IS NULL`,
+      [staffId, libraryId, branchId],
     )) as Array<{ id: string }>;
     if (rows.length === 0) {
-      throw new AdminStaffAttendanceValidationException('Referenced staffId does not belong to branchId/gymId');
+      throw new AdminStaffAttendanceValidationException('Referenced staffId does not belong to branchId/libraryId');
     }
   }
 
 
   async listAttendance(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
     staffId?: string,
     attendanceDate?: string,
     status?: string,
   ): Promise<AdminStaffAttendanceRecordDomain[]> {
-    const params: unknown[] = [gymId];
+    const params: unknown[] = [libraryId];
     let sql = `
       SELECT a.*, s.name AS staff_name
         FROM public.admin_staff_attendance a
         LEFT JOIN public.admin_staff s ON s.id = a.staff_id AND s.deleted_at IS NULL
-       WHERE a.gym_id = $1::uuid AND a.deleted_at IS NULL
+       WHERE a.library_id = $1::uuid AND a.deleted_at IS NULL
     `;
     if (branchId) {
       params.push(branchId);
@@ -79,7 +79,7 @@ export abstract class AdminStaffAttendanceRepositoryBase {
   async upsertAttendance(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       branchId: string;
       staffId: string;
       attendanceDate: string;
@@ -93,17 +93,17 @@ export abstract class AdminStaffAttendanceRepositoryBase {
       regularizationNote: string | null;
     },
   ): Promise<AdminStaffAttendanceRecordDomain> {
-    await this.assertBranchAndStaff(manager, input.gymId, input.branchId, input.staffId);
+    await this.assertBranchAndStaff(manager, input.libraryId, input.branchId, input.staffId);
 
     const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_staff_attendance (
-        gym_id, branch_id, staff_id, attendance_date, shift_name, shift_type,
+        library_id, branch_id, staff_id, attendance_date, shift_name, shift_type,
         shift_timing, total_hours, status, check_in_at, check_out_at, regularization_note
       ) VALUES (
         $1::uuid, $2::uuid, $3::uuid, $4::date, $5, $6,
         $7, $8::numeric, $9, $10::timestamptz, $11::timestamptz, $12
       )
-      ON CONFLICT (gym_id, staff_id, attendance_date)
+      ON CONFLICT (library_id, staff_id, attendance_date)
       DO UPDATE SET
         status = EXCLUDED.status,
         shift_name = COALESCE(EXCLUDED.shift_name, public.admin_staff_attendance.shift_name),
@@ -118,7 +118,7 @@ export abstract class AdminStaffAttendanceRepositoryBase {
         revision = public.admin_staff_attendance.revision + 1
       RETURNING *`,
       [
-        input.gymId,
+        input.libraryId,
         input.branchId,
         input.staffId,
         input.attendanceDate,
@@ -136,13 +136,13 @@ export abstract class AdminStaffAttendanceRepositoryBase {
   }
 
 
-  async listRoster(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminStaffRosterSlotDomain[]> {
-    const params: unknown[] = [gymId];
+  async listRoster(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminStaffRosterSlotDomain[]> {
+    const params: unknown[] = [libraryId];
     let sql = `
       SELECT r.*, s.name AS staff_name
         FROM public.admin_staff_roster_slots r
         LEFT JOIN public.admin_staff s ON s.id = r.staff_id AND s.deleted_at IS NULL
-       WHERE r.gym_id = $1::uuid AND r.deleted_at IS NULL
+       WHERE r.library_id = $1::uuid AND r.deleted_at IS NULL
     `;
     if (branchId) {
       params.push(branchId);

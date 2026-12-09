@@ -3,7 +3,7 @@ export type AdminNoticePriorityType = 'STANDARD' | 'URGENT' | 'EMERGENCY';
 
 export interface AdminCommunicationNoticeDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly branchName: string | null;
   readonly superadminNoticeId: string | null;

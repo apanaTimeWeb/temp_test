@@ -47,11 +47,11 @@ export class ManagerDashboardReportsService {
   }
 
   async getReports(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
     range?: string,
   ): Promise<ApiSuccess<ManagerDashboardReportsDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const normRange = (range?.trim() || 'This Month') as ManagerDashboardReportRange;
     if (!(MANAGER_DASHBOARD_REPORT_RANGES as readonly string[]).includes(normRange)) {
@@ -60,7 +60,7 @@ export class ManagerDashboardReportsService {
 
     const ds = this.assertDb();
     try {
-      const data = await this.repository.getReports(ds.manager, validGymId, normRange, validBranchId);
+      const data = await this.repository.getReports(ds.manager, validLibraryId, normRange, validBranchId);
       return {
         success: true,
         message: 'MANAGER.DASHBOARD_REPORTS_GENERATED',

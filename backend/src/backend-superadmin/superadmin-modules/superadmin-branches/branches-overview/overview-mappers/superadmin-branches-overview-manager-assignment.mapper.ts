@@ -4,7 +4,7 @@ import { validateAssignmentInterval,type BranchManagerAssignment } from '@/backe
 export class SuperadminBranchesOverviewManagerAssignmentMapper {
   public static toDomain(e:SuperadminBranchesOverviewManagerAssignmentEntity):BranchManagerAssignment {
     validateAssignmentInterval(e.startsAt,e.endsAt);
-    return {id:e.id,gymId:e.gymId,branchId:e.branchId,userId:e.userId,startsAt:e.startsAt,endsAt:e.endsAt,reason:e.reason,createdAt:e.createdAt,updatedAt:e.updatedAt,deletedAt:e.deletedAt};
+    return {id:e.id,libraryId:e.libraryId,branchId:e.branchId,userId:e.userId,startsAt:e.startsAt,endsAt:e.endsAt,reason:e.reason,createdAt:e.createdAt,updatedAt:e.updatedAt,deletedAt:e.deletedAt};
   }
   public static toEntity(d:BranchManagerAssignment):SuperadminBranchesOverviewManagerAssignmentEntity {return Object.assign(new SuperadminBranchesOverviewManagerAssignmentEntity(),this.toDomain(Object.assign(new SuperadminBranchesOverviewManagerAssignmentEntity(),d)));}
 }

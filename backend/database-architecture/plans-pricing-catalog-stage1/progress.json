@@ -223,7 +223,7 @@
   "requirements": [
     {
       "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
-      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected libraryId/branchId",
       "actualFrontendHttp": "NONE; API disabled",
       "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
       "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
@@ -268,7 +268,7 @@
     },
     {
       "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
-      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected libraryId/branchId",
       "actualFrontendHttp": "NONE; API disabled",
       "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
       "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
@@ -319,7 +319,7 @@
     },
     {
       "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
-      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected libraryId/branchId",
       "actualFrontendHttp": "NONE; API disabled",
       "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
       "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
@@ -365,7 +365,7 @@
     },
     {
       "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
-      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected libraryId/branchId",
       "actualFrontendHttp": "NONE; API disabled",
       "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
       "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
@@ -407,7 +407,7 @@
     },
     {
       "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
-      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected libraryId/branchId",
       "actualFrontendHttp": "NONE; API disabled",
       "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
       "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
@@ -448,7 +448,7 @@
     },
     {
       "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
-      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected libraryId/branchId",
       "actualFrontendHttp": "NONE; API disabled",
       "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
       "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
@@ -481,7 +481,7 @@
     },
     {
       "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
-      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected libraryId/branchId",
       "actualFrontendHttp": "NONE; API disabled",
       "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
       "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
@@ -524,7 +524,7 @@
     },
     {
       "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
-      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected libraryId/branchId",
       "actualFrontendHttp": "NONE; API disabled",
       "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
       "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
@@ -562,7 +562,7 @@
     },
     {
       "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
-      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected libraryId/branchId",
       "actualFrontendHttp": "NONE; API disabled",
       "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
       "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
@@ -603,7 +603,7 @@
     },
     {
       "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
-      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected libraryId/branchId",
       "actualFrontendHttp": "NONE; API disabled",
       "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
       "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
@@ -645,7 +645,7 @@
     },
     {
       "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
-      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected libraryId/branchId",
       "actualFrontendHttp": "NONE; API disabled",
       "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
       "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
@@ -679,7 +679,7 @@
     },
     {
       "role": "Superadmin; verified platform JWT + central RBAC; exact live permission IDs not established",
-      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected gymId/branchId",
+      "tenant": "PLATFORM_SCOPED MASTER_DB, no caller-selected libraryId/branchId",
       "actualFrontendHttp": "NONE; API disabled",
       "responseEnvelope": "V1 Rule 28 ApiResponse; Rule 98 validation; Rule 117 RAG GET only",
       "errors": "Frontend HTTP status handling not implemented. Candidate 400/401/403/404/409/429/500 per applicable operation; exact contract pending.",
@@ -2339,7 +2339,7 @@
       {
         "from": "branches",
         "to": "libraries",
-        "column": "gym_id",
+        "column": "library_id",
         "sourceDb": "TENANT_DB",
         "targetDb": "MASTER_DB",
         "sourceCandidateDb": "TENANT_DB",
@@ -2351,7 +2351,7 @@
       {
         "from": "branch_manager_assignments",
         "to": "libraries",
-        "column": "gym_id",
+        "column": "library_id",
         "sourceDb": "TENANT_DB",
         "targetDb": "MASTER_DB",
         "sourceCandidateDb": "TENANT_DB",

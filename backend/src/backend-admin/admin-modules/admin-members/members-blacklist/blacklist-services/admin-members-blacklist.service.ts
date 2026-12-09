@@ -46,12 +46,12 @@ export class AdminMembersBlacklistService {
     return this.dataSource;
   }
 
-  async listEntries(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listEntries(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByGymId(ds.manager, validGymId, validBranchId);
+      const items = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId);
       return { success: true, message: 'ADMIN.BLACKLIST_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -59,8 +59,8 @@ export class AdminMembersBlacklistService {
     }
   }
 
-  async createEntry(gymId: string | undefined, rawInput: unknown, trustedActorId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createEntry(libraryId: string | undefined, rawInput: unknown, trustedActorId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersBlacklistValidationException('Invalid blacklist payload');
     const dto = plainToInstance(AdminMembersBlacklistCreateDto, rawInput);
@@ -75,7 +75,7 @@ export class AdminMembersBlacklistService {
     try {
       return await ds.transaction(async (manager) => {
         const created = await this.repository.createBlacklistEntry(manager, {
-          gymId: validGymId,
+          libraryId: validLibraryId,
           memberId: dto.memberId?.toLowerCase() ?? null,
           branchId: dto.branchId?.toLowerCase() ?? null,
           studentName: dto.studentName.trim(),
@@ -104,13 +104,13 @@ export class AdminMembersBlacklistService {
     }
   }
 
-  async revokeEntry(gymId: string | undefined, entryId: string, branchId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async revokeEntry(libraryId: string | undefined, entryId: string, branchId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(entryId, 'entryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.revokeBlacklistEntry(ds.manager, validGymId, validId, validBranchId);
+      const updated = await this.repository.revokeBlacklistEntry(ds.manager, validLibraryId, validId, validBranchId);
       if (!updated) throw new AdminMembersBlacklistNotFoundException();
       return { success: true, message: 'ADMIN.BLACKLIST_REVOKED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {

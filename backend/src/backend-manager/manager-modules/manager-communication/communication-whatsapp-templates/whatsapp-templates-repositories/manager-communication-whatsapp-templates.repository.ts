@@ -19,11 +19,11 @@ import { ManagerCommunicationWhatsappTemplatesNotFoundException } from '@/backen
 export class ManagerCommunicationWhatsappTemplatesRepository {
   async listTemplates(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerWhatsappTemplatesQueryDto,
   ): Promise<ManagerWhatsappTemplateDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `gym_id = $1::uuid AND deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `library_id = $1::uuid AND deleted_at IS NULL`;
     if (query.category?.trim()) {
       params.push(query.category.trim());
       where += ` AND LOWER(category) = LOWER($${params.length})`;
@@ -44,7 +44,7 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
 
   async previewTemplate(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
     query: ManagerWhatsappTemplatePreviewQueryDto,
   ): Promise<ManagerWhatsappTemplatePreviewDomain> {
@@ -53,8 +53,8 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
         id, template_key AS "templateKey", title, category, icon,
         body, trigger_event AS "triggerEvent", dispatch_mode AS "dispatchMode"
        FROM public.admin_whatsapp_templates
-      WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, id],
+      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, id],
     )) as ManagerWhatsappTemplateDomain[];
 
     const tpl = rows[0];

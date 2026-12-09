@@ -25,8 +25,8 @@ export enum AdminAssetAmcStatus {
  * TENANT_DB schema for physical equipment & CapEx asset register.
  */
 @Entity('admin_assets')
-@Unique('UQ_adm_assets_gym_code', ['gymId', 'assetCode'])
-@Index('IDX_adm_assets_gym_branch_status', ['gymId', 'branchId', 'status'])
+@Unique('UQ_adm_assets_gym_code', ['libraryId', 'assetCode'])
+@Index('IDX_adm_assets_gym_branch_status', ['libraryId', 'branchId', 'status'])
 @Check('CHK_adm_assets_cost_nonneg', 'purchase_cost_minor >= 0 AND current_book_value_minor >= 0')
 export class AdminAssetsRegisterAssetEntity extends BaseBranchScopedEntity {
 

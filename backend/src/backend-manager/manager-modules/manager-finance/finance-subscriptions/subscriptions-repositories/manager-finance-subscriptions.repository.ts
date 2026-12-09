@@ -13,11 +13,11 @@ import { ManagerFinanceSubscriptionsNotFoundException } from '@/backend-manager/
 export class ManagerFinanceSubscriptionsRepository {
   async listSubscriptions(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerFinanceSubscriptionsQueryDto,
   ): Promise<ManagerFinanceSubscriptionDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `sub.gym_id = $1::uuid AND sub.deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `sub.library_id = $1::uuid AND sub.deleted_at IS NULL`;
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND sub.branch_id = $${params.length}::uuid`;
@@ -58,7 +58,7 @@ export class ManagerFinanceSubscriptionsRepository {
 
   async getSubscriptionById(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
   ): Promise<ManagerFinanceSubscriptionDomain> {
     const rows = (await manager.query(
@@ -78,8 +78,8 @@ export class ManagerFinanceSubscriptionsRepository {
        JOIN public.admin_members m ON m.id = sub.member_id AND m.deleted_at IS NULL
        LEFT JOIN public.admin_membership_plans p ON p.id = sub.plan_id AND p.deleted_at IS NULL
        LEFT JOIN public.admin_shifts sh ON sh.id = sub.shift_id AND sh.deleted_at IS NULL
-      WHERE sub.gym_id = $1::uuid AND sub.id = $2::uuid AND sub.deleted_at IS NULL`,
-      [gymId, id],
+      WHERE sub.library_id = $1::uuid AND sub.id = $2::uuid AND sub.deleted_at IS NULL`,
+      [libraryId, id],
     )) as ManagerFinanceSubscriptionDomain[];
 
     if (!rows[0]) throw new ManagerFinanceSubscriptionsNotFoundException('Subscription not found');
@@ -88,18 +88,18 @@ export class ManagerFinanceSubscriptionsRepository {
 
   async cancelSubscription(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
   ): Promise<ManagerFinanceSubscriptionDomain> {
     const updated = (await manager.query(
       `UPDATE public.manager_member_subscriptions
           SET status = 'CANCELLED', updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING id`,
-      [gymId, id],
+      [libraryId, id],
     )) as Array<{ id: string }>;
 
     if (!updated[0]) throw new ManagerFinanceSubscriptionsNotFoundException('Subscription not found');
-    return this.getSubscriptionById(manager, gymId, id);
+    return this.getSubscriptionById(manager, libraryId, id);
   }
 }

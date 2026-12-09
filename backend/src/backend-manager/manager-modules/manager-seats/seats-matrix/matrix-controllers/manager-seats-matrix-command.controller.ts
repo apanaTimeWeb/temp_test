@@ -35,10 +35,10 @@ export class ManagerSeatsMatrixCommandController {
   @ApiOperation({ summary: 'Allocate or transfer a seat for a member and log allocation history' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   allocateSeat(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: AllocateManagerSeatDto,
   ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
-    return this.service.allocateSeat(gymId, dto);
+    return this.service.allocateSeat(libraryId, dto);
   }
 
   @Patch(':seatId/release')
@@ -47,9 +47,9 @@ export class ManagerSeatsMatrixCommandController {
   @ApiOperation({ summary: 'Release a seat and close active seat allocation history' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   releaseSeat(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('seatId') seatId: string,
   ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
-    return this.service.releaseSeat(gymId, seatId);
+    return this.service.releaseSeat(libraryId, seatId);
   }
 }

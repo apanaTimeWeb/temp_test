@@ -18,11 +18,11 @@ import type {
 export abstract class ManagerAccountingDailySettlementRepositoryBase {
   async listSettlements(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerDailySettlementQueryDto,
   ): Promise<ManagerDailySettlementDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `gym_id = $1::uuid AND deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `library_id = $1::uuid AND deleted_at IS NULL`;
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND branch_id = $${params.length}::uuid`;
@@ -62,11 +62,11 @@ export abstract class ManagerAccountingDailySettlementRepositoryBase {
 
   async getKpis(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerDailySettlementQueryDto,
   ): Promise<ManagerDailySettlementKpisDomain> {
     const targetDate = query.date ? query.date.slice(0, 10) : new Date().toISOString().slice(0, 10);
-    const params: unknown[] = [gymId, targetDate];
+    const params: unknown[] = [libraryId, targetDate];
     let branchFilter = '';
     if (query.branchId) {
       params.push(query.branchId);
@@ -78,30 +78,30 @@ export abstract class ManagerAccountingDailySettlementRepositoryBase {
         COALESCE((
           SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::int
             FROM public.admin_payments
-           WHERE gym_id = $1::uuid AND payment_date = $2::date AND mode = 'CASH'
+           WHERE library_id = $1::uuid AND payment_date = $2::date AND mode = 'CASH'
              AND status IN ('PAID', 'SUCCESS') AND deleted_at IS NULL${branchFilter}
         ), 0) AS "totalCashCollectedMinor",
         COALESCE((
           SELECT SUM(amount_minor + COALESCE(late_fee_minor, 0))::int
             FROM public.admin_payments
-           WHERE gym_id = $1::uuid AND payment_date = $2::date AND mode <> 'CASH'
+           WHERE library_id = $1::uuid AND payment_date = $2::date AND mode <> 'CASH'
              AND status IN ('PAID', 'SUCCESS') AND deleted_at IS NULL${branchFilter}
         ), 0) AS "totalUpiCollectedMinor",
         COALESCE((
           SELECT SUM(amount_minor)::int
             FROM public.admin_expenses
-           WHERE gym_id = $1::uuid AND expense_date = $2::date AND mode = 'CASH'
+           WHERE library_id = $1::uuid AND expense_date = $2::date AND mode = 'CASH'
              AND status <> 'REJECTED' AND deleted_at IS NULL${branchFilter}
         ), 0) AS "totalExpensesMinor",
         COALESCE((
           SELECT COUNT(*) FILTER (WHERE status IN ('PENDING', 'VARIANCE'))::int
             FROM public.admin_daily_settlements
-           WHERE gym_id = $1::uuid AND settlement_date = $2::date AND deleted_at IS NULL${branchFilter}
+           WHERE library_id = $1::uuid AND settlement_date = $2::date AND deleted_at IS NULL${branchFilter}
         ), 0) AS "pendingCount",
         COALESCE((
           SELECT COUNT(*) FILTER (WHERE status IN ('SUBMITTED', 'APPROVED', 'SETTLED'))::int
             FROM public.admin_daily_settlements
-           WHERE gym_id = $1::uuid AND settlement_date = $2::date AND deleted_at IS NULL${branchFilter}
+           WHERE library_id = $1::uuid AND settlement_date = $2::date AND deleted_at IS NULL${branchFilter}
         ), 0) AS "settledCount"`,
       params,
     )) as Array<{

@@ -33,7 +33,7 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
   async createRosterSlot(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       branchId: string;
       staffId: string;
       shiftType: string;
@@ -41,13 +41,13 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
       daysActive: string[];
     },
   ): Promise<AdminStaffRosterSlotDomain> {
-    await this.assertBranchAndStaff(manager, input.gymId, input.branchId, input.staffId);
+    await this.assertBranchAndStaff(manager, input.libraryId, input.branchId, input.staffId);
     const rows = (await manager.query(
       `INSERT INTO public.admin_staff_roster_slots (
-        gym_id, branch_id, staff_id, shift_type, timing, days_active
+        library_id, branch_id, staff_id, shift_type, timing, days_active
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6::jsonb)
       RETURNING *`,
-      [input.gymId, input.branchId, input.staffId, input.shiftType, input.timing, JSON.stringify(input.daysActive)],
+      [input.libraryId, input.branchId, input.staffId, input.shiftType, input.timing, JSON.stringify(input.daysActive)],
     )) as AdminStaffRosterSqlRow[];
     return mapRosterRow(rows[0]!);
   }
@@ -55,16 +55,16 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
 
   async listLeaves(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
     status?: string,
   ): Promise<AdminStaffLeaveRequestDomain[]> {
-    const params: unknown[] = [gymId];
+    const params: unknown[] = [libraryId];
     let sql = `
       SELECT l.*, s.name AS staff_name
         FROM public.admin_staff_leave_requests l
-        LEFT JOIN public.admin_staff s ON s.id = l.staff_id AND s.gym_id = l.gym_id AND s.deleted_at IS NULL
-       WHERE l.gym_id = $1::uuid AND l.deleted_at IS NULL
+        LEFT JOIN public.admin_staff s ON s.id = l.staff_id AND s.library_id = l.library_id AND s.deleted_at IS NULL
+       WHERE l.library_id = $1::uuid AND l.deleted_at IS NULL
     `;
     if (branchId) {
       params.push(branchId);
@@ -84,7 +84,7 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
   async createLeaveRequest(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       branchId: string;
       staffId: string;
       fromDate: string;
@@ -94,14 +94,14 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
       reason: string;
     },
   ): Promise<AdminStaffLeaveRequestDomain> {
-    await this.assertBranchAndStaff(manager, input.gymId, input.branchId, input.staffId);
+    await this.assertBranchAndStaff(manager, input.libraryId, input.branchId, input.staffId);
     const rows = (await manager.query(
       `INSERT INTO public.admin_staff_leave_requests (
-        gym_id, branch_id, staff_id, from_date, to_date, leave_type, days_count, reason, status
+        library_id, branch_id, staff_id, from_date, to_date, leave_type, days_count, reason, status
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::date, $5::date, $6, $7, $8, 'PENDING')
       RETURNING *`,
       [
-        input.gymId,
+        input.libraryId,
         input.branchId,
         input.staffId,
         input.fromDate,
@@ -117,7 +117,7 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
 
   async decideLeaveRequest(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
     status: 'APPROVED' | 'REJECTED',
     branchId?: string,
@@ -125,9 +125,9 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_staff_leave_requests
           SET status = $3, updated_at = NOW(), revision = revision + 1
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND ($4::uuid IS NULL OR branch_id = $4::uuid) AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($4::uuid IS NULL OR branch_id = $4::uuid) AND deleted_at IS NULL
         RETURNING *`,
-      [gymId, id, status, branchId ?? null],
+      [libraryId, id, status, branchId ?? null],
     )) as AdminStaffLeaveSqlRow[];
     if (rows.length === 0) throw new AdminStaffAttendanceNotFoundException();
     return mapLeaveRow(rows[0]!);

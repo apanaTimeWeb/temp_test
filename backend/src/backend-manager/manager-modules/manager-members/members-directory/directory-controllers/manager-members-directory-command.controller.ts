@@ -33,11 +33,11 @@ export class ManagerMembersDirectoryCommandController {
   @ApiOperation({ summary: 'Update member status (ACTIVE, EXPIRED, SUSPENDED, BLOCKED, PENDING)' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   updateStatus(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() dto: UpdateManagerMemberStatusDto,
   ): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
-    return this.service.updateMemberStatus(gymId, id, dto.status);
+    return this.service.updateMemberStatus(libraryId, id, dto.status);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -48,10 +48,10 @@ export class ManagerMembersDirectoryCommandController {
   @ApiOperation({ summary: 'Update member profile details' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   updateProfile(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() dto: UpdateManagerMemberProfileDto,
   ): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
-    return this.service.updateMemberProfile(gymId, id, dto);
+    return this.service.updateMemberProfile(libraryId, id, dto);
   }
 }

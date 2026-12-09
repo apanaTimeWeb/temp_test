@@ -4,7 +4,7 @@ import type { AdminSeatsManagementDomain } from '@/backend-admin/admin-modules/a
 
 export interface AdminSeatDbRow {
   readonly id: string;
-  readonly gym_id: string;
+  readonly library_id: string;
   readonly branch_id: string;
   readonly seat_code: string;
   readonly zone_label: string | null;
@@ -20,7 +20,7 @@ export class AdminSeatsManagementMapper {
   toDomain(row: AdminSeatDbRow): AdminSeatsManagementDomain {
     return {
       id: row.id,
-      gymId: row.gym_id,
+      libraryId: row.library_id,
       branchId: row.branch_id,
       seatCode: row.seat_code,
       zoneLabel: row.zone_label,

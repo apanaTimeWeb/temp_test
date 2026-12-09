@@ -8,7 +8,7 @@ import type {
 
 export interface AdminAssetSqlRow {
   id: string;
-  gym_id: string;
+  library_id: string;
   branch_id: string;
   branch_name?: string | null;
   asset_code: string;
@@ -39,7 +39,7 @@ export interface AdminAssetSqlRow {
 export function mapAdminAssetRowToDomain(row: AdminAssetSqlRow): AdminAssetDomain {
   return {
     id: row.id,
-    gymId: row.gym_id,
+    libraryId: row.library_id,
     branchId: row.branch_id,
     branchName: row.branch_name ?? null,
     assetCode: row.asset_code,

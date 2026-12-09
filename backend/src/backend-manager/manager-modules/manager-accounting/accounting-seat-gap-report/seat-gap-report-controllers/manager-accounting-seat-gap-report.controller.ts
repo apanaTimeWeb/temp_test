@@ -26,10 +26,10 @@ export class ManagerAccountingSeatGapReportQueryController {
   @ApiOperation({ summary: 'Get shift-wise seat capacity vs occupancy revenue gap report' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getReport(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerSeatGapReportQueryDto,
   ): Promise<ApiSuccess<ManagerSeatGapReportRowDomain[]>> {
-    return this.service.getReport(gymId, query.branchId);
+    return this.service.getReport(libraryId, query.branchId);
   }
 
   @Get('export-csv')
@@ -38,9 +38,9 @@ export class ManagerAccountingSeatGapReportQueryController {
   @ApiOperation({ summary: 'Export seat gap revenue report as CSV' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerSeatGapReportQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(gymId, query.branchId);
+    return this.service.exportCsv(libraryId, query.branchId);
   }
 }

@@ -29,13 +29,13 @@ export class AdminLockersMatrixCommandController {
   @ApiOperation({ summary: 'Create a locker in a branch' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createLocker(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminLockersCreateDto,
   ): Promise<ApiSuccess<AdminLockersMatrixDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createLocker(gymId, scopedBody);
+    return this.service.createLocker(libraryId, scopedBody);
   }
 
   @Patch(':id')
@@ -45,11 +45,11 @@ export class AdminLockersMatrixCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateLocker(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
     @Body() body: AdminLockersUpdateDto,
   ): Promise<ApiSuccess<AdminLockersMatrixDomain>> {
-    return this.service.updateLocker(gymId, id, body, tenantContext?.branchId);
+    return this.service.updateLocker(libraryId, id, body, tenantContext?.branchId);
   }
 }

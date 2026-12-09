@@ -7,7 +7,7 @@ import type {
 
 export interface AdminSecurityPolicyDbRow {
   readonly id: string;
-  readonly gym_id: string;
+  readonly library_id: string;
   readonly mfa_required: boolean;
   readonly session_timeout_minutes: number;
   readonly max_failed_attempts: number;
@@ -17,7 +17,7 @@ export interface AdminSecurityPolicyDbRow {
 
 export interface AdminSecurityFraudAlertDbRow {
   readonly id: string;
-  readonly gym_id: string;
+  readonly library_id: string;
   readonly branch_id: string;
   readonly severity: string;
   readonly entity_type: string;
@@ -37,7 +37,7 @@ export class AdminSettingsSecurityMapper {
   toPolicyDomain(row: AdminSecurityPolicyDbRow): AdminSettingsSecurityPolicyDomain {
     return {
       id: row.id,
-      gymId: row.gym_id,
+      libraryId: row.library_id,
       mfaRequired: Boolean(row.mfa_required),
       sessionTimeoutMinutes: Number(row.session_timeout_minutes),
       maxFailedAttempts: Number(row.max_failed_attempts ?? 5),
@@ -49,7 +49,7 @@ export class AdminSettingsSecurityMapper {
   toFraudAlertDomain(row: AdminSecurityFraudAlertDbRow): AdminSettingsSecurityFraudAlertDomain {
     return {
       id: row.id,
-      gymId: row.gym_id,
+      libraryId: row.library_id,
       branchId: row.branch_id,
       severity: row.severity,
       entityType: row.entity_type,

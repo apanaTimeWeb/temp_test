@@ -53,12 +53,12 @@ export class AdminAccountingFinancialReportsService {
   }
 
   async getFinancialReport(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
     startDate?: string,
     endDate?: string,
   ): Promise<ApiSuccess<AdminAccountingFinancialReportDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const validStartDate = this.assertDate(startDate, 'startDate');
     const validEndDate = this.assertDate(endDate, 'endDate');
@@ -70,7 +70,7 @@ export class AdminAccountingFinancialReportsService {
     try {
       const report = await this.repository.getFinancialReport(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validBranchId,
         validStartDate,
         validEndDate,

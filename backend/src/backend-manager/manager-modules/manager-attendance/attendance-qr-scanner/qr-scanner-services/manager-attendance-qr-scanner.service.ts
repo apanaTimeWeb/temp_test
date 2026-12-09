@@ -43,13 +43,13 @@ export class ManagerAttendanceQrScannerService {
     return this.dataSource;
   }
 
-  async listRecentScans(gymId?: string, branchId?: string): Promise<ApiSuccess<ManagerQrScanResultDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listRecentScans(libraryId?: string, branchId?: string): Promise<ApiSuccess<ManagerQrScanResultDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listRecentScans(ds.manager, validGymId, validBranchId);
+      const data = await this.repository.listRecentScans(ds.manager, validLibraryId, validBranchId);
       return {
         success: true,
         message: 'MANAGER.QR_SCANS_LISTED',
@@ -64,14 +64,14 @@ export class ManagerAttendanceQrScannerService {
   }
 
   async processScan(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: ScanManagerQrAttendanceDto,
   ): Promise<ApiSuccess<ManagerQrScanResultDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.processScan(em, validGymId, dto));
+      const data = await ds.transaction((em) => this.repository.processScan(em, validLibraryId, dto));
       return {
         success: true,
         message: data.action === 'CHECK_OUT' ? 'MANAGER.QR_CHECKED_OUT' : 'MANAGER.QR_CHECKED_IN',

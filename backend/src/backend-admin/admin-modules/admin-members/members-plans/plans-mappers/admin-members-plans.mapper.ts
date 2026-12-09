@@ -4,7 +4,7 @@ import type { AdminMembersPlanDomain } from '@/backend-admin/admin-modules/admin
 
 export interface AdminMembershipPlanDbRow {
   readonly id: string;
-  readonly gym_id: string;
+  readonly library_id: string;
   readonly name: string;
   readonly price_minor: string;
   readonly currency: string;
@@ -23,7 +23,7 @@ export class AdminMembersPlansMapper {
   toDomain(row: AdminMembershipPlanDbRow): AdminMembersPlanDomain {
     return {
       id: row.id,
-      gymId: row.gym_id,
+      libraryId: row.library_id,
       name: row.name,
       priceMinor: String(row.price_minor),
       currency: row.currency,

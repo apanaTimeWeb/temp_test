@@ -14,32 +14,32 @@ export class AdminAccountingExpensesRepository {
   /**
    * [Scope: TENANT_DB] Lists expense categories for tenant.
    */
-  async listCategories(manager: EntityManager, gymId: string): Promise<AdminAccountingExpenseCategoryDomain[]> {
+  async listCategories(manager: EntityManager, libraryId: string): Promise<AdminAccountingExpenseCategoryDomain[]> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, name, color
+      `SELECT id::text AS id, library_id::text AS library_id, name, color
        FROM public.admin_expense_categories
-       WHERE gym_id = $1::uuid AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND deleted_at IS NULL
        ORDER BY name ASC`,
-      [gymId],
-    )) as Array<{ id: string; gym_id: string; name: string; color: string }>;
-    return rows.map((r) => ({ id: r.id, gymId: r.gym_id, name: r.name, color: r.color }));
+      [libraryId],
+    )) as Array<{ id: string; library_id: string; name: string; color: string }>;
+    return rows.map((r) => ({ id: r.id, libraryId: r.library_id, name: r.name, color: r.color }));
   }
 
   /**
    * [Scope: TENANT_DB] Lists operating expenses for tenant/branch.
    */
-  async listExpenses(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminAccountingExpenseDomain[]> {
+  async listExpenses(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminAccountingExpenseDomain[]> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, expense_date::text AS expense_date,
+      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, expense_date::text AS expense_date,
               category_id::text AS category_id, category_name, description, amount_minor::text AS amount_minor,
               currency, paid_by, mode, vendor_name, voucher_no, receipt_url, is_petty_cash_request,
               requested_by, status, rejection_reason, approved_by, approved_at, notes, created_at
        FROM public.admin_expenses
-       WHERE gym_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
        ORDER BY expense_date DESC, created_at DESC LIMIT 300`,
-      [gymId, branchId ?? null],
+      [libraryId, branchId ?? null],
     )) as Array<{
-      id: string; gym_id: string; branch_id: string; expense_date: string; category_id: string | null;
+      id: string; library_id: string; branch_id: string; expense_date: string; category_id: string | null;
       category_name: string; description: string; amount_minor: string; currency: string; paid_by: string;
       mode: string; vendor_name: string | null; voucher_no: string | null; receipt_url: string | null;
       is_petty_cash_request: boolean; requested_by: string | null; status: string; rejection_reason: string | null;
@@ -48,7 +48,7 @@ export class AdminAccountingExpensesRepository {
 
     return rows.map((r) => ({
       id: r.id,
-      gymId: r.gym_id,
+      libraryId: r.library_id,
       branchId: r.branch_id,
       expenseDate: r.expense_date,
       categoryId: r.category_id,
@@ -78,7 +78,7 @@ export class AdminAccountingExpensesRepository {
   async createExpense(
     manager: EntityManager,
     input: {
-      gymId: string; branchId: string; expenseDate: string; categoryId: string | null;
+      libraryId: string; branchId: string; expenseDate: string; categoryId: string | null;
       categoryName: string; description: string; amountMinor: number; currency: string;
       paidBy: string; mode: string; vendorName: string | null; receiptUrl: string | null;
       isPettyCashRequest: boolean; requestedBy: string | null; notes: string | null;
@@ -88,21 +88,21 @@ export class AdminAccountingExpensesRepository {
     const status = input.isPettyCashRequest ? 'PENDING_APPROVAL' : 'APPROVED';
     const rows = (await manager.query(
       `INSERT INTO public.admin_expenses
-        (id, gym_id, branch_id, expense_date, category_id, category_name, description, amount_minor, currency,
+        (id, library_id, branch_id, expense_date, category_id, category_name, description, amount_minor, currency,
          paid_by, mode, vendor_name, voucher_no, receipt_url, is_petty_cash_request, requested_by, status, notes, revision)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4::date, $5::uuid, $6, $7, $8::bigint, $9,
                $10, $11, $12, $13, $14, $15, $16, $17, $18, 0)
-       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, expense_date::text AS expense_date,
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, expense_date::text AS expense_date,
                  category_id::text AS category_id, category_name, description, amount_minor::text AS amount_minor,
                  currency, paid_by, mode, vendor_name, voucher_no, receipt_url, is_petty_cash_request,
                  requested_by, status, rejection_reason, approved_by, approved_at, notes, created_at`,
       [
-        randomUUID(), input.gymId, input.branchId, input.expenseDate, input.categoryId, input.categoryName,
+        randomUUID(), input.libraryId, input.branchId, input.expenseDate, input.categoryId, input.categoryName,
         input.description, String(input.amountMinor), input.currency, input.paidBy, input.mode,
         input.vendorName, voucherNo, input.receiptUrl, input.isPettyCashRequest, input.requestedBy, status, input.notes,
       ],
     )) as Array<{
-      id: string; gym_id: string; branch_id: string; expense_date: string; category_id: string | null;
+      id: string; library_id: string; branch_id: string; expense_date: string; category_id: string | null;
       category_name: string; description: string; amount_minor: string; currency: string; paid_by: string;
       mode: string; vendor_name: string | null; voucher_no: string | null; receipt_url: string | null;
       is_petty_cash_request: boolean; requested_by: string | null; status: string; rejection_reason: string | null;
@@ -111,7 +111,7 @@ export class AdminAccountingExpensesRepository {
     if (!rows[0]) throw new InternalServerErrorException('EXPENSE_INSERT_EMPTY_RESULT');
     const r = rows[0];
     return {
-      id: r.id, gymId: r.gym_id, branchId: r.branch_id, expenseDate: r.expense_date, categoryId: r.category_id,
+      id: r.id, libraryId: r.library_id, branchId: r.branch_id, expenseDate: r.expense_date, categoryId: r.category_id,
       categoryName: r.category_name, description: r.description, amountMinor: String(r.amount_minor), currency: r.currency,
       paidBy: r.paid_by, mode: r.mode, vendorName: r.vendor_name, voucherNo: r.voucher_no, receiptUrl: r.receipt_url,
       isPettyCashRequest: Boolean(r.is_petty_cash_request), requestedBy: r.requested_by, status: r.status,
@@ -126,7 +126,7 @@ export class AdminAccountingExpensesRepository {
    */
   async approveOrReject(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     expenseId: string,
     status: 'APPROVED' | 'REJECTED',
     approvedBy: string,
@@ -141,14 +141,14 @@ export class AdminAccountingExpensesRepository {
            rejection_reason = COALESCE($5, rejection_reason),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($6::uuid IS NULL OR branch_id = $6::uuid) AND deleted_at IS NULL
-       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, expense_date::text AS expense_date,
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($6::uuid IS NULL OR branch_id = $6::uuid) AND deleted_at IS NULL
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, expense_date::text AS expense_date,
                  category_id::text AS category_id, category_name, description, amount_minor::text AS amount_minor,
                  currency, paid_by, mode, vendor_name, voucher_no, receipt_url, is_petty_cash_request,
                  requested_by, status, rejection_reason, approved_by, approved_at, notes, created_at`,
-      [gymId, expenseId, status, approvedBy, rejectionReason, branchId ?? null],
+      [libraryId, expenseId, status, approvedBy, rejectionReason, branchId ?? null],
     )) as Array<{
-      id: string; gym_id: string; branch_id: string; expense_date: string; category_id: string | null;
+      id: string; library_id: string; branch_id: string; expense_date: string; category_id: string | null;
       category_name: string; description: string; amount_minor: string; currency: string; paid_by: string;
       mode: string; vendor_name: string | null; voucher_no: string | null; receipt_url: string | null;
       is_petty_cash_request: boolean; requested_by: string | null; status: string; rejection_reason: string | null;
@@ -157,7 +157,7 @@ export class AdminAccountingExpensesRepository {
     if (!rows[0]) return null;
     const r = rows[0];
     return {
-      id: r.id, gymId: r.gym_id, branchId: r.branch_id, expenseDate: r.expense_date, categoryId: r.category_id,
+      id: r.id, libraryId: r.library_id, branchId: r.branch_id, expenseDate: r.expense_date, categoryId: r.category_id,
       categoryName: r.category_name, description: r.description, amountMinor: String(r.amount_minor), currency: r.currency,
       paidBy: r.paid_by, mode: r.mode, vendorName: r.vendor_name, voucherNo: r.voucher_no, receiptUrl: r.receipt_url,
       isPettyCashRequest: Boolean(r.is_petty_cash_request), requestedBy: r.requested_by, status: r.status,

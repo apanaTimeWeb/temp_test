@@ -50,14 +50,14 @@ export class ManagerSeatsMatrixRepository extends ManagerSeatsMatrixRepositoryBa
 
   async releaseSeat(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     seatId: string,
   ): Promise<ManagerSeatMatrixItemDomain> {
     const seatRows = (await manager.query(
       `SELECT id, branch_id FROM public.admin_seats
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, seatId],
+      [libraryId, seatId],
     )) as Array<{ id: string; branch_id: string }>;
 
     const seat = seatRows[0];
@@ -66,24 +66,24 @@ export class ManagerSeatsMatrixRepository extends ManagerSeatsMatrixRepositoryBa
     const today = new Date().toISOString().slice(0, 10);
     await manager.query(
       `UPDATE public.admin_seats SET status = 'AVAILABLE', updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, seatId],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, seatId],
     );
 
     await manager.query(
       `UPDATE public.admin_members SET seat_id = NULL, updated_at = NOW()
-        WHERE gym_id = $1::uuid AND seat_id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, seatId],
+        WHERE library_id = $1::uuid AND seat_id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, seatId],
     );
 
     await manager.query(
       `UPDATE public.manager_seat_allocation_history
           SET status = 'RELEASED', occupied_till = $3::date, updated_at = NOW()
-        WHERE gym_id = $1::uuid AND seat_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL`,
-      [gymId, seatId, today],
+        WHERE library_id = $1::uuid AND seat_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL`,
+      [libraryId, seatId, today],
     );
 
-    const matrix = await this.getSeatMatrix(manager, gymId, { branchId: seat.branch_id });
+    const matrix = await this.getSeatMatrix(manager, libraryId, { branchId: seat.branch_id });
     const item = matrix.find((s) => s.uuid === seatId);
     if (!item) throw new ManagerSeatsMatrixNotFoundException('Seat not found');
     return item;

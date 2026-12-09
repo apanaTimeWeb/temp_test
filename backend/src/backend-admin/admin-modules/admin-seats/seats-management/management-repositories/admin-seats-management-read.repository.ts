@@ -15,22 +15,22 @@ export class AdminSeatsManagementReadRepository {
   /**
    * [Scope: TENANT_DB] Lists physical seats for tenant/branch.
    */
-  async listByGymId(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminSeatsManagementDomain[]> {
+  async listByLibraryId(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminSeatsManagementDomain[]> {
     const rows = (await manager.query(
       branchId
-        ? `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, seat_code, zone_label,
+        ? `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, seat_code, zone_label,
                   shift_id::text AS shift_id, status, maintenance_note,
                   last_maintenance_date::text AS last_maintenance_date, created_at
            FROM public.admin_seats
-           WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+           WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
            ORDER BY seat_code ASC`
-        : `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, seat_code, zone_label,
+        : `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, seat_code, zone_label,
                   shift_id::text AS shift_id, status, maintenance_note,
                   last_maintenance_date::text AS last_maintenance_date, created_at
            FROM public.admin_seats
-           WHERE gym_id = $1::uuid AND deleted_at IS NULL
+           WHERE library_id = $1::uuid AND deleted_at IS NULL
            ORDER BY seat_code ASC`,
-      branchId ? [gymId, branchId] : [gymId],
+      branchId ? [libraryId, branchId] : [libraryId],
     )) as AdminSeatDbRow[];
 
     return rows.map((r) => this.mapper.toDomain(r));
@@ -39,10 +39,10 @@ export class AdminSeatsManagementReadRepository {
   /**
    * [Scope: TENANT_DB] Verifies branch exists for tenant.
    */
-  async branchExists(manager: EntityManager, gymId: string, branchId: string): Promise<boolean> {
+  async branchExists(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
     const rows = (await manager.query(
-      `SELECT id::text AS id FROM public.branches WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
-      [gymId, branchId],
+      `SELECT id::text AS id FROM public.branches WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, branchId],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
   }

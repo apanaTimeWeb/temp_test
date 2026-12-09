@@ -13,9 +13,9 @@ export enum AdminStaffStatus {
  * TENANT_DB schema for branch managers and staff directory.
  */
 @Entity('admin_staff')
-@Unique('UQ_adm_staff_gym_username', ['gymId', 'username'])
-@Unique('UQ_adm_staff_gym_email', ['gymId', 'email'])
-@Index('IDX_adm_staff_gym_branch_status', ['gymId', 'branchId', 'status'])
+@Unique('UQ_adm_staff_gym_username', ['libraryId', 'username'])
+@Unique('UQ_adm_staff_gym_email', ['libraryId', 'email'])
+@Index('IDX_adm_staff_gym_branch_status', ['libraryId', 'branchId', 'status'])
 @Index('IDX_adm_staff_master_user', ['masterUserId'])
 export class AdminStaffDirectoryStaffEntity extends BaseBranchScopedEntity {
 

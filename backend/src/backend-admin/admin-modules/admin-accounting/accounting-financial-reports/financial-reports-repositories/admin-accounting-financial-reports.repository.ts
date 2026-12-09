@@ -32,12 +32,12 @@ interface CategoryRow {
 export class AdminAccountingFinancialReportsRepository {
   async getFinancialReport(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
     startDate?: string,
     endDate?: string,
   ): Promise<AdminAccountingFinancialReportDomain> {
-    const params: unknown[] = [gymId];
+    const params: unknown[] = [libraryId];
     let branchFilter = '';
     if (branchId) {
       params.push(branchId);
@@ -66,13 +66,13 @@ export class AdminAccountingFinancialReportsRepository {
       `SELECT
         (SELECT COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0)::text
            FROM public.admin_payments
-          WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status IN ('PAID', 'SUCCESS', 'VERIFIED', 'SETTLED')${branchFilter}${payDateFilter}) AS total_income_minor,
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('PAID', 'SUCCESS', 'VERIFIED', 'SETTLED')${branchFilter}${payDateFilter}) AS total_income_minor,
         (SELECT COALESCE(SUM(amount_minor), 0)::text
            FROM public.admin_expenses
-          WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status <> 'REJECTED'${branchFilter}${expDateFilter}) AS total_expense_minor,
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status <> 'REJECTED'${branchFilter}${expDateFilter}) AS total_expense_minor,
         (SELECT COALESCE(SUM(refund_amount_minor), 0)::text
            FROM public.admin_refunds
-          WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status IN ('PROCESSED', 'COMPLETED', 'APPROVED')${branchFilter}${refDateFilter}) AS total_refunds_minor`,
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('PROCESSED', 'COMPLETED', 'APPROVED')${branchFilter}${refDateFilter}) AS total_refunds_minor`,
       params,
     )) as SummaryRow[];
 
@@ -92,14 +92,14 @@ export class AdminAccountingFinancialReportsRepository {
          SELECT to_char(date_trunc('month', payment_date), 'YYYY-MM') AS month_key,
                 COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0) AS amt
            FROM public.admin_payments
-          WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status IN ('PAID', 'SUCCESS', 'VERIFIED', 'SETTLED')${branchFilter}${payDateFilter}
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('PAID', 'SUCCESS', 'VERIFIED', 'SETTLED')${branchFilter}${payDateFilter}
           GROUP BY 1
        ),
        expense_m AS (
          SELECT to_char(date_trunc('month', expense_date), 'YYYY-MM') AS month_key,
                 COALESCE(SUM(amount_minor), 0) AS amt
            FROM public.admin_expenses
-          WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status <> 'REJECTED'${branchFilter}${expDateFilter}
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status <> 'REJECTED'${branchFilter}${expDateFilter}
           GROUP BY 1
        )
        SELECT COALESCE(i.month_key, e.month_key) AS month_key,
@@ -126,7 +126,7 @@ export class AdminAccountingFinancialReportsRepository {
       `SELECT COALESCE(NULLIF(TRIM(category_name), ''), 'Miscellaneous') AS category,
               COALESCE(SUM(amount_minor), 0)::text AS amount_minor
          FROM public.admin_expenses
-        WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status <> 'REJECTED'${branchFilter}${expDateFilter}
+        WHERE library_id = $1::uuid AND deleted_at IS NULL AND status <> 'REJECTED'${branchFilter}${expDateFilter}
         GROUP BY 1
         ORDER BY SUM(amount_minor) DESC`,
       params,
@@ -143,7 +143,7 @@ export class AdminAccountingFinancialReportsRepository {
     });
 
     return {
-      gymId,
+      libraryId,
       branchId: branchId ?? null,
       startDate: startDate ?? null,
       endDate: endDate ?? null,

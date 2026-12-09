@@ -78,10 +78,10 @@ export class ManagerDashboardOverviewRepository {
 
   async getOverview(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
   ): Promise<ManagerDashboardOverviewDomain> {
-    const params: unknown[] = [gymId];
+    const params: unknown[] = [libraryId];
     let branchFilter = '';
     let branchFilterAliasM = '';
     if (branchId) {
@@ -93,26 +93,26 @@ export class ManagerDashboardOverviewRepository {
     const countsRows = (await manager.query(
       `SELECT
         (SELECT COUNT(*)::int FROM public.admin_members
-          WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'${branchFilter}) AS total_members,
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'${branchFilter}) AS total_members,
         (SELECT COUNT(*)::int FROM public.manager_member_attendances
-          WHERE gym_id = $1::uuid AND deleted_at IS NULL
+          WHERE library_id = $1::uuid AND deleted_at IS NULL
             AND attendance_date = CURRENT_DATE
             AND status IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'OVERSTAY')${branchFilter}) AS today_attendance,
         (SELECT COUNT(*)::int FROM public.admin_enquiries
-          WHERE gym_id = $1::uuid AND deleted_at IS NULL
+          WHERE library_id = $1::uuid AND deleted_at IS NULL
             AND COALESCE(enquiry_date, created_at::date) = CURRENT_DATE${branchFilter}) AS new_enquiries_today,
         (SELECT COUNT(*)::int FROM public.admin_seats
-          WHERE gym_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS total_seats,
+          WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS total_seats,
         (SELECT COUNT(*)::int FROM public.admin_seats
-          WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status IN ('OCCUPIED', 'ALLOCATED')${branchFilter}) AS occupied_seats,
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('OCCUPIED', 'ALLOCATED')${branchFilter}) AS occupied_seats,
         (SELECT COUNT(*)::int FROM public.admin_members
-          WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE' AND fee_status = 'DUE'${branchFilter}) AS fees_due_count,
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE' AND fee_status = 'DUE'${branchFilter}) AS fees_due_count,
         (SELECT COUNT(*)::int FROM public.admin_members
-          WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'
             AND expiry_date IS NOT NULL
             AND expiry_date BETWEEN CURRENT_DATE AND (CURRENT_DATE + INTERVAL '7 days')::date${branchFilter}) AS renewals_due_count,
         (SELECT COUNT(*)::int FROM public.admin_enquiries
-          WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status IN ('NEW', 'FOLLOW_UP', 'VISITED')${branchFilter}) AS open_enquiries_count`,
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('NEW', 'FOLLOW_UP', 'VISITED')${branchFilter}) AS open_enquiries_count`,
       params,
     )) as OverviewCountsRow[];
 
@@ -133,12 +133,12 @@ export class ManagerDashboardOverviewRepository {
         s.status,
         EXISTS (
           SELECT 1 FROM public.admin_members m
-           WHERE m.gym_id = s.gym_id AND m.seat_id = s.id AND m.deleted_at IS NULL
+           WHERE m.library_id = s.library_id AND m.seat_id = s.id AND m.deleted_at IS NULL
              AND m.expiry_date IS NOT NULL
              AND m.expiry_date BETWEEN CURRENT_DATE AND (CURRENT_DATE + INTERVAL '3 days')::date
         ) AS is_expiring
        FROM public.admin_seats s
-      WHERE s.gym_id = $1::uuid AND s.deleted_at IS NULL${branchId ? ' AND s.branch_id = $2::uuid' : ''}
+      WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL${branchId ? ' AND s.branch_id = $2::uuid' : ''}
       ORDER BY s.seat_code ASC
       LIMIT 24`,
       params,
@@ -148,7 +148,7 @@ export class ManagerDashboardOverviewRepository {
       `SELECT m.name, m.member_code, sh.name AS shift_name
          FROM public.admin_members m
          LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
-        WHERE m.gym_id = $1::uuid AND m.deleted_at IS NULL${branchFilterAliasM}
+        WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL${branchFilterAliasM}
         ORDER BY m.created_at DESC
         LIMIT 5`,
       params,
@@ -157,7 +157,7 @@ export class ManagerDashboardOverviewRepository {
     const recentEnquiryRows = (await manager.query(
       `SELECT id, name, phone, status
          FROM public.admin_enquiries
-        WHERE gym_id = $1::uuid AND deleted_at IS NULL${branchFilter}
+        WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}
         ORDER BY created_at DESC
         LIMIT 5`,
       params,

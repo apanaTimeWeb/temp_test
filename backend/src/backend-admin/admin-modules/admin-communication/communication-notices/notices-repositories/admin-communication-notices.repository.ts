@@ -20,17 +20,17 @@ import { type AdminNoticeSqlRow, mapAdminNoticeRow } from '@/backend-admin/admin
 export class AdminCommunicationNoticesRepository {
   async listNotices(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
     priority?: string,
     activeOnly?: boolean,
   ): Promise<AdminCommunicationNoticeDomain[]> {
-    const params: unknown[] = [gymId];
+    const params: unknown[] = [libraryId];
     let sql = `
       SELECT n.*, b.name AS branch_name
         FROM public.admin_notices n
-        LEFT JOIN public.branches b ON b.id = n.branch_id AND b.gym_id = n.gym_id AND b.deleted_at IS NULL
-       WHERE n.gym_id = $1::uuid AND n.deleted_at IS NULL
+        LEFT JOIN public.branches b ON b.id = n.branch_id AND b.library_id = n.library_id AND b.deleted_at IS NULL
+       WHERE n.library_id = $1::uuid AND n.deleted_at IS NULL
     `;
     if (branchId) {
       params.push(branchId);
@@ -52,7 +52,7 @@ export class AdminCommunicationNoticesRepository {
   async createNotice(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       branchId: string;
       superadminNoticeId: string | null;
       title: string;
@@ -63,8 +63,8 @@ export class AdminCommunicationNoticesRepository {
     },
   ): Promise<AdminCommunicationNoticeDomain> {
     const branchCheck = (await manager.query(
-      `SELECT id FROM public.branches WHERE id = $1::uuid AND gym_id = $2::uuid AND deleted_at IS NULL`,
-      [input.branchId, input.gymId],
+      `SELECT id FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL`,
+      [input.branchId, input.libraryId],
     )) as Array<{ id: string }>;
     if (branchCheck.length === 0) {
       throw new AdminCommunicationNoticesValidationException('Referenced branchId does not exist for this gym');
@@ -72,11 +72,11 @@ export class AdminCommunicationNoticesRepository {
 
     const rows = (await manager.query(
       `INSERT INTO public.admin_notices (
-        gym_id, branch_id, superadmin_notice_id, title, message, valid_till, priority, channels
+        library_id, branch_id, superadmin_notice_id, title, message, valid_till, priority, channels
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6::date, $7, $8::jsonb)
       RETURNING *`,
       [
-        input.gymId,
+        input.libraryId,
         input.branchId,
         input.superadminNoticeId,
         input.title,
@@ -89,11 +89,11 @@ export class AdminCommunicationNoticesRepository {
     return mapAdminNoticeRow(rows[0]!);
   }
 
-  async softDeleteNotice(manager: EntityManager, gymId: string, id: string, branchId?: string): Promise<{ id: string }> {
+  async softDeleteNotice(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<{ id: string }> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_notices SET deleted_at = NOW(), updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL RETURNING id`,
-      [gymId, id, branchId ?? null],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL RETURNING id`,
+      [libraryId, id, branchId ?? null],
     )) as Array<{ id: string }>;
     if (rows.length === 0) throw new AdminCommunicationNoticesNotFoundException();
     return { id: rows[0]!.id };

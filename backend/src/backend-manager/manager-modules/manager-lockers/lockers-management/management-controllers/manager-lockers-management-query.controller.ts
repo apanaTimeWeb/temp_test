@@ -31,9 +31,9 @@ export class ManagerLockersManagementQueryController {
   @ApiOperation({ summary: 'List lockers matrix with occupant, key number, and lost-key status' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listLockers(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerLockersListQueryDto,
   ): Promise<ApiSuccess<ManagerLockerItemDomain[]>> {
-    return this.service.listLockers(gymId, query);
+    return this.service.listLockers(libraryId, query);
   }
 }

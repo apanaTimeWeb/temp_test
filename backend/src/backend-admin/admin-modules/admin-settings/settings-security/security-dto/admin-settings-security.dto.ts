@@ -46,7 +46,7 @@ export class AdminSettingsSecurityPolicyResponseDto {
   declare id: string;
 
   @ApiProperty({ format: 'uuid' })
-  declare gymId: string;
+  declare libraryId: string;
 
   @ApiProperty()
   declare mfaRequired: boolean;

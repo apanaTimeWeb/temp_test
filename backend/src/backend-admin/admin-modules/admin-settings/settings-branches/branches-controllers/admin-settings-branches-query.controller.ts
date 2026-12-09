@@ -28,13 +28,13 @@ export class AdminSettingsBranchesQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'format', required: false })
   async listBranches(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminSettingsBranchResponseDto[]> | unknown> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listBranches(gymId);
+    const res = await this.service.listBranches(libraryId);
     const filtered = authorizedBranchId
       ? { ...res, data: res.data.filter((b) => b.id.toLowerCase() === authorizedBranchId) }
       : res;

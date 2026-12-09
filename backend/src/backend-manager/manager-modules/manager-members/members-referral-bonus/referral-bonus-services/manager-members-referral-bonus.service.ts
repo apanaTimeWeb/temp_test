@@ -46,13 +46,13 @@ export class ManagerMembersReferralBonusService {
     return this.dataSource;
   }
 
-  async listReferrals(gymId?: string, branchId?: string): Promise<ApiSuccess<ManagerReferralBonusDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listReferrals(libraryId?: string, branchId?: string): Promise<ApiSuccess<ManagerReferralBonusDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listReferrals(ds.manager, validGymId, validBranchId);
+      const data = await this.repository.listReferrals(ds.manager, validLibraryId, validBranchId);
       return {
         success: true,
         message: 'MANAGER.REFERRAL_BONUS_LISTED',
@@ -67,15 +67,15 @@ export class ManagerMembersReferralBonusService {
   }
 
   async exportCsv(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listReferrals(ds.manager, validGymId, validBranchId);
+      const rows = await this.repository.listReferrals(ds.manager, validLibraryId, validBranchId);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Referrer', 'Referred', 'Date', 'Status', 'Bonus', 'Method'].join(',');
       const lines = rows.map((r) =>
@@ -99,14 +99,14 @@ export class ManagerMembersReferralBonusService {
   }
 
   async createReferralBonus(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: CreateManagerReferralBonusDto,
   ): Promise<ApiSuccess<ManagerReferralBonusDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.createReferralBonus(em, validGymId, dto));
+      const data = await ds.transaction((em) => this.repository.createReferralBonus(em, validLibraryId, dto));
       return {
         success: true,
         message: 'MANAGER.REFERRAL_BONUS_CREATED',
@@ -121,16 +121,16 @@ export class ManagerMembersReferralBonusService {
   }
 
   async approveReferralBonus(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     dto: ApproveManagerReferralBonusDto,
   ): Promise<ApiSuccess<ManagerReferralBonusDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.approveReferralBonus(em, validGymId, validId, dto));
+      const data = await ds.transaction((em) => this.repository.approveReferralBonus(em, validLibraryId, validId, dto));
       return {
         success: true,
         message: 'MANAGER.REFERRAL_BONUS_APPROVED',

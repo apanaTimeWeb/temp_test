@@ -25,11 +25,11 @@ interface SeatHistoryRow {
 export class ManagerSeatsHistoryRepository {
   async listHistory(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerSeatsHistoryQueryDto,
   ): Promise<ManagerSeatsHistoryRowDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `h.gym_id = $1::uuid AND h.deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `h.library_id = $1::uuid AND h.deleted_at IS NULL`;
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND h.branch_id = $${params.length}::uuid`;

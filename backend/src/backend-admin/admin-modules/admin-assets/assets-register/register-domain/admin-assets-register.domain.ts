@@ -15,7 +15,7 @@ export type AdminAssetAmcStatus = 'ACTIVE_AMC' | 'UNDER_WARRANTY' | 'EXPIRED_NO_
 
 export interface AdminAssetDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly branchName: string | null;
   readonly assetCode: string;

@@ -28,11 +28,11 @@ export class AdminMembersBlacklistQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   async listEntries(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @Query('branchId') branchId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminMembersBlacklistDomain[]> | unknown> {
-    const res = await this.service.listEntries(gymId, resolveAuthorizedBranchId(tenantContext, branchId));
+    const res = await this.service.listEntries(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
     return format === 'rag' ? mapAdminMembersBlacklistListToRag(res.data) : res;
   }
 }

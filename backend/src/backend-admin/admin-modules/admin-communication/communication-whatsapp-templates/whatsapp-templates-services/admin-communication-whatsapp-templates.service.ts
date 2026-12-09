@@ -46,11 +46,11 @@ export class AdminCommunicationWhatsappTemplatesService {
     return this.dataSource;
   }
 
-  async listTemplates(gymId?: string): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listTemplates(libraryId?: string): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listTemplates(ds.manager, validGymId);
+      const items = await this.repository.listTemplates(ds.manager, validLibraryId);
       return { success: true, message: 'ADMIN.WA_TEMPLATES_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -58,8 +58,8 @@ export class AdminCommunicationWhatsappTemplatesService {
     }
   }
 
-  async createTemplate(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createTemplate(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminWhatsappTemplatesValidationException('Invalid template payload');
     }
@@ -77,7 +77,7 @@ export class AdminCommunicationWhatsappTemplatesService {
     const ds = this.assertDb();
     try {
       const created = await this.repository.createTemplate(ds.manager, {
-        gymId: validGymId,
+        libraryId: validLibraryId,
         templateKey,
         title,
         category: dto.category?.trim() ?? null,
@@ -94,11 +94,11 @@ export class AdminCommunicationWhatsappTemplatesService {
   }
 
   async updateTemplate(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     rawInput: unknown,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminWhatsappTemplatesValidationException('Invalid template update payload');
@@ -112,7 +112,7 @@ export class AdminCommunicationWhatsappTemplatesService {
 
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.updateTemplate(ds.manager, validGymId, validId, {
+      const updated = await this.repository.updateTemplate(ds.manager, validLibraryId, validId, {
         title: dto.title?.trim(),
         category: dto.category?.trim(),
         icon: dto.icon?.trim(),
@@ -127,12 +127,12 @@ export class AdminCommunicationWhatsappTemplatesService {
     }
   }
 
-  async deleteTemplate(gymId: string | undefined, id: string): Promise<ApiSuccess<{ id: string }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async deleteTemplate(libraryId: string | undefined, id: string): Promise<ApiSuccess<{ id: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
     try {
-      const deleted = await this.repository.softDeleteTemplate(ds.manager, validGymId, validId);
+      const deleted = await this.repository.softDeleteTemplate(ds.manager, validLibraryId, validId);
       return { success: true, message: 'ADMIN.WA_TEMPLATE_DELETED', data: deleted, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

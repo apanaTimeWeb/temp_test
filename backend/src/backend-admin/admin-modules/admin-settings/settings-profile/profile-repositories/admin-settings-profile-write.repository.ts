@@ -31,9 +31,9 @@ export class AdminSettingsProfileWriteRepository {
 
     const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_profile_settings
-        (id, gym_id, library_name, initials, contact_email, contact_phone, business_timezone, currency_code, logo_url, bio, revision)
+        (id, library_id, library_name, initials, contact_email, contact_phone, business_timezone, currency_code, logo_url, bio, revision)
        VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10, 0)
-       ON CONFLICT (gym_id) WHERE deleted_at IS NULL
+       ON CONFLICT (library_id) WHERE deleted_at IS NULL
        DO UPDATE SET
          library_name = EXCLUDED.library_name,
          initials = COALESCE(EXCLUDED.initials, admin_profile_settings.initials),
@@ -45,14 +45,14 @@ export class AdminSettingsProfileWriteRepository {
          bio = COALESCE(EXCLUDED.bio, admin_profile_settings.bio),
          revision = admin_profile_settings.revision + 1,
          updated_at = CURRENT_TIMESTAMP
-       RETURNING id::text AS id, gym_id::text AS gym_id, library_name, initials, contact_email, contact_phone,
+       RETURNING id::text AS id, library_id::text AS library_id, library_name, initials, contact_email, contact_phone,
                  business_timezone, currency_code, logo_url, bio,
                  license_key, saas_subscription_status, saas_plan_id::text AS saas_plan_id,
                  saas_subscription_id::text AS saas_subscription_id,
                  platform_config_default_id::text AS platform_config_default_id, updated_at`,
       [
         randomUUID(),
-        input.gymId,
+        input.libraryId,
         input.libraryName,
         computedInitials,
         input.contactEmail,

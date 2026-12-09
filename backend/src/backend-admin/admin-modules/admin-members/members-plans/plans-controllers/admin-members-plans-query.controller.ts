@@ -28,10 +28,10 @@ export class AdminMembersPlansQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'format', required: false })
   async listPlans(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminMembersPlanDomain[]> | unknown> {
-    const res = await this.service.listPlans(gymId);
+    const res = await this.service.listPlans(libraryId);
     if (format === 'rag') {
       return mapAdminMembersPlansListToRag(res.data);
     }

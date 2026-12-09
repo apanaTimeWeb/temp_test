@@ -20,7 +20,7 @@ export class AdminShiftsManagementWriteRepository {
   async createShift(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       branchId: string;
       name: string;
       startTime: string;
@@ -32,14 +32,14 @@ export class AdminShiftsManagementWriteRepository {
   ): Promise<AdminShiftsManagementDomain> {
     const rows = (await manager.query(
       `INSERT INTO public.admin_shifts
-        (id, gym_id, branch_id, name, start_time, end_time, monthly_price_minor, currency, capacity, active, revision)
+        (id, library_id, branch_id, name, start_time, end_time, monthly_price_minor, currency, capacity, active, revision)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7::bigint, $8, $9, true, 0)
-       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, name, start_time, end_time,
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, name, start_time, end_time,
                  monthly_price_minor::text AS monthly_fee_minor, currency, capacity,
                  CASE WHEN active THEN 'ACTIVE' ELSE 'INACTIVE' END AS status, created_at`,
       [
         randomUUID(),
-        input.gymId,
+        input.libraryId,
         input.branchId,
         input.name,
         input.startTime,
@@ -55,11 +55,11 @@ export class AdminShiftsManagementWriteRepository {
   }
 
   /**
-   * [Scope: TENANT_DB] Updates an existing shift scoped to gymId.
+   * [Scope: TENANT_DB] Updates an existing shift scoped to libraryId.
    */
   async updateShift(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     shiftId: string,
     patch: {
       name?: string;
@@ -81,12 +81,12 @@ export class AdminShiftsManagementWriteRepository {
            active = COALESCE($8::boolean, active),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($9::uuid IS NULL OR branch_id = $9::uuid) AND deleted_at IS NULL
-       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, name, start_time, end_time,
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($9::uuid IS NULL OR branch_id = $9::uuid) AND deleted_at IS NULL
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, name, start_time, end_time,
                  monthly_price_minor::text AS monthly_fee_minor, currency, capacity,
                  CASE WHEN active THEN 'ACTIVE' ELSE 'INACTIVE' END AS status, created_at`,
       [
-        gymId,
+        libraryId,
         shiftId,
         patch.name ?? null,
         patch.startTime ?? null,
@@ -102,15 +102,15 @@ export class AdminShiftsManagementWriteRepository {
   }
 
   /**
-   * [Scope: TENANT_DB] Soft-deletes a shift scoped to gymId.
+   * [Scope: TENANT_DB] Soft-deletes a shift scoped to libraryId.
    */
-  async softDeleteShift(manager: EntityManager, gymId: string, shiftId: string, branchId?: string): Promise<boolean> {
+  async softDeleteShift(manager: EntityManager, libraryId: string, shiftId: string, branchId?: string): Promise<boolean> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_shifts
        SET deleted_at = clock_timestamp(), updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
        RETURNING id::text AS id`,
-      [gymId, shiftId, branchId ?? null],
+      [libraryId, shiftId, branchId ?? null],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
   }

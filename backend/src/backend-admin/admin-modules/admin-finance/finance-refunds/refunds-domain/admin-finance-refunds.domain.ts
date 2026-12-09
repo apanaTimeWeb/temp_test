@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Pure domain model for member refunds (Rule 89).
 export interface AdminFinanceRefundDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly memberId: string;
   readonly paymentId: string | null;

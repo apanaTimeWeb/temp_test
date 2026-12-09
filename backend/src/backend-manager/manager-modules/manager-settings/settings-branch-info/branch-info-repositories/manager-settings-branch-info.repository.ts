@@ -13,10 +13,10 @@ import { ManagerSettingsBranchInfoNotFoundException } from '@/backend-manager/ma
 export class ManagerSettingsBranchInfoRepository {
   async getBranchInfo(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
   ): Promise<ManagerBranchInfoDomain> {
-    const params: unknown[] = [gymId];
+    const params: unknown[] = [libraryId];
     const branchFilter = branchId ? ` AND bs.branch_id = $2::uuid` : '';
     if (branchId) params.push(branchId);
 
@@ -32,7 +32,7 @@ export class ManagerSettingsBranchInfoRepository {
         bs.status
        FROM public.admin_branch_settings bs
        JOIN public.branches b ON b.id = bs.branch_id AND b.deleted_at IS NULL
-      WHERE bs.gym_id = $1::uuid AND bs.deleted_at IS NULL${branchFilter}
+      WHERE bs.library_id = $1::uuid AND bs.deleted_at IS NULL${branchFilter}
       ORDER BY bs.created_at ASC
       LIMIT 1`,
       params,
@@ -44,7 +44,7 @@ export class ManagerSettingsBranchInfoRepository {
 
   async updateBranchInfo(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     dto: UpdateManagerBranchInfoDto,
   ): Promise<ManagerBranchInfoDomain> {
     const updated = (await manager.query(
@@ -58,10 +58,10 @@ export class ManagerSettingsBranchInfoRepository {
               wifi_frequency = COALESCE($9, wifi_frequency),
               wifi_instructions = COALESCE($10, wifi_instructions),
               updated_at = NOW()
-        WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
         RETURNING id`,
       [
-        gymId,
+        libraryId,
         dto.branchId,
         dto.timingLabel?.trim() ?? null,
         dto.supportPhone?.trim() ?? null,
@@ -75,6 +75,6 @@ export class ManagerSettingsBranchInfoRepository {
     )) as Array<{ id: string }>;
 
     if (!updated[0]) throw new ManagerSettingsBranchInfoNotFoundException('Branch settings not found');
-    return this.getBranchInfo(manager, gymId, dto.branchId);
+    return this.getBranchInfo(manager, libraryId, dto.branchId);
   }
 }

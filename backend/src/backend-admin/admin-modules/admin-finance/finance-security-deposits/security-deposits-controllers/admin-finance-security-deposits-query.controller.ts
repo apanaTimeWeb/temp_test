@@ -33,11 +33,11 @@ export class AdminFinanceSecurityDepositsQueryController {
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async listDeposits(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @Query('branchId') branchId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain[]> | unknown> {
-    const res = await this.service.listDeposits(gymId, resolveAuthorizedBranchId(tenantContext, branchId));
+    const res = await this.service.listDeposits(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
     return format === 'rag' ? mapAdminFinanceSecurityDepositsListToRag(res.data) : res;
   }
 }

@@ -3,7 +3,7 @@ export type AdminWhatsappDispatchModeType = 'AUTO_API_SINGLE' | 'MANUAL_FREE_WEB
 
 export interface AdminCommunicationWhatsappTemplateDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly templateKey: string;
   readonly title: string;
   readonly category: string | null;

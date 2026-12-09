@@ -89,6 +89,6 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
         await app.listen(c.port, '127.0.0.1');
         if (c.outbox.enabled) { worker = new CoreResourceChangeOutboxWorker(new CoreResourceChangeOutboxDispatchService(source, command, c.outbox), c.outbox, signal => { if (signal !== 'PUBLISHED') logger.warn(signal); }); worker.start(); }
         logger.log('PLANS.HOST.STARTED_LOOPBACK'); return Object.freeze({ stop });
-    } catch { try { await stop(); } catch { logger.error('HOST.CLEANUP.FAILED'); } throw Error('HOST.STARTUP.FAILED'); }
+    } catch (err) { logger.error(err instanceof Error ? err.stack ?? err.message : String(err)); try { await stop(); } catch { logger.error('HOST.CLEANUP.FAILED'); } throw Error('HOST.STARTUP.FAILED'); }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) { bootstrapPlansHost().then(host => { const stop = () => { void host.stop().then(() => { process.exitCode = 0; }, () => { process.exitCode = 1; }); }; process.once('SIGTERM', stop); process.once('SIGINT', stop); }).catch(() => { new Logger('PlansHost').error('HOST.STARTUP.FAILED'); process.exitCode = 1; }); }

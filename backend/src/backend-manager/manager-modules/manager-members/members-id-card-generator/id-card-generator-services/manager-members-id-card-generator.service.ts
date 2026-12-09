@@ -47,14 +47,14 @@ export class ManagerMembersIdCardGeneratorService {
   }
 
   async listIdCards(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerIdCardListQueryDto,
   ): Promise<ApiSuccess<ManagerMemberIdCardDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listIdCards(ds.manager, validGymId, query);
+      const data = await this.repository.listIdCards(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.ID_CARDS_LISTED',
@@ -69,14 +69,14 @@ export class ManagerMembersIdCardGeneratorService {
   }
 
   async generateCard(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: GenerateManagerIdCardDto,
   ): Promise<ApiSuccess<ManagerMemberIdCardDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.generateCard(em, validGymId, dto));
+      const data = await ds.transaction((em) => this.repository.generateCard(em, validLibraryId, dto));
       return {
         success: true,
         message: 'MANAGER.ID_CARD_GENERATED',
@@ -90,13 +90,13 @@ export class ManagerMembersIdCardGeneratorService {
     }
   }
 
-  async recordPrint(gymId: string | undefined, cardId: string): Promise<ApiSuccess<ManagerMemberIdCardDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async recordPrint(libraryId: string | undefined, cardId: string): Promise<ApiSuccess<ManagerMemberIdCardDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validCardId = this.assertUuid(cardId, 'cardId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.recordPrint(em, validGymId, validCardId));
+      const data = await ds.transaction((em) => this.repository.recordPrint(em, validLibraryId, validCardId));
       return {
         success: true,
         message: 'MANAGER.ID_CARD_PRINTED',

@@ -56,39 +56,39 @@ interface InsertedMemberRow {
 export abstract class ManagerMembersNewAdmissionRepositoryBase {
   async getAdmissionOptions(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId: string,
   ): Promise<ManagerNewAdmissionOptionsDomain> {
     const plans = (await manager.query(
       `SELECT id, price_minor::int AS "priceMinor", duration_days AS "durationDays", name
          FROM public.admin_membership_plans
-        WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'
+        WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'
         ORDER BY price_minor ASC`,
-      [gymId],
+      [libraryId],
     )) as Array<{ id: string; name: string; priceMinor: number; durationDays: number }>;
 
     const shifts = (await manager.query(
       `SELECT id, name, start_time AS "startTime", end_time AS "endTime", capacity
          FROM public.admin_shifts
-        WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND active = true
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND active = true
         ORDER BY start_time ASC`,
-      [gymId, branchId],
+      [libraryId, branchId],
     )) as Array<{ id: string; name: string; startTime: string; endTime: string; capacity: number }>;
 
     const availableSeats = (await manager.query(
       `SELECT id, seat_code AS "seatCode", zone_label AS "zoneLabel", shift_id AS "shiftId"
          FROM public.admin_seats
-        WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND status = 'AVAILABLE'
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND status = 'AVAILABLE'
         ORDER BY seat_code ASC`,
-      [gymId, branchId],
+      [libraryId, branchId],
     )) as Array<{ id: string; seatCode: string; zoneLabel: string | null; shiftId: string | null }>;
 
     const availableLockers = (await manager.query(
       `SELECT id, locker_code AS "lockerCode", key_number AS "keyNumber"
          FROM public.admin_lockers
-        WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND status = 'AVAILABLE'
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL AND status = 'AVAILABLE'
         ORDER BY locker_code ASC`,
-      [gymId, branchId],
+      [libraryId, branchId],
     )) as Array<{ id: string; lockerCode: string; keyNumber: string | null }>;
 
     return { plans, shifts, availableSeats, availableLockers };

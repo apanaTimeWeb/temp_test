@@ -34,7 +34,7 @@ export class AdminCommunicationWhatsappLogsQueryController {
   @ApiQuery({ name: 'messageType', required: false })
   @ApiQuery({ name: 'format', required: false })
   async listLogs(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('status') status?: string,
@@ -42,7 +42,7 @@ export class AdminCommunicationWhatsappLogsQueryController {
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappLogDomain[]> | unknown> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listLogs(gymId, authorizedBranchId, status, messageType);
+    const res = await this.service.listLogs(libraryId, authorizedBranchId, status, messageType);
     if (format === 'rag') {
       return mapAdminCommunicationWhatsappLogsListToRag(res.data);
     }

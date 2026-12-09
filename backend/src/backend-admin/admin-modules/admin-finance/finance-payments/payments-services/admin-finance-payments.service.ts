@@ -47,12 +47,12 @@ export class AdminFinancePaymentsService {
     return this.dataSource;
   }
 
-  async listPayments(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminFinancePaymentDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listPayments(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminFinancePaymentDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByGymId(ds.manager, validGymId, validBranchId);
+      const items = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId);
       return { success: true, message: 'ADMIN.FINANCE_PAYMENTS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -60,8 +60,8 @@ export class AdminFinancePaymentsService {
     }
   }
 
-  async createPayment(gymId: string | undefined, rawInput: unknown, trustedActorId?: string): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createPayment(libraryId: string | undefined, rawInput: unknown, trustedActorId?: string): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminFinancePaymentsValidationException('Invalid payment payload');
     const dto = plainToInstance(AdminFinancePaymentCreateDto, rawInput);
@@ -75,10 +75,10 @@ export class AdminFinancePaymentsService {
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const memberOk = await this.repository.memberExists(manager, validGymId, dto.branchId.toLowerCase(), dto.memberId.toLowerCase());
+        const memberOk = await this.repository.memberExists(manager, validLibraryId, dto.branchId.toLowerCase(), dto.memberId.toLowerCase());
         if (!memberOk) throw new AdminFinancePaymentsNotFoundException();
         const created = await this.repository.createPayment(manager, {
-          gymId: validGymId,
+          libraryId: validLibraryId,
           branchId: dto.branchId.toLowerCase(),
           memberId: dto.memberId.toLowerCase(),
           couponId: dto.couponId?.toLowerCase() ?? null,
@@ -100,14 +100,14 @@ export class AdminFinancePaymentsService {
     }
   }
 
-  async reversePayment(gymId: string | undefined, paymentId: string, branchId?: string): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async reversePayment(libraryId: string | undefined, paymentId: string, branchId?: string): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(paymentId, 'paymentId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const updated = await this.repository.reversePayment(manager, validGymId, validId, validBranchId);
+        const updated = await this.repository.reversePayment(manager, validLibraryId, validId, validBranchId);
         if (!updated) throw new AdminFinancePaymentsNotFoundException();
         return { success: true, message: 'ADMIN.FINANCE_PAYMENT_REVERSED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
       });

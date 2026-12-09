@@ -47,20 +47,20 @@ export class AdminCommunicationComplaintsService {
   }
 
   async listComplaints(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
     status?: string,
     priority?: string,
     escalated?: string,
   ): Promise<ApiSuccess<AdminCommunicationComplaintDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const escalatedFlag = escalated === 'true' ? true : escalated === 'false' ? false : undefined;
     const ds = this.assertDb();
     try {
       const items = await this.repository.listComplaints(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validBranchId,
         status?.trim() || undefined,
         priority?.trim() || undefined,
@@ -73,8 +73,8 @@ export class AdminCommunicationComplaintsService {
     }
   }
 
-  async createComplaint(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminCommunicationComplaintDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createComplaint(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminCommunicationComplaintDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminCommunicationComplaintsValidationException('Invalid complaint payload');
     }
@@ -91,7 +91,7 @@ export class AdminCommunicationComplaintsService {
     const ds = this.assertDb();
     try {
       const created = await this.repository.createComplaint(ds.manager, {
-        gymId: validGymId,
+        libraryId: validLibraryId,
         branchId: dto.branchId.toLowerCase(),
         memberId: dto.memberId?.toLowerCase() ?? null,
         anonymous: Boolean(dto.anonymous),
@@ -110,12 +110,12 @@ export class AdminCommunicationComplaintsService {
   }
 
   async updateStatus(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     rawInput: unknown,
     branchId?: string,
   ): Promise<ApiSuccess<AdminCommunicationComplaintDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
@@ -129,7 +129,7 @@ export class AdminCommunicationComplaintsService {
     try {
       const updated = await this.repository.updateStatus(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validId,
         {
           status: dto.status,

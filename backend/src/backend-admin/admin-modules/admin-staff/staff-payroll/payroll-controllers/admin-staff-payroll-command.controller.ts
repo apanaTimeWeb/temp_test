@@ -33,12 +33,12 @@ export class AdminStaffPayrollCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   createPayroll(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminStaffPayrollCreateDto,
   ): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createPayroll(gymId, payload);
+    return this.service.createPayroll(libraryId, payload);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -50,9 +50,9 @@ export class AdminStaffPayrollCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   disbursePayroll(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminStaffPayrollDisburseDto,
   ): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
-    return this.service.disbursePayroll(gymId, body, tenantContext?.branchId);
+    return this.service.disbursePayroll(libraryId, body, tenantContext?.branchId);
   }
 }

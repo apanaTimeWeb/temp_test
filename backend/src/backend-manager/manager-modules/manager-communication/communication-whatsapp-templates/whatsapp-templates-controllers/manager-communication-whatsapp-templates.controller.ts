@@ -32,10 +32,10 @@ export class ManagerCommunicationWhatsappTemplatesQueryController {
   @ApiOperation({ summary: 'List WhatsApp message templates configured for branch' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listTemplates(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerWhatsappTemplatesQueryDto,
   ): Promise<ApiSuccess<ManagerWhatsappTemplateDomain[]>> {
-    return this.service.listTemplates(gymId, query);
+    return this.service.listTemplates(libraryId, query);
   }
 
   @Get(':id/preview')
@@ -44,10 +44,10 @@ export class ManagerCommunicationWhatsappTemplatesQueryController {
   @ApiOperation({ summary: 'Render a WhatsApp template preview with sample or custom variables' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   previewTemplate(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Query() query: ManagerWhatsappTemplatePreviewQueryDto,
   ): Promise<ApiSuccess<ManagerWhatsappTemplatePreviewDomain>> {
-    return this.service.previewTemplate(gymId, id, query);
+    return this.service.previewTemplate(libraryId, id, query);
   }
 }

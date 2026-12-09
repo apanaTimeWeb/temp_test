@@ -26,10 +26,10 @@ export class ManagerFinanceTrustScoresQueryController {
   @ApiOperation({ summary: 'List member trust scores and reliability badges' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listTrustScores(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerTrustScoresQueryDto,
   ): Promise<ApiSuccess<ManagerFinanceTrustScoreDomain[]>> {
-    return this.service.listTrustScores(gymId, query);
+    return this.service.listTrustScores(libraryId, query);
   }
 
   @Get('export-csv')
@@ -38,10 +38,10 @@ export class ManagerFinanceTrustScoresQueryController {
   @ApiOperation({ summary: 'Export member trust scores as CSV' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerTrustScoresQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(gymId, query);
+    return this.service.exportCsv(libraryId, query);
   }
 
   @Get(':smartId')
@@ -50,9 +50,9 @@ export class ManagerFinanceTrustScoresQueryController {
   @ApiOperation({ summary: 'Get trust score detail by smartId or member UUID' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getBySmartId(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('smartId') smartId: string,
   ): Promise<ApiSuccess<ManagerFinanceTrustScoreDomain>> {
-    return this.service.getBySmartId(gymId, smartId);
+    return this.service.getBySmartId(libraryId, smartId);
   }
 }

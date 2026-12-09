@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Pure domain model for enrolled library members (Rule 89).
 export interface AdminMembersDirectoryDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly masterUserId: string | null;
   readonly memberCode: string | null;

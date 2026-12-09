@@ -13,10 +13,10 @@ import { ManagerFinanceAutoSuspendNotFoundException } from '@/backend-manager/ma
 export class ManagerFinanceAutoSuspendRepository {
   async listQueue(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerAutoSuspendQueryDto,
   ): Promise<ManagerFinanceAutoSuspendItemDomain[]> {
-    const params: unknown[] = [gymId];
+    const params: unknown[] = [libraryId];
     let branchFilter = '';
     if (query.branchId) {
       params.push(query.branchId);
@@ -45,7 +45,7 @@ export class ManagerFinanceAutoSuspendRepository {
         END AS reason
        FROM public.admin_members m
        LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.deleted_at IS NULL
-      WHERE m.gym_id = $1::uuid AND m.deleted_at IS NULL${branchFilter}${statusFilter}
+      WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL${branchFilter}${statusFilter}
       ORDER BY m.due_fee_minor DESC, m.consecutive_absent_days DESC`,
       params,
     )) as ManagerFinanceAutoSuspendItemDomain[];
@@ -55,7 +55,7 @@ export class ManagerFinanceAutoSuspendRepository {
 
   private async getMemberItem(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
   ): Promise<ManagerFinanceAutoSuspendItemDomain> {
     const rows = (await manager.query(
@@ -69,8 +69,8 @@ export class ManagerFinanceAutoSuspendRepository {
         CASE WHEN m.status = 'SUSPENDED' THEN 'Suspended' ELSE 'Active' END AS reason
        FROM public.admin_members m
        LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.deleted_at IS NULL
-      WHERE m.gym_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL`,
-      [gymId, id],
+      WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL`,
+      [libraryId, id],
     )) as ManagerFinanceAutoSuspendItemDomain[];
 
     if (!rows[0]) throw new ManagerFinanceAutoSuspendNotFoundException('Member not found');
@@ -79,14 +79,14 @@ export class ManagerFinanceAutoSuspendRepository {
 
   async suspendMember(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     memberId: string,
   ): Promise<ManagerFinanceAutoSuspendItemDomain> {
     const memberRows = (await manager.query(
       `SELECT id, branch_id, seat_id FROM public.admin_members
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, memberId],
+      [libraryId, memberId],
     )) as Array<{ id: string; branch_id: string; seat_id: string | null }>;
 
     const member = memberRows[0];
@@ -94,9 +94,9 @@ export class ManagerFinanceAutoSuspendRepository {
 
     const ruleRows = (await manager.query(
       `SELECT release_seat_on_suspend FROM public.admin_auto_suspend_rules
-        WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
         LIMIT 1`,
-      [gymId, member.branch_id],
+      [libraryId, member.branch_id],
     )) as Array<{ release_seat_on_suspend: boolean }>;
 
     const shouldReleaseSeat = ruleRows[0]?.release_seat_on_suspend ?? false;
@@ -106,41 +106,41 @@ export class ManagerFinanceAutoSuspendRepository {
           SET status = 'SUSPENDED',
               seat_id = CASE WHEN $3 THEN NULL ELSE seat_id END,
               updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, memberId, shouldReleaseSeat],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, memberId, shouldReleaseSeat],
     );
 
     if (shouldReleaseSeat && member.seat_id) {
       await manager.query(
         `UPDATE public.admin_seats SET status = 'AVAILABLE', updated_at = NOW()
-          WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [gymId, member.seat_id],
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, member.seat_id],
       );
       await manager.query(
         `UPDATE public.manager_seat_allocation_history
             SET status = 'RELEASED', occupied_till = CURRENT_DATE, updated_at = NOW()
-          WHERE gym_id = $1::uuid AND member_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL`,
-        [gymId, memberId],
+          WHERE library_id = $1::uuid AND member_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL`,
+        [libraryId, memberId],
       );
     }
 
-    return this.getMemberItem(manager, gymId, memberId);
+    return this.getMemberItem(manager, libraryId, memberId);
   }
 
   async reinstateMember(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     memberId: string,
   ): Promise<ManagerFinanceAutoSuspendItemDomain> {
     const updated = (await manager.query(
       `UPDATE public.admin_members
           SET status = 'ACTIVE', consecutive_absent_days = 0, updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING id`,
-      [gymId, memberId],
+      [libraryId, memberId],
     )) as Array<{ id: string }>;
 
     if (!updated[0]) throw new ManagerFinanceAutoSuspendNotFoundException('Member not found');
-    return this.getMemberItem(manager, gymId, memberId);
+    return this.getMemberItem(manager, libraryId, memberId);
   }
 }

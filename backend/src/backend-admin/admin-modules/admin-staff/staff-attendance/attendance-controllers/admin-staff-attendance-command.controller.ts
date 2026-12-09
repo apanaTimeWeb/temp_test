@@ -39,13 +39,13 @@ export class AdminStaffAttendanceCommandController {
   @ApiOperation({ summary: 'Mark or update daily staff attendance' })
   @ApiHeader({ name: 'x-library-id', required: true })
   markAttendance(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminStaffAttendanceMarkDto,
   ): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.markAttendance(gymId, scopedBody);
+    return this.service.markAttendance(libraryId, scopedBody);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -56,10 +56,10 @@ export class AdminStaffAttendanceCommandController {
   @ApiOperation({ summary: 'Regularize a staff attendance entry with audit note' })
   @ApiHeader({ name: 'x-library-id', required: true })
   regularizeAttendance(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminStaffAttendanceRegularizeDto,
   ): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain>> {
-    return this.service.regularizeAttendance(gymId, body);
+    return this.service.regularizeAttendance(libraryId, body);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -70,13 +70,13 @@ export class AdminStaffAttendanceCommandController {
   @ApiOperation({ summary: 'Assign weekly shift roster slot for staff member' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createRosterSlot(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminStaffRosterUpsertDto,
   ): Promise<ApiSuccess<AdminStaffRosterSlotDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createRosterSlot(gymId, scopedBody);
+    return this.service.createRosterSlot(libraryId, scopedBody);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -87,13 +87,13 @@ export class AdminStaffAttendanceCommandController {
   @ApiOperation({ summary: 'Submit a staff leave request' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createLeaveRequest(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminStaffLeaveCreateDto,
   ): Promise<ApiSuccess<AdminStaffLeaveRequestDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createLeaveRequest(gymId, scopedBody);
+    return this.service.createLeaveRequest(libraryId, scopedBody);
   }
 
   @Patch('leaves/:id/decision')
@@ -103,11 +103,11 @@ export class AdminStaffAttendanceCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   decideLeaveRequest(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
     @Body() body: AdminStaffLeaveDecisionDto,
   ): Promise<ApiSuccess<AdminStaffLeaveRequestDomain>> {
-    return this.service.decideLeaveRequest(gymId, id, body, tenantContext?.branchId);
+    return this.service.decideLeaveRequest(libraryId, id, body, tenantContext?.branchId);
   }
 }

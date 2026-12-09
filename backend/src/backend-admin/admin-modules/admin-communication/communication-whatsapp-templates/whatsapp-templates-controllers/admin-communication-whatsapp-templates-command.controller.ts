@@ -32,10 +32,10 @@ export class AdminCommunicationWhatsappTemplatesCommandController {
   @ApiOperation({ summary: 'Create a customizable WhatsApp template' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createTemplate(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminCommunicationWhatsappTemplateCreateDto,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain>> {
-    return this.service.createTemplate(gymId, body);
+    return this.service.createTemplate(libraryId, body);
   }
 
   @Patch(':id')
@@ -45,11 +45,11 @@ export class AdminCommunicationWhatsappTemplatesCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateTemplate(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminCommunicationWhatsappTemplateUpdateDto,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain>> {
-    return this.service.updateTemplate(gymId, id, body);
+    return this.service.updateTemplate(libraryId, id, body);
   }
 
   @Delete(':id')
@@ -59,9 +59,9 @@ export class AdminCommunicationWhatsappTemplatesCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteTemplate(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
-    return this.service.deleteTemplate(gymId, id);
+    return this.service.deleteTemplate(libraryId, id);
   }
 }

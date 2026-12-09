@@ -40,7 +40,7 @@ export class AdminSettingsBranchResponseDto {
   declare id: string;
 
   @ApiProperty({ format: 'uuid' })
-  declare gymId: string;
+  declare libraryId: string;
 
   @ApiProperty({ format: 'uuid' })
   declare branchId: string;

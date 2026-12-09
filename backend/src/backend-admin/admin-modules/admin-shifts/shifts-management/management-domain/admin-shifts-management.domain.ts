@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Pure domain model for branch operating shifts (Rule 89).
 export interface AdminShiftsManagementDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly name: string;
   readonly startTime: string;

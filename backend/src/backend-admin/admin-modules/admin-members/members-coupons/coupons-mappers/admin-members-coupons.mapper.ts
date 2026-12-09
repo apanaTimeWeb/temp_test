@@ -4,7 +4,7 @@ import type { AdminMembersCouponDomain } from '@/backend-admin/admin-modules/adm
 
 export interface AdminCouponDbRow {
   readonly id: string;
-  readonly gym_id: string;
+  readonly library_id: string;
   readonly code: string;
   readonly discount_type: 'FLAT' | 'PERCENT';
   readonly discount_value: number;
@@ -22,7 +22,7 @@ export class AdminMembersCouponsMapper {
   toDomain(row: AdminCouponDbRow): AdminMembersCouponDomain {
     return {
       id: row.id,
-      gymId: row.gym_id,
+      libraryId: row.library_id,
       code: row.code,
       discountType: row.discount_type,
       discountValue: Number(row.discount_value),

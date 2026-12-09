@@ -19,12 +19,12 @@ import { type AdminStaffPayrollSqlRow, mapAdminPayrollRowToDomain } from '@/back
 export class AdminStaffPayrollRepository {
   async listPayrolls(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
     payrollMonth?: string,
     status?: string,
   ): Promise<AdminStaffPayrollDomain[]> {
-    const params: unknown[] = [gymId];
+    const params: unknown[] = [libraryId];
     let sql = `
       SELECT p.*,
              b.name AS branch_name,
@@ -34,7 +34,7 @@ export class AdminStaffPayrollRepository {
         FROM public.admin_staff_payrolls p
         LEFT JOIN public.branches b ON b.id = p.branch_id AND b.deleted_at IS NULL
         LEFT JOIN public.admin_staff s ON s.id = p.staff_id AND s.deleted_at IS NULL
-       WHERE p.gym_id = $1::uuid AND p.deleted_at IS NULL
+       WHERE p.library_id = $1::uuid AND p.deleted_at IS NULL
     `;
     if (branchId) {
       params.push(branchId);
@@ -54,7 +54,7 @@ export class AdminStaffPayrollRepository {
     return rows.map(mapAdminPayrollRowToDomain);
   }
 
-  async getSlipById(manager: EntityManager, gymId: string, id: string, branchId?: string): Promise<AdminStaffPayrollDomain> {
+  async getSlipById(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<AdminStaffPayrollDomain> {
     const rows = (await manager.query(
       `SELECT p.*,
               b.name AS branch_name,
@@ -64,8 +64,8 @@ export class AdminStaffPayrollRepository {
          FROM public.admin_staff_payrolls p
          LEFT JOIN public.branches b ON b.id = p.branch_id AND b.deleted_at IS NULL
          LEFT JOIN public.admin_staff s ON s.id = p.staff_id AND s.deleted_at IS NULL
-        WHERE p.gym_id = $1::uuid AND p.id = $2::uuid AND ($3::uuid IS NULL OR p.branch_id = $3::uuid) AND p.deleted_at IS NULL`,
-      [gymId, id, branchId ?? null],
+        WHERE p.library_id = $1::uuid AND p.id = $2::uuid AND ($3::uuid IS NULL OR p.branch_id = $3::uuid) AND p.deleted_at IS NULL`,
+      [libraryId, id, branchId ?? null],
     )) as AdminStaffPayrollSqlRow[];
     if (rows.length === 0) throw new AdminStaffPayrollNotFoundException();
     return mapAdminPayrollRowToDomain(rows[0]!);
@@ -74,7 +74,7 @@ export class AdminStaffPayrollRepository {
   async createPayroll(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       branchId: string;
       staffId: string;
       payrollMonth: string;
@@ -88,16 +88,16 @@ export class AdminStaffPayrollRepository {
     },
   ): Promise<AdminStaffPayrollDomain> {
     const staffCheck = (await manager.query(
-      `SELECT id FROM public.admin_staff WHERE id = $1::uuid AND gym_id = $2::uuid AND branch_id = $3::uuid AND deleted_at IS NULL`,
-      [input.staffId, input.gymId, input.branchId],
+      `SELECT id FROM public.admin_staff WHERE id = $1::uuid AND library_id = $2::uuid AND branch_id = $3::uuid AND deleted_at IS NULL`,
+      [input.staffId, input.libraryId, input.branchId],
     )) as Array<{ id: string }>;
     if (staffCheck.length === 0) {
-      throw new AdminStaffPayrollValidationException('Referenced staffId does not belong to branchId/gymId');
+      throw new AdminStaffPayrollValidationException('Referenced staffId does not belong to branchId/libraryId');
     }
 
     const dup = (await manager.query(
-      `SELECT id FROM public.admin_staff_payrolls WHERE gym_id = $1::uuid AND staff_id = $2::uuid AND payroll_month = $3 AND deleted_at IS NULL`,
-      [input.gymId, input.staffId, input.payrollMonth],
+      `SELECT id FROM public.admin_staff_payrolls WHERE library_id = $1::uuid AND staff_id = $2::uuid AND payroll_month = $3 AND deleted_at IS NULL`,
+      [input.libraryId, input.staffId, input.payrollMonth],
     )) as Array<{ id: string }>;
     if (dup.length > 0) {
       throw new AdminStaffPayrollConflictException('Payroll already exists for this staff member and month');
@@ -105,7 +105,7 @@ export class AdminStaffPayrollRepository {
 
     const rows = (await manager.query(
       `INSERT INTO public.admin_staff_payrolls (
-        gym_id, branch_id, staff_id, payroll_month,
+        library_id, branch_id, staff_id, payroll_month,
         gross_amount_minor, allowances_minor, deductions_minor, advance_salary_deduction_minor, net_amount_minor,
         currency, status, attendance_stats
       ) VALUES (
@@ -114,7 +114,7 @@ export class AdminStaffPayrollRepository {
         $10, 'PENDING', $11::jsonb
       ) RETURNING *`,
       [
-        input.gymId,
+        input.libraryId,
         input.branchId,
         input.staffId,
         input.payrollMonth,
@@ -132,7 +132,7 @@ export class AdminStaffPayrollRepository {
 
   async disbursePayroll(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     payrollId: string,
     paymentMethod: string,
     transactionRef: string | null,
@@ -141,9 +141,9 @@ export class AdminStaffPayrollRepository {
     const existing = extractReturningRows(await manager.query(
       `SELECT status, net_amount_minor::text AS net_amount_minor, currency
        FROM public.admin_staff_payrolls
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
        FOR UPDATE`,
-      [gymId, payrollId, branchId ?? null],
+      [libraryId, payrollId, branchId ?? null],
     )) as Array<{ status: string; net_amount_minor: string; currency: string }>;
     if (existing.length === 0) throw new AdminStaffPayrollNotFoundException();
     if (existing[0]!.status === 'DISBURSED') {
@@ -158,9 +158,9 @@ export class AdminStaffPayrollRepository {
               disbursed_at = NOW(),
               updated_at = NOW(),
               revision = revision + 1
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND ($5::uuid IS NULL OR branch_id = $5::uuid) AND status = 'PENDING' AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($5::uuid IS NULL OR branch_id = $5::uuid) AND status = 'PENDING' AND deleted_at IS NULL
         RETURNING *`,
-      [gymId, payrollId, paymentMethod, transactionRef, branchId ?? null],
+      [libraryId, payrollId, paymentMethod, transactionRef, branchId ?? null],
     )) as AdminStaffPayrollSqlRow[];
     if (rows.length === 0) throw new AdminStaffPayrollConflictException('Payroll has already been disbursed');
 
@@ -169,11 +169,11 @@ export class AdminStaffPayrollRepository {
       const journalId = randomUUID();
       await manager.query(
         `INSERT INTO public.ledger_entries
-          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+          (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
          VALUES
           ($1::uuid, $2::uuid, $3::uuid, 'STAFF_PAYROLL_EXPENSE', 'DEBIT', $4::bigint, $5),
           ($6::uuid, $2::uuid, $3::uuid, 'CASH_RECEIPTS', 'CREDIT', $4::bigint, $5)`,
-        [randomUUID(), gymId, journalId, netMinor.toString(), existing[0]!.currency || 'INR', randomUUID()],
+        [randomUUID(), libraryId, journalId, netMinor.toString(), existing[0]!.currency || 'INR', randomUUID()],
       );
     }
     return mapAdminPayrollRowToDomain(rows[0]!);

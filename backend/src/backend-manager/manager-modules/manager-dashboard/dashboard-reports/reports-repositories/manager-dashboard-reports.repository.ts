@@ -18,12 +18,12 @@ import type { SummaryCountsRow, ShiftOccupancyRow, GrowthRow, AttendanceTrendRow
 export class ManagerDashboardReportsRepository extends ManagerDashboardReportsRepositoryBase {
   async getReports(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     range: ManagerDashboardReportRange,
     branchId?: string,
   ): Promise<ManagerDashboardReportsDomain> {
     const startExpr = this.getStartDateExpr(range);
-    const params: unknown[] = [gymId];
+    const params: unknown[] = [libraryId];
     let branchFilter = '';
     let branchFilterAliasM = '';
     let branchFilterAliasSh = '';

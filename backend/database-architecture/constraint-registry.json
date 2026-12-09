@@ -219,9 +219,9 @@
       "foreignKeys": [],
       "unique": [
         {
-          "name": "UQ_branches_gym_id_code",
+          "name": "UQ_branches_library_id_code",
           "columns": [
-            "gym_id",
+            "library_id",
             "code"
           ],
           "semantics": "REVIEW active partial uniqueness vs permanent uniqueness; NULL semantics pending"
@@ -260,7 +260,7 @@
           "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
           "constraintName": "FK_branch_manager_assignments_branches_branch_id",
           "status": "NOT_VERIFIED",
-          "additionalGuard": "Composite tenant-consistency constraint (gym_id,branch_id) must be validated before DDL."
+          "additionalGuard": "Composite tenant-consistency constraint (library_id,branch_id) must be validated before DDL."
         }
       ],
       "unique": [],

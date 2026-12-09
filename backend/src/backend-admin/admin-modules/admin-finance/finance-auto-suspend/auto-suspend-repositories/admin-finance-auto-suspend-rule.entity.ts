@@ -7,7 +7,7 @@ import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entit
  * TENANT_DB schema for branch auto-suspend thresholds (overdue fee days & consecutive absence).
  */
 @Entity('admin_auto_suspend_rules')
-@Unique('UQ_adm_auto_susp_gym_branch', ['gymId', 'branchId'])
+@Unique('UQ_adm_auto_susp_gym_branch', ['libraryId', 'branchId'])
 @Check('CHK_adm_auto_susp_days', 'overdue_grace_days >= 0 AND max_consecutive_absent_days >= 1')
 export class AdminFinanceAutoSuspendRuleEntity extends BaseBranchScopedEntity {
   @Column({ name: 'enabled', type: 'boolean', default: false, comment: 'Whether auto-suspend job is active.' })

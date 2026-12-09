@@ -4,7 +4,7 @@ import type { AdminFinancePaymentDomain } from '@/backend-admin/admin-modules/ad
 
 export interface AdminPaymentDbRow {
   readonly id: string;
-  readonly gym_id: string;
+  readonly library_id: string;
   readonly branch_id: string;
   readonly receipt_number: string;
   readonly member_id: string;
@@ -26,7 +26,7 @@ export class AdminFinancePaymentsMapper {
   toDomain(row: AdminPaymentDbRow): AdminFinancePaymentDomain {
     return {
       id: row.id,
-      gymId: row.gym_id,
+      libraryId: row.library_id,
       branchId: row.branch_id,
       receiptNumber: row.receipt_number,
       memberId: row.member_id,

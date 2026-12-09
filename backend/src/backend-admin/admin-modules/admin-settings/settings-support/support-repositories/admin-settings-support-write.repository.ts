@@ -19,7 +19,7 @@ export class AdminSettingsSupportWriteRepository {
   async createTicket(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       branchId: string;
       category: string;
       subject: string;
@@ -30,14 +30,14 @@ export class AdminSettingsSupportWriteRepository {
     const ticketCode = `SUP-${randomInt(10000, 99999)}`;
     const rows = (await manager.query(
       `INSERT INTO public.admin_support_tickets
-        (id, gym_id, branch_id, ticket_code, category, subject, description, priority, status, replies_count, revision)
+        (id, library_id, branch_id, ticket_code, category, subject, description, priority, status, replies_count, revision)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, 'OPEN', 0, 0)
-       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id,
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
                  ticket_code, category, subject, description, priority, status, replies_count,
                  superadmin_ticket_id::text AS superadmin_ticket_id, created_at`,
       [
         randomUUID(),
-        input.gymId,
+        input.libraryId,
         input.branchId,
         ticketCode,
         input.category,

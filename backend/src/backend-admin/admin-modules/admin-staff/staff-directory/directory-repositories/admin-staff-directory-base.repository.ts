@@ -20,17 +20,17 @@ import { type AdminStaffSqlRow, mapAdminStaffRowToDomain } from '@/backend-admin
 export abstract class AdminStaffDirectoryRepositoryBase {
   async listStaff(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
     status?: string,
     roleLabel?: string,
   ): Promise<AdminStaffDirectoryDomain[]> {
-    const params: unknown[] = [gymId];
+    const params: unknown[] = [libraryId];
     let sql = `
       SELECT s.*, b.name AS branch_name
         FROM public.admin_staff s
         LEFT JOIN public.branches b ON b.id = s.branch_id AND b.deleted_at IS NULL
-       WHERE s.gym_id = $1::uuid AND s.deleted_at IS NULL
+       WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL
     `;
     if (branchId) {
       params.push(branchId);
@@ -51,13 +51,13 @@ export abstract class AdminStaffDirectoryRepositoryBase {
   }
 
 
-  async getById(manager: EntityManager, gymId: string, id: string, branchId?: string): Promise<AdminStaffDirectoryDomain> {
+  async getById(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<AdminStaffDirectoryDomain> {
     const rows = (await manager.query(
       `SELECT s.*, b.name AS branch_name
          FROM public.admin_staff s
          LEFT JOIN public.branches b ON b.id = s.branch_id AND b.deleted_at IS NULL
-        WHERE s.gym_id = $1::uuid AND s.id = $2::uuid AND ($3::uuid IS NULL OR s.branch_id = $3::uuid) AND s.deleted_at IS NULL`,
-      [gymId, id, branchId ?? null],
+        WHERE s.library_id = $1::uuid AND s.id = $2::uuid AND ($3::uuid IS NULL OR s.branch_id = $3::uuid) AND s.deleted_at IS NULL`,
+      [libraryId, id, branchId ?? null],
     )) as AdminStaffSqlRow[];
     if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();
     return mapAdminStaffRowToDomain(rows[0]!);
@@ -67,7 +67,7 @@ export abstract class AdminStaffDirectoryRepositoryBase {
   async createStaff(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       branchId: string;
       masterUserId: string | null;
       branchManagerAssignmentId: string | null;
@@ -84,8 +84,8 @@ export abstract class AdminStaffDirectoryRepositoryBase {
     },
   ): Promise<AdminStaffDirectoryDomain> {
     const branchCheck = (await manager.query(
-      `SELECT id FROM public.branches WHERE id = $1::uuid AND gym_id = $2::uuid AND deleted_at IS NULL`,
-      [input.branchId, input.gymId],
+      `SELECT id FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL`,
+      [input.branchId, input.libraryId],
     )) as Array<{ id: string }>;
     if (branchCheck.length === 0) {
       throw new AdminStaffDirectoryValidationException('Referenced branchId does not exist for this gym');
@@ -93,9 +93,9 @@ export abstract class AdminStaffDirectoryRepositoryBase {
 
     const dup = (await manager.query(
       `SELECT id FROM public.admin_staff
-        WHERE gym_id = $1::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
           AND (LOWER(username) = LOWER($2) OR LOWER(email) = LOWER($3))`,
-      [input.gymId, input.username, input.email],
+      [input.libraryId, input.username, input.email],
     )) as Array<{ id: string }>;
     if (dup.length > 0) {
       throw new AdminStaffDirectoryConflictException('Username or email already exists for this gym');
@@ -103,7 +103,7 @@ export abstract class AdminStaffDirectoryRepositoryBase {
 
     const rows = (await manager.query(
       `INSERT INTO public.admin_staff (
-        gym_id, branch_id, master_user_id, branch_manager_assignment_id,
+        library_id, branch_id, master_user_id, branch_manager_assignment_id,
         staff_code, name, username, email, phone, role_label, status,
         base_salary_minor, currency, bank_details
       ) VALUES (
@@ -112,7 +112,7 @@ export abstract class AdminStaffDirectoryRepositoryBase {
         $12::bigint, $13, $14::jsonb
       ) RETURNING *`,
       [
-        input.gymId,
+        input.libraryId,
         input.branchId,
         input.masterUserId,
         input.branchManagerAssignmentId,

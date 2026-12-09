@@ -20,11 +20,11 @@ import { ManagerSettingsHelpSupportNotFoundException } from '@/backend-manager/m
 export class ManagerSettingsHelpSupportRepository {
   async listTickets(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerHelpSupportQueryDto,
   ): Promise<ManagerSupportTicketDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `gym_id = $1::uuid AND deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `library_id = $1::uuid AND deleted_at IS NULL`;
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND branch_id = $${params.length}::uuid`;
@@ -50,7 +50,7 @@ export class ManagerSettingsHelpSupportRepository {
 
   async getTicketById(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
   ): Promise<ManagerSupportTicketDomain> {
     const rows = (await manager.query(
@@ -59,8 +59,8 @@ export class ManagerSettingsHelpSupportRepository {
         category, subject, description, replies_count AS "repliesCount",
         priority, status, created_at::text AS "createdAt"
        FROM public.admin_support_tickets
-      WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, id],
+      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, id],
     )) as ManagerSupportTicketDomain[];
 
     if (!rows[0]) throw new ManagerSettingsHelpSupportNotFoundException('Support ticket not found');
@@ -69,7 +69,7 @@ export class ManagerSettingsHelpSupportRepository {
 
   async createTicket(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     dto: CreateManagerSupportTicketDto,
   ): Promise<ManagerSupportTicketDomain> {
     const id = randomUUID();
@@ -77,11 +77,11 @@ export class ManagerSettingsHelpSupportRepository {
 
     await manager.query(
       `INSERT INTO public.admin_support_tickets (
-        id, gym_id, branch_id, ticket_code, category, subject, description, replies_count, priority, status
+        id, library_id, branch_id, ticket_code, category, subject, description, replies_count, priority, status
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, 0, $8, 'OPEN')`,
       [
         id,
-        gymId,
+        libraryId,
         dto.branchId,
         ticketCode,
         dto.category.trim(),
@@ -91,22 +91,22 @@ export class ManagerSettingsHelpSupportRepository {
       ],
     );
 
-    return this.getTicketById(manager, gymId, id);
+    return this.getTicketById(manager, libraryId, id);
   }
 
   async listAnnouncements(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
   ): Promise<ManagerSupportAnnouncementDomain[]> {
-    const params: unknown[] = [gymId];
+    const params: unknown[] = [libraryId];
     const branchFilter = branchId ? ` AND branch_id = $2::uuid` : '';
     if (branchId) params.push(branchId);
 
     const rows = (await manager.query(
       `SELECT id, title, message, priority, created_at::text AS "createdAt"
          FROM public.admin_notices
-        WHERE gym_id = $1::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
           AND (valid_till IS NULL OR valid_till >= CURRENT_DATE)${branchFilter}
         ORDER BY created_at DESC
         LIMIT 20`,

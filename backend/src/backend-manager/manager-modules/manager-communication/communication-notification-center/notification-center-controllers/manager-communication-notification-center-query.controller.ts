@@ -27,9 +27,9 @@ export class ManagerCommunicationNotificationCenterQueryController {
   @ApiOperation({ summary: 'List branch notifications for manager' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listNotifications(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerNotificationCenterQueryDto,
   ): Promise<ApiSuccess<ManagerNotificationDomain[]>> {
-    return this.service.listNotifications(gymId, query.branchId);
+    return this.service.listNotifications(libraryId, query.branchId);
   }
 }

@@ -3,17 +3,17 @@
 export const SQL_QUERY_1 = `
       SELECT a.*, b.name AS branch_name
         FROM public.admin_assets a
-        LEFT JOIN public.branches b ON b.id = a.branch_id AND b.gym_id = a.gym_id AND b.deleted_at IS NULL
-       WHERE a.gym_id = $1::uuid AND a.deleted_at IS NULL
+        LEFT JOIN public.branches b ON b.id = a.branch_id AND b.library_id = a.library_id AND b.deleted_at IS NULL
+       WHERE a.library_id = $1::uuid AND a.deleted_at IS NULL
     `;
 
 export const SQL_QUERY_2 = `SELECT a.*, b.name AS branch_name
          FROM public.admin_assets a
-         LEFT JOIN public.branches b ON b.id = a.branch_id AND b.gym_id = a.gym_id AND b.deleted_at IS NULL
-        WHERE a.gym_id = $1::uuid AND a.id = $2::uuid AND ($3::uuid IS NULL OR a.branch_id = $3::uuid) AND a.deleted_at IS NULL`;
+         LEFT JOIN public.branches b ON b.id = a.branch_id AND b.library_id = a.library_id AND b.deleted_at IS NULL
+        WHERE a.library_id = $1::uuid AND a.id = $2::uuid AND ($3::uuid IS NULL OR a.branch_id = $3::uuid) AND a.deleted_at IS NULL`;
 
 export const SQL_QUERY_3 = `INSERT INTO public.admin_assets (
-        gym_id, branch_id, asset_code, name, category, location_within_branch,
+        library_id, branch_id, asset_code, name, category, location_within_branch,
         purchase_date, purchase_cost_minor, current_book_value_minor, currency,
         vendor_name, vendor_contact, warranty_expiry_date, amc_status,
         amc_vendor_name, amc_vendor_contact, amc_expiry_date,

@@ -1,7 +1,7 @@
 import { InternalServerErrorException } from '@nestjs/common';
 // RESPONSIBILITY: Pure assignment history; userId is a logical global reference.
 export interface BranchManagerAssignment {
-  id:string;gymId:string;branchId:string;userId:string;startsAt:Date;endsAt:Date|null;reason:string|null;
+  id:string;libraryId:string;branchId:string;userId:string;startsAt:Date;endsAt:Date|null;reason:string|null;
   createdAt:Date;updatedAt:Date;deletedAt:Date|null;
 }
 export function validateAssignmentInterval(start:Date,end:Date|null):void {

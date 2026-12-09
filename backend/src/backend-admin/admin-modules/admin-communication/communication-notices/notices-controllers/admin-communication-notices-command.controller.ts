@@ -29,13 +29,13 @@ export class AdminCommunicationNoticesCommandController {
   @ApiOperation({ summary: 'Create and broadcast a notice to members' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createNotice(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminCommunicationNoticeCreateDto,
   ): Promise<ApiSuccess<AdminCommunicationNoticeDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createNotice(gymId, scopedBody);
+    return this.service.createNotice(libraryId, scopedBody);
   }
 
   @Delete(':id')
@@ -45,10 +45,10 @@ export class AdminCommunicationNoticesCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteNotice(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
-    return this.service.deleteNotice(gymId, id, tenantContext?.branchId);
+    return this.service.deleteNotice(libraryId, id, tenantContext?.branchId);
   }
 }

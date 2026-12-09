@@ -48,14 +48,14 @@ export class ManagerAssetsMaintenanceService {
   }
 
   async listLogs(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerAssetsMaintenanceQueryDto,
   ): Promise<ApiSuccess<ManagerAssetMaintenanceDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listLogs(ds.manager, validGymId, query);
+      const data = await this.repository.listLogs(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.ASSET_MAINTENANCE_LISTED',
@@ -70,14 +70,14 @@ export class ManagerAssetsMaintenanceService {
   }
 
   async exportCsv(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerAssetsMaintenanceQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listLogs(ds.manager, validGymId, query);
+      const rows = await this.repository.listLogs(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Asset Code', 'Asset Name', 'Issue', 'Reported Date', 'Vendor', 'Cost', 'Status'].join(',');
       const lines = rows.map((r) =>
@@ -109,14 +109,14 @@ export class ManagerAssetsMaintenanceService {
   }
 
   async createLog(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: CreateManagerAssetMaintenanceDto,
   ): Promise<ApiSuccess<ManagerAssetMaintenanceDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.createLog(em, validGymId, dto));
+      const data = await ds.transaction((em) => this.repository.createLog(em, validLibraryId, dto));
       return {
         success: true,
         message: 'MANAGER.ASSET_MAINTENANCE_LOGGED',
@@ -131,16 +131,16 @@ export class ManagerAssetsMaintenanceService {
   }
 
   async updateStatus(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     dto: UpdateManagerAssetMaintenanceStatusDto,
   ): Promise<ApiSuccess<ManagerAssetMaintenanceDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.updateStatus(em, validGymId, validId, dto));
+      const data = await ds.transaction((em) => this.repository.updateStatus(em, validLibraryId, validId, dto));
       return {
         success: true,
         message: 'MANAGER.ASSET_MAINTENANCE_UPDATED',

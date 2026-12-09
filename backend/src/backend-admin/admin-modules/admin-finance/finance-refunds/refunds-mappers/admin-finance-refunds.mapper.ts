@@ -4,7 +4,7 @@ import type { AdminFinanceRefundDomain } from '@/backend-admin/admin-modules/adm
 
 export interface AdminRefundDbRow {
   readonly id: string;
-  readonly gym_id: string;
+  readonly library_id: string;
   readonly branch_id: string;
   readonly member_id: string;
   readonly payment_id: string | null;
@@ -28,7 +28,7 @@ export class AdminFinanceRefundsMapper {
   toDomain(row: AdminRefundDbRow): AdminFinanceRefundDomain {
     return {
       id: row.id,
-      gymId: row.gym_id,
+      libraryId: row.library_id,
       branchId: row.branch_id,
       memberId: row.member_id,
       paymentId: row.payment_id,

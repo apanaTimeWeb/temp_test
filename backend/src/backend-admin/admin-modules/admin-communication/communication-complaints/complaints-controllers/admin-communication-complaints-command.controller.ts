@@ -32,13 +32,13 @@ export class AdminCommunicationComplaintsCommandController {
   @ApiOperation({ summary: 'Submit a new member complaint (supports anonymous)' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createComplaint(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminCommunicationComplaintCreateDto,
   ): Promise<ApiSuccess<AdminCommunicationComplaintDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createComplaint(gymId, scopedBody);
+    return this.service.createComplaint(libraryId, scopedBody);
   }
 
   @Patch(':id/status')
@@ -48,11 +48,11 @@ export class AdminCommunicationComplaintsCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateStatus(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
     @Body() body: AdminCommunicationComplaintUpdateStatusDto,
   ): Promise<ApiSuccess<AdminCommunicationComplaintDomain>> {
-    return this.service.updateStatus(gymId, id, body, tenantContext?.branchId);
+    return this.service.updateStatus(libraryId, id, body, tenantContext?.branchId);
   }
 }

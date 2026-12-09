@@ -34,8 +34,8 @@ export class TenantSchemaMigrationRunner {
  private async fresh(record:Readonly<TenantRecord>):Promise<void>{invariant(sameRecord(record,await this.registry.get(record.libraryId)),'TENANT.MIGRATION.REGISTRY_CHANGED');}
  private async identity(source:MigrationSource,r:Readonly<TenantRecord>):Promise<void>{
   invariant(source.isInitialized&&source.options.type==='postgres'&&source.options.database===r.databaseIdentifier,fail);
-  const evidence=one(await source.query("SELECT current_database() AS db,current_setting('library.tenant_database',true) AS tenant_db,current_setting('library.master_database',true) AS master_db,current_setting('library.tenant_id',true) AS gym_id"));
-  invariant(field(evidence,'db')===r.databaseIdentifier&&field(evidence,'tenant_db')===r.databaseIdentifier&&field(evidence,'master_db')===this.master&&field(evidence,'gym_id')===r.libraryId,fail);
+  const evidence=one(await source.query("SELECT current_database() AS db,current_setting('library.tenant_database',true) AS tenant_db,current_setting('library.master_database',true) AS master_db,current_setting('library.tenant_id',true) AS library_id"));
+  invariant(field(evidence,'db')===r.databaseIdentifier&&field(evidence,'tenant_db')===r.databaseIdentifier&&field(evidence,'master_db')===this.master&&field(evidence,'library_id')===r.libraryId,fail);
   invariant(Array.isArray(source.migrations)&&equal(source.migrations.map(m=>m.name??''),this.expected.migrations),fail);
  }
  private async history(source:MigrationSource):Promise<readonly string[]>{

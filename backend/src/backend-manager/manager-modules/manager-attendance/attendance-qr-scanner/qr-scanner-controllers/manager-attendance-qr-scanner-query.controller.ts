@@ -30,9 +30,9 @@ export class ManagerAttendanceQrScannerQueryController {
   @ApiOperation({ summary: 'List today recent QR check-in/check-out scans' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listRecentScans(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerQrScannerRecentQueryDto,
   ): Promise<ApiSuccess<ManagerQrScanResultDomain[]>> {
-    return this.service.listRecentScans(gymId, query.branchId);
+    return this.service.listRecentScans(libraryId, query.branchId);
   }
 }

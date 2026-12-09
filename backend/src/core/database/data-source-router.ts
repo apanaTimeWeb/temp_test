@@ -57,7 +57,7 @@ export class DataSourceRouter<S extends ManagedDataSource> {
     const c=this.context.current();
     invariant(!this.closing,'DATABASE.ROUTER.CLOSING');
     // Registry I/O may itself lease the master pool. Never await it under the pool mutex.
-    const r=await this.registry.active(c.gymId);
+    const r=await this.registry.active(c.libraryId);
     invariant(c.expiresAtMs>Date.now()&&r.databaseIdentifier===c.databaseIdentifier&&r.revision===c.registryRevision,'TENANT.REGISTRY.CONTEXT_STALE');
     const e=await this.serial(async()=>{
       invariant(!this.closing,'DATABASE.ROUTER.CLOSING');await this.evict();
@@ -66,16 +66,16 @@ export class DataSourceRouter<S extends ManagedDataSource> {
       if(!entry){
         if(this.tenantPoolBudget.available<=0)await this.evictLeastRecentlyUsed();
         invariant(this.tenantPoolBudget.available>0,'DATABASE.POOL.CAPACITY');
-        entry=await this.open(r.databaseIdentifier,'TENANT_DB');entry.owner=c.gymId;this.tenants.set(r.databaseIdentifier,entry);
+        entry=await this.open(r.databaseIdentifier,'TENANT_DB');entry.owner=c.libraryId;this.tenants.set(r.databaseIdentifier,entry);
       }
-      invariant(entry.owner===c.gymId,'TENANT.REGISTRY.DATABASE_COLLISION');
+      invariant(entry.owner===c.libraryId,'TENANT.REGISTRY.DATABASE_COLLISION');
       invariant(!this.unhealthy(entry),'DATABASE.SOURCE.IDENTITY_MISMATCH');
       invariant(this.context.current()===c,'AUTH.TENANT.CONTEXT_REQUIRED');entry.leases++;return entry;
     });
     return this.lease(e,async source=>{
       // Opening a connection can take time. Recheck after all acquisition awaits.
       invariant(this.context.current()===c,'AUTH.TENANT.CONTEXT_REQUIRED');
-      const fresh=await this.registry.active(c.gymId);
+      const fresh=await this.registry.active(c.libraryId);
       invariant(fresh.databaseIdentifier===c.databaseIdentifier&&fresh.revision===c.registryRevision,'TENANT.REGISTRY.CONTEXT_STALE');
       invariant(this.context.current()===c,'AUTH.TENANT.CONTEXT_REQUIRED');
       invariant(source.databaseIdentifier===c.databaseIdentifier&&!this.unhealthy(e),'DATABASE.SOURCE.IDENTITY_MISMATCH');

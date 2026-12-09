@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Pure domain model for member blacklist records (Rule 89).
 export interface AdminMembersBlacklistDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly memberId: string | null;
   readonly branchId: string | null;
   readonly studentName: string;

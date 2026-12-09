@@ -7,7 +7,7 @@ import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entit
  * TENANT_DB schema for recurring weekly staff shift roster slots.
  */
 @Entity('admin_staff_roster_slots')
-@Index('IDX_adm_stf_ros_gym_branch', ['gymId', 'branchId'])
+@Index('IDX_adm_stf_ros_gym_branch', ['libraryId', 'branchId'])
 export class AdminStaffAttendanceRosterSlotEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'staff_id', type: 'uuid', comment: 'Assigned staff member FK.' })

@@ -18,8 +18,8 @@ export enum AdminCouponStatus {
  * TENANT_DB schema for member fee discount coupons.
  */
 @Entity('admin_coupons')
-@Unique('UQ_adm_coupons_gym_code', ['gymId', 'code'])
-@Index('IDX_adm_coupons_gym_status', ['gymId', 'status'])
+@Unique('UQ_adm_coupons_gym_code', ['libraryId', 'code'])
+@Index('IDX_adm_coupons_gym_status', ['libraryId', 'status'])
 @Check('CHK_adm_coupons_val_pos', 'discount_value > 0')
 @Check('CHK_adm_coupons_uses_nonneg', 'used_count >= 0 AND max_uses > 0')
 export class AdminMembersCouponsCouponEntity extends BaseTenantEntity {

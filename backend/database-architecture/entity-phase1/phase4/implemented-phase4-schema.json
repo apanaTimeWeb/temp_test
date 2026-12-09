@@ -247,7 +247,7 @@
           "nullable": true
         },
         {
-          "name": "gym_id",
+          "name": "library_id",
           "type": "uuid",
           "nullable": false
         },
@@ -325,17 +325,17 @@
       "unique": [
         {
           "cols": [
-            "gym_id",
+            "library_id",
             "code"
           ],
-          "name": "UQ_branches_gym_id_code"
+          "name": "UQ_branches_library_id_code"
         },
         {
           "cols": [
-            "gym_id",
+            "library_id",
             "id"
           ],
-          "name": "UQ_branches_gym_id_id"
+          "name": "UQ_branches_library_id_id"
         }
       ],
       "checks": [
@@ -367,17 +367,17 @@
       "indexes": [
         {
           "cols": [
-            "gym_id",
+            "library_id",
             "status"
           ],
-          "name": "IDX_branches_gym_id_status"
+          "name": "IDX_branches_library_id_status"
         },
         {
           "cols": [
-            "gym_id",
+            "library_id",
             "created_at"
           ],
-          "name": "IDX_branches_gym_id_created_at"
+          "name": "IDX_branches_library_id_created_at"
         }
       ],
       "partial": [],
@@ -385,7 +385,7 @@
       "logicalRefs": [
         {
           "cols": [
-            "gym_id"
+            "library_id"
           ],
           "target": "libraries.id"
         }
@@ -423,7 +423,7 @@
           "nullable": true
         },
         {
-          "name": "gym_id",
+          "name": "library_id",
           "type": "uuid",
           "nullable": false
         },
@@ -467,11 +467,11 @@
       "indexes": [
         {
           "cols": [
-            "gym_id",
+            "library_id",
             "branch_id",
             "starts_at"
           ],
-          "name": "IDX_branch_manager_assignments_gym_id_branch_id_starts_at"
+          "name": "IDX_branch_manager_assignments_library_id_branch_id_starts_at"
         },
         {
           "cols": [
@@ -481,16 +481,16 @@
         },
         {
           "cols": [
-            "gym_id",
+            "library_id",
             "user_id"
           ],
-          "name": "IDX_branch_manager_assignments_gym_id_user_id"
+          "name": "IDX_branch_manager_assignments_library_id_user_id"
         }
       ],
       "partial": [
         {
           "cols": [
-            "gym_id",
+            "library_id",
             "branch_id"
           ],
           "name": "UQ_branch_manager_assignments_active",
@@ -500,24 +500,24 @@
       "fks": [
         {
           "cols": [
-            "gym_id",
+            "library_id",
             "branch_id"
           ],
           "target": "branches",
           "targetCols": [
-            "gym_id",
+            "library_id",
             "id"
           ],
           "targetClass": "SuperadminBranchesOverviewBranchEntity",
           "nullable": false,
           "prop": "branchRelation",
-          "name": "FK_branch_manager_assignments_branches_gym_id_branch_id"
+          "name": "FK_branch_manager_assignments_branches_library_id_branch_id"
         }
       ],
       "logicalRefs": [
         {
           "cols": [
-            "gym_id"
+            "library_id"
           ],
           "target": "libraries.id"
         },

@@ -23,18 +23,18 @@ import {
 export class AdminCommunicationNotificationCenterRepository {
   async listNotifications(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
     category?: string,
     priority?: string,
     unreadOnly?: boolean,
   ): Promise<AdminCommunicationNotificationDomain[]> {
-    const params: unknown[] = [gymId];
+    const params: unknown[] = [libraryId];
     let sql = `
       SELECT n.*, b.name AS branch_name
         FROM public.admin_notifications n
-        LEFT JOIN public.branches b ON b.id = n.branch_id AND b.gym_id = n.gym_id AND b.deleted_at IS NULL
-       WHERE n.gym_id = $1::uuid AND n.deleted_at IS NULL
+        LEFT JOIN public.branches b ON b.id = n.branch_id AND b.library_id = n.library_id AND b.deleted_at IS NULL
+       WHERE n.library_id = $1::uuid AND n.deleted_at IS NULL
     `;
     if (branchId) {
       params.push(branchId);
@@ -60,7 +60,7 @@ export class AdminCommunicationNotificationCenterRepository {
   async createNotification(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       branchId: string;
       title: string;
       message: string;
@@ -71,8 +71,8 @@ export class AdminCommunicationNotificationCenterRepository {
     },
   ): Promise<AdminCommunicationNotificationDomain> {
     const branchCheck = (await manager.query(
-      `SELECT id FROM public.branches WHERE id = $1::uuid AND gym_id = $2::uuid AND deleted_at IS NULL`,
-      [input.branchId, input.gymId],
+      `SELECT id FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL`,
+      [input.branchId, input.libraryId],
     )) as Array<{ id: string }>;
     if (branchCheck.length === 0) {
       throw new AdminNotificationCenterValidationException('Referenced branchId does not exist for this gym');
@@ -80,11 +80,11 @@ export class AdminCommunicationNotificationCenterRepository {
 
     const rows = (await manager.query(
       `INSERT INTO public.admin_notifications (
-        gym_id, branch_id, title, message, category, priority, icon, action_link, is_read
+        library_id, branch_id, title, message, category, priority, icon, action_link, is_read
       ) VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, false)
       RETURNING *`,
       [
-        input.gymId,
+        input.libraryId,
         input.branchId,
         input.title,
         input.message,
@@ -97,20 +97,20 @@ export class AdminCommunicationNotificationCenterRepository {
     return mapAdminNotificationRow(rows[0]!);
   }
 
-  async markRead(manager: EntityManager, gymId: string, id: string, branchId?: string): Promise<AdminCommunicationNotificationDomain> {
+  async markRead(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<AdminCommunicationNotificationDomain> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_notifications
           SET is_read = true, updated_at = NOW(), revision = revision + 1
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
         RETURNING *`,
-      [gymId, id, branchId ?? null],
+      [libraryId, id, branchId ?? null],
     )) as AdminNotificationSqlRow[];
     if (rows.length === 0) throw new AdminNotificationCenterNotFoundException();
     return mapAdminNotificationRow(rows[0]!);
   }
 
-  async markAllRead(manager: EntityManager, gymId: string, branchId?: string): Promise<{ updatedCount: number }> {
-    const params: unknown[] = [gymId];
+  async markAllRead(manager: EntityManager, libraryId: string, branchId?: string): Promise<{ updatedCount: number }> {
+    const params: unknown[] = [libraryId];
     let branchFilter = '';
     if (branchId) {
       params.push(branchId);
@@ -119,7 +119,7 @@ export class AdminCommunicationNotificationCenterRepository {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_notifications
           SET is_read = true, updated_at = NOW(), revision = revision + 1
-        WHERE gym_id = $1::uuid AND is_read = false AND deleted_at IS NULL${branchFilter}
+        WHERE library_id = $1::uuid AND is_read = false AND deleted_at IS NULL${branchFilter}
         RETURNING id`,
       params,
     )) as Array<{ id: string }>;

@@ -31,10 +31,10 @@ export class ManagerAssetsRegisterQueryController {
   @ApiOperation({ summary: 'List branch assets in register' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listAssets(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerAssetsRegisterQueryDto,
   ): Promise<ApiSuccess<ManagerAssetRegisterDomain[]>> {
-    return this.service.listAssets(gymId, query);
+    return this.service.listAssets(libraryId, query);
   }
 
   @Get('export-csv')
@@ -43,9 +43,9 @@ export class ManagerAssetsRegisterQueryController {
   @ApiOperation({ summary: 'Export branch asset register as CSV' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerAssetsRegisterQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(gymId, query);
+    return this.service.exportCsv(libraryId, query);
   }
 }

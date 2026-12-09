@@ -36,13 +36,13 @@ export class AdminAssetsRegisterCommandController {
   @ApiOperation({ summary: 'Register a new branch asset' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createAsset(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminAssetsRegisterCreateDto,
   ): Promise<ApiSuccess<AdminAssetDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createAsset(gymId, scopedBody);
+    return this.service.createAsset(libraryId, scopedBody);
   }
 
   @Patch(':id')
@@ -52,12 +52,12 @@ export class AdminAssetsRegisterCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateAsset(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
     @Body() body: AdminAssetsRegisterUpdateDto,
   ): Promise<ApiSuccess<AdminAssetDomain>> {
-    return this.service.updateAsset(gymId, id, body, tenantContext?.branchId);
+    return this.service.updateAsset(libraryId, id, body, tenantContext?.branchId);
   }
 
   @Patch(':id/amc')
@@ -67,12 +67,12 @@ export class AdminAssetsRegisterCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateAmc(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
     @Body() body: AdminAssetsRegisterUpdateAmcDto,
   ): Promise<ApiSuccess<AdminAssetDomain>> {
-    return this.service.updateAmc(gymId, id, body, tenantContext?.branchId);
+    return this.service.updateAmc(libraryId, id, body, tenantContext?.branchId);
   }
 
   @Delete(':id')
@@ -82,10 +82,10 @@ export class AdminAssetsRegisterCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteAsset(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
-    return this.service.deleteAsset(gymId, id, tenantContext?.branchId);
+    return this.service.deleteAsset(libraryId, id, tenantContext?.branchId);
   }
 }

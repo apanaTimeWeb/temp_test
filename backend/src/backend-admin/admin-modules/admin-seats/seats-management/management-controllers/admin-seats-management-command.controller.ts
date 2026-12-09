@@ -31,13 +31,13 @@ export class AdminSeatsManagementCommandController {
   @ApiOperation({ summary: 'Create a physical seat in a branch' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createSeat(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminSeatsCreateRequestDto,
   ): Promise<ApiSuccess<AdminSeatsManagementDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createSeat(gymId, scopedBody);
+    return this.service.createSeat(libraryId, scopedBody);
   }
 
   @Patch(':id')
@@ -47,12 +47,12 @@ export class AdminSeatsManagementCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateSeat(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
     @Body() body: AdminSeatsUpdateRequestDto,
   ): Promise<ApiSuccess<AdminSeatsManagementDomain>> {
-    return this.service.updateSeat(gymId, id, body, tenantContext?.branchId);
+    return this.service.updateSeat(libraryId, id, body, tenantContext?.branchId);
   }
 
   @Delete(':id')
@@ -62,10 +62,10 @@ export class AdminSeatsManagementCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteSeat(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
-    return this.service.deleteSeat(gymId, id, tenantContext?.branchId);
+    return this.service.deleteSeat(libraryId, id, tenantContext?.branchId);
   }
 }

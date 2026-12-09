@@ -8,7 +8,7 @@ import { AdminFinanceReferralsPayoutVoucherEntity } from '@/backend-admin/admin-
  * TENANT_DB schema for member referral bonus balances.
  */
 @Entity('admin_referrals')
-@Index('IDX_adm_refr_gym_member', ['gymId', 'referrerMemberId'])
+@Index('IDX_adm_refr_gym_member', ['libraryId', 'referrerMemberId'])
 @Check('CHK_adm_refr_bal_nonneg', 'bonus_earned_minor >= 0 AND redeemed_minor >= 0 AND balance_minor >= 0')
 export class AdminFinanceReferralsReferralEntity extends BaseBranchScopedEntity {
 

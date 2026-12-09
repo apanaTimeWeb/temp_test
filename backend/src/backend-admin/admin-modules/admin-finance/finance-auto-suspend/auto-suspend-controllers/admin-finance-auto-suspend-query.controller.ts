@@ -30,11 +30,11 @@ export class AdminFinanceAutoSuspendQueryController {
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async listRules(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @Query('branchId') branchId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminFinanceAutoSuspendRuleDomain[]> | unknown> {
-    const res = await this.service.listRules(gymId, resolveAuthorizedBranchId(tenantContext, branchId));
+    const res = await this.service.listRules(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
     return format === 'rag' ? mapAdminFinanceAutoSuspendListToRag(res.data) : res;
   }
 }

@@ -27,13 +27,13 @@ export class AdminShiftsGapQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'format', required: false })
   async getShiftGaps(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminShiftsGapItemDomain[]> | unknown> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.getShiftGaps(gymId, authorizedBranchId);
+    const res = await this.service.getShiftGaps(libraryId, authorizedBranchId);
     if (format === 'rag') {
       return mapAdminShiftsGapListToRag(res.data);
     }

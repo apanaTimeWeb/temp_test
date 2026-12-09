@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Pure domain model for tenant membership plans (Rule 89).
 export interface AdminMembersPlanDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly name: string;
   readonly priceMinor: string;
   readonly currency: string;

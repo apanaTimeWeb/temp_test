@@ -27,8 +27,8 @@ interface OverviewSqlRow {
  */
 @Injectable()
 export class AdminDashboardOverviewRepository {
-  async getOverview(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminDashboardOverviewDomain> {
-    const params: unknown[] = [gymId];
+  async getOverview(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminDashboardOverviewDomain> {
+    const params: unknown[] = [libraryId];
     let branchFilter = '';
     if (branchId) {
       params.push(branchId);
@@ -37,21 +37,21 @@ export class AdminDashboardOverviewRepository {
 
     const rows = (await manager.query(
       `SELECT
-        (SELECT COUNT(*)::int FROM public.admin_members WHERE gym_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS total_members,
-        (SELECT COUNT(*)::int FROM public.admin_members WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'${branchFilter}) AS active_members,
-        (SELECT COUNT(*)::int FROM public.admin_members WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status = 'EXPIRING_SOON'${branchFilter}) AS expiring_members,
-        (SELECT COUNT(*)::int FROM public.admin_seats WHERE gym_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS total_seats,
-        (SELECT COUNT(*)::int FROM public.admin_seats WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status IN ('OCCUPIED', 'EXPIRING')${branchFilter}) AS occupied_seats,
-        (SELECT COUNT(*)::int FROM public.admin_seats WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status = 'FREE'${branchFilter}) AS free_seats,
-        (SELECT COUNT(*)::int FROM public.admin_seats WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status IN ('MAINTENANCE', 'BROKEN')${branchFilter}) AS maintenance_seats,
-        (SELECT COUNT(*)::int FROM public.admin_lockers WHERE gym_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS total_lockers,
-        (SELECT COUNT(*)::int FROM public.admin_lockers WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status = 'OCCUPIED'${branchFilter}) AS occupied_lockers,
-        (SELECT COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0)::text FROM public.admin_payments WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status IN ('PAID', 'SUCCESS', 'VERIFIED', 'SETTLED') AND date_trunc('month', payment_date) = date_trunc('month', CURRENT_DATE)${branchFilter}) AS monthly_revenue_minor,
-        (SELECT COALESCE(SUM(amount_minor), 0)::text FROM public.admin_expenses WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status <> 'REJECTED' AND date_trunc('month', expense_date) = date_trunc('month', CURRENT_DATE)${branchFilter}) AS monthly_expense_minor,
-        (SELECT COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0)::text FROM public.admin_payments WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status IN ('PENDING', 'OVERDUE')${branchFilter}) AS pending_dues_minor,
-        (SELECT COUNT(*)::int FROM public.admin_complaints WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status <> 'RESOLVED'${branchFilter}) AS open_complaints,
-        (SELECT COUNT(*)::int FROM public.admin_enquiries WHERE gym_id = $1::uuid AND deleted_at IS NULL AND status IN ('NEW', 'FOLLOW_UP', 'TRIAL_BOOKED')${branchFilter}) AS open_enquiries,
-        (SELECT COUNT(*)::int FROM public.admin_notifications WHERE gym_id = $1::uuid AND deleted_at IS NULL AND is_read = false${branchFilter}) AS unread_notifications`,
+        (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS total_members,
+        (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'${branchFilter}) AS active_members,
+        (SELECT COUNT(*)::int FROM public.admin_members WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'EXPIRING_SOON'${branchFilter}) AS expiring_members,
+        (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS total_seats,
+        (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('OCCUPIED', 'EXPIRING')${branchFilter}) AS occupied_seats,
+        (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'FREE'${branchFilter}) AS free_seats,
+        (SELECT COUNT(*)::int FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('MAINTENANCE', 'BROKEN')${branchFilter}) AS maintenance_seats,
+        (SELECT COUNT(*)::int FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}) AS total_lockers,
+        (SELECT COUNT(*)::int FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'OCCUPIED'${branchFilter}) AS occupied_lockers,
+        (SELECT COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0)::text FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('PAID', 'SUCCESS', 'VERIFIED', 'SETTLED') AND date_trunc('month', payment_date) = date_trunc('month', CURRENT_DATE)${branchFilter}) AS monthly_revenue_minor,
+        (SELECT COALESCE(SUM(amount_minor), 0)::text FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL AND status <> 'REJECTED' AND date_trunc('month', expense_date) = date_trunc('month', CURRENT_DATE)${branchFilter}) AS monthly_expense_minor,
+        (SELECT COALESCE(SUM(amount_minor + COALESCE(late_fee_minor, 0)), 0)::text FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('PENDING', 'OVERDUE')${branchFilter}) AS pending_dues_minor,
+        (SELECT COUNT(*)::int FROM public.admin_complaints WHERE library_id = $1::uuid AND deleted_at IS NULL AND status <> 'RESOLVED'${branchFilter}) AS open_complaints,
+        (SELECT COUNT(*)::int FROM public.admin_enquiries WHERE library_id = $1::uuid AND deleted_at IS NULL AND status IN ('NEW', 'FOLLOW_UP', 'TRIAL_BOOKED')${branchFilter}) AS open_enquiries,
+        (SELECT COUNT(*)::int FROM public.admin_notifications WHERE library_id = $1::uuid AND deleted_at IS NULL AND is_read = false${branchFilter}) AS unread_notifications`,
       params,
     )) as OverviewSqlRow[];
 
@@ -74,7 +74,7 @@ export class AdminDashboardOverviewRepository {
     };
 
     return {
-      gymId,
+      libraryId,
       branchId: branchId ?? null,
       totalMembers: row.total_members,
       activeMembers: row.active_members,

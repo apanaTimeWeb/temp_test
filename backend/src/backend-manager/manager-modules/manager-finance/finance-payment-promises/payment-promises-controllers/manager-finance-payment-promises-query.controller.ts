@@ -31,10 +31,10 @@ export class ManagerFinancePaymentPromisesQueryController {
   @ApiOperation({ summary: 'List member payment promises (PTPs)' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listPromises(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerPaymentPromisesQueryDto,
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain[]>> {
-    return this.service.listPromises(gymId, query);
+    return this.service.listPromises(libraryId, query);
   }
 
   @Get('export-csv')
@@ -43,9 +43,9 @@ export class ManagerFinancePaymentPromisesQueryController {
   @ApiOperation({ summary: 'Export payment promises ledger as CSV' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerPaymentPromisesQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(gymId, query);
+    return this.service.exportCsv(libraryId, query);
   }
 }

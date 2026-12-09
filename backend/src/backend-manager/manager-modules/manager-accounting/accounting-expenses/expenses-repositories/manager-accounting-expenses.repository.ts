@@ -17,11 +17,11 @@ import { ManagerAccountingExpensesNotFoundException } from '@/backend-manager/ma
 export class ManagerAccountingExpensesRepository {
   async listExpenses(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerExpensesQueryDto,
   ): Promise<ManagerAccountingExpenseDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `gym_id = $1::uuid AND deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `library_id = $1::uuid AND deleted_at IS NULL`;
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND branch_id = $${params.length}::uuid`;
@@ -51,7 +51,7 @@ export class ManagerAccountingExpensesRepository {
 
   async createExpense(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     dto: CreateManagerExpenseDto,
   ): Promise<ManagerAccountingExpenseDomain> {
     const id = randomUUID();
@@ -59,7 +59,7 @@ export class ManagerAccountingExpensesRepository {
 
     await manager.query(
       `INSERT INTO public.admin_expenses (
-        id, gym_id, branch_id, expense_date, category_id, category_name,
+        id, library_id, branch_id, expense_date, category_id, category_name,
         description, amount_minor, currency, paid_by, mode, vendor_name,
         voucher_no, receipt_url, is_petty_cash_request, requested_by, status, notes
       ) VALUES (
@@ -69,7 +69,7 @@ export class ManagerAccountingExpensesRepository {
       )`,
       [
         id,
-        gymId,
+        libraryId,
         dto.branchId,
         expenseDate,
         dto.categoryId ?? null,
@@ -87,7 +87,7 @@ export class ManagerAccountingExpensesRepository {
       ],
     );
 
-    const list = await this.listExpenses(manager, gymId, { branchId: dto.branchId });
+    const list = await this.listExpenses(manager, libraryId, { branchId: dto.branchId });
     const created = list.find((e) => e.id === id);
     if (!created) throw new ManagerAccountingExpensesNotFoundException('Created expense not found');
     return created;
@@ -95,14 +95,14 @@ export class ManagerAccountingExpensesRepository {
 
   async softDeleteExpense(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
   ): Promise<{ id: string; deleted: boolean }> {
     const updated = (await manager.query(
       `UPDATE public.admin_expenses SET deleted_at = NOW(), updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING id`,
-      [gymId, id],
+      [libraryId, id],
     )) as Array<{ id: string }>;
 
     if (!updated[0]) throw new ManagerAccountingExpensesNotFoundException('Expense record not found');

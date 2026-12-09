@@ -32,9 +32,9 @@ export class ManagerSettingsSecurityCommandController {
   @ApiOperation({ summary: 'Update manager security policy preferences (MFA, session timeout)' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   updateSecurityPolicy(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: UpdateManagerSecurityPolicyDto,
   ): Promise<ApiSuccess<ManagerSettingsSecurityOverviewDomain>> {
-    return this.service.updateSecurityPolicy(gymId, dto);
+    return this.service.updateSecurityPolicy(libraryId, dto);
   }
 }

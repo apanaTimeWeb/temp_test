@@ -35,7 +35,7 @@ export class AdminCommunicationComplaintsQueryController {
   @ApiQuery({ name: 'escalated', required: false })
   @ApiQuery({ name: 'format', required: false })
   async listComplaints(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('status') status?: string,
@@ -44,7 +44,7 @@ export class AdminCommunicationComplaintsQueryController {
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminCommunicationComplaintDomain[]> | unknown> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listComplaints(gymId, authorizedBranchId, status, priority, escalated);
+    const res = await this.service.listComplaints(libraryId, authorizedBranchId, status, priority, escalated);
     if (format === 'rag') {
       return mapAdminCommunicationComplaintsListToRag(res.data);
     }

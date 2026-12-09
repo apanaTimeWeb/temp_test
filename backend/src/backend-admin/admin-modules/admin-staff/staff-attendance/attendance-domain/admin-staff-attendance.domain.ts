@@ -5,7 +5,7 @@ export type AdminStaffLeaveStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface AdminStaffAttendanceRecordDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly staffId: string;
   readonly staffName: string | null;
@@ -24,7 +24,7 @@ export interface AdminStaffAttendanceRecordDomain {
 
 export interface AdminStaffRosterSlotDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly staffId: string;
   readonly staffName: string | null;
@@ -37,7 +37,7 @@ export interface AdminStaffRosterSlotDomain {
 
 export interface AdminStaffLeaveRequestDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly staffId: string;
   readonly staffName: string | null;

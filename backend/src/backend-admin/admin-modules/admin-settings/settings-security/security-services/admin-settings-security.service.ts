@@ -52,14 +52,14 @@ export class AdminSettingsSecurityService {
     return this.dataSource;
   }
 
-  async getPolicy(gymId?: string): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async getPolicy(libraryId?: string): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
     try {
-      const existing = await this.readRepository.findPolicyByGymId(ds.manager, validGymId);
+      const existing = await this.readRepository.findPolicyByLibraryId(ds.manager, validLibraryId);
       const data: AdminSettingsSecurityPolicyDomain = existing ?? {
-        id: validGymId,
-        gymId: validGymId,
+        id: validLibraryId,
+        libraryId: validLibraryId,
         mfaRequired: false,
         sessionTimeoutMinutes: 60,
         maxFailedAttempts: 5,
@@ -80,10 +80,10 @@ export class AdminSettingsSecurityService {
   }
 
   async upsertPolicy(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     rawInput: unknown,
   ): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminSettingsSecurityValidationException('Invalid security policy payload');
     }
@@ -99,9 +99,9 @@ export class AdminSettingsSecurityService {
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const current = await this.readRepository.findPolicyByGymId(manager, validGymId);
+        const current = await this.readRepository.findPolicyByLibraryId(manager, validLibraryId);
         const saved = await this.writeRepository.upsertPolicy(manager, {
-          gymId: validGymId,
+          libraryId: validLibraryId,
           mfaRequired: dto.mfaRequired ?? dto.twoFactorRequired ?? current?.mfaRequired ?? false,
           sessionTimeoutMinutes: dto.sessionTimeoutMinutes ?? current?.sessionTimeoutMinutes ?? 60,
           maxFailedAttempts: dto.maxFailedAttempts ?? current?.maxFailedAttempts ?? 5,
@@ -122,14 +122,14 @@ export class AdminSettingsSecurityService {
   }
 
   async listFraudAlerts(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
   ): Promise<ApiSuccess<AdminSettingsSecurityFraudAlertDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const alerts = await this.readRepository.listFraudAlerts(ds.manager, validGymId, validBranchId);
+      const alerts = await this.readRepository.listFraudAlerts(ds.manager, validLibraryId, validBranchId);
       return {
         success: true,
         message: 'ADMIN.SETTINGS_SECURITY_FRAUD_ALERTS_LISTED',

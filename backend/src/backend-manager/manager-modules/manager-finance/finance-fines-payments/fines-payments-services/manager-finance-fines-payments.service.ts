@@ -48,14 +48,14 @@ export class ManagerFinanceFinesPaymentsService {
   }
 
   async listFines(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerFinesPaymentsQueryDto,
   ): Promise<ApiSuccess<ManagerFinanceFineDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listFines(ds.manager, validGymId, query);
+      const data = await this.repository.listFines(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.FINES_LISTED',
@@ -70,14 +70,14 @@ export class ManagerFinanceFinesPaymentsService {
   }
 
   async exportCsv(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerFinesPaymentsQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listFines(ds.manager, validGymId, query);
+      const rows = await this.repository.listFines(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Smart ID', 'Name', 'Fine Type', 'Amount', 'Waived', 'Days Overdue', 'Due Date', 'Status'].join(',');
       const lines = rows.map((r) =>
@@ -110,16 +110,16 @@ export class ManagerFinanceFinesPaymentsService {
   }
 
   async waiveFine(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     dto: WaiveManagerFineDto,
   ): Promise<ApiSuccess<ManagerFinanceFineDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.waiveFine(em, validGymId, validId, dto));
+      const data = await ds.transaction((em) => this.repository.waiveFine(em, validLibraryId, validId, dto));
       return {
         success: true,
         message: 'MANAGER.FINE_WAIVED',
@@ -134,16 +134,16 @@ export class ManagerFinanceFinesPaymentsService {
   }
 
   async collectFine(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     dto: CollectManagerFineDto,
   ): Promise<ApiSuccess<ManagerFinanceFineDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.collectFine(em, validGymId, validId, dto));
+      const data = await ds.transaction((em) => this.repository.collectFine(em, validLibraryId, validId, dto));
       return {
         success: true,
         message: 'MANAGER.FINE_COLLECTED',

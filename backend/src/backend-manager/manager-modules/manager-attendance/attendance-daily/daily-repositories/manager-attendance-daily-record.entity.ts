@@ -20,9 +20,9 @@ export enum ManagerAttendanceCheckInMethod {
  * TENANT_DB schema for daily member attendance logs, QR scans, overstay flags, and excused leaves.
  */
 @Entity('manager_member_attendances')
-@Unique('UQ_mgr_mem_att_member_date', ['gymId', 'memberId', 'attendanceDate'])
-@Index('IDX_mgr_mem_att_gym_br_date', ['gymId', 'branchId', 'attendanceDate'])
-@Index('IDX_mgr_mem_att_status', ['gymId', 'branchId', 'status'])
+@Unique('UQ_mgr_mem_att_member_date', ['libraryId', 'memberId', 'attendanceDate'])
+@Index('IDX_mgr_mem_att_gym_br_date', ['libraryId', 'branchId', 'attendanceDate'])
+@Index('IDX_mgr_mem_att_status', ['libraryId', 'branchId', 'status'])
 @Check('CHK_mgr_mem_att_overstay_nn', 'overstay_minutes >= 0')
 export class ManagerAttendanceDailyRecordEntity extends BaseBranchScopedEntity {
 

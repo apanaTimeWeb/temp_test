@@ -50,14 +50,14 @@ export class ManagerCommunicationWhatsappTemplatesService {
   }
 
   async listTemplates(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerWhatsappTemplatesQueryDto,
   ): Promise<ApiSuccess<ManagerWhatsappTemplateDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listTemplates(ds.manager, validGymId, query);
+      const data = await this.repository.listTemplates(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.WHATSAPP_TEMPLATES_LISTED',
@@ -72,16 +72,16 @@ export class ManagerCommunicationWhatsappTemplatesService {
   }
 
   async previewTemplate(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     query: ManagerWhatsappTemplatePreviewQueryDto,
   ): Promise<ApiSuccess<ManagerWhatsappTemplatePreviewDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.previewTemplate(ds.manager, validGymId, validId, query);
+      const data = await this.repository.previewTemplate(ds.manager, validLibraryId, validId, query);
       return {
         success: true,
         message: 'MANAGER.WHATSAPP_TEMPLATE_PREVIEWED',

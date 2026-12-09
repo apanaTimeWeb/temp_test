@@ -23,17 +23,17 @@ import {
 export class AdminCommunicationWhatsappLogsRepository {
   async listLogs(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
     status?: string,
     messageType?: string,
   ): Promise<AdminCommunicationWhatsappLogDomain[]> {
-    const params: unknown[] = [gymId];
+    const params: unknown[] = [libraryId];
     let sql = `
       SELECT l.*, b.name AS branch_name
         FROM public.admin_whatsapp_logs l
-        LEFT JOIN public.branches b ON b.id = l.branch_id AND b.gym_id = l.gym_id AND b.deleted_at IS NULL
-       WHERE l.gym_id = $1::uuid AND l.deleted_at IS NULL
+        LEFT JOIN public.branches b ON b.id = l.branch_id AND b.library_id = l.library_id AND b.deleted_at IS NULL
+       WHERE l.library_id = $1::uuid AND l.deleted_at IS NULL
     `;
     if (branchId) {
       params.push(branchId);
@@ -56,7 +56,7 @@ export class AdminCommunicationWhatsappLogsRepository {
   async createLog(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       branchId: string;
       memberId: string | null;
       templateId: string | null;
@@ -69,8 +69,8 @@ export class AdminCommunicationWhatsappLogsRepository {
     },
   ): Promise<AdminCommunicationWhatsappLogDomain> {
     const branchCheck = (await manager.query(
-      `SELECT id FROM public.branches WHERE id = $1::uuid AND gym_id = $2::uuid AND deleted_at IS NULL`,
-      [input.branchId, input.gymId],
+      `SELECT id FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL`,
+      [input.branchId, input.libraryId],
     )) as Array<{ id: string }>;
     if (branchCheck.length === 0) {
       throw new AdminWhatsappLogsValidationException('Referenced branchId does not exist for this gym');
@@ -78,14 +78,14 @@ export class AdminCommunicationWhatsappLogsRepository {
 
     const rows = (await manager.query(
       `INSERT INTO public.admin_whatsapp_logs (
-        gym_id, branch_id, member_id, template_id, recipient_phone,
+        library_id, branch_id, member_id, template_id, recipient_phone,
         status, message_type, dispatch_mode, message_content, provider_message_id
       ) VALUES (
         $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5,
         $6, $7, $8, $9, $10
       ) RETURNING *`,
       [
-        input.gymId,
+        input.libraryId,
         input.branchId,
         input.memberId,
         input.templateId,
@@ -102,7 +102,7 @@ export class AdminCommunicationWhatsappLogsRepository {
 
   async updateStatus(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
     status: AdminWhatsappDeliveryStatusType,
     errorMessage?: string | null,
@@ -116,9 +116,9 @@ export class AdminCommunicationWhatsappLogsRepository {
               provider_message_id = COALESCE($5, provider_message_id),
               updated_at = NOW(),
               revision = revision + 1
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND ($6::uuid IS NULL OR branch_id = $6::uuid) AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($6::uuid IS NULL OR branch_id = $6::uuid) AND deleted_at IS NULL
         RETURNING *`,
-      [gymId, id, status, errorMessage ?? null, providerMessageId ?? null, branchId ?? null],
+      [libraryId, id, status, errorMessage ?? null, providerMessageId ?? null, branchId ?? null],
     )) as AdminWhatsappLogSqlRow[];
     if (rows.length === 0) throw new AdminWhatsappLogsNotFoundException();
     return mapAdminWhatsappLogRow(rows[0]!);

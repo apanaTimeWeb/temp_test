@@ -50,12 +50,12 @@ export class AdminSettingsSupportService {
     return this.dataSource;
   }
 
-  async listTickets(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminSettingsSupportTicketDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listTickets(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminSettingsSupportTicketDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const items = await this.readRepository.listByGymId(ds.manager, validGymId, validBranchId);
+      const items = await this.readRepository.listByLibraryId(ds.manager, validLibraryId, validBranchId);
       return {
         success: true,
         message: 'ADMIN.SETTINGS_SUPPORT_LISTED',
@@ -69,13 +69,13 @@ export class AdminSettingsSupportService {
     }
   }
 
-  async getTicket(gymId: string | undefined, ticketId: string, branchId?: string): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async getTicket(libraryId: string | undefined, ticketId: string, branchId?: string): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validTicketId = this.assertUuid(ticketId, 'ticketId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const item = await this.readRepository.findById(ds.manager, validGymId, validTicketId, validBranchId);
+      const item = await this.readRepository.findById(ds.manager, validLibraryId, validTicketId, validBranchId);
       if (!item) throw new AdminSettingsSupportNotFoundException();
       return {
         success: true,
@@ -91,10 +91,10 @@ export class AdminSettingsSupportService {
   }
 
   async createTicket(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     rawInput: unknown,
   ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminSettingsSupportValidationException('Invalid support ticket payload');
     }
@@ -114,11 +114,11 @@ export class AdminSettingsSupportService {
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const branchOk = await this.readRepository.branchExists(manager, validGymId, dto.branchId.toLowerCase());
+        const branchOk = await this.readRepository.branchExists(manager, validLibraryId, dto.branchId.toLowerCase());
         if (!branchOk) throw new AdminSettingsSupportNotFoundException();
 
         const created = await this.writeRepository.createTicket(manager, {
-          gymId: validGymId,
+          libraryId: validLibraryId,
           branchId: dto.branchId.toLowerCase(),
           category: dto.category,
           subject: dto.subject.trim(),

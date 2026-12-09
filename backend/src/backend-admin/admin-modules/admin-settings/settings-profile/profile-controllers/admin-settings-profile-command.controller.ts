@@ -29,9 +29,9 @@ export class AdminSettingsProfileCommandController {
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Tenant library UUID' })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsProfileResponseDto })
   updateProfile(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminSettingsProfileUpdateRequestDto,
   ): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
-    return this.service.updateProfile(gymId, body);
+    return this.service.updateProfile(libraryId, body);
   }
 }

@@ -32,9 +32,9 @@ export class ManagerMembersGroupAdmissionCommandController {
   @ApiOperation({ summary: 'Create a group admission batch with seat allocation and enrolled members' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   createGroupAdmission(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: CreateManagerGroupAdmissionDto,
   ): Promise<ApiSuccess<ManagerGroupAdmissionDomain>> {
-    return this.service.createGroupAdmission(gymId, dto);
+    return this.service.createGroupAdmission(libraryId, dto);
   }
 }

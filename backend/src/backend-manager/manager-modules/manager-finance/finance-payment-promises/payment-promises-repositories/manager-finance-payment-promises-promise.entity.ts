@@ -14,8 +14,8 @@ export enum ManagerPaymentPromiseStatus {
  * TENANT_DB schema for member fee payment promise commitments & reschedules.
  */
 @Entity('manager_payment_promises')
-@Index('IDX_mgr_ptp_gym_br_status', ['gymId', 'branchId', 'status'])
-@Index('IDX_mgr_ptp_member', ['gymId', 'memberId'])
+@Index('IDX_mgr_ptp_gym_br_status', ['libraryId', 'branchId', 'status'])
+@Index('IDX_mgr_ptp_member', ['libraryId', 'memberId'])
 @Check('CHK_mgr_ptp_amt_pos', 'promised_amount_minor > 0 AND times_changed >= 0')
 export class ManagerFinancePaymentPromisesPromiseEntity extends BaseBranchScopedEntity {
 

@@ -15,22 +15,22 @@ export class AdminShiftsManagementReadRepository {
   /**
    * [Scope: TENANT_DB] Lists active shifts for tenant (optionally filtered by branchId).
    */
-  async listByGymId(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminShiftsManagementDomain[]> {
+  async listByLibraryId(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminShiftsManagementDomain[]> {
     const rows = (await manager.query(
       branchId
-        ? `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, name, start_time, end_time,
+        ? `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, name, start_time, end_time,
                   monthly_price_minor::text AS monthly_fee_minor, currency, capacity,
                   CASE WHEN active THEN 'ACTIVE' ELSE 'INACTIVE' END AS status, created_at
            FROM public.admin_shifts
-           WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+           WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
            ORDER BY start_time ASC, name ASC`
-        : `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, name, start_time, end_time,
+        : `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, name, start_time, end_time,
                   monthly_price_minor::text AS monthly_fee_minor, currency, capacity,
                   CASE WHEN active THEN 'ACTIVE' ELSE 'INACTIVE' END AS status, created_at
            FROM public.admin_shifts
-           WHERE gym_id = $1::uuid AND deleted_at IS NULL
+           WHERE library_id = $1::uuid AND deleted_at IS NULL
            ORDER BY start_time ASC, name ASC`,
-      branchId ? [gymId, branchId] : [gymId],
+      branchId ? [libraryId, branchId] : [libraryId],
     )) as AdminShiftDbRow[];
 
     return rows.map((r) => this.mapper.toDomain(r));
@@ -39,10 +39,10 @@ export class AdminShiftsManagementReadRepository {
   /**
    * [Scope: TENANT_DB] Checks if branch exists for tenant.
    */
-  async branchExists(manager: EntityManager, gymId: string, branchId: string): Promise<boolean> {
+  async branchExists(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
     const rows = (await manager.query(
-      `SELECT id::text AS id FROM public.branches WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
-      [gymId, branchId],
+      `SELECT id::text AS id FROM public.branches WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, branchId],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
   }

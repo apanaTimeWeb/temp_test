@@ -17,18 +17,18 @@ export class AdminFinancePaymentsRepository {
   /**
    * [Scope: TENANT_DB] Lists payments for tenant/branch.
    */
-  async listByGymId(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminFinancePaymentDomain[]> {
+  async listByLibraryId(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminFinancePaymentDomain[]> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, receipt_number,
+      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, receipt_number,
               member_id::text AS member_id, coupon_id::text AS coupon_id, payment_date::text AS payment_date,
               amount_minor::text AS amount_minor, late_fee_minor::text AS late_fee_minor, currency,
               mode, txn_id, received_by, status, remark, created_at
        FROM public.admin_payments
-       WHERE gym_id = $1::uuid
+       WHERE library_id = $1::uuid
          AND ($2::uuid IS NULL OR branch_id = $2::uuid)
          AND deleted_at IS NULL
        ORDER BY payment_date DESC, created_at DESC LIMIT 500`,
-      [gymId, branchId ?? null],
+      [libraryId, branchId ?? null],
     )) as AdminPaymentDbRow[];
     return rows.map((r) => this.mapper.toDomain(r));
   }
@@ -36,11 +36,11 @@ export class AdminFinancePaymentsRepository {
   /**
    * [Scope: TENANT_DB] Verifies member belongs to tenant & branch.
    */
-  async memberExists(manager: EntityManager, gymId: string, branchId: string, memberId: string): Promise<boolean> {
+  async memberExists(manager: EntityManager, libraryId: string, branchId: string, memberId: string): Promise<boolean> {
     const rows = (await manager.query(
       `SELECT id::text AS id FROM public.admin_members
-       WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
-      [gymId, branchId, memberId],
+       WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, branchId, memberId],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
   }
@@ -51,7 +51,7 @@ export class AdminFinancePaymentsRepository {
   async createPayment(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       branchId: string;
       memberId: string;
       couponId: string | null;
@@ -68,17 +68,17 @@ export class AdminFinancePaymentsRepository {
     const receiptNumber = `REC-${new Date().getUTCFullYear()}-${randomInt(10000, 99999)}`;
     const rows = (await manager.query(
       `INSERT INTO public.admin_payments
-        (id, gym_id, branch_id, receipt_number, member_id, coupon_id, payment_date, amount_minor, late_fee_minor,
+        (id, library_id, branch_id, receipt_number, member_id, coupon_id, payment_date, amount_minor, late_fee_minor,
          currency, mode, txn_id, received_by, status, remark, revision)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::uuid, $7::date, $8::bigint, $9::bigint,
                $10, $11, $12, $13, 'PAID', $14, 0)
-       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, receipt_number,
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, receipt_number,
                  member_id::text AS member_id, coupon_id::text AS coupon_id, payment_date::text AS payment_date,
                  amount_minor::text AS amount_minor, late_fee_minor::text AS late_fee_minor, currency,
                  mode, txn_id, received_by, status, remark, created_at`,
       [
         randomUUID(),
-        input.gymId,
+        input.libraryId,
         input.branchId,
         receiptNumber,
         input.memberId,
@@ -103,17 +103,17 @@ export class AdminFinancePaymentsRepository {
            fee_status = CASE WHEN GREATEST(0, due_fee_minor - $3::bigint) = 0 THEN 'PAID' ELSE 'DUE' END,
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [input.gymId, input.memberId, String(input.amountMinor)],
+       WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [input.libraryId, input.memberId, String(input.amountMinor)],
     );
 
     if (input.couponId) {
       const redeemed = extractReturningRows(await manager.query(
         `UPDATE public.admin_coupons
          SET used_count = used_count + 1, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-         WHERE gym_id = $1::uuid AND id = $2::uuid AND used_count < max_uses AND deleted_at IS NULL
+         WHERE library_id = $1::uuid AND id = $2::uuid AND used_count < max_uses AND deleted_at IS NULL
          RETURNING id`,
-        [input.gymId, input.couponId],
+        [input.libraryId, input.couponId],
       )) as Array<{ id: string }>;
       if (redeemed.length === 0) {
         throw new ConflictException('FINANCE.COUPON.REDEMPTION_FAILED');
@@ -125,11 +125,11 @@ export class AdminFinancePaymentsRepository {
       const journalId = randomUUID();
       await manager.query(
         `INSERT INTO public.ledger_entries
-          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+          (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
          VALUES
           ($1::uuid, $2::uuid, $3::uuid, 'CASH_RECEIPTS', 'DEBIT', $4::bigint, $5),
           ($6::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $4::bigint, $5)`,
-        [randomUUID(), input.gymId, journalId, totalMinor.toString(), input.currency, randomUUID()],
+        [randomUUID(), input.libraryId, journalId, totalMinor.toString(), input.currency, randomUUID()],
       );
     }
 
@@ -137,18 +137,18 @@ export class AdminFinancePaymentsRepository {
   }
 
   /**
-   * [Scope: TENANT_DB] Reverses a payment record scoped to gymId & branchId, compensates member balance & posts reversal journal.
+   * [Scope: TENANT_DB] Reverses a payment record scoped to libraryId & branchId, compensates member balance & posts reversal journal.
    */
-  async reversePayment(manager: EntityManager, gymId: string, paymentId: string, branchId?: string): Promise<AdminFinancePaymentDomain | null> {
+  async reversePayment(manager: EntityManager, libraryId: string, paymentId: string, branchId?: string): Promise<AdminFinancePaymentDomain | null> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_payments
        SET status = 'REVERSED', revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND status IN ('PAID', 'COMPLETED') AND deleted_at IS NULL
-       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, receipt_number,
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND status IN ('PAID', 'COMPLETED') AND deleted_at IS NULL
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, receipt_number,
                  member_id::text AS member_id, coupon_id::text AS coupon_id, payment_date::text AS payment_date,
                  amount_minor::text AS amount_minor, late_fee_minor::text AS late_fee_minor, currency,
                  mode, txn_id, received_by, status, remark, created_at`,
-      [gymId, paymentId, branchId ?? null],
+      [libraryId, paymentId, branchId ?? null],
     )) as AdminPaymentDbRow[];
     if (!rows[0]) return null;
 
@@ -160,8 +160,8 @@ export class AdminFinancePaymentsRepository {
            fee_status = 'DUE',
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, rev.member_id, String(rev.amount_minor)],
+       WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, rev.member_id, String(rev.amount_minor)],
     );
 
     const totalMinor = BigInt(rev.amount_minor) + BigInt(rev.late_fee_minor ?? '0');
@@ -169,11 +169,11 @@ export class AdminFinancePaymentsRepository {
       const journalId = randomUUID();
       await manager.query(
         `INSERT INTO public.ledger_entries
-          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+          (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
          VALUES
           ($1::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'DEBIT', $4::bigint, $5),
           ($6::uuid, $2::uuid, $3::uuid, 'CASH_RECEIPTS', 'CREDIT', $4::bigint, $5)`,
-        [randomUUID(), gymId, journalId, totalMinor.toString(), rev.currency, randomUUID()],
+        [randomUUID(), libraryId, journalId, totalMinor.toString(), rev.currency, randomUUID()],
       );
     }
 

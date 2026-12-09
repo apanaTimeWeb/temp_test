@@ -13,8 +13,8 @@ export enum ManagerAssetMaintenanceStatus {
  * TENANT_DB schema for branch equipment maintenance tickets & repair expenses.
  */
 @Entity('manager_asset_maintenance_logs')
-@Index('IDX_mgr_ast_mnt_gym_br_st', ['gymId', 'branchId', 'status'])
-@Index('IDX_mgr_ast_mnt_asset', ['gymId', 'assetId'])
+@Index('IDX_mgr_ast_mnt_gym_br_st', ['libraryId', 'branchId', 'status'])
+@Index('IDX_mgr_ast_mnt_asset', ['libraryId', 'assetId'])
 @Check('CHK_mgr_ast_mnt_cost_nn', 'cost_minor >= 0')
 export class ManagerAssetsMaintenanceLogEntity extends BaseBranchScopedEntity {
 

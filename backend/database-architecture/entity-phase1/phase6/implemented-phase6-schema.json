@@ -376,7 +376,7 @@
     },
     {
       "logical": "ledger_entries",
-      "reason": "R3 master proposal lacks mandatory gym_id; Rule39A tenant ledger and master SaaS ledger distinction unresolved"
+      "reason": "R3 master proposal lacks mandatory library_id; Rule39A tenant ledger and master SaaS ledger distinction unresolved"
     },
     {
       "logical": "payment_transaction_receipts",

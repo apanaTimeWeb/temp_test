@@ -26,9 +26,9 @@ export class ManagerSeatsHistoryQueryController {
   @ApiOperation({ summary: 'List historical seat allocation, transfer, and release records' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listHistory(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerSeatsHistoryQueryDto,
   ): Promise<ApiSuccess<ManagerSeatsHistoryRowDomain[]>> {
-    return this.service.listHistory(gymId, query);
+    return this.service.listHistory(libraryId, query);
   }
 }

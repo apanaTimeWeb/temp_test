@@ -33,10 +33,10 @@ export class ManagerAssetsMaintenanceCommandController {
   @ApiOperation({ summary: 'Report an asset issue and mark asset under maintenance' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   createLog(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: CreateManagerAssetMaintenanceDto,
   ): Promise<ApiSuccess<ManagerAssetMaintenanceDomain>> {
-    return this.service.createLog(gymId, dto);
+    return this.service.createLog(libraryId, dto);
   }
 
   @Patch(':id/status')
@@ -45,10 +45,10 @@ export class ManagerAssetsMaintenanceCommandController {
   @ApiOperation({ summary: 'Update maintenance log status, link expense, and restore asset to WORKING when completed' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   updateStatus(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() dto: UpdateManagerAssetMaintenanceStatusDto,
   ): Promise<ApiSuccess<ManagerAssetMaintenanceDomain>> {
-    return this.service.updateStatus(gymId, id, dto);
+    return this.service.updateStatus(libraryId, id, dto);
   }
 }

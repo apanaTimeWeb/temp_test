@@ -43,13 +43,13 @@ export class ManagerMembersGroupAdmissionService {
     return this.dataSource;
   }
 
-  async listGroups(gymId?: string, branchId?: string): Promise<ApiSuccess<ManagerGroupAdmissionDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listGroups(libraryId?: string, branchId?: string): Promise<ApiSuccess<ManagerGroupAdmissionDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listGroups(ds.manager, validGymId, validBranchId);
+      const data = await this.repository.listGroups(ds.manager, validLibraryId, validBranchId);
       return {
         success: true,
         message: 'MANAGER.GROUP_ADMISSIONS_LISTED',
@@ -63,13 +63,13 @@ export class ManagerMembersGroupAdmissionService {
     }
   }
 
-  async getGroupById(gymId: string | undefined, id: string): Promise<ApiSuccess<ManagerGroupAdmissionDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async getGroupById(libraryId: string | undefined, id: string): Promise<ApiSuccess<ManagerGroupAdmissionDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getGroupById(ds.manager, validGymId, validId);
+      const data = await this.repository.getGroupById(ds.manager, validLibraryId, validId);
       return {
         success: true,
         message: 'MANAGER.GROUP_ADMISSION_FETCHED',
@@ -84,14 +84,14 @@ export class ManagerMembersGroupAdmissionService {
   }
 
   async createGroupAdmission(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: CreateManagerGroupAdmissionDto,
   ): Promise<ApiSuccess<ManagerGroupAdmissionDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.createGroupAdmission(em, validGymId, dto));
+      const data = await ds.transaction((em) => this.repository.createGroupAdmission(em, validLibraryId, dto));
       return {
         success: true,
         message: 'MANAGER.GROUP_ADMISSION_CREATED',

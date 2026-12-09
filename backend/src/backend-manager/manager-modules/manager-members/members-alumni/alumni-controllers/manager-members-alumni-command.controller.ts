@@ -32,9 +32,9 @@ export class ManagerMembersAlumniCommandController {
   @ApiOperation({ summary: 'Archive an exiting member as alumni and release their seat allocation' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   createAlumniRecord(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: CreateManagerAlumniRecordDto,
   ): Promise<ApiSuccess<ManagerMembersAlumniDomain>> {
-    return this.service.createAlumniRecord(gymId, dto);
+    return this.service.createAlumniRecord(libraryId, dto);
   }
 }

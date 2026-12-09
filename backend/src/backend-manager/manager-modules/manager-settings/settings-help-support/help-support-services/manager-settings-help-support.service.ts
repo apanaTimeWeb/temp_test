@@ -51,14 +51,14 @@ export class ManagerSettingsHelpSupportService {
   }
 
   async listTickets(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerHelpSupportQueryDto,
   ): Promise<ApiSuccess<ManagerSupportTicketDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listTickets(ds.manager, validGymId, query);
+      const data = await this.repository.listTickets(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.SUPPORT_TICKETS_LISTED',
@@ -73,15 +73,15 @@ export class ManagerSettingsHelpSupportService {
   }
 
   async getTicketById(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
   ): Promise<ApiSuccess<ManagerSupportTicketDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getTicketById(ds.manager, validGymId, validId);
+      const data = await this.repository.getTicketById(ds.manager, validLibraryId, validId);
       return {
         success: true,
         message: 'MANAGER.SUPPORT_TICKET_LOADED',
@@ -96,14 +96,14 @@ export class ManagerSettingsHelpSupportService {
   }
 
   async createTicket(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: CreateManagerSupportTicketDto,
   ): Promise<ApiSuccess<ManagerSupportTicketDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.createTicket(em, validGymId, dto));
+      const data = await ds.transaction((em) => this.repository.createTicket(em, validLibraryId, dto));
       return {
         success: true,
         message: 'MANAGER.SUPPORT_TICKET_CREATED',
@@ -118,15 +118,15 @@ export class ManagerSettingsHelpSupportService {
   }
 
   async listAnnouncements(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
   ): Promise<ApiSuccess<ManagerSupportAnnouncementDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listAnnouncements(ds.manager, validGymId, validBranchId);
+      const data = await this.repository.listAnnouncements(ds.manager, validLibraryId, validBranchId);
       return {
         success: true,
         message: 'MANAGER.ANNOUNCEMENTS_LISTED',
@@ -140,8 +140,8 @@ export class ManagerSettingsHelpSupportService {
     }
   }
 
-  async getSystemStatus(gymId?: string): Promise<ApiSuccess<ManagerSystemStatusDomain>> {
-    this.assertUuid(gymId, 'gymId');
+  async getSystemStatus(libraryId?: string): Promise<ApiSuccess<ManagerSystemStatusDomain>> {
+    this.assertUuid(libraryId, 'libraryId');
     const dbConnected = Boolean(this.dataSource?.isInitialized);
 
     return {

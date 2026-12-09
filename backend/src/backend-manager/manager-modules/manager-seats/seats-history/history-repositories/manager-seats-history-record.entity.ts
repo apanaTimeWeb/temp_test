@@ -13,8 +13,8 @@ export enum ManagerSeatAllocationStatus {
  * TENANT_DB schema for historical seat occupancy & swap audit logs.
  */
 @Entity('manager_seat_allocation_history')
-@Index('IDX_mgr_seat_hist_gym_br_seat', ['gymId', 'branchId', 'seatId'])
-@Index('IDX_mgr_seat_hist_member', ['gymId', 'memberId'])
+@Index('IDX_mgr_seat_hist_gym_br_seat', ['libraryId', 'branchId', 'seatId'])
+@Index('IDX_mgr_seat_hist_member', ['libraryId', 'memberId'])
 @Check('CHK_mgr_seat_hist_dur_nonneg', 'duration_days >= 0')
 export class ManagerSeatsHistoryRecordEntity extends BaseBranchScopedEntity {
 

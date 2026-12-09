@@ -29,13 +29,13 @@ export class AdminLockersMatrixQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'format', required: false })
   async listLockers(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminLockersMatrixDomain[]> | unknown> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listLockers(gymId, authorizedBranchId);
+    const res = await this.service.listLockers(libraryId, authorizedBranchId);
     if (format === 'rag') {
       return mapAdminLockersMatrixListToRag(res.data);
     }

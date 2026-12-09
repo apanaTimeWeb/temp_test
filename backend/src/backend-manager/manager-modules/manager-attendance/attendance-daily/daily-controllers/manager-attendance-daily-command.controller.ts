@@ -33,10 +33,10 @@ export class ManagerAttendanceDailyCommandController {
   @ApiOperation({ summary: 'Mark or update daily attendance for a single member' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   markAttendance(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: MarkManagerDailyAttendanceDto,
   ): Promise<ApiSuccess<ManagerAttendanceDailyRecordDomain>> {
-    return this.service.markAttendance(gymId, dto);
+    return this.service.markAttendance(libraryId, dto);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -47,9 +47,9 @@ export class ManagerAttendanceDailyCommandController {
   @ApiOperation({ summary: 'Bulk mark daily attendance for multiple members in a single transaction' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   bulkMarkAttendance(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: BulkMarkManagerDailyAttendanceDto,
   ): Promise<ApiSuccess<ManagerAttendanceDailyRecordDomain[]>> {
-    return this.service.bulkMarkAttendance(gymId, dto);
+    return this.service.bulkMarkAttendance(libraryId, dto);
   }
 }

@@ -32,13 +32,13 @@ export class AdminCommunicationWhatsappLogsCommandController {
   @ApiOperation({ summary: 'Record/queue a WhatsApp dispatch log' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createLog(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminCommunicationWhatsappLogCreateDto,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappLogDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createLog(gymId, scopedBody);
+    return this.service.createLog(libraryId, scopedBody);
   }
 
   @Patch(':id/status')
@@ -48,11 +48,11 @@ export class AdminCommunicationWhatsappLogsCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateStatus(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
     @Body() body: AdminCommunicationWhatsappLogStatusDto,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappLogDomain>> {
-    return this.service.updateStatus(gymId, id, body, tenantContext?.branchId);
+    return this.service.updateStatus(libraryId, id, body, tenantContext?.branchId);
   }
 }

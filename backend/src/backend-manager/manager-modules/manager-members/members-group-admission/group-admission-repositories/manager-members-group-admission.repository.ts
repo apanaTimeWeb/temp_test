@@ -39,14 +39,14 @@ interface GroupRow {
 export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupAdmissionRepositoryMid {
   async createGroupAdmission(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     dto: CreateManagerGroupAdmissionDto,
   ): Promise<ManagerGroupAdmissionDomain> {
     const planRows = (await manager.query(
       `SELECT id, price_minor::text, duration_days, currency
          FROM public.admin_membership_plans
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, dto.planId],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, dto.planId],
     )) as Array<{ id: string; price_minor: string; duration_days: number; currency: string }>;
 
     const plan = planRows[0];
@@ -59,7 +59,7 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
 
     const seatRows = (await manager.query(
       SQL_QUERY_3,
-      [gymId, dto.branchId, seatIds],
+      [libraryId, dto.branchId, seatIds],
     )) as Array<{ id: string; status: string }>;
 
     if (seatRows.length !== seatIds.length) {
@@ -82,7 +82,7 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
       SQL_QUERY_4,
       [
         groupId,
-        gymId,
+        libraryId,
         dto.branchId,
         dto.groupName.trim(),
         dto.organizationName?.trim() || null,
@@ -107,7 +107,7 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
         SQL_QUERY_5,
         [
           memberId,
-          gymId,
+          libraryId,
           dto.branchId,
           memberCode,
           item.fullName.trim(),
@@ -127,17 +127,17 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
 
       await manager.query(
         `UPDATE public.admin_seats SET status = 'OCCUPIED', updated_at = NOW()
-          WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [gymId, item.seatId],
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, item.seatId],
       );
 
       await manager.query(
         `INSERT INTO public.manager_seat_allocation_history (
-          id, gym_id, branch_id, seat_id, member_id, shift_id, locker_id, occupied_from, duration_days, reason, status
+          id, library_id, branch_id, seat_id, member_id, shift_id, locker_id, occupied_from, duration_days, reason, status
         ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::uuid, $8::date, $9, 'Group Admission', 'ACTIVE')`,
         [
           randomUUID(),
-          gymId,
+          libraryId,
           dto.branchId,
           item.seatId,
           memberId,
@@ -152,7 +152,7 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
         SQL_QUERY_6,
         [
           randomUUID(),
-          gymId,
+          libraryId,
           dto.branchId,
           memberId,
           dto.planId,
@@ -180,7 +180,7 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
         SQL_QUERY_7,
         [
           randomUUID(),
-          gymId,
+          libraryId,
           dto.branchId,
           `RCP-GRP-${Date.now()}`,
           enrolledMembers[0].id,

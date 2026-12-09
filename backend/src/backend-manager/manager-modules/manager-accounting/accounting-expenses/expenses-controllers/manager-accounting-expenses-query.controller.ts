@@ -30,10 +30,10 @@ export class ManagerAccountingExpensesQueryController {
   @ApiOperation({ summary: 'List branch expenses and petty cash requests' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listExpenses(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerExpensesQueryDto,
   ): Promise<ApiSuccess<ManagerAccountingExpenseDomain[]>> {
-    return this.service.listExpenses(gymId, query);
+    return this.service.listExpenses(libraryId, query);
   }
 
   @Get('export-csv')
@@ -42,9 +42,9 @@ export class ManagerAccountingExpensesQueryController {
   @ApiOperation({ summary: 'Export branch expenses as CSV' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerExpensesQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(gymId, query);
+    return this.service.exportCsv(libraryId, query);
   }
 }

@@ -51,15 +51,15 @@ export class AdminMembersDirectoryService {
   }
 
   async listMembers(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
     status?: string,
   ): Promise<ApiSuccess<AdminMembersDirectoryDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByGymId(ds.manager, validGymId, validBranchId, status?.trim().toUpperCase());
+      const items = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId, status?.trim().toUpperCase());
       return { success: true, message: 'ADMIN.MEMBERS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -67,13 +67,13 @@ export class AdminMembersDirectoryService {
     }
   }
 
-  async getMember(gymId: string | undefined, memberId: string, branchId?: string): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async getMember(libraryId: string | undefined, memberId: string, branchId?: string): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validMemberId = this.assertUuid(memberId, 'memberId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const item = await this.repository.findById(ds.manager, validGymId, validMemberId, validBranchId);
+      const item = await this.repository.findById(ds.manager, validLibraryId, validMemberId, validBranchId);
       if (!item) throw new AdminMembersDirectoryNotFoundException();
       return { success: true, message: 'ADMIN.MEMBER_RETRIEVED', data: item, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
@@ -82,8 +82,8 @@ export class AdminMembersDirectoryService {
     }
   }
 
-  async createMember(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createMember(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersDirectoryValidationException('Invalid member payload');
     const dto = plainToInstance(AdminMembersDirectoryCreateDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -97,10 +97,10 @@ export class AdminMembersDirectoryService {
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const branchOk = await this.repository.branchExists(manager, validGymId, dto.branchId.toLowerCase());
+        const branchOk = await this.repository.branchExists(manager, validLibraryId, dto.branchId.toLowerCase());
         if (!branchOk) throw new AdminMembersDirectoryNotFoundException();
         const created = await this.repository.createMember(manager, {
-          gymId: validGymId,
+          libraryId: validLibraryId,
           branchId: dto.branchId.toLowerCase(),
           name: dto.name.trim(),
           email: dto.email.trim().toLowerCase(),
@@ -128,12 +128,12 @@ export class AdminMembersDirectoryService {
   }
 
   async updateMember(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     memberId: string,
     rawInput: unknown,
     branchId?: string,
   ): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validMemberId = this.assertUuid(memberId, 'memberId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersDirectoryValidationException('Invalid member update payload');
@@ -149,7 +149,7 @@ export class AdminMembersDirectoryService {
     try {
       const updated = await this.repository.updateMember(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validMemberId,
         {
           name: dto.name?.trim(),
@@ -174,13 +174,13 @@ export class AdminMembersDirectoryService {
     }
   }
 
-  async deleteMember(gymId: string | undefined, memberId: string, branchId?: string): Promise<ApiSuccess<{ deleted: boolean }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async deleteMember(libraryId: string | undefined, memberId: string, branchId?: string): Promise<ApiSuccess<{ deleted: boolean }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validMemberId = this.assertUuid(memberId, 'memberId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const deleted = await this.repository.softDeleteMember(ds.manager, validGymId, validMemberId, validBranchId);
+      const deleted = await this.repository.softDeleteMember(ds.manager, validLibraryId, validMemberId, validBranchId);
       if (!deleted) throw new AdminMembersDirectoryNotFoundException();
       return { success: true, message: 'ADMIN.MEMBER_DELETED', data: { deleted: true }, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {

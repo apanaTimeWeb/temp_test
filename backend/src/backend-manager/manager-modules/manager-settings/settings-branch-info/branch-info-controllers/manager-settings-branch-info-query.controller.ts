@@ -29,9 +29,9 @@ export class ManagerSettingsBranchInfoQueryController {
   @ApiOperation({ summary: 'Get branch profile, timings, support contact, and Wi-Fi credentials' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getBranchInfo(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerBranchInfoQueryDto,
   ): Promise<ApiSuccess<ManagerBranchInfoDomain>> {
-    return this.service.getBranchInfo(gymId, query.branchId);
+    return this.service.getBranchInfo(libraryId, query.branchId);
   }
 }

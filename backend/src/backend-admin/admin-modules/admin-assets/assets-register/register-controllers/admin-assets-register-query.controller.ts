@@ -39,7 +39,7 @@ export class AdminAssetsRegisterQueryController {
   @ApiQuery({ name: 'amcStatus', required: false })
   @ApiQuery({ name: 'format', required: false })
   async listAssets(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('category') category?: string,
@@ -48,7 +48,7 @@ export class AdminAssetsRegisterQueryController {
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminAssetDomain[]> | unknown> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listAssets(gymId, authorizedBranchId, category, status, amcStatus);
+    const res = await this.service.listAssets(libraryId, authorizedBranchId, category, status, amcStatus);
     if (format === 'rag') {
       return mapAdminAssetsRegisterListToRag(res.data);
     }
@@ -62,12 +62,12 @@ export class AdminAssetsRegisterQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   getKpis(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminAssetsRegisterKpisDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    return this.service.getKpis(gymId, authorizedBranchId);
+    return this.service.getKpis(libraryId, authorizedBranchId);
   }
 
   @Get(':id')
@@ -78,12 +78,12 @@ export class AdminAssetsRegisterQueryController {
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiQuery({ name: 'format', required: false })
   async getAssetById(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminAssetDomain> | unknown> {
-    const res = await this.service.getAssetById(gymId, id, tenantContext?.branchId);
+    const res = await this.service.getAssetById(libraryId, id, tenantContext?.branchId);
     if (format === 'rag') {
       return mapAdminAssetsRegisterListToRag([res.data]);
     }

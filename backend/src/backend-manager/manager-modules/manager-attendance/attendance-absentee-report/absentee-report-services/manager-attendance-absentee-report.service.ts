@@ -44,14 +44,14 @@ export class ManagerAttendanceAbsenteeReportService {
   }
 
   async listAbsentees(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerAbsenteeReportQueryDto,
   ): Promise<ApiSuccess<ManagerAbsenteeReportRowDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listAbsentees(ds.manager, validGymId, query);
+      const data = await this.repository.listAbsentees(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.ABSENTEE_REPORT_LOADED',
@@ -66,14 +66,14 @@ export class ManagerAttendanceAbsenteeReportService {
   }
 
   async exportCsv(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerAbsenteeReportQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listAbsentees(ds.manager, validGymId, query);
+      const rows = await this.repository.listAbsentees(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Smart ID', 'Name', 'Shift', 'Days Absent', 'Last Seen', 'Parent Phone', 'Parent Notified'].join(',');
       const lines = rows.map((r) =>
@@ -105,19 +105,19 @@ export class ManagerAttendanceAbsenteeReportService {
   }
 
   async sendAlerts(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerAbsenteeReportQueryDto,
   ): Promise<ApiSuccess<{ notifiedCount: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
       const notifiedCount = await ds.transaction(async (em) => {
-        const list = await this.repository.listAbsentees(em, validGymId, query);
+        const list = await this.repository.listAbsentees(em, validLibraryId, query);
         let count = 0;
         for (const item of list) {
           if (!item.parentNotified) {
-            await this.repository.notifyParent(em, validGymId, item.memberId);
+            await this.repository.notifyParent(em, validLibraryId, item.memberId);
             count++;
           }
         }
@@ -137,15 +137,15 @@ export class ManagerAttendanceAbsenteeReportService {
   }
 
   async notifyParent(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     memberId: string,
   ): Promise<ApiSuccess<ManagerAbsenteeReportRowDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validMemberId = this.assertUuid(memberId, 'memberId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.notifyParent(em, validGymId, validMemberId));
+      const data = await ds.transaction((em) => this.repository.notifyParent(em, validLibraryId, validMemberId));
       return {
         success: true,
         message: 'MANAGER.ABSENTEE_PARENT_NOTIFIED',

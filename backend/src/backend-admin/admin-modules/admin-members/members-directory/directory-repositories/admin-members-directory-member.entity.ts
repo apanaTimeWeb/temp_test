@@ -19,8 +19,8 @@ export enum AdminMemberFeeStatus {
  * TENANT_DB schema for enrolled library members and resource allocations.
  */
 @Entity('admin_members')
-@Unique('UQ_adm_members_gym_email', ['gymId', 'email'])
-@Index('IDX_adm_members_gym_branch_status', ['gymId', 'branchId', 'status'])
+@Unique('UQ_adm_members_gym_email', ['libraryId', 'email'])
+@Index('IDX_adm_members_gym_branch_status', ['libraryId', 'branchId', 'status'])
 @Index('IDX_adm_members_master_user', ['masterUserId'])
 @Check('CHK_adm_members_paid_nonneg', 'total_paid_minor >= 0 AND due_fee_minor >= 0')
 export class AdminMembersDirectoryMemberEntity extends BaseBranchScopedEntity {

@@ -47,11 +47,11 @@ export class AdminMembersCouponsService {
     return this.dataSource;
   }
 
-  async listCoupons(gymId?: string): Promise<ApiSuccess<AdminMembersCouponDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listCoupons(libraryId?: string): Promise<ApiSuccess<AdminMembersCouponDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByGymId(ds.manager, validGymId);
+      const items = await this.repository.listByLibraryId(ds.manager, validLibraryId);
       return { success: true, message: 'ADMIN.MEMBERS_COUPONS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -59,8 +59,8 @@ export class AdminMembersCouponsService {
     }
   }
 
-  async createCoupon(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersCouponDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createCoupon(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersCouponDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersCouponsValidationException('Invalid coupon payload');
     const dto = plainToInstance(AdminMembersCouponCreateDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -80,7 +80,7 @@ export class AdminMembersCouponsService {
     const ds = this.assertDb();
     try {
       const created = await this.repository.createCoupon(ds.manager, {
-        gymId: validGymId,
+        libraryId: validLibraryId,
         code: dto.code.trim().toUpperCase(),
         discountType: normalizedDiscountType,
         discountValue: dto.discountValue,
@@ -97,8 +97,8 @@ export class AdminMembersCouponsService {
     }
   }
 
-  async updateCoupon(gymId: string | undefined, couponId: string, rawInput: unknown): Promise<ApiSuccess<AdminMembersCouponDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async updateCoupon(libraryId: string | undefined, couponId: string, rawInput: unknown): Promise<ApiSuccess<AdminMembersCouponDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validCouponId = this.assertUuid(couponId, 'couponId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersCouponsValidationException('Invalid coupon update payload');
     const dto = plainToInstance(AdminMembersCouponUpdateDto, rawInput);
@@ -111,7 +111,7 @@ export class AdminMembersCouponsService {
 
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.updateCoupon(ds.manager, validGymId, validCouponId, {
+      const updated = await this.repository.updateCoupon(ds.manager, validLibraryId, validCouponId, {
         status: dto.status,
         maxUses: dto.maxUses,
         validUntil: dto.validUntil?.slice(0, 10),
@@ -124,12 +124,12 @@ export class AdminMembersCouponsService {
     }
   }
 
-  async deleteCoupon(gymId: string | undefined, couponId: string): Promise<ApiSuccess<{ deleted: boolean }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async deleteCoupon(libraryId: string | undefined, couponId: string): Promise<ApiSuccess<{ deleted: boolean }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validCouponId = this.assertUuid(couponId, 'couponId');
     const ds = this.assertDb();
     try {
-      const deleted = await this.repository.softDeleteCoupon(ds.manager, validGymId, validCouponId);
+      const deleted = await this.repository.softDeleteCoupon(ds.manager, validLibraryId, validCouponId);
       if (!deleted) throw new AdminMembersCouponsNotFoundException();
       return { success: true, message: 'ADMIN.MEMBERS_COUPON_DELETED', data: { deleted: true }, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {

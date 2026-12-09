@@ -54,20 +54,20 @@ export class AdminStaffAttendanceService {
   }
 
   async listAttendance(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
     staffId?: string,
     attendanceDate?: string,
     status?: string,
   ): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const validStaffId = staffId?.trim() ? this.assertUuid(staffId, 'staffId') : undefined;
     const ds = this.assertDb();
     try {
       const items = await this.repository.listAttendance(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validBranchId,
         validStaffId,
         attendanceDate?.trim().slice(0, 10) || undefined,
@@ -80,8 +80,8 @@ export class AdminStaffAttendanceService {
     }
   }
 
-  async markAttendance(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async markAttendance(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminStaffAttendanceValidationException('Invalid attendance payload');
     }
@@ -92,7 +92,7 @@ export class AdminStaffAttendanceService {
     const ds = this.assertDb();
     try {
       const record = await this.repository.upsertAttendance(ds.manager, {
-        gymId: validGymId,
+        libraryId: validLibraryId,
         branchId: dto.branchId.toLowerCase(),
         staffId: dto.staffId.toLowerCase(),
         attendanceDate: dto.attendanceDate.slice(0, 10),
@@ -112,8 +112,8 @@ export class AdminStaffAttendanceService {
     }
   }
 
-  async regularizeAttendance(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async regularizeAttendance(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminStaffAttendanceValidationException('Invalid regularization payload');
     }
@@ -127,7 +127,7 @@ export class AdminStaffAttendanceService {
     const ds = this.assertDb();
     try {
       const record = await this.repository.upsertAttendance(ds.manager, {
-        gymId: validGymId,
+        libraryId: validLibraryId,
         branchId: dto.branchId.toLowerCase(),
         staffId: dto.staffId.toLowerCase(),
         attendanceDate: dto.attendanceDate.slice(0, 10),
@@ -147,12 +147,12 @@ export class AdminStaffAttendanceService {
     }
   }
 
-  async listRoster(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminStaffRosterSlotDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listRoster(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminStaffRosterSlotDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listRoster(ds.manager, validGymId, validBranchId);
+      const items = await this.repository.listRoster(ds.manager, validLibraryId, validBranchId);
       return { success: true, message: 'ADMIN.STAFF_ROSTER_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -160,8 +160,8 @@ export class AdminStaffAttendanceService {
     }
   }
 
-  async createRosterSlot(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffRosterSlotDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createRosterSlot(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffRosterSlotDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminStaffAttendanceValidationException('Invalid roster payload');
     }
@@ -172,7 +172,7 @@ export class AdminStaffAttendanceService {
     const ds = this.assertDb();
     try {
       const slot = await this.repository.createRosterSlot(ds.manager, {
-        gymId: validGymId,
+        libraryId: validLibraryId,
         branchId: dto.branchId.toLowerCase(),
         staffId: dto.staffId.toLowerCase(),
         shiftType: dto.shiftType.trim(),
@@ -186,12 +186,12 @@ export class AdminStaffAttendanceService {
     }
   }
 
-  async listLeaves(gymId?: string, branchId?: string, status?: string): Promise<ApiSuccess<AdminStaffLeaveRequestDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listLeaves(libraryId?: string, branchId?: string, status?: string): Promise<ApiSuccess<AdminStaffLeaveRequestDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listLeaves(ds.manager, validGymId, validBranchId, status?.trim() || undefined);
+      const items = await this.repository.listLeaves(ds.manager, validLibraryId, validBranchId, status?.trim() || undefined);
       return { success: true, message: 'ADMIN.STAFF_LEAVES_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -199,8 +199,8 @@ export class AdminStaffAttendanceService {
     }
   }
 
-  async createLeaveRequest(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffLeaveRequestDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createLeaveRequest(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffLeaveRequestDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminStaffAttendanceValidationException('Invalid leave request payload');
     }
@@ -215,7 +215,7 @@ export class AdminStaffAttendanceService {
     const ds = this.assertDb();
     try {
       const created = await this.repository.createLeaveRequest(ds.manager, {
-        gymId: validGymId,
+        libraryId: validLibraryId,
         branchId: dto.branchId.toLowerCase(),
         staffId: dto.staffId.toLowerCase(),
         fromDate: dto.fromDate.slice(0, 10),
@@ -232,12 +232,12 @@ export class AdminStaffAttendanceService {
   }
 
   async decideLeaveRequest(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     rawInput: unknown,
     branchId?: string,
   ): Promise<ApiSuccess<AdminStaffLeaveRequestDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
@@ -249,7 +249,7 @@ export class AdminStaffAttendanceService {
 
     const ds = this.assertDb();
     try {
-      const decided = await this.repository.decideLeaveRequest(ds.manager, validGymId, validId, dto.status, validBranchId);
+      const decided = await this.repository.decideLeaveRequest(ds.manager, validLibraryId, validId, dto.status, validBranchId);
       return { success: true, message: 'ADMIN.STAFF_LEAVE_DECIDED', data: decided, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

@@ -6,7 +6,7 @@ import type { AdminSettingsProfileResponseDto } from '@/backend-admin/admin-modu
 
 export interface AdminSettingsProfileDbRow {
   readonly id: string;
-  readonly gym_id: string;
+  readonly library_id: string;
   readonly library_name: string;
   readonly initials: string | null;
   readonly contact_email: string;
@@ -28,7 +28,7 @@ export class AdminSettingsProfileMapper {
   toDomain(row: AdminSettingsProfileDbRow): AdminSettingsProfileDomain {
     return {
       id: row.id,
-      gymId: row.gym_id,
+      libraryId: row.library_id,
       libraryName: row.library_name,
       initials: row.initials,
       contactEmail: row.contact_email,

@@ -27,13 +27,13 @@ export class AdminSeatsManagementQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'format', required: false })
   async listSeats(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminSeatsManagementDomain[]> | unknown> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listSeats(gymId, authorizedBranchId);
+    const res = await this.service.listSeats(libraryId, authorizedBranchId);
     if (format === 'rag') {
       return mapAdminSeatsManagementListToRag(res.data);
     }

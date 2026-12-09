@@ -32,10 +32,10 @@ export class ManagerMembersEnquiriesQueryController {
   @ApiOperation({ summary: 'List CRM enquiries with follow-up history' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listEnquiries(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerEnquiriesListQueryDto,
   ): Promise<ApiSuccess<ManagerEnquiryDomain[]>> {
-    return this.service.listEnquiries(gymId, query);
+    return this.service.listEnquiries(libraryId, query);
   }
 
   @Get(':id')
@@ -44,9 +44,9 @@ export class ManagerMembersEnquiriesQueryController {
   @ApiOperation({ summary: 'Get single CRM enquiry detail with follow-ups' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getEnquiryById(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<ManagerEnquiryDomain>> {
-    return this.service.getEnquiryById(gymId, id);
+    return this.service.getEnquiryById(libraryId, id);
   }
 }

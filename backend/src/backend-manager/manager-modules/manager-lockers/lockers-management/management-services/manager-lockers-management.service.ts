@@ -48,14 +48,14 @@ export class ManagerLockersManagementService {
   }
 
   async listLockers(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerLockersListQueryDto,
   ): Promise<ApiSuccess<ManagerLockerItemDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listLockers(ds.manager, validGymId, query);
+      const data = await this.repository.listLockers(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.LOCKERS_LISTED',
@@ -70,16 +70,16 @@ export class ManagerLockersManagementService {
   }
 
   async allotLocker(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     lockerId: string,
     dto: AllotManagerLockerDto,
   ): Promise<ApiSuccess<ManagerLockerItemDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validLockerId = this.assertUuid(lockerId, 'lockerId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.allotLocker(em, validGymId, validLockerId, dto));
+      const data = await ds.transaction((em) => this.repository.allotLocker(em, validLibraryId, validLockerId, dto));
       return {
         success: true,
         message: 'MANAGER.LOCKER_ALLOTTED',
@@ -93,13 +93,13 @@ export class ManagerLockersManagementService {
     }
   }
 
-  async releaseLocker(gymId: string | undefined, lockerId: string): Promise<ApiSuccess<ManagerLockerItemDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async releaseLocker(libraryId: string | undefined, lockerId: string): Promise<ApiSuccess<ManagerLockerItemDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validLockerId = this.assertUuid(lockerId, 'lockerId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.releaseLocker(em, validGymId, validLockerId));
+      const data = await ds.transaction((em) => this.repository.releaseLocker(em, validLibraryId, validLockerId));
       return {
         success: true,
         message: 'MANAGER.LOCKER_RELEASED',
@@ -114,16 +114,16 @@ export class ManagerLockersManagementService {
   }
 
   async reportLostKey(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     lockerId: string,
     dto: ReportLostLockerKeyDto,
   ): Promise<ApiSuccess<ManagerLockerItemDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validLockerId = this.assertUuid(lockerId, 'lockerId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.reportLostKey(em, validGymId, validLockerId, dto));
+      const data = await ds.transaction((em) => this.repository.reportLostKey(em, validLibraryId, validLockerId, dto));
       return {
         success: true,
         message: 'MANAGER.LOCKER_LOST_KEY_REPORTED',

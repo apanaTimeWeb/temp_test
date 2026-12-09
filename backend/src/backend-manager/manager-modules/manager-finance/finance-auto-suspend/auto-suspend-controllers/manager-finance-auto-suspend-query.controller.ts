@@ -30,10 +30,10 @@ export class ManagerFinanceAutoSuspendQueryController {
   @ApiOperation({ summary: 'List members flagged for auto-suspend or currently suspended' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listQueue(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerAutoSuspendQueryDto,
   ): Promise<ApiSuccess<ManagerFinanceAutoSuspendItemDomain[]>> {
-    return this.service.listQueue(gymId, query);
+    return this.service.listQueue(libraryId, query);
   }
 
   @Get('export-csv')
@@ -42,9 +42,9 @@ export class ManagerFinanceAutoSuspendQueryController {
   @ApiOperation({ summary: 'Export auto-suspend queue as CSV' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerAutoSuspendQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(gymId, query);
+    return this.service.exportCsv(libraryId, query);
   }
 }

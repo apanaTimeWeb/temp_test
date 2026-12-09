@@ -27,9 +27,9 @@ export class AdminShiftsGapService {
     private readonly readRepository: AdminShiftsGapReadRepository,
   ) {}
 
-  async getShiftGaps(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminShiftsGapItemDomain[]>> {
-    const validGymId = gymId?.trim().toLowerCase();
-    if (!validGymId || !UUID_RE.test(validGymId)) {
+  async getShiftGaps(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminShiftsGapItemDomain[]>> {
+    const validLibraryId = libraryId?.trim().toLowerCase();
+    if (!validLibraryId || !UUID_RE.test(validLibraryId)) {
       throw new AdminShiftsGapValidationException('Valid x-library-id UUID header is required');
     }
     const validBranchId = branchId?.trim() ? branchId.trim().toLowerCase() : undefined;
@@ -41,7 +41,7 @@ export class AdminShiftsGapService {
     }
 
     try {
-      const items = await this.readRepository.computeShiftGaps(this.dataSource.manager, validGymId, validBranchId);
+      const items = await this.readRepository.computeShiftGaps(this.dataSource.manager, validLibraryId, validBranchId);
       return { success: true, message: 'ADMIN.SHIFTS_GAP_RETRIEVED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

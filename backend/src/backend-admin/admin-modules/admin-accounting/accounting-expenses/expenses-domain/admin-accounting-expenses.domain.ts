@@ -1,14 +1,14 @@
 // RESPONSIBILITY: Pure domain models for expense categories and expense records (Rule 89).
 export interface AdminAccountingExpenseCategoryDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly name: string;
   readonly color: string;
 }
 
 export interface AdminAccountingExpenseDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly expenseDate: string;
   readonly categoryId: string | null;

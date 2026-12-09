@@ -4,7 +4,7 @@ import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/
 
 export interface AdminMemberDbRow {
   readonly id: string;
-  readonly gym_id: string;
+  readonly library_id: string;
   readonly branch_id: string;
   readonly master_user_id: string | null;
   readonly member_code: string | null;
@@ -34,7 +34,7 @@ export class AdminMembersDirectoryMapper {
   toDomain(row: AdminMemberDbRow): AdminMembersDirectoryDomain {
     return {
       id: row.id,
-      gymId: row.gym_id,
+      libraryId: row.library_id,
       branchId: row.branch_id,
       masterUserId: row.master_user_id,
       memberCode: row.member_code,

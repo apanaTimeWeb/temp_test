@@ -32,11 +32,11 @@ export class ManagerFinanceAutoSuspendCommandController {
   @ApiOperation({ summary: 'Suspend a member and apply branch seat-release policy' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   suspendMember(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() _dto: ManagerAutoSuspendActionDto,
   ): Promise<ApiSuccess<ManagerFinanceAutoSuspendItemDomain>> {
-    return this.service.suspendMember(gymId, id);
+    return this.service.suspendMember(libraryId, id);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -47,10 +47,10 @@ export class ManagerFinanceAutoSuspendCommandController {
   @ApiOperation({ summary: 'Reinstate a suspended member back to ACTIVE status' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   reinstateMember(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() _dto: ManagerAutoSuspendActionDto,
   ): Promise<ApiSuccess<ManagerFinanceAutoSuspendItemDomain>> {
-    return this.service.reinstateMember(gymId, id);
+    return this.service.reinstateMember(libraryId, id);
   }
 }

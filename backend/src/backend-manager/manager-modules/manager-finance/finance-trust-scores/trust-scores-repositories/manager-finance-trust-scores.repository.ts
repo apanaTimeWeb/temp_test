@@ -13,11 +13,11 @@ import { ManagerFinanceTrustScoresNotFoundException } from '@/backend-manager/ma
 export class ManagerFinanceTrustScoresRepository {
   async listTrustScores(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerTrustScoresQueryDto,
   ): Promise<ManagerFinanceTrustScoreDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `t.gym_id = $1::uuid AND t.deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `t.library_id = $1::uuid AND t.deleted_at IS NULL`;
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND t.branch_id = $${params.length}::uuid`;
@@ -46,7 +46,7 @@ export class ManagerFinanceTrustScoresRepository {
 
   async getBySmartIdOrMemberId(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     smartId: string,
   ): Promise<ManagerFinanceTrustScoreDomain> {
     const rows = (await manager.query(
@@ -58,9 +58,9 @@ export class ManagerFinanceTrustScoresRepository {
         t.badge
        FROM public.manager_member_trust_scores t
        JOIN public.admin_members m ON m.id = t.member_id AND m.deleted_at IS NULL
-      WHERE t.gym_id = $1::uuid AND t.deleted_at IS NULL
+      WHERE t.library_id = $1::uuid AND t.deleted_at IS NULL
         AND (LOWER(m.member_code) = LOWER($2) OR m.id::text = $2)`,
-      [gymId, smartId.trim()],
+      [libraryId, smartId.trim()],
     )) as ManagerFinanceTrustScoreDomain[];
 
     if (!rows[0]) throw new ManagerFinanceTrustScoresNotFoundException('Member trust score not found');

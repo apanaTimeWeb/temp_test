@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Pure domain model for lockers matrix (Rule 89).
 export interface AdminLockersMatrixDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly lockerCode: string;
   readonly status: string;

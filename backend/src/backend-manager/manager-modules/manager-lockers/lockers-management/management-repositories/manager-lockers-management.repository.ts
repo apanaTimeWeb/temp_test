@@ -40,14 +40,14 @@ export class ManagerLockersManagementRepository extends ManagerLockersManagement
 
   async releaseLocker(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     lockerId: string,
   ): Promise<ManagerLockerItemDomain> {
     const lockerRows = (await manager.query(
       `SELECT id, branch_id, allotted_member_id FROM public.admin_lockers
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, lockerId],
+      [libraryId, lockerId],
     )) as Array<{ id: string; branch_id: string; allotted_member_id: string | null }>;
 
     const locker = lockerRows[0];
@@ -60,19 +60,19 @@ export class ManagerLockersManagementRepository extends ManagerLockersManagement
               allotted_date = NULL,
               expiry_date = NULL,
               updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, lockerId],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, lockerId],
     );
 
     if (locker.allotted_member_id) {
       await manager.query(
         `UPDATE public.admin_members SET locker_id = NULL, updated_at = NOW()
-          WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [gymId, locker.allotted_member_id],
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, locker.allotted_member_id],
       );
     }
 
-    const list = await this.listLockers(manager, gymId, { branchId: locker.branch_id });
+    const list = await this.listLockers(manager, libraryId, { branchId: locker.branch_id });
     const updated = list.find((l) => l.uuid === lockerId);
     if (!updated) throw new ManagerLockersManagementNotFoundException('Locker not found');
     return updated;
@@ -81,15 +81,15 @@ export class ManagerLockersManagementRepository extends ManagerLockersManagement
 
   async reportLostKey(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     lockerId: string,
     dto: ReportLostLockerKeyDto,
   ): Promise<ManagerLockerItemDomain> {
     const lockerRows = (await manager.query(
       `SELECT id, branch_id, allotted_member_id FROM public.admin_lockers
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, lockerId],
+      [libraryId, lockerId],
     )) as Array<{ id: string; branch_id: string; allotted_member_id: string | null }>;
 
     const locker = lockerRows[0];
@@ -100,21 +100,21 @@ export class ManagerLockersManagementRepository extends ManagerLockersManagement
           SET lost_key_reported = true,
               lost_key_fine_minor = $3::bigint,
               updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, lockerId, dto.fineMinor],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, lockerId, dto.fineMinor],
     );
 
     if (locker.allotted_member_id && dto.fineMinor > 0) {
       const today = new Date().toISOString().slice(0, 10);
       await manager.query(
         `INSERT INTO public.manager_fines (
-          id, gym_id, branch_id, member_id, fine_type, amount_minor, waived_minor, currency, days_overdue, due_date, status
+          id, library_id, branch_id, member_id, fine_type, amount_minor, waived_minor, currency, days_overdue, due_date, status
         ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, 'LOST_KEY', $5::bigint, 0, 'INR', 0, $6::date, 'UNPAID')`,
-        [randomUUID(), gymId, locker.branch_id, locker.allotted_member_id, dto.fineMinor, today],
+        [randomUUID(), libraryId, locker.branch_id, locker.allotted_member_id, dto.fineMinor, today],
       );
     }
 
-    const list = await this.listLockers(manager, gymId, { branchId: locker.branch_id });
+    const list = await this.listLockers(manager, libraryId, { branchId: locker.branch_id });
     const updated = list.find((l) => l.uuid === lockerId);
     if (!updated) throw new ManagerLockersManagementNotFoundException('Locker not found');
     return updated;

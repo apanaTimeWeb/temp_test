@@ -38,7 +38,7 @@ export class AdminAssetsRegisterRepository extends AdminAssetsRegisterRepository
 
   async updateAsset(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
     patch: {
       name?: string;
@@ -54,7 +54,7 @@ export class AdminAssetsRegisterRepository extends AdminAssetsRegisterRepository
     branchId?: string,
   ): Promise<AdminAssetDomain> {
     const sets: string[] = ['updated_at = NOW()', 'revision = revision + 1'];
-    const params: unknown[] = [gymId, id];
+    const params: unknown[] = [libraryId, id];
 
     if (patch.name !== undefined) {
       params.push(patch.name);
@@ -100,7 +100,7 @@ export class AdminAssetsRegisterRepository extends AdminAssetsRegisterRepository
     }
 
     const rows = extractReturningRows(await manager.query(
-      `UPDATE public.admin_assets SET ${sets.join(', ')} WHERE gym_id = $1::uuid AND id = $2::uuid${branchPredicate} AND deleted_at IS NULL RETURNING *`,
+      `UPDATE public.admin_assets SET ${sets.join(', ')} WHERE library_id = $1::uuid AND id = $2::uuid${branchPredicate} AND deleted_at IS NULL RETURNING *`,
       params,
     )) as AdminAssetSqlRow[];
     if (rows.length === 0) throw new AdminAssetsRegisterNotFoundException();
@@ -110,7 +110,7 @@ export class AdminAssetsRegisterRepository extends AdminAssetsRegisterRepository
 
   async updateAmc(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
     input: {
       amcStatus: AdminAssetAmcStatus;
@@ -123,7 +123,7 @@ export class AdminAssetsRegisterRepository extends AdminAssetsRegisterRepository
     branchId?: string,
   ): Promise<AdminAssetDomain> {
     const sets: string[] = ['amc_status = $3', 'updated_at = NOW()', 'revision = revision + 1'];
-    const params: unknown[] = [gymId, id, input.amcStatus];
+    const params: unknown[] = [libraryId, id, input.amcStatus];
 
     if (input.amcVendorName !== undefined) {
       params.push(input.amcVendorName);
@@ -153,7 +153,7 @@ export class AdminAssetsRegisterRepository extends AdminAssetsRegisterRepository
     }
 
     const rows = extractReturningRows(await manager.query(
-      `UPDATE public.admin_assets SET ${sets.join(', ')} WHERE gym_id = $1::uuid AND id = $2::uuid${amcBranchPredicate} AND deleted_at IS NULL RETURNING *`,
+      `UPDATE public.admin_assets SET ${sets.join(', ')} WHERE library_id = $1::uuid AND id = $2::uuid${amcBranchPredicate} AND deleted_at IS NULL RETURNING *`,
       params,
     )) as AdminAssetSqlRow[];
     if (rows.length === 0) throw new AdminAssetsRegisterNotFoundException();
@@ -161,10 +161,10 @@ export class AdminAssetsRegisterRepository extends AdminAssetsRegisterRepository
   }
 
 
-  async softDeleteAsset(manager: EntityManager, gymId: string, id: string, branchId?: string): Promise<{ id: string }> {
+  async softDeleteAsset(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<{ id: string }> {
     const rows = extractReturningRows(await manager.query(
-      `UPDATE public.admin_assets SET deleted_at = NOW(), updated_at = NOW() WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL RETURNING id`,
-      [gymId, id, branchId ?? null],
+      `UPDATE public.admin_assets SET deleted_at = NOW(), updated_at = NOW() WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL RETURNING id`,
+      [libraryId, id, branchId ?? null],
     )) as Array<{ id: string }>;
     if (rows.length === 0) throw new AdminAssetsRegisterNotFoundException();
     return { id: rows[0]!.id };

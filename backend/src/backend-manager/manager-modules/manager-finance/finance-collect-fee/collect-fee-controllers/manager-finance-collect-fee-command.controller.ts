@@ -36,9 +36,9 @@ export class ManagerFinanceCollectFeeCommandController {
   @ApiOperation({ summary: 'Collect fee payment, issue receipt, and update member & subscription balances' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   collectFee(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: CreateManagerCollectFeeDto,
   ): Promise<ApiSuccess<ManagerCollectFeeReceiptDomain>> {
-    return this.service.collectFee(gymId, dto);
+    return this.service.collectFee(libraryId, dto);
   }
 }

@@ -7,8 +7,8 @@ import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entit
  * TENANT_DB schema for branch shifts and slot capacities.
  */
 @Entity('admin_shifts')
-@Unique('UQ_adm_shifts_gym_branch_name', ['gymId', 'branchId', 'name'])
-@Index('IDX_adm_shifts_gym_branch_active', ['gymId', 'branchId', 'active'])
+@Unique('UQ_adm_shifts_gym_branch_name', ['libraryId', 'branchId', 'name'])
+@Index('IDX_adm_shifts_gym_branch_active', ['libraryId', 'branchId', 'active'])
 @Check('CHK_adm_shifts_cap_nonneg', 'capacity >= 0')
 @Check('CHK_adm_shifts_price_nonneg', 'monthly_price_minor >= 0')
 export class AdminShiftsManagementShiftEntity extends BaseBranchScopedEntity {

@@ -34,10 +34,10 @@ export class ManagerFinanceCollectFeeQueryController {
   @ApiOperation({ summary: 'Lookup students by name, phone, or smartId for fee collection' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   lookupStudents(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerCollectFeeLookupQueryDto,
   ): Promise<ApiSuccess<ManagerCollectFeeLookupItemDomain[]>> {
-    return this.service.lookupStudents(gymId, query);
+    return this.service.lookupStudents(libraryId, query);
   }
 
   @Get('student/:studentId/plan')
@@ -46,10 +46,10 @@ export class ManagerFinanceCollectFeeQueryController {
   @ApiOperation({ summary: 'Get active plan and pending due fee for a student' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getStudentPlan(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('studentId') studentId: string,
   ): Promise<ApiSuccess<ManagerCollectFeeStudentPlanDomain>> {
-    return this.service.getStudentPlan(gymId, studentId);
+    return this.service.getStudentPlan(libraryId, studentId);
   }
 
   @Get('payment-modes')
@@ -57,7 +57,7 @@ export class ManagerFinanceCollectFeeQueryController {
   @SetMetadata('rateLimitTier', MANAGER_COLLECT_FEE_RATE_TIERS.READ)
   @ApiOperation({ summary: 'List supported fee collection payment modes' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
-  getPaymentModes(@ManagerTenantId() gymId: string | undefined): ApiSuccess<readonly string[]> {
-    return this.service.getPaymentModes(gymId);
+  getPaymentModes(@ManagerTenantId() libraryId: string | undefined): ApiSuccess<readonly string[]> {
+    return this.service.getPaymentModes(libraryId);
   }
 }

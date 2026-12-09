@@ -21,8 +21,8 @@ export enum ManagerFineStatus {
  * TENANT_DB schema for member fines & late-fee penalties.
  */
 @Entity('manager_fines')
-@Index('IDX_mgr_fines_gym_br_status', ['gymId', 'branchId', 'status'])
-@Index('IDX_mgr_fines_member', ['gymId', 'memberId'])
+@Index('IDX_mgr_fines_gym_br_status', ['libraryId', 'branchId', 'status'])
+@Index('IDX_mgr_fines_member', ['libraryId', 'memberId'])
 @Check('CHK_mgr_fines_amt_nonneg', 'amount_minor >= 0 AND waived_minor >= 0')
 export class ManagerFinanceFinesPaymentsFineEntity extends BaseBranchScopedEntity {
 

@@ -24,7 +24,7 @@ export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepository
 
   async updateStaff(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
     patch: {
       branchId?: string;
@@ -39,8 +39,8 @@ export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepository
   ): Promise<AdminStaffDirectoryDomain> {
     if (patch.branchId) {
       const branchCheck = (await manager.query(
-        `SELECT id FROM public.branches WHERE id = $1::uuid AND gym_id = $2::uuid AND deleted_at IS NULL`,
-        [patch.branchId, gymId],
+        `SELECT id FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL`,
+        [patch.branchId, libraryId],
       )) as Array<{ id: string }>;
       if (branchCheck.length === 0) {
         throw new AdminStaffDirectoryValidationException('Referenced branchId does not exist for this gym');
@@ -48,7 +48,7 @@ export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepository
     }
 
     const sets: string[] = ['updated_at = NOW()', 'revision = revision + 1'];
-    const params: unknown[] = [gymId, id];
+    const params: unknown[] = [libraryId, id];
 
     if (patch.branchId !== undefined) {
       params.push(patch.branchId);
@@ -82,7 +82,7 @@ export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepository
     params.push(authorizedBranchId ?? null);
     const branchPred = `$${params.length}::uuid`;
     const rows = extractReturningRows(await manager.query(
-      `UPDATE public.admin_staff SET ${sets.join(', ')} WHERE gym_id = $1::uuid AND id = $2::uuid AND (${branchPred} IS NULL OR branch_id = ${branchPred}) AND deleted_at IS NULL RETURNING *`,
+      `UPDATE public.admin_staff SET ${sets.join(', ')} WHERE library_id = $1::uuid AND id = $2::uuid AND (${branchPred} IS NULL OR branch_id = ${branchPred}) AND deleted_at IS NULL RETURNING *`,
       params,
     )) as AdminStaffSqlRow[];
     if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();
@@ -90,11 +90,11 @@ export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepository
   }
 
 
-  async softDeleteStaff(manager: EntityManager, gymId: string, id: string, branchId?: string): Promise<{ id: string }> {
+  async softDeleteStaff(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<{ id: string }> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_staff SET deleted_at = NOW(), status = 'DEACTIVATED', updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL RETURNING id`,
-      [gymId, id, branchId ?? null],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL RETURNING id`,
+      [libraryId, id, branchId ?? null],
     )) as Array<{ id: string }>;
     if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();
     return { id: rows[0]!.id };

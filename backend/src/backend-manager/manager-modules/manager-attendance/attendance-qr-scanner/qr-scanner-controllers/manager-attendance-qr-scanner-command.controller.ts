@@ -32,10 +32,10 @@ export class ManagerAttendanceQrScannerCommandController {
   @ApiOperation({ summary: 'Process a member QR scan for check-in or check-out' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   processScan(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: ScanManagerQrAttendanceDto,
   ): Promise<ApiSuccess<ManagerQrScanResultDomain>> {
-    return this.service.processScan(gymId, dto);
+    return this.service.processScan(libraryId, dto);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -46,9 +46,9 @@ export class ManagerAttendanceQrScannerCommandController {
   @ApiOperation({ summary: 'Verify and process a member QR scan for check-in or check-out' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   verifyScan(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: ScanManagerQrAttendanceDto,
   ): Promise<ApiSuccess<ManagerQrScanResultDomain>> {
-    return this.service.processScan(gymId, dto);
+    return this.service.processScan(libraryId, dto);
   }
 }

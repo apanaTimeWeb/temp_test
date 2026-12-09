@@ -47,18 +47,18 @@ export class AdminStaffDirectoryService {
   }
 
   async listStaff(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
     status?: string,
     roleLabel?: string,
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
       const items = await this.repository.listStaff(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validBranchId,
         status?.trim() || undefined,
         roleLabel?.trim() || undefined,
@@ -70,13 +70,13 @@ export class AdminStaffDirectoryService {
     }
   }
 
-  async getStaffById(gymId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async getStaffById(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const item = await this.repository.getById(ds.manager, validGymId, validId, validBranchId);
+      const item = await this.repository.getById(ds.manager, validLibraryId, validId, validBranchId);
       return { success: true, message: 'ADMIN.STAFF_RETRIEVED', data: item, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -84,8 +84,8 @@ export class AdminStaffDirectoryService {
     }
   }
 
-  async createStaff(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createStaff(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminStaffDirectoryValidationException('Invalid staff payload');
     }
@@ -103,7 +103,7 @@ export class AdminStaffDirectoryService {
     const ds = this.assertDb();
     try {
       const created = await this.repository.createStaff(ds.manager, {
-        gymId: validGymId,
+        libraryId: validLibraryId,
         branchId: dto.branchId.toLowerCase(),
         masterUserId: dto.masterUserId?.toLowerCase() ?? null,
         branchManagerAssignmentId: dto.branchManagerAssignmentId?.toLowerCase() ?? null,
@@ -125,8 +125,8 @@ export class AdminStaffDirectoryService {
     }
   }
 
-  async updateStaff(gymId: string | undefined, id: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async updateStaff(libraryId: string | undefined, id: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
@@ -143,7 +143,7 @@ export class AdminStaffDirectoryService {
     try {
       const updated = await this.repository.updateStaff(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validId,
         {
           branchId: dto.branchId?.toLowerCase(),
@@ -163,13 +163,13 @@ export class AdminStaffDirectoryService {
     }
   }
 
-  async deleteStaff(gymId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<{ id: string }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async deleteStaff(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<{ id: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const deleted = await this.repository.softDeleteStaff(ds.manager, validGymId, validId, validBranchId);
+      const deleted = await this.repository.softDeleteStaff(ds.manager, validLibraryId, validId, validBranchId);
       return { success: true, message: 'ADMIN.STAFF_DELETED', data: deleted, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

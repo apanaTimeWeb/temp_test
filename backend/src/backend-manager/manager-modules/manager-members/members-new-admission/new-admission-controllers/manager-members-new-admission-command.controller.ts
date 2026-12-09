@@ -35,9 +35,9 @@ export class ManagerMembersNewAdmissionCommandController {
   @ApiOperation({ summary: 'Admit a new member with seat/locker allocation, subscription, and initial payment' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   admitMember(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: CreateManagerNewAdmissionDto,
   ): Promise<ApiSuccess<ManagerNewAdmissionMemberDomain>> {
-    return this.service.admitMember(gymId, dto);
+    return this.service.admitMember(libraryId, dto);
   }
 }

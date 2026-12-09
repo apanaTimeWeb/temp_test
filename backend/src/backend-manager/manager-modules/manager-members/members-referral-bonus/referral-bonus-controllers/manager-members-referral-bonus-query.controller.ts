@@ -31,10 +31,10 @@ export class ManagerMembersReferralBonusQueryController {
   @ApiOperation({ summary: 'List referral bonus records for members' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listReferrals(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerReferralBonusListQueryDto,
   ): Promise<ApiSuccess<ManagerReferralBonusDomain[]>> {
-    return this.service.listReferrals(gymId, query.branchId);
+    return this.service.listReferrals(libraryId, query.branchId);
   }
 
   @Get('export-csv')
@@ -43,9 +43,9 @@ export class ManagerMembersReferralBonusQueryController {
   @ApiOperation({ summary: 'Export referral bonus ledger as CSV' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerReferralBonusListQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(gymId, query.branchId);
+    return this.service.exportCsv(libraryId, query.branchId);
   }
 }

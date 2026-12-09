@@ -31,13 +31,13 @@ export class AdminShiftsManagementCommandController {
   @ApiOperation({ summary: 'Create a branch operating shift' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createShift(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminShiftsCreateRequestDto,
   ): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createShift(gymId, scopedBody);
+    return this.service.createShift(libraryId, scopedBody);
   }
 
   @Patch(':id')
@@ -47,12 +47,12 @@ export class AdminShiftsManagementCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateShift(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
     @Body() body: AdminShiftsUpdateRequestDto,
   ): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
-    return this.service.updateShift(gymId, id, body, tenantContext?.branchId);
+    return this.service.updateShift(libraryId, id, body, tenantContext?.branchId);
   }
 
   @Delete(':id')
@@ -62,10 +62,10 @@ export class AdminShiftsManagementCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteShift(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
-    return this.service.deleteShift(gymId, id, tenantContext?.branchId);
+    return this.service.deleteShift(libraryId, id, tenantContext?.branchId);
   }
 }

@@ -48,14 +48,14 @@ export class ManagerAttendanceDailyService {
   }
 
   async listDailyAttendance(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerAttendanceDailyQueryDto,
   ): Promise<ApiSuccess<ManagerAttendanceDailyRecordDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listDailyAttendance(ds.manager, validGymId, query);
+      const data = await this.repository.listDailyAttendance(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.ATTENDANCE_DAILY_LISTED',
@@ -70,14 +70,14 @@ export class ManagerAttendanceDailyService {
   }
 
   async exportCsv(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerAttendanceDailyQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listDailyAttendance(ds.manager, validGymId, query);
+      const rows = await this.repository.listDailyAttendance(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Smart ID', 'Name', 'Shift', 'Seat', 'Date', 'Status', 'In Time', 'Out Time'].join(',');
       const lines = rows.map((r) =>
@@ -110,14 +110,14 @@ export class ManagerAttendanceDailyService {
   }
 
   async markAttendance(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: MarkManagerDailyAttendanceDto,
   ): Promise<ApiSuccess<ManagerAttendanceDailyRecordDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.markAttendance(em, validGymId, dto));
+      const data = await ds.transaction((em) => this.repository.markAttendance(em, validLibraryId, dto));
       return {
         success: true,
         message: 'MANAGER.ATTENDANCE_MARKED',
@@ -132,17 +132,17 @@ export class ManagerAttendanceDailyService {
   }
 
   async bulkMarkAttendance(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: BulkMarkManagerDailyAttendanceDto,
   ): Promise<ApiSuccess<ManagerAttendanceDailyRecordDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
       const data = await ds.transaction(async (em) => {
         const results: ManagerAttendanceDailyRecordDomain[] = [];
         for (const rec of dto.records) {
-          results.push(await this.repository.markAttendance(em, validGymId, rec));
+          results.push(await this.repository.markAttendance(em, validLibraryId, rec));
         }
         return results;
       });

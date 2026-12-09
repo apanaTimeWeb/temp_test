@@ -3,7 +3,7 @@ export type AdminNotificationPriorityType = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT'
 
 export interface AdminCommunicationNotificationDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly branchName: string | null;
   readonly title: string;

@@ -27,10 +27,10 @@ export class AdminSettingsProfileQueryController {
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsProfileResponseDto })
   @ApiQuery({ name: 'format', required: false })
   async getProfile(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminSettingsProfileResponseDto> | unknown> {
-    const res = await this.service.getProfile(gymId);
+    const res = await this.service.getProfile(libraryId);
     if (format === 'rag') {
       return mapAdminSettingsProfileListToRag([res.data]);
     }

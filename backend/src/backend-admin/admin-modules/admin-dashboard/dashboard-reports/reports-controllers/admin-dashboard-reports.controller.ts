@@ -28,14 +28,14 @@ export class AdminDashboardReportsQueryController {
   @ApiQuery({ name: 'range', required: false, enum: ['thisMonth', 'last3Months', 'thisYear'] })
   @ApiQuery({ name: 'format', required: false })
   async getReports(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('range') range?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminDashboardReportsDomain> | unknown> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.getReports(gymId, authorizedBranchId, range);
+    const res = await this.service.getReports(libraryId, authorizedBranchId, range);
     if (format === 'rag') {
       return mapAdminDashboardReportsListToRag([res.data]);
     }

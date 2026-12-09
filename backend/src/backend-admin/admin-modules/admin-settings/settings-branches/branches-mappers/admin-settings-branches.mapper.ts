@@ -5,7 +5,7 @@ import type { AdminSettingsBranchResponseDto } from '@/backend-admin/admin-modul
 
 export interface AdminSettingsBranchDbRow {
   readonly id: string;
-  readonly gym_id: string;
+  readonly library_id: string;
   readonly branch_id: string;
   readonly manager_name: string | null;
   readonly timing_label: string | null;
@@ -19,7 +19,7 @@ export class AdminSettingsBranchesMapper {
   toDomain(row: AdminSettingsBranchDbRow): AdminSettingsBranchDomain {
     return {
       id: row.id,
-      gymId: row.gym_id,
+      libraryId: row.library_id,
       branchId: row.branch_id,
       managerName: row.manager_name,
       timingLabel: row.timing_label,

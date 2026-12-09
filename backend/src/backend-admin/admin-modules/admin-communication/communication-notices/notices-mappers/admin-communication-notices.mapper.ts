@@ -6,7 +6,7 @@ import type {
 
 export interface AdminNoticeSqlRow {
   id: string;
-  gym_id: string;
+  library_id: string;
   branch_id: string;
   branch_name?: string | null;
   superadmin_notice_id: string | null;
@@ -22,7 +22,7 @@ export interface AdminNoticeSqlRow {
 export function mapAdminNoticeRow(row: AdminNoticeSqlRow): AdminCommunicationNoticeDomain {
   return {
     id: row.id,
-    gymId: row.gym_id,
+    libraryId: row.library_id,
     branchId: row.branch_id,
     branchName: row.branch_name ?? null,
     superadminNoticeId: row.superadmin_notice_id,

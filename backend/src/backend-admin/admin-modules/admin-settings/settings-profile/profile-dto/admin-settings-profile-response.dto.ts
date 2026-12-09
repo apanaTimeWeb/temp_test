@@ -8,7 +8,7 @@ export class AdminSettingsProfileResponseDto {
   declare id: string;
 
   @ApiProperty({ format: 'uuid' })
-  declare gymId: string;
+  declare libraryId: string;
 
   @ApiProperty()
   declare libraryName: string;

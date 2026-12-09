@@ -30,10 +30,10 @@ export class ManagerAttendanceAbsenteeReportQueryController {
   @ApiOperation({ summary: 'List consecutive absentee members with parent contact and notification status' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listAbsentees(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerAbsenteeReportQueryDto,
   ): Promise<ApiSuccess<ManagerAbsenteeReportRowDomain[]>> {
-    return this.service.listAbsentees(gymId, query);
+    return this.service.listAbsentees(libraryId, query);
   }
 
   @Get('export-csv')
@@ -42,9 +42,9 @@ export class ManagerAttendanceAbsenteeReportQueryController {
   @ApiOperation({ summary: 'Export consecutive absentee report as CSV' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerAbsenteeReportQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(gymId, query);
+    return this.service.exportCsv(libraryId, query);
   }
 }

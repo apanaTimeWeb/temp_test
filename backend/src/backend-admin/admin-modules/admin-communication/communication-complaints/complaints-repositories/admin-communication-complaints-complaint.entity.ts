@@ -20,7 +20,7 @@ export enum AdminComplaintPriority {
  * TENANT_DB schema for member complaints (including anonymous submissions).
  */
 @Entity('admin_complaints')
-@Index('IDX_adm_comp_gym_status', ['gymId', 'branchId', 'status'])
+@Index('IDX_adm_comp_gym_status', ['libraryId', 'branchId', 'status'])
 export class AdminCommunicationComplaintsComplaintEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'member_id', type: 'uuid', nullable: true, comment: 'Optional member FK (null if anonymous).' })

@@ -16,7 +16,7 @@ export enum AdminRefundStatus {
  * TENANT_DB schema for member fee refund requests and disbursements.
  */
 @Entity('admin_refunds')
-@Index('IDX_adm_ref_gym_status', ['gymId', 'branchId', 'status'])
+@Index('IDX_adm_ref_gym_status', ['libraryId', 'branchId', 'status'])
 @Check('CHK_adm_ref_amt_pos', 'refund_amount_minor > 0')
 export class AdminFinanceRefundsRefundEntity extends BaseBranchScopedEntity {
 

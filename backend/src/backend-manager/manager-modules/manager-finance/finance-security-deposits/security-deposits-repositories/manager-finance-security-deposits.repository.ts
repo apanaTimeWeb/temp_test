@@ -22,11 +22,11 @@ import {
 export class ManagerFinanceSecurityDepositsRepository {
   async listDeposits(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerSecurityDepositsQueryDto,
   ): Promise<ManagerFinanceSecurityDepositDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `d.gym_id = $1::uuid AND d.deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `d.library_id = $1::uuid AND d.deleted_at IS NULL`;
     if (query.branchId) {
       params.push(query.branchId);
       where += ` AND d.branch_id = $${params.length}::uuid`;
@@ -59,10 +59,10 @@ export class ManagerFinanceSecurityDepositsRepository {
 
   private async getById(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
   ): Promise<ManagerFinanceSecurityDepositDomain> {
-    const list = await this.listDeposits(manager, gymId, {});
+    const list = await this.listDeposits(manager, libraryId, {});
     const found = list.find((d) => d.id === id);
     if (!found) throw new ManagerFinanceSecurityDepositsNotFoundException('Security deposit record not found');
     return found;
@@ -70,16 +70,16 @@ export class ManagerFinanceSecurityDepositsRepository {
 
   async deductDeposit(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
     dto: DeductManagerSecurityDepositDto,
   ): Promise<ManagerFinanceSecurityDepositDomain> {
     const rows = (await manager.query(
       `SELECT id, deposit_amount_minor::text, deduction_amount_minor::text, status
          FROM public.admin_security_deposits
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, id],
+      [libraryId, id],
     )) as Array<{ id: string; deposit_amount_minor: string; deduction_amount_minor: string; status: string }>;
 
     const dep = rows[0];
@@ -101,25 +101,25 @@ export class ManagerFinanceSecurityDepositsRepository {
               deduction_reason = $4,
               status = $5,
               updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, id, totalDeduction, dto.reason.trim(), nextStatus],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, id, totalDeduction, dto.reason.trim(), nextStatus],
     );
 
-    return this.getById(manager, gymId, id);
+    return this.getById(manager, libraryId, id);
   }
 
   async refundDeposit(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
     dto: RefundManagerSecurityDepositDto,
   ): Promise<ManagerFinanceSecurityDepositDomain> {
     const rows = (await manager.query(
       `SELECT id, branch_id, member_id, deposit_amount_minor::text, deduction_amount_minor::text, currency, status
          FROM public.admin_security_deposits
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, id],
+      [libraryId, id],
     )) as Array<{
       id: string;
       branch_id: string;
@@ -144,19 +144,19 @@ export class ManagerFinanceSecurityDepositsRepository {
           SET status = 'REFUNDED',
               refunded_date = $3::date,
               updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, id, today],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, id, today],
     );
 
     if (refundable > 0) {
       await manager.query(
         `INSERT INTO public.admin_refunds (
-          id, gym_id, branch_id, refund_number, member_id, security_deposit_id,
+          id, library_id, branch_id, refund_number, member_id, security_deposit_id,
           amount_minor, currency, mode, refund_date, reason, approved_by, status
         ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::uuid, $7::bigint, $8, $9, $10::date, $11, 'Manager', 'PROCESSED')`,
         [
           randomUUID(),
-          gymId,
+          libraryId,
           dep.branch_id,
           `RFD-DEP-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
           dep.member_id,
@@ -170,6 +170,6 @@ export class ManagerFinanceSecurityDepositsRepository {
       );
     }
 
-    return this.getById(manager, gymId, id);
+    return this.getById(manager, libraryId, id);
   }
 }

@@ -43,15 +43,15 @@ export class ManagerDashboardOverviewService {
   }
 
   async getOverview(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getOverview(ds.manager, validGymId, validBranchId);
+      const data = await this.repository.getOverview(ds.manager, validLibraryId, validBranchId);
       return {
         success: true,
         message: 'MANAGER.DASHBOARD_OVERVIEW_LOADED',

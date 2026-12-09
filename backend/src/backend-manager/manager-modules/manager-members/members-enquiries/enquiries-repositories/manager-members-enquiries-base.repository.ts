@@ -64,11 +64,11 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
 
   async listEnquiries(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     filters: { branchId?: string; status?: string },
   ): Promise<ManagerEnquiryDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `gym_id = $1::uuid AND deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `library_id = $1::uuid AND deleted_at IS NULL`;
     if (filters.branchId) {
       params.push(filters.branchId);
       where += ` AND branch_id = $${params.length}::uuid`;
@@ -93,9 +93,9 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
     const fuRows = (await manager.query(
       `SELECT id, enquiry_id, follow_up_date::text, by_staff_name, remark
          FROM public.admin_enquiry_follow_ups
-        WHERE gym_id = $1::uuid AND enquiry_id = ANY($2::uuid[]) AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND enquiry_id = ANY($2::uuid[]) AND deleted_at IS NULL
         ORDER BY follow_up_date DESC, created_at DESC`,
-      [gymId, enquiryIds],
+      [libraryId, enquiryIds],
     )) as FollowUpRow[];
 
     const byEnquiry = new Map<string, ManagerEnquiryFollowUpDomain[]>();
@@ -116,15 +116,15 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
 
   async getEnquiryById(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
   ): Promise<ManagerEnquiryDomain> {
     const rows = (await manager.query(
       `SELECT id, branch_id, name, phone, preferred_shift, source, handled_by,
               status, lost_reason, notes, enquiry_date::text, converted_member_id, created_at::text
          FROM public.admin_enquiries
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, id],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, id],
     )) as EnquiryRow[];
 
     if (!rows[0]) throw new ManagerMembersEnquiriesNotFoundException('Enquiry not found');
@@ -132,9 +132,9 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
     const fuRows = (await manager.query(
       `SELECT id, enquiry_id, follow_up_date::text, by_staff_name, remark
          FROM public.admin_enquiry_follow_ups
-        WHERE gym_id = $1::uuid AND enquiry_id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND enquiry_id = $2::uuid AND deleted_at IS NULL
         ORDER BY follow_up_date DESC, created_at DESC`,
-      [gymId, id],
+      [libraryId, id],
     )) as FollowUpRow[];
 
     return this.mapEnquiry(

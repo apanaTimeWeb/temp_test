@@ -30,11 +30,11 @@ export class AdminSeatsMatrixCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateStatus(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
     @Body() body: AdminSeatsMatrixStatusUpdateDto,
   ): Promise<ApiSuccess<{ id: string; status: string }>> {
-    return this.service.updateStatus(gymId, id, body, tenantContext?.branchId);
+    return this.service.updateStatus(libraryId, id, body, tenantContext?.branchId);
   }
 }

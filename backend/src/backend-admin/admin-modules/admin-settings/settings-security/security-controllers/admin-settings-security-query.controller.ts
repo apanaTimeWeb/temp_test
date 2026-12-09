@@ -31,10 +31,10 @@ export class AdminSettingsSecurityQueryController {
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsSecurityPolicyResponseDto })
   @ApiQuery({ name: 'format', required: false })
   async getPolicy(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain> | unknown> {
-    const res = await this.service.getPolicy(gymId);
+    const res = await this.service.getPolicy(libraryId);
     if (format === 'rag') {
       return mapAdminSettingsSecurityListToRag([res.data]);
     }
@@ -48,11 +48,11 @@ export class AdminSettingsSecurityQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   listFraudAlerts(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminSettingsSecurityFraudAlertDomain[]>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    return this.service.listFraudAlerts(gymId, authorizedBranchId);
+    return this.service.listFraudAlerts(libraryId, authorizedBranchId);
   }
 }

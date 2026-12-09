@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Pure domain model for member security deposits (Rule 89).
 export interface AdminFinanceSecurityDepositDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly memberId: string;
   readonly depositAmountMinor: string;

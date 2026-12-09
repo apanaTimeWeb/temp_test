@@ -44,18 +44,18 @@ export class AdminCommunicationNoticesService {
   }
 
   async listNotices(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
     priority?: string,
     activeOnly?: string,
   ): Promise<ApiSuccess<AdminCommunicationNoticeDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
       const items = await this.repository.listNotices(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validBranchId,
         priority?.trim() || undefined,
         activeOnly === 'true',
@@ -67,8 +67,8 @@ export class AdminCommunicationNoticesService {
     }
   }
 
-  async createNotice(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminCommunicationNoticeDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createNotice(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminCommunicationNoticeDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminCommunicationNoticesValidationException('Invalid notice payload');
     }
@@ -85,7 +85,7 @@ export class AdminCommunicationNoticesService {
     const ds = this.assertDb();
     try {
       const created = await this.repository.createNotice(ds.manager, {
-        gymId: validGymId,
+        libraryId: validLibraryId,
         branchId: dto.branchId.toLowerCase(),
         superadminNoticeId: dto.superadminNoticeId?.toLowerCase() ?? null,
         title,
@@ -101,13 +101,13 @@ export class AdminCommunicationNoticesService {
     }
   }
 
-  async deleteNotice(gymId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<{ id: string }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async deleteNotice(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<{ id: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const deleted = await this.repository.softDeleteNotice(ds.manager, validGymId, validId, validBranchId);
+      const deleted = await this.repository.softDeleteNotice(ds.manager, validLibraryId, validId, validBranchId);
       return { success: true, message: 'ADMIN.NOTICE_DELETED', data: deleted, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

@@ -4,7 +4,7 @@ import type { AdminMembersBlacklistDomain } from '@/backend-admin/admin-modules/
 
 export interface AdminBlacklistDbRow {
   readonly id: string;
-  readonly gym_id: string;
+  readonly library_id: string;
   readonly member_id: string | null;
   readonly branch_id: string | null;
   readonly student_name: string;
@@ -34,7 +34,7 @@ export class AdminMembersBlacklistMapper {
   toDomain(row: AdminBlacklistDbRow): AdminMembersBlacklistDomain {
     return {
       id: row.id,
-      gymId: row.gym_id,
+      libraryId: row.library_id,
       memberId: row.member_id,
       branchId: row.branch_id,
       studentName: row.student_name,

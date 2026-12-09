@@ -14,16 +14,16 @@ export abstract class AdminMembersDirectoryRepositoryBase {
   constructor(protected readonly mapper: AdminMembersDirectoryMapper) {}
 
   /**
-   * [Scope: TENANT_DB] Lists members scoped to gymId with optional branchId and status filter.
+   * [Scope: TENANT_DB] Lists members scoped to libraryId with optional branchId and status filter.
    */
-  async listByGymId(
+  async listByLibraryId(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
     status?: string,
   ): Promise<AdminMembersDirectoryDomain[]> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id,
+      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
               master_user_id::text AS master_user_id, member_code, name, email, phone,
               plan_id::text AS plan_id, shift_id::text AS shift_id, seat_id::text AS seat_id,
               locker_id::text AS locker_id, enquiry_id::text AS enquiry_id, category, department,
@@ -31,12 +31,12 @@ export abstract class AdminMembersDirectoryRepositoryBase {
               total_paid_minor::text AS total_paid_minor, due_fee_minor::text AS due_fee_minor,
               currency, consecutive_absent_days, created_at
        FROM public.admin_members
-       WHERE gym_id = $1::uuid
+       WHERE library_id = $1::uuid
          AND ($2::uuid IS NULL OR branch_id = $2::uuid)
          AND ($3::text IS NULL OR status = $3)
          AND deleted_at IS NULL
        ORDER BY created_at DESC LIMIT 500`,
-      [gymId, branchId ?? null, status ?? null],
+      [libraryId, branchId ?? null, status ?? null],
     )) as AdminMemberDbRow[];
 
     return rows.map((r) => this.mapper.toDomain(r));
@@ -44,11 +44,11 @@ export abstract class AdminMembersDirectoryRepositoryBase {
 
 
   /**
-   * [Scope: TENANT_DB] Finds a single member scoped to gymId.
+   * [Scope: TENANT_DB] Finds a single member scoped to libraryId.
    */
-  async findById(manager: EntityManager, gymId: string, memberId: string, branchId?: string): Promise<AdminMembersDirectoryDomain | null> {
+  async findById(manager: EntityManager, libraryId: string, memberId: string, branchId?: string): Promise<AdminMembersDirectoryDomain | null> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id,
+      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
               master_user_id::text AS master_user_id, member_code, name, email, phone,
               plan_id::text AS plan_id, shift_id::text AS shift_id, seat_id::text AS seat_id,
               locker_id::text AS locker_id, enquiry_id::text AS enquiry_id, category, department,
@@ -56,9 +56,9 @@ export abstract class AdminMembersDirectoryRepositoryBase {
               total_paid_minor::text AS total_paid_minor, due_fee_minor::text AS due_fee_minor,
               currency, consecutive_absent_days, created_at
        FROM public.admin_members
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
        LIMIT 1`,
-      [gymId, memberId, branchId ?? null],
+      [libraryId, memberId, branchId ?? null],
     )) as AdminMemberDbRow[];
     return rows[0] ? this.mapper.toDomain(rows[0]) : null;
   }
@@ -67,10 +67,10 @@ export abstract class AdminMembersDirectoryRepositoryBase {
   /**
    * [Scope: TENANT_DB] Verifies branch exists for tenant.
    */
-  async branchExists(manager: EntityManager, gymId: string, branchId: string): Promise<boolean> {
+  async branchExists(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
     const rows = (await manager.query(
-      `SELECT id::text AS id FROM public.branches WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
-      [gymId, branchId],
+      `SELECT id::text AS id FROM public.branches WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, branchId],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
   }
@@ -82,7 +82,7 @@ export abstract class AdminMembersDirectoryRepositoryBase {
   async createMember(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       branchId: string;
       name: string;
       email: string;
@@ -107,11 +107,11 @@ export abstract class AdminMembersDirectoryRepositoryBase {
 
     const rows = (await manager.query(
       `INSERT INTO public.admin_members
-        (id, gym_id, branch_id, member_code, name, email, phone, plan_id, shift_id, seat_id, locker_id, enquiry_id,
+        (id, library_id, branch_id, member_code, name, email, phone, plan_id, shift_id, seat_id, locker_id, enquiry_id,
          category, department, status, fee_status, join_date, expiry_date, total_paid_minor, due_fee_minor, currency, consecutive_absent_days, revision)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8::uuid, $9::uuid, $10::uuid, $11::uuid, $12::uuid,
                $13, $14, 'ACTIVE', $15, $16::date, $17::date, $18::bigint, $19::bigint, $20, 0, 0)
-       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id,
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
                  master_user_id::text AS master_user_id, member_code, name, email, phone,
                  plan_id::text AS plan_id, shift_id::text AS shift_id, seat_id::text AS seat_id,
                  locker_id::text AS locker_id, enquiry_id::text AS enquiry_id, category, department,
@@ -120,7 +120,7 @@ export abstract class AdminMembersDirectoryRepositoryBase {
                  currency, consecutive_absent_days, created_at`,
       [
         memberId,
-        input.gymId,
+        input.libraryId,
         input.branchId,
         memberCode,
         input.name,
@@ -148,9 +148,9 @@ export abstract class AdminMembersDirectoryRepositoryBase {
       const seatRows = extractReturningRows(await manager.query(
         `UPDATE public.admin_seats
          SET status = 'OCCUPIED', revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-         WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND status = 'FREE' AND deleted_at IS NULL
+         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND status = 'FREE' AND deleted_at IS NULL
          RETURNING id::text AS id`,
-        [input.gymId, input.branchId, input.seatId],
+        [input.libraryId, input.branchId, input.seatId],
       )) as Array<{ id: string }>;
       if (!seatRows[0]) {
         throw new ConflictException('MEMBERS.SEAT.UNAVAILABLE');
@@ -162,9 +162,9 @@ export abstract class AdminMembersDirectoryRepositoryBase {
         `UPDATE public.admin_lockers
          SET status = 'OCCUPIED', allotted_member_id = $4::uuid, allotted_date = CURRENT_DATE,
              expiry_date = $5::date, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-         WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND status = 'FREE' AND allotted_member_id IS NULL AND deleted_at IS NULL
+         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND status = 'FREE' AND allotted_member_id IS NULL AND deleted_at IS NULL
          RETURNING id::text AS id`,
-        [input.gymId, input.branchId, input.lockerId, memberId, input.expiryDate],
+        [input.libraryId, input.branchId, input.lockerId, memberId, input.expiryDate],
       )) as Array<{ id: string }>;
       if (!lockerRows[0]) {
         throw new ConflictException('MEMBERS.LOCKER.UNAVAILABLE');
@@ -175,9 +175,9 @@ export abstract class AdminMembersDirectoryRepositoryBase {
       const enqRows = extractReturningRows(await manager.query(
         `UPDATE public.admin_enquiries
          SET status = 'CONVERTED', converted_member_id = $4::uuid, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-         WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND status <> 'CONVERTED' AND deleted_at IS NULL
+         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND status <> 'CONVERTED' AND deleted_at IS NULL
          RETURNING id::text AS id`,
-        [input.gymId, input.branchId, input.enquiryId, memberId],
+        [input.libraryId, input.branchId, input.enquiryId, memberId],
       )) as Array<{ id: string }>;
       if (!enqRows[0]) {
         throw new ConflictException('MEMBERS.ENQUIRY.CONVERSION_FAILED');
@@ -188,22 +188,22 @@ export abstract class AdminMembersDirectoryRepositoryBase {
       const journalId = randomUUID();
       await manager.query(
         `INSERT INTO public.ledger_entries
-          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+          (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
          VALUES
           ($1::uuid, $2::uuid, $3::uuid, 'CASH_RECEIPTS', 'DEBIT', $4::bigint, $5),
           ($6::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $4::bigint, $5)`,
-        [randomUUID(), input.gymId, journalId, String(input.totalPaidMinor), input.currency, randomUUID()],
+        [randomUUID(), input.libraryId, journalId, String(input.totalPaidMinor), input.currency, randomUUID()],
       );
     }
     if (BigInt(input.dueFeeMinor) > 0n) {
       const journalId = randomUUID();
       await manager.query(
         `INSERT INTO public.ledger_entries
-          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+          (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
          VALUES
           ($1::uuid, $2::uuid, $3::uuid, 'ACCOUNTS_RECEIVABLE', 'DEBIT', $4::bigint, $5),
           ($6::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $4::bigint, $5)`,
-        [randomUUID(), input.gymId, journalId, String(input.dueFeeMinor), input.currency, randomUUID()],
+        [randomUUID(), input.libraryId, journalId, String(input.dueFeeMinor), input.currency, randomUUID()],
       );
     }
 

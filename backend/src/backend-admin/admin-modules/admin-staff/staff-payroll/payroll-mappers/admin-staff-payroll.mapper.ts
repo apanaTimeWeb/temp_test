@@ -6,7 +6,7 @@ import type {
 
 export interface AdminStaffPayrollSqlRow {
   id: string;
-  gym_id: string;
+  library_id: string;
   branch_id: string;
   branch_name?: string | null;
   staff_id: string;
@@ -33,7 +33,7 @@ export interface AdminStaffPayrollSqlRow {
 export function mapAdminPayrollRowToDomain(row: AdminStaffPayrollSqlRow): AdminStaffPayrollDomain {
   return {
     id: row.id,
-    gymId: row.gym_id,
+    libraryId: row.library_id,
     branchId: row.branch_id,
     branchName: row.branch_name ?? null,
     staffId: row.staff_id,

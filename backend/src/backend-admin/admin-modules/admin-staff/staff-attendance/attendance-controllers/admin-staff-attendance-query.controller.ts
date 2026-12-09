@@ -42,7 +42,7 @@ export class AdminStaffAttendanceQueryController {
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'format', required: false })
   async listAttendance(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('staffId') staffId?: string,
@@ -51,7 +51,7 @@ export class AdminStaffAttendanceQueryController {
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain[]> | unknown> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listAttendance(gymId, authorizedBranchId, staffId, attendanceDate, status);
+    const res = await this.service.listAttendance(libraryId, authorizedBranchId, staffId, attendanceDate, status);
     if (format === 'rag') {
       return mapAdminStaffAttendanceListToRag(res.data);
     }
@@ -65,12 +65,12 @@ export class AdminStaffAttendanceQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   listRoster(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminStaffRosterSlotDomain[]>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    return this.service.listRoster(gymId, authorizedBranchId);
+    return this.service.listRoster(libraryId, authorizedBranchId);
   }
 
   @Get('leaves')
@@ -81,12 +81,12 @@ export class AdminStaffAttendanceQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'status', required: false })
   listLeaves(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('status') status?: string,
   ): Promise<ApiSuccess<AdminStaffLeaveRequestDomain[]>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    return this.service.listLeaves(gymId, authorizedBranchId, status);
+    return this.service.listLeaves(libraryId, authorizedBranchId, status);
   }
 }

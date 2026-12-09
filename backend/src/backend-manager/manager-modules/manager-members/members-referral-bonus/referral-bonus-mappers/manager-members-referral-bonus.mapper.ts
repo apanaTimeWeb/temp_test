@@ -3,8 +3,8 @@
 
 export interface ManagerMembersReferralBonusRecord {
   readonly id?: string;
-  readonly gymId?: string;
-  readonly gym_id?: string;
+  readonly libraryId?: string;
+  readonly library_id?: string;
   readonly [key: string]: unknown;
 }
 

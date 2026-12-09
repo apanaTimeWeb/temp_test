@@ -21,12 +21,12 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
 
   async settleShift(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     shiftName: string,
     dto: SettleManagerShiftDto,
   ): Promise<ManagerDailySettlementDomain> {
     const settlementDate = dto.settlementDate ? dto.settlementDate.slice(0, 10) : new Date().toISOString().slice(0, 10);
-    const kpis = await this.getKpis(manager, gymId, { branchId: dto.branchId, date: settlementDate });
+    const kpis = await this.getKpis(manager, libraryId, { branchId: dto.branchId, date: settlementDate });
     const opening = dto.openingCashMinor ?? 0;
     const expectedClosing = opening + kpis.totalCashCollectedMinor - kpis.totalExpensesMinor;
     const diff = dto.actualHandoverCashMinor - expectedClosing;
@@ -34,10 +34,10 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
 
     const existing = (await manager.query(
       `SELECT id FROM public.admin_daily_settlements
-        WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
           AND LOWER(shift_name) = LOWER($4) AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, dto.branchId, settlementDate, shiftName],
+      [libraryId, dto.branchId, settlementDate, shiftName],
     )) as Array<{ id: string }>;
 
     let id: string;
@@ -59,9 +59,9 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
                 manager_notes = COALESCE($14, manager_notes),
                 status = $15,
                 updated_at = NOW()
-          WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
         [
-          gymId,
+          libraryId,
           id,
           dto.managerId ?? null,
           dto.managerName?.trim() ?? null,
@@ -82,7 +82,7 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
       id = randomUUID();
       await manager.query(
         `INSERT INTO public.admin_daily_settlements (
-          id, gym_id, branch_id, settlement_date, shift_name, manager_id, manager_name,
+          id, library_id, branch_id, settlement_date, shift_name, manager_id, manager_name,
           opening_cash_minor, cash_collected_minor, upi_collected_minor, expenses_paid_minor,
           expected_closing_cash_minor, actual_handover_cash_minor, difference_minor, currency,
           bank_deposit_slip_url, bank_reference_number, manager_notes, status
@@ -94,7 +94,7 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
         )`,
         [
           id,
-          gymId,
+          libraryId,
           dto.branchId,
           settlementDate,
           shiftName.trim(),
@@ -115,7 +115,7 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
       );
     }
 
-    const list = await this.listSettlements(manager, gymId, { branchId: dto.branchId, date: settlementDate });
+    const list = await this.listSettlements(manager, libraryId, { branchId: dto.branchId, date: settlementDate });
     return list.find((s) => s.id === id)!;
   }
 }

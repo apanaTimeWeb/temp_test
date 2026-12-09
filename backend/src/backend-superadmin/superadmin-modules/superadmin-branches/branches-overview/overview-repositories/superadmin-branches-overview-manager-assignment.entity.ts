@@ -9,10 +9,10 @@ import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entit
 @Entity('branch_manager_assignments')
 @Check('CHK_branch_manager_assignments_interval', "ends_at IS NULL OR ends_at > starts_at")
 @Check('CHK_branch_manager_assignments_reason', "reason IS NULL OR length(btrim(reason)) >= 5")
-@Index('IDX_branch_manager_assignments_gym_id_branch_id_starts_at', ["gymId","branchId","startsAt"])
+@Index('IDX_branch_manager_assignments_library_id_branch_id_starts_at', ["libraryId","branchId","startsAt"])
 @Index('IDX_branch_manager_assignments_user_id', ["userId"])
-@Index('IDX_branch_manager_assignments_gym_id_user_id', ["gymId","userId"])
-@Index('UQ_branch_manager_assignments_active', ["gymId","branchId"], { unique: true, where: "ends_at IS NULL AND deleted_at IS NULL" })
+@Index('IDX_branch_manager_assignments_library_id_user_id', ["libraryId","userId"])
+@Index('UQ_branch_manager_assignments_active', ["libraryId","branchId"], { unique: true, where: "ends_at IS NULL AND deleted_at IS NULL" })
 export class SuperadminBranchesOverviewManagerAssignmentEntity extends BaseBranchScopedEntity {
   @Column({"name":"user_id","type":"uuid","nullable":false,"comment":"Persisted user id value for branch_manager_assignments records."})
   declare userId: string;
@@ -27,6 +27,6 @@ export class SuperadminBranchesOverviewManagerAssignmentEntity extends BaseBranc
   declare reason: string | null;
 
   @ManyToOne('SuperadminBranchesOverviewBranchEntity', { nullable: false, onDelete: 'RESTRICT', cascade: false })
-  @JoinColumn([{"name":"gym_id","referencedColumnName":"gymId","foreignKeyConstraintName":"FK_branch_manager_assignments_branches_gym_id_branch_id"},{"name":"branch_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_branch_manager_assignments_branches_gym_id_branch_id"}])
+  @JoinColumn([{"name":"library_id","referencedColumnName":"libraryId","foreignKeyConstraintName":"FK_branch_manager_assignments_branches_library_id_branch_id"},{"name":"branch_id","referencedColumnName":"id","foreignKeyConstraintName":"FK_branch_manager_assignments_branches_library_id_branch_id"}])
   declare branchRelation: unknown;
 }

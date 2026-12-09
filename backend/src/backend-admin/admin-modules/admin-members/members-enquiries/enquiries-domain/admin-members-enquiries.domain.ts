@@ -10,7 +10,7 @@ export interface AdminMembersEnquiryFollowUpDomain {
 
 export interface AdminMembersEnquiryDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly name: string;
   readonly phone: string;

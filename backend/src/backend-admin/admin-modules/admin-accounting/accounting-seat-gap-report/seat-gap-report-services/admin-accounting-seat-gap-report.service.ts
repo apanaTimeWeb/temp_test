@@ -46,12 +46,12 @@ export class AdminAccountingSeatGapReportService {
   }
 
   async getSeatGapReport(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
     shift?: string,
     status?: string,
   ): Promise<ApiSuccess<AdminAccountingSeatGapSummaryDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const validShift = shift?.trim() && shift.trim().toLowerCase() !== 'all' ? shift.trim() : undefined;
 
@@ -68,7 +68,7 @@ export class AdminAccountingSeatGapReportService {
     try {
       const report = await this.repository.getSeatGapReport(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validBranchId,
         validShift,
         validStatus,

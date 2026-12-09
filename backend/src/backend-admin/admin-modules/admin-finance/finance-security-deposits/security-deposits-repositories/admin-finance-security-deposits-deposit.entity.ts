@@ -13,7 +13,7 @@ export enum AdminSecurityDepositStatus {
  * TENANT_DB schema for member security deposits and deductions.
  */
 @Entity('admin_security_deposits')
-@Index('IDX_adm_sec_dep_gym_status', ['gymId', 'branchId', 'status'])
+@Index('IDX_adm_sec_dep_gym_status', ['libraryId', 'branchId', 'status'])
 @Check('CHK_adm_sec_dep_amt_nonneg', 'deposit_amount_minor >= 0 AND deduction_amount_minor >= 0')
 export class AdminFinanceSecurityDepositsDepositEntity extends BaseBranchScopedEntity {
 

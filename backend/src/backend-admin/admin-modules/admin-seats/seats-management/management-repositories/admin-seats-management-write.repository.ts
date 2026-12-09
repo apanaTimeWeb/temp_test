@@ -20,7 +20,7 @@ export class AdminSeatsManagementWriteRepository {
   async createSeat(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       branchId: string;
       seatCode: string;
       zoneLabel: string | null;
@@ -30,12 +30,12 @@ export class AdminSeatsManagementWriteRepository {
     },
   ): Promise<AdminSeatsManagementDomain> {
     const rows = (await manager.query(
-      `INSERT INTO public.admin_seats (id, gym_id, branch_id, seat_code, zone_label, shift_id, status, maintenance_note, revision)
+      `INSERT INTO public.admin_seats (id, library_id, branch_id, seat_code, zone_label, shift_id, status, maintenance_note, revision)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6::uuid, $7, $8, 0)
-       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, seat_code, zone_label,
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, seat_code, zone_label,
                  shift_id::text AS shift_id, status, maintenance_note,
                  last_maintenance_date::text AS last_maintenance_date, created_at`,
-      [randomUUID(), input.gymId, input.branchId, input.seatCode, input.zoneLabel, input.shiftId, input.status, input.maintenanceNote],
+      [randomUUID(), input.libraryId, input.branchId, input.seatCode, input.zoneLabel, input.shiftId, input.status, input.maintenanceNote],
     )) as AdminSeatDbRow[];
 
     if (!rows[0]) throw new InternalServerErrorException('SEAT_INSERT_EMPTY_RESULT');
@@ -43,11 +43,11 @@ export class AdminSeatsManagementWriteRepository {
   }
 
   /**
-   * [Scope: TENANT_DB] Updates seat attributes scoped to gymId.
+   * [Scope: TENANT_DB] Updates seat attributes scoped to libraryId.
    */
   async updateSeat(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     seatId: string,
     patch: {
       seatCode?: string;
@@ -69,12 +69,12 @@ export class AdminSeatsManagementWriteRepository {
            last_maintenance_date = COALESCE($8::date, last_maintenance_date),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($9::uuid IS NULL OR branch_id = $9::uuid) AND deleted_at IS NULL
-       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, seat_code, zone_label,
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($9::uuid IS NULL OR branch_id = $9::uuid) AND deleted_at IS NULL
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, seat_code, zone_label,
                  shift_id::text AS shift_id, status, maintenance_note,
                  last_maintenance_date::text AS last_maintenance_date, created_at`,
       [
-        gymId,
+        libraryId,
         seatId,
         patch.seatCode ?? null,
         patch.zoneLabel ?? null,
@@ -90,15 +90,15 @@ export class AdminSeatsManagementWriteRepository {
   }
 
   /**
-   * [Scope: TENANT_DB] Soft-deletes a seat scoped to gymId.
+   * [Scope: TENANT_DB] Soft-deletes a seat scoped to libraryId.
    */
-  async softDeleteSeat(manager: EntityManager, gymId: string, seatId: string, branchId?: string): Promise<boolean> {
+  async softDeleteSeat(manager: EntityManager, libraryId: string, seatId: string, branchId?: string): Promise<boolean> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_seats
        SET deleted_at = clock_timestamp(), updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
        RETURNING id::text AS id`,
-      [gymId, seatId, branchId ?? null],
+      [libraryId, seatId, branchId ?? null],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
   }

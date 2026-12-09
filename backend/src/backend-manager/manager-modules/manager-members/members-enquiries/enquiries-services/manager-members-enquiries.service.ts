@@ -49,14 +49,14 @@ export class ManagerMembersEnquiriesService {
   }
 
   async listEnquiries(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerEnquiriesListQueryDto,
   ): Promise<ApiSuccess<ManagerEnquiryDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listEnquiries(ds.manager, validGymId, query);
+      const data = await this.repository.listEnquiries(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.ENQUIRIES_LISTED',
@@ -70,13 +70,13 @@ export class ManagerMembersEnquiriesService {
     }
   }
 
-  async getEnquiryById(gymId: string | undefined, id: string): Promise<ApiSuccess<ManagerEnquiryDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async getEnquiryById(libraryId: string | undefined, id: string): Promise<ApiSuccess<ManagerEnquiryDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getEnquiryById(ds.manager, validGymId, validId);
+      const data = await this.repository.getEnquiryById(ds.manager, validLibraryId, validId);
       return {
         success: true,
         message: 'MANAGER.ENQUIRY_LOADED',
@@ -91,14 +91,14 @@ export class ManagerMembersEnquiriesService {
   }
 
   async createEnquiry(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: CreateManagerEnquiryDto,
   ): Promise<ApiSuccess<ManagerEnquiryDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.createEnquiry(em, validGymId, dto));
+      const data = await ds.transaction((em) => this.repository.createEnquiry(em, validLibraryId, dto));
       return {
         success: true,
         message: 'MANAGER.ENQUIRY_CREATED',
@@ -113,16 +113,16 @@ export class ManagerMembersEnquiriesService {
   }
 
   async addFollowUp(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     dto: AddManagerEnquiryFollowUpDto,
   ): Promise<ApiSuccess<ManagerEnquiryDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.addFollowUp(em, validGymId, validId, dto));
+      const data = await ds.transaction((em) => this.repository.addFollowUp(em, validLibraryId, validId, dto));
       return {
         success: true,
         message: 'MANAGER.ENQUIRY_FOLLOW_UP_ADDED',
@@ -137,16 +137,16 @@ export class ManagerMembersEnquiriesService {
   }
 
   async updateStatus(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     dto: UpdateManagerEnquiryStatusDto,
   ): Promise<ApiSuccess<ManagerEnquiryDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.updateStatus(em, validGymId, validId, dto));
+      const data = await ds.transaction((em) => this.repository.updateStatus(em, validLibraryId, validId, dto));
       return {
         success: true,
         message: 'MANAGER.ENQUIRY_STATUS_UPDATED',

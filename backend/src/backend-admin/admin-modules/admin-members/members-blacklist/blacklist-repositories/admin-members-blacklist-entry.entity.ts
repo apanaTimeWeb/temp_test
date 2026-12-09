@@ -36,7 +36,7 @@ export enum AdminBlacklistStatus {
  * TENANT_DB schema for member blacklist & security ban records.
  */
 @Entity('admin_blacklist_entries')
-@Index('IDX_adm_blk_gym_phone', ['gymId', 'phone'])
+@Index('IDX_adm_blk_gym_phone', ['libraryId', 'phone'])
 export class AdminMembersBlacklistEntryEntity extends BaseTenantEntity {
   @Column({ name: 'member_id', type: 'uuid', nullable: true, comment: 'Optional linked member FK.' })
   declare memberId: string | null;

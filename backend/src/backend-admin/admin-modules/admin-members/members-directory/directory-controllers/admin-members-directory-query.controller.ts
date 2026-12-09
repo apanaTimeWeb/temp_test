@@ -34,12 +34,12 @@ export class AdminMembersDirectoryQueryController {
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async listMembers(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @Query('branchId') branchId?: string,
     @Query('status') status?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminMembersDirectoryDomain[]> | unknown> {
-    const res = await this.service.listMembers(gymId, resolveAuthorizedBranchId(tenantContext, branchId), status);
+    const res = await this.service.listMembers(libraryId, resolveAuthorizedBranchId(tenantContext, branchId), status);
     return format === 'rag' ? mapAdminMembersDirectoryListToRag(res.data) : res;
   }
 
@@ -51,9 +51,9 @@ export class AdminMembersDirectoryQueryController {
   @ApiParam({ name: 'id', format: 'uuid' })
   getMember(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
-    return this.service.getMember(gymId, id, tenantContext?.branchId);
+    return this.service.getMember(libraryId, id, tenantContext?.branchId);
   }
 }

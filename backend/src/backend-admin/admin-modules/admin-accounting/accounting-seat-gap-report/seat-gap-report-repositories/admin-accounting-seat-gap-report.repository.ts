@@ -29,12 +29,12 @@ interface SeatGapSqlRow {
 export class AdminAccountingSeatGapReportRepository {
   async getSeatGapReport(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
     shiftName?: string,
     statusFilter?: AdminAccountingSeatGapStatus,
   ): Promise<AdminAccountingSeatGapSummaryDomain> {
-    const params: unknown[] = [gymId];
+    const params: unknown[] = [libraryId];
     let sql = `
       SELECT
         s.id AS seat_id,
@@ -47,7 +47,7 @@ export class AdminAccountingSeatGapReportRepository {
         COALESCE(
           (SELECT MAX(m.expiry_date)::text
              FROM public.admin_members m
-            WHERE m.gym_id = s.gym_id
+            WHERE m.library_id = s.library_id
               AND m.branch_id = s.branch_id
               AND m.seat_id = s.id
               AND m.deleted_at IS NULL),
@@ -58,7 +58,7 @@ export class AdminAccountingSeatGapReportRepository {
           (CURRENT_DATE - COALESCE(
             (SELECT MAX(m.expiry_date)::date
                FROM public.admin_members m
-              WHERE m.gym_id = s.gym_id
+              WHERE m.library_id = s.library_id
                 AND m.branch_id = s.branch_id
                 AND m.seat_id = s.id
                 AND m.deleted_at IS NULL),
@@ -68,9 +68,9 @@ export class AdminAccountingSeatGapReportRepository {
         COALESCE(sh.monthly_price_minor, 0)::text AS monthly_price_minor,
         s.status AS seat_status
       FROM public.admin_seats s
-      LEFT JOIN public.branches b ON b.id = s.branch_id AND b.gym_id = s.gym_id AND b.deleted_at IS NULL
-      LEFT JOIN public.admin_shifts sh ON sh.id = s.shift_id AND sh.gym_id = s.gym_id AND sh.branch_id = s.branch_id AND sh.deleted_at IS NULL
-      WHERE s.gym_id = $1::uuid
+      LEFT JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
+      LEFT JOIN public.admin_shifts sh ON sh.id = s.shift_id AND sh.library_id = s.library_id AND sh.branch_id = s.branch_id AND sh.deleted_at IS NULL
+      WHERE s.library_id = $1::uuid
         AND s.deleted_at IS NULL
         AND s.status IN ('FREE', 'MAINTENANCE', 'BROKEN')
     `;

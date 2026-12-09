@@ -14,8 +14,8 @@ export enum AdminStaffAttendanceStatus {
  * TENANT_DB schema for daily staff attendance & regularization.
  */
 @Entity('admin_staff_attendance')
-@Unique('UQ_adm_stf_att_staff_dt', ['gymId', 'staffId', 'attendanceDate'])
-@Index('IDX_adm_stf_att_gym_branch_dt', ['gymId', 'branchId', 'attendanceDate'])
+@Unique('UQ_adm_stf_att_staff_dt', ['libraryId', 'staffId', 'attendanceDate'])
+@Index('IDX_adm_stf_att_gym_branch_dt', ['libraryId', 'branchId', 'attendanceDate'])
 export class AdminStaffAttendanceRecordEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'staff_id', type: 'uuid', comment: 'Staff member FK.' })

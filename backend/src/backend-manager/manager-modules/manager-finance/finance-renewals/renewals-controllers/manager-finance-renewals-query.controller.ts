@@ -33,10 +33,10 @@ export class ManagerFinanceRenewalsQueryController {
   @ApiOperation({ summary: 'List memberships due for renewal or already expired' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listRenewals(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerFinanceRenewalsListQueryDto,
   ): Promise<ApiSuccess<ManagerFinanceRenewalRowDomain[]>> {
-    return this.service.listRenewals(gymId, query);
+    return this.service.listRenewals(libraryId, query);
   }
 
   @Get('export-csv')
@@ -45,9 +45,9 @@ export class ManagerFinanceRenewalsQueryController {
   @ApiOperation({ summary: 'Export upcoming and overdue renewals as CSV' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerFinanceRenewalsListQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(gymId, query);
+    return this.service.exportCsv(libraryId, query);
   }
 }

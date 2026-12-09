@@ -50,11 +50,11 @@ export class ManagerMembersAlumniRepository {
 
   async listAlumni(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
   ): Promise<ManagerMembersAlumniDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `a.gym_id = $1::uuid AND a.deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `a.library_id = $1::uuid AND a.deleted_at IS NULL`;
     if (branchId) {
       params.push(branchId);
       where += ` AND a.branch_id = $${params.length}::uuid`;
@@ -78,15 +78,15 @@ export class ManagerMembersAlumniRepository {
 
   async archiveMemberAsAlumni(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     dto: CreateManagerAlumniRecordDto,
   ): Promise<ManagerMembersAlumniDomain> {
     const memberRows = (await manager.query(
       `SELECT id, branch_id, seat_id, currency
          FROM public.admin_members
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, dto.memberId],
+      [libraryId, dto.memberId],
     )) as Array<{ id: string; branch_id: string; seat_id: string | null; currency: string }>;
 
     const member = memberRows[0];
@@ -95,7 +95,7 @@ export class ManagerMembersAlumniRepository {
     const alumniId = randomUUID();
     await manager.query(
       `INSERT INTO public.manager_alumni_records (
-        id, gym_id, branch_id, member_id, left_date, duration_label, exam_name,
+        id, library_id, branch_id, member_id, left_date, duration_label, exam_name,
         designation, testimonial, current_status, deposit_settlement_status, deposit_amount_minor, currency
       ) VALUES (
         $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::date, $6, $7,
@@ -103,7 +103,7 @@ export class ManagerMembersAlumniRepository {
       )`,
       [
         alumniId,
-        gymId,
+        libraryId,
         member.branch_id,
         member.id,
         dto.leftDate.slice(0, 10),
@@ -121,25 +121,25 @@ export class ManagerMembersAlumniRepository {
     if (member.seat_id) {
       await manager.query(
         `UPDATE public.admin_seats SET status = 'AVAILABLE', updated_at = NOW()
-          WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [gymId, member.seat_id],
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, member.seat_id],
       );
       await manager.query(
         `UPDATE public.manager_seat_allocation_history
             SET status = 'RELEASED', occupied_till = $3::date, updated_at = NOW()
-          WHERE gym_id = $1::uuid AND member_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL`,
-        [gymId, member.id, dto.leftDate.slice(0, 10)],
+          WHERE library_id = $1::uuid AND member_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL`,
+        [libraryId, member.id, dto.leftDate.slice(0, 10)],
       );
     }
 
     await manager.query(
       `UPDATE public.admin_members
           SET status = 'EXPIRED', seat_id = NULL, locker_id = NULL, updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, member.id],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, member.id],
     );
 
-    const list = await this.listAlumni(manager, gymId, member.branch_id);
+    const list = await this.listAlumni(manager, libraryId, member.branch_id);
     const created = list.find((a) => a.id === alumniId);
     if (!created) throw new ManagerMembersAlumniNotFoundException('Alumni record not found');
     return created;

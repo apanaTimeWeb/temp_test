@@ -50,14 +50,14 @@ export class ManagerAccountingDailySettlementService {
   }
 
   async listSettlements(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerDailySettlementQueryDto,
   ): Promise<ApiSuccess<ManagerDailySettlementDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listSettlements(ds.manager, validGymId, query);
+      const data = await this.repository.listSettlements(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.DAILY_SETTLEMENTS_LISTED',
@@ -72,14 +72,14 @@ export class ManagerAccountingDailySettlementService {
   }
 
   async getKpis(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerDailySettlementQueryDto,
   ): Promise<ApiSuccess<ManagerDailySettlementKpisDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getKpis(ds.manager, validGymId, query);
+      const data = await this.repository.getKpis(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.DAILY_SETTLEMENT_KPIS_LOADED',
@@ -94,14 +94,14 @@ export class ManagerAccountingDailySettlementService {
   }
 
   async exportCsv(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerDailySettlementQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listSettlements(ds.manager, validGymId, query);
+      const rows = await this.repository.listSettlements(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Date', 'Shift', 'Manager', 'Cash Collected', 'UPI Collected', 'Expenses', 'Expected', 'Handover', 'Difference', 'Status'].join(',');
       const lines = rows.map((r) =>
@@ -136,18 +136,18 @@ export class ManagerAccountingDailySettlementService {
   }
 
   async settleShift(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     shift: string,
     dto: SettleManagerShiftDto,
   ): Promise<ApiSuccess<ManagerDailySettlementDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!shift?.trim()) {
       throw new ManagerAccountingDailySettlementValidationException('shift is required');
     }
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.settleShift(em, validGymId, shift, dto));
+      const data = await ds.transaction((em) => this.repository.settleShift(em, validLibraryId, shift, dto));
       return {
         success: true,
         message: 'MANAGER.SHIFT_SETTLED',

@@ -17,17 +17,17 @@ export class AdminMembersBlacklistRepository {
   /**
    * [Scope: TENANT_DB] Lists blacklist records for a tenant.
    */
-  async listByGymId(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminMembersBlacklistDomain[]> {
+  async listByLibraryId(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminMembersBlacklistDomain[]> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, member_id::text AS member_id, branch_id::text AS branch_id,
+      `SELECT id::text AS id, library_id::text AS library_id, member_id::text AS member_id, branch_id::text AS branch_id,
               student_name, phone, reason, category, ban_scope, ban_duration, blacklisted_by,
               blacklisted_on::text AS blacklisted_on, previous_seat, status, ban_valid_until::text AS ban_valid_until,
               incident_date::text AS incident_date, incident_location, fir_ref_no,
               revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit, incident_notes, created_at
        FROM public.admin_blacklist_entries
-       WHERE gym_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
        ORDER BY created_at DESC LIMIT 200`,
-      [gymId, branchId ?? null],
+      [libraryId, branchId ?? null],
     )) as AdminBlacklistDbRow[];
     return rows.map((r) => this.mapper.toDomain(r));
   }
@@ -38,7 +38,7 @@ export class AdminMembersBlacklistRepository {
   async createBlacklistEntry(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       memberId: string | null;
       branchId: string | null;
       studentName: string;
@@ -62,20 +62,20 @@ export class AdminMembersBlacklistRepository {
   ): Promise<AdminMembersBlacklistDomain> {
     const rows = (await manager.query(
       `INSERT INTO public.admin_blacklist_entries
-        (id, gym_id, member_id, branch_id, student_name, phone, reason, category, ban_scope, ban_duration,
+        (id, library_id, member_id, branch_id, student_name, phone, reason, category, ban_scope, ban_duration,
          blacklisted_by, blacklisted_on, previous_seat, status, ban_valid_until, incident_date, incident_location,
          fir_ref_no, revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit, incident_notes, revision)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7, $8, $9, $10,
                $11, CURRENT_DATE, $12, 'BLACKLISTED', $13::date, $14::date, $15,
                $16, $17, $18, $19, $20, $21, 0)
-       RETURNING id::text AS id, gym_id::text AS gym_id, member_id::text AS member_id, branch_id::text AS branch_id,
+       RETURNING id::text AS id, library_id::text AS library_id, member_id::text AS member_id, branch_id::text AS branch_id,
                  student_name, phone, reason, category, ban_scope, ban_duration, blacklisted_by,
                  blacklisted_on::text AS blacklisted_on, previous_seat, status, ban_valid_until::text AS ban_valid_until,
                  incident_date::text AS incident_date, incident_location, fir_ref_no,
                  revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit, incident_notes, created_at`,
       [
         randomUUID(),
-        input.gymId,
+        input.libraryId,
         input.memberId,
         input.branchId,
         input.studentName,
@@ -108,8 +108,8 @@ export class AdminMembersBlacklistRepository {
              locker_id = CASE WHEN $4::boolean THEN NULL ELSE locker_id END,
              revision = revision + 1,
              updated_at = CURRENT_TIMESTAMP
-         WHERE gym_id = $1::uuid AND id = $2::uuid AND ($5::uuid IS NULL OR branch_id = $5::uuid) AND deleted_at IS NULL`,
-        [input.gymId, input.memberId, input.revokedSeat, input.revokedLocker, input.branchId],
+         WHERE library_id = $1::uuid AND id = $2::uuid AND ($5::uuid IS NULL OR branch_id = $5::uuid) AND deleted_at IS NULL`,
+        [input.libraryId, input.memberId, input.revokedSeat, input.revokedLocker, input.branchId],
       );
     }
 
@@ -119,17 +119,17 @@ export class AdminMembersBlacklistRepository {
   /**
    * [Scope: TENANT_DB] Revokes an active blacklist ban.
    */
-  async revokeBlacklistEntry(manager: EntityManager, gymId: string, entryId: string, branchId?: string): Promise<AdminMembersBlacklistDomain | null> {
+  async revokeBlacklistEntry(manager: EntityManager, libraryId: string, entryId: string, branchId?: string): Promise<AdminMembersBlacklistDomain | null> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_blacklist_entries
        SET status = 'REVOKED', revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
-       RETURNING id::text AS id, gym_id::text AS gym_id, member_id::text AS member_id, branch_id::text AS branch_id,
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+       RETURNING id::text AS id, library_id::text AS library_id, member_id::text AS member_id, branch_id::text AS branch_id,
                  student_name, phone, reason, category, ban_scope, ban_duration, blacklisted_by,
                  blacklisted_on::text AS blacklisted_on, previous_seat, status, ban_valid_until::text AS ban_valid_until,
                  incident_date::text AS incident_date, incident_location, fir_ref_no,
                  revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit, incident_notes, created_at`,
-      [gymId, entryId, branchId ?? null],
+      [libraryId, entryId, branchId ?? null],
     )) as AdminBlacklistDbRow[];
 
     return rows[0] ? this.mapper.toDomain(rows[0]) : null;

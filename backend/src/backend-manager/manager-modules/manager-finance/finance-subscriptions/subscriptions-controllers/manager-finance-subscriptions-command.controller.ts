@@ -32,10 +32,10 @@ export class ManagerFinanceSubscriptionsCommandController {
   @ApiOperation({ summary: 'Cancel an active member subscription' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   cancelSubscription(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() _dto: CancelManagerSubscriptionDto,
   ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain>> {
-    return this.service.cancelSubscription(gymId, id);
+    return this.service.cancelSubscription(libraryId, id);
   }
 }

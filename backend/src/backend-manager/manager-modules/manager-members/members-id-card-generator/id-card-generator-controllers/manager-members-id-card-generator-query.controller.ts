@@ -30,9 +30,9 @@ export class ManagerMembersIdCardGeneratorQueryController {
   @ApiOperation({ summary: 'List issued member ID cards with QR payload and print counts' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listIdCards(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerIdCardListQueryDto,
   ): Promise<ApiSuccess<ManagerMemberIdCardDomain[]>> {
-    return this.service.listIdCards(gymId, query);
+    return this.service.listIdCards(libraryId, query);
   }
 }

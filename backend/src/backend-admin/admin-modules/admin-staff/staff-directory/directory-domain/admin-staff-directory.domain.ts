@@ -9,7 +9,7 @@ export interface AdminStaffBankDetailsDomain {
 
 export interface AdminStaffDirectoryDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly branchName: string | null;
   readonly masterUserId: string | null;

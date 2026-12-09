@@ -47,12 +47,12 @@ export class AdminLockersMatrixService {
     return this.dataSource;
   }
 
-  async listLockers(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminLockersMatrixDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listLockers(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminLockersMatrixDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByGymId(ds.manager, validGymId, validBranchId);
+      const items = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId);
       return { success: true, message: 'ADMIN.LOCKERS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -60,8 +60,8 @@ export class AdminLockersMatrixService {
     }
   }
 
-  async createLocker(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminLockersMatrixDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createLocker(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminLockersMatrixDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminLockersMatrixValidationException('Invalid locker payload');
     const dto = plainToInstance(AdminLockersCreateDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -75,9 +75,9 @@ export class AdminLockersMatrixService {
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const branchOk = await this.repository.branchExists(manager, validGymId, dto.branchId.toLowerCase());
+        const branchOk = await this.repository.branchExists(manager, validLibraryId, dto.branchId.toLowerCase());
         if (!branchOk) throw new AdminLockersMatrixNotFoundException();
-        const created = await this.repository.createLocker(manager, validGymId, dto.branchId.toLowerCase(), dto.lockerCode.trim().toUpperCase());
+        const created = await this.repository.createLocker(manager, validLibraryId, dto.branchId.toLowerCase(), dto.lockerCode.trim().toUpperCase());
         return { success: true, message: 'ADMIN.LOCKER_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
       });
     } catch (err) {
@@ -88,12 +88,12 @@ export class AdminLockersMatrixService {
   }
 
   async updateLocker(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     lockerId: string,
     rawInput: unknown,
     branchId?: string,
   ): Promise<ApiSuccess<AdminLockersMatrixDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validLockerId = this.assertUuid(lockerId, 'lockerId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminLockersMatrixValidationException('Invalid locker update payload');
@@ -109,7 +109,7 @@ export class AdminLockersMatrixService {
     try {
       const updated = await this.repository.updateLocker(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validLockerId,
         {
           status: dto.status,

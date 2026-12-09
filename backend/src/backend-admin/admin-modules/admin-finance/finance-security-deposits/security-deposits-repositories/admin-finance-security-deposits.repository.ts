@@ -17,16 +17,16 @@ export class AdminFinanceSecurityDepositsRepository {
   /**
    * [Scope: TENANT_DB] Lists security deposits for tenant/branch.
    */
-  async listByGymId(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminFinanceSecurityDepositDomain[]> {
+  async listByLibraryId(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminFinanceSecurityDepositDomain[]> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, member_id::text AS member_id,
+      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, member_id::text AS member_id,
               deposit_amount_minor::text AS deposit_amount_minor, deduction_amount_minor::text AS deduction_amount_minor,
               currency, deduction_reason, collected_by, collected_date::text AS collected_date,
               refunded_date::text AS refunded_date, seat_code, status, created_at
        FROM public.admin_security_deposits
-       WHERE gym_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
        ORDER BY created_at DESC LIMIT 300`,
-      [gymId, branchId ?? null],
+      [libraryId, branchId ?? null],
     )) as AdminSecurityDepositDbRow[];
     return rows.map((r) => this.mapper.toDomain(r));
   }
@@ -34,10 +34,10 @@ export class AdminFinanceSecurityDepositsRepository {
   /**
    * [Scope: TENANT_DB] Verifies member belongs to tenant & branch.
    */
-  async memberExists(manager: EntityManager, gymId: string, branchId: string, memberId: string): Promise<boolean> {
+  async memberExists(manager: EntityManager, libraryId: string, branchId: string, memberId: string): Promise<boolean> {
     const rows = (await manager.query(
-      `SELECT id::text AS id FROM public.admin_members WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
-      [gymId, branchId, memberId],
+      `SELECT id::text AS id FROM public.admin_members WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL LIMIT 1`,
+      [libraryId, branchId, memberId],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
   }
@@ -47,28 +47,28 @@ export class AdminFinanceSecurityDepositsRepository {
    */
   async createDeposit(
     manager: EntityManager,
-    input: { gymId: string; branchId: string; memberId: string; depositAmountMinor: number; currency: string; collectedBy: string; collectedDate: string; seatCode: string | null },
+    input: { libraryId: string; branchId: string; memberId: string; depositAmountMinor: number; currency: string; collectedBy: string; collectedDate: string; seatCode: string | null },
   ): Promise<AdminFinanceSecurityDepositDomain> {
     const rows = (await manager.query(
       `INSERT INTO public.admin_security_deposits
-        (id, gym_id, branch_id, member_id, deposit_amount_minor, deduction_amount_minor, currency, collected_by, collected_date, seat_code, status, revision)
+        (id, library_id, branch_id, member_id, deposit_amount_minor, deduction_amount_minor, currency, collected_by, collected_date, seat_code, status, revision)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, 0, $6, $7, $8::date, $9, 'HELD', 0)
-       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, member_id::text AS member_id,
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, member_id::text AS member_id,
                  deposit_amount_minor::text AS deposit_amount_minor, deduction_amount_minor::text AS deduction_amount_minor,
                  currency, deduction_reason, collected_by, collected_date::text AS collected_date,
                  refunded_date::text AS refunded_date, seat_code, status, created_at`,
-      [randomUUID(), input.gymId, input.branchId, input.memberId, String(input.depositAmountMinor), input.currency, input.collectedBy, input.collectedDate, input.seatCode],
+      [randomUUID(), input.libraryId, input.branchId, input.memberId, String(input.depositAmountMinor), input.currency, input.collectedBy, input.collectedDate, input.seatCode],
     )) as AdminSecurityDepositDbRow[];
     if (!rows[0]) throw new InternalServerErrorException('DEPOSIT_INSERT_EMPTY_RESULT');
     if (BigInt(input.depositAmountMinor) > 0n) {
       const journalId = randomUUID();
       await manager.query(
         `INSERT INTO public.ledger_entries
-          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+          (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
          VALUES
           ($1::uuid, $2::uuid, $3::uuid, 'CASH_RECEIPTS', 'DEBIT', $4::bigint, $5),
           ($6::uuid, $2::uuid, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'CREDIT', $4::bigint, $5)`,
-        [randomUUID(), input.gymId, journalId, String(input.depositAmountMinor), input.currency, randomUUID()],
+        [randomUUID(), input.libraryId, journalId, String(input.depositAmountMinor), input.currency, randomUUID()],
       );
     }
     return this.mapper.toDomain(rows[0]);
@@ -79,7 +79,7 @@ export class AdminFinanceSecurityDepositsRepository {
    */
   async settleDeposit(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     depositId: string,
     input: { status: string; deductionAmountMinor: number; deductionReason: string | null; refundedDate: string | null },
     branchId?: string,
@@ -92,12 +92,12 @@ export class AdminFinanceSecurityDepositsRepository {
            refunded_date = COALESCE($6::date, CURRENT_DATE),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($7::uuid IS NULL OR branch_id = $7::uuid) AND status = 'HELD' AND deleted_at IS NULL
-       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, member_id::text AS member_id,
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($7::uuid IS NULL OR branch_id = $7::uuid) AND status = 'HELD' AND deleted_at IS NULL
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, member_id::text AS member_id,
                  deposit_amount_minor::text AS deposit_amount_minor, deduction_amount_minor::text AS deduction_amount_minor,
                  currency, deduction_reason, collected_by, collected_date::text AS collected_date,
                  refunded_date::text AS refunded_date, seat_code, status, created_at`,
-      [gymId, depositId, input.status, String(input.deductionAmountMinor), input.deductionReason, input.refundedDate, branchId ?? null],
+      [libraryId, depositId, input.status, String(input.deductionAmountMinor), input.deductionReason, input.refundedDate, branchId ?? null],
     )) as AdminSecurityDepositDbRow[];
     if (!rows[0]) return null;
     const settled = rows[0];
@@ -107,11 +107,11 @@ export class AdminFinanceSecurityDepositsRepository {
       const creditAccount = input.status === 'FORFEITED' ? 'DEPOSIT_FORFEIT_INCOME' : 'CASH_RECEIPTS';
       await manager.query(
         `INSERT INTO public.ledger_entries
-          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+          (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
          VALUES
           ($1::uuid, $2::uuid, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'DEBIT', $4::bigint, $5),
           ($6::uuid, $2::uuid, $3::uuid, $7, 'CREDIT', $4::bigint, $5)`,
-        [randomUUID(), gymId, journalId, totalMinor.toString(), settled.currency, randomUUID(), creditAccount],
+        [randomUUID(), libraryId, journalId, totalMinor.toString(), settled.currency, randomUUID(), creditAccount],
       );
     }
     return this.mapper.toDomain(settled);

@@ -47,7 +47,7 @@ export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRe
 
   async createEnquiry(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     dto: CreateManagerEnquiryDto,
   ): Promise<ManagerEnquiryDomain> {
     const id = randomUUID();
@@ -55,11 +55,11 @@ export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRe
 
     await manager.query(
       `INSERT INTO public.admin_enquiries (
-        id, gym_id, branch_id, name, phone, preferred_shift, source, handled_by, status, notes, enquiry_date
+        id, library_id, branch_id, name, phone, preferred_shift, source, handled_by, status, notes, enquiry_date
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, 'NEW', $9, $10::date)`,
       [
         id,
-        gymId,
+        libraryId,
         dto.branchId,
         dto.name.trim(),
         dto.phone.trim(),
@@ -71,31 +71,31 @@ export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRe
       ],
     );
 
-    return this.getEnquiryById(manager, gymId, id);
+    return this.getEnquiryById(manager, libraryId, id);
   }
 
 
   async addFollowUp(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     enquiryId: string,
     dto: AddManagerEnquiryFollowUpDto,
   ): Promise<ManagerEnquiryDomain> {
     const existing = (await manager.query(
       `SELECT id, branch_id, status FROM public.admin_enquiries
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, enquiryId],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, enquiryId],
     )) as Array<{ id: string; branch_id: string; status: string }>;
 
     if (!existing[0]) throw new ManagerMembersEnquiriesNotFoundException('Enquiry not found');
 
     await manager.query(
       `INSERT INTO public.admin_enquiry_follow_ups (
-        id, gym_id, branch_id, enquiry_id, follow_up_date, by_staff_name, remark
+        id, library_id, branch_id, enquiry_id, follow_up_date, by_staff_name, remark
       ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::date, $6, $7)`,
       [
         randomUUID(),
-        gymId,
+        libraryId,
         existing[0].branch_id,
         enquiryId,
         dto.date.slice(0, 10),
@@ -107,18 +107,18 @@ export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRe
     if (existing[0].status === 'NEW') {
       await manager.query(
         `UPDATE public.admin_enquiries SET status = 'FOLLOW_UP', updated_at = NOW()
-          WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [gymId, enquiryId],
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, enquiryId],
       );
     }
 
-    return this.getEnquiryById(manager, gymId, enquiryId);
+    return this.getEnquiryById(manager, libraryId, enquiryId);
   }
 
 
   async updateStatus(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     enquiryId: string,
     dto: UpdateManagerEnquiryStatusDto,
   ): Promise<ManagerEnquiryDomain> {
@@ -127,12 +127,12 @@ export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRe
           SET status = $3,
               lost_reason = COALESCE($4, lost_reason),
               updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING id`,
-      [gymId, enquiryId, dto.status, dto.reason?.trim() ?? null],
+      [libraryId, enquiryId, dto.status, dto.reason?.trim() ?? null],
     )) as Array<{ id: string }>;
 
     if (!updated[0]) throw new ManagerMembersEnquiriesNotFoundException('Enquiry not found');
-    return this.getEnquiryById(manager, gymId, enquiryId);
+    return this.getEnquiryById(manager, libraryId, enquiryId);
   }
 }

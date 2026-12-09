@@ -48,14 +48,14 @@ export class ManagerFinancePaymentPromisesService {
   }
 
   async listPromises(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerPaymentPromisesQueryDto,
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listPromises(ds.manager, validGymId, query);
+      const data = await this.repository.listPromises(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.PAYMENT_PROMISES_LISTED',
@@ -70,14 +70,14 @@ export class ManagerFinancePaymentPromisesService {
   }
 
   async exportCsv(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerPaymentPromisesQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listPromises(ds.manager, validGymId, query);
+      const rows = await this.repository.listPromises(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Smart ID', 'Name', 'Phone', 'Promised Amount', 'Expected Date', 'Times Changed', 'Status'].join(',');
       const lines = rows.map((r) =>
@@ -109,14 +109,14 @@ export class ManagerFinancePaymentPromisesService {
   }
 
   async createPromise(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: CreateManagerPaymentPromiseDto,
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.createPromise(em, validGymId, dto));
+      const data = await ds.transaction((em) => this.repository.createPromise(em, validLibraryId, dto));
       return {
         success: true,
         message: 'MANAGER.PAYMENT_PROMISE_CREATED',
@@ -131,16 +131,16 @@ export class ManagerFinancePaymentPromisesService {
   }
 
   async updatePromise(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     dto: UpdateManagerPaymentPromiseDto,
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.updatePromise(em, validGymId, validId, dto));
+      const data = await ds.transaction((em) => this.repository.updatePromise(em, validLibraryId, validId, dto));
       return {
         success: true,
         message: 'MANAGER.PAYMENT_PROMISE_UPDATED',
@@ -155,15 +155,15 @@ export class ManagerFinancePaymentPromisesService {
   }
 
   async markPaid(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
   ): Promise<ApiSuccess<ManagerFinancePaymentPromiseDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.markPaid(em, validGymId, validId));
+      const data = await ds.transaction((em) => this.repository.markPaid(em, validLibraryId, validId));
       return {
         success: true,
         message: 'MANAGER.PAYMENT_PROMISE_FULFILLED',

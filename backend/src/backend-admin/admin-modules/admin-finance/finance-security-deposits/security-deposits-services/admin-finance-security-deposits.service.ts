@@ -45,12 +45,12 @@ export class AdminFinanceSecurityDepositsService {
     return this.dataSource;
   }
 
-  async listDeposits(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listDeposits(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByGymId(ds.manager, validGymId, validBranchId);
+      const items = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId);
       return { success: true, message: 'ADMIN.FINANCE_DEPOSITS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -58,8 +58,8 @@ export class AdminFinanceSecurityDepositsService {
     }
   }
 
-  async createDeposit(gymId: string | undefined, rawInput: unknown, trustedActorId?: string): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createDeposit(libraryId: string | undefined, rawInput: unknown, trustedActorId?: string): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminFinanceDepositsValidationException('Invalid deposit payload');
     const dto = plainToInstance(AdminFinanceSecurityDepositCreateDto, rawInput);
@@ -69,10 +69,10 @@ export class AdminFinanceSecurityDepositsService {
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const ok = await this.repository.memberExists(manager, validGymId, dto.branchId.toLowerCase(), dto.memberId.toLowerCase());
+        const ok = await this.repository.memberExists(manager, validLibraryId, dto.branchId.toLowerCase(), dto.memberId.toLowerCase());
         if (!ok) throw new AdminFinanceDepositsNotFoundException();
         const created = await this.repository.createDeposit(manager, {
-          gymId: validGymId,
+          libraryId: validLibraryId,
           branchId: dto.branchId.toLowerCase(),
           memberId: dto.memberId.toLowerCase(),
           depositAmountMinor: dto.depositAmountMinor,
@@ -89,8 +89,8 @@ export class AdminFinanceSecurityDepositsService {
     }
   }
 
-  async settleDeposit(gymId: string | undefined, depositId: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async settleDeposit(libraryId: string | undefined, depositId: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(depositId, 'depositId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminFinanceDepositsValidationException('Invalid settle payload');
@@ -105,7 +105,7 @@ export class AdminFinanceSecurityDepositsService {
       return await ds.transaction(async (manager) => {
         const updated = await this.repository.settleDeposit(
           manager,
-          validGymId,
+          validLibraryId,
           validId,
           {
             status: resolvedStatus,

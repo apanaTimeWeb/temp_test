@@ -7,7 +7,7 @@ import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
  * TENANT_DB schema for branch/tenant expense categories.
  */
 @Entity('admin_expense_categories')
-@Unique('UQ_adm_exp_cat_gym_name', ['gymId', 'name'])
+@Unique('UQ_adm_exp_cat_gym_name', ['libraryId', 'name'])
 @Check('CHK_adm_exp_cat_budget', 'budget_minor >= 0')
 export class AdminAccountingExpensesCategoryEntity extends BaseTenantEntity {
   @Column({ name: 'name', type: 'varchar', length: 80, comment: 'Expense category name (Rent, Electricity, Salary, etc.).' })

@@ -80,11 +80,11 @@ export class ManagerMembersDirectoryRepository {
 
   async listMembers(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     filters: { branchId?: string; status?: string; search?: string },
   ): Promise<ManagerMembersDirectoryDomain[]> {
-    const params: unknown[] = [gymId];
-    let where = `m.gym_id = $1::uuid AND m.deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL`;
 
     if (filters.branchId) {
       params.push(filters.branchId);
@@ -122,7 +122,7 @@ export class ManagerMembersDirectoryRepository {
 
   async getMemberById(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     memberId: string,
   ): Promise<ManagerMembersDirectoryDomain> {
     const rows = (await manager.query(
@@ -138,8 +138,8 @@ export class ManagerMembersDirectoryRepository {
        LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
        LEFT JOIN public.admin_lockers lk ON lk.id = m.locker_id AND lk.deleted_at IS NULL
        LEFT JOIN public.admin_members ref ON ref.id = m.referred_by_member_id AND ref.deleted_at IS NULL
-      WHERE m.gym_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL`,
-      [gymId, memberId],
+      WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL`,
+      [libraryId, memberId],
     )) as MemberRow[];
 
     if (!rows[0]) throw new ManagerMembersDirectoryNotFoundException('Member not found');
@@ -148,25 +148,25 @@ export class ManagerMembersDirectoryRepository {
 
   async updateMemberStatus(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     memberId: string,
     status: string,
   ): Promise<ManagerMembersDirectoryDomain> {
     const updated = (await manager.query(
       `UPDATE public.admin_members
           SET status = $3, updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING id`,
-      [gymId, memberId, status],
+      [libraryId, memberId, status],
     )) as Array<{ id: string }>;
 
     if (!updated[0]) throw new ManagerMembersDirectoryNotFoundException('Member not found');
-    return this.getMemberById(manager, gymId, memberId);
+    return this.getMemberById(manager, libraryId, memberId);
   }
 
   async updateMemberProfile(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     memberId: string,
     dto: UpdateManagerMemberProfileDto,
   ): Promise<ManagerMembersDirectoryDomain> {
@@ -178,10 +178,10 @@ export class ManagerMembersDirectoryRepository {
               address = COALESCE($6, address),
               department = COALESCE($7, department),
               updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING id`,
       [
-        gymId,
+        libraryId,
         memberId,
         dto.name?.trim() ?? null,
         dto.phone?.trim() ?? null,
@@ -192,6 +192,6 @@ export class ManagerMembersDirectoryRepository {
     )) as Array<{ id: string }>;
 
     if (!updated[0]) throw new ManagerMembersDirectoryNotFoundException('Member not found');
-    return this.getMemberById(manager, gymId, memberId);
+    return this.getMemberById(manager, libraryId, memberId);
   }
 }

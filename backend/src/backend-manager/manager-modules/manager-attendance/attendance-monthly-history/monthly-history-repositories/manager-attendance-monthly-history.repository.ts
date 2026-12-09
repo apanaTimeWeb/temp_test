@@ -49,7 +49,7 @@ export class ManagerAttendanceMonthlyHistoryRepository {
 
   async getMonthlySummaries(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     query: ManagerAttendanceMonthlyHistoryQueryDto,
   ): Promise<ManagerStudentMonthlyAttendanceDomain[]> {
     const targetMonth = query.month ?? new Date().toISOString().slice(0, 7);
@@ -60,8 +60,8 @@ export class ManagerAttendanceMonthlyHistoryRepository {
       year: 'numeric',
     });
 
-    const params: unknown[] = [gymId];
-    let memberWhere = `m.gym_id = $1::uuid AND m.deleted_at IS NULL`;
+    const params: unknown[] = [libraryId];
+    let memberWhere = `m.library_id = $1::uuid AND m.deleted_at IS NULL`;
     if (query.branchId) {
       params.push(query.branchId);
       memberWhere += ` AND m.branch_id = $${params.length}::uuid`;
@@ -95,11 +95,11 @@ export class ManagerAttendanceMonthlyHistoryRepository {
     const logs = (await manager.query(
       `SELECT member_id, attendance_date::text, status, in_time, out_time, check_in_method
          FROM public.manager_member_attendances
-        WHERE gym_id = $1::uuid AND member_id = ANY($2::uuid[])
+        WHERE library_id = $1::uuid AND member_id = ANY($2::uuid[])
           AND attendance_date BETWEEN $3::date AND $4::date
           AND deleted_at IS NULL
         ORDER BY attendance_date ASC`,
-      [gymId, memberIds, monthStart, monthEnd],
+      [libraryId, memberIds, monthStart, monthEnd],
     )) as DayLogRow[];
 
     const logMap = new Map<string, Map<string, DayLogRow>>();

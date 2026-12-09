@@ -20,7 +20,7 @@ export class AdminSettingsSecurityWriteRepository {
   async upsertPolicy(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       mfaRequired: boolean;
       sessionTimeoutMinutes: number;
       maxFailedAttempts: number;
@@ -29,9 +29,9 @@ export class AdminSettingsSecurityWriteRepository {
   ): Promise<AdminSettingsSecurityPolicyDomain> {
     const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_security_policies
-        (id, gym_id, mfa_required, session_timeout_minutes, max_failed_attempts, ip_allowlist, revision)
+        (id, library_id, mfa_required, session_timeout_minutes, max_failed_attempts, ip_allowlist, revision)
        VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6::jsonb, 0)
-       ON CONFLICT (gym_id) WHERE deleted_at IS NULL
+       ON CONFLICT (library_id) WHERE deleted_at IS NULL
        DO UPDATE SET
          mfa_required = EXCLUDED.mfa_required,
          session_timeout_minutes = EXCLUDED.session_timeout_minutes,
@@ -39,11 +39,11 @@ export class AdminSettingsSecurityWriteRepository {
          ip_allowlist = EXCLUDED.ip_allowlist,
          revision = admin_security_policies.revision + 1,
          updated_at = CURRENT_TIMESTAMP
-       RETURNING id::text AS id, gym_id::text AS gym_id, mfa_required, session_timeout_minutes,
+       RETURNING id::text AS id, library_id::text AS library_id, mfa_required, session_timeout_minutes,
                  max_failed_attempts, ip_allowlist, updated_at`,
       [
         randomUUID(),
-        input.gymId,
+        input.libraryId,
         input.mfaRequired,
         input.sessionTimeoutMinutes,
         input.maxFailedAttempts,

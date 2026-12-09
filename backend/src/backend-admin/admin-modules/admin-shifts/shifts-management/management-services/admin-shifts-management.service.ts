@@ -54,12 +54,12 @@ export class AdminShiftsManagementService {
     return this.dataSource;
   }
 
-  async listShifts(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminShiftsManagementDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listShifts(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminShiftsManagementDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const items = await this.readRepository.listByGymId(ds.manager, validGymId, validBranchId);
+      const items = await this.readRepository.listByLibraryId(ds.manager, validLibraryId, validBranchId);
       return { success: true, message: 'ADMIN.SHIFTS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -67,8 +67,8 @@ export class AdminShiftsManagementService {
     }
   }
 
-  async createShift(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createShift(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminShiftsManagementValidationException('Invalid shift payload');
     }
@@ -86,10 +86,10 @@ export class AdminShiftsManagementService {
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const branchOk = await this.readRepository.branchExists(manager, validGymId, dto.branchId.toLowerCase());
+        const branchOk = await this.readRepository.branchExists(manager, validLibraryId, dto.branchId.toLowerCase());
         if (!branchOk) throw new AdminShiftsManagementNotFoundException();
         const created = await this.writeRepository.createShift(manager, {
-          gymId: validGymId,
+          libraryId: validLibraryId,
           branchId: dto.branchId.toLowerCase(),
           name: dto.name.trim(),
           startTime: dto.startTime,
@@ -108,12 +108,12 @@ export class AdminShiftsManagementService {
   }
 
   async updateShift(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     shiftId: string,
     rawInput: unknown,
     branchId?: string,
   ): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validShiftId = this.assertUuid(shiftId, 'shiftId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
@@ -131,7 +131,7 @@ export class AdminShiftsManagementService {
     try {
       const updated = await this.writeRepository.updateShift(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validShiftId,
         {
           name: dto.name?.trim(),
@@ -152,13 +152,13 @@ export class AdminShiftsManagementService {
     }
   }
 
-  async deleteShift(gymId: string | undefined, shiftId: string, branchId?: string): Promise<ApiSuccess<{ deleted: boolean }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async deleteShift(libraryId: string | undefined, shiftId: string, branchId?: string): Promise<ApiSuccess<{ deleted: boolean }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validShiftId = this.assertUuid(shiftId, 'shiftId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const deleted = await this.writeRepository.softDeleteShift(ds.manager, validGymId, validShiftId, validBranchId);
+      const deleted = await this.writeRepository.softDeleteShift(ds.manager, validLibraryId, validShiftId, validBranchId);
       if (!deleted) throw new AdminShiftsManagementNotFoundException();
       return { success: true, message: 'ADMIN.SHIFT_DELETED', data: { deleted: true }, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {

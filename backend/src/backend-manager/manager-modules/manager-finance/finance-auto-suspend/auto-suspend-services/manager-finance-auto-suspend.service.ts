@@ -44,14 +44,14 @@ export class ManagerFinanceAutoSuspendService {
   }
 
   async listQueue(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerAutoSuspendQueryDto,
   ): Promise<ApiSuccess<ManagerFinanceAutoSuspendItemDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listQueue(ds.manager, validGymId, query);
+      const data = await this.repository.listQueue(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.AUTO_SUSPEND_LISTED',
@@ -66,14 +66,14 @@ export class ManagerFinanceAutoSuspendService {
   }
 
   async exportCsv(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerAutoSuspendQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listQueue(ds.manager, validGymId, query);
+      const rows = await this.repository.listQueue(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Smart ID', 'Name', 'Phone', 'Seat', 'Status', 'Due Fee', 'Absent Days', 'Reason'].join(',');
       const lines = rows.map((r) =>
@@ -106,15 +106,15 @@ export class ManagerFinanceAutoSuspendService {
   }
 
   async suspendMember(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
   ): Promise<ApiSuccess<ManagerFinanceAutoSuspendItemDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.suspendMember(em, validGymId, validId));
+      const data = await ds.transaction((em) => this.repository.suspendMember(em, validLibraryId, validId));
       return {
         success: true,
         message: 'MANAGER.MEMBER_SUSPENDED',
@@ -129,15 +129,15 @@ export class ManagerFinanceAutoSuspendService {
   }
 
   async reinstateMember(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
   ): Promise<ApiSuccess<ManagerFinanceAutoSuspendItemDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.reinstateMember(em, validGymId, validId));
+      const data = await ds.transaction((em) => this.repository.reinstateMember(em, validLibraryId, validId));
       return {
         success: true,
         message: 'MANAGER.MEMBER_REINSTATED',

@@ -30,12 +30,12 @@ export class AdminMembersBlacklistCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   createEntry(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminMembersBlacklistCreateDto,
   ): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createEntry(gymId, payload, tenantContext?.actorId);
+    return this.service.createEntry(libraryId, payload, tenantContext?.actorId);
   }
 
   @Patch(':id/revoke')
@@ -46,9 +46,9 @@ export class AdminMembersBlacklistCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   revokeEntry(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
-    return this.service.revokeEntry(gymId, id, tenantContext?.branchId);
+    return this.service.revokeEntry(libraryId, id, tenantContext?.branchId);
   }
 }

@@ -2,7 +2,7 @@
 import {AsyncLocalStorage} from 'node:async_hooks';
 import {invariant,uuid} from '@/core/database/database-policy.js';
 import {TenantRegistry} from '@/core/database/tenant-registry.js';
-export interface VerifiedTenantClaims {subject:string;gymId:string;branchId?:string;expiresAtMs:number}
+export interface VerifiedTenantClaims {subject:string;libraryId:string;branchId?:string;expiresAtMs:number}
 // Trusted host integration port: implementation MUST verify signature, issuer, audience, expiry and revocation.
 export interface TenantAuthPort {
   verifyJwt(token:string):Promise<VerifiedTenantClaims>;
@@ -17,10 +17,10 @@ export class TenantContext {
     invariant(!this.storage.getStore()?.active,'AUTH.TENANT.NESTED_CONTEXT_DENIED');
     const claims=await this.auth.verifyJwt(token);
     invariant(claims&&typeof claims==='object','AUTH.TENANT.INVALID_CLAIMS');
-    const c=Object.freeze({subject:claims.subject,gymId:claims.gymId,branchId:claims.branchId,expiresAtMs:claims.expiresAtMs});
-    invariant(uuid(c.subject)&&uuid(c.gymId)&&(c.branchId===undefined||uuid(c.branchId))&&Number.isSafeInteger(c.expiresAtMs)&&c.expiresAtMs>Date.now(),'AUTH.TENANT.INVALID_CLAIMS');
+    const c=Object.freeze({subject:claims.subject,libraryId:claims.libraryId,branchId:claims.branchId,expiresAtMs:claims.expiresAtMs});
+    invariant(uuid(c.subject)&&uuid(c.libraryId)&&(c.branchId===undefined||uuid(c.branchId))&&Number.isSafeInteger(c.expiresAtMs)&&c.expiresAtMs>Date.now(),'AUTH.TENANT.INVALID_CLAIMS');
     invariant(await this.auth.authorize(c)===true,'AUTH.TENANT.FORBIDDEN');
-    const r=await this.registry.active(c.gymId);
+    const r=await this.registry.active(c.libraryId);
     invariant(c.expiresAtMs>Date.now(),'AUTH.TENANT.EXPIRED');
     const lease={scope:Object.freeze({...c,databaseIdentifier:r.databaseIdentifier,registryRevision:r.revision}),active:true};
     try {return await this.storage.run(lease,work);} finally {lease.active=false;}

@@ -679,7 +679,7 @@
         "origin": "DERIVED_RULE_58"
       },
       {
-        "name": "gym_id",
+        "name": "library_id",
         "type": "uuid",
         "nullable": false,
         "default": null,
@@ -842,7 +842,7 @@
         "origin": "DERIVED_RULE_58"
       },
       {
-        "name": "gym_id",
+        "name": "library_id",
         "type": "uuid",
         "nullable": false,
         "default": null,

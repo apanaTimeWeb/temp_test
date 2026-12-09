@@ -35,13 +35,13 @@ export class AdminStaffPayrollQueryController {
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async listPayrolls(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @Query('branchId') branchId?: string,
     @Query('payrollMonth') payrollMonth?: string,
     @Query('status') status?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminStaffPayrollDomain[]> | unknown> {
-    const res = await this.service.listPayrolls(gymId, resolveAuthorizedBranchId(tenantContext, branchId), payrollMonth, status);
+    const res = await this.service.listPayrolls(libraryId, resolveAuthorizedBranchId(tenantContext, branchId), payrollMonth, status);
     return format === 'rag' ? mapAdminStaffPayrollListToRag(res.data) : res;
   }
 
@@ -53,9 +53,9 @@ export class AdminStaffPayrollQueryController {
   @ApiParam({ name: 'id', format: 'uuid' })
   getSlip(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
-    return this.service.getSlip(gymId, id, tenantContext?.branchId);
+    return this.service.getSlip(libraryId, id, tenantContext?.branchId);
   }
 }

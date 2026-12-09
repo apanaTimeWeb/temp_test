@@ -13,8 +13,8 @@ export enum ManagerTrustBadge {
  * TENANT_DB schema for member fee payment trust scores & reliability badges.
  */
 @Entity('manager_member_trust_scores')
-@Unique('UQ_mgr_trust_gym_member', ['gymId', 'memberId'])
-@Index('IDX_mgr_trust_gym_br_badge', ['gymId', 'branchId', 'badge'])
+@Unique('UQ_mgr_trust_gym_member', ['libraryId', 'memberId'])
+@Index('IDX_mgr_trust_gym_br_badge', ['libraryId', 'branchId', 'badge'])
 @Check('CHK_mgr_trust_score_rng', 'trust_score BETWEEN 0 AND 100')
 export class ManagerFinanceTrustScoresScoreEntity extends BaseBranchScopedEntity {
 

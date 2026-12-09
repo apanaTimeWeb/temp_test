@@ -22,10 +22,10 @@ interface ShiftGapSqlRow {
 export class ManagerAccountingSeatGapReportRepository {
   async getSeatGapReport(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
   ): Promise<ManagerSeatGapReportRowDomain[]> {
-    const params: unknown[] = [gymId];
+    const params: unknown[] = [libraryId];
     let branchFilter = '';
     if (branchId) {
       params.push(branchId);
@@ -43,8 +43,8 @@ export class ManagerAccountingSeatGapReportRepository {
         COALESCE(sh.monthly_price_minor, 0)::text AS monthly_rate_minor,
         sh.currency
        FROM public.admin_shifts sh
-       LEFT JOIN public.admin_members m ON m.shift_id = sh.id AND m.gym_id = sh.gym_id
-      WHERE sh.gym_id = $1::uuid AND sh.deleted_at IS NULL${branchFilter}
+       LEFT JOIN public.admin_members m ON m.shift_id = sh.id AND m.library_id = sh.library_id
+      WHERE sh.library_id = $1::uuid AND sh.deleted_at IS NULL${branchFilter}
       GROUP BY sh.id, sh.name, sh.branch_id, sh.start_time, sh.end_time, sh.capacity, sh.monthly_price_minor, sh.currency
       ORDER BY sh.start_time ASC`,
       params,

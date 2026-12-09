@@ -30,11 +30,11 @@ export class AdminFinanceRefundsQueryController {
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async listRefunds(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @Query('branchId') branchId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminFinanceRefundDomain[]> | unknown> {
-    const res = await this.service.listRefunds(gymId, resolveAuthorizedBranchId(tenantContext, branchId));
+    const res = await this.service.listRefunds(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
     return format === 'rag' ? mapAdminFinanceRefundsListToRag(res.data) : res;
   }
 }

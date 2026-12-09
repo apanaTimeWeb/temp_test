@@ -34,10 +34,10 @@ export class ManagerMembersEnquiriesCommandController {
   @ApiOperation({ summary: 'Create a new prospective member enquiry' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   createEnquiry(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Body() dto: CreateManagerEnquiryDto,
   ): Promise<ApiSuccess<ManagerEnquiryDomain>> {
-    return this.service.createEnquiry(gymId, dto);
+    return this.service.createEnquiry(libraryId, dto);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -48,11 +48,11 @@ export class ManagerMembersEnquiriesCommandController {
   @ApiOperation({ summary: 'Add a follow-up entry to an enquiry' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   addFollowUp(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() dto: AddManagerEnquiryFollowUpDto,
   ): Promise<ApiSuccess<ManagerEnquiryDomain>> {
-    return this.service.addFollowUp(gymId, id, dto);
+    return this.service.addFollowUp(libraryId, id, dto);
   }
 
   @Patch(':id/status')
@@ -61,10 +61,10 @@ export class ManagerMembersEnquiriesCommandController {
   @ApiOperation({ summary: 'Update enquiry status (NEW, FOLLOW_UP, VISITED, CONVERTED, LOST)' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   updateStatus(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() dto: UpdateManagerEnquiryStatusDto,
   ): Promise<ApiSuccess<ManagerEnquiryDomain>> {
-    return this.service.updateStatus(gymId, id, dto);
+    return this.service.updateStatus(libraryId, id, dto);
   }
 }

@@ -14,7 +14,7 @@ export enum AdminNotificationPriority {
  * TENANT_DB schema for persistent Admin notification center items (Rule 111).
  */
 @Entity('admin_notifications')
-@Index('IDX_adm_notif_gym_read', ['gymId', 'isRead'])
+@Index('IDX_adm_notif_gym_read', ['libraryId', 'isRead'])
 export class AdminCommunicationNotificationCenterNotificationEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'title', type: 'varchar', length: 160, comment: 'Notification title.' })

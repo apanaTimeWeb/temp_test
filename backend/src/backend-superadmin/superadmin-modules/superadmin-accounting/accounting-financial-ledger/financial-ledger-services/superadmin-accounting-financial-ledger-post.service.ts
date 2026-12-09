@@ -30,6 +30,6 @@ export class SuperadminAccountingFinancialLedgerPostService {
   if(journal.sourceId!==sourceId)throw new InternalServerErrorException('ACCOUNTING.LEDGER.SOURCE_UNVERIFIED');
   if(await this.authority.supportsCurrency(journal.currency)!==true)throw new InternalServerErrorException('ACCOUNTING.LEDGER.CURRENCY_UNSUPPORTED');
   const fingerprint=createHash('sha256').update(JSON.stringify(journal)).digest('hex');
-  return this.retry.run({actorId,scopeKey:journal.gymId,operation:'accounting.platform.ledger.post',key,fingerprint},m=>this.repository.insert(m,journal));
+  return this.retry.run({actorId,scopeKey:journal.libraryId,operation:'accounting.platform.ledger.post',key,fingerprint},m=>this.repository.insert(m,journal));
  }
 }

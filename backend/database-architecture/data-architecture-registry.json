@@ -361,7 +361,7 @@
       "checkCandidates": [
         "revision>=0"
       ],
-      "notes": "Canonical tenant name proposed; gymId vs libraryId mapping pending; not duplicate gyms/tenants.",
+      "notes": "Canonical tenant name proposed; libraryId vs libraryId mapping pending; not duplicate gyms/tenants.",
       "constraints": {
         "pk": "PK_libraries",
         "foreignKeys": [],
@@ -1140,7 +1140,7 @@
           "origin": "DERIVED_RULE_58"
         },
         {
-          "name": "gym_id",
+          "name": "library_id",
           "type": "uuid",
           "nullable": false,
           "default": null,
@@ -1286,7 +1286,7 @@
       ],
       "uniqueCandidates": [
         [
-          "gym_id",
+          "library_id",
           "code"
         ]
       ],
@@ -1300,9 +1300,9 @@
         "foreignKeys": [],
         "unique": [
           {
-            "name": "UQ_branches_gym_id_code",
+            "name": "UQ_branches_library_id_code",
             "columns": [
-              "gym_id",
+              "library_id",
               "code"
             ],
             "semantics": "REVIEW active partial uniqueness vs permanent uniqueness; NULL semantics pending"
@@ -1321,9 +1321,9 @@
       },
       "indexCandidates": [
         {
-          "name": "IDX_branches_gym_id",
+          "name": "IDX_branches_library_id",
           "columns": [
-            "gym_id"
+            "library_id"
           ],
           "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
         },
@@ -1373,7 +1373,7 @@
           "origin": "DERIVED_RULE_58"
         },
         {
-          "name": "gym_id",
+          "name": "library_id",
           "type": "uuid",
           "nullable": false,
           "default": null,
@@ -1467,7 +1467,7 @@
             "deleteBehavior": "RESTRICT (proposed; verify lifecycle)",
             "constraintName": "FK_branch_manager_assignments_branches_branch_id",
             "status": "NOT_VERIFIED",
-            "additionalGuard": "Composite tenant-consistency constraint (gym_id,branch_id) must be validated before DDL."
+            "additionalGuard": "Composite tenant-consistency constraint (library_id,branch_id) must be validated before DDL."
           }
         ],
         "unique": [],
@@ -1480,9 +1480,9 @@
       },
       "indexCandidates": [
         {
-          "name": "IDX_branch_manager_assignments_gym_id",
+          "name": "IDX_branch_manager_assignments_library_id",
           "columns": [
-            "gym_id"
+            "library_id"
           ],
           "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
         },
@@ -1501,9 +1501,9 @@
           "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
         },
         {
-          "name": "IDX_branch_manager_assignments_gym_id_branch_id",
+          "name": "IDX_branch_manager_assignments_library_id_branch_id",
           "columns": [
-            "gym_id",
+            "library_id",
             "branch_id"
           ],
           "rationale": "FK/logical reference, scoped filter or chronological access; EXPLAIN and workload verification pending"
@@ -12838,7 +12838,7 @@
     {
       "id": "D01",
       "title": "Canonical tenant identity",
-      "decision": "Approve libraries vs tenants/gyms naming and mapping of frontend libraryId/tenantId to normative gymId; no silent contract rename.",
+      "decision": "Approve libraries vs tenants/gyms naming and mapping of frontend libraryId/tenantId to normative libraryId; no silent contract rename.",
       "status": "NOT_VERIFIED"
     },
     {

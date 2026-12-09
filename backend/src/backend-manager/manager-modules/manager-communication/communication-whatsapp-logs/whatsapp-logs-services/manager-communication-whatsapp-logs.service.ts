@@ -44,14 +44,14 @@ export class ManagerCommunicationWhatsappLogsService {
   }
 
   async listLogs(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerWhatsappLogsQueryDto,
   ): Promise<ApiSuccess<ManagerWhatsappLogDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listLogs(ds.manager, validGymId, query);
+      const data = await this.repository.listLogs(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.WHATSAPP_LOGS_LISTED',
@@ -66,14 +66,14 @@ export class ManagerCommunicationWhatsappLogsService {
   }
 
   async exportCsv(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerWhatsappLogsQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listLogs(ds.manager, validGymId, query);
+      const rows = await this.repository.listLogs(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Recipient', 'Phone', 'Type', 'Mode', 'Status', 'Created At'].join(',');
       const lines = rows.map((r) =>
@@ -103,13 +103,13 @@ export class ManagerCommunicationWhatsappLogsService {
     }
   }
 
-  async resendMessage(gymId: string | undefined, id: string): Promise<ApiSuccess<ManagerWhatsappLogDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async resendMessage(libraryId: string | undefined, id: string): Promise<ApiSuccess<ManagerWhatsappLogDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.resendMessage(em, validGymId, validId));
+      const data = await ds.transaction((em) => this.repository.resendMessage(em, validLibraryId, validId));
       return {
         success: true,
         message: 'MANAGER.WHATSAPP_MESSAGE_QUEUED',

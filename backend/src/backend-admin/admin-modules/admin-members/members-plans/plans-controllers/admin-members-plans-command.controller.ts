@@ -29,10 +29,10 @@ export class AdminMembersPlansCommandController {
   @ApiOperation({ summary: 'Create a membership plan' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createPlan(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminMembersPlanCreateDto,
   ): Promise<ApiSuccess<AdminMembersPlanDomain>> {
-    return this.service.createPlan(gymId, body);
+    return this.service.createPlan(libraryId, body);
   }
 
   @Patch(':id')
@@ -42,11 +42,11 @@ export class AdminMembersPlansCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updatePlan(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminMembersPlanUpdateDto,
   ): Promise<ApiSuccess<AdminMembersPlanDomain>> {
-    return this.service.updatePlan(gymId, id, body);
+    return this.service.updatePlan(libraryId, id, body);
   }
 
   @Delete(':id')
@@ -56,9 +56,9 @@ export class AdminMembersPlansCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deletePlan(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
-    return this.service.deletePlan(gymId, id);
+    return this.service.deletePlan(libraryId, id);
   }
 }

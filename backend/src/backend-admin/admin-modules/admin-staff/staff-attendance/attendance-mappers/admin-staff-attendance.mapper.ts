@@ -10,7 +10,7 @@ import type {
 
 export interface AdminStaffAttendanceSqlRow {
   id: string;
-  gym_id: string;
+  library_id: string;
   branch_id: string;
   staff_id: string;
   staff_name?: string | null;
@@ -29,7 +29,7 @@ export interface AdminStaffAttendanceSqlRow {
 
 export interface AdminStaffRosterSqlRow {
   id: string;
-  gym_id: string;
+  library_id: string;
   branch_id: string;
   staff_id: string;
   staff_name?: string | null;
@@ -42,7 +42,7 @@ export interface AdminStaffRosterSqlRow {
 
 export interface AdminStaffLeaveSqlRow {
   id: string;
-  gym_id: string;
+  library_id: string;
   branch_id: string;
   staff_id: string;
   staff_name?: string | null;
@@ -59,7 +59,7 @@ export interface AdminStaffLeaveSqlRow {
 export function mapAttendanceRow(row: AdminStaffAttendanceSqlRow): AdminStaffAttendanceRecordDomain {
   return {
     id: row.id,
-    gymId: row.gym_id,
+    libraryId: row.library_id,
     branchId: row.branch_id,
     staffId: row.staff_id,
     staffName: row.staff_name ?? null,
@@ -80,7 +80,7 @@ export function mapAttendanceRow(row: AdminStaffAttendanceSqlRow): AdminStaffAtt
 export function mapRosterRow(row: AdminStaffRosterSqlRow): AdminStaffRosterSlotDomain {
   return {
     id: row.id,
-    gymId: row.gym_id,
+    libraryId: row.library_id,
     branchId: row.branch_id,
     staffId: row.staff_id,
     staffName: row.staff_name ?? null,
@@ -95,7 +95,7 @@ export function mapRosterRow(row: AdminStaffRosterSqlRow): AdminStaffRosterSlotD
 export function mapLeaveRow(row: AdminStaffLeaveSqlRow): AdminStaffLeaveRequestDomain {
   return {
     id: row.id,
-    gymId: row.gym_id,
+    libraryId: row.library_id,
     branchId: row.branch_id,
     staffId: row.staff_id,
     staffName: row.staff_name ?? null,

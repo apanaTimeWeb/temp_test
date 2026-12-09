@@ -21,10 +21,10 @@ import {
  */
 @Injectable()
 export class AdminCommunicationWhatsappTemplatesRepository {
-  async listTemplates(manager: EntityManager, gymId: string): Promise<AdminCommunicationWhatsappTemplateDomain[]> {
+  async listTemplates(manager: EntityManager, libraryId: string): Promise<AdminCommunicationWhatsappTemplateDomain[]> {
     const rows = (await manager.query(
-      `SELECT * FROM public.admin_whatsapp_templates WHERE gym_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC`,
-      [gymId],
+      `SELECT * FROM public.admin_whatsapp_templates WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC`,
+      [libraryId],
     )) as AdminWhatsappTemplateSqlRow[];
     return rows.map(mapAdminWhatsappTemplateRow);
   }
@@ -32,7 +32,7 @@ export class AdminCommunicationWhatsappTemplatesRepository {
   async createTemplate(
     manager: EntityManager,
     input: {
-      gymId: string;
+      libraryId: string;
       templateKey: string;
       title: string;
       category: string | null;
@@ -43,8 +43,8 @@ export class AdminCommunicationWhatsappTemplatesRepository {
     },
   ): Promise<AdminCommunicationWhatsappTemplateDomain> {
     const dup = (await manager.query(
-      `SELECT id FROM public.admin_whatsapp_templates WHERE gym_id = $1::uuid AND LOWER(template_key) = LOWER($2) AND deleted_at IS NULL`,
-      [input.gymId, input.templateKey],
+      `SELECT id FROM public.admin_whatsapp_templates WHERE library_id = $1::uuid AND LOWER(template_key) = LOWER($2) AND deleted_at IS NULL`,
+      [input.libraryId, input.templateKey],
     )) as Array<{ id: string }>;
     if (dup.length > 0) {
       throw new AdminWhatsappTemplatesConflictException('Template key already exists for this gym');
@@ -52,11 +52,11 @@ export class AdminCommunicationWhatsappTemplatesRepository {
 
     const rows = (await manager.query(
       `INSERT INTO public.admin_whatsapp_templates (
-        gym_id, template_key, title, category, icon, body, trigger_event, dispatch_mode
+        library_id, template_key, title, category, icon, body, trigger_event, dispatch_mode
       ) VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8)
       RETURNING *`,
       [
-        input.gymId,
+        input.libraryId,
         input.templateKey,
         input.title,
         input.category,
@@ -71,7 +71,7 @@ export class AdminCommunicationWhatsappTemplatesRepository {
 
   async updateTemplate(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     id: string,
     patch: {
       title?: string;
@@ -83,7 +83,7 @@ export class AdminCommunicationWhatsappTemplatesRepository {
     },
   ): Promise<AdminCommunicationWhatsappTemplateDomain> {
     const sets: string[] = ['updated_at = NOW()', 'revision = revision + 1'];
-    const params: unknown[] = [gymId, id];
+    const params: unknown[] = [libraryId, id];
     if (patch.title !== undefined) {
       params.push(patch.title);
       sets.push(`title = $${params.length}`);
@@ -111,18 +111,18 @@ export class AdminCommunicationWhatsappTemplatesRepository {
 
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_whatsapp_templates SET ${sets.join(', ')}
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL RETURNING *`,
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL RETURNING *`,
       params,
     )) as AdminWhatsappTemplateSqlRow[];
     if (rows.length === 0) throw new AdminWhatsappTemplatesNotFoundException();
     return mapAdminWhatsappTemplateRow(rows[0]!);
   }
 
-  async softDeleteTemplate(manager: EntityManager, gymId: string, id: string): Promise<{ id: string }> {
+  async softDeleteTemplate(manager: EntityManager, libraryId: string, id: string): Promise<{ id: string }> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_whatsapp_templates SET deleted_at = NOW(), updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL RETURNING id`,
-      [gymId, id],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL RETURNING id`,
+      [libraryId, id],
     )) as Array<{ id: string }>;
     if (rows.length === 0) throw new AdminWhatsappTemplatesNotFoundException();
     return { id: rows[0]!.id };

@@ -36,12 +36,12 @@ export class AdminAccountingExpensesCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   createExpense(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminAccountingExpenseCreateDto,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createExpense(gymId, payload);
+    return this.service.createExpense(libraryId, payload);
   }
 
   @Patch(':id/approval')
@@ -52,10 +52,10 @@ export class AdminAccountingExpensesCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   approveOrReject(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminAccountingExpenseApprovalDto,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
-    return this.service.approveOrReject(gymId, id, body, tenantContext?.branchId, tenantContext?.actorId);
+    return this.service.approveOrReject(libraryId, id, body, tenantContext?.branchId, tenantContext?.actorId);
   }
 }

@@ -31,11 +31,11 @@ export class ManagerFinanceFinesPaymentsCommandController {
   @ApiOperation({ summary: 'Waive a member fine partially or in full' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   waiveFine(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() dto: WaiveManagerFineDto,
   ): Promise<ApiSuccess<ManagerFinanceFineDomain>> {
-    return this.service.waiveFine(gymId, id, dto);
+    return this.service.waiveFine(libraryId, id, dto);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -46,10 +46,10 @@ export class ManagerFinanceFinesPaymentsCommandController {
   @ApiOperation({ summary: 'Collect a fine and link payment receipt' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   collectFine(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() dto: CollectManagerFineDto,
   ): Promise<ApiSuccess<ManagerFinanceFineDomain>> {
-    return this.service.collectFine(gymId, id, dto);
+    return this.service.collectFine(libraryId, id, dto);
   }
 }

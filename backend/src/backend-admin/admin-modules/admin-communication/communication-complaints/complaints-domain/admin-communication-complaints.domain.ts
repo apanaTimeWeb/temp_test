@@ -4,7 +4,7 @@ export type AdminComplaintPriorityType = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
 
 export interface AdminCommunicationComplaintDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly branchName: string | null;
   readonly memberId: string | null;

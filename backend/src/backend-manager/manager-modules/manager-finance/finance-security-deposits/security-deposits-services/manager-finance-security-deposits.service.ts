@@ -48,14 +48,14 @@ export class ManagerFinanceSecurityDepositsService {
   }
 
   async listDeposits(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerSecurityDepositsQueryDto,
   ): Promise<ApiSuccess<ManagerFinanceSecurityDepositDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listDeposits(ds.manager, validGymId, query);
+      const data = await this.repository.listDeposits(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.SECURITY_DEPOSITS_LISTED',
@@ -70,14 +70,14 @@ export class ManagerFinanceSecurityDepositsService {
   }
 
   async exportCsv(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerSecurityDepositsQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listDeposits(ds.manager, validGymId, query);
+      const rows = await this.repository.listDeposits(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Smart ID', 'Name', 'Deposit', 'Deduction', 'Refundable', 'Seat', 'Status'].join(',');
       const lines = rows.map((r) =>
@@ -109,16 +109,16 @@ export class ManagerFinanceSecurityDepositsService {
   }
 
   async deductDeposit(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     dto: DeductManagerSecurityDepositDto,
   ): Promise<ApiSuccess<ManagerFinanceSecurityDepositDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.deductDeposit(em, validGymId, validId, dto));
+      const data = await ds.transaction((em) => this.repository.deductDeposit(em, validLibraryId, validId, dto));
       return {
         success: true,
         message: 'MANAGER.SECURITY_DEPOSIT_DEDUCTED',
@@ -133,16 +133,16 @@ export class ManagerFinanceSecurityDepositsService {
   }
 
   async refundDeposit(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     dto: RefundManagerSecurityDepositDto,
   ): Promise<ApiSuccess<ManagerFinanceSecurityDepositDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.refundDeposit(em, validGymId, validId, dto));
+      const data = await ds.transaction((em) => this.repository.refundDeposit(em, validLibraryId, validId, dto));
       return {
         success: true,
         message: 'MANAGER.SECURITY_DEPOSIT_REFUNDED',

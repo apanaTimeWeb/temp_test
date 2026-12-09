@@ -21,7 +21,7 @@ export enum AdminStaffLeaveType {
  * TENANT_DB schema for staff leave applications.
  */
 @Entity('admin_staff_leave_requests')
-@Index('IDX_adm_stf_lv_gym_status', ['gymId', 'branchId', 'status'])
+@Index('IDX_adm_stf_lv_gym_status', ['libraryId', 'branchId', 'status'])
 export class AdminStaffAttendanceLeaveRequestEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'staff_id', type: 'uuid', comment: 'Staff member FK.' })

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Pure domain model for daily cash settlements (Rule 89).
 export interface AdminAccountingDailySettlementDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly settlementDate: string;
   readonly shiftName: string;

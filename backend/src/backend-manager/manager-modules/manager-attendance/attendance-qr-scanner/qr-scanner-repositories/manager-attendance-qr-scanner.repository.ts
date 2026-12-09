@@ -33,7 +33,7 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
 
   async processScan(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     dto: ScanManagerQrAttendanceDto,
   ): Promise<ManagerQrScanResultDomain> {
     if (!dto.memberId && !dto.smartId?.trim()) {
@@ -47,8 +47,8 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
              FROM public.admin_members m
              LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
              LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.deleted_at IS NULL
-            WHERE m.gym_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL`,
-          [gymId, dto.memberId],
+            WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL`,
+          [libraryId, dto.memberId],
         )) as Array<{
           id: string;
           branch_id: string;
@@ -66,8 +66,8 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
              FROM public.admin_members m
              LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
              LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.deleted_at IS NULL
-            WHERE m.gym_id = $1::uuid AND LOWER(m.member_code) = LOWER($2) AND m.deleted_at IS NULL`,
-          [gymId, dto.smartId!.trim()],
+            WHERE m.library_id = $1::uuid AND LOWER(m.member_code) = LOWER($2) AND m.deleted_at IS NULL`,
+          [libraryId, dto.smartId!.trim()],
         )) as Array<{
           id: string;
           branch_id: string;
@@ -91,9 +91,9 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
 
     const existingRows = (await manager.query(
       `SELECT id, status, in_time, out_time FROM public.manager_member_attendances
-        WHERE gym_id = $1::uuid AND member_id = $2::uuid AND attendance_date = $3::date AND deleted_at IS NULL
+        WHERE library_id = $1::uuid AND member_id = $2::uuid AND attendance_date = $3::date AND deleted_at IS NULL
         FOR UPDATE`,
-      [gymId, member.id, today],
+      [libraryId, member.id, today],
     )) as Array<{ id: string; status: string; in_time: string | null; out_time: string | null }>;
 
     const existing = existingRows[0];
@@ -120,8 +120,8 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
       await manager.query(
         `UPDATE public.manager_member_attendances
             SET status = 'CHECKED_OUT', out_time = $3, updated_at = NOW()
-          WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [gymId, attendanceId, outTime],
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, attendanceId, outTime],
       );
     } else if (existing) {
       attendanceId = existing.id;
@@ -131,8 +131,8 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
       await manager.query(
         `UPDATE public.manager_member_attendances
             SET status = 'CHECKED_IN', in_time = COALESCE(in_time, $3), out_time = NULL, check_in_method = 'QR_SCAN', updated_at = NOW()
-          WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [gymId, attendanceId, inTime],
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, attendanceId, inTime],
       );
     } else {
       attendanceId = randomUUID();
@@ -141,17 +141,17 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
       outTime = null;
       await manager.query(
         `INSERT INTO public.manager_member_attendances (
-          id, gym_id, branch_id, member_id, shift_id, seat_id, attendance_date,
+          id, library_id, branch_id, member_id, shift_id, seat_id, attendance_date,
           status, in_time, check_in_method, is_overstay, overstay_minutes, excused
         ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::date, 'CHECKED_IN', $8, 'QR_SCAN', false, 0, false)`,
-        [attendanceId, gymId, member.branch_id, member.id, member.shift_id, member.seat_id, today, inTime],
+        [attendanceId, libraryId, member.branch_id, member.id, member.shift_id, member.seat_id, today, inTime],
       );
     }
 
     await manager.query(
       `UPDATE public.admin_members SET consecutive_absent_days = 0, updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, member.id],
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, member.id],
     );
 
     return {

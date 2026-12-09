@@ -6,7 +6,7 @@ import type { EntityManager } from 'typeorm';
 import type { AdminAccountingDailySettlementDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-domain/admin-accounting-daily-settlement.domain.js';
 
 interface SettlementRow {
-  id: string; gym_id: string; branch_id: string; settlement_date: string; shift_name: string;
+  id: string; library_id: string; branch_id: string; settlement_date: string; shift_name: string;
   manager_id: string; manager_name: string | null; opening_cash_minor: string; cash_collected_minor: string;
   upi_collected_minor: string; expenses_paid_minor: string; expected_closing_cash_minor: string;
   actual_handover_cash_minor: string; difference_minor: string; currency: string;
@@ -19,7 +19,7 @@ export abstract class AdminAccountingDailySettlementRepositoryBase {
   protected mapRow(r: SettlementRow): AdminAccountingDailySettlementDomain {
     return {
       id: r.id,
-      gymId: r.gym_id,
+      libraryId: r.library_id,
       branchId: r.branch_id,
       settlementDate: r.settlement_date,
       shiftName: r.shift_name,
@@ -49,9 +49,9 @@ export abstract class AdminAccountingDailySettlementRepositoryBase {
   /**
    * [Scope: TENANT_DB] Lists daily settlements for tenant/branch.
    */
-  async listByGymId(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminAccountingDailySettlementDomain[]> {
+  async listByLibraryId(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminAccountingDailySettlementDomain[]> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, settlement_date::text AS settlement_date,
+      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, settlement_date::text AS settlement_date,
               shift_name, manager_id::text AS manager_id, manager_name, opening_cash_minor::text AS opening_cash_minor,
               cash_collected_minor::text AS cash_collected_minor, upi_collected_minor::text AS upi_collected_minor,
               expenses_paid_minor::text AS expenses_paid_minor, expected_closing_cash_minor::text AS expected_closing_cash_minor,
@@ -59,9 +59,9 @@ export abstract class AdminAccountingDailySettlementRepositoryBase {
               currency, bank_deposit_slip_url, bank_reference_number, manager_notes, admin_notes,
               status, resolution_action, approved_by, approved_at, created_at
        FROM public.admin_daily_settlements
-       WHERE gym_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
        ORDER BY settlement_date DESC, created_at DESC LIMIT 200`,
-      [gymId, branchId ?? null],
+      [libraryId, branchId ?? null],
     )) as SettlementRow[];
     return rows.map((r) => this.mapRow(r));
   }
@@ -70,9 +70,9 @@ export abstract class AdminAccountingDailySettlementRepositoryBase {
   /**
    * [Scope: TENANT_DB] Loads single settlement by ID.
    */
-  async getById(manager: EntityManager, gymId: string, settlementId: string, branchId?: string): Promise<AdminAccountingDailySettlementDomain | null> {
+  async getById(manager: EntityManager, libraryId: string, settlementId: string, branchId?: string): Promise<AdminAccountingDailySettlementDomain | null> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, settlement_date::text AS settlement_date,
+      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, settlement_date::text AS settlement_date,
               shift_name, manager_id::text AS manager_id, manager_name, opening_cash_minor::text AS opening_cash_minor,
               cash_collected_minor::text AS cash_collected_minor, upi_collected_minor::text AS upi_collected_minor,
               expenses_paid_minor::text AS expenses_paid_minor, expected_closing_cash_minor::text AS expected_closing_cash_minor,
@@ -80,8 +80,8 @@ export abstract class AdminAccountingDailySettlementRepositoryBase {
               currency, bank_deposit_slip_url, bank_reference_number, manager_notes, admin_notes,
               status, resolution_action, approved_by, approved_at, created_at
        FROM public.admin_daily_settlements
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL`,
-      [gymId, settlementId, branchId ?? null],
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL`,
+      [libraryId, settlementId, branchId ?? null],
     )) as SettlementRow[];
     return rows[0] ? this.mapRow(rows[0]) : null;
   }
@@ -92,7 +92,7 @@ export abstract class AdminAccountingDailySettlementRepositoryBase {
    */
   async getKpis(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     branchId?: string,
   ): Promise<{
     totalSettlements: number;
@@ -114,8 +114,8 @@ export abstract class AdminAccountingDailySettlementRepositoryBase {
          COALESCE(SUM(upi_collected_minor), 0)::text AS total_upi_collected_minor,
          COALESCE(SUM(difference_minor), 0)::text AS total_difference_minor
        FROM public.admin_daily_settlements
-       WHERE gym_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL`,
-      [gymId, branchId ?? null],
+       WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL`,
+      [libraryId, branchId ?? null],
     )) as Array<{
       total_settlements: number;
       pending_approval_count: number;

@@ -15,14 +15,14 @@ export class AdminSettingsBranchesReadRepository {
   /**
    * [Scope: TENANT_DB] Lists branch settings for a gym/tenant.
    */
-  async listByGymId(manager: EntityManager, gymId: string): Promise<AdminSettingsBranchDomain[]> {
+  async listByLibraryId(manager: EntityManager, libraryId: string): Promise<AdminSettingsBranchDomain[]> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id,
+      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
               manager_name, timing_label, total_capacity, status, updated_at
        FROM public.admin_branch_settings
-       WHERE gym_id = $1::uuid AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND deleted_at IS NULL
        ORDER BY created_at ASC`,
-      [gymId],
+      [libraryId],
     )) as AdminSettingsBranchDbRow[];
 
     return rows.map((r) => this.mapper.toDomain(r));
@@ -31,13 +31,13 @@ export class AdminSettingsBranchesReadRepository {
   /**
    * [Scope: TENANT_DB] Verifies that a branch exists and belongs to the tenant.
    */
-  async branchExists(manager: EntityManager, gymId: string, branchId: string): Promise<boolean> {
+  async branchExists(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
     const rows = (await manager.query(
       `SELECT id::text AS id
        FROM public.branches
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
        LIMIT 1`,
-      [gymId, branchId],
+      [libraryId, branchId],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
   }

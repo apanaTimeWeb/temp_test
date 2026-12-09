@@ -15,8 +15,8 @@ export enum AdminSeatStatus {
  * TENANT_DB schema for individual study seats inside a branch.
  */
 @Entity('admin_seats')
-@Unique('UQ_adm_seats_gym_branch_code', ['gymId', 'branchId', 'seatCode'])
-@Index('IDX_adm_seats_gym_branch_status', ['gymId', 'branchId', 'status'])
+@Unique('UQ_adm_seats_gym_branch_code', ['libraryId', 'branchId', 'seatCode'])
+@Index('IDX_adm_seats_gym_branch_status', ['libraryId', 'branchId', 'status'])
 export class AdminSeatsManagementSeatEntity extends BaseBranchScopedEntity {
   @Column({ name: 'seat_code', type: 'varchar', length: 32, comment: 'Human-readable seat identifier (e.g., S-01).' })
   declare seatCode: string;

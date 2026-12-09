@@ -43,15 +43,15 @@ export class ManagerCommunicationNotificationCenterService {
   }
 
   async listNotifications(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
   ): Promise<ApiSuccess<ManagerNotificationDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listNotifications(ds.manager, validGymId, validBranchId);
+      const data = await this.repository.listNotifications(ds.manager, validLibraryId, validBranchId);
       return {
         success: true,
         message: 'MANAGER.NOTIFICATIONS_LISTED',
@@ -65,13 +65,13 @@ export class ManagerCommunicationNotificationCenterService {
     }
   }
 
-  async markRead(gymId: string | undefined, id: string): Promise<ApiSuccess<ManagerNotificationDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async markRead(libraryId: string | undefined, id: string): Promise<ApiSuccess<ManagerNotificationDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.markRead(em, validGymId, validId));
+      const data = await ds.transaction((em) => this.repository.markRead(em, validLibraryId, validId));
       return {
         success: true,
         message: 'MANAGER.NOTIFICATION_MARKED_READ',
@@ -85,13 +85,13 @@ export class ManagerCommunicationNotificationCenterService {
     }
   }
 
-  async clearAll(gymId?: string, branchId?: string): Promise<ApiSuccess<{ cleared: boolean }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async clearAll(libraryId?: string, branchId?: string): Promise<ApiSuccess<{ cleared: boolean }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.clearAll(em, validGymId, validBranchId));
+      const data = await ds.transaction((em) => this.repository.clearAll(em, validLibraryId, validBranchId));
       return {
         success: true,
         message: 'MANAGER.NOTIFICATIONS_CLEARED',

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Pure domain models for referrals and payout vouchers (Rule 89).
 export interface AdminFinanceReferralDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly referrerMemberId: string;
   readonly referredMemberNames: string[];

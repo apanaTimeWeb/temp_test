@@ -25,7 +25,7 @@ export interface AdminDashboardMonthlySeriesPoint {
 }
 
 export interface AdminDashboardReportsDomain {
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string | null;
   readonly range: AdminDashboardReportRange;
   readonly currencyCode: string;

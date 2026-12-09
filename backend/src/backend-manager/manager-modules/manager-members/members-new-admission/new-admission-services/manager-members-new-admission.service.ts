@@ -47,15 +47,15 @@ export class ManagerMembersNewAdmissionService {
   }
 
   async getOptions(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
   ): Promise<ApiSuccess<ManagerNewAdmissionOptionsDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = this.assertUuid(branchId, 'branchId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getAdmissionOptions(ds.manager, validGymId, validBranchId);
+      const data = await this.repository.getAdmissionOptions(ds.manager, validLibraryId, validBranchId);
       return {
         success: true,
         message: 'MANAGER.NEW_ADMISSION_OPTIONS_LOADED',
@@ -70,14 +70,14 @@ export class ManagerMembersNewAdmissionService {
   }
 
   async admitMember(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: CreateManagerNewAdmissionDto,
   ): Promise<ApiSuccess<ManagerNewAdmissionMemberDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.admitMember(em, validGymId, dto));
+      const data = await ds.transaction((em) => this.repository.admitMember(em, validLibraryId, dto));
       return {
         success: true,
         message: 'MANAGER.MEMBER_ADMITTED',

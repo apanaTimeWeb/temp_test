@@ -37,12 +37,12 @@ export class AdminMembersEnquiriesCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   createEnquiry(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminMembersEnquiryCreateDto,
   ): Promise<ApiSuccess<AdminMembersEnquiryDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createEnquiry(gymId, payload);
+    return this.service.createEnquiry(libraryId, payload);
   }
 
   @Patch(':id/status')
@@ -53,11 +53,11 @@ export class AdminMembersEnquiriesCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   updateStatus(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminMembersEnquiryStatusUpdateDto,
   ): Promise<ApiSuccess<AdminMembersEnquiryDomain>> {
-    return this.service.updateStatus(gymId, id, body, tenantContext?.branchId);
+    return this.service.updateStatus(libraryId, id, body, tenantContext?.branchId);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -70,10 +70,10 @@ export class AdminMembersEnquiriesCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   addFollowUp(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminMembersEnquiryFollowUpDto,
   ): Promise<ApiSuccess<AdminMembersEnquiryFollowUpDomain>> {
-    return this.service.addFollowUp(gymId, id, body, tenantContext?.branchId);
+    return this.service.addFollowUp(libraryId, id, body, tenantContext?.branchId);
   }
 }

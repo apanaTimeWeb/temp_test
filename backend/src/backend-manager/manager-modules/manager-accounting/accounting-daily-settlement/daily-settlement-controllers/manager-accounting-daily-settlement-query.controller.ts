@@ -33,10 +33,10 @@ export class ManagerAccountingDailySettlementQueryController {
   @ApiOperation({ summary: 'List shift-wise daily cash settlement records' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listSettlements(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDailySettlementQueryDto,
   ): Promise<ApiSuccess<ManagerDailySettlementDomain[]>> {
-    return this.service.listSettlements(gymId, query);
+    return this.service.listSettlements(libraryId, query);
   }
 
   @Get('kpis')
@@ -45,10 +45,10 @@ export class ManagerAccountingDailySettlementQueryController {
   @ApiOperation({ summary: 'Get daily cash, UPI, expense, and expected closing KPIs' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getKpis(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDailySettlementQueryDto,
   ): Promise<ApiSuccess<ManagerDailySettlementKpisDomain>> {
-    return this.service.getKpis(gymId, query);
+    return this.service.getKpis(libraryId, query);
   }
 
   @Get('export-csv')
@@ -57,9 +57,9 @@ export class ManagerAccountingDailySettlementQueryController {
   @ApiOperation({ summary: 'Export daily settlements as CSV' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDailySettlementQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(gymId, query);
+    return this.service.exportCsv(libraryId, query);
   }
 }

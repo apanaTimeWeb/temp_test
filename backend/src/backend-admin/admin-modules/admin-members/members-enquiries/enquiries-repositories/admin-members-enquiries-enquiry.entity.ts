@@ -16,7 +16,7 @@ export enum AdminEnquiryStatus {
  * TENANT_DB schema for walk-in / phone / referral enquiries.
  */
 @Entity('admin_enquiries')
-@Index('IDX_adm_enq_gym_branch_status', ['gymId', 'branchId', 'status'])
+@Index('IDX_adm_enq_gym_branch_status', ['libraryId', 'branchId', 'status'])
 export class AdminMembersEnquiriesEnquiryEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'name', type: 'varchar', length: 120, comment: 'Prospective member full name.' })

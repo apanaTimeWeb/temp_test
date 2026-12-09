@@ -33,12 +33,12 @@ export class AdminFinanceSecurityDepositsCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   createDeposit(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminFinanceSecurityDepositCreateDto,
   ): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createDeposit(gymId, payload, tenantContext?.actorId);
+    return this.service.createDeposit(libraryId, payload, tenantContext?.actorId);
   }
 
   @Patch(':id/settle')
@@ -49,10 +49,10 @@ export class AdminFinanceSecurityDepositsCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   settleDeposit(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminFinanceSecurityDepositSettleDto,
   ): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
-    return this.service.settleDeposit(gymId, id, body, tenantContext?.branchId);
+    return this.service.settleDeposit(libraryId, id, body, tenantContext?.branchId);
   }
 }

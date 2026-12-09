@@ -30,10 +30,10 @@ export class ManagerMembersDirectoryQueryController {
   @ApiOperation({ summary: 'List members in branch directory with optional filters' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listMembers(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerMembersDirectoryListQueryDto,
   ): Promise<ApiSuccess<ManagerMembersDirectoryDomain[]>> {
-    return this.service.listMembers(gymId, query);
+    return this.service.listMembers(libraryId, query);
   }
 
   @Get('export-csv')
@@ -42,10 +42,10 @@ export class ManagerMembersDirectoryQueryController {
   @ApiOperation({ summary: 'Export filtered members directory as CSV' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerMembersDirectoryListQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(gymId, query);
+    return this.service.exportCsv(libraryId, query);
   }
 
   @Get(':id')
@@ -54,9 +54,9 @@ export class ManagerMembersDirectoryQueryController {
   @ApiOperation({ summary: 'Get member profile detail including seat, shift, locker, and KYC documents' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getMemberById(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
-    return this.service.getMemberById(gymId, id);
+    return this.service.getMemberById(libraryId, id);
   }
 }

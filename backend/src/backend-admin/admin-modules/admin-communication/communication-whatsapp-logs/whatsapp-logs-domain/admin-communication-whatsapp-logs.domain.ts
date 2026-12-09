@@ -3,7 +3,7 @@ export type AdminWhatsappDeliveryStatusType = 'QUEUED' | 'SENT' | 'DELIVERED' | 
 
 export interface AdminCommunicationWhatsappLogDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly branchName: string | null;
   readonly memberId: string | null;

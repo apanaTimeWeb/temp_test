@@ -15,17 +15,17 @@ export class AdminSettingsProfileReadRepository {
   /**
    * [Scope: TENANT_DB] Fetches active profile settings for the given gym/tenant.
    */
-  async findByGymId(manager: EntityManager, gymId: string): Promise<AdminSettingsProfileDomain | null> {
+  async findByLibraryId(manager: EntityManager, libraryId: string): Promise<AdminSettingsProfileDomain | null> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, gym_id::text AS gym_id, library_name, initials, contact_email, contact_phone,
+      `SELECT id::text AS id, library_id::text AS library_id, library_name, initials, contact_email, contact_phone,
               business_timezone, currency_code, logo_url, bio,
               license_key, saas_subscription_status, saas_plan_id::text AS saas_plan_id,
               saas_subscription_id::text AS saas_subscription_id,
               platform_config_default_id::text AS platform_config_default_id, updated_at
        FROM public.admin_profile_settings
-       WHERE gym_id = $1::uuid AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND deleted_at IS NULL
        LIMIT 1`,
-      [gymId],
+      [libraryId],
     )) as AdminSettingsProfileDbRow[];
 
     return rows[0] ? this.mapper.toDomain(rows[0]) : null;

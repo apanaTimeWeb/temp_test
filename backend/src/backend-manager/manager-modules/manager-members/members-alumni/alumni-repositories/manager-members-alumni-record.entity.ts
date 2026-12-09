@@ -21,8 +21,8 @@ export enum ManagerAlumniDepositStatus {
  * TENANT_DB schema for library alumni achievements & exit settlement snapshots.
  */
 @Entity('manager_alumni_records')
-@Unique('UQ_mgr_alumni_gym_member', ['gymId', 'memberId'])
-@Index('IDX_mgr_alumni_gym_br_status', ['gymId', 'branchId', 'currentStatus'])
+@Unique('UQ_mgr_alumni_gym_member', ['libraryId', 'memberId'])
+@Index('IDX_mgr_alumni_gym_br_status', ['libraryId', 'branchId', 'currentStatus'])
 @Check('CHK_mgr_alumni_dep_nonneg', 'deposit_amount_minor >= 0')
 export class ManagerMembersAlumniRecordEntity extends BaseBranchScopedEntity {
 

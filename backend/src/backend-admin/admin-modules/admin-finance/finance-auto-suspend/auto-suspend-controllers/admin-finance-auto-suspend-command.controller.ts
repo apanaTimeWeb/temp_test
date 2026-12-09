@@ -28,12 +28,12 @@ export class AdminFinanceAutoSuspendCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   upsertRule(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminFinanceAutoSuspendUpsertDto,
   ): Promise<ApiSuccess<AdminFinanceAutoSuspendRuleDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.upsertRule(gymId, payload);
+    return this.service.upsertRule(libraryId, payload);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -46,10 +46,10 @@ export class AdminFinanceAutoSuspendCommandController {
   @ApiParam({ name: 'branchId', format: 'uuid' })
   executeRun(
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @Param('branchId') branchId: string,
   ): Promise<ApiSuccess<{ suspendedCount: number }>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId) ?? branchId;
-    return this.service.executeRun(gymId, authorizedBranchId);
+    return this.service.executeRun(libraryId, authorizedBranchId);
   }
 }

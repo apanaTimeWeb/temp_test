@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Pure domain model for branch-level operational settings (Rule 89).
 export interface AdminSettingsBranchDomain {
   readonly id: string;
-  readonly gymId: string;
+  readonly libraryId: string;
   readonly branchId: string;
   readonly managerName: string | null;
   readonly timingLabel: string | null;

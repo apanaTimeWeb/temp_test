@@ -23,8 +23,8 @@ export enum AdminPaymentStatus {
  * TENANT_DB schema for member fee payment records.
  */
 @Entity('admin_payments')
-@Unique('UQ_adm_pay_gym_receipt', ['gymId', 'receiptNumber'])
-@Index('IDX_adm_pay_gym_branch_date', ['gymId', 'branchId', 'paymentDate'])
+@Unique('UQ_adm_pay_gym_receipt', ['libraryId', 'receiptNumber'])
+@Index('IDX_adm_pay_gym_branch_date', ['libraryId', 'branchId', 'paymentDate'])
 @Check('CHK_adm_pay_amt_nonneg', 'amount_minor >= 0 AND late_fee_minor >= 0')
 export class AdminFinancePaymentsPaymentEntity extends BaseBranchScopedEntity {
 

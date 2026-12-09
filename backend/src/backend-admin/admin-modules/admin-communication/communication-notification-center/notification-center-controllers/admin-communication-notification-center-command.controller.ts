@@ -29,13 +29,13 @@ export class AdminCommunicationNotificationCenterCommandController {
   @ApiOperation({ summary: 'Create a persistent notification item' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createNotification(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminCommunicationNotificationCreateDto,
   ): Promise<ApiSuccess<AdminCommunicationNotificationDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createNotification(gymId, scopedBody);
+    return this.service.createNotification(libraryId, scopedBody);
   }
 
   @Patch('mark-all-read')
@@ -45,12 +45,12 @@ export class AdminCommunicationNotificationCenterCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   markAllRead(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<{ updatedCount: number }>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    return this.service.markAllRead(gymId, authorizedBranchId);
+    return this.service.markAllRead(libraryId, authorizedBranchId);
   }
 
   @Patch(':id/read')
@@ -60,10 +60,10 @@ export class AdminCommunicationNotificationCenterCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   markRead(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminCommunicationNotificationDomain>> {
-    return this.service.markRead(gymId, id, tenantContext?.branchId);
+    return this.service.markRead(libraryId, id, tenantContext?.branchId);
   }
 }

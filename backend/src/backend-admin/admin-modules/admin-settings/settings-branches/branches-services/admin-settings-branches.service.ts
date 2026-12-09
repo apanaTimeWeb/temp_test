@@ -54,11 +54,11 @@ export class AdminSettingsBranchesService {
     return this.dataSource;
   }
 
-  async listBranches(gymId?: string): Promise<ApiSuccess<AdminSettingsBranchResponseDto[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listBranches(libraryId?: string): Promise<ApiSuccess<AdminSettingsBranchResponseDto[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
     try {
-      const items = await this.readRepository.listByGymId(ds.manager, validGymId);
+      const items = await this.readRepository.listByLibraryId(ds.manager, validLibraryId);
       return {
         success: true,
         message: 'ADMIN.SETTINGS_BRANCHES_LISTED',
@@ -73,11 +73,11 @@ export class AdminSettingsBranchesService {
   }
 
   async upsertBranch(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     branchId: string,
     rawInput: unknown,
   ): Promise<ApiSuccess<AdminSettingsBranchResponseDto>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = this.assertUuid(branchId, 'branchId');
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminSettingsBranchesValidationException('Invalid branch settings payload');
@@ -94,12 +94,12 @@ export class AdminSettingsBranchesService {
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const exists = await this.readRepository.branchExists(manager, validGymId, validBranchId);
+        const exists = await this.readRepository.branchExists(manager, validLibraryId, validBranchId);
         if (!exists) {
           throw new AdminSettingsBranchesNotFoundException();
         }
         const saved = await this.writeRepository.upsertBranchSetting(manager, {
-          gymId: validGymId,
+          libraryId: validLibraryId,
           branchId: validBranchId,
           managerName: dto.managerName?.trim() ?? null,
           timingLabel: (dto.timingLabel ?? dto.workingHours)?.trim() ?? null,

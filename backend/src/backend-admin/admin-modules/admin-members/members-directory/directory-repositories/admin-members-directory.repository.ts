@@ -22,7 +22,7 @@ export class AdminMembersDirectoryRepository extends AdminMembersDirectoryReposi
    */
   async updateMember(
     manager: EntityManager,
-    gymId: string,
+    libraryId: string,
     memberId: string,
     patch: {
       name?: string;
@@ -54,8 +54,8 @@ export class AdminMembersDirectoryRepository extends AdminMembersDirectoryReposi
            department = COALESCE($13, department),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($14::uuid IS NULL OR branch_id = $14::uuid) AND deleted_at IS NULL
-       RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id,
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($14::uuid IS NULL OR branch_id = $14::uuid) AND deleted_at IS NULL
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
                  master_user_id::text AS master_user_id, member_code, name, email, phone,
                  plan_id::text AS plan_id, shift_id::text AS shift_id, seat_id::text AS seat_id,
                  locker_id::text AS locker_id, enquiry_id::text AS enquiry_id, category, department,
@@ -63,7 +63,7 @@ export class AdminMembersDirectoryRepository extends AdminMembersDirectoryReposi
                  total_paid_minor::text AS total_paid_minor, due_fee_minor::text AS due_fee_minor,
                  currency, consecutive_absent_days, created_at`,
       [
-        gymId,
+        libraryId,
         memberId,
         patch.name ?? null,
         patch.phone ?? null,
@@ -85,15 +85,15 @@ export class AdminMembersDirectoryRepository extends AdminMembersDirectoryReposi
 
 
   /**
-   * [Scope: TENANT_DB] Soft-deletes a member scoped to gymId.
+   * [Scope: TENANT_DB] Soft-deletes a member scoped to libraryId.
    */
-  async softDeleteMember(manager: EntityManager, gymId: string, memberId: string, branchId?: string): Promise<boolean> {
+  async softDeleteMember(manager: EntityManager, libraryId: string, memberId: string, branchId?: string): Promise<boolean> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_members
        SET deleted_at = clock_timestamp(), updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
        RETURNING id::text AS id`,
-      [gymId, memberId, branchId ?? null],
+      [libraryId, memberId, branchId ?? null],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
   }

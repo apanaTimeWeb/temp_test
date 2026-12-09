@@ -27,7 +27,7 @@ export function normalizeDirectoryFilter(input:unknown):DirectoryFilter {
   return Object.freeze({search:search.trim(),status:status as Status|null,page,limit,sortBy:sortBy as Sort,sortOrder});
 }
 export function mapDirectoryRow(row:unknown,libraryId:string):BranchDirectoryEntry {
-  const id=own(row,'id'),gym=own(row,'gym_id'),code=own(row,'code'),name=own(row,'name'),city=own(row,'city'),status=own(row,'status'),revision=own(row,'revision'),capacity=own(row,'capacity');
+  const id=own(row,'id'),gym=own(row,'library_id'),code=own(row,'code'),name=own(row,'name'),city=own(row,'city'),status=own(row,'status'),revision=own(row,'revision'),capacity=own(row,'capacity');
   if(!isUuid(id)||gym!==libraryId||!clean(code,2,40)||!/^[A-Z0-9_-]+$/.test(code)||!clean(name,2,120)||!clean(city,2,4096)||!statuses.some(s=>s===status)||!int(revision,0,2147483647)||(capacity!==null&&!int(capacity,0,2147483647)))throw new InternalServerErrorException('BRANCH.READ.ROW_INVALID');
   return Object.freeze({id,libraryId,code,name,city,status:status as Status,revision,capacity});
 }

@@ -4,7 +4,7 @@ import type { AdminSettingsSupportTicketDomain } from '@/backend-admin/admin-mod
 
 export interface AdminSupportTicketDbRow {
   readonly id: string;
-  readonly gym_id: string;
+  readonly library_id: string;
   readonly branch_id: string;
   readonly ticket_code: string;
   readonly category: string;
@@ -22,7 +22,7 @@ export class AdminSettingsSupportMapper {
   toDomain(row: AdminSupportTicketDbRow): AdminSettingsSupportTicketDomain {
     return {
       id: row.id,
-      gymId: row.gym_id,
+      libraryId: row.library_id,
       branchId: row.branch_id,
       ticketCode: row.ticket_code,
       category: row.category,

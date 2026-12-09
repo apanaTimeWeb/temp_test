@@ -31,10 +31,10 @@ export class AdminCommunicationWhatsappTemplatesQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'format', required: false })
   async listTemplates(
-    @AdminTenantId() gymId?: string,
+    @AdminTenantId() libraryId?: string,
     @Query('format') format?: string,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain[]> | unknown> {
-    const res = await this.service.listTemplates(gymId);
+    const res = await this.service.listTemplates(libraryId);
     if (format === 'rag') {
       return mapAdminCommunicationWhatsappTemplatesListToRag(res.data);
     }

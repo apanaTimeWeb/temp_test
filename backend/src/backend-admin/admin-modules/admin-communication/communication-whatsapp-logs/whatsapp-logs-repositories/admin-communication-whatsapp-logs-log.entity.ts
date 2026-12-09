@@ -14,7 +14,7 @@ export enum AdminWhatsappDeliveryStatus {
  * TENANT_DB schema for outbound WhatsApp message delivery audit logs.
  */
 @Entity('admin_whatsapp_logs')
-@Index('IDX_adm_wa_log_gym_status', ['gymId', 'branchId', 'status'])
+@Index('IDX_adm_wa_log_gym_status', ['libraryId', 'branchId', 'status'])
 export class AdminCommunicationWhatsappLogsLogEntity extends BaseBranchScopedEntity {
 
   @Column({ name: 'member_id', type: 'uuid', nullable: true, comment: 'Target member FK.' })

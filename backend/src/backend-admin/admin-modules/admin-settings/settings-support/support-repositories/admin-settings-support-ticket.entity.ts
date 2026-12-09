@@ -21,7 +21,7 @@ export enum AdminSupportTicketStatus {
  * TENANT_DB schema for support tickets submitted from the Admin portal.
  */
 @Entity('admin_support_tickets')
-@Index('IDX_adm_sup_tkt_gym_status', ['gymId', 'status'])
+@Index('IDX_adm_sup_tkt_gym_status', ['libraryId', 'status'])
 @Index('IDX_adm_sup_tkt_sa_id', ['superadminTicketId'])
 export class AdminSettingsSupportTicketEntity extends BaseBranchScopedEntity {
 

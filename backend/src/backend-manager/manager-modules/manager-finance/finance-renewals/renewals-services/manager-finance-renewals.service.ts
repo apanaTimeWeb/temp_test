@@ -50,14 +50,14 @@ export class ManagerFinanceRenewalsService {
   }
 
   async listRenewals(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerFinanceRenewalsListQueryDto,
   ): Promise<ApiSuccess<ManagerFinanceRenewalRowDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listRenewals(ds.manager, validGymId, query);
+      const data = await this.repository.listRenewals(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.RENEWALS_LISTED',
@@ -72,14 +72,14 @@ export class ManagerFinanceRenewalsService {
   }
 
   async exportCsv(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerFinanceRenewalsListQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listRenewals(ds.manager, validGymId, query);
+      const rows = await this.repository.listRenewals(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Smart ID', 'Name', 'Phone', 'Plan', 'Shift', 'Seat', 'Expiry Date', 'Days Left', 'Status'].join(',');
       const lines = rows.map((r) =>
@@ -113,16 +113,16 @@ export class ManagerFinanceRenewalsService {
   }
 
   async renewMember(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
     dto: RenewManagerMemberDto,
   ): Promise<ApiSuccess<ManagerFinanceRenewalResultDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.renewMember(em, validGymId, validId, dto));
+      const data = await ds.transaction((em) => this.repository.renewMember(em, validLibraryId, validId, dto));
       return {
         success: true,
         message: 'MANAGER.MEMBER_RENEWED',
@@ -137,15 +137,15 @@ export class ManagerFinanceRenewalsService {
   }
 
   async sendReminder(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     id: string,
   ): Promise<ApiSuccess<{ memberId: string; sent: boolean }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.sendReminder(em, validGymId, validId));
+      const data = await ds.transaction((em) => this.repository.sendReminder(em, validLibraryId, validId));
       return {
         success: true,
         message: 'MANAGER.RENEWAL_REMINDER_SENT',

@@ -7,7 +7,7 @@ import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
  * TENANT_DB schema for Admin library profile and localization preferences.
  */
 @Entity('admin_profile_settings')
-@Unique('UQ_adm_prof_set_gym_id', ['gymId'])
+@Unique('UQ_adm_prof_set_library_id', ['libraryId'])
 @Index('IDX_adm_prof_set_saas_plan', ['saasPlanId'])
 @Check('CHK_adm_prof_set_tz', 'length(btrim(business_timezone)) >= 3')
 export class AdminSettingsProfileSettingEntity extends BaseTenantEntity {

@@ -14,8 +14,8 @@ export enum ManagerMemberSubscriptionStatus {
  * TENANT_DB schema for member subscription cycles, discounts, and dues.
  */
 @Entity('manager_member_subscriptions')
-@Index('IDX_mgr_sub_gym_br_status', ['gymId', 'branchId', 'status'])
-@Index('IDX_mgr_sub_member', ['gymId', 'memberId'])
+@Index('IDX_mgr_sub_gym_br_status', ['libraryId', 'branchId', 'status'])
+@Index('IDX_mgr_sub_member', ['libraryId', 'memberId'])
 @Check('CHK_mgr_sub_amts_nonneg', 'base_amount_minor >= 0 AND discount_minor >= 0 AND total_amount_minor >= 0 AND paid_amount_minor >= 0 AND due_amount_minor >= 0')
 export class ManagerFinanceSubscriptionsSubscriptionEntity extends BaseBranchScopedEntity {
 

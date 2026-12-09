@@ -44,14 +44,14 @@ export class ManagerFinanceTrustScoresService {
   }
 
   async listTrustScores(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerTrustScoresQueryDto,
   ): Promise<ApiSuccess<ManagerFinanceTrustScoreDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listTrustScores(ds.manager, validGymId, query);
+      const data = await this.repository.listTrustScores(ds.manager, validLibraryId, query);
       return {
         success: true,
         message: 'MANAGER.TRUST_SCORES_LISTED',
@@ -66,14 +66,14 @@ export class ManagerFinanceTrustScoresService {
   }
 
   async exportCsv(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     query: ManagerTrustScoresQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listTrustScores(ds.manager, validGymId, query);
+      const rows = await this.repository.listTrustScores(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Smart ID', 'Name', 'Phone', 'Trust Score', 'Total Promises', 'Times Changed', 'Fulfilled', 'Badge'].join(',');
       const lines = rows.map((r) =>
@@ -106,17 +106,17 @@ export class ManagerFinanceTrustScoresService {
   }
 
   async getBySmartId(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     smartId: string,
   ): Promise<ApiSuccess<ManagerFinanceTrustScoreDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!smartId?.trim()) {
       throw new ManagerFinanceTrustScoresValidationException('smartId is required');
     }
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getBySmartIdOrMemberId(ds.manager, validGymId, smartId);
+      const data = await this.repository.getBySmartIdOrMemberId(ds.manager, validLibraryId, smartId);
       return {
         success: true,
         message: 'MANAGER.TRUST_SCORE_LOADED',

@@ -31,9 +31,9 @@ export class ManagerCommunicationComplaintsQueryController {
   @ApiOperation({ summary: 'List member complaints for branch' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   listComplaints(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerComplaintsQueryDto,
   ): Promise<ApiSuccess<ManagerCommunicationComplaintDomain[]>> {
-    return this.service.listComplaints(gymId, query);
+    return this.service.listComplaints(libraryId, query);
   }
 }

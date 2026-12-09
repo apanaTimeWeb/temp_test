@@ -44,15 +44,15 @@ export class ManagerSettingsSecurityService {
   }
 
   async getSecurityOverview(
-    gymId?: string,
+    libraryId?: string,
     branchId?: string,
   ): Promise<ApiSuccess<ManagerSettingsSecurityOverviewDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getSecurityOverview(ds.manager, validGymId, validBranchId);
+      const data = await this.repository.getSecurityOverview(ds.manager, validLibraryId, validBranchId);
       return {
         success: true,
         message: 'MANAGER.SECURITY_OVERVIEW_LOADED',
@@ -67,14 +67,14 @@ export class ManagerSettingsSecurityService {
   }
 
   async updateSecurityPolicy(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     dto: UpdateManagerSecurityPolicyDto,
   ): Promise<ApiSuccess<ManagerSettingsSecurityOverviewDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.updateSecurityPolicy(em, validGymId, dto));
+      const data = await ds.transaction((em) => this.repository.updateSecurityPolicy(em, validLibraryId, dto));
       return {
         success: true,
         message: 'MANAGER.SECURITY_POLICY_UPDATED',

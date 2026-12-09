@@ -26,10 +26,10 @@ export class ManagerAttendanceMonthlyHistoryQueryController {
   @ApiOperation({ summary: 'Get monthly attendance summary and daily calendar logs for members' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getMonthlySummaries(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerAttendanceMonthlyHistoryQueryDto,
   ): Promise<ApiSuccess<ManagerStudentMonthlyAttendanceDomain[]>> {
-    return this.service.getMonthlySummaries(gymId, query);
+    return this.service.getMonthlySummaries(libraryId, query);
   }
 
   @Get('export-csv')
@@ -38,9 +38,9 @@ export class ManagerAttendanceMonthlyHistoryQueryController {
   @ApiOperation({ summary: 'Export monthly attendance summary as CSV' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
-    @ManagerTenantId() gymId: string | undefined,
+    @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerAttendanceMonthlyHistoryQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
-    return this.service.exportCsv(gymId, query);
+    return this.service.exportCsv(libraryId, query);
   }
 }

@@ -28,12 +28,12 @@ export class AdminSettingsSupportCommandController {
   @ApiOperation({ summary: 'Create a support ticket for HQ escalation' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createTicket(
-    @AdminTenantId() gymId: string | undefined,
+    @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminSettingsSupportCreateTicketDto,
   ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createTicket(gymId, scopedBody);
+    return this.service.createTicket(libraryId, scopedBody);
   }
 }

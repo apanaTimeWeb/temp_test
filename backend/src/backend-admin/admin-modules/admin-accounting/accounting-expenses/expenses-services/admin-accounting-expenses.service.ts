@@ -48,11 +48,11 @@ export class AdminAccountingExpensesService {
     return this.dataSource;
   }
 
-  async listCategories(gymId?: string): Promise<ApiSuccess<AdminAccountingExpenseCategoryDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listCategories(libraryId?: string): Promise<ApiSuccess<AdminAccountingExpenseCategoryDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listCategories(ds.manager, validGymId);
+      const items = await this.repository.listCategories(ds.manager, validLibraryId);
       return { success: true, message: 'ADMIN.EXPENSE_CATEGORIES_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -60,12 +60,12 @@ export class AdminAccountingExpensesService {
     }
   }
 
-  async listExpenses(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminAccountingExpenseDomain[]>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async listExpenses(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminAccountingExpenseDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listExpenses(ds.manager, validGymId, validBranchId);
+      const items = await this.repository.listExpenses(ds.manager, validLibraryId, validBranchId);
       return { success: true, message: 'ADMIN.EXPENSES_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -73,8 +73,8 @@ export class AdminAccountingExpensesService {
     }
   }
 
-  async createExpense(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+  async createExpense(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     if (!rawInput || typeof rawInput !== 'object') throw new AdminAccountingExpensesValidationException('Invalid expense payload');
     const dto = plainToInstance(AdminAccountingExpenseCreateDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -83,7 +83,7 @@ export class AdminAccountingExpensesService {
     const ds = this.assertDb();
     try {
       const created = await this.repository.createExpense(ds.manager, {
-        gymId: validGymId,
+        libraryId: validLibraryId,
         branchId: dto.branchId.toLowerCase(),
         expenseDate: dto.expenseDate.slice(0, 10),
         categoryId: dto.categoryId?.toLowerCase() ?? null,
@@ -107,13 +107,13 @@ export class AdminAccountingExpensesService {
   }
 
   async approveOrReject(
-    gymId: string | undefined,
+    libraryId: string | undefined,
     expenseId: string,
     rawInput: unknown,
     branchId?: string,
     trustedActorId?: string,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
-    const validGymId = this.assertUuid(gymId, 'gymId');
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(expenseId, 'expenseId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
@@ -126,7 +126,7 @@ export class AdminAccountingExpensesService {
     try {
       const updated = await this.repository.approveOrReject(
         ds.manager,
-        validGymId,
+        validLibraryId,
         validId,
         dto.status,
         validActorId ?? (dto.approvedBy?.trim() || 'ADMIN'),
