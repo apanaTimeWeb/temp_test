@@ -5,11 +5,16 @@ import { SUPERADMIN_SYSTEM_HEALTH_CRON_JOBS, SUPERADMIN_SYSTEM_HEALTH_INTEGRATIO
 import { SUPERADMIN_SYSTEM_HEALTH_INTEGRATION_ICONS } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/constants/SuperadminSystemHealthOverviewConstants';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 
 export default function SuperadminSystemHealthOverviewIntegrations() {
   const t = useTranslations('SUPERADMIN_SYSTEM_HEALTH');
-  const [integrations, setIntegrations] = useState(SUPERADMIN_SYSTEM_HEALTH_INTEGRATIONS);
-  const [cronJobs, setCronJobs] = useState(SUPERADMIN_SYSTEM_HEALTH_CRON_JOBS);
+  const [integrations, setIntegrations] = useState(() =>
+    isFrontendDemoModeEnabled() ? SUPERADMIN_SYSTEM_HEALTH_INTEGRATIONS : [],
+  );
+  const [cronJobs, setCronJobs] = useState(() =>
+    isFrontendDemoModeEnabled() ? SUPERADMIN_SYSTEM_HEALTH_CRON_JOBS : [],
+  );
   const [testingId, setTestingId] = useState<string | null>(null);
   const [runningJobId, setRunningJobId] = useState<string | null>(null);
   const integrationTimerRef = useRef<number | null>(null);

@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Own state and lifecycle for Branch Management (Module 03).
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchSuperadminBranchesApi,
   createSuperadminBranchApi,
@@ -12,13 +13,17 @@ import type { SuperadminBranchRecord, BranchAuditLog, BranchOperatingStatus } fr
 import { INITIAL_BRANCHES_DATA, INITIAL_BRANCH_AUDIT_LOGS, SUPERADMIN_AVAILABLE_LIBRARIES } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/constants/SuperadminBranchesOverviewData';
 
 export function useSuperadminBranchesOverview() {
-  const [branches, setBranches] = useState<SuperadminBranchRecord[]>(INITIAL_BRANCHES_DATA);
-  const [auditLogs, setAuditLogs] = useState<BranchAuditLog[]>(INITIAL_BRANCH_AUDIT_LOGS);
+  const [branches, setBranches] = useState<SuperadminBranchRecord[]>(() =>
+    isFrontendDemoModeEnabled() ? INITIAL_BRANCHES_DATA : [],
+  );
+  const [auditLogs, setAuditLogs] = useState<BranchAuditLog[]>(() =>
+    isFrontendDemoModeEnabled() ? INITIAL_BRANCH_AUDIT_LOGS : [],
+  );
 
   useEffect(() => {
     let active = true;
     void fetchSuperadminBranchesApi().then((res) => {
-      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+      if (active && res.success && Array.isArray(res.data)) {
         setBranches(res.data);
       }
     }).catch(() => undefined);

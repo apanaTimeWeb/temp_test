@@ -1,6 +1,7 @@
 'use client';
 
 import { toast } from 'sonner';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 /** Responsibility: renders the superadmin_users overview route UI; the module Main remains a thin composition boundary. */
 /** Data-Flow: canonical route -> SuperadminUsersDirectoryPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 import { useCallback, useEffect, useState, useMemo } from 'react';
@@ -30,15 +31,21 @@ export default function SuperadminUsersDirectoryPageClient() {
   const t = useTranslations('SUPERADMIN_USERS');
 
   const [activeTab] = useState<'All Users' | 'Roles & Permissions'>('All Users');
-  const [users, setUsers] = useState<SuperadminUserData[]>(SUPERADMIN_USERS_INITIAL_USERS);
+  const [users, setUsers] = useState<SuperadminUserData[]>(() =>
+    isFrontendDemoModeEnabled() ? SUPERADMIN_USERS_INITIAL_USERS : [],
+  );
 
   useEffect(() => {
     let active = true;
     void fetchUsersDirectory().then((res) => {
-      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+      if (active && res.success && Array.isArray(res.data)) {
         setUsers(res.data as SuperadminUserData[]);
       }
-    }).catch(() => undefined);
+    }).catch((err) => {
+      if (!isFrontendDemoModeEnabled()) {
+        toast.error(err instanceof Error ? err.message : 'Failed to load users directory');
+      }
+    });
     return () => { active = false; };
   }, []);
   const [showModal, setShowModal] = useState(false);

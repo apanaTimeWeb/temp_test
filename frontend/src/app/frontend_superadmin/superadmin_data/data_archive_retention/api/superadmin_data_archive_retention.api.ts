@@ -5,6 +5,7 @@
  */
 
 import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ARCHIVE_RETENTION_URLS } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/config/superadmin_data_archive_retention.url_config';
 import type {
   ArchiveRetentionOverview,
@@ -18,7 +19,7 @@ import {
   MOCK_ARCHIVED_RECORDS,
 } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/mocks/fixtures/superadmin_data_archive_retention.fixtures';
 
-const IS_MOCK_ENV = process.env.NODE_ENV !== 'production';
+const IS_MOCK_ENV = isFrontendDemoModeEnabled();
 
 export async function fetchArchiveOverview(): Promise<ArchiveRetentionOverview> {
   if (IS_MOCK_ENV) return Promise.resolve(MOCK_ARCHIVE_OVERVIEW);

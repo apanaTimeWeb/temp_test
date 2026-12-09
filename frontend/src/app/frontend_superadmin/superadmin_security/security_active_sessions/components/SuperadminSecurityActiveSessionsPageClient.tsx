@@ -20,6 +20,7 @@ import { SUPERADMIN_SECURITY_LOGIN_PREVIEW_DEFAULTS, SUPERADMIN_SECURITY_PASSWOR
 import SuperadminSecurityActiveSessionsOperationsPanels from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/components/SuperadminSecurityActiveSessionsOperationsPanels';
 import { ShieldAlert, AlertCircle, Activity, Globe, Smartphone, ShieldCheck, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useSuperadminSecurityActiveSessionsUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/hooks/useSuperadminSecurityActiveSessionsUnsavedChangesGuard';
 import { SUPERADMIN_SECURITY_OVERVIEW_PAGE_CLIENT_FIELDS } from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/constants/SuperadminSecurityActiveSessionsStaticConstants';
 
@@ -31,7 +32,9 @@ import { SUPERADMIN_SECURITY_OVERVIEW_PAGE_CLIENT_FIELDS } from '@/app/frontend_
  */
 export default function SuperadminSecurityActiveSessionsPageClient() {
   const tCopy = useTranslations('SUPERADMIN_SECURITY');
-  const [sessions, setSessions] = useState<(typeof SUPERADMIN_SECURITY_SESSIONS)[number][]>([...SUPERADMIN_SECURITY_SESSIONS]);
+  const [sessions, setSessions] = useState<(typeof SUPERADMIN_SECURITY_SESSIONS)[number][]>(() =>
+    isFrontendDemoModeEnabled() ? [...SUPERADMIN_SECURITY_SESSIONS] : [],
+  );
   const securityRows = sessions;
   const [activeTab] = useState("Active Sessions");
   const [sessionScope, setSessionScope] = useState<'all' | 'superadmin' | 'library_admin'>('all');
@@ -39,10 +42,14 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
   useEffect(() => {
     let active = true;
     void fetchActiveSessions().then((res) => {
-      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+      if (active && res.success && Array.isArray(res.data)) {
         setSessions(res.data as (typeof SUPERADMIN_SECURITY_SESSIONS)[number][]);
       }
-    }).catch(() => undefined);
+    }).catch((err) => {
+      if (!isFrontendDemoModeEnabled()) {
+        toast.error(err instanceof Error ? err.message : 'Failed to load active sessions');
+      }
+    });
     return () => { active = false; };
   }, []);
   const showToast = (msg: string) => {

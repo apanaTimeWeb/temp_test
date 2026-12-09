@@ -5,6 +5,7 @@
  */
 
 import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { EXPORT_MANAGEMENT_URLS } from '@/app/frontend_superadmin/superadmin_data/data_export_management/config/superadmin_data_export_management.url_config';
 import type {
   ExportJobRecord,
@@ -20,7 +21,7 @@ import {
   MOCK_EXPORT_JOBS,
 } from '@/app/frontend_superadmin/superadmin_data/data_export_management/mocks/fixtures/superadmin_data_export_management.fixtures';
 
-const IS_MOCK_ENV = process.env.NODE_ENV !== 'production';
+const IS_MOCK_ENV = isFrontendDemoModeEnabled();
 
 export async function fetchExportOverview(): Promise<ExportManagementOverview> {
   if (IS_MOCK_ENV) return Promise.resolve(MOCK_EXPORT_OVERVIEW);

@@ -1,11 +1,12 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import type { UserSecurityAccount } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes';
 import { INITIAL_USER_SECURITY_ACCOUNTS } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/constants/SuperadminUserSecurityAccountsData';
 
 export function useSuperadminUserAccountsSecurity(
-  initialAccounts: UserSecurityAccount[] = INITIAL_USER_SECURITY_ACCOUNTS
+  initialAccounts: UserSecurityAccount[] = isFrontendDemoModeEnabled() ? INITIAL_USER_SECURITY_ACCOUNTS : []
 ) {
   const [userAccounts, setUserAccounts] = useState<UserSecurityAccount[]>(initialAccounts);
 

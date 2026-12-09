@@ -2,6 +2,7 @@
 /** Responsibility: renders the superadmin_audit overview route UI; the module Main remains a thin composition boundary. */
 import SuperadminAuditLogsOverviewSemanticTable from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewSemanticTable';
 import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { fetchSystemAuditLogs } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/api/superadmin_audit_logs_overview.api';
 import { Download, AlertCircle, Search, X, RotateCcw, RotateCw, Printer } from 'lucide-react';
 import SuperadminAuditLogsOverviewHeroHeader from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewHeroHeader';
@@ -24,7 +25,9 @@ export default function SuperadminAuditLogsOverviewPageClient() {
   const [urlReady, setUrlReady] = useState(false);
   const [selected, setSelected] = useState<Log | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [, setRemoteAuditLogs] = useState<Log[] | null>(null);
+  const [remoteAuditLogs, setRemoteAuditLogs] = useState<Log[]>(() =>
+    isFrontendDemoModeEnabled() ? SUPERADMIN_AUDIT_LOG_SAMPLE_FIXTURES : [],
+  );
   const previousFilterKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -124,12 +127,12 @@ export default function SuperadminAuditLogsOverviewPageClient() {
 
   const filtered = useMemo(() => {
     const normalizedSearch = searchTerm.trim().toLocaleLowerCase();
-    return SUPERADMIN_AUDIT_LOG_SAMPLE_FIXTURES.filter((log) => {
+    return remoteAuditLogs.filter((log) => {
       const matchesAction = actionFilter === 'All Actions' || log.action === actionFilter;
       const searchable = `${log.id} ${log.time} ${log.user} ${log.entity} ${log.target} ${log.action} ${log.ip} ${log.reason ?? ''} ${log.requestId ?? ''}`.toLocaleLowerCase();
       return matchesAction && (!normalizedSearch || searchable.includes(normalizedSearch));
     });
-  }, [actionFilter, searchTerm]);
+  }, [remoteAuditLogs, actionFilter, searchTerm]);
 
   const handleExportSampleCsv = useCallback(() => {
     if (filtered.length === 0) return;
@@ -150,12 +153,12 @@ export default function SuperadminAuditLogsOverviewPageClient() {
   const colDefs = useAuditLogsColumns({ t, onSelectLog: setSelected });
 
   const stats = useMemo(() => {
-    const total = SUPERADMIN_AUDIT_LOG_SAMPLE_FIXTURES.length;
-    const createdCount = SUPERADMIN_AUDIT_LOG_SAMPLE_FIXTURES.filter((l) => l.action === 'Created').length;
-    const deletedCount = SUPERADMIN_AUDIT_LOG_SAMPLE_FIXTURES.filter((l) => l.action === 'Deleted').length;
-    const uniqueActors = new Set(SUPERADMIN_AUDIT_LOG_SAMPLE_FIXTURES.map((l) => l.user)).size;
+    const total = remoteAuditLogs.length;
+    const createdCount = remoteAuditLogs.filter((l) => l.action === 'Created').length;
+    const deletedCount = remoteAuditLogs.filter((l) => l.action === 'Deleted').length;
+    const uniqueActors = new Set(remoteAuditLogs.map((l) => l.user)).size;
     return { total, createdCount, deletedCount, uniqueActors };
-  }, []);
+  }, [remoteAuditLogs]);
 
   return (
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">

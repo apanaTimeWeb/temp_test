@@ -4,6 +4,7 @@ import { SUPERADMIN_SYSTEM_HEALTH_NETWORK_KPIS } from '@/app/frontend_superadmin
 import { SUPERADMIN_SYSTEM_HEALTH_NETWORK_ICONS } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/constants/SuperadminSystemHealthOverviewConstants';
 import { useTranslations } from 'next-intl';
 import { ArrowUpRight, Zap } from 'lucide-react';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 
 interface NetworkMetricsProps {
   refreshTrigger?: number;
@@ -120,9 +121,11 @@ export default function SuperadminSystemHealthOverviewNetworkMetrics({ refreshTr
     return [60, 65, 70, 72, 75, 78, 80, 82, 84, 85];
   };
 
+  const metricsList = isFrontendDemoModeEnabled() ? SUPERADMIN_SYSTEM_HEALTH_NETWORK_KPIS : [];
+
   return (
     <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" aria-label={t('COPY.SAMPLE_NETWORK_METRICS')}>
-      {SUPERADMIN_SYSTEM_HEALTH_NETWORK_KPIS.map((kpi) => {
+      {metricsList.map((kpi) => {
         const MetricIcon = SUPERADMIN_SYSTEM_HEALTH_NETWORK_ICONS[kpi.id];
         const theme = KPI_THEMES[kpi.id] || KPI_THEMES.requests;
         const currentValue = getMetricValue(kpi.id, kpi.value);

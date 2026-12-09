@@ -1,6 +1,7 @@
 'use client';
 import SuperadminSecurityIpFirewallEmptyState from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/components/SuperadminSecurityIpFirewallEmptyState';
 import { toast } from 'sonner';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 /** Responsibility: renders the superadmin_security overview route UI; the module Main remains a thin composition boundary. */
 /** Data-Flow: canonical route -> SuperadminSecurityIpFirewallPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 import { useState, useEffect } from 'react';
@@ -31,16 +32,22 @@ import { SUPERADMIN_SECURITY_OVERVIEW_PAGE_CLIENT_FIELDS } from '@/app/frontend_
  */
 export default function SuperadminSecurityIpFirewallPageClient() {
   const tCopy = useTranslations('SUPERADMIN_SECURITY');
-  const [securityRows, setIpRules] = useState<(typeof SUPERADMIN_SECURITY_IP_RULES)[number][]>([...SUPERADMIN_SECURITY_IP_RULES]);
+  const [securityRows, setIpRules] = useState<(typeof SUPERADMIN_SECURITY_IP_RULES)[number][]>(() =>
+    isFrontendDemoModeEnabled() ? [...SUPERADMIN_SECURITY_IP_RULES] : [],
+  );
   const [activeTab] = useState("IP Firewall");
 
   useEffect(() => {
     let active = true;
     void fetchIpFirewallRules().then((res) => {
-      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+      if (active && res.success && Array.isArray(res.data)) {
         setIpRules(res.data as (typeof SUPERADMIN_SECURITY_IP_RULES)[number][]);
       }
-    }).catch(() => undefined);
+    }).catch((err) => {
+      if (!isFrontendDemoModeEnabled()) {
+        toast.error(err instanceof Error ? err.message : 'Failed to load IP firewall rules');
+      }
+    });
     return () => { active = false; };
   }, []);
   const showToast = (msg: string) => {

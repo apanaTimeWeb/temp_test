@@ -3,6 +3,7 @@
 import { SuperadminTablePagination } from '@/components/ui/table/SuperadminTablePagination';
 import React, { useState, useMemo } from 'react';
 import { toast } from 'sonner';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   CreditCard, Search, RotateCcw, Download, Printer, CheckCircle2,
   AlertTriangle, RefreshCw, ArrowUpRight, ShieldCheck, Zap
@@ -11,7 +12,9 @@ import type { SuperadminPaymentTransaction } from '@/app/frontend_superadmin/sup
 import { SUPERADMIN_BILLING_SAMPLE_TRANSACTIONS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/mocks/fixtures/SuperadminBillingExpandedFixtures';
 
 export default function SuperadminBillingTransactionsLedger() {
-  const [transactions, setTransactions] = useState<SuperadminPaymentTransaction[]>(SUPERADMIN_BILLING_SAMPLE_TRANSACTIONS);
+  const [transactions, setTransactions] = useState<SuperadminPaymentTransaction[]>(() =>
+    isFrontendDemoModeEnabled() ? SUPERADMIN_BILLING_SAMPLE_TRANSACTIONS : [],
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [methodFilter, setMethodFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');

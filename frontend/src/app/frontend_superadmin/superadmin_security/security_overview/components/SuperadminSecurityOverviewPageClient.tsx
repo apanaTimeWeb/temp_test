@@ -2,6 +2,7 @@
 /** Responsibility: Security center landing overview orchestrator assembling compliance, metrics, tenant isolation, governance safeguards, and threat logs. */
 /** Data-Flow: Local security fixtures -> summary metrics & interactive isolation/governance cards -> threat telemetry. */
 import { useState, useEffect, useRef } from 'react';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchSecurityOverview,
 } from '@/app/frontend_superadmin/superadmin_security/security_overview/api/superadmin_security_overview.api';
@@ -50,13 +51,13 @@ export default function SuperadminSecurityOverviewPageClient() {
   const [severityFilter, setSeverityFilter] = useState<string>('All');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(5);
-  const [, setRemoteOverview] = useState<unknown>(null);
+  const [remoteOverview, setRemoteOverview] = useState<{ failedLoginsCount?: number; activeSessionsCount?: number; blockedIpsCount?: number } | null>(null);
 
   useEffect(() => {
     let active = true;
     void fetchSecurityOverview().then((res) => {
       if (active && res.success && res.data) {
-        setRemoteOverview(res.data);
+        setRemoteOverview(res.data as { failedLoginsCount?: number; activeSessionsCount?: number; blockedIpsCount?: number });
       }
     }).catch(() => undefined);
     return () => { active = false; };
@@ -77,7 +78,7 @@ export default function SuperadminSecurityOverviewPageClient() {
     {
       id: 'failed-logins',
       label: t('COPY.FAILED_LOGIN_ATTEMPTS'),
-      count: SUPERADMIN_SECURITY_FAILED_LOGINS.length,
+      count: remoteOverview?.failedLoginsCount ?? (isFrontendDemoModeEnabled() ? SUPERADMIN_SECURITY_FAILED_LOGINS.length : 0),
       icon: ShieldAlert,
       theme: 'rose',
       bgGlow: 'from-rose-500/10 to-transparent',
@@ -90,7 +91,7 @@ export default function SuperadminSecurityOverviewPageClient() {
     {
       id: 'active-sessions',
       label: t('COPY.ACTIVE_SESSION_COUNT'),
-      count: SUPERADMIN_SECURITY_SESSIONS.length,
+      count: remoteOverview?.activeSessionsCount ?? (isFrontendDemoModeEnabled() ? SUPERADMIN_SECURITY_SESSIONS.length : 0),
       icon: Activity,
       theme: 'emerald',
       bgGlow: 'from-emerald-500/10 to-transparent',
@@ -116,7 +117,7 @@ export default function SuperadminSecurityOverviewPageClient() {
     {
       id: 'firewall-rules',
       label: t('COPY.IP_FIREWALL_RULE_COUNT'),
-      count: SUPERADMIN_SECURITY_IP_RULES.length,
+      count: remoteOverview?.blockedIpsCount ?? (isFrontendDemoModeEnabled() ? SUPERADMIN_SECURITY_IP_RULES.length : 0),
       icon: Globe,
       theme: 'purple',
       bgGlow: 'from-purple-500/10 to-transparent',

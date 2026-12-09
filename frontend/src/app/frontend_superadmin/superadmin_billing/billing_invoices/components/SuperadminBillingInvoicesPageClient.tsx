@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchBillingInvoices,
   createBillingInvoice,
@@ -41,15 +42,21 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
 
   const urlTab = (searchParams?.get('tab') as BillingTab) || 'invoices';
   const [activeTab, setActiveTab] = useState<BillingTab>(urlTab);
-  const [invoices, setInvoices] = useState<SuperadminBillingInvoiceSample[]>(() => [...SUPERADMIN_BILLING_SAMPLE_INVOICES]);
+  const [invoices, setInvoices] = useState<SuperadminBillingInvoiceSample[]>(() =>
+    isFrontendDemoModeEnabled() ? [...SUPERADMIN_BILLING_SAMPLE_INVOICES] : [],
+  );
 
   useEffect(() => {
     let active = true;
     void fetchBillingInvoices().then((res) => {
-      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+      if (active && res.success && Array.isArray(res.data)) {
         setInvoices(res.data as SuperadminBillingInvoiceSample[]);
       }
-    }).catch(() => undefined);
+    }).catch((err) => {
+      if (!isFrontendDemoModeEnabled()) {
+        toast.error(err instanceof Error ? err.message : 'Failed to load billing invoices');
+      }
+    });
     return () => { active = false; };
   }, []);
   const [searchQuery, setSearchQuery] = useState('');

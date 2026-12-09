@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { createIdempotencyKey } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchSubscriptionsOverview,
   createSubscription,
@@ -39,15 +40,21 @@ function getSuperadminInteractiveTestIdSuffix(value: unknown): string {
 export default function SuperadminSubscriptionsOverviewPageClient() {
   const locale = useLocale();
   const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
-  const [subscribers, setSubscribers] = useState<SuperadminSubscriptionRecord[]>(() => [...SUPERADMIN_SUBSCRIPTIONS_SAMPLE_SUBSCRIBERS]);
+  const [subscribers, setSubscribers] = useState<SuperadminSubscriptionRecord[]>(() =>
+    isFrontendDemoModeEnabled() ? [...SUPERADMIN_SUBSCRIPTIONS_SAMPLE_SUBSCRIBERS] : [],
+  );
 
   useEffect(() => {
     let active = true;
     void fetchSubscriptionsOverview().then((res) => {
-      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+      if (active && res.success && Array.isArray(res.data)) {
         setSubscribers(res.data as SuperadminSubscriptionRecord[]);
       }
-    }).catch(() => undefined);
+    }).catch((err) => {
+      if (!isFrontendDemoModeEnabled()) {
+        toast.error(err instanceof Error ? err.message : 'Failed to load subscriptions');
+      }
+    });
     return () => { active = false; };
   }, []);
   const [searchQuery, setSearchQuery] = useState('');

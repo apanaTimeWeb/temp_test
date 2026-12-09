@@ -23,18 +23,25 @@ import SuperadminSupportTicketsCreateModal from '@/app/frontend_superadmin/super
 import { useSupportTicketsColumns } from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsColumns';
 import SuperadminSupportTicketsHeroControls from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsHeroControls';
 import { useTranslations } from 'next-intl';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 
 export default function SuperadminSupportTicketsOverviewPageClient() {
   const t = useTranslations('SUPERADMIN_SUPPORT_TICKETS');
-  const [tickets, setTickets] = useState<SuperadminSupportTicket[]>(SUPERADMIN_SUPPORT_TICKETS_FIXTURES);
+  const [tickets, setTickets] = useState<SuperadminSupportTicket[]>(() =>
+    isFrontendDemoModeEnabled() ? SUPERADMIN_SUPPORT_TICKETS_FIXTURES : [],
+  );
 
   useEffect(() => {
     let active = true;
     void fetchSupportTickets().then((res) => {
-      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+      if (active && res.success && Array.isArray(res.data)) {
         setTickets(res.data as SuperadminSupportTicket[]);
       }
-    }).catch(() => undefined);
+    }).catch((err) => {
+      if (!isFrontendDemoModeEnabled()) {
+        toast.error(err instanceof Error ? err.message : 'Failed to load support tickets');
+      }
+    });
     return () => { active = false; };
   }, []);
   const [filter, setFilter] = useState<SuperadminSupportTicketsFilter>('All');

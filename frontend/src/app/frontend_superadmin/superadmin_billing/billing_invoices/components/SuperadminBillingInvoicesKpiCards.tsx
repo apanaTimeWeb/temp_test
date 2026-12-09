@@ -3,6 +3,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { AlertCircle, CheckCircle, CreditCard, TrendingUp, ArrowUpRight } from 'lucide-react';
 import { SUPERADMIN_BILLING_SAMPLE_OVERVIEW_KPIS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/mocks/fixtures/SuperadminBillingInvoicesSampleMockFixtures';
 import { FormatCurrency } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesFormatters';
@@ -11,7 +12,9 @@ import { FormatCurrency } from '@/app/frontend_superadmin/superadmin_billing/bil
 export default function SuperadminBillingInvoicesKpiCards() {
   const tCopy = useTranslations('SUPERADMIN_BILLING');
   const locale = useLocale();
-  const { lifetimeCollectionsMinor, overduePaymentsMinor, nextPayoutMinor, currencyCode } = SUPERADMIN_BILLING_SAMPLE_OVERVIEW_KPIS;
+  const { lifetimeCollectionsMinor, overduePaymentsMinor, nextPayoutMinor, currencyCode } = isFrontendDemoModeEnabled()
+    ? SUPERADMIN_BILLING_SAMPLE_OVERVIEW_KPIS
+    : { lifetimeCollectionsMinor: 0, overduePaymentsMinor: 0, nextPayoutMinor: 0, currencyCode: 'INR' };
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-6">

@@ -16,6 +16,7 @@ import SuperadminSubscriptionsBulkWhatsAppModal from '@/app/frontend_superadmin/
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { fetchActiveSubscribers } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/api/superadmin_subscriptions_active_subscribers.api';
 import { toast } from 'sonner';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { SUPERADMIN_SUBSCRIPTIONS_SAMPLE_SUBSCRIBERS } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/mocks/fixtures/SuperadminSubscriptionsActiveSubscribersMockFixtures';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/types/SuperadminSubscriptionsActiveSubscribersTypes';
 import { Users, Package, Building2, ShieldCheck, MessageSquare, Mail } from 'lucide-react';
@@ -42,15 +43,21 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
   const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
 
   const [activeTab] = useState("Active Subscribers");
-  const [subs, setSubs] = useState<SuperadminSubscriptionRecord[]>(SUPERADMIN_SUBSCRIPTIONS_SAMPLE_SUBSCRIBERS);
+  const [subs, setSubs] = useState<SuperadminSubscriptionRecord[]>(() =>
+    isFrontendDemoModeEnabled() ? SUPERADMIN_SUBSCRIPTIONS_SAMPLE_SUBSCRIBERS : [],
+  );
 
   useEffect(() => {
     let active = true;
     void fetchActiveSubscribers().then((res) => {
-      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+      if (active && res.success && Array.isArray(res.data)) {
         setSubs(res.data as SuperadminSubscriptionRecord[]);
       }
-    }).catch(() => undefined);
+    }).catch((err) => {
+      if (!isFrontendDemoModeEnabled()) {
+        toast.error(err instanceof Error ? err.message : 'Failed to load active subscribers');
+      }
+    });
     return () => { active = false; };
   }, []);
   const [searchQuery, setSearchQuery] = useState('');

@@ -4,11 +4,16 @@ import { Database, Server, Cpu, HardDrive, RefreshCw, Sliders, CheckCircle2 } fr
 import { SUPERADMIN_SYSTEM_HEALTH_DATABASE_FIXTURE, SUPERADMIN_SYSTEM_HEALTH_INFRA_FIXTURE } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/mocks/fixtures/SuperadminSystemHealthOverviewMockFixtures';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 
 export default function SuperadminSystemHealthOverviewInfrastructure() {
   const t = useTranslations('SUPERADMIN_SYSTEM_HEALTH');
-  const [infraNodes, setInfraNodes] = useState(SUPERADMIN_SYSTEM_HEALTH_INFRA_FIXTURE);
-  const [dbNodes, setDbNodes] = useState(SUPERADMIN_SYSTEM_HEALTH_DATABASE_FIXTURE);
+  const [infraNodes, setInfraNodes] = useState(() =>
+    isFrontendDemoModeEnabled() ? SUPERADMIN_SYSTEM_HEALTH_INFRA_FIXTURE : [],
+  );
+  const [dbNodes, setDbNodes] = useState(() =>
+    isFrontendDemoModeEnabled() ? SUPERADMIN_SYSTEM_HEALTH_DATABASE_FIXTURE : [],
+  );
   const [optimizingCompute, setOptimizingCompute] = useState(false);
   const [optimizingDb, setOptimizingDb] = useState(false);
   const computeTimerRef = useRef<number | null>(null);

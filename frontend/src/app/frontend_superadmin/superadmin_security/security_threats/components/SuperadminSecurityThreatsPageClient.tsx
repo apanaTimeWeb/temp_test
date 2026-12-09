@@ -5,6 +5,7 @@ import {
   fetchSecurityThreats,
 } from '@/app/frontend_superadmin/superadmin_security/security_threats/api/superadmin_security_threats.api';
 import { toast } from 'sonner';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 /** Responsibility: renders the Security Threats leaf and its Audit & Threats preview only. */
 /** Data-Flow: canonical route -> SuperadminSecurityThreatsPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 import { SUPERADMIN_SECURITY_FAILED_LOGINS } from '@/app/frontend_superadmin/superadmin_security/security_threats/mocks/fixtures/SuperadminSecurityThreatsPreviewMockFixtures';
@@ -19,15 +20,21 @@ import { SUPERADMIN_SECURITY_OVERVIEW_PAGE_CLIENT_FIELDS } from '@/app/frontend_
  */
 export default function SuperadminSecurityThreatsPageClient() {
   const tCopy = useTranslations('SUPERADMIN_SECURITY');
-  const [securityRows, setSecurityRows] = useState<(typeof SUPERADMIN_SECURITY_FAILED_LOGINS)[number][]>([...SUPERADMIN_SECURITY_FAILED_LOGINS]);
+  const [securityRows, setSecurityRows] = useState<(typeof SUPERADMIN_SECURITY_FAILED_LOGINS)[number][]>(() =>
+    isFrontendDemoModeEnabled() ? [...SUPERADMIN_SECURITY_FAILED_LOGINS] : [],
+  );
 
   useEffect(() => {
     let active = true;
     void fetchSecurityThreats().then((res) => {
-      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+      if (active && res.success && Array.isArray(res.data)) {
         setSecurityRows(res.data as (typeof SUPERADMIN_SECURITY_FAILED_LOGINS)[number][]);
       }
-    }).catch(() => undefined);
+    }).catch((err) => {
+      if (!isFrontendDemoModeEnabled()) {
+        toast.error(err instanceof Error ? err.message : 'Failed to load security threats');
+      }
+    });
     return () => { active = false; };
   }, []);
   const activeTab = 'Audit & Threats';
