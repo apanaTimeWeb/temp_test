@@ -7,6 +7,7 @@ import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchBillingInvoices,
   createBillingInvoice,
+  issueCreditNote,
 } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api';
 import { toast } from 'sonner';
 import { useLocale, useTranslations } from 'next-intl';
@@ -103,6 +104,9 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
       items: [{ description: 'Monthly SaaS Recurring Subscription', quantity: 1, rate: 4236.44, amount: 4236.44, sacCode: '998313' }],
     };
     setInvoices((prev) => [autoInv, ...prev]);
+    void createBillingInvoice(autoInv as unknown as Record<string, unknown>, createIdempotencyKey()).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to persist auto-generated invoice');
+    });
     showToast(`⚡ Generated recurring billing cycle invoice ${autoInv.id} for Takshashila Study Hall`);
   };
 
@@ -236,7 +240,16 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
           invoice={creditNoteInvoice}
           onClose={() => setCreditNoteInvoice(null)}
           onCreditNoteIssued={(cnId, amt, rsn) => {
-            showToast(`Issued Credit Note ${cnId} for ₹${amt.toLocaleString('en-IN')} (${rsn})`);
+            void issueCreditNote(
+              { invoiceId: creditNoteInvoice.id, creditNoteId: cnId, amount: amt, reason: rsn },
+              createIdempotencyKey(),
+            )
+              .then(() => {
+                showToast(`Issued Credit Note ${cnId} for ₹${amt.toLocaleString('en-IN')} (${rsn})`);
+              })
+              .catch((err) => {
+                toast.error(err instanceof Error ? err.message : 'Failed to issue credit note');
+              });
           }}
         />
       )}

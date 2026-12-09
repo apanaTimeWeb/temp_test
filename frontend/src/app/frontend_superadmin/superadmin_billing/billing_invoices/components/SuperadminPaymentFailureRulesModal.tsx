@@ -7,6 +7,11 @@ import {
   Clock, ArrowRight, Database, Download, Lock, Check
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { createIdempotencyKey } from '@/lib/api';
+import {
+  fetchPaymentFailurePolicy,
+  updatePaymentFailurePolicy,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
 
 interface SuperadminPaymentFailureRulesModalProps {
@@ -23,6 +28,7 @@ export default function SuperadminPaymentFailureRulesModal({
   const [maxRetries, setMaxRetries] = useState(3);
   const [isVerifyingWebhook, setIsVerifyingWebhook] = useState(false);
   const [isSimulatingIdempotency, setIsSimulatingIdempotency] = useState(false);
+  const [isSavingPolicy, setIsSavingPolicy] = useState(false);
   const verifyTimerRef = useRef<number | null>(null);
   const idempTimerRef = useRef<number | null>(null);
 
@@ -33,6 +39,20 @@ export default function SuperadminPaymentFailureRulesModal({
       if (idempTimerRef.current !== null) window.clearTimeout(idempTimerRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    void fetchPaymentFailurePolicy()
+      .then((res) => {
+        if (!active || !res || typeof res !== 'object') return;
+        const data = ('data' in res && res.data && typeof res.data === 'object' ? res.data : res) as Record<string, unknown>;
+        if (typeof data.graceDays === 'number') setGraceDays(data.graceDays);
+        if (typeof data.maxRetries === 'number') setMaxRetries(data.maxRetries);
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [isOpen]);
 
   useModalScrollLock(Boolean(isOpen && mounted));
 
@@ -203,7 +223,7 @@ export default function SuperadminPaymentFailureRulesModal({
                 max={30}
                 value={graceDays}
                 onChange={(e) => setGraceDays(Number(e.target.value))}
-                className="w-16 rounded-lg border border-indigo-500/30 bg-white dark:bg-slate-900 px-2 py-1 text-slate-100 font-bold text-center"
+                className="w-16 rounded-lg border border-indigo-500/30 bg-white dark:bg-slate-900 px-2 py-1 text-slate-900 dark:text-slate-100 font-bold text-center"
               />
               <span className="text-slate-600 dark:text-slate-400">days</span>
             </div>
@@ -215,7 +235,7 @@ export default function SuperadminPaymentFailureRulesModal({
                 max={5}
                 value={maxRetries}
                 onChange={(e) => setMaxRetries(Number(e.target.value))}
-                className="w-14 rounded-lg border border-indigo-500/30 bg-white dark:bg-slate-900 px-2 py-1 text-slate-100 font-bold text-center"
+                className="w-14 rounded-lg border border-indigo-500/30 bg-white dark:bg-slate-900 px-2 py-1 text-slate-900 dark:text-slate-100 font-bold text-center"
               />
             </div>
           </div>
@@ -241,10 +261,22 @@ export default function SuperadminPaymentFailureRulesModal({
             </button>
             <button
               type="button"
-              onClick={onClose}
-              className="px-3.5 py-1.5 rounded-xl border border-border/80 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              disabled={isSavingPolicy}
+              onClick={async () => {
+                setIsSavingPolicy(true);
+                try {
+                  await updatePaymentFailurePolicy({ graceDays, maxRetries }, createIdempotencyKey());
+                  toast.success('Payment failure policy saved.');
+                  onClose();
+                } catch (err) {
+                  toast.error(err instanceof Error ? err.message : 'Failed to save payment failure policy');
+                } finally {
+                  setIsSavingPolicy(false);
+                }
+              }}
+              className="px-3.5 py-1.5 rounded-xl border border-border/80 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer disabled:opacity-50"
             >
-              Done
+              {isSavingPolicy ? 'Saving...' : 'Save & Close'}
             </button>
           </div>
         </div>

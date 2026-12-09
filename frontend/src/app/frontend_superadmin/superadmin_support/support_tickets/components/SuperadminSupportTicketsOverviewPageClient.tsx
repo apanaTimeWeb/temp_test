@@ -8,6 +8,7 @@ import SuperadminSupportTicketsOverviewSemanticTable from '@/app/frontend_supera
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import {
   fetchSupportTickets,
+  createSupportTicket,
   transitionSupportTicket,
 } from '@/app/frontend_superadmin/superadmin_support/support_tickets/api/superadmin_support_tickets_overview.api';
 import { SUPERADMIN_SUPPORT_TICKETS_FIXTURES } from '@/app/frontend_superadmin/superadmin_support/support_tickets/mocks/fixtures/SuperadminSupportTicketsOverviewMockFixtures';
@@ -150,7 +151,13 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
           onClose={() => setShowCreateModal(false)}
           onCreateTicket={(newTicket) => {
             setTickets((prev) => [newTicket, ...prev]);
-            showToast(`Support Ticket ${newTicket.id} created successfully for ${newTicket.tenant}`);
+            void createSupportTicket(newTicket as unknown as Record<string, unknown>)
+              .then(() => {
+                showToast(`Support Ticket ${newTicket.id} created successfully for ${newTicket.tenant}`);
+              })
+              .catch((err) => {
+                toast.error(err instanceof Error ? err.message : 'Failed to create support ticket');
+              });
           }}
         />
       )}
