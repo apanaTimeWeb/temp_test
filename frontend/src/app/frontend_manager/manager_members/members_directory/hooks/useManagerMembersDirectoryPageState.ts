@@ -3,6 +3,7 @@ import type { ManagerMembersDirectoryRecord,ManagerMembersDirectoryTab } from '@
 import { apiFetch } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useEffect,useMemo,useState } from 'react';
+import { toast } from 'sonner';
 
 /** DATA FLOW: Feature-owned inputs/state -> hook result for its caller; no backend/API flow is inferred without source evidence. */
 
@@ -113,8 +114,8 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
           status: updatedMember.status,
         }),
       });
-    } catch {
-      // Keep UI responsive; caller/toast handles feedback
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to update member profile');
     }
   };
 
