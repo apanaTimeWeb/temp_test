@@ -56,7 +56,8 @@ export default function SuperadminBillingInvoicesSemanticTable<T extends object>
           />
         </label>
       </div>
-      <table className="sa-semantic-table w-full border-collapse text-left text-xs sm:text-sm">
+      <div className="w-full overflow-x-auto">
+        <table className="sa-semantic-table w-full border-collapse text-left text-xs sm:text-sm">
         <thead className="border-b border-indigo-500/20 bg-white dark:bg-[#07091a]/95 text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[11px] font-semibold">
           <tr>
             {columns.map((column, index) => {
@@ -162,6 +163,7 @@ export default function SuperadminBillingInvoicesSemanticTable<T extends object>
           )}
         </tbody>
       </table>
+      </div>
       {pagination && (
         <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-t border-indigo-500/20 bg-white dark:bg-[#07091a]/80 text-xs text-slate-600 dark:text-slate-400">
           <span>

@@ -64,7 +64,8 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
         </label>
       </div>
 
-      <table className="sa-semantic-table w-full border-collapse text-left text-sm">
+      <div className="w-full overflow-x-auto">
+        <table className="sa-semantic-table w-full border-collapse text-left text-sm">
         <thead className="bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-300">
           <tr>
             {columns.map((column, index) => {
@@ -144,6 +145,7 @@ export default function SuperadminCommunicationNoticesSemanticTable<T extends ob
           )}
         </tbody>
       </table>
+      </div>
 
       {pagination && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/80 bg-white/40 dark:bg-slate-900/40 text-xs sm:text-sm text-secondary">

@@ -61,7 +61,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
   const endRecord = Math.min((activePage + 1) * currentPageSize, sortedRows.length);
 
   return (
-    <div className={`overflow-x-auto w-full min-w-0 ${className}`} role="region" aria-label={tCopy('COPY.TABLE_ARIA_LABEL')} tabIndex={0}>
+    <div className={`w-full min-w-0 ${className}`} role="region" aria-label={tCopy('COPY.TABLE_ARIA_LABEL')} tabIndex={0}>
       {!hideFilter && (
         <div className="flex items-center justify-end border-b border-border p-3 sm:p-4 bg-card/60">
           <label className="relative flex items-center text-sm text-secondary">
@@ -89,7 +89,8 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
         </div>
       )}
 
-      <table className="sa-semantic-table w-full border-collapse text-left text-sm">
+      <div className="w-full overflow-x-auto">
+        <table className="sa-semantic-table w-full border-collapse text-left text-sm">
         <thead className="bg-white dark:bg-[#0b0e25] border-b border-indigo-500/30 text-slate-700 dark:text-slate-300">
           <tr>
             {columns.map((column, index) => {
@@ -168,6 +169,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
           )}
         </tbody>
       </table>
+      </div>
 
       {/* ── Rich Full-Featured Interactive Pagination ── */}
       {pagination && (

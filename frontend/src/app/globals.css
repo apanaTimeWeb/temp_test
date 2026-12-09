@@ -300,6 +300,33 @@ html:not(.dark) .mgr-theme {
   height: 0 !important;
 }
 
+/* Keep horizontal table scrollbars visible & draggable in Superadmin */
+.superadmin-theme .overflow-x-auto {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(99, 102, 241, 0.45) transparent !important;
+  -ms-overflow-style: auto !important;
+}
+
+.superadmin-theme .overflow-x-auto::-webkit-scrollbar {
+  display: block !important;
+  height: 8px !important;
+  width: 8px !important;
+}
+
+.superadmin-theme .overflow-x-auto::-webkit-scrollbar-track {
+  background: rgba(148, 163, 184, 0.12) !important;
+  border-radius: 9999px;
+}
+
+.superadmin-theme .overflow-x-auto::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, 0.45) !important;
+  border-radius: 9999px;
+}
+
+.superadmin-theme .overflow-x-auto::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 102, 241, 0.75) !important;
+}
+
 /* ============================================================
    AURORA CYBER-LUXURY DUAL-RING LOADER
    ============================================================ */

@@ -64,7 +64,8 @@ export default function SuperadminSubscriptionsOverviewSemanticTable<T extends o
           </div>
         </div>
       )}
-      <table className="sa-semantic-table w-full border-collapse text-left text-sm">
+      <div className="w-full overflow-x-auto">
+        <table className="sa-semantic-table w-full border-collapse text-left text-sm">
         <thead className="bg-white/80 dark:bg-slate-900/80 text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
           <tr>
             {columns.map((column, index) => {
@@ -138,6 +139,7 @@ export default function SuperadminSubscriptionsOverviewSemanticTable<T extends o
           )}
         </tbody>
       </table>
+      </div>
       {pagination && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-indigo-500/20 px-4 py-3 text-xs text-slate-600 dark:text-slate-400 bg-white/40 dark:bg-slate-900/40">
           <span>

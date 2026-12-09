@@ -41,7 +41,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
   const columns = (columnDefs ?? []).filter((column) => !column.hide);
 
   return (
-    <div className={`overflow-x-auto w-full min-w-0 ${className}`} role="region" aria-label={tCopy('COPY.TABLE_ARIA_LABEL')} tabIndex={0}>
+    <div className={`w-full min-w-0 ${className}`} role="region" aria-label={tCopy('COPY.TABLE_ARIA_LABEL')} tabIndex={0}>
       {/* Search Filter Toolbar */}
       <div className="flex items-center justify-end border-b border-border p-3 sm:p-4 bg-card/60">
         <label className="relative flex items-center text-sm text-secondary">
@@ -68,7 +68,8 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
         </label>
       </div>
 
-      <table className="sa-semantic-table w-full border-collapse text-left text-sm">
+      <div className="w-full overflow-x-auto">
+        <table className="sa-semantic-table w-full border-collapse text-left text-sm">
         <thead className="bg-surface-highlight text-secondary">
           <tr>
             {columns.map((column, index) => {
@@ -139,6 +140,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
           )}
         </tbody>
       </table>
+      </div>
 
       {pagination && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-border bg-card/60 text-xs text-secondary">
