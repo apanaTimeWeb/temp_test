@@ -29,8 +29,8 @@ export class SuperadminWebhooksEndpointsCommandController {
   @ApiOperation({ summary: 'PUT webhooks-endpoints (:id)' })
   @Put(':id')
   updateWebhook(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string, @Body() body: unknown) {
-    const payload = body && typeof body === 'object' ? { ...(body as Record<string, unknown>), id } : { id };
-    return this.register(req, payload);
+    void id;
+    return this.register(req, body);
   }
 
   @ApiOperation({ summary: 'PATCH webhooks-endpoints (:id)' })

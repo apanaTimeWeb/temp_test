@@ -50,3 +50,21 @@ class TestSuperadminFeaturesOverviewE2E:
         rag = requests.get(f"{ENDPOINT}?format=rag", headers=auth_headers(TOKEN), timeout=10)
         assert rag.status_code == 200
         assert rag.json()["format"] == "rag"
+
+        lst = requests.get(ENDPOINT, headers=auth_headers(TOKEN), timeout=10)
+        assert lst.status_code == 200
+        items = lst.json().get("items") or lst.json().get("data") or []
+        if items:
+            mod_id = items[0]["moduleId"]
+            ent_res = requests.put(
+                f"{ENDPOINT}/plan-entitlements",
+                json={
+                    "moduleId": mod_id,
+                    "starterPlanAllowed": True,
+                    "professionalPlanAllowed": True,
+                    "enterprisePlanAllowed": True,
+                },
+                headers=auth_headers(TOKEN),
+                timeout=10,
+            )
+            assert ent_res.status_code == 200

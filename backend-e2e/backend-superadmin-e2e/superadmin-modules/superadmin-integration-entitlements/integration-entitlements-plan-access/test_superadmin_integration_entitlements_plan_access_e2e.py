@@ -1,5 +1,6 @@
 # RESPONSIBILITY: Enterprise Black-box API E2E suite for superadmin integration-entitlements-plan-access (Rule 43, Rule 101, Rule 112).
 import os
+from uuid import uuid4
 import pytest
 import requests
 
@@ -25,3 +26,4 @@ class TestSuperadminIntegrationEntitlementsPlanAccessE2E:
             pytest.skip("SUPERADMIN_E2E_TOKEN not configured")
         headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
         assert requests.put(ENDPOINT, json={"planCode": "FREE", "providerKey": "STRIPE", "allowed": True}, headers=headers, timeout=10).status_code == 400
+        assert requests.patch(ENDPOINT, json={"planCode": "PRO", "providerKey": "RAZORPAY", "allowed": True}, headers=headers, timeout=10).status_code == 200

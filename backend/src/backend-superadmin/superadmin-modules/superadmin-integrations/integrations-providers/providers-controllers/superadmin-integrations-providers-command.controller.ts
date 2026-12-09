@@ -28,8 +28,8 @@ export class SuperadminIntegrationsProvidersCommandController {
   @ApiOperation({ summary: 'PUT integrations-providers (:id)' })
   @Put(':id')
   updateById(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string, @Body() body: unknown) {
-    const payload = body && typeof body === 'object' ? { ...(body as Record<string, unknown>), id } : { id };
-    return this.configure(req, payload);
+    void id;
+    return this.configure(req, body);
   }
 
   @ApiOperation({ summary: 'PATCH integrations-providers (:id)' })

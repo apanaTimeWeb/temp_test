@@ -82,3 +82,11 @@ class TestSuperadminLibrariesProfileConfigurationE2E:
             timeout=10,
         )
         _assert_envelope(updated, HTTPStatus.OK)
+
+        patched = requests.patch(
+            ENDPOINT,
+            json={"fullName": "E2E Superadmin Patched", "email": "superadmin.e2e@libraryos.in", "phone": "+919876543210"},
+            headers=_auth_headers(),
+            timeout=10,
+        )
+        _assert_envelope(patched, HTTPStatus.OK)

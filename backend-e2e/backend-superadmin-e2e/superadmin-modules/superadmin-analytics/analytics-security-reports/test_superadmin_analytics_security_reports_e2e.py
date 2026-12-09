@@ -1,5 +1,6 @@
 # RESPONSIBILITY: Enterprise Black-box API E2E suite for superadmin analytics-security-reports (Rule 43, Rule 101, Rule 112).
 import os
+from uuid import uuid4
 import pytest
 import requests
 
@@ -26,3 +27,10 @@ class TestSuperadminAnalyticsSecurityReportsE2E:
         res = requests.get(ENDPOINT, headers={"Authorization": f"Bearer {TOKEN}"}, timeout=10)
         assert res.status_code == 200
         assert 0 <= res.json()["mfaAdoptionPercent"] <= 100
+
+        headers = {"Authorization": f"Bearer {TOKEN}", "Idempotency-Key": str(uuid4())}
+        p_res = requests.post(f"{ENDPOINT}/overview", json={}, headers=headers, timeout=10)
+        assert p_res.status_code in (200, 201)
+        e_res = requests.post(f"{ENDPOINT}/export", json={}, headers={**headers, "Idempotency-Key": str(uuid4())}, timeout=10)
+        assert e_res.status_code in (200, 201)
+        assert e_res.json().get("format") == "CSV"

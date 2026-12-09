@@ -1,5 +1,6 @@
 # RESPONSIBILITY: Enterprise Black-box API E2E suite for superadmin settings-general (Rule 43, Rule 101, Rule 112).
 import os
+from uuid import uuid4
 import pytest
 import requests
 
@@ -27,3 +28,5 @@ class TestSuperadminSettingsGeneralE2E:
             pytest.skip("SUPERADMIN_E2E_TOKEN not configured")
         headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
         assert requests.put(ENDPOINT, json={"platformName": "", "supportEmail": "bad", "currency": "BTC", "timezone": "UTC"}, headers=headers, timeout=10).status_code == 400
+        assert requests.patch(ENDPOINT, json={"platformName": "LibraryOS", "supportEmail": "support@libraryos.in", "currency": "INR (₹)", "timezone": "Asia/Kolkata"}, headers=headers, timeout=10).status_code == 200
+        assert requests.post(f"{ENDPOINT}/reset", json={}, headers={**headers, "Idempotency-Key": str(uuid4())}, timeout=10).status_code in (200, 201)

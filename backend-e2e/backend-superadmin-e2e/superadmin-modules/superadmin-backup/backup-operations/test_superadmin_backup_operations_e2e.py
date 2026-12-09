@@ -1,5 +1,6 @@
 # RESPONSIBILITY: Enterprise Black-box API E2E suite for superadmin backup-operations (Rule 43, Rule 101, Rule 112).
 import os
+from uuid import uuid4
 import pytest
 import requests
 
@@ -25,3 +26,7 @@ class TestSuperadminBackupOperationsE2E:
             pytest.skip("SUPERADMIN_E2E_TOKEN not configured")
         headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
         assert requests.post(ENDPOINT, json={"scope": "INVALID_SCOPE"}, headers=headers, timeout=10).status_code == 400
+        sch_id = str(uuid4())
+        assert requests.patch(f"{ENDPOINT}/schedules/{sch_id}", json={"scope": "PLATFORM_FULL"}, headers=headers, timeout=10).status_code in (200, 201)
+        t_res = requests.patch(f"{ENDPOINT}/schedules/{sch_id}/toggle", headers=headers, timeout=10)
+        assert t_res.status_code == 200 and t_res.json()["scheduleId"] == sch_id

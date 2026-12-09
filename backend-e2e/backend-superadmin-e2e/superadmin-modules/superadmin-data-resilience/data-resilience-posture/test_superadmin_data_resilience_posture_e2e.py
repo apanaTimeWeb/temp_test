@@ -1,5 +1,6 @@
 # RESPONSIBILITY: Enterprise Black-box API E2E suite for superadmin data-resilience (Rule 43, Rule 101, Rule 112).
 import os
+from uuid import uuid4
 import pytest
 import requests
 
@@ -26,3 +27,6 @@ class TestSuperadminDataResilienceE2E:
         res = requests.get(ENDPOINT, headers={"Authorization": f"Bearer {TOKEN}"}, timeout=10)
         assert res.status_code == 200
         assert res.json()["rpoMinutes"] > 0 and res.json()["rtoMinutes"] > 0
+
+        qb = requests.post(f"{ENDPOINT}/quick-backup", json={}, headers={"Authorization": f"Bearer {TOKEN}", "Idempotency-Key": str(uuid4())}, timeout=10)
+        assert qb.status_code in (200, 201)

@@ -4,7 +4,7 @@ import { SuperadminAnalyticsUsageReportsController } from '@/backend-superadmin/
 import { SuperadminAnalyticsUsageReportsService } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-services/superadmin-analytics-usage-reports.service.js';
 
 @Module({
-  controllers: [SuperadminAnalyticsUsageReportsController],
+  controllers: [SuperadminAnalyticsUsageReportsController, SuperadminAnalyticsUsageReportsCommandController],
   providers: [SuperadminAnalyticsUsageReportsService],
   exports: [SuperadminAnalyticsUsageReportsService],
 })

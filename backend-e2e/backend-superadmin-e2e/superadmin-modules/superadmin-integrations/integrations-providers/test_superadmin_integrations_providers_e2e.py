@@ -1,5 +1,6 @@
 # RESPONSIBILITY: Enterprise Black-box API E2E suite for superadmin integrations-providers (Rule 43, Rule 101, Rule 112).
 import os
+from uuid import uuid4
 import pytest
 import requests
 
@@ -25,3 +26,7 @@ class TestSuperadminIntegrationsProvidersE2E:
             pytest.skip("SUPERADMIN_E2E_TOKEN not configured")
         headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
         assert requests.put(ENDPOINT, json={"providerKey": "UNKNOWN", "enabled": True, "environment": "LOCAL"}, headers=headers, timeout=10).status_code == 400
+        pid = "razorpay"
+        assert requests.patch(f"{ENDPOINT}/{pid}", json={"providerKey": "RAZORPAY", "enabled": True, "environment": "SANDBOX"}, headers=headers, timeout=10).status_code == 200
+        assert requests.post(f"{ENDPOINT}/{pid}/test", json={}, headers={**headers, "Idempotency-Key": str(uuid4())}, timeout=10).status_code in (200, 201)
+        assert requests.patch(f"{ENDPOINT}/{pid}/toggle", json={"providerKey": "RAZORPAY", "enabled": False, "environment": "SANDBOX"}, headers=headers, timeout=10).status_code == 200

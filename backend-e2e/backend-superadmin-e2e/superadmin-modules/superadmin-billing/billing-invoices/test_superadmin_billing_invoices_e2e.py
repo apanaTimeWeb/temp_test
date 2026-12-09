@@ -60,6 +60,9 @@ class TestSuperadminBillingInvoicesE2E:
         dup = requests.post(ENDPOINT, json=payload, headers=auth_headers(TOKEN, {"x-idempotency-key": str(uuid4())}), timeout=10)
         assert dup.status_code == 409
 
+        p_res = requests.patch(f"{ENDPOINT}/{inv_num}", json={"method": "Card", "gateway": "Razorpay"}, headers=auth_headers(TOKEN), timeout=10)
+        assert p_res.status_code == 200
+
         cn = requests.post(
             f"{ENDPOINT}/credit-notes",
             json={"invoiceId": inv_num, "creditAmount": 1180, "reason": "E2E full refund"},
@@ -72,3 +75,18 @@ class TestSuperadminBillingInvoicesE2E:
         rag = requests.get(f"{ENDPOINT}?format=rag", headers=auth_headers(TOKEN), timeout=10)
         assert rag.status_code == 200
         assert rag.json()["format"] == "rag"
+
+        fp_res = requests.put(
+            f"{ENDPOINT}/failure-policy",
+            json={
+                "maxRetries": 3,
+                "retryIntervalHours": 24,
+                "graceDaysBeforeSuspension": 5,
+                "autoSuspendOnFinalFailure": True,
+                "notifyWhatsappOnFailure": True,
+                "notifyEmailOnFailure": True,
+            },
+            headers=auth_headers(TOKEN),
+            timeout=10,
+        )
+        assert fp_res.status_code == 200

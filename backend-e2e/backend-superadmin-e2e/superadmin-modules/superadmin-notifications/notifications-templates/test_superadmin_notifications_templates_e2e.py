@@ -27,3 +27,4 @@ class TestSuperadminNotificationsTemplatesE2E:
             pytest.skip("SUPERADMIN_E2E_TOKEN not configured")
         headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
         assert requests.put(ENDPOINT, json={"id": "", "name": "a", "description": "b", "defaultPriority": "INVALID"}, headers=headers, timeout=10).status_code == 400
+        assert requests.patch(f"{ENDPOINT}/tpl-welcome", json={"id": "tpl-welcome", "name": "Welcome", "description": "Updated template", "defaultPriority": "NORMAL"}, headers=headers, timeout=10).status_code == 200

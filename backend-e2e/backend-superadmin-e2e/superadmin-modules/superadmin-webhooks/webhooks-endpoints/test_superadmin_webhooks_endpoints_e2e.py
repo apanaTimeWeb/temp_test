@@ -1,5 +1,6 @@
 # RESPONSIBILITY: Enterprise Black-box API E2E suite for superadmin webhooks-endpoints (Rule 43, Rule 101, Rule 112).
 import os
+from uuid import uuid4
 import pytest
 import requests
 
@@ -25,3 +26,6 @@ class TestSuperadminWebhooksEndpointsE2E:
             pytest.skip("SUPERADMIN_E2E_TOKEN not configured")
         headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
         assert requests.post(ENDPOINT, json={"libraryId": "lib-1", "url": "not-a-url", "events": []}, headers=headers, timeout=10).status_code == 400
+        wid = str(uuid4())
+        assert requests.put(f"{ENDPOINT}/{wid}", json={"libraryId": str(uuid4()), "url": "https://example.com/hook", "events": ["member.created"]}, headers=headers, timeout=10).status_code == 200
+        assert requests.patch(f"{ENDPOINT}/{wid}", json={"libraryId": str(uuid4()), "url": "https://example.com/hook", "events": ["member.created"], "enabled": False}, headers=headers, timeout=10).status_code == 200

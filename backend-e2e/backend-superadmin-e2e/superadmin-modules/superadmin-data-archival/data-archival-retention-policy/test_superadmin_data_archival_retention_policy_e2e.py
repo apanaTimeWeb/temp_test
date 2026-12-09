@@ -1,5 +1,6 @@
 # RESPONSIBILITY: Enterprise Black-box API E2E suite for superadmin data-archival-retention-policy (Rule 43, Rule 101, Rule 112).
 import os
+from uuid import uuid4
 import pytest
 import requests
 
@@ -25,3 +26,8 @@ class TestSuperadminDataArchivalRetentionPolicyE2E:
             pytest.skip("SUPERADMIN_E2E_TOKEN not configured")
         headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
         assert requests.put(ENDPOINT, json={"archiveAfterDays": 5, "purgeAfterDays": 10, "legalHoldEnabled": False}, headers=headers, timeout=10).status_code == 400
+        assert requests.post(f"{ENDPOINT}/retention/rules", json={"archiveAfterDays": 180, "purgeAfterDays": 365, "legalHoldEnabled": False}, headers={**headers, "Idempotency-Key": str(uuid4())}, timeout=10).status_code in (200, 201)
+        rec_id = str(uuid4())
+        assert requests.patch(f"{ENDPOINT}/retention/rules/{rec_id}", json={"archiveAfterDays": 180, "purgeAfterDays": 365, "legalHoldEnabled": False}, headers=headers, timeout=10).status_code == 200
+        assert requests.post(f"{ENDPOINT}/archive/records/{rec_id}/unarchive", json={}, headers={**headers, "Idempotency-Key": str(uuid4())}, timeout=10).status_code in (200, 201)
+        assert requests.post(f"{ENDPOINT}/archive/records/{rec_id}/legal-hold", json={"reason": "Audit"}, headers={**headers, "Idempotency-Key": str(uuid4())}, timeout=10).status_code in (200, 201)

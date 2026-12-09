@@ -1,5 +1,6 @@
 # RESPONSIBILITY: Enterprise Black-box API E2E suite for superadmin users-roles-permissions (Rule 43, Rule 101, Rule 112).
 import os
+from uuid import uuid4
 import pytest
 import requests
 
@@ -27,3 +28,8 @@ class TestSuperadminUsersRolesPermissionsE2E:
             pytest.skip("SUPERADMIN_E2E_TOKEN not configured")
         headers = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
         assert requests.post(ENDPOINT, json={"name": "A", "description": "no"}, headers=headers, timeout=10).status_code == 400
+        role_name = f"E2ERole{str(uuid4())[:6]}"
+        c_res = requests.post(ENDPOINT, json={"name": role_name, "description": "E2E test role"}, headers={**headers, "Idempotency-Key": str(uuid4())}, timeout=10)
+        assert c_res.status_code in (200, 201)
+        role_key = c_res.json()["roleKey"]
+        assert requests.put(f"{ENDPOINT}/matrix", json={"roleKey": role_key, "permissions": {"members": {"view": True}}}, headers=headers, timeout=10).status_code == 200
