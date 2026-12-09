@@ -157,7 +157,7 @@ export default function PublicAuthPasswordRecoveryPage() {
                     <span className="sr-only">{t('COMMON.required')}</span>
                   </label>
                   <input
-                    maxLength={30}
+                    maxLength={255}
                     id="auth-forgot-identity"
                     data-testid="auth-forgot-identity-input"
                     required

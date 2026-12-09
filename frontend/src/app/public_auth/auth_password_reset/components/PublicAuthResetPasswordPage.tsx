@@ -175,7 +175,7 @@ export default function PublicAuthResetPasswordPage() {
                   </label>
                   <div className="relative">
                     <input
-                      maxLength={30}
+                      maxLength={128}
                       id="auth-reset-password"
                       data-testid="auth-reset-password-input"
                       required
@@ -216,7 +216,7 @@ export default function PublicAuthResetPasswordPage() {
                   </label>
                   <div className="relative">
                     <input
-                      maxLength={30}
+                      maxLength={128}
                       id="auth-reset-confirm"
                       data-testid="auth-reset-confirm-password-input"
                       required

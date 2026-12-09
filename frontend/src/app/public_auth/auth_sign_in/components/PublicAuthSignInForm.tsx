@@ -53,7 +53,7 @@ export default function PublicAuthSignInForm({
             <span className="sr-only">{requiredLabel}</span>
           </label>
           <input
-            maxLength={30}
+            maxLength={255}
             id="login-email"
             data-testid="auth-login-email-input"
             type="email"
@@ -100,7 +100,7 @@ export default function PublicAuthSignInForm({
           </div>
           <div className="relative">
             <input
-              maxLength={30}
+              maxLength={255}
               id="login-password"
               data-testid="auth-login-password-input"
               type={showPw ? 'text' : 'password'}

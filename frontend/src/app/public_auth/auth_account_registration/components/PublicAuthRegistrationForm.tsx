@@ -41,7 +41,7 @@ export default function PublicAuthRegistrationForm({
             <span className="sr-only">{t('COMMON.required')}</span>
           </label>
           <input
-            maxLength={30}
+            maxLength={120}
             id="auth-signup-owner"
             data-testid="auth-signup-owner-name-input"
             required
@@ -68,7 +68,7 @@ export default function PublicAuthRegistrationForm({
             <span className="sr-only">{t('COMMON.required')}</span>
           </label>
           <input
-            maxLength={30}
+            maxLength={160}
             id="auth-signup-library"
             data-testid="auth-signup-library-name-input"
             required
@@ -97,7 +97,7 @@ export default function PublicAuthRegistrationForm({
             <span className="sr-only">{t('COMMON.required')}</span>
           </label>
           <input
-            maxLength={30}
+            maxLength={255}
             id="auth-signup-email"
             data-testid="auth-signup-email-input"
             required
@@ -156,7 +156,7 @@ export default function PublicAuthRegistrationForm({
           </label>
           <div className="relative">
             <input
-              maxLength={30}
+              maxLength={128}
               id="auth-signup-password"
               data-testid="auth-signup-password-input"
               required
@@ -196,7 +196,7 @@ export default function PublicAuthRegistrationForm({
           </label>
           <div className="relative">
             <input
-              maxLength={30}
+              maxLength={128}
               id="auth-signup-confirm"
               data-testid="auth-signup-confirm-password-input"
               required

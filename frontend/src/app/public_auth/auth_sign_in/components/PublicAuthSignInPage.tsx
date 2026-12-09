@@ -96,8 +96,8 @@ export default function PublicAuthSignInPage() {
   } = useForm<PublicAuthLoginFormData>({
     resolver: zodResolver(validationSchema),
     defaultValues: {
-      email: ROLES[0].email,
-      password: ROLES[0].password,
+      email: demoFillEnabled ? ROLES[0].email : '',
+      password: demoFillEnabled ? ROLES[0].password : '',
       role: 'superadmin',
     },
   });
@@ -109,8 +109,10 @@ export default function PublicAuthSignInPage() {
 
   const handleRoleSelect = (role: RoleOptionConfig) => {
     setSelectedRole(role);
-    setValue('email', role.email, { shouldValidate: false, shouldDirty: true });
-    setValue('password', role.password, { shouldValidate: false, shouldDirty: true });
+    if (demoFillEnabled) {
+      setValue('email', role.email, { shouldValidate: false, shouldDirty: true });
+      setValue('password', role.password, { shouldValidate: false, shouldDirty: true });
+    }
     setValue('role', role.id, { shouldValidate: true, shouldDirty: true });
   };
 
@@ -149,7 +151,10 @@ export default function PublicAuthSignInPage() {
         window.clearTimeout(redirectTimeoutRef.current);
       }
       redirectTimeoutRef.current = window.setTimeout(() => {
-        if (typeof window !== 'undefined' && window.location.pathname.startsWith('/public_auth')) {
+        if (
+          typeof window !== 'undefined' &&
+          (window.location.pathname.startsWith('/public_auth') || window.location.pathname.startsWith('/auth'))
+        ) {
           window.location.href = target;
         }
       }, 1000);
