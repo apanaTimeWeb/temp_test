@@ -103,7 +103,6 @@ export class PublicAuthSignInService {
     };
     if (payload.libraryId) {
       claims.libraryId = payload.libraryId;
-      claims.gymId = payload.libraryId;
     }
     if (payload.branchId) {
       claims.branchId = payload.branchId;
