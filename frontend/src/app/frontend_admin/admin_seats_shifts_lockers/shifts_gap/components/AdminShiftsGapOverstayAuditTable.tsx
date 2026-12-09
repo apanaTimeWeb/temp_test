@@ -4,6 +4,7 @@ import { DEMO_GAP_RECORDS } from '@/app/frontend_admin/admin_seats_shifts_locker
 import { formatAdminShiftsGapCurrency } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_gap/utils/formatAdminShiftsGapCurrency';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Building2, Clock, IndianRupee, Lightbulb, Search, TrendingDown } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -19,6 +20,7 @@ function getBranchBadgeClass(branch: string) {
 export function AdminShiftsGapOverstayAuditTable() {
   const t = useTranslations('ADMIN_SHIFTS');
   const locale = useLocale();
+  const isDemoMode = isFrontendDemoModeEnabled();
   const { selectedBranch, isAllBranches } = useAdminBranch();
   const [branchFilter, setBranchFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -34,7 +36,8 @@ export function AdminShiftsGapOverstayAuditTable() {
   }, [selectedBranch, isAllBranches]);
 
   const filteredRecords = useMemo(() => {
-    return DEMO_GAP_RECORDS.filter((r) => {
+    const source = isDemoMode ? DEMO_GAP_RECORDS : [];
+    return source.filter((r) => {
       const matchBranch = branchFilter === 'ALL' || r.branchName.toLowerCase().includes(branchFilter.toLowerCase());
       const q = searchQuery.trim().toLowerCase();
       const matchSearch =
@@ -44,7 +47,7 @@ export function AdminShiftsGapOverstayAuditTable() {
         r.recommendation.toLowerCase().includes(q);
       return matchBranch && matchSearch;
     });
-  }, [branchFilter, searchQuery]);
+  }, [branchFilter, isDemoMode, searchQuery]);
 
   const paginated = useMemo(() => {
     return filteredRecords.slice(page * pageSize, (page + 1) * pageSize);

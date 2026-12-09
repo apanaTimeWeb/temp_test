@@ -110,7 +110,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
 
   const updateSeatInCache = (updatedSeat: AdminSeatMatrixSeatMatrixViewModel) => {
     queryClient.setQueryData<AdminSeatMatrixSeatMatrixViewModel[]>(queryKey, (current) => {
-      const list = current && current.length > 0 ? current : generateFallbackSeatMatrix();
+      const list = current && current.length > 0 ? current : (isDemo ? generateFallbackSeatMatrix() : []);
       return list.map((s) => (s.id === updatedSeat.id ? updatedSeat : s));
     });
   };

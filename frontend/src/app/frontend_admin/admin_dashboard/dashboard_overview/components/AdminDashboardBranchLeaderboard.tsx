@@ -3,9 +3,11 @@
 import { AdminDashboardBranchLeaderboardRow } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/AdminDashboardBranchLeaderboardRow';
 import { getAdminDashboardTimeMultiplier } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/constants/AdminDashboardOverviewConstants';
 import { formatAdminDashboardCurrency } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/formatAdminDashboardCurrency';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ArrowDown, ArrowUp, ArrowUpDown, Trophy } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 export type AdminDashboardTimeRange = 'today' | 'this_week' | 'this_month' | 'custom';
 
@@ -99,8 +101,53 @@ export function AdminDashboardBranchLeaderboard({
 }) {
   const t = useTranslations('ADMIN_DASHBOARD');
   const locale = useLocale();
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [liveBranches, setLiveBranches] = useState<BranchBenchmarkItem[]>([]);
   const [sortBy, setSortBy] = useState<SortMetric>('profit');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    const apiRange = timeRange === 'this_month' ? 'thisMonth' : 'thisMonth';
+    void apiFetch<{
+      branchSummary?: Array<{
+        branchId?: string;
+        branchName?: string;
+        activeMembers?: number;
+        occupiedSeats?: number;
+        totalSeats?: number;
+        revenueMinor?: string;
+      }>;
+    }>(`/api/v1/admin/reports?range=${apiRange}`, { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success || !res.data || !Array.isArray(res.data.branchSummary)) return;
+        const mapped: BranchBenchmarkItem[] = res.data.branchSummary.map((row) => {
+          const totalSeats = Number(row.totalSeats ?? 0);
+          const occupiedSeats = Number(row.occupiedSeats ?? 0);
+          const revRupees = Math.round(Number(row.revenueMinor ?? 0) / 100);
+          return {
+            id: String(row.branchId ?? row.branchName ?? ''),
+            name: String(row.branchName ?? 'Branch'),
+            city: '—',
+            managerName: '—',
+            totalSeats,
+            occupiedSeats,
+            occupancyRate: totalSeats > 0 ? Math.round((occupiedSeats / totalSeats) * 100) : 0,
+            revenueMtdRupees: Number.isFinite(revRupees) ? revRupees : 0,
+            expensesMtdRupees: 0,
+            netProfitRupees: Number.isFinite(revRupees) ? revRupees : 0,
+            renewalRate: 0,
+            topBottleneck: occupiedSeats === 0 && totalSeats > 0 ? 'Low seat occupancy' : '—',
+          };
+        });
+        setLiveBranches(mapped);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode, timeRange]);
 
   const formatRupees = (amount: number) => formatAdminDashboardCurrency(amount, locale);
 
@@ -116,13 +163,14 @@ export function AdminDashboardBranchLeaderboard({
   const multiplier = getAdminDashboardTimeMultiplier(timeRange, customStartDate, customEndDate);
 
   const adjustedBranches = useMemo(() => {
-    return BRANCH_BENCHMARK_DATA.map((b) => ({
+    const source = isDemoMode ? BRANCH_BENCHMARK_DATA : liveBranches;
+    return source.map((b) => ({
       ...b,
       revenueDisplay: Math.round(b.revenueMtdRupees * multiplier),
       expensesDisplay: Math.round(b.expensesMtdRupees * multiplier),
       profitDisplay: Math.round(b.netProfitRupees * multiplier),
     }));
-  }, [multiplier]);
+  }, [isDemoMode, liveBranches, multiplier]);
 
   const sortedBranches = useMemo(() => {
     return [...adjustedBranches].sort((a, b) => {

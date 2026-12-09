@@ -1,6 +1,11 @@
 'use client';
 // DATA FLOW: members_directory route/container -> this hook or store -> owning module components; state and query updates return through explicit typed callbacks.
 import {
+  createAdminDirectoryMember,
+  fetchAdminMembersDirectory,
+  updateAdminDirectoryMember,
+} from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api';
+import {
   ADMIN_MEMBERS_CATEGORY_FIXTURES,
   ADMIN_MEMBERS_DEPARTMENT_FIXTURES,
   ADMIN_MEMBERS_FIXTURES,
@@ -8,6 +13,7 @@ import {
 } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.demo_data';
 import { ADMIN_MEMBERS_DETAIL_NAVIGATION, ADMIN_MEMBERS_DIRECTORY_NAVIGATION, resolveAdminMembersDirectoryView } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
 import type { AdminMembersCategory,AdminMembersCreateFormValues,AdminMembersDemoMutationResult,AdminMembersDepartment,AdminMembersDetailTab,AdminMembersDirectoryTab,AdminMembersMember,AdminMembersRenewal } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
+import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { usePathname,useRouter,useSearchParams } from 'next/navigation';
@@ -17,6 +23,8 @@ import { toast } from 'sonner';
 export default function useAdminMembersDirectoryMain() {
   const t = useTranslations('ADMIN_MEMBERS');
   const isDemoMode = isFrontendDemoModeEnabled();
+  const { selectedBranchId, selectedBranch, branches } = useAdminBranch();
+  const [liveMembers, setLiveMembers] = useState<readonly AdminMembersMember[]>([]);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -28,6 +36,20 @@ export default function useAdminMembersDirectoryMain() {
       setLocalActiveTab(resolveAdminMembersDirectoryView(requestedTab));
     }
   }, [requestedTab]);
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void fetchAdminMembersDirectory(selectedBranchId)
+      .then((rows) => {
+        if (active) setLiveMembers(rows);
+      })
+      .catch(() => {
+        if (active) setLiveMembers([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode, selectedBranchId]);
   const setActiveTab = useCallback((tab: AdminMembersDirectoryTab) => {
     setLocalActiveTab(tab);
     const next = new URLSearchParams(searchParams.toString());
@@ -68,16 +90,25 @@ export default function useAdminMembersDirectoryMain() {
     return true;
   };
   const handleAction = (_action: string, member: AdminMembersMember) => {
-    if (!isDemoMode) {
-      toast.info(t('MEMBER_EDIT_UNAVAILABLE'), { id: 'admin_members-members_directory-hooks-useAdminMembersDirectoryMain-toast-70-1' });
-      return;
-    }
     setEditingMember(member);
   };
   const handleSaveDemoMember = (member: AdminMembersMember, values: AdminMembersCreateFormValues) => {
     if (!isDemoMode) {
-      toast.info(t('MEMBER_EDIT_UNAVAILABLE'), { id: 'admin_members-members_directory-hooks-useAdminMembersDirectoryMain-toast-77-2' });
-      setEditingMember(null);
+      void updateAdminDirectoryMember(member.id, {
+        name: values.name.trim(),
+        phone: values.phone.trim(),
+      })
+        .then((updated) => {
+          if (updated) {
+            setLiveMembers((current) => current.map((candidate) => (candidate.id === member.id ? updated : candidate)));
+            setViewingMember((current) => (current?.id === member.id ? updated : current));
+          }
+          setEditingMember(null);
+          toast.success(t('MEMBER_UPDATE_DEMO_SUCCESS', { name: values.name.trim() }), { id: 'admin_members-members_directory-hooks-useAdminMembersDirectoryMain-toast-77-2' });
+        })
+        .catch((err) => {
+          toast.error(err instanceof Error ? err.message : t('MEMBER_EDIT_UNAVAILABLE'), { id: 'admin_members-members_directory-hooks-useAdminMembersDirectoryMain-toast-77-2' });
+        });
       return;
     }
     const updatedMember: AdminMembersMember = { ...member, ...values, name: values.name.trim(), email: values.email.trim(), phone: values.phone.trim(), plan: values.plan.trim() };
@@ -88,7 +119,32 @@ export default function useAdminMembersDirectoryMain() {
   };
   const handleAddMember = (values: AdminMembersCreateFormValues) => {
     if (!isDemoMode) {
-      toast.info(t('PERSISTENCE_BLOCKED'), { id: 'admin_members-members_directory-hooks-useAdminMembersDirectoryMain-toast-89-4' });
+      const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
+      if (!targetBranchId) {
+        toast.error('No active branch available for member enrollment.', { id: 'admin_members-members_directory-hooks-useAdminMembersDirectoryMain-toast-89-4' });
+        return;
+      }
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const nextMonthIso = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+      void createAdminDirectoryMember({
+        branchId: targetBranchId,
+        name: values.name.trim(),
+        email: values.email.trim(),
+        phone: values.phone.trim(),
+        joinDate: todayIso,
+        expiryDate: nextMonthIso,
+        category: values.plan.trim() || undefined,
+      })
+        .then((created) => {
+          if (created) {
+            setLiveMembers((current) => [created, ...current]);
+          }
+          setActiveTab('all');
+          toast.success(t('DEMO_MEMBER_CREATED', { name: values.name.trim() }), { id: 'admin_members-members_directory-hooks-useAdminMembersDirectoryMain-toast-104-5' });
+        })
+        .catch((err) => {
+          toast.error(err instanceof Error ? err.message : t('PERSISTENCE_BLOCKED'), { id: 'admin_members-members_directory-hooks-useAdminMembersDirectoryMain-toast-89-4' });
+        });
       return;
     }
     const newMember: AdminMembersMember = {
@@ -138,5 +194,5 @@ export default function useAdminMembersDirectoryMain() {
     toast.success(`Successfully imported ${created.length} students into directory.`, { id: 'admin-members-bulk-imported' });
   };
   const openMemberDetails = (member: AdminMembersMember) => { setViewingMember(member); setDetailTab('profile'); };
-  return { activeTab, setActiveTab, viewingMember, setViewingMember, detailTab, setDetailTab, mainNav: ADMIN_MEMBERS_DIRECTORY_NAVIGATION, detailNav: ADMIN_MEMBERS_DETAIL_NAVIGATION, dummyMembers: isDemoMode ? demoMembers : [], editingMember, setEditingMember, handleSaveDemoMember, demoCategories, demoDepartments, demoRenewals, createDemoCategory, createDemoDepartment, recordDemoRenewalReminder, isDemoMode, handleAction, handleAddMember, handleBulkAddMembers, openMemberDetails } as const;
+  return { activeTab, setActiveTab, viewingMember, setViewingMember, detailTab, setDetailTab, mainNav: ADMIN_MEMBERS_DIRECTORY_NAVIGATION, detailNav: ADMIN_MEMBERS_DETAIL_NAVIGATION, dummyMembers: isDemoMode ? demoMembers : liveMembers, editingMember, setEditingMember, handleSaveDemoMember, demoCategories, demoDepartments, demoRenewals, createDemoCategory, createDemoDepartment, recordDemoRenewalReminder, isDemoMode, handleAction, handleAddMember, handleBulkAddMembers, openMemberDetails } as const;
 }

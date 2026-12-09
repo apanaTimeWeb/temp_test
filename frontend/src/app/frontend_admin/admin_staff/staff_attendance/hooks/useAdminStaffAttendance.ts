@@ -40,17 +40,22 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
     if (globalBranchId) setSelectedBranchId(globalBranchId);
   }, [globalBranchId]);
 
-  const [records, setRecords] = useState<StaffAttendanceRecord[]>(ADMIN_STAFF_ATTENDANCE_DEMO_DATA);
-  const [leaveRequests, setLeaveRequests] = useState<StaffLeaveRequest[]>(ADMIN_STAFF_LEAVE_REQUEST_DEMO_DATA);
+  const [records, setRecords] = useState<StaffAttendanceRecord[]>(() =>
+    isDemoMode ? ADMIN_STAFF_ATTENDANCE_DEMO_DATA : []
+  );
+  const [leaveRequests, setLeaveRequests] = useState<StaffLeaveRequest[]>(() =>
+    isDemoMode ? ADMIN_STAFF_LEAVE_REQUEST_DEMO_DATA : []
+  );
   const [inspectingRecord, setInspectingRecord] = useState<StaffAttendanceRecord | null>(null);
   const [regularizingRecord, setRegularizingRecord] = useState<StaffAttendanceRecord | null>(null);
 
   const effectiveBranchId = selectedBranchId === 'all' && globalBranchId !== 'all' ? globalBranchId : selectedBranchId;
 
   useEffect(() => {
+    if (isDemoMode) return;
     let active = true;
     void apiFetch<Array<StaffAttendanceRecord & Record<string, unknown>>>(ADMIN_STAFF_ATTENDANCE_API.LIST, { method: 'GET' }).then((res) => {
-      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+      if (active && res.success && Array.isArray(res.data)) {
         const normalized: StaffAttendanceRecord[] = res.data.map((raw) => {
           const r = raw as unknown as Record<string, unknown>;
           const totalMins = typeof r.totalMinutes === 'number' ? r.totalMinutes : null;
@@ -81,7 +86,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
       }
     }).catch(() => undefined);
     return () => { active = false; };
-  }, [effectiveBranchId]);
+  }, [effectiveBranchId, isDemoMode]);
 
   const filteredRecords = useMemo(() => {
     return records.filter((r) => {
@@ -95,7 +100,8 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
   }, [records, effectiveBranchId, selectedShift, statusFilter, searchQuery]);
 
   const filteredRoster = useMemo(() => {
-    return ADMIN_STAFF_ROSTER_DEMO_DATA.filter((slot) => {
+    const rosterSource = isDemoMode ? ADMIN_STAFF_ROSTER_DEMO_DATA : [];
+    return rosterSource.filter((slot) => {
       if (effectiveBranchId !== 'all' && slot.branchId !== effectiveBranchId) return false;
       if (selectedShift !== 'all' && slot.shiftType !== selectedShift) return false;
       if (!searchQuery.trim()) return true;

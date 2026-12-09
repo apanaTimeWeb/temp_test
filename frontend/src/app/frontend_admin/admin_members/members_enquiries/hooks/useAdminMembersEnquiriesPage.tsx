@@ -1,5 +1,6 @@
 'use client';
 // DATA FLOW: members_enquiries route/container -> this hook or store -> owning module components; state and query updates return through explicit typed callbacks.
+import { fetchAdminEnquiries } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries_api';
 import type { Enquiry,EnquiryStatus } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
 import { ADMIN_ENQUIRIES_ENQUIRY_STORAGE_EXPECTED_VERSION,AdminEnquiriesEnquiryStoragePayloadSchema } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
 import { matchesAdminEnquiriesEnquirySearch } from '@/app/frontend_admin/admin_members/members_enquiries/utils/AdminMembersEnquiriesTextUtils';
@@ -56,15 +57,23 @@ export default function useAdminEnquiriesPage() {
   const [view, setView] = useAdminApplicationInfrastructureUrlQueryState<'kanban' | 'table'>('displayMode', 'table', { validValues: ['kanban', 'table'] });
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('search', '');
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('statusFilter', 'All', { validValues: ['All', 'New', 'Visited', 'Interested', 'Converted', 'Lost'] });
-  const { selectedBranch, isAllBranches } = useAdminBranch();
+  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
   useEffect(() => {
-    // Browser storage is a demo fixture only. Never load it into the production state path.
     if (!isDemoMode) {
-      setEnquiries([]);
-      return;
+      let active = true;
+      void fetchAdminEnquiries(selectedBranchId)
+        .then((rows) => {
+          if (active) setEnquiries(rows);
+        })
+        .catch(() => {
+          if (active) setEnquiries([]);
+        });
+      return () => {
+        active = false;
+      };
     }
     setEnquiries(getEnquiries());
-  }, [isDemoMode]);
+  }, [isDemoMode, selectedBranchId]);
   const filtered = useMemo(() => enquiries.filter((enquiry) => {
     const matchBranch = isAllBranches || !selectedBranch || !enquiry.preferredBranch || enquiry.preferredBranch.toLowerCase().includes(selectedBranch.name.toLowerCase()) || selectedBranch.name.toLowerCase().includes(enquiry.preferredBranch.toLowerCase());
     const matchSearch = matchesAdminEnquiriesEnquirySearch(enquiry, search);

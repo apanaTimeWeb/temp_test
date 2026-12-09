@@ -104,12 +104,11 @@ export default function AdminEnquiriesPageView() {
   );
 
   const downloadCsv = () => {
-    if (!isDemoMode) { toast.error(t('LIVE_EXPORT_UNAVAILABLE'), { id: 'admin-enquiries-export-live-err' }); return; }
     const blob = new Blob([buildAdminEnquiriesCsv(timeFiltered)], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = 'admin-crm-demo-enquiries.csv';
+    anchor.download = isDemoMode ? 'admin-crm-demo-enquiries.csv' : 'admin-crm-enquiries.csv';
     anchor.hidden = true;
     document.body.append(anchor);
     anchor.click();
@@ -119,19 +118,9 @@ export default function AdminEnquiriesPageView() {
   };
 
   const downloadExcel = () => {
-    if (!isDemoMode) { toast.error(t('LIVE_EXPORT_UNAVAILABLE'), { id: 'admin-enquiries-export-live-err' }); return; }
     downloadAdminEnquiriesExcel(timeFiltered, 'admin-crm-enquiries.xls');
     toast.success(`Exported ${timeFiltered.length} enquiries to Excel (.xls)`, { id: 'admin-enquiries-export-excel' });
   };
-
-  if (!isFrontendDemoModeEnabled()) {
-    return (
-      <section className="space-y-3 rounded-lg border border-warning bg-card p-6">
-        <h1 className="text-section-title font-semibold text-text-primary">{t('CRM_UNAVAILABLE_TITLE')}</h1>
-        <p role="status" className="text-warning-text">{t('CRM_UNAVAILABLE_DESC')}</p>
-      </section>
-    );
-  }
 
   return (
     <div className="w-full space-y-6 text-text-primary pb-10">
@@ -155,7 +144,7 @@ export default function AdminEnquiriesPageView() {
               maxLength={100}
               type="text"
               aria-label={t('SEARCH_ARIA')}
-              disabled={!isDemoMode}
+              disabled={false}
               className="min-h-9 w-full rounded-xl border border-border bg-input px-3 py-1.5 pl-9 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               placeholder={t('SEARCH_PLACEHOLDER')}
               value={search}

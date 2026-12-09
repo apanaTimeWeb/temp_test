@@ -18,19 +18,52 @@ import {
   filterAndSortSuspendedStudents,
 } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/utils/adminFinanceAutoSuspendExport';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Ban, Download, Printer, QrCode, RotateCcw, Search, ShieldAlert, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 const SHIFT_LABELS: Record<string, string> = { Morning: 'Morning', Afternoon: 'Afternoon', Evening: 'Evening', Night: 'Night', 'Full Day': 'Full Day' };
 
 export function AdminFinanceAutoSuspendPage() {
   useTranslations('ADMIN_FINANCE_AUTO_SUSPEND');
-  const { selectedBranch, isAllBranches } = useAdminBranch();
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
 
-  const [config, setConfig] = useState<AdminFinanceAutoSuspendConfig>({ ...ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG });
-  const [suspended, setSuspended] = useState<AdminFinanceAutoSuspendSuspendedStudent[]>([...ADMIN_FINANCE_DEMO_SUSPENDED_STUDENTS]);
+  const [config, setConfig] = useState<AdminFinanceAutoSuspendConfig>(() =>
+    isDemoMode
+      ? { ...ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG }
+      : { ...ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG, currentlySuspended: 0, manualRestores: 0 }
+  );
+  const [suspended, setSuspended] = useState<AdminFinanceAutoSuspendSuspendedStudent[]>(() =>
+    isDemoMode ? [...ADMIN_FINANCE_DEMO_SUSPENDED_STUDENTS] : []
+  );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
+    void apiFetch<unknown>(`/api/v1/admin/finance/auto-suspend/rules${qs}`, { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
+        const r = res.data as Record<string, unknown>;
+        setConfig((prev) => ({
+          ...prev,
+          daysBeforeSuspend:
+            typeof r.graceDays === 'number'
+              ? r.graceDays
+              : typeof r.daysBeforeSuspend === 'number'
+                ? r.daysBeforeSuspend
+                : prev.daysBeforeSuspend,
+        }));
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode, selectedBranchId]);
   const [selectedWhatsAppStudent, setSelectedWhatsAppStudent] = useState<AdminFinanceAutoSuspendSuspendedStudent | null>(null);
   const [remindedStudents, setRemindedStudents] = useState<Record<number, string>>({});
   const [isKioskModalOpen, setIsKioskModalOpen] = useState(false);

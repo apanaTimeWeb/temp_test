@@ -10,18 +10,55 @@ import { ADMIN_SHIFTS_DEMO_SHIFTS } from '@/app/frontend_admin/admin_seats_shift
 import type { AdminShiftsShift } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_management/types/AdminShiftsManagementTypes';
 import { serializeAdminShiftsCsv } from '@/app/frontend_admin/admin_seats_shifts_lockers/shifts_management/utils/AdminShiftsManagementCsvUtils';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { apiFetch } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Clock, Download, Plus, Printer, Search, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 /** Admin Shift overview and shift configuration. */
 export function AdminShiftsManagementPage() {
   const t = useTranslations('ADMIN_SHIFTS');
   const isDemoMode = isFrontendDemoModeEnabled();
-  const { selectedBranch, isAllBranches } = useAdminBranch();
+  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
   const [shifts, setShifts] = useState<AdminShiftsShift[]>(() => (isDemoMode ? [...ADMIN_SHIFTS_DEMO_SHIFTS] : []));
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
+    void apiFetch<unknown>(`/api/v1/admin/shifts${qs}`, { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        const mapped: AdminShiftsShift[] = rows.map((raw) => {
+          const r = raw as Record<string, unknown>;
+          return {
+            id: String(r.id ?? ''),
+            name: String(r.name ?? 'Shift'),
+            startTime: String(r.startTime ?? '06:00'),
+            endTime: String(r.endTime ?? '12:00'),
+            capacity: Number(r.capacity ?? 0),
+            occupancy: Number(r.occupancy ?? 0),
+            active: r.active !== false,
+            branchName: r.branchName ? String(r.branchName) : selectedBranch?.name,
+            feeRupees: r.feeMinor !== undefined ? Math.round(Number(r.feeMinor) / 100) : typeof r.feeRupees === 'number' ? r.feeRupees : undefined,
+          };
+        });
+        setShifts(mapped);
+      })
+      .catch(() => {
+        if (active) setShifts([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode, selectedBranch?.name, selectedBranchId]);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);

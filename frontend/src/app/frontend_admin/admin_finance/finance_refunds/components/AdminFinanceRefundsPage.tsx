@@ -7,6 +7,7 @@ import { AdminFinanceRefundsKpiGrid } from '@/app/frontend_admin/admin_finance/f
 import { AdminFinanceRefundsTable } from '@/app/frontend_admin/admin_finance/finance_refunds/components/AdminFinanceRefundsTable';
 import { AdminFinanceRefundsTimeHorizonBar, type AdminFinanceRefundsTimeHorizon } from '@/app/frontend_admin/admin_finance/finance_refunds/components/AdminFinanceRefundsTimeHorizonBar';
 import useAdminFinanceRefundsQuery, { FALLBACK_REFUNDS } from '@/app/frontend_admin/admin_finance/finance_refunds/hooks/useAdminFinanceRefundsQuery';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import type { AdminFinanceRefund } from '@/app/frontend_admin/admin_finance/finance_refunds/types/AdminFinanceRefundsComponentTypes';
 import {
   exportAdminFinanceRefundsCsv,
@@ -41,10 +42,11 @@ export function AdminFinanceRefundsPage() {
   const [customEndDate, setCustomEndDate] = useState('');
   const timeRangeLabel = useMemo(() => getRefundTimeRangeLabel(timeRange), [timeRange]);
 
+  const isDemoMode = isFrontendDemoModeEnabled();
   const refundsQuery = useAdminFinanceRefundsQuery();
   const rawRefundsData = useMemo(
-    () => (refundsQuery.data && refundsQuery.data.length > 0 ? refundsQuery.data : FALLBACK_REFUNDS),
-    [refundsQuery.data]
+    () => (isDemoMode ? (refundsQuery.data && refundsQuery.data.length > 0 ? refundsQuery.data : FALLBACK_REFUNDS) : (refundsQuery.data ?? [])),
+    [isDemoMode, refundsQuery.data]
   );
 
   const rawRefunds = useMemo(() => rawRefundsData.map(mapAdminFinanceRefund), [rawRefundsData]);

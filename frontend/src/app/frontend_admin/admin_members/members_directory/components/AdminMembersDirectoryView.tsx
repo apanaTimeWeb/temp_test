@@ -53,8 +53,6 @@ export default function AdminMembersDirectoryView({ model }: AdminMembersDirecto
 
   return (
     <div className="w-full space-y-6 text-text-primary">
-      {!isDemoMode && <p role="status" className="mb-4 rounded-xl border border-warning bg-warning-bg p-3 text-warning-text">{t('LIVE_RECORDS_UNAVAILABLE')}</p>}
-
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
           {viewingMember && (

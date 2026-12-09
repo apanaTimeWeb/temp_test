@@ -26,11 +26,12 @@ import {
   getExpenseTimeRangeLabel,
 } from '@/app/frontend_admin/admin_accounts_assets/accounts_expenses/utils/adminAccountsExpensesExports';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { apiFetch } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Calendar } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export { AdminAccountingDeleteConfirmationDialog };
@@ -39,10 +40,56 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
   const router = useRouter();
   const t = useTranslations('ADMIN_ACCOUNTING.EXPENSES');
   const isDemoMode = isFrontendDemoModeEnabled();
-  const { selectedBranch, isAllBranches } = useAdminBranch();
+  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
   const [expenses, setExpenses] = useState<AdminAccountingExpense[]>(() =>
     isDemoMode ? [...ADMIN_ACCOUNTING_EXPENSE_FIXTURES] : []
   );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
+    void apiFetch<unknown>(`/api/v1/admin/accounting/expenses${qs}`, { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        const mapped: AdminAccountingExpense[] = rows.map((raw, idx) => {
+          const r = raw as Record<string, unknown>;
+          const rawMode = String(r.mode ?? r.paymentMethod ?? 'cash').toLowerCase();
+          const mode: AdminAccountingExpense['mode'] =
+            rawMode === 'upi' || rawMode === 'card' || rawMode === 'bank' ? rawMode : 'cash';
+          const rawStatus = String(r.status ?? 'PENDING_APPROVAL').toUpperCase();
+          const status: AdminAccountingExpense['status'] =
+            rawStatus === 'APPROVED' || rawStatus === 'REJECTED' ? rawStatus : 'PENDING_APPROVAL';
+          return {
+            id: typeof r.id === 'number' ? r.id : idx + 1,
+            date: String(r.expenseDate ?? r.date ?? '').slice(0, 10),
+            category: String(r.category ?? 'Miscellaneous') as AdminAccountingExpense['category'],
+            description: String(r.description ?? r.title ?? 'Expense'),
+            amount: r.amountMinor !== undefined ? Math.round(Number(r.amountMinor) / 100) : Number(r.amount ?? 0),
+            paidBy: String(r.paidBy ?? r.createdBy ?? 'Admin'),
+            mode,
+            notes: String(r.notes ?? ''),
+            status,
+            branchName: String(r.branchName ?? selectedBranch?.name ?? 'Main Branch'),
+            isPettyCashRequest: Boolean(r.isPettyCashRequest ?? false),
+            approvedBy: r.approvedBy ? String(r.approvedBy) : undefined,
+            approvedAt: r.approvedAt ? String(r.approvedAt) : undefined,
+          };
+        });
+        setExpenses(mapped);
+      })
+      .catch(() => {
+        if (active) setExpenses([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode, selectedBranch?.name, selectedBranchId]);
   const [catFilter, setCatFilter] = useState<AdminAccountsExpensesCategoryFilter>('all');
   const [statusFilter, setStatusFilter] = useState<AdminAccountsExpensesStatusFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');

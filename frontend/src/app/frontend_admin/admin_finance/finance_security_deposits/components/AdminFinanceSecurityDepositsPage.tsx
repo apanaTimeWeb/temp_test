@@ -19,16 +19,64 @@ import {
   getTimeHorizonLabel,
 } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/adminFinanceSecurityDepositsExports';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Download, Printer, RotateCcw, Search, ShieldCheck, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export function AdminFinanceSecurityDepositsPage() {
   useTranslations('ADMIN_FINANCE_SECURITY_DEPOSITS');
-  const { selectedBranch, isAllBranches } = useAdminBranch();
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
 
-  const [depositsList, setDepositsList] = useState<AdminFinanceSecurityDeposit[]>([...ADMIN_FINANCE_DEMO_SECURITY_DEPOSITS]);
+  const [depositsList, setDepositsList] = useState<AdminFinanceSecurityDeposit[]>(() =>
+    isDemoMode ? [...ADMIN_FINANCE_DEMO_SECURITY_DEPOSITS] : []
+  );
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
+    void apiFetch<unknown>(`/api/v1/admin/finance/security-deposits${qs}`, { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        const mapped: AdminFinanceSecurityDeposit[] = rows.map((raw, idx) => {
+          const r = raw as Record<string, unknown>;
+          const st = String(r.status ?? 'held').trim().toUpperCase();
+          const status: SecurityDepositStatus =
+            st === 'REFUNDED' || st === 'SETTLED' ? 'refunded' : st === 'FORFEITED' ? 'forfeited' : 'held';
+          return {
+            id: typeof r.id === 'number' ? r.id : idx + 1,
+            studentName: String(r.memberName ?? r.studentName ?? 'Member'),
+            smartId: String(r.memberCode ?? r.smartId ?? '—'),
+            depositAmount: r.amountMinor !== undefined ? Math.round(Number(r.amountMinor) / 100) : Number(r.depositAmount ?? 0),
+            collectedBy: String(r.collectedBy ?? 'Admin'),
+            collectedDate: String(r.collectedDate ?? r.createdAt ?? '').slice(0, 10),
+            deductionAmount: r.deductedMinor !== undefined ? Math.round(Number(r.deductedMinor) / 100) : Number(r.deductionAmount ?? 0),
+            deductionReason: r.deductionReason ? String(r.deductionReason) : undefined,
+            status,
+            refundedDate: r.refundedDate ? String(r.refundedDate).slice(0, 10) : undefined,
+            seat: r.seatNumber ? String(r.seatNumber) : r.seat ? String(r.seat) : undefined,
+            phone: r.phone ? String(r.phone) : undefined,
+            branch: String(r.branchName ?? r.branch ?? selectedBranch?.name ?? 'Main Branch'),
+          };
+        });
+        setDepositsList(mapped);
+      })
+      .catch(() => {
+        if (active) setDepositsList([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode, selectedBranch?.name, selectedBranchId]);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | SecurityDepositStatus>('all');
   const [timeHorizon, setTimeHorizon] = useState<AdminDepositsTimeHorizon>('all');

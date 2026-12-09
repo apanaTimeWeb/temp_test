@@ -16,6 +16,7 @@ import { matchesAdminSeatsFilter } from '@/app/frontend_admin/admin_seats_shifts
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
 import { DataGrid, type DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
+import { apiFetch } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Armchair, ChevronDown, Download, FileSpreadsheet, Printer, Search, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -34,7 +35,47 @@ export function AdminSeatsManagementPage() {
 
   const t = useTranslations('ADMIN_SEATS');
   const isDemoMode = isFrontendDemoModeEnabled();
-  const seats = isDemoMode ? ADMIN_SEATS_DEMO_SEATS : [];
+  const [liveSeats, setLiveSeats] = useState<Seat[]>([]);
+  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
+    void apiFetch<unknown>(`/api/v1/admin/seats${qs}`, { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        const mapped: Seat[] = rows.map((raw) => {
+          const r = raw as Record<string, unknown>;
+          const st = String(r.status ?? '').trim().toUpperCase();
+          const seatStatus: SeatStatus =
+            st === 'BROKEN' ? 'Broken' : st === 'MAINTENANCE' || r.isActive === false ? 'Maintenance' : 'Working';
+          return {
+            id: String(r.id ?? ''),
+            seatNo: String(r.seatNumber ?? r.seatNo ?? '—'),
+            branch: String(r.branchName ?? selectedBranch?.name ?? 'Main Branch'),
+            status: seatStatus,
+            assignedTo: String(r.student ?? r.assignedTo ?? '—'),
+            shift: String(r.shift ?? '—'),
+            lastMaintenance: String(r.lastMaintenance ?? r.updatedAt ?? '').slice(0, 10) || '—',
+          };
+        });
+        setLiveSeats(mapped);
+      })
+      .catch(() => {
+        if (active) setLiveSeats([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode, selectedBranch?.name, selectedBranchId]);
+
+  const seats = isDemoMode ? ADMIN_SEATS_DEMO_SEATS : liveSeats;
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('search', '');
   const [searchInput, setSearchInput] = useState(search);
   useEffect(() => setSearchInput(search), [search]);
@@ -43,7 +84,6 @@ export function AdminSeatsManagementPage() {
     return () => window.clearTimeout(timeoutId);
   }, [searchInput, setSearch]);
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | SeatStatus>('statusFilter', 'all', { validValues: ['all', 'Working', 'Maintenance', 'Broken'] });
-  const { selectedBranch, isAllBranches } = useAdminBranch();
 
   const branchScopedSeats = useMemo(() => {
     return seats.filter((seat) => (

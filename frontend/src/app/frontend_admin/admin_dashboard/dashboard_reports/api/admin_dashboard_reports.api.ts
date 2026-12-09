@@ -16,9 +16,18 @@ function normalizeReportsEnvelope(rawPayload: unknown): unknown {
   return rawPayload;
 }
 
-/** Typed feature-owned transport boundary. The supplied scope does not define the full backend response contract. */
-export async function fetchAdminDashboardReportsAnalytics(): Promise<AdminDashboardReportsAnalyticsApiRecord[]> {
-  const payload = await apiFetch<unknown>(ADMIN_DASHBOARD_REPORTS_API.LIST);
+/** Typed feature-owned transport boundary for Admin dashboard reports. */
+export async function fetchAdminDashboardReportsAnalytics(params?: {
+  range?: string;
+  branchId?: string;
+}): Promise<AdminDashboardReportsAnalyticsApiRecord[]> {
+  const qs = new URLSearchParams();
+  if (params?.range) qs.set('range', params.range);
+  if (params?.branchId && params.branchId !== 'all') qs.set('branchId', params.branchId);
+  const url = qs.toString()
+    ? `${ADMIN_DASHBOARD_REPORTS_API.LIST}?${qs.toString()}`
+    : ADMIN_DASHBOARD_REPORTS_API.LIST;
+  const payload = await apiFetch<unknown>(url);
   return parseApiResponseData(normalizeReportsEnvelope(payload), AdminDashboardReportsAnalyticsApiResponseSchema);
 }
 

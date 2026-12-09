@@ -5,12 +5,13 @@ import type {
   DailySettlementRecord,
   SettlementStatus,
 } from '@/app/frontend_admin/admin_accounts_assets/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useCallback, useMemo, useState } from 'react';
 
 export type TabFilter = 'ALL' | SettlementStatus;
 
 export function useAdminAccountsDailySettlementState(
-  initialRecords: DailySettlementRecord[] = ADMIN_DAILY_SETTLEMENT_FIXTURES
+  initialRecords: DailySettlementRecord[] = isFrontendDemoModeEnabled() ? ADMIN_DAILY_SETTLEMENT_FIXTURES : []
 ) {
   const [records, setRecords] = useState<DailySettlementRecord[]>(initialRecords);
   const [tabFilter, setTabFilter] = useState<TabFilter>('ALL');

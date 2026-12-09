@@ -16,11 +16,7 @@ export default function useAdminFinancePaymentsQuery() {
     queryKey: ADMIN_FINANCE_PAYMENTS_QUERY_KEYS.list({ resource: 'payments', demo: isDemo }),
     queryFn: async () => {
       if (isDemo) return FALLBACK_PAYMENTS;
-      try {
-        return await fetchAdminFinancePayments();
-      } catch {
-        return FALLBACK_PAYMENTS;
-      }
+      return await fetchAdminFinancePayments();
     },
   });
 }

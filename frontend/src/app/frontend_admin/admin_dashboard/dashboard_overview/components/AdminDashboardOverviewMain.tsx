@@ -30,6 +30,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect,useMemo,useRef,useState } from 'react';
 import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ADMIN_DASHBOARD_OVERVIEW_API } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/config/admin_dashboard_overview.url_config';
 import { toast } from 'sonner';
 
@@ -40,7 +41,8 @@ import { toast } from 'sonner';
 export default function AdminDashboardOverviewMain() {
   const t = useTranslations('ADMIN_DASHBOARD');
   const locale = useLocale();
-  const { selectedBranchId } = useAdminBranch();
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const { selectedBranchId, branches } = useAdminBranch();
 
   // Global Time Horizon State
   const [timeRange, setTimeRange] = useState<AdminDashboardTimeRange>('this_month');
@@ -50,9 +52,17 @@ export default function AdminDashboardOverviewMain() {
   const [remoteOverview, setRemoteOverview] = useState<{
     activeMembers?: number;
     totalMembers?: number;
+    expiringMembers?: number;
     occupiedSeats?: number;
     totalSeats?: number;
+    totalLockers?: number;
+    occupiedLockers?: number;
     monthlyRevenueMinor?: string;
+    monthlyExpenseMinor?: string;
+    pendingDuesMinor?: string;
+    openComplaints?: number;
+    openEnquiries?: number;
+    unreadNotifications?: number;
   } | null>(null);
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -77,7 +87,20 @@ export default function AdminDashboardOverviewMain() {
   }, [overviewUrl]);
 
   const rawMetrics = useMemo(() => {
-    const base = ADMIN_DASHBOARD_BRANCH_METRICS[selectedBranchId] ?? ADMIN_DASHBOARD_BRANCH_METRICS.all;
+    const emptyBase = {
+      branches: selectedBranchId && selectedBranchId !== 'all' ? '1' : String(branches.length || 0),
+      branchesSub: selectedBranchId && selectedBranchId !== 'all' ? t('KPI_BRANCHES_TREND_SINGLE') : t('KPI_BRANCHES_TREND_ALL'),
+      members: '0',
+      membersSub: '0 total',
+      occupancy: '0%',
+      occupancySub: '0 / 0 seats',
+      revenue: formatAdminDashboardCurrency(0, locale),
+      revenueNum: 0,
+      revenueSub: t('REALIZED_CUSTOM_UNSET_SUB'),
+    };
+    const base = isDemoMode
+      ? (ADMIN_DASHBOARD_BRANCH_METRICS[selectedBranchId] ?? ADMIN_DASHBOARD_BRANCH_METRICS.all)
+      : emptyBase;
     if (!remoteOverview) return base;
     const revMajor =
       remoteOverview.monthlyRevenueMinor !== undefined
@@ -89,17 +112,26 @@ export default function AdminDashboardOverviewMain() {
         : base.occupancy;
     return {
       ...base,
+      branches: selectedBranchId && selectedBranchId !== 'all' ? '1' : String(branches.length || 1),
       members:
         remoteOverview.activeMembers !== undefined
           ? String(remoteOverview.activeMembers)
           : base.members,
+      membersSub:
+        remoteOverview.totalMembers !== undefined
+          ? `${remoteOverview.totalMembers} total`
+          : base.membersSub,
       occupancy: occPct,
+      occupancySub:
+        remoteOverview.totalSeats !== undefined
+          ? `${remoteOverview.occupiedSeats ?? 0} / ${remoteOverview.totalSeats} seats`
+          : base.occupancySub,
       revenueNum: Number.isFinite(revMajor) ? revMajor : base.revenueNum,
       revenue: Number.isFinite(revMajor)
         ? formatAdminDashboardCurrency(revMajor, locale)
         : base.revenue,
     };
-  }, [locale, remoteOverview, selectedBranchId]);
+  }, [branches.length, isDemoMode, locale, remoteOverview, selectedBranchId, t]);
 
   const handleSyncOverview = () => {
     if (syncTimerRef.current) {
@@ -333,7 +365,7 @@ export default function AdminDashboardOverviewMain() {
       <AdminDashboardOverviewKpis kpis={executiveKpis} sectionLabel={t('KPI_SECTION_LABEL')} />
 
       {/* ── Network Operations & Action Pulse ── */}
-      <AdminDashboardOperationsPulse />
+      <AdminDashboardOperationsPulse remoteOverview={remoteOverview} />
 
       {/* ── Multi-Branch Comparative Analytics & Benchmarking Leaderboard ── */}
       <AdminDashboardBranchLeaderboard

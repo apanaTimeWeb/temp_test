@@ -32,16 +32,19 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
     if (globalBranchId) setSelectedBranchId(globalBranchId);
   }, [globalBranchId]);
 
-  const [records, setRecords] = useState<StaffSalaryRecord[]>(ADMIN_STAFF_PAYROLL_DEMO_DATA);
+  const [records, setRecords] = useState<StaffSalaryRecord[]>(() =>
+    isDemoMode ? ADMIN_STAFF_PAYROLL_DEMO_DATA : []
+  );
   const [selectedRecordForSlip, setSelectedRecordForSlip] = useState<StaffSalaryRecord | null>(null);
   const [selectedRecordForDisbursal, setSelectedRecordForDisbursal] = useState<StaffSalaryRecord | null>(null);
 
   const effectiveBranchId = selectedBranchId === 'all' && globalBranchId !== 'all' ? globalBranchId : selectedBranchId;
 
   useEffect(() => {
+    if (isDemoMode) return;
     let active = true;
     void apiFetch<Array<StaffSalaryRecord & Record<string, unknown>>>(ADMIN_STAFF_PAYROLL_API.LIST, { method: 'GET' }).then((res) => {
-      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
+      if (active && res.success && Array.isArray(res.data)) {
         const toInt = (val: unknown): number => {
           const n = typeof val === 'number' ? val : typeof val === 'string' ? Number(val) : 0;
           return Number.isFinite(n) ? Math.trunc(n) : 0;
@@ -85,7 +88,7 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
       }
     }).catch(() => undefined);
     return () => { active = false; };
-  }, [effectiveBranchId]);
+  }, [effectiveBranchId, isDemoMode]);
 
   const filteredRecords = useMemo(() => {
     return records.filter((r) => {
