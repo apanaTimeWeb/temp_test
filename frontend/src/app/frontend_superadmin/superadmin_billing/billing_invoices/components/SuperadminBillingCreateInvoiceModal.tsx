@@ -46,6 +46,7 @@ export default function SuperadminBillingCreateInvoiceModal({
   const [billingCycle, setBillingCycle] = useState<'Monthly' | 'Annual'>('Annual');
   const [email, setEmail] = useState(defaultLib.email);
   const [phone, setPhone] = useState(defaultLib.phone);
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -89,8 +90,6 @@ export default function SuperadminBillingCreateInvoiceModal({
   const sgst = taxType === 'intra' ? Math.round(taxableAmount * 0.09) : 0;
   const igst = taxType === 'inter' ? Math.round(taxableAmount * 0.18) : 0;
   const totalAmount = taxableAmount + cgst + sgst + igst;
-
-  const [formError, setFormError] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
