@@ -67,7 +67,8 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPag
   }, [reset, setValue]);
 
   const handleSave = handleSubmit((data) => {
-    void updateLibraryConfigurationSettings(data as unknown as Record<string, unknown>).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+    const { updatedAt: _u, ...cleanPayload } = data as unknown as Record<string, unknown>;
+    void updateLibraryConfigurationSettings(cleanPayload).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
     setSaved(true);
     setSaveNotice(tCopy('COPY.SETTINGS_PREVIEW_ONLY_NOTICE'));
   });

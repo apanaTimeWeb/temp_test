@@ -64,7 +64,14 @@ export default function SuperadminSecurityMfaPageClient() {
   const handleToggleMfa = (enabled: boolean) => {
     setTwoFA((prev) => {
       const next = { ...prev, enabled };
-      void updateMfaPolicy(next as unknown as Record<string, unknown>).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+      const rawMethod = String(next.method || 'TOTP').toUpperCase();
+      const allowedMethod = rawMethod.includes('SMS') ? 'SMS_OTP' : rawMethod.includes('EMAIL') ? 'EMAIL_OTP' : rawMethod.includes('WEBAUTHN') ? 'WEBAUTHN' : 'TOTP';
+      void updateMfaPolicy({
+        enforcedForSuperadmin: Boolean(enabled),
+        enforcedForLibraryAdmin: Boolean((next as Record<string, unknown>).requireForAdmins ?? false),
+        allowedMethods: [allowedMethod],
+        graceLogins: 1,
+      }).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
       return next;
     });
     toast.success(
