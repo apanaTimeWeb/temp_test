@@ -31,6 +31,7 @@ import {
   Mail,
   Phone,
   CheckCircle2,
+  AlertCircle,
   Check,
   Award
 } from 'lucide-react';
@@ -46,6 +47,8 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
   const tCopy = useTranslations('SUPERADMIN_SYSTEM');
   const translateValidationMessage = useSuperadminLibrariesProfileConfigurationValidationMessage();
   const [profilePreviewMessage, setProfilePreviewMessage] = useState('');
+  const [profileErrorMessage, setProfileErrorMessage] = useState('');
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
 
   // Avatar local state
   const [avatarUploadMessage, setAvatarUploadMessage] = useState('');
@@ -72,9 +75,53 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
         });
       }
     }).catch(() => undefined);
-    return () => { active = false; };
+    const handleSaveProfile = async (data: SuperadminSystemProfileFormValues) => {
+    setIsSavingProfile(true);
+    setProfileErrorMessage('');
+    setProfilePreviewMessage('');
+    try {
+      await updateLibraryProfile(
+        {
+          fullName: data.fullName,
+          email: data.email,
+          phone: data.phone,
+        },
+        createIdempotencyKey(),
+      );
+      reset(data);
+      setProfilePreviewMessage(`Profile updated successfully for ${data.fullName}!`);
+    } catch (error) {
+      setProfileErrorMessage(error instanceof Error ? error.message : 'Failed to update profile.');
+    } finally {
+      setIsSavingProfile(false);
+    }
+  };
+
+  return () => { active = false; };
   }, [reset]);
   useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard(isDirty, tCopy('COPY.UNSAVED_CHANGES_WARNING'));
+
+  const handleSaveProfile = async (data: SuperadminSystemProfileFormValues) => {
+    setIsSavingProfile(true);
+    setProfileErrorMessage('');
+    setProfilePreviewMessage('');
+    try {
+      await updateLibraryProfile(
+        {
+          fullName: data.fullName,
+          email: data.email,
+          phone: data.phone,
+        },
+        createIdempotencyKey(),
+      );
+      reset(data);
+      setProfilePreviewMessage(`Profile updated successfully for ${data.fullName}!`);
+    } catch (error) {
+      setProfileErrorMessage(error instanceof Error ? error.message : 'Failed to update profile.');
+    } finally {
+      setIsSavingProfile(false);
+    }
+  };
 
   return (
     <div className="space-y-8 w-full max-w-full min-w-0 pb-16">
@@ -160,10 +207,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
               id="superadmin-system-profile-form"
               className="space-y-6"
               noValidate
-              onSubmit={handleSubmit((data) => {
-                void updateLibraryProfile(data as unknown as Record<string, unknown>, createIdempotencyKey()).catch(() => undefined);
-                setProfilePreviewMessage(`Profile updated successfully for ${data.fullName}!`);
-              })}
+              onSubmit={handleSubmit(handleSaveProfile)}
               data-testid="superadmin-superadmin-system-profile-page-client-form-line-66"
             >
               {/* Avatar Section */}
@@ -270,8 +314,15 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
               </div>
             </form>
 
+            {profileErrorMessage && (
+              <div className="flex items-center gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs sm:text-sm text-rose-700 dark:text-rose-300" role="alert">
+                <AlertCircle size={18} className="text-rose-600 dark:text-rose-400 shrink-0" />
+                <span className="font-medium">{profileErrorMessage}</span>
+              </div>
+            )}
+
             {profilePreviewMessage && (
-              <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs sm:text-sm text-emerald-300" role="status">
+              <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs sm:text-sm text-emerald-700 dark:text-emerald-300" role="status">
                 <CheckCircle2 size={18} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span className="font-medium">{profilePreviewMessage}</span>
               </div>
@@ -282,7 +333,10 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
               type="button"
               id="validate-profile-preview-btn"
               variant="ghost"
-              onClick={handleSubmit(() => setProfilePreviewMessage('Profile fields validated successfully: all requirements satisfied.'))}
+              onClick={handleSubmit(() => {
+                setProfileErrorMessage('');
+                setProfilePreviewMessage('Profile fields validated successfully: all requirements satisfied.');
+              })}
               data-testid="superadmin_libraries_profile_configuration-validate-profile-preview-btn"
               className="w-full sm:w-auto text-xs"
             >
@@ -290,17 +344,16 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
               Verify Inputs
             </Button>
             <Button
-              type="button"
+              type="submit"
+              form="superadmin-system-profile-form"
               id="update-profile-btn"
               variant="primary"
-              onClick={handleSubmit((data) => {
-                setProfilePreviewMessage(`Profile updated successfully for ${data.fullName}!`);
-              })}
+              disabled={isSavingProfile}
               data-testid="superadmin_libraries_profile_configuration-update-profile-btn"
               className="w-full sm:w-auto"
             >
               <ShieldCheck size={16} />
-              Save Profile Changes
+              {isSavingProfile ? 'Saving...' : 'Save Profile Changes'}
             </Button>
           </CardFooter>
         </Card>
