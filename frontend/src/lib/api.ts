@@ -71,20 +71,31 @@ export async function apiFetch<T = any>(endpoint: string | URL | Request, option
 export async function apiFetch<T = any>(input: string | URL | Request, init?: ApiFetchOptions): Promise<T | Response> {
   const urlString = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
 
-  // Standalone frontend auth fallback when backend auth service is not running
+  // Public auth transport returns the raw Response (with parsed JSON props attached)
+  // so PublicAuth*Api clients can inspect status codes & validationErrors directly.
   if (urlString.includes('/api/auth/')) {
     try {
       const res = await fetch(input, init);
-      if (res.ok) {
-        const text = await res.clone().text();
-        const parsed = text ? JSON.parse(text) : null;
-        if (parsed && typeof parsed === 'object') {
-          Object.assign(res, parsed);
+      const contentType = res.headers.get('content-type') ?? '';
+      if (contentType.includes('application/json')) {
+        try {
+          const text = await res.clone().text();
+          const parsed = text ? JSON.parse(text) : null;
+          if (parsed && typeof parsed === 'object') {
+            Object.assign(res, parsed);
+          }
+        } catch {
+          // Leave res as-is for caller to handle invalid JSON
         }
         return res as unknown as T;
       }
-    } catch {
-      // Backend not running, fall through to synthetic mock response
+      if (!frontendRuntimeConfig?.NEXT_PUBLIC_FRONTEND_DEMO_MODE) {
+        return res as unknown as T;
+      }
+    } catch (err) {
+      if (!frontendRuntimeConfig?.NEXT_PUBLIC_FRONTEND_DEMO_MODE) {
+        throw err;
+      }
     }
 
     let role = 'manager';
