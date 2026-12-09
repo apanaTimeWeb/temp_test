@@ -50,11 +50,12 @@ export class AdminSettingsSupportService {
     return this.dataSource;
   }
 
-  async listTickets(gymId?: string): Promise<ApiSuccess<AdminSettingsSupportTicketDomain[]>> {
+  async listTickets(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminSettingsSupportTicketDomain[]>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const items = await this.readRepository.listByGymId(ds.manager, validGymId);
+      const items = await this.readRepository.listByGymId(ds.manager, validGymId, validBranchId);
       return {
         success: true,
         message: 'ADMIN.SETTINGS_SUPPORT_LISTED',
@@ -68,12 +69,13 @@ export class AdminSettingsSupportService {
     }
   }
 
-  async getTicket(gymId: string | undefined, ticketId: string): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
+  async getTicket(gymId: string | undefined, ticketId: string, branchId?: string): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validTicketId = this.assertUuid(ticketId, 'ticketId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const item = await this.readRepository.findById(ds.manager, validGymId, validTicketId);
+      const item = await this.readRepository.findById(ds.manager, validGymId, validTicketId, validBranchId);
       if (!item) throw new AdminSettingsSupportNotFoundException();
       return {
         success: true,

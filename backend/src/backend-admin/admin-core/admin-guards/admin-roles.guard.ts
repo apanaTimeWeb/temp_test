@@ -1,9 +1,10 @@
 // RESPONSIBILITY: Role-based access control guard for backend-admin (Rule 0G, Rule 83).
+// FLOW: AdminCoreJwtAuthGuard -> AdminCoreRolesGuard -> Controller Route
 import { ForbiddenException, Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
 import { ADMIN_ROLES_KEY } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 
 @Injectable()
-export class RolesGuard implements CanActivate {
+export class AdminCoreRolesGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const handlerRoles = Reflect.getMetadata(ADMIN_ROLES_KEY, context.getHandler()) as string[] | undefined;
     const classRoles = Reflect.getMetadata(ADMIN_ROLES_KEY, context.getClass()) as string[] | undefined;
@@ -26,3 +27,5 @@ export class RolesGuard implements CanActivate {
     return true;
   }
 }
+
+export { AdminCoreRolesGuard as RolesGuard };

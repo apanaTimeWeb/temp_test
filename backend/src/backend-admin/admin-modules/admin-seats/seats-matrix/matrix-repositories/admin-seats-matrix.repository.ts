@@ -21,8 +21,8 @@ export class AdminSeatsMatrixRepository {
                   m.expiry_date::text AS expiry_date
            FROM public.admin_seats s
            LEFT JOIN public.admin_members m
-             ON m.seat_id = s.id AND m.gym_id = s.gym_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
-           LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(m.shift_id, s.shift_id) AND sh.deleted_at IS NULL
+             ON m.seat_id = s.id AND m.gym_id = s.gym_id AND m.branch_id = s.branch_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
+           LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(m.shift_id, s.shift_id) AND sh.gym_id = s.gym_id AND sh.branch_id = s.branch_id AND sh.deleted_at IS NULL
            WHERE s.gym_id = $1::uuid AND s.branch_id = $2::uuid AND s.deleted_at IS NULL
            ORDER BY s.seat_code ASC`
         : `SELECT s.id::text AS id, s.seat_code, s.zone_label, s.shift_id::text AS shift_id, s.branch_id::text AS branch_id,
@@ -30,8 +30,8 @@ export class AdminSeatsMatrixRepository {
                   m.expiry_date::text AS expiry_date
            FROM public.admin_seats s
            LEFT JOIN public.admin_members m
-             ON m.seat_id = s.id AND m.gym_id = s.gym_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
-           LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(m.shift_id, s.shift_id) AND sh.deleted_at IS NULL
+             ON m.seat_id = s.id AND m.gym_id = s.gym_id AND m.branch_id = s.branch_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
+           LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(m.shift_id, s.shift_id) AND sh.gym_id = s.gym_id AND sh.branch_id = s.branch_id AND sh.deleted_at IS NULL
            WHERE s.gym_id = $1::uuid AND s.deleted_at IS NULL
            ORDER BY s.seat_code ASC`,
       branchId ? [gymId, branchId] : [gymId],
@@ -78,13 +78,13 @@ export class AdminSeatsMatrixRepository {
   /**
    * [Scope: TENANT_DB] Updates hardware status of a seat in the matrix.
    */
-  async updateSeatStatus(manager: EntityManager, gymId: string, seatId: string, status: string): Promise<boolean> {
+  async updateSeatStatus(manager: EntityManager, gymId: string, seatId: string, status: string, branchId?: string): Promise<boolean> {
     const rows = (await manager.query(
       `UPDATE public.admin_seats
        SET status = $3, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($4::uuid IS NULL OR branch_id = $4::uuid) AND deleted_at IS NULL
        RETURNING id::text AS id`,
-      [gymId, seatId, status],
+      [gymId, seatId, status, branchId ?? null],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
   }

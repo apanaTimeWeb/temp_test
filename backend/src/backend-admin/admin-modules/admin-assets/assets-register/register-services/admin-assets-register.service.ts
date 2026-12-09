@@ -89,12 +89,13 @@ export class AdminAssetsRegisterService {
     }
   }
 
-  async getAssetById(gymId: string | undefined, id: string): Promise<ApiSuccess<AdminAssetDomain>> {
+  async getAssetById(gymId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminAssetDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validId = this.assertUuid(id, 'id');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const asset = await this.repository.getById(ds.manager, validGymId, validId);
+      const asset = await this.repository.getById(ds.manager, validGymId, validId, validBranchId);
       return { success: true, message: 'ADMIN.ASSET_RETRIEVED', data: asset, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -150,9 +151,10 @@ export class AdminAssetsRegisterService {
     }
   }
 
-  async updateAsset(gymId: string | undefined, id: string, rawInput: unknown): Promise<ApiSuccess<AdminAssetDomain>> {
+  async updateAsset(gymId: string | undefined, id: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminAssetDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validId = this.assertUuid(id, 'id');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminAssetsRegisterValidationException('Invalid asset update payload');
     }
@@ -165,17 +167,23 @@ export class AdminAssetsRegisterService {
 
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.updateAsset(ds.manager, validGymId, validId, {
-        name: dto.name?.trim(),
-        category: dto.category,
-        locationWithinBranch: dto.locationWithinBranch?.trim(),
-        currentBookValueMinor: dto.currentBookValueMinor,
-        status: dto.status,
-        lastServiceDate: dto.lastServiceDate ? dto.lastServiceDate.slice(0, 10) : undefined,
-        nextScheduledServiceDate: dto.nextScheduledServiceDate ? dto.nextScheduledServiceDate.slice(0, 10) : undefined,
-        serialNumber: dto.serialNumber?.trim(),
-        notes: dto.notes?.trim(),
-      });
+      const updated = await this.repository.updateAsset(
+        ds.manager,
+        validGymId,
+        validId,
+        {
+          name: dto.name?.trim(),
+          category: dto.category,
+          locationWithinBranch: dto.locationWithinBranch?.trim(),
+          currentBookValueMinor: dto.currentBookValueMinor,
+          status: dto.status,
+          lastServiceDate: dto.lastServiceDate ? dto.lastServiceDate.slice(0, 10) : undefined,
+          nextScheduledServiceDate: dto.nextScheduledServiceDate ? dto.nextScheduledServiceDate.slice(0, 10) : undefined,
+          serialNumber: dto.serialNumber?.trim(),
+          notes: dto.notes?.trim(),
+        },
+        validBranchId,
+      );
       return { success: true, message: 'ADMIN.ASSET_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -183,9 +191,10 @@ export class AdminAssetsRegisterService {
     }
   }
 
-  async updateAmc(gymId: string | undefined, id: string, rawInput: unknown): Promise<ApiSuccess<AdminAssetDomain>> {
+  async updateAmc(gymId: string | undefined, id: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminAssetDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validId = this.assertUuid(id, 'id');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminAssetsRegisterValidationException('Invalid AMC update payload');
     }
@@ -195,14 +204,20 @@ export class AdminAssetsRegisterService {
 
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.updateAmc(ds.manager, validGymId, validId, {
-        amcStatus: dto.amcStatus,
-        amcVendorName: dto.amcVendorName?.trim(),
-        amcVendorContact: dto.amcVendorContact?.trim(),
-        amcExpiryDate: dto.amcExpiryDate ? dto.amcExpiryDate.slice(0, 10) : undefined,
-        lastServiceDate: dto.lastServiceDate ? dto.lastServiceDate.slice(0, 10) : undefined,
-        nextScheduledServiceDate: dto.nextScheduledServiceDate ? dto.nextScheduledServiceDate.slice(0, 10) : undefined,
-      });
+      const updated = await this.repository.updateAmc(
+        ds.manager,
+        validGymId,
+        validId,
+        {
+          amcStatus: dto.amcStatus,
+          amcVendorName: dto.amcVendorName?.trim(),
+          amcVendorContact: dto.amcVendorContact?.trim(),
+          amcExpiryDate: dto.amcExpiryDate ? dto.amcExpiryDate.slice(0, 10) : undefined,
+          lastServiceDate: dto.lastServiceDate ? dto.lastServiceDate.slice(0, 10) : undefined,
+          nextScheduledServiceDate: dto.nextScheduledServiceDate ? dto.nextScheduledServiceDate.slice(0, 10) : undefined,
+        },
+        validBranchId,
+      );
       return { success: true, message: 'ADMIN.ASSET_AMC_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -210,12 +225,13 @@ export class AdminAssetsRegisterService {
     }
   }
 
-  async deleteAsset(gymId: string | undefined, id: string): Promise<ApiSuccess<{ id: string }>> {
+  async deleteAsset(gymId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<{ id: string }>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validId = this.assertUuid(id, 'id');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const deleted = await this.repository.softDeleteAsset(ds.manager, validGymId, validId);
+      const deleted = await this.repository.softDeleteAsset(ds.manager, validGymId, validId, validBranchId);
       return { success: true, message: 'ADMIN.ASSET_DELETED', data: deleted, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

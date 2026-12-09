@@ -92,6 +92,7 @@ export class AdminFinanceRefundsRepository {
     gymId: string,
     refundId: string,
     input: { status: string; processedBy: string | null; rejectionReason: string | null },
+    branchId?: string,
   ): Promise<AdminFinanceRefundDomain | null> {
     const rows = (await manager.query(
       `UPDATE public.admin_refunds
@@ -101,15 +102,28 @@ export class AdminFinanceRefundsRepository {
            processed_date = CASE WHEN $3 IN ('PROCESSED', 'DISBURSED') THEN CURRENT_DATE ELSE processed_date END,
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($6::uuid IS NULL OR branch_id = $6::uuid) AND deleted_at IS NULL
        RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, member_id::text AS member_id,
                  payment_id::text AS payment_id, security_deposit_id::text AS security_deposit_id,
                  exit_date::text AS exit_date, deposit_held_minor::text AS deposit_held_minor,
                  deduction_amount_minor::text AS deduction_amount_minor, refund_amount_minor::text AS refund_amount_minor,
                  currency, reason, payment_method, rejection_reason, processed_date::text AS processed_date,
                  status, processed_by, created_at`,
-      [gymId, refundId, input.status, input.processedBy, input.rejectionReason],
+      [gymId, refundId, input.status, input.processedBy, input.rejectionReason, branchId ?? null],
     )) as AdminRefundDbRow[];
-    return rows[0] ? this.mapper.toDomain(rows[0]) : null;
+    if (!rows[0]) return null;
+    const settled = rows[0];
+    if ((input.status === 'PROCESSED' || input.status === 'DISBURSED') && BigInt(settled.refund_amount_minor) > 0n) {
+      const journalId = randomUUID();
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+          ($1::uuid, $2::uuid, $3::uuid, 'MEMBER_REFUND_EXPENSE', 'DEBIT', $4::bigint, $5),
+          ($6::uuid, $2::uuid, $3::uuid, 'CASH_RECEIPTS', 'CREDIT', $4::bigint, $5)`,
+        [randomUUID(), gymId, journalId, String(settled.refund_amount_minor), settled.currency, randomUUID()],
+      );
+    }
+    return this.mapper.toDomain(settled);
   }
 }

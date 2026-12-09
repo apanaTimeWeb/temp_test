@@ -5,7 +5,7 @@ import { mapAdminAccountingDailySettlementListToRag } from '@/backend-admin/admi
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -30,11 +30,15 @@ export class AdminAccountingDailySettlementQueryController {
   @ApiOperation({ summary: 'List daily cash/UPI settlements' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
-  listSettlements(
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  async listSettlements(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
-  ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain[]>> {
-    return this.service.listSettlements(gymId, branchId);
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain[]> | unknown> {
+    const res = await this.service.listSettlements(gymId, resolveAuthorizedBranchId(tenantContext, branchId));
+    return format === 'rag' ? mapAdminAccountingDailySettlementListToRag(res.data) : res;
   }
 
   @Get('kpis')
@@ -44,10 +48,11 @@ export class AdminAccountingDailySettlementQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   getKpis(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<Record<string, unknown>>> {
-    return this.service.getKpis(gymId, branchId) as Promise<ApiSuccess<Record<string, unknown>>>;
+    return this.service.getKpis(gymId, resolveAuthorizedBranchId(tenantContext, branchId)) as Promise<ApiSuccess<Record<string, unknown>>>;
   }
 
   @Get(':id')
@@ -57,9 +62,10 @@ export class AdminAccountingDailySettlementQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   getSettlementById(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
-    return this.service.getSettlementById(gymId, id);
+    return this.service.getSettlementById(gymId, id, tenantContext?.branchId);
   }
 }

@@ -5,7 +5,7 @@ import { mapAdminFinancePaymentsListToRag } from '@/backend-admin/admin-modules/
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -29,10 +29,13 @@ export class AdminFinancePaymentsCommandController {
   @ApiOperation({ summary: 'Record a member fee payment' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createPayment(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminFinancePaymentCreateDto,
   ): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
-    return this.service.createPayment(gymId, body);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
+    const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    return this.service.createPayment(gymId, payload, tenantContext?.actorId);
   }
 
   @Patch(':id/reverse')
@@ -42,9 +45,10 @@ export class AdminFinancePaymentsCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   reversePayment(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
-    return this.service.reversePayment(gymId, id);
+    return this.service.reversePayment(gymId, id, tenantContext?.branchId);
   }
 }

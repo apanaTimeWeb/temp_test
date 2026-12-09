@@ -70,7 +70,7 @@ export abstract class AdminAccountingDailySettlementRepositoryBase {
   /**
    * [Scope: TENANT_DB] Loads single settlement by ID.
    */
-  async getById(manager: EntityManager, gymId: string, settlementId: string): Promise<AdminAccountingDailySettlementDomain | null> {
+  async getById(manager: EntityManager, gymId: string, settlementId: string, branchId?: string): Promise<AdminAccountingDailySettlementDomain | null> {
     const rows = (await manager.query(
       `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, settlement_date::text AS settlement_date,
               shift_name, manager_id::text AS manager_id, manager_name, opening_cash_minor::text AS opening_cash_minor,
@@ -80,8 +80,8 @@ export abstract class AdminAccountingDailySettlementRepositoryBase {
               currency, bank_deposit_slip_url, bank_reference_number, manager_notes, admin_notes,
               status, resolution_action, approved_by, approved_at, created_at
        FROM public.admin_daily_settlements
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, settlementId],
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL`,
+      [gymId, settlementId, branchId ?? null],
     )) as SettlementRow[];
     return rows[0] ? this.mapRow(rows[0]) : null;
   }

@@ -5,7 +5,7 @@ import { mapAdminFinanceReferralsListToRag } from '@/backend-admin/admin-modules
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -33,10 +33,14 @@ export class AdminFinanceReferralsQueryController {
   @ApiOperation({ summary: 'List member referral accounts' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
-  listReferrals(
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  async listReferrals(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
-  ): Promise<ApiSuccess<AdminFinanceReferralDomain[]>> {
-    return this.service.listReferrals(gymId, branchId);
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminFinanceReferralDomain[]> | unknown> {
+    const res = await this.service.listReferrals(gymId, resolveAuthorizedBranchId(tenantContext, branchId));
+    return format === 'rag' ? mapAdminFinanceReferralsListToRag(res.data) : res;
   }
 }

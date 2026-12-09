@@ -5,7 +5,7 @@ import { mapAdminCommunicationNoticesListToRag } from '@/backend-admin/admin-mod
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -30,9 +30,12 @@ export class AdminCommunicationNoticesCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   createNotice(
     @AdminTenantId() gymId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminCommunicationNoticeCreateDto,
   ): Promise<ApiSuccess<AdminCommunicationNoticeDomain>> {
-    return this.service.createNotice(gymId, body);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
+    const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    return this.service.createNotice(gymId, scopedBody);
   }
 
   @Delete(':id')
@@ -43,8 +46,9 @@ export class AdminCommunicationNoticesCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteNotice(
     @AdminTenantId() gymId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
-    return this.service.deleteNotice(gymId, id);
+    return this.service.deleteNotice(gymId, id, tenantContext?.branchId);
   }
 }

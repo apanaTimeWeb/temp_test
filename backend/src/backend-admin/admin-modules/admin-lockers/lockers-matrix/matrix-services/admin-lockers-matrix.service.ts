@@ -91,9 +91,11 @@ export class AdminLockersMatrixService {
     gymId: string | undefined,
     lockerId: string,
     rawInput: unknown,
+    branchId?: string,
   ): Promise<ApiSuccess<AdminLockersMatrixDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validLockerId = this.assertUuid(lockerId, 'lockerId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminLockersMatrixValidationException('Invalid locker update payload');
     const dto = plainToInstance(AdminLockersUpdateDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -105,13 +107,19 @@ export class AdminLockersMatrixService {
 
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.updateLocker(ds.manager, validGymId, validLockerId, {
-        status: dto.status,
-        allottedMemberId: dto.allottedMemberId?.toLowerCase(),
-        allottedByManager: dto.allottedByManager?.trim(),
-        allottedDate: dto.allottedDate,
-        expiryDate: dto.expiryDate,
-      });
+      const updated = await this.repository.updateLocker(
+        ds.manager,
+        validGymId,
+        validLockerId,
+        {
+          status: dto.status,
+          allottedMemberId: dto.allottedMemberId?.toLowerCase(),
+          allottedByManager: dto.allottedByManager?.trim(),
+          allottedDate: dto.allottedDate,
+          expiryDate: dto.expiryDate,
+        },
+        validBranchId,
+      );
       if (!updated) throw new AdminLockersMatrixNotFoundException();
       return { success: true, message: 'ADMIN.LOCKER_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {

@@ -69,6 +69,7 @@ export class AdminAccountingDailySettlementRepository extends AdminAccountingDai
     gymId: string,
     settlementId: string,
     input: { status: string; resolutionAction: string | null; approvedBy: string; adminNotes: string | null },
+    branchId?: string,
   ): Promise<AdminAccountingDailySettlementDomain | null> {
     const rows = (await manager.query(
       `UPDATE public.admin_daily_settlements
@@ -79,7 +80,7 @@ export class AdminAccountingDailySettlementRepository extends AdminAccountingDai
            admin_notes = COALESCE($6, admin_notes),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($7::uuid IS NULL OR branch_id = $7::uuid) AND deleted_at IS NULL
        RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, settlement_date::text AS settlement_date,
                  shift_name, manager_id::text AS manager_id, manager_name, opening_cash_minor::text AS opening_cash_minor,
                  cash_collected_minor::text AS cash_collected_minor, upi_collected_minor::text AS upi_collected_minor,
@@ -87,7 +88,7 @@ export class AdminAccountingDailySettlementRepository extends AdminAccountingDai
                  actual_handover_cash_minor::text AS actual_handover_cash_minor, difference_minor::text AS difference_minor,
                  currency, bank_deposit_slip_url, bank_reference_number, manager_notes, admin_notes,
                  status, resolution_action, approved_by, approved_at, created_at`,
-      [gymId, settlementId, input.status, input.resolutionAction, input.approvedBy, input.adminNotes],
+      [gymId, settlementId, input.status, input.resolutionAction, input.approvedBy, input.adminNotes, branchId ?? null],
     )) as SettlementRow[];
     return rows[0] ? this.mapRow(rows[0]) : null;
   }

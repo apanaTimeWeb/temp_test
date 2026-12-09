@@ -5,7 +5,7 @@ import { mapAdminCommunicationWhatsappLogsListToRag } from '@/backend-admin/admi
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -32,12 +32,20 @@ export class AdminCommunicationWhatsappLogsQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'messageType', required: false })
-  listLogs(
+  @ApiQuery({ name: 'format', required: false })
+  async listLogs(
     @AdminTenantId() gymId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('status') status?: string,
     @Query('messageType') messageType?: string,
-  ): Promise<ApiSuccess<AdminCommunicationWhatsappLogDomain[]>> {
-    return this.service.listLogs(gymId, branchId, status, messageType);
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminCommunicationWhatsappLogDomain[]> | unknown> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
+    const res = await this.service.listLogs(gymId, authorizedBranchId, status, messageType);
+    if (format === 'rag') {
+      return mapAdminCommunicationWhatsappLogsListToRag(res.data);
+    }
+    return res;
   }
 }

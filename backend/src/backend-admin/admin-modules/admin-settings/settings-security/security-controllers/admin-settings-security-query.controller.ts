@@ -5,7 +5,7 @@ import { mapAdminSettingsSecurityListToRag } from '@/backend-admin/admin-modules
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_SETTINGS_SECURITY_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-constants/admin-settings-security.constants.js';
@@ -29,8 +29,16 @@ export class AdminSettingsSecurityQueryController {
   @ApiOperation({ summary: 'Get tenant security policy' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsSecurityPolicyResponseDto })
-  getPolicy(@AdminTenantId() gymId?: string): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain>> {
-    return this.service.getPolicy(gymId);
+  @ApiQuery({ name: 'format', required: false })
+  async getPolicy(
+    @AdminTenantId() gymId?: string,
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain> | unknown> {
+    const res = await this.service.getPolicy(gymId);
+    if (format === 'rag') {
+      return mapAdminSettingsSecurityListToRag([res.data]);
+    }
+    return res;
   }
 
   @Get('fraud-alerts')
@@ -41,8 +49,10 @@ export class AdminSettingsSecurityQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   listFraudAlerts(
     @AdminTenantId() gymId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminSettingsSecurityFraudAlertDomain[]>> {
-    return this.service.listFraudAlerts(gymId, branchId);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
+    return this.service.listFraudAlerts(gymId, authorizedBranchId);
   }
 }

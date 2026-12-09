@@ -49,9 +49,35 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
 
   useEffect(() => {
     let active = true;
-    void apiFetch<StaffAttendanceRecord[]>(ADMIN_STAFF_ATTENDANCE_API.LIST, { method: 'GET' }).then((res) => {
+    void apiFetch<Array<StaffAttendanceRecord & Record<string, unknown>>>(ADMIN_STAFF_ATTENDANCE_API.LIST, { method: 'GET' }).then((res) => {
       if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
-        setRecords(res.data);
+        const normalized: StaffAttendanceRecord[] = res.data.map((raw) => {
+          const r = raw as unknown as Record<string, unknown>;
+          const totalMins = typeof r.totalMinutes === 'number' ? r.totalMinutes : null;
+          return {
+            id: String(r.id ?? ''),
+            staffId: String(r.staffId ?? ''),
+            staffName: String(r.staffName ?? 'Staff Member'),
+            role: String(r.role ?? 'STAFF'),
+            avatarUrl: typeof r.avatarUrl === 'string' ? r.avatarUrl : undefined,
+            branchId: String(r.branchId ?? ''),
+            branchName: String(r.branchName ?? 'Main Branch'),
+            shiftType: (r.shiftType as StaffAttendanceRecord['shiftType']) ?? 'MORNING',
+            shiftTiming: String(r.shiftTiming ?? ''),
+            date: String(r.date ?? r.attendanceDate ?? ''),
+            clockIn: (r.clockIn ?? r.clockInAt ?? null) as string | null,
+            clockOut: (r.clockOut ?? r.clockOutAt ?? null) as string | null,
+            totalHours:
+              typeof r.totalHours === 'number'
+                ? r.totalHours
+                : totalMins !== null
+                  ? Number((totalMins / 60).toFixed(2))
+                  : null,
+            status: (r.status as StaffAttendanceRecord['status']) ?? 'PRESENT',
+            notes: typeof r.notes === 'string' ? r.notes : undefined,
+          };
+        });
+        setRecords(normalized);
       }
     }).catch(() => undefined);
     return () => { active = false; };
@@ -130,7 +156,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
       method: 'PATCH',
       idempotencyKey,
       headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
-      body: JSON.stringify({ action }),
+      body: JSON.stringify({ status: action === 'APPROVE' ? 'APPROVED' : 'REJECTED' }),
     }).catch(() => undefined);
     const target = leaveRequests.find((l) => l.id === leaveId);
     toast.success(action === 'APPROVE' ? `Leave approved for ${target?.staffName}` : `Leave rejected for ${target?.staffName}`, { id: 'admin-staff-attendance-leave' });

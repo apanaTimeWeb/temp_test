@@ -6,7 +6,7 @@ import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
-import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_SETTINGS_PROFILE_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-constants/admin-settings-profile.constants.js';
 import { AdminSettingsProfileResponseDto } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-response.dto.js';
@@ -25,7 +25,15 @@ export class AdminSettingsProfileQueryController {
   @ApiOperation({ summary: 'Get admin library profile and SaaS subscription metadata' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Tenant library UUID' })
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsProfileResponseDto })
-  getProfile(@AdminTenantId() gymId?: string): Promise<ApiSuccess<AdminSettingsProfileResponseDto>> {
-    return this.service.getProfile(gymId);
+  @ApiQuery({ name: 'format', required: false })
+  async getProfile(
+    @AdminTenantId() gymId?: string,
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminSettingsProfileResponseDto> | unknown> {
+    const res = await this.service.getProfile(gymId);
+    if (format === 'rag') {
+      return mapAdminSettingsProfileListToRag([res.data]);
+    }
+    return res;
   }
 }

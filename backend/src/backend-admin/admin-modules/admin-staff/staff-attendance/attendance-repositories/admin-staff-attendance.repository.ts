@@ -62,7 +62,7 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
     let sql = `
       SELECT l.*, s.name AS staff_name
         FROM public.admin_staff_leave_requests l
-        LEFT JOIN public.admin_staff s ON s.id = l.staff_id AND s.deleted_at IS NULL
+        LEFT JOIN public.admin_staff s ON s.id = l.staff_id AND s.gym_id = l.gym_id AND s.deleted_at IS NULL
        WHERE l.gym_id = $1::uuid AND l.deleted_at IS NULL
     `;
     if (branchId) {
@@ -119,13 +119,14 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
     gymId: string,
     id: string,
     status: 'APPROVED' | 'REJECTED',
+    branchId?: string,
   ): Promise<AdminStaffLeaveRequestDomain> {
     const rows = (await manager.query(
       `UPDATE public.admin_staff_leave_requests
           SET status = $3, updated_at = NOW(), revision = revision + 1
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND ($4::uuid IS NULL OR branch_id = $4::uuid) AND deleted_at IS NULL
         RETURNING *`,
-      [gymId, id, status],
+      [gymId, id, status, branchId ?? null],
     )) as AdminStaffLeaveSqlRow[];
     if (rows.length === 0) throw new AdminStaffAttendanceNotFoundException();
     return mapLeaveRow(rows[0]!);

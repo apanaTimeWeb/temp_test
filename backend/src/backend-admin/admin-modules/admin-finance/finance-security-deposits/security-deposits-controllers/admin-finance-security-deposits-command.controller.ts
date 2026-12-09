@@ -5,7 +5,7 @@ import { mapAdminFinanceSecurityDepositsListToRag } from '@/backend-admin/admin-
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -32,10 +32,13 @@ export class AdminFinanceSecurityDepositsCommandController {
   @ApiOperation({ summary: 'Collect a refundable security deposit' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createDeposit(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminFinanceSecurityDepositCreateDto,
   ): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
-    return this.service.createDeposit(gymId, body);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
+    const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    return this.service.createDeposit(gymId, payload, tenantContext?.actorId);
   }
 
   @Patch(':id/settle')
@@ -45,10 +48,11 @@ export class AdminFinanceSecurityDepositsCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   settleDeposit(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminFinanceSecurityDepositSettleDto,
   ): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
-    return this.service.settleDeposit(gymId, id, body);
+    return this.service.settleDeposit(gymId, id, body, tenantContext?.branchId);
   }
 }

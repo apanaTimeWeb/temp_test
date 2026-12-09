@@ -5,8 +5,8 @@ import { mapAdminSettingsSupportListToRag } from '@/backend-admin/admin-modules/
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
-import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_SETTINGS_SUPPORT_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-constants/admin-settings-support.constants.js';
 import type { AdminSettingsSupportTicketDomain } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-domain/admin-settings-support.domain.js';
@@ -24,8 +24,20 @@ export class AdminSettingsSupportQueryController {
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
   @ApiOperation({ summary: 'List support tickets for tenant' })
   @ApiHeader({ name: 'x-library-id', required: true })
-  listTickets(@AdminTenantId() gymId?: string): Promise<ApiSuccess<AdminSettingsSupportTicketDomain[]>> {
-    return this.service.listTickets(gymId);
+  @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'format', required: false })
+  async listTickets(
+    @AdminTenantId() gymId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @Query('branchId') branchId?: string,
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain[]> | unknown> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
+    const res = await this.service.listTickets(gymId, authorizedBranchId);
+    if (format === 'rag') {
+      return mapAdminSettingsSupportListToRag(res.data);
+    }
+    return res;
   }
 
   @Get(':id')
@@ -34,10 +46,17 @@ export class AdminSettingsSupportQueryController {
   @ApiOperation({ summary: 'Get support ticket detail by ID' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
-  getTicket(
+  @ApiQuery({ name: 'format', required: false })
+  async getTicket(
     @AdminTenantId() gymId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
-  ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
-    return this.service.getTicket(gymId, id);
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain> | unknown> {
+    const res = await this.service.getTicket(gymId, id, tenantContext?.branchId);
+    if (format === 'rag') {
+      return mapAdminSettingsSupportListToRag([res.data]);
+    }
+    return res;
   }
 }

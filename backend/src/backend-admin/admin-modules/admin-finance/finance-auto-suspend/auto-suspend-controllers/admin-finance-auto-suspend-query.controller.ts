@@ -5,7 +5,7 @@ import { mapAdminFinanceAutoSuspendListToRag } from '@/backend-admin/admin-modul
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -27,10 +27,14 @@ export class AdminFinanceAutoSuspendQueryController {
   @ApiOperation({ summary: 'List branch auto-suspend policies' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
-  listRules(
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  async listRules(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
-  ): Promise<ApiSuccess<AdminFinanceAutoSuspendRuleDomain[]>> {
-    return this.service.listRules(gymId, branchId);
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminFinanceAutoSuspendRuleDomain[]> | unknown> {
+    const res = await this.service.listRules(gymId, resolveAuthorizedBranchId(tenantContext, branchId));
+    return format === 'rag' ? mapAdminFinanceAutoSuspendListToRag(res.data) : res;
   }
 }

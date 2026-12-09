@@ -46,11 +46,12 @@ export class AdminMembersBlacklistService {
     return this.dataSource;
   }
 
-  async listEntries(gymId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain[]>> {
+  async listEntries(gymId?: string, branchId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain[]>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByGymId(ds.manager, validGymId);
+      const items = await this.repository.listByGymId(ds.manager, validGymId, validBranchId);
       return { success: true, message: 'ADMIN.BLACKLIST_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -58,8 +59,9 @@ export class AdminMembersBlacklistService {
     }
   }
 
-  async createEntry(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
+  async createEntry(gymId: string | undefined, rawInput: unknown, trustedActorId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
+    const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersBlacklistValidationException('Invalid blacklist payload');
     const dto = plainToInstance(AdminMembersBlacklistCreateDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -82,7 +84,7 @@ export class AdminMembersBlacklistService {
           category: dto.category ?? 'OTHER',
           banScope: dto.banScope ?? 'BRANCH_SPECIFIC',
           banDuration: dto.banDuration ?? 'PERMANENT',
-          blacklistedBy: dto.blacklistedBy.trim(),
+          blacklistedBy: validActorId ?? dto.blacklistedBy.trim(),
           previousSeat: dto.previousSeat?.trim() ?? null,
           banValidUntil: dto.banValidUntil?.slice(0, 10) ?? null,
           incidentDate: dto.incidentDate?.slice(0, 10) ?? null,
@@ -102,12 +104,13 @@ export class AdminMembersBlacklistService {
     }
   }
 
-  async revokeEntry(gymId: string | undefined, entryId: string): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
+  async revokeEntry(gymId: string | undefined, entryId: string, branchId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validId = this.assertUuid(entryId, 'entryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.revokeBlacklistEntry(ds.manager, validGymId, validId);
+      const updated = await this.repository.revokeBlacklistEntry(ds.manager, validGymId, validId, validBranchId);
       if (!updated) throw new AdminMembersBlacklistNotFoundException();
       return { success: true, message: 'ADMIN.BLACKLIST_REVOKED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {

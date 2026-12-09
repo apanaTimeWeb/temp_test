@@ -56,6 +56,7 @@ export class AdminSeatsManagementWriteRepository {
       maintenanceNote?: string;
       lastMaintenanceDate?: string;
     },
+    branchId?: string,
   ): Promise<AdminSeatsManagementDomain | null> {
     const rows = (await manager.query(
       `UPDATE public.admin_seats
@@ -67,7 +68,7 @@ export class AdminSeatsManagementWriteRepository {
            last_maintenance_date = COALESCE($8::date, last_maintenance_date),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($9::uuid IS NULL OR branch_id = $9::uuid) AND deleted_at IS NULL
        RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, seat_code, zone_label,
                  shift_id::text AS shift_id, status, maintenance_note,
                  last_maintenance_date::text AS last_maintenance_date, created_at`,
@@ -80,6 +81,7 @@ export class AdminSeatsManagementWriteRepository {
         patch.status ?? null,
         patch.maintenanceNote ?? null,
         patch.lastMaintenanceDate ?? null,
+        branchId ?? null,
       ],
     )) as AdminSeatDbRow[];
 
@@ -89,13 +91,13 @@ export class AdminSeatsManagementWriteRepository {
   /**
    * [Scope: TENANT_DB] Soft-deletes a seat scoped to gymId.
    */
-  async softDeleteSeat(manager: EntityManager, gymId: string, seatId: string): Promise<boolean> {
+  async softDeleteSeat(manager: EntityManager, gymId: string, seatId: string, branchId?: string): Promise<boolean> {
     const rows = (await manager.query(
       `UPDATE public.admin_seats
        SET deleted_at = clock_timestamp(), updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
        RETURNING id::text AS id`,
-      [gymId, seatId],
+      [gymId, seatId, branchId ?? null],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
   }

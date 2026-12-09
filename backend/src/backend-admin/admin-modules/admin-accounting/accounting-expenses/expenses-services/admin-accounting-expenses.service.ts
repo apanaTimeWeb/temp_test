@@ -110,9 +110,13 @@ export class AdminAccountingExpensesService {
     gymId: string | undefined,
     expenseId: string,
     rawInput: unknown,
+    branchId?: string,
+    trustedActorId?: string,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validId = this.assertUuid(expenseId, 'expenseId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminAccountingExpensesValidationException('Invalid approval payload');
     const dto = plainToInstance(AdminAccountingExpenseApprovalDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -125,8 +129,9 @@ export class AdminAccountingExpensesService {
         validGymId,
         validId,
         dto.status,
-        dto.approvedBy.trim(),
+        validActorId ?? dto.approvedBy.trim(),
         dto.rejectionReason?.trim() ?? null,
+        validBranchId,
       );
       if (!updated) throw new AdminAccountingExpensesNotFoundException();
       return { success: true, message: 'ADMIN.EXPENSE_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };

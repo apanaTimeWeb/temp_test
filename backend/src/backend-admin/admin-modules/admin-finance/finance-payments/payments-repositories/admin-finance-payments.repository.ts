@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_payments + member ledger sync (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { ConflictException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminFinancePaymentDomain } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-domain/admin-finance-payments.domain.js';
@@ -107,11 +107,28 @@ export class AdminFinancePaymentsRepository {
     );
 
     if (input.couponId) {
-      await manager.query(
+      const redeemed = (await manager.query(
         `UPDATE public.admin_coupons
          SET used_count = used_count + 1, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-         WHERE gym_id = $1::uuid AND id = $2::uuid AND used_count < max_uses AND deleted_at IS NULL`,
+         WHERE gym_id = $1::uuid AND id = $2::uuid AND used_count < max_uses AND deleted_at IS NULL
+         RETURNING id`,
         [input.gymId, input.couponId],
+      )) as Array<{ id: string }>;
+      if (redeemed.length === 0) {
+        throw new ConflictException('FINANCE.COUPON.REDEMPTION_FAILED');
+      }
+    }
+
+    const totalMinor = BigInt(input.amountMinor) + BigInt(input.lateFeeMinor);
+    if (totalMinor > 0n) {
+      const journalId = randomUUID();
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+          ($1::uuid, $2::uuid, $3::uuid, 'CASH_RECEIPTS', 'DEBIT', $4::bigint, $5),
+          ($6::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $4::bigint, $5)`,
+        [randomUUID(), input.gymId, journalId, totalMinor.toString(), input.currency, randomUUID()],
       );
     }
 
@@ -119,19 +136,46 @@ export class AdminFinancePaymentsRepository {
   }
 
   /**
-   * [Scope: TENANT_DB] Reverses a payment record scoped to gymId.
+   * [Scope: TENANT_DB] Reverses a payment record scoped to gymId & branchId, compensates member balance & posts reversal journal.
    */
-  async reversePayment(manager: EntityManager, gymId: string, paymentId: string): Promise<AdminFinancePaymentDomain | null> {
+  async reversePayment(manager: EntityManager, gymId: string, paymentId: string, branchId?: string): Promise<AdminFinancePaymentDomain | null> {
     const rows = (await manager.query(
       `UPDATE public.admin_payments
        SET status = 'REVERSED', revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND status IN ('PAID', 'COMPLETED') AND deleted_at IS NULL
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND status IN ('PAID', 'COMPLETED') AND deleted_at IS NULL
        RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, receipt_number,
                  member_id::text AS member_id, coupon_id::text AS coupon_id, payment_date::text AS payment_date,
                  amount_minor::text AS amount_minor, late_fee_minor::text AS late_fee_minor, currency,
                  mode, txn_id, received_by, status, remark, created_at`,
-      [gymId, paymentId],
+      [gymId, paymentId, branchId ?? null],
     )) as AdminPaymentDbRow[];
-    return rows[0] ? this.mapper.toDomain(rows[0]) : null;
+    if (!rows[0]) return null;
+
+    const rev = rows[0];
+    await manager.query(
+      `UPDATE public.admin_members
+       SET total_paid_minor = GREATEST(0, total_paid_minor - $3::bigint),
+           due_fee_minor = due_fee_minor + $3::bigint,
+           fee_status = 'DUE',
+           revision = revision + 1,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [gymId, rev.member_id, String(rev.amount_minor)],
+    );
+
+    const totalMinor = BigInt(rev.amount_minor) + BigInt(rev.late_fee_minor ?? '0');
+    if (totalMinor > 0n) {
+      const journalId = randomUUID();
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+          ($1::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'DEBIT', $4::bigint, $5),
+          ($6::uuid, $2::uuid, $3::uuid, 'CASH_RECEIPTS', 'CREDIT', $4::bigint, $5)`,
+        [randomUUID(), gymId, journalId, totalMinor.toString(), rev.currency, randomUUID()],
+      );
+    }
+
+    return this.mapper.toDomain(rev);
   }
 }

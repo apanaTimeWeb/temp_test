@@ -5,7 +5,7 @@ import { mapAdminStaffAttendanceListToRag } from '@/backend-admin/admin-modules/
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -40,14 +40,22 @@ export class AdminStaffAttendanceQueryController {
   @ApiQuery({ name: 'staffId', required: false })
   @ApiQuery({ name: 'attendanceDate', required: false })
   @ApiQuery({ name: 'status', required: false })
-  listAttendance(
+  @ApiQuery({ name: 'format', required: false })
+  async listAttendance(
     @AdminTenantId() gymId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('staffId') staffId?: string,
     @Query('attendanceDate') attendanceDate?: string,
     @Query('status') status?: string,
-  ): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain[]>> {
-    return this.service.listAttendance(gymId, branchId, staffId, attendanceDate, status);
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain[]> | unknown> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
+    const res = await this.service.listAttendance(gymId, authorizedBranchId, staffId, attendanceDate, status);
+    if (format === 'rag') {
+      return mapAdminStaffAttendanceListToRag(res.data);
+    }
+    return res;
   }
 
   @Get('roster')
@@ -58,9 +66,11 @@ export class AdminStaffAttendanceQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   listRoster(
     @AdminTenantId() gymId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminStaffRosterSlotDomain[]>> {
-    return this.service.listRoster(gymId, branchId);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
+    return this.service.listRoster(gymId, authorizedBranchId);
   }
 
   @Get('leaves')
@@ -72,9 +82,11 @@ export class AdminStaffAttendanceQueryController {
   @ApiQuery({ name: 'status', required: false })
   listLeaves(
     @AdminTenantId() gymId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('status') status?: string,
   ): Promise<ApiSuccess<AdminStaffLeaveRequestDomain[]>> {
-    return this.service.listLeaves(gymId, branchId, status);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
+    return this.service.listLeaves(gymId, authorizedBranchId, status);
   }
 }

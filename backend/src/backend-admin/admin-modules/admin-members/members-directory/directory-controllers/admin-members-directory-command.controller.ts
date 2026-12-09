@@ -5,7 +5,7 @@ import { mapAdminMembersDirectoryListToRag } from '@/backend-admin/admin-modules
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -32,10 +32,13 @@ export class AdminMembersDirectoryCommandController {
   @ApiOperation({ summary: 'Enroll a new library member' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createMember(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminMembersDirectoryCreateDto,
   ): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
-    return this.service.createMember(gymId, body);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
+    const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    return this.service.createMember(gymId, payload);
   }
 
   @Patch(':id')
@@ -45,11 +48,12 @@ export class AdminMembersDirectoryCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateMember(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminMembersDirectoryUpdateDto,
   ): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
-    return this.service.updateMember(gymId, id, body);
+    return this.service.updateMember(gymId, id, body, tenantContext?.branchId);
   }
 
   @Delete(':id')
@@ -59,9 +63,10 @@ export class AdminMembersDirectoryCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteMember(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
-    return this.service.deleteMember(gymId, id);
+    return this.service.deleteMember(gymId, id, tenantContext?.branchId);
   }
 }

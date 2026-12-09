@@ -7,7 +7,7 @@ import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
-import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_WA_TEMPLATES_RATE_TIER } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-constants/admin-communication-whatsapp-templates.constants.js';
 import type { AdminCommunicationWhatsappTemplateDomain } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-domain/admin-communication-whatsapp-templates.domain.js';
@@ -29,9 +29,15 @@ export class AdminCommunicationWhatsappTemplatesQueryController {
   @SetMetadata('rateLimitTier', ADMIN_WA_TEMPLATES_RATE_TIER)
   @ApiOperation({ summary: 'List customizable WhatsApp templates' })
   @ApiHeader({ name: 'x-library-id', required: true })
-  listTemplates(
+  @ApiQuery({ name: 'format', required: false })
+  async listTemplates(
     @AdminTenantId() gymId?: string,
-  ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain[]>> {
-    return this.service.listTemplates(gymId);
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain[]> | unknown> {
+    const res = await this.service.listTemplates(gymId);
+    if (format === 'rag') {
+      return mapAdminCommunicationWhatsappTemplatesListToRag(res.data);
+    }
+    return res;
   }
 }

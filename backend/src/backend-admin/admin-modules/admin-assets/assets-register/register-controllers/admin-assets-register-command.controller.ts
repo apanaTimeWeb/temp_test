@@ -5,7 +5,7 @@ import { mapAdminAssetsRegisterListToRag } from '@/backend-admin/admin-modules/a
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -37,9 +37,12 @@ export class AdminAssetsRegisterCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   createAsset(
     @AdminTenantId() gymId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminAssetsRegisterCreateDto,
   ): Promise<ApiSuccess<AdminAssetDomain>> {
-    return this.service.createAsset(gymId, body);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
+    const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    return this.service.createAsset(gymId, scopedBody);
   }
 
   @Patch(':id')
@@ -50,10 +53,11 @@ export class AdminAssetsRegisterCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   updateAsset(
     @AdminTenantId() gymId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
     @Body() body: AdminAssetsRegisterUpdateDto,
   ): Promise<ApiSuccess<AdminAssetDomain>> {
-    return this.service.updateAsset(gymId, id, body);
+    return this.service.updateAsset(gymId, id, body, tenantContext?.branchId);
   }
 
   @Patch(':id/amc')
@@ -64,10 +68,11 @@ export class AdminAssetsRegisterCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   updateAmc(
     @AdminTenantId() gymId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
     @Body() body: AdminAssetsRegisterUpdateAmcDto,
   ): Promise<ApiSuccess<AdminAssetDomain>> {
-    return this.service.updateAmc(gymId, id, body);
+    return this.service.updateAmc(gymId, id, body, tenantContext?.branchId);
   }
 
   @Delete(':id')
@@ -78,8 +83,9 @@ export class AdminAssetsRegisterCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteAsset(
     @AdminTenantId() gymId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
-    return this.service.deleteAsset(gymId, id);
+    return this.service.deleteAsset(gymId, id, tenantContext?.branchId);
   }
 }

@@ -68,6 +68,7 @@ export class AdminShiftsManagementWriteRepository {
       capacity?: number;
       status?: string;
     },
+    branchId?: string,
   ): Promise<AdminShiftsManagementDomain | null> {
     const rows = (await manager.query(
       `UPDATE public.admin_shifts
@@ -79,7 +80,7 @@ export class AdminShiftsManagementWriteRepository {
            active = COALESCE($8::boolean, active),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($9::uuid IS NULL OR branch_id = $9::uuid) AND deleted_at IS NULL
        RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, name, start_time, end_time,
                  monthly_price_minor::text AS monthly_fee_minor, currency, capacity,
                  CASE WHEN active THEN 'ACTIVE' ELSE 'INACTIVE' END AS status, created_at`,
@@ -92,6 +93,7 @@ export class AdminShiftsManagementWriteRepository {
         patch.monthlyFeeMinor !== undefined ? String(patch.monthlyFeeMinor) : null,
         patch.capacity ?? null,
         patch.status !== undefined ? patch.status === 'ACTIVE' : null,
+        branchId ?? null,
       ],
     )) as AdminShiftDbRow[];
 
@@ -101,13 +103,13 @@ export class AdminShiftsManagementWriteRepository {
   /**
    * [Scope: TENANT_DB] Soft-deletes a shift scoped to gymId.
    */
-  async softDeleteShift(manager: EntityManager, gymId: string, shiftId: string): Promise<boolean> {
+  async softDeleteShift(manager: EntityManager, gymId: string, shiftId: string, branchId?: string): Promise<boolean> {
     const rows = (await manager.query(
       `UPDATE public.admin_shifts
        SET deleted_at = clock_timestamp(), updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
        RETURNING id::text AS id`,
-      [gymId, shiftId],
+      [gymId, shiftId, branchId ?? null],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
   }

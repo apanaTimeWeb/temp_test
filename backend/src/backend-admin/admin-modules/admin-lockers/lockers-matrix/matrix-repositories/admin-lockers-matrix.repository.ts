@@ -74,6 +74,7 @@ export class AdminLockersMatrixRepository {
     gymId: string,
     lockerId: string,
     patch: { status?: string; allottedMemberId?: string; allottedByManager?: string; allottedDate?: string; expiryDate?: string },
+    branchId?: string,
   ): Promise<AdminLockersMatrixDomain | null> {
     const rows = (await manager.query(
       `UPDATE public.admin_lockers
@@ -84,7 +85,7 @@ export class AdminLockersMatrixRepository {
            expiry_date = COALESCE($7::date, expiry_date),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($8::uuid IS NULL OR branch_id = $8::uuid) AND deleted_at IS NULL
        RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, locker_code, status,
                  allotted_by_staff_id::text AS allotted_by_staff_id, allotted_by_manager,
                  allotted_member_id::text AS allotted_member_id,
@@ -97,6 +98,7 @@ export class AdminLockersMatrixRepository {
         patch.allottedByManager ?? null,
         patch.allottedDate ?? null,
         patch.expiryDate ?? null,
+        branchId ?? null,
       ],
     )) as AdminLockerDbRow[];
     return rows[0] ? this.mapper.toDomain(rows[0]) : null;

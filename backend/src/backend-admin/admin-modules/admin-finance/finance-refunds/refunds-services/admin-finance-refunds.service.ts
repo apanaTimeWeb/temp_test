@@ -85,9 +85,17 @@ export class AdminFinanceRefundsService {
     }
   }
 
-  async updateStatus(gymId: string | undefined, refundId: string, rawInput: unknown): Promise<ApiSuccess<AdminFinanceRefundDomain>> {
+  async updateStatus(
+    gymId: string | undefined,
+    refundId: string,
+    rawInput: unknown,
+    branchId?: string,
+    trustedActorId?: string,
+  ): Promise<ApiSuccess<AdminFinanceRefundDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validId = this.assertUuid(refundId, 'refundId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminFinanceRefundsValidationException('Invalid refund status payload');
     const dto = plainToInstance(AdminFinanceRefundStatusDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -95,13 +103,21 @@ export class AdminFinanceRefundsService {
 
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.updateStatus(ds.manager, validGymId, validId, {
-        status: dto.status,
-        processedBy: dto.processedBy?.trim() ?? null,
-        rejectionReason: dto.rejectionReason?.trim() ?? null,
+      return await ds.transaction(async (manager) => {
+        const updated = await this.repository.updateStatus(
+          manager,
+          validGymId,
+          validId,
+          {
+            status: dto.status,
+            processedBy: validActorId ?? dto.processedBy?.trim() ?? null,
+            rejectionReason: dto.rejectionReason?.trim() ?? null,
+          },
+          validBranchId,
+        );
+        if (!updated) throw new AdminFinanceRefundsNotFoundException();
+        return { success: true, message: 'ADMIN.FINANCE_REFUND_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
       });
-      if (!updated) throw new AdminFinanceRefundsNotFoundException();
-      return { success: true, message: 'ADMIN.FINANCE_REFUND_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminFinanceRefundsTransactionFailedException();

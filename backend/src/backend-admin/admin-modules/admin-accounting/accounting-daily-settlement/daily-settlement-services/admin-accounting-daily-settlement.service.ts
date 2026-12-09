@@ -120,12 +120,13 @@ export class AdminAccountingDailySettlementService {
     }
   }
 
-  async getSettlementById(gymId: string | undefined, id: string): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
+  async getSettlementById(gymId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validId = this.assertUuid(id, 'settlementId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const item = await this.repository.getById(ds.manager, validGymId, validId);
+      const item = await this.repository.getById(ds.manager, validGymId, validId, validBranchId);
       if (!item) throw new AdminAccountingSettlementNotFoundException();
       return { success: true, message: 'ADMIN.DAILY_SETTLEMENT_RETRIEVED', data: item, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
@@ -138,22 +139,35 @@ export class AdminAccountingDailySettlementService {
     gymId: string | undefined,
     id: string,
     rawInput: unknown,
+    branchId?: string,
+    trustedActorId?: string,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validId = this.assertUuid(id, 'settlementId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminAccountingSettlementValidationException('Invalid verification payload');
     const dto = plainToInstance(AdminAccountingDailySettlementVerifyDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
     if (errors.length > 0) throw new AdminAccountingSettlementValidationException('Validation failed');
 
+    const resolvedStatus = dto.status;
+    if (!resolvedStatus) throw new AdminAccountingSettlementValidationException('status is required');
+
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.verifySettlement(ds.manager, validGymId, validId, {
-        status: dto.status,
-        resolutionAction: dto.resolutionAction ?? null,
-        approvedBy: dto.approvedBy.trim(),
-        adminNotes: dto.adminNotes?.trim() ?? null,
-      });
+      const updated = await this.repository.verifySettlement(
+        ds.manager,
+        validGymId,
+        validId,
+        {
+          status: resolvedStatus,
+          resolutionAction: dto.resolutionAction ?? null,
+          approvedBy: validActorId ?? (dto.approvedBy?.trim() || 'ADMIN'),
+          adminNotes: dto.adminNotes?.trim() ?? null,
+        },
+        validBranchId,
+      );
       if (!updated) throw new AdminAccountingSettlementNotFoundException();
       return { success: true, message: 'ADMIN.DAILY_SETTLEMENT_VERIFIED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {

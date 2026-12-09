@@ -5,7 +5,7 @@ import { mapAdminStaffPayrollListToRag } from '@/backend-admin/admin-modules/adm
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -32,10 +32,13 @@ export class AdminStaffPayrollCommandController {
   @ApiOperation({ summary: 'Create monthly payroll entry for a staff member' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createPayroll(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminStaffPayrollCreateDto,
   ): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
-    return this.service.createPayroll(gymId, body);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
+    const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    return this.service.createPayroll(gymId, payload);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -46,9 +49,10 @@ export class AdminStaffPayrollCommandController {
   @ApiOperation({ summary: 'Mark a pending payroll entry as disbursed' })
   @ApiHeader({ name: 'x-library-id', required: true })
   disbursePayroll(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminStaffPayrollDisburseDto,
   ): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
-    return this.service.disbursePayroll(gymId, body);
+    return this.service.disbursePayroll(gymId, body, tenantContext?.branchId);
   }
 }

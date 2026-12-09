@@ -31,7 +31,7 @@ export class AdminCommunicationWhatsappLogsRepository {
     let sql = `
       SELECT l.*, b.name AS branch_name
         FROM public.admin_whatsapp_logs l
-        LEFT JOIN public.branches b ON b.id = l.branch_id AND b.deleted_at IS NULL
+        LEFT JOIN public.branches b ON b.id = l.branch_id AND b.gym_id = l.gym_id AND b.deleted_at IS NULL
        WHERE l.gym_id = $1::uuid AND l.deleted_at IS NULL
     `;
     if (branchId) {
@@ -106,6 +106,7 @@ export class AdminCommunicationWhatsappLogsRepository {
     status: AdminWhatsappDeliveryStatusType,
     errorMessage?: string | null,
     providerMessageId?: string | null,
+    branchId?: string,
   ): Promise<AdminCommunicationWhatsappLogDomain> {
     const rows = (await manager.query(
       `UPDATE public.admin_whatsapp_logs
@@ -114,9 +115,9 @@ export class AdminCommunicationWhatsappLogsRepository {
               provider_message_id = COALESCE($5, provider_message_id),
               updated_at = NOW(),
               revision = revision + 1
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND ($6::uuid IS NULL OR branch_id = $6::uuid) AND deleted_at IS NULL
         RETURNING *`,
-      [gymId, id, status, errorMessage ?? null, providerMessageId ?? null],
+      [gymId, id, status, errorMessage ?? null, providerMessageId ?? null, branchId ?? null],
     )) as AdminWhatsappLogSqlRow[];
     if (rows.length === 0) throw new AdminWhatsappLogsNotFoundException();
     return mapAdminWhatsappLogRow(rows[0]!);

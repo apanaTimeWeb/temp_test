@@ -5,7 +5,7 @@ import { mapAdminMembersBlacklistListToRag } from '@/backend-admin/admin-modules
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -26,7 +26,13 @@ export class AdminMembersBlacklistQueryController {
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_BLACKLIST_RATE_TIER)
   @ApiOperation({ summary: 'List blacklisted members for tenant' })
   @ApiHeader({ name: 'x-library-id', required: true })
-  listEntries(@AdminTenantId() gymId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain[]>> {
-    return this.service.listEntries(gymId);
+  async listEntries(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @AdminTenantId() gymId?: string,
+    @Query('branchId') branchId?: string,
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminMembersBlacklistDomain[]> | unknown> {
+    const res = await this.service.listEntries(gymId, resolveAuthorizedBranchId(tenantContext, branchId));
+    return format === 'rag' ? mapAdminMembersBlacklistListToRag(res.data) : res;
   }
 }

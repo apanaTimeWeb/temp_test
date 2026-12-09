@@ -4,7 +4,7 @@ import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, Set
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -32,9 +32,12 @@ export class AdminShiftsManagementCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   createShift(
     @AdminTenantId() gymId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminShiftsCreateRequestDto,
   ): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
-    return this.service.createShift(gymId, body);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
+    const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    return this.service.createShift(gymId, scopedBody);
   }
 
   @Patch(':id')
@@ -45,10 +48,11 @@ export class AdminShiftsManagementCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   updateShift(
     @AdminTenantId() gymId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
     @Body() body: AdminShiftsUpdateRequestDto,
   ): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
-    return this.service.updateShift(gymId, id, body);
+    return this.service.updateShift(gymId, id, body, tenantContext?.branchId);
   }
 
   @Delete(':id')
@@ -59,8 +63,9 @@ export class AdminShiftsManagementCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteShift(
     @AdminTenantId() gymId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
-    return this.service.deleteShift(gymId, id);
+    return this.service.deleteShift(gymId, id, tenantContext?.branchId);
   }
 }

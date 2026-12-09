@@ -66,6 +66,17 @@ export class AdminFinanceReferralsRepository {
     }>;
     if (!rows[0]) throw new InternalServerErrorException('REFERRAL_INSERT_EMPTY_RESULT');
     const r = rows[0];
+    if (BigInt(input.bonusEarnedMinor) > 0n) {
+      const journalId = randomUUID();
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+          ($1::uuid, $2::uuid, $3::uuid, 'REFERRAL_PROMOTION_EXPENSE', 'DEBIT', $4::bigint, $5),
+          ($6::uuid, $2::uuid, $3::uuid, 'MEMBER_REFERRAL_LIABILITY', 'CREDIT', $4::bigint, $5)`,
+        [randomUUID(), input.gymId, journalId, String(input.bonusEarnedMinor), input.currency, randomUUID()],
+      );
+    }
     return {
       id: r.id,
       gymId: r.gym_id,
@@ -88,6 +99,7 @@ export class AdminFinanceReferralsRepository {
     gymId: string,
     referralId: string,
     input: { amountMinor: number; mode: string; utrReference: string | null; authorizedBy: string; notes: string | null },
+    branchId?: string,
   ): Promise<AdminFinanceReferralVoucherDomain | null> {
     const debited = (await manager.query(
       `UPDATE public.admin_referrals
@@ -95,9 +107,9 @@ export class AdminFinanceReferralsRepository {
            balance_minor = balance_minor - $3::bigint,
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND balance_minor >= $3::bigint AND deleted_at IS NULL
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($4::uuid IS NULL OR branch_id = $4::uuid) AND balance_minor >= $3::bigint AND deleted_at IS NULL
        RETURNING currency, branch_id::text AS branch_id`,
-      [gymId, referralId, String(input.amountMinor)],
+      [gymId, referralId, String(input.amountMinor), branchId ?? null],
     )) as Array<{ currency: string; branch_id: string }>;
     if (!debited[0]) return null;
 
@@ -133,6 +145,17 @@ export class AdminFinanceReferralsRepository {
     }>;
     if (!rows[0]) throw new InternalServerErrorException('VOUCHER_INSERT_EMPTY_RESULT');
     const v = rows[0];
+    if (BigInt(input.amountMinor) > 0n) {
+      const journalId = randomUUID();
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+          ($1::uuid, $2::uuid, $3::uuid, 'MEMBER_REFERRAL_LIABILITY', 'DEBIT', $4::bigint, $5),
+          ($6::uuid, $2::uuid, $3::uuid, 'REFERRAL_VOUCHER_PAYOUT', 'CREDIT', $4::bigint, $5)`,
+        [randomUUID(), gymId, journalId, String(input.amountMinor), v.currency, randomUUID()],
+      );
+    }
     return {
       id: v.id,
       referralId: v.referral_id,

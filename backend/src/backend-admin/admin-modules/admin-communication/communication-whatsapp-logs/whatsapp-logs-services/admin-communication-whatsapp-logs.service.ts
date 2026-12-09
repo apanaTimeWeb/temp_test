@@ -107,9 +107,11 @@ export class AdminCommunicationWhatsappLogsService {
     gymId: string | undefined,
     id: string,
     rawInput: unknown,
+    branchId?: string,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappLogDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validId = this.assertUuid(id, 'id');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminWhatsappLogsValidationException('Invalid status payload');
     }
@@ -126,6 +128,7 @@ export class AdminCommunicationWhatsappLogsService {
         dto.status,
         dto.errorMessage?.trim(),
         dto.providerMessageId?.trim(),
+        validBranchId,
       );
       return { success: true, message: 'ADMIN.WA_LOG_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {

@@ -5,7 +5,7 @@ import { mapAdminMembersBlacklistListToRag } from '@/backend-admin/admin-modules
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -29,10 +29,13 @@ export class AdminMembersBlacklistCommandController {
   @ApiOperation({ summary: 'Blacklist a member and revoke resources' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createEntry(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminMembersBlacklistCreateDto,
   ): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
-    return this.service.createEntry(gymId, body);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
+    const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    return this.service.createEntry(gymId, payload, tenantContext?.actorId);
   }
 
   @Patch(':id/revoke')
@@ -42,9 +45,10 @@ export class AdminMembersBlacklistCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   revokeEntry(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
-    return this.service.revokeEntry(gymId, id);
+    return this.service.revokeEntry(gymId, id, tenantContext?.branchId);
   }
 }

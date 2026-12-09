@@ -15,15 +15,15 @@ export class AdminSettingsSupportReadRepository {
   /**
    * [Scope: TENANT_DB] Lists support tickets for a tenant.
    */
-  async listByGymId(manager: EntityManager, gymId: string): Promise<AdminSettingsSupportTicketDomain[]> {
+  async listByGymId(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminSettingsSupportTicketDomain[]> {
     const rows = (await manager.query(
       `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id,
               ticket_code, category, subject, description, priority, status, replies_count,
               superadmin_ticket_id::text AS superadmin_ticket_id, created_at
        FROM public.admin_support_tickets
-       WHERE gym_id = $1::uuid AND deleted_at IS NULL
+       WHERE gym_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
        ORDER BY created_at DESC LIMIT 100`,
-      [gymId],
+      [gymId, branchId ?? null],
     )) as AdminSupportTicketDbRow[];
 
     return rows.map((r) => this.mapper.toDomain(r));
@@ -32,15 +32,15 @@ export class AdminSettingsSupportReadRepository {
   /**
    * [Scope: TENANT_DB] Finds a single support ticket scoped to the tenant.
    */
-  async findById(manager: EntityManager, gymId: string, ticketId: string): Promise<AdminSettingsSupportTicketDomain | null> {
+  async findById(manager: EntityManager, gymId: string, ticketId: string, branchId?: string): Promise<AdminSettingsSupportTicketDomain | null> {
     const rows = (await manager.query(
       `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id,
               ticket_code, category, subject, description, priority, status, replies_count,
               superadmin_ticket_id::text AS superadmin_ticket_id, created_at
        FROM public.admin_support_tickets
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
        LIMIT 1`,
-      [gymId, ticketId],
+      [gymId, ticketId, branchId ?? null],
     )) as AdminSupportTicketDbRow[];
 
     return rows[0] ? this.mapper.toDomain(rows[0]) : null;

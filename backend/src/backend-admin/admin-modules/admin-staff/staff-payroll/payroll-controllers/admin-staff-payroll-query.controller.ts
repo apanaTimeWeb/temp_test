@@ -5,7 +5,7 @@ import { mapAdminStaffPayrollListToRag } from '@/backend-admin/admin-modules/adm
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -32,13 +32,17 @@ export class AdminStaffPayrollQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'payrollMonth', required: false, description: 'YYYY-MM' })
   @ApiQuery({ name: 'status', required: false })
-  listPayrolls(
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  async listPayrolls(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('payrollMonth') payrollMonth?: string,
     @Query('status') status?: string,
-  ): Promise<ApiSuccess<AdminStaffPayrollDomain[]>> {
-    return this.service.listPayrolls(gymId, branchId, payrollMonth, status);
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminStaffPayrollDomain[]> | unknown> {
+    const res = await this.service.listPayrolls(gymId, resolveAuthorizedBranchId(tenantContext, branchId), payrollMonth, status);
+    return format === 'rag' ? mapAdminStaffPayrollListToRag(res.data) : res;
   }
 
   @Get(':id/slip')
@@ -48,9 +52,10 @@ export class AdminStaffPayrollQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   getSlip(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
-    return this.service.getSlip(gymId, id);
+    return this.service.getSlip(gymId, id, tenantContext?.branchId);
   }
 }

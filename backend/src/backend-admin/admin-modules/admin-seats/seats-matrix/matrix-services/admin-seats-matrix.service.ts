@@ -59,9 +59,11 @@ export class AdminSeatsMatrixService {
     gymId: string | undefined,
     seatId: string,
     rawInput: unknown,
+    branchId?: string,
   ): Promise<ApiSuccess<{ id: string; status: string }>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validSeatId = this.assertUuid(seatId, 'seatId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminSeatsMatrixValidationException('Invalid status payload');
     const dto = plainToInstance(AdminSeatsMatrixStatusUpdateDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -69,7 +71,7 @@ export class AdminSeatsMatrixService {
 
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.updateSeatStatus(ds.manager, validGymId, validSeatId, dto.status);
+      const updated = await this.repository.updateSeatStatus(ds.manager, validGymId, validSeatId, dto.status, validBranchId);
       if (!updated) throw new AdminSeatsMatrixNotFoundException();
       return {
         success: true,

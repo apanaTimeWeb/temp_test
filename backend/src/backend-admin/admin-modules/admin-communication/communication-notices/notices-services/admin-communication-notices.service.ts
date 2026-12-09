@@ -101,12 +101,13 @@ export class AdminCommunicationNoticesService {
     }
   }
 
-  async deleteNotice(gymId: string | undefined, id: string): Promise<ApiSuccess<{ id: string }>> {
+  async deleteNotice(gymId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<{ id: string }>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validId = this.assertUuid(id, 'id');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const deleted = await this.repository.softDeleteNotice(ds.manager, validGymId, validId);
+      const deleted = await this.repository.softDeleteNotice(ds.manager, validGymId, validId, validBranchId);
       return { success: true, message: 'ADMIN.NOTICE_DELETED', data: deleted, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

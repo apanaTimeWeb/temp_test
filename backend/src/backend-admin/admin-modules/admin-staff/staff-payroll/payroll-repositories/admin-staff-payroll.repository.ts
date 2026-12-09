@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Parameterized SQL repository for monthly staff payroll generation, slips & disbursal.
 // FLOW: Service -> Repository -> TenantDB
 import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminStaffPayrollDomain } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-domain/admin-staff-payroll.domain.js';
 import {
@@ -52,7 +53,7 @@ export class AdminStaffPayrollRepository {
     return rows.map(mapAdminPayrollRowToDomain);
   }
 
-  async getSlipById(manager: EntityManager, gymId: string, id: string): Promise<AdminStaffPayrollDomain> {
+  async getSlipById(manager: EntityManager, gymId: string, id: string, branchId?: string): Promise<AdminStaffPayrollDomain> {
     const rows = (await manager.query(
       `SELECT p.*,
               b.name AS branch_name,
@@ -62,8 +63,8 @@ export class AdminStaffPayrollRepository {
          FROM public.admin_staff_payrolls p
          LEFT JOIN public.branches b ON b.id = p.branch_id AND b.deleted_at IS NULL
          LEFT JOIN public.admin_staff s ON s.id = p.staff_id AND s.deleted_at IS NULL
-        WHERE p.gym_id = $1::uuid AND p.id = $2::uuid AND p.deleted_at IS NULL`,
-      [gymId, id],
+        WHERE p.gym_id = $1::uuid AND p.id = $2::uuid AND ($3::uuid IS NULL OR p.branch_id = $3::uuid) AND p.deleted_at IS NULL`,
+      [gymId, id, branchId ?? null],
     )) as AdminStaffPayrollSqlRow[];
     if (rows.length === 0) throw new AdminStaffPayrollNotFoundException();
     return mapAdminPayrollRowToDomain(rows[0]!);
@@ -134,11 +135,15 @@ export class AdminStaffPayrollRepository {
     payrollId: string,
     paymentMethod: string,
     transactionRef: string | null,
+    branchId?: string,
   ): Promise<AdminStaffPayrollDomain> {
     const existing = (await manager.query(
-      `SELECT status FROM public.admin_staff_payrolls WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [gymId, payrollId],
-    )) as Array<{ status: string }>;
+      `SELECT status, net_amount_minor::text AS net_amount_minor, currency
+       FROM public.admin_staff_payrolls
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+       FOR UPDATE`,
+      [gymId, payrollId, branchId ?? null],
+    )) as Array<{ status: string; net_amount_minor: string; currency: string }>;
     if (existing.length === 0) throw new AdminStaffPayrollNotFoundException();
     if (existing[0]!.status === 'DISBURSED') {
       throw new AdminStaffPayrollConflictException('Payroll has already been disbursed');
@@ -152,11 +157,24 @@ export class AdminStaffPayrollRepository {
               disbursed_at = NOW(),
               updated_at = NOW(),
               revision = revision + 1
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND ($5::uuid IS NULL OR branch_id = $5::uuid) AND status = 'PENDING' AND deleted_at IS NULL
         RETURNING *`,
-      [gymId, payrollId, paymentMethod, transactionRef],
+      [gymId, payrollId, paymentMethod, transactionRef, branchId ?? null],
     )) as AdminStaffPayrollSqlRow[];
-    if (rows.length === 0) throw new AdminStaffPayrollNotFoundException();
+    if (rows.length === 0) throw new AdminStaffPayrollConflictException('Payroll has already been disbursed');
+
+    const netMinor = BigInt(existing[0]!.net_amount_minor ?? '0');
+    if (netMinor > 0n) {
+      const journalId = randomUUID();
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+          ($1::uuid, $2::uuid, $3::uuid, 'STAFF_PAYROLL_EXPENSE', 'DEBIT', $4::bigint, $5),
+          ($6::uuid, $2::uuid, $3::uuid, 'CASH_RECEIPTS', 'CREDIT', $4::bigint, $5)`,
+        [randomUUID(), gymId, journalId, netMinor.toString(), existing[0]!.currency || 'INR', randomUUID()],
+      );
+    }
     return mapAdminPayrollRowToDomain(rows[0]!);
   }
 }

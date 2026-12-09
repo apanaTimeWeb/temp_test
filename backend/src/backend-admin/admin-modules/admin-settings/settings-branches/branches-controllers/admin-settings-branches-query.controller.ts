@@ -5,8 +5,8 @@ import { mapAdminSettingsBranchesListToRag } from '@/backend-admin/admin-modules
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
-import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_SETTINGS_BRANCHES_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-constants/admin-settings-branches.constants.js';
 import { AdminSettingsBranchResponseDto } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-dto/admin-settings-branches.dto.js';
@@ -25,7 +25,22 @@ export class AdminSettingsBranchesQueryController {
   @ApiOperation({ summary: 'List branch operational settings for tenant' })
   @ApiHeader({ name: 'x-library-id', required: true, description: 'Tenant library UUID' })
   @ApiResponse({ status: HttpStatus.OK, type: [AdminSettingsBranchResponseDto] })
-  listBranches(@AdminTenantId() gymId?: string): Promise<ApiSuccess<AdminSettingsBranchResponseDto[]>> {
-    return this.service.listBranches(gymId);
+  @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'format', required: false })
+  async listBranches(
+    @AdminTenantId() gymId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @Query('branchId') branchId?: string,
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminSettingsBranchResponseDto[]> | unknown> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
+    const res = await this.service.listBranches(gymId);
+    const filtered = authorizedBranchId
+      ? { ...res, data: res.data.filter((b) => b.id.toLowerCase() === authorizedBranchId) }
+      : res;
+    if (format === 'rag') {
+      return mapAdminSettingsBranchesListToRag(filtered.data);
+    }
+    return filtered;
   }
 }

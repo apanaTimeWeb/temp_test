@@ -30,7 +30,7 @@ export class AdminCommunicationComplaintsRepository {
     let sql = `
       SELECT c.*, b.name AS branch_name
         FROM public.admin_complaints c
-        LEFT JOIN public.branches b ON b.id = c.branch_id AND b.deleted_at IS NULL
+        LEFT JOIN public.branches b ON b.id = c.branch_id AND b.gym_id = c.gym_id AND b.deleted_at IS NULL
        WHERE c.gym_id = $1::uuid AND c.deleted_at IS NULL
     `;
     if (branchId) {
@@ -112,6 +112,7 @@ export class AdminCommunicationComplaintsRepository {
       resolvedBy?: string | null;
       resolvedNote?: string | null;
     },
+    branchId?: string,
   ): Promise<AdminCommunicationComplaintDomain> {
     const sets: string[] = ['status = $3', 'updated_at = NOW()', 'revision = revision + 1'];
     const params: unknown[] = [gymId, id, input.status];
@@ -132,9 +133,15 @@ export class AdminCommunicationComplaintsRepository {
       sets.push(`resolved_note = $${params.length}`);
     }
 
+    let branchPredicate = '';
+    if (branchId) {
+      params.push(branchId);
+      branchPredicate = ` AND branch_id = $${params.length}::uuid`;
+    }
+
     const rows = (await manager.query(
       `UPDATE public.admin_complaints SET ${sets.join(', ')}
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL RETURNING *`,
+        WHERE gym_id = $1::uuid AND id = $2::uuid${branchPredicate} AND deleted_at IS NULL RETURNING *`,
       params,
     )) as AdminComplaintSqlRow[];
     if (rows.length === 0) throw new AdminCommunicationComplaintsNotFoundException();

@@ -5,7 +5,7 @@ import { mapAdminFinanceReferralsListToRag } from '@/backend-admin/admin-modules
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -35,10 +35,13 @@ export class AdminFinanceReferralsCommandController {
   @ApiOperation({ summary: 'Create a member referral bonus record' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createReferral(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminFinanceReferralCreateDto,
   ): Promise<ApiSuccess<AdminFinanceReferralDomain>> {
-    return this.service.createReferral(gymId, body);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
+    const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    return this.service.createReferral(gymId, payload);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -50,10 +53,11 @@ export class AdminFinanceReferralsCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   issueVoucher(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminFinanceReferralVoucherCreateDto,
   ): Promise<ApiSuccess<AdminFinanceReferralVoucherDomain>> {
-    return this.service.issueVoucher(gymId, id, body);
+    return this.service.issueVoucher(gymId, id, body, tenantContext?.branchId, tenantContext?.actorId);
   }
 }

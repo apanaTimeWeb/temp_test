@@ -5,7 +5,7 @@ import { mapAdminMembersDirectoryListToRag } from '@/backend-admin/admin-modules
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -31,12 +31,16 @@ export class AdminMembersDirectoryQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'status', required: false })
-  listMembers(
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  async listMembers(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('status') status?: string,
-  ): Promise<ApiSuccess<AdminMembersDirectoryDomain[]>> {
-    return this.service.listMembers(gymId, branchId, status);
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminMembersDirectoryDomain[]> | unknown> {
+    const res = await this.service.listMembers(gymId, resolveAuthorizedBranchId(tenantContext, branchId), status);
+    return format === 'rag' ? mapAdminMembersDirectoryListToRag(res.data) : res;
   }
 
   @Get(':id')
@@ -46,9 +50,10 @@ export class AdminMembersDirectoryQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   getMember(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
-    return this.service.getMember(gymId, id);
+    return this.service.getMember(gymId, id, tenantContext?.branchId);
   }
 }

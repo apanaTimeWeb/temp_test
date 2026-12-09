@@ -130,6 +130,7 @@ export class AdminAccountingExpensesRepository {
     status: 'APPROVED' | 'REJECTED',
     approvedBy: string,
     rejectionReason: string | null,
+    branchId?: string,
   ): Promise<AdminAccountingExpenseDomain | null> {
     const rows = (await manager.query(
       `UPDATE public.admin_expenses
@@ -139,12 +140,12 @@ export class AdminAccountingExpensesRepository {
            rejection_reason = COALESCE($5, rejection_reason),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($6::uuid IS NULL OR branch_id = $6::uuid) AND deleted_at IS NULL
        RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, expense_date::text AS expense_date,
                  category_id::text AS category_id, category_name, description, amount_minor::text AS amount_minor,
                  currency, paid_by, mode, vendor_name, voucher_no, receipt_url, is_petty_cash_request,
                  requested_by, status, rejection_reason, approved_by, approved_at, notes, created_at`,
-      [gymId, expenseId, status, approvedBy, rejectionReason],
+      [gymId, expenseId, status, approvedBy, rejectionReason, branchId ?? null],
     )) as Array<{
       id: string; gym_id: string; branch_id: string; expense_date: string; category_id: string | null;
       category_name: string; description: string; amount_minor: string; currency: string; paid_by: string;

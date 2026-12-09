@@ -67,12 +67,13 @@ export class AdminMembersDirectoryService {
     }
   }
 
-  async getMember(gymId: string | undefined, memberId: string): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
+  async getMember(gymId: string | undefined, memberId: string, branchId?: string): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validMemberId = this.assertUuid(memberId, 'memberId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const item = await this.repository.findById(ds.manager, validGymId, validMemberId);
+      const item = await this.repository.findById(ds.manager, validGymId, validMemberId, validBranchId);
       if (!item) throw new AdminMembersDirectoryNotFoundException();
       return { success: true, message: 'ADMIN.MEMBER_RETRIEVED', data: item, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
@@ -130,9 +131,11 @@ export class AdminMembersDirectoryService {
     gymId: string | undefined,
     memberId: string,
     rawInput: unknown,
+    branchId?: string,
   ): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validMemberId = this.assertUuid(memberId, 'memberId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersDirectoryValidationException('Invalid member update payload');
     const dto = plainToInstance(AdminMembersDirectoryUpdateDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -144,19 +147,25 @@ export class AdminMembersDirectoryService {
 
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.updateMember(ds.manager, validGymId, validMemberId, {
-        name: dto.name?.trim(),
-        phone: dto.phone?.replace(/\s+/g, ''),
-        planId: dto.planId?.toLowerCase(),
-        shiftId: dto.shiftId?.toLowerCase(),
-        seatId: dto.seatId?.toLowerCase(),
-        lockerId: dto.lockerId?.toLowerCase(),
-        status: dto.status,
-        feeStatus: dto.feeStatus,
-        expiryDate: dto.expiryDate?.slice(0, 10),
-        category: dto.category?.trim(),
-        department: dto.department?.trim(),
-      });
+      const updated = await this.repository.updateMember(
+        ds.manager,
+        validGymId,
+        validMemberId,
+        {
+          name: dto.name?.trim(),
+          phone: dto.phone?.replace(/\s+/g, ''),
+          planId: dto.planId?.toLowerCase(),
+          shiftId: dto.shiftId?.toLowerCase(),
+          seatId: dto.seatId?.toLowerCase(),
+          lockerId: dto.lockerId?.toLowerCase(),
+          status: dto.status,
+          feeStatus: dto.feeStatus,
+          expiryDate: dto.expiryDate?.slice(0, 10),
+          category: dto.category?.trim(),
+          department: dto.department?.trim(),
+        },
+        validBranchId,
+      );
       if (!updated) throw new AdminMembersDirectoryNotFoundException();
       return { success: true, message: 'ADMIN.MEMBER_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
@@ -165,12 +174,13 @@ export class AdminMembersDirectoryService {
     }
   }
 
-  async deleteMember(gymId: string | undefined, memberId: string): Promise<ApiSuccess<{ deleted: boolean }>> {
+  async deleteMember(gymId: string | undefined, memberId: string, branchId?: string): Promise<ApiSuccess<{ deleted: boolean }>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validMemberId = this.assertUuid(memberId, 'memberId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const deleted = await this.repository.softDeleteMember(ds.manager, validGymId, validMemberId);
+      const deleted = await this.repository.softDeleteMember(ds.manager, validGymId, validMemberId, validBranchId);
       if (!deleted) throw new AdminMembersDirectoryNotFoundException();
       return { success: true, message: 'ADMIN.MEMBER_DELETED', data: { deleted: true }, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {

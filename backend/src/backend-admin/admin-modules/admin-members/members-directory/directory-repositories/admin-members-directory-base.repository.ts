@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_members with plan/shift/seat/locker/enquiry coordination (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { ConflictException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
@@ -45,7 +45,7 @@ export abstract class AdminMembersDirectoryRepositoryBase {
   /**
    * [Scope: TENANT_DB] Finds a single member scoped to gymId.
    */
-  async findById(manager: EntityManager, gymId: string, memberId: string): Promise<AdminMembersDirectoryDomain | null> {
+  async findById(manager: EntityManager, gymId: string, memberId: string, branchId?: string): Promise<AdminMembersDirectoryDomain | null> {
     const rows = (await manager.query(
       `SELECT id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id,
               master_user_id::text AS master_user_id, member_code, name, email, phone,
@@ -55,9 +55,9 @@ export abstract class AdminMembersDirectoryRepositoryBase {
               total_paid_minor::text AS total_paid_minor, due_fee_minor::text AS due_fee_minor,
               currency, consecutive_absent_days, created_at
        FROM public.admin_members
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
        LIMIT 1`,
-      [gymId, memberId],
+      [gymId, memberId, branchId ?? null],
     )) as AdminMemberDbRow[];
     return rows[0] ? this.mapper.toDomain(rows[0]) : null;
   }
@@ -144,30 +144,65 @@ export abstract class AdminMembersDirectoryRepositoryBase {
     if (!rows[0]) throw new InternalServerErrorException('MEMBER_INSERT_EMPTY_RESULT');
 
     if (input.seatId) {
-      await manager.query(
+      const seatRows = (await manager.query(
         `UPDATE public.admin_seats
          SET status = 'OCCUPIED', revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-         WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [input.gymId, input.seatId],
-      );
+         WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND status = 'FREE' AND deleted_at IS NULL
+         RETURNING id::text AS id`,
+        [input.gymId, input.branchId, input.seatId],
+      )) as Array<{ id: string }>;
+      if (!seatRows[0]) {
+        throw new ConflictException('MEMBERS.SEAT.UNAVAILABLE');
+      }
     }
 
     if (input.lockerId) {
-      await manager.query(
+      const lockerRows = (await manager.query(
         `UPDATE public.admin_lockers
-         SET status = 'OCCUPIED', allotted_member_id = $3::uuid, allotted_date = CURRENT_DATE,
-             expiry_date = $4::date, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-         WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [input.gymId, input.lockerId, memberId, input.expiryDate],
-      );
+         SET status = 'OCCUPIED', allotted_member_id = $4::uuid, allotted_date = CURRENT_DATE,
+             expiry_date = $5::date, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+         WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND status = 'FREE' AND allotted_member_id IS NULL AND deleted_at IS NULL
+         RETURNING id::text AS id`,
+        [input.gymId, input.branchId, input.lockerId, memberId, input.expiryDate],
+      )) as Array<{ id: string }>;
+      if (!lockerRows[0]) {
+        throw new ConflictException('MEMBERS.LOCKER.UNAVAILABLE');
+      }
     }
 
     if (input.enquiryId) {
-      await manager.query(
+      const enqRows = (await manager.query(
         `UPDATE public.admin_enquiries
-         SET status = 'CONVERTED', converted_member_id = $3::uuid, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-         WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [input.gymId, input.enquiryId, memberId],
+         SET status = 'CONVERTED', converted_member_id = $4::uuid, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+         WHERE gym_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND status <> 'CONVERTED' AND deleted_at IS NULL
+         RETURNING id::text AS id`,
+        [input.gymId, input.branchId, input.enquiryId, memberId],
+      )) as Array<{ id: string }>;
+      if (!enqRows[0]) {
+        throw new ConflictException('MEMBERS.ENQUIRY.CONVERSION_FAILED');
+      }
+    }
+
+    if (BigInt(input.totalPaidMinor) > 0n) {
+      const journalId = randomUUID();
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+          ($1::uuid, $2::uuid, $3::uuid, 'CASH_RECEIPTS', 'DEBIT', $4::bigint, $5),
+          ($6::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $4::bigint, $5)`,
+        [randomUUID(), input.gymId, journalId, String(input.totalPaidMinor), input.currency, randomUUID()],
+      );
+    }
+    if (BigInt(input.dueFeeMinor) > 0n) {
+      const journalId = randomUUID();
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+          ($1::uuid, $2::uuid, $3::uuid, 'ACCOUNTS_RECEIVABLE', 'DEBIT', $4::bigint, $5),
+          ($6::uuid, $2::uuid, $3::uuid, 'MEMBER_FEE_REVENUE', 'CREDIT', $4::bigint, $5)`,
+        [randomUUID(), input.gymId, journalId, String(input.dueFeeMinor), input.currency, randomUUID()],
       );
     }
 

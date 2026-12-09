@@ -109,10 +109,10 @@ export abstract class AdminAssetsRegisterRepositoryBase {
       currency: 'INR',
     };
   }
-  async getById(manager: EntityManager, gymId: string, id: string): Promise<AdminAssetDomain> {
+  async getById(manager: EntityManager, gymId: string, id: string, branchId?: string): Promise<AdminAssetDomain> {
     const rows = (await manager.query(
       SQL_QUERY_2,
-      [gymId, id],
+      [gymId, id, branchId ?? null],
     )) as AdminAssetSqlRow[];
     if (rows.length === 0) throw new AdminAssetsRegisterNotFoundException();
     return mapAdminAssetRowToDomain(rows[0]!);

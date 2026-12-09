@@ -41,20 +41,30 @@ export default function AdminDashboardOverviewMain() {
   const t = useTranslations('ADMIN_DASHBOARD');
   const locale = useLocale();
   const { selectedBranchId } = useAdminBranch();
-  const rawMetrics = ADMIN_DASHBOARD_BRANCH_METRICS[selectedBranchId] ?? ADMIN_DASHBOARD_BRANCH_METRICS.all;
 
   // Global Time Horizon State
   const [timeRange, setTimeRange] = useState<AdminDashboardTimeRange>('this_month');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
-  const [, setRemoteOverview] = useState<unknown>(null);
+  const [remoteOverview, setRemoteOverview] = useState<{
+    activeMembers?: number;
+    totalMembers?: number;
+    occupiedSeats?: number;
+    totalSeats?: number;
+    monthlyRevenueMinor?: string;
+  } | null>(null);
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const overviewUrl =
+    selectedBranchId && selectedBranchId !== 'all'
+      ? `${ADMIN_DASHBOARD_OVERVIEW_API.GET}?branchId=${encodeURIComponent(selectedBranchId)}`
+      : ADMIN_DASHBOARD_OVERVIEW_API.GET;
 
   useEffect(() => {
     let active = true;
-    void apiFetch<unknown>(ADMIN_DASHBOARD_OVERVIEW_API.GET, { method: 'GET' }).then((res) => {
-      if (active && res.success && res.data) {
+    void apiFetch<typeof remoteOverview>(overviewUrl, { method: 'GET' }).then((res) => {
+      if (active && res.success && res.data && typeof res.data === 'object') {
         setRemoteOverview(res.data);
       }
     }).catch(() => undefined);
@@ -64,18 +74,52 @@ export default function AdminDashboardOverviewMain() {
         clearTimeout(syncTimerRef.current);
       }
     };
-  }, [selectedBranchId]);
+  }, [overviewUrl]);
+
+  const rawMetrics = useMemo(() => {
+    const base = ADMIN_DASHBOARD_BRANCH_METRICS[selectedBranchId] ?? ADMIN_DASHBOARD_BRANCH_METRICS.all;
+    if (!remoteOverview) return base;
+    const revMajor =
+      remoteOverview.monthlyRevenueMinor !== undefined
+        ? Math.round(Number(remoteOverview.monthlyRevenueMinor) / 100)
+        : base.revenueNum;
+    const occPct =
+      remoteOverview.totalSeats && remoteOverview.totalSeats > 0
+        ? `${Math.round(((remoteOverview.occupiedSeats ?? 0) / remoteOverview.totalSeats) * 100)}%`
+        : base.occupancy;
+    return {
+      ...base,
+      members:
+        remoteOverview.activeMembers !== undefined
+          ? String(remoteOverview.activeMembers)
+          : base.members,
+      occupancy: occPct,
+      revenueNum: Number.isFinite(revMajor) ? revMajor : base.revenueNum,
+      revenue: Number.isFinite(revMajor)
+        ? formatAdminDashboardCurrency(revMajor, locale)
+        : base.revenue,
+    };
+  }, [locale, remoteOverview, selectedBranchId]);
 
   const handleSyncOverview = () => {
     if (syncTimerRef.current) {
       clearTimeout(syncTimerRef.current);
     }
     setIsSyncing(true);
-    syncTimerRef.current = setTimeout(() => {
-      syncTimerRef.current = null;
-      setIsSyncing(false);
-      toast.success(t('SYNC_SUCCESS_TOAST'), { id: 'admin-dashboard-sync-overview' });
-    }, 600);
+    void apiFetch<typeof remoteOverview>(overviewUrl, { method: 'GET' })
+      .then((res) => {
+        if (res.success && res.data && typeof res.data === 'object') {
+          setRemoteOverview(res.data);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        syncTimerRef.current = setTimeout(() => {
+          syncTimerRef.current = null;
+          setIsSyncing(false);
+          toast.success(t('SYNC_SUCCESS_TOAST'), { id: 'admin-dashboard-sync-overview' });
+        }, 250);
+      });
   };
 
   const dynamicRevenue = useMemo(() => {

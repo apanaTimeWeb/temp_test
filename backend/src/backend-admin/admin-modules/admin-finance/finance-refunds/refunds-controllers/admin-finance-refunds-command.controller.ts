@@ -5,7 +5,7 @@ import { mapAdminFinanceRefundsListToRag } from '@/backend-admin/admin-modules/a
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -29,10 +29,13 @@ export class AdminFinanceRefundsCommandController {
   @ApiOperation({ summary: 'Create a refund request' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createRefund(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminFinanceRefundCreateDto,
   ): Promise<ApiSuccess<AdminFinanceRefundDomain>> {
-    return this.service.createRefund(gymId, body);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
+    const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    return this.service.createRefund(gymId, payload);
   }
 
   @Patch(':id/status')
@@ -42,10 +45,11 @@ export class AdminFinanceRefundsCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateStatus(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminFinanceRefundStatusDto,
   ): Promise<ApiSuccess<AdminFinanceRefundDomain>> {
-    return this.service.updateStatus(gymId, id, body);
+    return this.service.updateStatus(gymId, id, body, tenantContext?.branchId, tenantContext?.actorId);
   }
 }

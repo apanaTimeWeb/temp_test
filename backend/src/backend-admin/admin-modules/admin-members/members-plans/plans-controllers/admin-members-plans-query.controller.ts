@@ -7,7 +7,7 @@ import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
-import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_MEMBERS_PLANS_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-constants/admin-members-plans.constants.js';
 import type { AdminMembersPlanDomain } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
@@ -26,7 +26,15 @@ export class AdminMembersPlansQueryController {
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_PLANS_RATE_TIER)
   @ApiOperation({ summary: 'List membership plans for tenant' })
   @ApiHeader({ name: 'x-library-id', required: true })
-  listPlans(@AdminTenantId() gymId?: string): Promise<ApiSuccess<AdminMembersPlanDomain[]>> {
-    return this.service.listPlans(gymId);
+  @ApiQuery({ name: 'format', required: false })
+  async listPlans(
+    @AdminTenantId() gymId?: string,
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminMembersPlanDomain[]> | unknown> {
+    const res = await this.service.listPlans(gymId);
+    if (format === 'rag') {
+      return mapAdminMembersPlansListToRag(res.data);
+    }
+    return res;
   }
 }

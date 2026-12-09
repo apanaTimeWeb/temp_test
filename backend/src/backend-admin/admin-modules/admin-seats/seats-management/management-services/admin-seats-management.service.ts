@@ -110,9 +110,11 @@ export class AdminSeatsManagementService {
     gymId: string | undefined,
     seatId: string,
     rawInput: unknown,
+    branchId?: string,
   ): Promise<ApiSuccess<AdminSeatsManagementDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validSeatId = this.assertUuid(seatId, 'seatId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminSeatsManagementValidationException('Invalid seat update payload');
     }
@@ -126,14 +128,20 @@ export class AdminSeatsManagementService {
 
     const ds = this.assertDb();
     try {
-      const updated = await this.writeRepository.updateSeat(ds.manager, validGymId, validSeatId, {
-        seatCode: dto.seatCode?.trim().toUpperCase(),
-        zoneLabel: (dto.zoneLabel ?? dto.floorLabel)?.trim(),
-        shiftId: dto.shiftId?.toLowerCase(),
-        status: dto.status,
-        maintenanceNote: dto.maintenanceNote?.trim(),
-        lastMaintenanceDate: dto.lastMaintenanceDate,
-      });
+      const updated = await this.writeRepository.updateSeat(
+        ds.manager,
+        validGymId,
+        validSeatId,
+        {
+          seatCode: dto.seatCode?.trim().toUpperCase(),
+          zoneLabel: (dto.zoneLabel ?? dto.floorLabel)?.trim(),
+          shiftId: dto.shiftId?.toLowerCase(),
+          status: dto.status,
+          maintenanceNote: dto.maintenanceNote?.trim(),
+          lastMaintenanceDate: dto.lastMaintenanceDate,
+        },
+        validBranchId,
+      );
       if (!updated) throw new AdminSeatsManagementNotFoundException();
       return { success: true, message: 'ADMIN.SEAT_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
@@ -143,12 +151,13 @@ export class AdminSeatsManagementService {
     }
   }
 
-  async deleteSeat(gymId: string | undefined, seatId: string): Promise<ApiSuccess<{ deleted: boolean }>> {
+  async deleteSeat(gymId: string | undefined, seatId: string, branchId?: string): Promise<ApiSuccess<{ deleted: boolean }>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validSeatId = this.assertUuid(seatId, 'seatId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const deleted = await this.writeRepository.softDeleteSeat(ds.manager, validGymId, validSeatId);
+      const deleted = await this.writeRepository.softDeleteSeat(ds.manager, validGymId, validSeatId, validBranchId);
       if (!deleted) throw new AdminSeatsManagementNotFoundException();
       return { success: true, message: 'ADMIN.SEAT_DELETED', data: { deleted: true }, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {

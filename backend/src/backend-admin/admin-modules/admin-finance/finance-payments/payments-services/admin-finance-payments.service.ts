@@ -60,8 +60,9 @@ export class AdminFinancePaymentsService {
     }
   }
 
-  async createPayment(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
+  async createPayment(gymId: string | undefined, rawInput: unknown, trustedActorId?: string): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
+    const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminFinancePaymentsValidationException('Invalid payment payload');
     const dto = plainToInstance(AdminFinancePaymentCreateDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -87,7 +88,7 @@ export class AdminFinancePaymentsService {
           currency: dto.currency ?? 'INR',
           mode: dto.mode,
           txnId: dto.txnId?.trim() ?? null,
-          receivedBy: dto.receivedBy?.trim() ?? null,
+          receivedBy: validActorId ?? dto.receivedBy?.trim() ?? null,
           remark: dto.remark?.trim() ?? null,
         });
         return { success: true, message: 'ADMIN.FINANCE_PAYMENT_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
@@ -99,14 +100,17 @@ export class AdminFinancePaymentsService {
     }
   }
 
-  async reversePayment(gymId: string | undefined, paymentId: string): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
+  async reversePayment(gymId: string | undefined, paymentId: string, branchId?: string): Promise<ApiSuccess<AdminFinancePaymentDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validId = this.assertUuid(paymentId, 'paymentId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.reversePayment(ds.manager, validGymId, validId);
-      if (!updated) throw new AdminFinancePaymentsNotFoundException();
-      return { success: true, message: 'ADMIN.FINANCE_PAYMENT_REVERSED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return await ds.transaction(async (manager) => {
+        const updated = await this.repository.reversePayment(manager, validGymId, validId, validBranchId);
+        if (!updated) throw new AdminFinancePaymentsNotFoundException();
+        return { success: true, message: 'ADMIN.FINANCE_PAYMENT_REVERSED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      });
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminFinancePaymentsTransactionFailedException();

@@ -5,7 +5,7 @@ import { mapAdminAccountingFinancialReportsListToRag } from '@/backend-admin/adm
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_ACCOUNTING_FINANCIAL_REPORTS_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/financial-reports-constants/admin-accounting-financial-reports.constants.js';
@@ -27,12 +27,16 @@ export class AdminAccountingFinancialReportsQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'startDate', required: false, description: 'YYYY-MM-DD' })
   @ApiQuery({ name: 'endDate', required: false, description: 'YYYY-MM-DD' })
-  getFinancialReport(
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  async getFinancialReport(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
-  ): Promise<ApiSuccess<AdminAccountingFinancialReportDomain>> {
-    return this.service.getFinancialReport(gymId, branchId, startDate, endDate);
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminAccountingFinancialReportDomain> | unknown> {
+    const res = await this.service.getFinancialReport(gymId, resolveAuthorizedBranchId(tenantContext, branchId), startDate, endDate);
+    return format === 'rag' ? mapAdminAccountingFinancialReportsListToRag([res.data]) : res;
   }
 }

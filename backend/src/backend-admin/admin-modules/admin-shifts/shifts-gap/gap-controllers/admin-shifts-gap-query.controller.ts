@@ -5,7 +5,7 @@ import { mapAdminShiftsGapListToRag } from '@/backend-admin/admin-modules/admin-
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_SHIFTS_GAP_RATE_TIER } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-constants/admin-shifts-gap.constants.js';
@@ -25,10 +25,18 @@ export class AdminShiftsGapQueryController {
   @ApiOperation({ summary: 'Compute seat capacity gap per shift' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
-  getShiftGaps(
+  @ApiQuery({ name: 'format', required: false })
+  async getShiftGaps(
     @AdminTenantId() gymId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
-  ): Promise<ApiSuccess<AdminShiftsGapItemDomain[]>> {
-    return this.service.getShiftGaps(gymId, branchId);
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminShiftsGapItemDomain[]> | unknown> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
+    const res = await this.service.getShiftGaps(gymId, authorizedBranchId);
+    if (format === 'rag') {
+      return mapAdminShiftsGapListToRag(res.data);
+    }
+    return res;
   }
 }

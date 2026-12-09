@@ -5,7 +5,7 @@ import { mapAdminFinanceAutoSuspendListToRag } from '@/backend-admin/admin-modul
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -27,10 +27,13 @@ export class AdminFinanceAutoSuspendCommandController {
   @ApiOperation({ summary: 'Update branch auto-suspend policy' })
   @ApiHeader({ name: 'x-library-id', required: true })
   upsertRule(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminFinanceAutoSuspendUpsertDto,
   ): Promise<ApiSuccess<AdminFinanceAutoSuspendRuleDomain>> {
-    return this.service.upsertRule(gymId, body);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
+    const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    return this.service.upsertRule(gymId, payload);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -42,9 +45,11 @@ export class AdminFinanceAutoSuspendCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'branchId', format: 'uuid' })
   executeRun(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Param('branchId') branchId: string,
   ): Promise<ApiSuccess<{ suspendedCount: number }>> {
-    return this.service.executeRun(gymId, branchId);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId) ?? branchId;
+    return this.service.executeRun(gymId, authorizedBranchId);
   }
 }

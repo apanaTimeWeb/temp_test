@@ -5,7 +5,7 @@ import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interce
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_SETTINGS_BRANCHES_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-constants/admin-settings-branches.constants.js';
@@ -33,9 +33,11 @@ export class AdminSettingsBranchesCommandController {
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsBranchResponseDto })
   upsertBranch(
     @AdminTenantId() gymId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('branchId') branchId: string,
     @Body() body: AdminSettingsBranchUpsertRequestDto,
   ): Promise<ApiSuccess<AdminSettingsBranchResponseDto>> {
-    return this.service.upsertBranch(gymId, branchId, body);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId) ?? branchId;
+    return this.service.upsertBranch(gymId, authorizedBranchId, body);
   }
 }

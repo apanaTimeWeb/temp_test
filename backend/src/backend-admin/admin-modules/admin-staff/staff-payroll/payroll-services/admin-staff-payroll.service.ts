@@ -70,12 +70,13 @@ export class AdminStaffPayrollService {
     }
   }
 
-  async getSlip(gymId: string | undefined, id: string): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
+  async getSlip(gymId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validId = this.assertUuid(id, 'id');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const slip = await this.repository.getSlipById(ds.manager, validGymId, validId);
+      const slip = await this.repository.getSlipById(ds.manager, validGymId, validId, validBranchId);
       return { success: true, message: 'ADMIN.STAFF_PAYROLL_SLIP_RETRIEVED', data: slip, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -123,8 +124,9 @@ export class AdminStaffPayrollService {
     }
   }
 
-  async disbursePayroll(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
+  async disbursePayroll(gymId: string | undefined, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminStaffPayrollValidationException('Invalid disbursal payload');
     }
@@ -134,14 +136,17 @@ export class AdminStaffPayrollService {
 
     const ds = this.assertDb();
     try {
-      const disbursed = await this.repository.disbursePayroll(
-        ds.manager,
-        validGymId,
-        dto.payrollId.toLowerCase(),
-        dto.paymentMethod,
-        dto.transactionRef?.trim() ?? null,
-      );
-      return { success: true, message: 'ADMIN.STAFF_PAYROLL_DISBURSED', data: disbursed, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return await ds.transaction(async (manager) => {
+        const disbursed = await this.repository.disbursePayroll(
+          manager,
+          validGymId,
+          dto.payrollId.toLowerCase(),
+          dto.paymentMethod,
+          dto.transactionRef?.trim() ?? null,
+          validBranchId,
+        );
+        return { success: true, message: 'ADMIN.STAFF_PAYROLL_DISBURSED', data: disbursed, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      });
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminStaffPayrollTransactionFailedException();

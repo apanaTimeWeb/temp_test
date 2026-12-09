@@ -40,9 +40,48 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
 
   useEffect(() => {
     let active = true;
-    void apiFetch<StaffSalaryRecord[]>(ADMIN_STAFF_PAYROLL_API.LIST, { method: 'GET' }).then((res) => {
+    void apiFetch<Array<StaffSalaryRecord & Record<string, unknown>>>(ADMIN_STAFF_PAYROLL_API.LIST, { method: 'GET' }).then((res) => {
       if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
-        setRecords(res.data);
+        const toInt = (val: unknown): number => {
+          const n = typeof val === 'number' ? val : typeof val === 'string' ? Number(val) : 0;
+          return Number.isFinite(n) ? Math.trunc(n) : 0;
+        };
+        const normalized: StaffSalaryRecord[] = res.data.map((raw) => {
+          const r = raw as unknown as Record<string, unknown>;
+          const bank = (r.bankDetails && typeof r.bankDetails === 'object' ? r.bankDetails : {}) as Record<string, unknown>;
+          const stats = (r.attendanceStats && typeof r.attendanceStats === 'object' ? r.attendanceStats : {}) as Record<string, unknown>;
+          return {
+            id: String(r.id ?? ''),
+            staffId: String(r.staffId ?? ''),
+            staffName: String(r.staffName ?? 'Staff Member'),
+            role: String(r.role ?? 'STAFF'),
+            branchId: String(r.branchId ?? ''),
+            branchName: String(r.branchName ?? 'Main Branch'),
+            month: String(r.month ?? r.payrollMonth ?? ''),
+            baseSalary: r.baseSalary !== undefined ? toInt(r.baseSalary) : toInt(r.baseSalaryMinor),
+            allowances: r.allowances !== undefined ? toInt(r.allowances) : toInt(r.allowancesMinor),
+            deductions: r.deductions !== undefined ? toInt(r.deductions) : toInt(r.deductionsMinor),
+            advanceSalaryDeduction:
+              r.advanceSalaryDeduction !== undefined ? toInt(r.advanceSalaryDeduction) : toInt(r.advanceDeductionMinor),
+            netPayable: r.netPayable !== undefined ? toInt(r.netPayable) : toInt(r.netPayableMinor),
+            status: (r.status as StaffSalaryRecord['status']) ?? 'PENDING',
+            disbursedAt: (r.disbursedAt ?? null) as string | null,
+            paymentMethod: (r.paymentMethod ?? null) as StaffSalaryRecord['paymentMethod'],
+            transactionRef: (r.transactionRef ?? null) as string | null,
+            bankDetails: {
+              accountNoMasked: String(bank.accountNoMasked ?? 'XXXX'),
+              ifsc: String(bank.ifsc ?? ''),
+              bankName: String(bank.bankName ?? ''),
+            },
+            attendanceStats: {
+              totalWorkingDays: toInt(stats.totalWorkingDays ?? 30),
+              presentDays: toInt(stats.presentDays ?? 0),
+              absentDays: toInt(stats.absentDays ?? 0),
+              leavesTaken: toInt(stats.leavesTaken ?? 0),
+            },
+          };
+        });
+        setRecords(normalized);
       }
     }).catch(() => undefined);
     return () => { active = false; };

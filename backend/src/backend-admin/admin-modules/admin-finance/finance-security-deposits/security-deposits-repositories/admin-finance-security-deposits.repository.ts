@@ -59,6 +59,17 @@ export class AdminFinanceSecurityDepositsRepository {
       [randomUUID(), input.gymId, input.branchId, input.memberId, String(input.depositAmountMinor), input.currency, input.collectedBy, input.collectedDate, input.seatCode],
     )) as AdminSecurityDepositDbRow[];
     if (!rows[0]) throw new InternalServerErrorException('DEPOSIT_INSERT_EMPTY_RESULT');
+    if (BigInt(input.depositAmountMinor) > 0n) {
+      const journalId = randomUUID();
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+          ($1::uuid, $2::uuid, $3::uuid, 'CASH_RECEIPTS', 'DEBIT', $4::bigint, $5),
+          ($6::uuid, $2::uuid, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'CREDIT', $4::bigint, $5)`,
+        [randomUUID(), input.gymId, journalId, String(input.depositAmountMinor), input.currency, randomUUID()],
+      );
+    }
     return this.mapper.toDomain(rows[0]);
   }
 
@@ -70,6 +81,7 @@ export class AdminFinanceSecurityDepositsRepository {
     gymId: string,
     depositId: string,
     input: { status: string; deductionAmountMinor: number; deductionReason: string | null; refundedDate: string | null },
+    branchId?: string,
   ): Promise<AdminFinanceSecurityDepositDomain | null> {
     const rows = (await manager.query(
       `UPDATE public.admin_security_deposits
@@ -79,13 +91,28 @@ export class AdminFinanceSecurityDepositsRepository {
            refunded_date = COALESCE($6::date, CURRENT_DATE),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND status = 'HELD' AND deleted_at IS NULL
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($7::uuid IS NULL OR branch_id = $7::uuid) AND status = 'HELD' AND deleted_at IS NULL
        RETURNING id::text AS id, gym_id::text AS gym_id, branch_id::text AS branch_id, member_id::text AS member_id,
                  deposit_amount_minor::text AS deposit_amount_minor, deduction_amount_minor::text AS deduction_amount_minor,
                  currency, deduction_reason, collected_by, collected_date::text AS collected_date,
                  refunded_date::text AS refunded_date, seat_code, status, created_at`,
-      [gymId, depositId, input.status, String(input.deductionAmountMinor), input.deductionReason, input.refundedDate],
+      [gymId, depositId, input.status, String(input.deductionAmountMinor), input.deductionReason, input.refundedDate, branchId ?? null],
     )) as AdminSecurityDepositDbRow[];
-    return rows[0] ? this.mapper.toDomain(rows[0]) : null;
+    if (!rows[0]) return null;
+    const settled = rows[0];
+    const totalMinor = BigInt(settled.deposit_amount_minor);
+    if (totalMinor > 0n) {
+      const journalId = randomUUID();
+      const creditAccount = input.status === 'FORFEITED' ? 'DEPOSIT_FORFEIT_INCOME' : 'CASH_RECEIPTS';
+      await manager.query(
+        `INSERT INTO public.ledger_entries
+          (id, gym_id, journal_id, account_id, direction, amount_minor_units, currency)
+         VALUES
+          ($1::uuid, $2::uuid, $3::uuid, 'SECURITY_DEPOSIT_LIABILITY', 'DEBIT', $4::bigint, $5),
+          ($6::uuid, $2::uuid, $3::uuid, $7, 'CREDIT', $4::bigint, $5)`,
+        [randomUUID(), gymId, journalId, totalMinor.toString(), settled.currency, randomUUID(), creditAccount],
+      );
+    }
+    return this.mapper.toDomain(settled);
   }
 }

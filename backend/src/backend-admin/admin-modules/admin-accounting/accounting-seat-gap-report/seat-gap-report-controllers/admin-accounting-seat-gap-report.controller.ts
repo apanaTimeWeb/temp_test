@@ -5,7 +5,7 @@ import { mapAdminAccountingSeatGapReportListToRag } from '@/backend-admin/admin-
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_ACCOUNTING_SEAT_GAP_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-constants/admin-accounting-seat-gap-report.constants.js';
@@ -27,12 +27,16 @@ export class AdminAccountingSeatGapReportQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'shift', required: false })
   @ApiQuery({ name: 'status', required: false, enum: ['all', 'vacant', 'maintenance'] })
-  getSeatGapReport(
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  async getSeatGapReport(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
     @Query('shift') shift?: string,
     @Query('status') status?: string,
-  ): Promise<ApiSuccess<AdminAccountingSeatGapSummaryDomain>> {
-    return this.service.getSeatGapReport(gymId, branchId, shift, status);
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminAccountingSeatGapSummaryDomain> | unknown> {
+    const res = await this.service.getSeatGapReport(gymId, resolveAuthorizedBranchId(tenantContext, branchId), shift, status);
+    return format === 'rag' ? mapAdminAccountingSeatGapReportListToRag([res.data]) : res;
   }
 }

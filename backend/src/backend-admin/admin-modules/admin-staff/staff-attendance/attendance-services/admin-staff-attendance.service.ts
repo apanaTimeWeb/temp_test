@@ -235,9 +235,11 @@ export class AdminStaffAttendanceService {
     gymId: string | undefined,
     id: string,
     rawInput: unknown,
+    branchId?: string,
   ): Promise<ApiSuccess<AdminStaffLeaveRequestDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validId = this.assertUuid(id, 'id');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminStaffAttendanceValidationException('Invalid leave decision payload');
     }
@@ -247,7 +249,7 @@ export class AdminStaffAttendanceService {
 
     const ds = this.assertDb();
     try {
-      const decided = await this.repository.decideLeaveRequest(ds.manager, validGymId, validId, dto.status);
+      const decided = await this.repository.decideLeaveRequest(ds.manager, validGymId, validId, dto.status, validBranchId);
       return { success: true, message: 'ADMIN.STAFF_LEAVE_DECIDED', data: decided, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

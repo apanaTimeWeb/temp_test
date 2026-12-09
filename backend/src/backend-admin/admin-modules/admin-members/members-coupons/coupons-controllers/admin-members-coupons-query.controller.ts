@@ -7,7 +7,7 @@ import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
-import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_MEMBERS_COUPONS_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-constants/admin-members-coupons.constants.js';
 import type { AdminMembersCouponDomain } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-domain/admin-members-coupons.domain.js';
@@ -26,7 +26,15 @@ export class AdminMembersCouponsQueryController {
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_COUPONS_RATE_TIER)
   @ApiOperation({ summary: 'List discount coupons for tenant' })
   @ApiHeader({ name: 'x-library-id', required: true })
-  listCoupons(@AdminTenantId() gymId?: string): Promise<ApiSuccess<AdminMembersCouponDomain[]>> {
-    return this.service.listCoupons(gymId);
+  @ApiQuery({ name: 'format', required: false })
+  async listCoupons(
+    @AdminTenantId() gymId?: string,
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminMembersCouponDomain[]> | unknown> {
+    const res = await this.service.listCoupons(gymId);
+    if (format === 'rag') {
+      return mapAdminMembersCouponsListToRag(res.data);
+    }
+    return res;
   }
 }

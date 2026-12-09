@@ -7,6 +7,7 @@ import AdminAssetsRegisterDetailModal from '@/app/frontend_admin/admin_accounts_
 import AdminAssetsRegisterKpis from '@/app/frontend_admin/admin_accounts_assets/assets_register/components/AdminAssetsRegisterKpis';
 import AdminAssetsRegisterTable from '@/app/frontend_admin/admin_accounts_assets/assets_register/components/AdminAssetsRegisterTable';
 import { ADMIN_ASSET_CATEGORIES } from '@/app/frontend_admin/admin_accounts_assets/assets_register/config/admin_assets_register.url_config';
+import { fetchAdminAssets } from '@/app/frontend_admin/admin_accounts_assets/assets_register/api/admin_assets_register.api';
 import { useAdminAssetsRegisterMutations } from '@/app/frontend_admin/admin_accounts_assets/assets_register/hooks/useAdminAssetsRegisterMutations';
 import { useAdminAssetsRegisterState } from '@/app/frontend_admin/admin_accounts_assets/assets_register/hooks/useAdminAssetsRegisterState';
 import type { AdminAssetRecord } from '@/app/frontend_admin/admin_accounts_assets/assets_register/types/AdminAssetsRegisterTypes';
@@ -35,6 +36,7 @@ export function AdminAssetsRegisterPage() {
     setCategoryFilter,
     searchQuery,
     setSearchQuery,
+    setRecords,
     availableBranches,
     isAddModalOpen,
     setIsAddModalOpen,
@@ -47,6 +49,21 @@ export function AdminAssetsRegisterPage() {
   const [activeDetailAsset, setActiveDetailAsset] = useState<AdminAssetRecord | null>(null);
   const { isSubmitting, handleCreateAsset, handleUpdateAmc } = useAdminAssetsRegisterMutations(addRecord, updateRecord);
   const { selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
+
+  useEffect(() => {
+    if (isDemo) return;
+    let active = true;
+    void fetchAdminAssets()
+      .then((liveRecords) => {
+        if (active && Array.isArray(liveRecords) && liveRecords.length > 0) {
+          setRecords(liveRecords);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [isDemo, setRecords]);
 
   useEffect(() => {
     if (isAllBranches || !selectedBranch) {

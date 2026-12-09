@@ -16,7 +16,7 @@ export class AdminMembersBlacklistRepository {
   /**
    * [Scope: TENANT_DB] Lists blacklist records for a tenant.
    */
-  async listByGymId(manager: EntityManager, gymId: string): Promise<AdminMembersBlacklistDomain[]> {
+  async listByGymId(manager: EntityManager, gymId: string, branchId?: string): Promise<AdminMembersBlacklistDomain[]> {
     const rows = (await manager.query(
       `SELECT id::text AS id, gym_id::text AS gym_id, member_id::text AS member_id, branch_id::text AS branch_id,
               student_name, phone, reason, category, ban_scope, ban_duration, blacklisted_by,
@@ -24,9 +24,9 @@ export class AdminMembersBlacklistRepository {
               incident_date::text AS incident_date, incident_location, fir_ref_no,
               revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit, incident_notes, created_at
        FROM public.admin_blacklist_entries
-       WHERE gym_id = $1::uuid AND deleted_at IS NULL
+       WHERE gym_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
        ORDER BY created_at DESC LIMIT 200`,
-      [gymId],
+      [gymId, branchId ?? null],
     )) as AdminBlacklistDbRow[];
     return rows.map((r) => this.mapper.toDomain(r));
   }
@@ -107,8 +107,8 @@ export class AdminMembersBlacklistRepository {
              locker_id = CASE WHEN $4::boolean THEN NULL ELSE locker_id END,
              revision = revision + 1,
              updated_at = CURRENT_TIMESTAMP
-         WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [input.gymId, input.memberId, input.revokedSeat, input.revokedLocker],
+         WHERE gym_id = $1::uuid AND id = $2::uuid AND ($5::uuid IS NULL OR branch_id = $5::uuid) AND deleted_at IS NULL`,
+        [input.gymId, input.memberId, input.revokedSeat, input.revokedLocker, input.branchId],
       );
     }
 
@@ -118,17 +118,17 @@ export class AdminMembersBlacklistRepository {
   /**
    * [Scope: TENANT_DB] Revokes an active blacklist ban.
    */
-  async revokeBlacklistEntry(manager: EntityManager, gymId: string, entryId: string): Promise<AdminMembersBlacklistDomain | null> {
+  async revokeBlacklistEntry(manager: EntityManager, gymId: string, entryId: string, branchId?: string): Promise<AdminMembersBlacklistDomain | null> {
     const rows = (await manager.query(
       `UPDATE public.admin_blacklist_entries
        SET status = 'REVOKED', revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-       WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+       WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
        RETURNING id::text AS id, gym_id::text AS gym_id, member_id::text AS member_id, branch_id::text AS branch_id,
                  student_name, phone, reason, category, ban_scope, ban_duration, blacklisted_by,
                  blacklisted_on::text AS blacklisted_on, previous_seat, status, ban_valid_until::text AS ban_valid_until,
                  incident_date::text AS incident_date, incident_location, fir_ref_no,
                  revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit, incident_notes, created_at`,
-      [gymId, entryId],
+      [gymId, entryId, branchId ?? null],
     )) as AdminBlacklistDbRow[];
 
     return rows[0] ? this.mapper.toDomain(rows[0]) : null;

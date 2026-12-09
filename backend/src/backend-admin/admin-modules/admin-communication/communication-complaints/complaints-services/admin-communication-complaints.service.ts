@@ -113,9 +113,11 @@ export class AdminCommunicationComplaintsService {
     gymId: string | undefined,
     id: string,
     rawInput: unknown,
+    branchId?: string,
   ): Promise<ApiSuccess<AdminCommunicationComplaintDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validId = this.assertUuid(id, 'id');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminCommunicationComplaintsValidationException('Invalid status payload');
     }
@@ -125,12 +127,18 @@ export class AdminCommunicationComplaintsService {
 
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.updateStatus(ds.manager, validGymId, validId, {
-        status: dto.status,
-        isEscalatedToHq: dto.isEscalatedToHq,
-        resolvedBy: dto.resolvedBy?.trim(),
-        resolvedNote: dto.resolvedNote?.trim(),
-      });
+      const updated = await this.repository.updateStatus(
+        ds.manager,
+        validGymId,
+        validId,
+        {
+          status: dto.status,
+          isEscalatedToHq: dto.isEscalatedToHq,
+          resolvedBy: dto.resolvedBy?.trim(),
+          resolvedNote: dto.resolvedNote?.trim(),
+        },
+        validBranchId,
+      );
       return { success: true, message: 'ADMIN.COMPLAINT_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

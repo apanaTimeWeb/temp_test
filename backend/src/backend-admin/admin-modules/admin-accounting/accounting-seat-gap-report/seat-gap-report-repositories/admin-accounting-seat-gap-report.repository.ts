@@ -48,6 +48,7 @@ export class AdminAccountingSeatGapReportRepository {
           (SELECT MAX(m.expiry_date)::text
              FROM public.admin_members m
             WHERE m.gym_id = s.gym_id
+              AND m.branch_id = s.branch_id
               AND m.seat_id = s.id
               AND m.deleted_at IS NULL),
           s.updated_at::date::text
@@ -58,6 +59,7 @@ export class AdminAccountingSeatGapReportRepository {
             (SELECT MAX(m.expiry_date)::date
                FROM public.admin_members m
               WHERE m.gym_id = s.gym_id
+                AND m.branch_id = s.branch_id
                 AND m.seat_id = s.id
                 AND m.deleted_at IS NULL),
             s.updated_at::date
@@ -66,8 +68,8 @@ export class AdminAccountingSeatGapReportRepository {
         COALESCE(sh.monthly_price_minor, 0)::text AS monthly_price_minor,
         s.status AS seat_status
       FROM public.admin_seats s
-      LEFT JOIN public.branches b ON b.id = s.branch_id AND b.deleted_at IS NULL
-      LEFT JOIN public.admin_shifts sh ON sh.id = s.shift_id AND sh.deleted_at IS NULL
+      LEFT JOIN public.branches b ON b.id = s.branch_id AND b.gym_id = s.gym_id AND b.deleted_at IS NULL
+      LEFT JOIN public.admin_shifts sh ON sh.id = s.shift_id AND sh.gym_id = s.gym_id AND sh.branch_id = s.branch_id AND sh.deleted_at IS NULL
       WHERE s.gym_id = $1::uuid
         AND s.deleted_at IS NULL
         AND s.status IN ('FREE', 'MAINTENANCE', 'BROKEN')

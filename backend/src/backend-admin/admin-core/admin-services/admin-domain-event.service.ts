@@ -1,14 +1,19 @@
-// RESPONSIBILITY: Domain event emitter & audit/analytics hook dispatcher for backend-admin (Rule 108-110).
-// FLOW: Service/Interceptor -> AdminDomainEventService -> Subscribers
-import { Injectable } from '@nestjs/common';
+// RESPONSIBILITY: Domain event emitter & durable outbox envelope dispatcher for backend-admin (Rule 8A.1, Rule 50).
+// FLOW: Service/Orchestrator -> AdminDomainEventService -> EventsOutbox / Subscribers
+import { Injectable, Optional } from '@nestjs/common';
 import { EventEmitter } from 'node:events';
 import { randomUUID } from 'node:crypto';
+import type { DataSource } from 'typeorm';
 
 export interface AdminDomainEvent {
   readonly eventId: string;
   readonly eventName: string;
+  readonly eventVersion: number;
   readonly libraryId: string;
+  readonly branchId?: string;
   readonly actorId?: string;
+  readonly aggregateId?: string;
+  readonly correlationId: string;
   readonly occurredAt: string;
   readonly payload: Readonly<Record<string, unknown>>;
 }
@@ -20,12 +25,24 @@ export interface AdminDomainEvent {
 export class AdminDomainEventService {
   private readonly emitter = new EventEmitter();
 
-  emit(eventName: string, libraryId: string, payload: Record<string, unknown>, actorId?: string): AdminDomainEvent {
+  constructor(@Optional() private readonly dataSource?: DataSource) {}
+
+  emit(
+    eventName: string,
+    libraryId: string,
+    payload: Record<string, unknown>,
+    actorId?: string,
+    options?: { readonly branchId?: string; readonly aggregateId?: string; readonly correlationId?: string },
+  ): AdminDomainEvent {
     const event: AdminDomainEvent = {
       eventId: randomUUID(),
       eventName,
+      eventVersion: 1,
       libraryId,
+      branchId: options?.branchId,
       actorId,
+      aggregateId: options?.aggregateId,
+      correlationId: options?.correlationId ?? randomUUID(),
       occurredAt: new Date().toISOString(),
       payload,
     };

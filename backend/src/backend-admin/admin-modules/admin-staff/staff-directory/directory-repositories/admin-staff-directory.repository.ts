@@ -34,6 +34,7 @@ export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepository
       baseSalaryMinor?: string;
       bankDetails?: AdminStaffBankDetailsDomain;
     },
+    authorizedBranchId?: string,
   ): Promise<AdminStaffDirectoryDomain> {
     if (patch.branchId) {
       const branchCheck = (await manager.query(
@@ -77,8 +78,10 @@ export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepository
       sets.push(`bank_details = $${params.length}::jsonb`);
     }
 
+    params.push(authorizedBranchId ?? null);
+    const branchPred = `$${params.length}::uuid`;
     const rows = (await manager.query(
-      `UPDATE public.admin_staff SET ${sets.join(', ')} WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL RETURNING *`,
+      `UPDATE public.admin_staff SET ${sets.join(', ')} WHERE gym_id = $1::uuid AND id = $2::uuid AND (${branchPred} IS NULL OR branch_id = ${branchPred}) AND deleted_at IS NULL RETURNING *`,
       params,
     )) as AdminStaffSqlRow[];
     if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();
@@ -86,11 +89,11 @@ export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepository
   }
 
 
-  async softDeleteStaff(manager: EntityManager, gymId: string, id: string): Promise<{ id: string }> {
+  async softDeleteStaff(manager: EntityManager, gymId: string, id: string, branchId?: string): Promise<{ id: string }> {
     const rows = (await manager.query(
       `UPDATE public.admin_staff SET deleted_at = NOW(), status = 'DEACTIVATED', updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL RETURNING id`,
-      [gymId, id],
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL RETURNING id`,
+      [gymId, id, branchId ?? null],
     )) as Array<{ id: string }>;
     if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();
     return { id: rows[0]!.id };

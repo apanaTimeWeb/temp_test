@@ -5,7 +5,7 @@ import { mapAdminFinanceSecurityDepositsListToRag } from '@/backend-admin/admin-
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -30,10 +30,14 @@ export class AdminFinanceSecurityDepositsQueryController {
   @ApiOperation({ summary: 'List member security deposits' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
-  listDeposits(
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  async listDeposits(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
-  ): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain[]>> {
-    return this.service.listDeposits(gymId, branchId);
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain[]> | unknown> {
+    const res = await this.service.listDeposits(gymId, resolveAuthorizedBranchId(tenantContext, branchId));
+    return format === 'rag' ? mapAdminFinanceSecurityDepositsListToRag(res.data) : res;
   }
 }

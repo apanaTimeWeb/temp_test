@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminSeatMatrixSeatMatrixPage component owned by admin_seat_matrix; responsibility folder: admin_seat_matrix_components_views.
 
+import { updateAdminSeatMatrixStatus } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/api/admin_seats_matrix_api';
 import { ADMIN_SEAT_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/api/admin_seats_matrix.query_keys';
 import AdminSeatsMatrixBulkGenerateModal from '@/app/frontend_admin/admin_seats_shifts_lockers/seats_matrix/components/AdminSeatsMatrixBulkGenerateModal';
 import {
@@ -133,6 +134,9 @@ export function AdminSeatMatrixSeatMatrixPage() {
       validFrom: format(new Date(), 'yyyy-MM-dd'),
       expiry: input.expiry,
     });
+    if (selectedSeat.uuid && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(selectedSeat.uuid)) {
+      void updateAdminSeatMatrixStatus(selectedSeat.uuid, 'OCCUPIED').catch(() => undefined);
+    }
     toast.success(`Seat S-${selectedSeat.id} successfully allocated to ${studentName}`, { id: 'admin-seat-matrix-allocate' });
     setSelectedSeat(null);
   };
@@ -151,6 +155,9 @@ export function AdminSeatMatrixSeatMatrixPage() {
       validFrom: undefined,
       expiry: undefined,
     });
+    if (selectedSeat.uuid && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(selectedSeat.uuid)) {
+      void updateAdminSeatMatrixStatus(selectedSeat.uuid, 'FREE').catch(() => undefined);
+    }
     toast.success(`Seat S-${selectedSeat.id} vacated and marked available`, { id: 'admin-seat-matrix-vacate' });
     setSelectedSeat(null);
   };
@@ -162,6 +169,12 @@ export function AdminSeatMatrixSeatMatrixPage() {
       status: targetStatus,
       student: targetStatus === 'free' ? undefined : selectedSeat.student,
     });
+    if (selectedSeat.uuid && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(selectedSeat.uuid)) {
+      void updateAdminSeatMatrixStatus(
+        selectedSeat.uuid,
+        targetStatus === 'maintenance' ? 'MAINTENANCE' : 'FREE',
+      ).catch(() => undefined);
+    }
     if (targetStatus === 'maintenance') {
       toast.info(`Seat S-${selectedSeat.id} marked as under maintenance`, { id: 'admin-seat-matrix-maint' });
     } else {

@@ -79,20 +79,34 @@ export class AdminAccountingDailySettlementCreateDto {
 }
 
 export class AdminAccountingDailySettlementVerifyDto {
-  @ApiProperty({ enum: ['APPROVED', 'DISCREPANCY_FLAGGED'] })
+  @ApiPropertyOptional({ enum: ['APPROVED', 'DISCREPANCY_FLAGGED'] })
+  @IsOptional()
   @IsIn(['APPROVED', 'DISCREPANCY_FLAGGED'])
-  declare status: 'APPROVED' | 'DISCREPANCY_FLAGGED';
+  declare status?: 'APPROVED' | 'DISCREPANCY_FLAGGED';
 
   @ApiPropertyOptional({ enum: ['DEDUCT_SALARY', 'CARRY_FORWARD', 'IMMEDIATE_DEPOSIT', 'WRITE_OFF'] })
   @IsOptional()
   @IsIn(['DEDUCT_SALARY', 'CARRY_FORWARD', 'IMMEDIATE_DEPOSIT', 'WRITE_OFF'])
   declare resolutionAction?: 'DEDUCT_SALARY' | 'CARRY_FORWARD' | 'IMMEDIATE_DEPOSIT' | 'WRITE_OFF';
 
-  @ApiProperty({ maxLength: 120 })
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
   @IsString()
   @MinLength(2)
   @MaxLength(120)
-  declare approvedBy: string;
+  declare approvedBy?: string;
+
+  @ApiPropertyOptional({ minimum: 0 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  declare verifiedCashAmount?: number;
+
+  @ApiPropertyOptional({ maxLength: 500 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  declare discrepancyReason?: string;
 
   @ApiPropertyOptional()
   @IsOptional()

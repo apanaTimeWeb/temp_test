@@ -58,8 +58,9 @@ export class AdminFinanceSecurityDepositsService {
     }
   }
 
-  async createDeposit(gymId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
+  async createDeposit(gymId: string | undefined, rawInput: unknown, trustedActorId?: string): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
+    const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminFinanceDepositsValidationException('Invalid deposit payload');
     const dto = plainToInstance(AdminFinanceSecurityDepositCreateDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -76,7 +77,7 @@ export class AdminFinanceSecurityDepositsService {
           memberId: dto.memberId.toLowerCase(),
           depositAmountMinor: dto.depositAmountMinor,
           currency: dto.currency ?? 'INR',
-          collectedBy: dto.collectedBy.trim(),
+          collectedBy: validActorId ?? dto.collectedBy.trim(),
           collectedDate: dto.collectedDate.slice(0, 10),
           seatCode: dto.seatCode?.trim() ?? null,
         });
@@ -88,9 +89,10 @@ export class AdminFinanceSecurityDepositsService {
     }
   }
 
-  async settleDeposit(gymId: string | undefined, depositId: string, rawInput: unknown): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
+  async settleDeposit(gymId: string | undefined, depositId: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validId = this.assertUuid(depositId, 'depositId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminFinanceDepositsValidationException('Invalid settle payload');
     const dto = plainToInstance(AdminFinanceSecurityDepositSettleDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -98,14 +100,22 @@ export class AdminFinanceSecurityDepositsService {
 
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.settleDeposit(ds.manager, validGymId, validId, {
-        status: dto.status,
-        deductionAmountMinor: dto.deductionAmountMinor ?? 0,
-        deductionReason: dto.deductionReason?.trim() ?? null,
-        refundedDate: dto.refundedDate?.slice(0, 10) ?? null,
+      return await ds.transaction(async (manager) => {
+        const updated = await this.repository.settleDeposit(
+          manager,
+          validGymId,
+          validId,
+          {
+            status: dto.status,
+            deductionAmountMinor: dto.deductionAmountMinor ?? 0,
+            deductionReason: dto.deductionReason?.trim() ?? null,
+            refundedDate: dto.refundedDate?.slice(0, 10) ?? null,
+          },
+          validBranchId,
+        );
+        if (!updated) throw new AdminFinanceDepositsNotFoundException();
+        return { success: true, message: 'ADMIN.FINANCE_DEPOSIT_SETTLED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
       });
-      if (!updated) throw new AdminFinanceDepositsNotFoundException();
-      return { success: true, message: 'ADMIN.FINANCE_DEPOSIT_SETTLED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminFinanceDepositsTransactionFailedException();

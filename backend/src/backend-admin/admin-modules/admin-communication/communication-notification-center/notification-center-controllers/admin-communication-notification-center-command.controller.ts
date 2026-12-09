@@ -5,7 +5,7 @@ import { mapAdminCommunicationNotificationCenterListToRag } from '@/backend-admi
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -30,9 +30,12 @@ export class AdminCommunicationNotificationCenterCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   createNotification(
     @AdminTenantId() gymId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminCommunicationNotificationCreateDto,
   ): Promise<ApiSuccess<AdminCommunicationNotificationDomain>> {
-    return this.service.createNotification(gymId, body);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
+    const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    return this.service.createNotification(gymId, scopedBody);
   }
 
   @Patch('mark-all-read')
@@ -43,9 +46,11 @@ export class AdminCommunicationNotificationCenterCommandController {
   @ApiQuery({ name: 'branchId', required: false })
   markAllRead(
     @AdminTenantId() gymId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<{ updatedCount: number }>> {
-    return this.service.markAllRead(gymId, branchId);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
+    return this.service.markAllRead(gymId, authorizedBranchId);
   }
 
   @Patch(':id/read')
@@ -56,8 +61,9 @@ export class AdminCommunicationNotificationCenterCommandController {
   @ApiParam({ name: 'id', format: 'uuid' })
   markRead(
     @AdminTenantId() gymId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminCommunicationNotificationDomain>> {
-    return this.service.markRead(gymId, id);
+    return this.service.markRead(gymId, id, tenantContext?.branchId);
   }
 }

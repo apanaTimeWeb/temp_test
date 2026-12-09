@@ -5,7 +5,7 @@ import { mapAdminMembersEnquiriesListToRag } from '@/backend-admin/admin-modules
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -34,11 +34,15 @@ export class AdminMembersEnquiriesQueryController {
   @ApiOperation({ summary: 'List member enquiries' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
-  listEnquiries(
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  async listEnquiries(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() gymId?: string,
     @Query('branchId') branchId?: string,
-  ): Promise<ApiSuccess<AdminMembersEnquiryDomain[]>> {
-    return this.service.listEnquiries(gymId, branchId);
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminMembersEnquiryDomain[]> | unknown> {
+    const res = await this.service.listEnquiries(gymId, resolveAuthorizedBranchId(tenantContext, branchId));
+    return format === 'rag' ? mapAdminMembersEnquiriesListToRag(res.data) : res;
   }
 
   @Get(':id')
@@ -48,9 +52,10 @@ export class AdminMembersEnquiriesQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   getEnquiry(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<AdminMembersEnquiryDomain>> {
-    return this.service.getEnquiry(gymId, id);
+    return this.service.getEnquiry(gymId, id, tenantContext?.branchId);
   }
 }

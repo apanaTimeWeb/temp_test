@@ -1,4 +1,5 @@
-// RESPONSIBILITY: JWT authentication guard & TenantContext hydration for backend-admin (Rule 0G, Rule 39, Rule 83).
+// RESPONSIBILITY: Fail-closed JWT authentication guard & TenantContext hydration for backend-admin (Rule 0G, Rule 39, Rule 83).
+// FLOW: HTTP Request -> AdminCoreJwtAuthGuard -> Actor/Session/Tenant verification -> request.tenantContext
 import {
   ForbiddenException,
   Injectable,
@@ -8,7 +9,8 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import type { DataSource } from 'typeorm';
 import type { AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { uuid } from '@/core/database/database-policy.js';
 import { parseBearer } from '@/core/http/services/core-platform-request.service.js';
@@ -16,6 +18,8 @@ import { parseBearer } from '@/core/http/services/core-platform-request.service.
 interface VerifiedJwtPayload {
   sub?: unknown;
   actorId?: unknown;
+  sessionId?: unknown;
+  sid?: unknown;
   libraryId?: unknown;
   tenantId?: unknown;
   branchId?: unknown;
@@ -25,25 +29,40 @@ interface VerifiedJwtPayload {
 }
 
 @Injectable()
-export class JwtAuthGuard implements CanActivate {
-  constructor(@Optional() private readonly configService?: ConfigService) {}
+export class AdminCoreJwtAuthGuard implements CanActivate {
+  constructor(
+    @Optional() private readonly configService?: ConfigService,
+    @Optional() private readonly dataSource?: DataSource,
+  ) {}
 
   private verifyAndDecode(token: string, secret?: string): VerifiedJwtPayload {
+    if (!secret || secret.trim().length === 0) {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
+    }
     const parts = token.split('.');
     if (parts.length !== 3) {
       throw new UnauthorizedException('AUTH.TOKEN.INVALID');
     }
     const [headerB64, payloadB64, sigB64] = parts;
-    if (secret) {
-      const expected = createHmac('sha256', secret)
-        .update(`${headerB64}.${payloadB64}`)
-        .digest('base64url');
-      const actualBuf = Buffer.from(sigB64);
-      const expectedBuf = Buffer.from(expected);
-      if (actualBuf.length !== expectedBuf.length || !timingSafeEqual(actualBuf, expectedBuf)) {
-        throw new UnauthorizedException('AUTH.TOKEN.INVALID');
-      }
+    let header: { alg?: unknown; typ?: unknown };
+    try {
+      header = JSON.parse(Buffer.from(headerB64, 'base64url').toString('utf8')) as { alg?: unknown; typ?: unknown };
+    } catch {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
     }
+    if (header.alg !== 'HS256') {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
+    }
+
+    const expected = createHmac('sha256', secret)
+      .update(`${headerB64}.${payloadB64}`)
+      .digest('base64url');
+    const actualBuf = Buffer.from(sigB64);
+    const expectedBuf = Buffer.from(expected);
+    if (actualBuf.length !== expectedBuf.length || !timingSafeEqual(actualBuf, expectedBuf)) {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
+    }
+
     try {
       return JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as VerifiedJwtPayload;
     } catch {
@@ -51,7 +70,7 @@ export class JwtAuthGuard implements CanActivate {
     }
   }
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<{
       headers?: Record<string, string | string[] | undefined>;
       user?: Record<string, unknown>;
@@ -65,8 +84,9 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('AUTH.TOKEN.MISSING');
     }
 
-    const payload = this.verifyAndDecode(token, this.configService?.get<string>('JWT_SECRET'));
-    if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
+    const secret = this.configService?.get<string>('JWT_SECRET') ?? process.env.JWT_SECRET;
+    const payload = this.verifyAndDecode(token, secret);
+    if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp * 1000 <= Date.now()) {
       throw new UnauthorizedException('AUTH.TOKEN.EXPIRED');
     }
 
@@ -75,10 +95,37 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('AUTH.TENANT_CONTEXT.MISSING');
     }
 
+    const actorId = typeof payload.sub === 'string' ? payload.sub : typeof payload.actorId === 'string' ? payload.actorId : undefined;
+    if (!uuid(actorId)) {
+      throw new UnauthorizedException('AUTH.ACTOR.MISSING');
+    }
+
+    const branchId = typeof payload.branchId === 'string' ? payload.branchId : undefined;
+    if (branchId !== undefined && !uuid(branchId)) {
+      throw new UnauthorizedException('AUTH.BRANCH_CONTEXT.INVALID');
+    }
+
     const headerTenantRaw = request?.headers?.['x-library-id'];
     const headerTenant = Array.isArray(headerTenantRaw) ? headerTenantRaw[0] : headerTenantRaw;
     if (typeof headerTenant === 'string' && headerTenant.length > 0 && headerTenant !== libraryIdRaw) {
       throw new ForbiddenException('AUTH.TENANT_CONTEXT.MISMATCH');
+    }
+
+    if (this.dataSource?.isInitialized) {
+      const actors = (await this.dataSource.query(
+        'SELECT id FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1',
+        [actorId],
+      )) as { id: string }[];
+      if (actors.length === 0) {
+        throw new UnauthorizedException('AUTH.ACTOR.INVALID');
+      }
+      const libs = (await this.dataSource.query(
+        "SELECT id FROM public.libraries WHERE id = $1::uuid AND deleted_at IS NULL AND status <> 'SUSPENDED' LIMIT 1",
+        [libraryIdRaw],
+      )) as { id: string }[];
+      if (libs.length === 0) {
+        throw new ForbiddenException('AUTH.TENANT_CONTEXT.FORBIDDEN');
+      }
     }
 
     const roles: string[] = Array.isArray(payload.roles)
@@ -87,11 +134,13 @@ export class JwtAuthGuard implements CanActivate {
         ? [payload.role]
         : [];
 
-    const actorId = typeof payload.sub === 'string' ? payload.sub : typeof payload.actorId === 'string' ? payload.actorId : undefined;
-    const branchId = typeof payload.branchId === 'string' ? payload.branchId : undefined;
+    const reqIdRaw = request?.headers?.['x-request-id'];
+    const requestId = (Array.isArray(reqIdRaw) ? reqIdRaw[0] : reqIdRaw) || randomUUID();
 
-    request.user = { ...payload, actorId, libraryId: libraryIdRaw, branchId, roles };
+    request.user = { ...payload, actorId, libraryId: libraryIdRaw, branchId, roles, requestId };
     request.tenantContext = { libraryId: libraryIdRaw, actorId, branchId, roles };
     return true;
   }
 }
+
+export { AdminCoreJwtAuthGuard as JwtAuthGuard };

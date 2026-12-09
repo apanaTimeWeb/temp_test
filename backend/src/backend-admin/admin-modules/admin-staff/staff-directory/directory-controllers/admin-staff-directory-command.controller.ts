@@ -5,7 +5,7 @@ import { mapAdminStaffDirectoryListToRag } from '@/backend-admin/admin-modules/a
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -32,10 +32,13 @@ export class AdminStaffDirectoryCommandController {
   @ApiOperation({ summary: 'Create a staff / branch manager profile' })
   @ApiHeader({ name: 'x-library-id', required: true })
   createStaff(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Body() body: AdminStaffDirectoryCreateDto,
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
-    return this.service.createStaff(gymId, body);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
+    const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    return this.service.createStaff(gymId, payload);
   }
 
   @Patch(':id')
@@ -45,11 +48,14 @@ export class AdminStaffDirectoryCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   updateStaff(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminStaffDirectoryUpdateDto,
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
-    return this.service.updateStaff(gymId, id, body);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
+    const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    return this.service.updateStaff(gymId, id, payload, tenantContext?.branchId);
   }
 
   @Delete(':id')
@@ -59,9 +65,10 @@ export class AdminStaffDirectoryCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   deleteStaff(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() gymId: string | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ id: string }>> {
-    return this.service.deleteStaff(gymId, id);
+    return this.service.deleteStaff(gymId, id, tenantContext?.branchId);
   }
 }

@@ -111,9 +111,11 @@ export class AdminShiftsManagementService {
     gymId: string | undefined,
     shiftId: string,
     rawInput: unknown,
+    branchId?: string,
   ): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validShiftId = this.assertUuid(shiftId, 'shiftId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminShiftsManagementValidationException('Invalid shift update payload');
     }
@@ -127,14 +129,20 @@ export class AdminShiftsManagementService {
 
     const ds = this.assertDb();
     try {
-      const updated = await this.writeRepository.updateShift(ds.manager, validGymId, validShiftId, {
-        name: dto.name?.trim(),
-        startTime: dto.startTime,
-        endTime: dto.endTime,
-        monthlyFeeMinor: dto.monthlyFeeMinor,
-        capacity: dto.capacity,
-        status: dto.status,
-      });
+      const updated = await this.writeRepository.updateShift(
+        ds.manager,
+        validGymId,
+        validShiftId,
+        {
+          name: dto.name?.trim(),
+          startTime: dto.startTime,
+          endTime: dto.endTime,
+          monthlyFeeMinor: dto.monthlyFeeMinor,
+          capacity: dto.capacity,
+          status: dto.status,
+        },
+        validBranchId,
+      );
       if (!updated) throw new AdminShiftsManagementNotFoundException();
       return { success: true, message: 'ADMIN.SHIFT_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
@@ -144,12 +152,13 @@ export class AdminShiftsManagementService {
     }
   }
 
-  async deleteShift(gymId: string | undefined, shiftId: string): Promise<ApiSuccess<{ deleted: boolean }>> {
+  async deleteShift(gymId: string | undefined, shiftId: string, branchId?: string): Promise<ApiSuccess<{ deleted: boolean }>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validShiftId = this.assertUuid(shiftId, 'shiftId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const deleted = await this.writeRepository.softDeleteShift(ds.manager, validGymId, validShiftId);
+      const deleted = await this.writeRepository.softDeleteShift(ds.manager, validGymId, validShiftId, validBranchId);
       if (!deleted) throw new AdminShiftsManagementNotFoundException();
       return { success: true, message: 'ADMIN.SHIFT_DELETED', data: { deleted: true }, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {

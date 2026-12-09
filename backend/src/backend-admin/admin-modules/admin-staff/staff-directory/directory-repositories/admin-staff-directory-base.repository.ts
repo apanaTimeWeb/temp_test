@@ -51,13 +51,13 @@ export abstract class AdminStaffDirectoryRepositoryBase {
   }
 
 
-  async getById(manager: EntityManager, gymId: string, id: string): Promise<AdminStaffDirectoryDomain> {
+  async getById(manager: EntityManager, gymId: string, id: string, branchId?: string): Promise<AdminStaffDirectoryDomain> {
     const rows = (await manager.query(
       `SELECT s.*, b.name AS branch_name
          FROM public.admin_staff s
          LEFT JOIN public.branches b ON b.id = s.branch_id AND b.deleted_at IS NULL
-        WHERE s.gym_id = $1::uuid AND s.id = $2::uuid AND s.deleted_at IS NULL`,
-      [gymId, id],
+        WHERE s.gym_id = $1::uuid AND s.id = $2::uuid AND ($3::uuid IS NULL OR s.branch_id = $3::uuid) AND s.deleted_at IS NULL`,
+      [gymId, id, branchId ?? null],
     )) as AdminStaffSqlRow[];
     if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();
     return mapAdminStaffRowToDomain(rows[0]!);

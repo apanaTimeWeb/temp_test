@@ -5,7 +5,7 @@ import { mapAdminShiftsManagementListToRag } from '@/backend-admin/admin-modules
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_SHIFTS_MANAGEMENT_RATE_TIER } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-constants/admin-shifts-management.constants.js';
@@ -25,10 +25,18 @@ export class AdminShiftsManagementQueryController {
   @ApiOperation({ summary: 'List shifts for tenant/branch' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
-  listShifts(
+  @ApiQuery({ name: 'format', required: false })
+  async listShifts(
     @AdminTenantId() gymId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
-  ): Promise<ApiSuccess<AdminShiftsManagementDomain[]>> {
-    return this.service.listShifts(gymId, branchId);
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminShiftsManagementDomain[]> | unknown> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
+    const res = await this.service.listShifts(gymId, authorizedBranchId);
+    if (format === 'rag') {
+      return mapAdminShiftsManagementListToRag(res.data);
+    }
+    return res;
   }
 }

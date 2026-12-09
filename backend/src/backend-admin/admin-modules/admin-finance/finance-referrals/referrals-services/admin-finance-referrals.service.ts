@@ -70,15 +70,17 @@ export class AdminFinanceReferralsService {
 
     const ds = this.assertDb();
     try {
-      const created = await this.repository.createReferral(ds.manager, {
-        gymId: validGymId,
-        branchId: dto.branchId.toLowerCase(),
-        referrerMemberId: dto.referrerMemberId.toLowerCase(),
-        referredMemberNames: dto.referredMemberNames ?? [],
-        bonusEarnedMinor: dto.bonusEarnedMinor,
-        currency: dto.currency ?? 'INR',
+      return await ds.transaction(async (manager) => {
+        const created = await this.repository.createReferral(manager, {
+          gymId: validGymId,
+          branchId: dto.branchId.toLowerCase(),
+          referrerMemberId: dto.referrerMemberId.toLowerCase(),
+          referredMemberNames: dto.referredMemberNames ?? [],
+          bonusEarnedMinor: dto.bonusEarnedMinor,
+          currency: dto.currency ?? 'INR',
+        });
+        return { success: true, message: 'ADMIN.FINANCE_REFERRAL_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
       });
-      return { success: true, message: 'ADMIN.FINANCE_REFERRAL_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminFinanceReferralsTransactionFailedException();
@@ -89,9 +91,13 @@ export class AdminFinanceReferralsService {
     gymId: string | undefined,
     referralId: string,
     rawInput: unknown,
+    branchId?: string,
+    trustedActorId?: string,
   ): Promise<ApiSuccess<AdminFinanceReferralVoucherDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validReferralId = this.assertUuid(referralId, 'referralId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
     if (!rawInput || typeof rawInput !== 'object') throw new AdminFinanceReferralsValidationException('Invalid voucher payload');
     const dto = plainToInstance(AdminFinanceReferralVoucherCreateDto, rawInput);
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
@@ -100,13 +106,19 @@ export class AdminFinanceReferralsService {
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const voucher = await this.repository.issueVoucher(manager, validGymId, validReferralId, {
-          amountMinor: dto.amountMinor,
-          mode: dto.mode ?? 'FEE_ADJUSTMENT',
-          utrReference: dto.utrReference?.trim() ?? null,
-          authorizedBy: dto.authorizedBy?.trim() || 'Admin',
-          notes: dto.notes?.trim() ?? null,
-        });
+        const voucher = await this.repository.issueVoucher(
+          manager,
+          validGymId,
+          validReferralId,
+          {
+            amountMinor: dto.amountMinor,
+            mode: dto.mode ?? 'FEE_ADJUSTMENT',
+            utrReference: dto.utrReference?.trim() ?? null,
+            authorizedBy: validActorId ?? (dto.authorizedBy?.trim() || 'Admin'),
+            notes: dto.notes?.trim() ?? null,
+          },
+          validBranchId,
+        );
         if (!voucher) throw new AdminFinanceReferralsConflictException('Insufficient referral balance or referral not found');
         return { success: true, message: 'ADMIN.FINANCE_VOUCHER_ISSUED', data: voucher, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
       });

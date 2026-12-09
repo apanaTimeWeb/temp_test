@@ -28,7 +28,7 @@ export class AdminCommunicationNoticesRepository {
     let sql = `
       SELECT n.*, b.name AS branch_name
         FROM public.admin_notices n
-        LEFT JOIN public.branches b ON b.id = n.branch_id AND b.deleted_at IS NULL
+        LEFT JOIN public.branches b ON b.id = n.branch_id AND b.gym_id = n.gym_id AND b.deleted_at IS NULL
        WHERE n.gym_id = $1::uuid AND n.deleted_at IS NULL
     `;
     if (branchId) {
@@ -88,11 +88,11 @@ export class AdminCommunicationNoticesRepository {
     return mapAdminNoticeRow(rows[0]!);
   }
 
-  async softDeleteNotice(manager: EntityManager, gymId: string, id: string): Promise<{ id: string }> {
+  async softDeleteNotice(manager: EntityManager, gymId: string, id: string, branchId?: string): Promise<{ id: string }> {
     const rows = (await manager.query(
       `UPDATE public.admin_notices SET deleted_at = NOW(), updated_at = NOW()
-        WHERE gym_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL RETURNING id`,
-      [gymId, id],
+        WHERE gym_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL RETURNING id`,
+      [gymId, id, branchId ?? null],
     )) as Array<{ id: string }>;
     if (rows.length === 0) throw new AdminCommunicationNoticesNotFoundException();
     return { id: rows[0]!.id };

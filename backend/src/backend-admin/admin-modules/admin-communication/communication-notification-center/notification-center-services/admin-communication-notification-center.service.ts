@@ -104,12 +104,13 @@ export class AdminCommunicationNotificationCenterService {
     }
   }
 
-  async markRead(gymId: string | undefined, id: string): Promise<ApiSuccess<AdminCommunicationNotificationDomain>> {
+  async markRead(gymId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<AdminCommunicationNotificationDomain>> {
     const validGymId = this.assertUuid(gymId, 'gymId');
     const validId = this.assertUuid(id, 'id');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.markRead(ds.manager, validGymId, validId);
+      const updated = await this.repository.markRead(ds.manager, validGymId, validId, validBranchId);
       return { success: true, message: 'ADMIN.NOTIFICATION_MARKED_READ', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

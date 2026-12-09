@@ -5,7 +5,7 @@ import { mapAdminAssetsRegisterListToRag } from '@/backend-admin/admin-modules/a
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
-import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
+import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -37,14 +37,22 @@ export class AdminAssetsRegisterQueryController {
   @ApiQuery({ name: 'category', required: false })
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'amcStatus', required: false })
-  listAssets(
+  @ApiQuery({ name: 'format', required: false })
+  async listAssets(
     @AdminTenantId() gymId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
     @Query('category') category?: string,
     @Query('status') status?: string,
     @Query('amcStatus') amcStatus?: string,
-  ): Promise<ApiSuccess<AdminAssetDomain[]>> {
-    return this.service.listAssets(gymId, branchId, category, status, amcStatus);
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminAssetDomain[]> | unknown> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
+    const res = await this.service.listAssets(gymId, authorizedBranchId, category, status, amcStatus);
+    if (format === 'rag') {
+      return mapAdminAssetsRegisterListToRag(res.data);
+    }
+    return res;
   }
 
   @Get('kpis')
@@ -55,9 +63,11 @@ export class AdminAssetsRegisterQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   getKpis(
     @AdminTenantId() gymId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Query('branchId') branchId?: string,
   ): Promise<ApiSuccess<AdminAssetsRegisterKpisDomain>> {
-    return this.service.getKpis(gymId, branchId);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
+    return this.service.getKpis(gymId, authorizedBranchId);
   }
 
   @Get(':id')
@@ -66,10 +76,17 @@ export class AdminAssetsRegisterQueryController {
   @ApiOperation({ summary: 'Get single asset details' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
-  getAssetById(
+  @ApiQuery({ name: 'format', required: false })
+  async getAssetById(
     @AdminTenantId() gymId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
-  ): Promise<ApiSuccess<AdminAssetDomain>> {
-    return this.service.getAssetById(gymId, id);
+    @Query('format') format?: string,
+  ): Promise<ApiSuccess<AdminAssetDomain> | unknown> {
+    const res = await this.service.getAssetById(gymId, id, tenantContext?.branchId);
+    if (format === 'rag') {
+      return mapAdminAssetsRegisterListToRag([res.data]);
+    }
+    return res;
   }
 }
