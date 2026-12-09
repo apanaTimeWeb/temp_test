@@ -112,7 +112,7 @@ export function ManagerAttendanceAbsenteeDetailsModal({
         >
           <div className="flex items-center gap-2.5">
             {absentee.excused ? (
-              <CheckCircle2 size={20} className="shrink-0 text-blue-400" />
+              <CheckCircle2 size={20} className="shrink-0 text-blue-600 dark:text-blue-400" />
             ) : (
               <AlertTriangle size={20} className="shrink-0" />
             )}
@@ -149,23 +149,23 @@ export function ManagerAttendanceAbsenteeDetailsModal({
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
             <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
-              <ShieldCheck size={12} className="text-emerald-400" /> Parent Alert Status
+              <ShieldCheck size={12} className="text-emerald-600 dark:text-emerald-400" /> Parent Alert Status
             </span>
-            <p className={`font-semibold ${absentee.notified ? 'text-emerald-400' : 'text-amber-400'}`}>
+            <p className={`font-semibold ${absentee.notified ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
               {absentee.notified ? 'Previously Notified' : 'Pending WhatsApp Alert'}
             </p>
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
             <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
-              <Phone size={12} className="text-indigo-400" /> Parent Contact
+              <Phone size={12} className="text-indigo-600 dark:text-indigo-400" /> Parent Contact
             </span>
             <span className="font-semibold font-mono text-primary">{absentee.parentPhone || '—'}</span>
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
             <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
-              <Mail size={12} className="text-sky-400" /> Registered Email
+              <Mail size={12} className="text-sky-600 dark:text-sky-400" /> Registered Email
             </span>
             <p className="font-semibold text-primary truncate" title={absentee.parentEmail}>
               {absentee.parentEmail || '—'}

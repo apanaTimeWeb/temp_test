@@ -118,10 +118,10 @@ export function ManagerCommunicationComplaintsViewModal({
             </div>
 
             <div className="flex items-center gap-2 min-w-0">
-              <Armchair size={14} className="text-amber-400 shrink-0" />
+              <Armchair size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
               <div className="min-w-0">
-                <span className="text-[10px] text-amber-300 font-semibold block">Seat / Location</span>
-                <p className="font-mono font-bold text-amber-300 truncate text-xs">{locationTag}</p>
+                <span className="text-[10px] text-amber-700 dark:text-amber-300 font-semibold block">Seat / Location</span>
+                <p className="font-mono font-bold text-amber-700 dark:text-amber-300 truncate text-xs">{locationTag}</p>
               </div>
             </div>
 
@@ -147,11 +147,11 @@ export function ManagerCommunicationComplaintsViewModal({
           {/* Resolution Card if resolved */}
           {viewItem.resolvedNote && (
             <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
-              <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-xs">
+              <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold text-xs">
                 <CheckCircle2 size={13} />
                 <span>{tManagerUi('resolution')}</span>
               </div>
-              <p className="text-xs text-emerald-300 leading-relaxed">{viewItem.resolvedNote}</p>
+              <p className="text-xs text-emerald-700 dark:text-emerald-300 leading-relaxed">{viewItem.resolvedNote}</p>
               {viewItem.resolvedBy && (
                 <span className="text-[11px] text-emerald-400/80 block mt-1">
                   Resolved by {viewItem.resolvedBy}

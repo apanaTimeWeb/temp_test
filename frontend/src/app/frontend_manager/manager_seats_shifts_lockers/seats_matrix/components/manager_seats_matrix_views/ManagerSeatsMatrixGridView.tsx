@@ -162,7 +162,7 @@ export function ManagerSeatsMatrixGridView({
                   {seat.student ? (
                     <span
                       className={`text-[10px] truncate max-w-full leading-none px-1 ${
-                        seat.status === 'expiring' ? 'text-amber-400 font-bold' : 'text-secondary font-medium'
+                        seat.status === 'expiring' ? 'text-amber-600 dark:text-amber-400 font-bold' : 'text-secondary font-medium'
                       }`}
                     >
                       {seat.student.split(' ')[0]}
@@ -172,7 +172,7 @@ export function ManagerSeatsMatrixGridView({
                   ) : seat.status === 'unknown' ? (
                     <span className="text-[10px] text-secondary italic">Unknown</span>
                   ) : (
-                    <span className="text-[10px] text-emerald-400 font-bold">Free</span>
+                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">Free</span>
                   )}
 
                   <div className="flex items-center justify-center gap-1 w-full pt-1 border-t border-border">

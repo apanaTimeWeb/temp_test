@@ -116,7 +116,7 @@ export function ManagerDashboardReportsTablesGrid({
         field: 'collectionRate',
         headerName: 'Collection Rate',
         cellRenderer: (p) => (
-          <span className="font-semibold text-emerald-400">
+          <span className="font-semibold text-emerald-600 dark:text-emerald-400">
             {String(p.value)}
           </span>
         ),

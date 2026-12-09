@@ -22,10 +22,10 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
   return (
     <>
       <section className="crm-card menq-surface-card rounded-2xl border p-5 shadow-lg mb-4" aria-labelledby="crm-detail-current-status-title">
-        <h2 id="crm-detail-current-status-title" className="crm-section-label text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">{currentStatusLabel}</h2>
+        <h2 id="crm-detail-current-status-title" className="crm-section-label text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-3">{currentStatusLabel}</h2>
         <div className="crm-status-row flex items-center gap-3">
           <div className="crm-select-wrap flex-1">
-            <select className="crm-select menq-dark-select w-full border rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 outline-none cursor-pointer" value={status} disabled aria-label={currentStatusLabel}>
+            <select className="crm-select menq-dark-select w-full border rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 outline-none cursor-pointer" value={status} disabled aria-label={currentStatusLabel}>
               {statusOptions.map((option) => (
                 <option key={option} value={option} className="menq-dark-option">
                   {statusLabels[option]}
@@ -34,23 +34,23 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
             </select>
           </div>
           <button type="button" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-xs font-semibold cursor-not-allowed opacity-80" disabled title={unavailableMessage}>
-            <CheckCircle size={14} className="text-indigo-400" aria-hidden="true" />
+            <CheckCircle size={14} className="text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
             {updateUnavailableLabel}
           </button>
         </div>
       </section>
 
       <section className="crm-card menq-surface-card crm-form-stack rounded-2xl border p-5 shadow-lg flex flex-col gap-3" aria-labelledby="crm-detail-actions-title">
-        <h2 id="crm-detail-actions-title" className="crm-section-label text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">{actionsLabel}</h2>
+        <h2 id="crm-detail-actions-title" className="crm-section-label text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">{actionsLabel}</h2>
         
         {/* 1. Convert to Admission */}
         <button
           type="button"
-          className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-950/40 motion-safe:transition-all hover:scale-[1.01] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-slate-200/60 dark:shadow-emerald-950/40 motion-safe:transition-all hover:scale-[1.01] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           onClick={onConvert}
           disabled={status === 'Converted'}
         >
-          <CheckCircle size={16} className="text-white" aria-hidden="true" />
+          <CheckCircle size={16} className="text-slate-900 dark:text-white" aria-hidden="true" />
           {status === 'Converted' ? alreadyConvertedLabel : convertLabel}
         </button>
 
@@ -58,7 +58,7 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
         {onSendDemoPass && (
           <button
             type="button"
-            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs shadow-md shadow-emerald-950/40 motion-safe:transition-all hover:scale-[1.01] cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs shadow-md shadow-slate-200/60 dark:shadow-emerald-950/40 motion-safe:transition-all hover:scale-[1.01] cursor-pointer"
             onClick={onSendDemoPass}
           >
             <Ticket size={15} className="text-emerald-200" aria-hidden="true" />
@@ -73,7 +73,7 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
             className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-indigo-500/15 border border-indigo-500/35 hover:bg-indigo-500/25 text-indigo-300 hover:text-white font-bold text-xs motion-safe:transition-all cursor-pointer"
             onClick={onSendLocation}
           >
-            <MapPin size={15} className="text-indigo-400" aria-hidden="true" />
+            <MapPin size={15} className="text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
             Send Location Pin & Timings (WhatsApp)
           </button>
         )}
@@ -91,7 +91,7 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
             onClick={onMarkLost}
             title={status === 'Lost' ? alreadyLostLabel : 'Mark Enquiry as Lost'}
           >
-            <XCircle size={15} className="text-rose-400" aria-hidden="true" />
+            <XCircle size={15} className="text-rose-600 dark:text-rose-400" aria-hidden="true" />
             {status === 'Lost' ? alreadyLostLabel : 'Mark as Lost'}
           </button>
         ) : (
@@ -101,7 +101,7 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
             disabled
             title={unavailableMessage}
           >
-            <XCircle size={15} className="text-rose-400" aria-hidden="true" />
+            <XCircle size={15} className="text-rose-600 dark:text-rose-400" aria-hidden="true" />
             {status === 'Lost' ? alreadyLostLabel : markLostUnavailableLabel}
           </button>
         )}

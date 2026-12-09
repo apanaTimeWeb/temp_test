@@ -50,7 +50,7 @@ export function ManagerAssetsRegisterTableRow({
         <div className="flex items-center gap-1.5"><Calendar size={12} className="text-secondary shrink-0" /><span>{a.purchaseDate}</span></div>
       </td>
 
-      <td className="py-3 px-4 text-right font-semibold text-xs text-emerald-400 font-mono whitespace-nowrap">
+      <td className="py-3 px-4 text-right font-semibold text-xs text-emerald-600 dark:text-emerald-400 font-mono whitespace-nowrap">
         {formatCurrency(a.purchaseValue)}
       </td>
 
@@ -62,7 +62,7 @@ export function ManagerAssetsRegisterTableRow({
       </td>
 
       <td className="py-3 px-4 whitespace-nowrap">
-        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${a.status === 'active' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : a.status === 'maintenance' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'bg-slate-500/15 text-slate-400 border border-slate-500/30'}`}>
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${a.status === 'active' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : a.status === 'maintenance' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/30'}`}>
           {a.status === 'active' ? <><CheckCircle2 size={12} aria-hidden="true" /><span>{statusLabel(a.status)}</span></> : a.status === 'maintenance' ? <><Wrench size={12} aria-hidden="true" /><span>{statusLabel(a.status)}</span></> : <><Archive size={12} aria-hidden="true" /><span>{statusLabel(a.status)}</span></>}
         </span>
       </td>

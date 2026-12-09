@@ -106,12 +106,12 @@ export default function ManagerCommunicationComplaintsPage({
       </span>
     ) : status === 'In-Progress' ? (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
-        <Clock size={11} className="text-amber-400" />
+        <Clock size={11} className="text-amber-600 dark:text-amber-400" />
         <span>{tManagerUi('in_progress')}</span>
       </span>
     ) : (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-        <CheckCircle2 size={11} className="text-emerald-400" />
+        <CheckCircle2 size={11} className="text-emerald-600 dark:text-emerald-400" />
         <span>{tManagerUi('resolved')}</span>
       </span>
     );

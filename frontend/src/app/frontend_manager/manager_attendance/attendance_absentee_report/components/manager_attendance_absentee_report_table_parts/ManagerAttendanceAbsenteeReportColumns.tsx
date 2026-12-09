@@ -53,8 +53,8 @@ export function createManagerAbsenteeReportAbsenteeColumns(
       field: 'parentPhone', headerName: labels.parentContact, width: 220,
       cellRenderer: (params: NativeCellParams<ManagerAttendanceAbsenteeReportSampleAbsentee>) => (
         <div className="eng-td-contact flex flex-col justify-center h-full space-y-1">
-          <span className="eng-td-mono flex items-center text-xs"><Phone size={10} className="mr-1 text-emerald-400" aria-hidden="true"/> {params.value}</span>
-          <span className="eng-td-muted flex items-center text-xs"><Mail size={10} className="mr-1 text-sky-400" aria-hidden="true"/> {params.data?.parentEmail ?? ''}</span>
+          <span className="eng-td-mono flex items-center text-xs"><Phone size={10} className="mr-1 text-emerald-600 dark:text-emerald-400" aria-hidden="true"/> {params.value}</span>
+          <span className="eng-td-muted flex items-center text-xs"><Mail size={10} className="mr-1 text-sky-600 dark:text-sky-400" aria-hidden="true"/> {params.data?.parentEmail ?? ''}</span>
         </div>
       ),
     },

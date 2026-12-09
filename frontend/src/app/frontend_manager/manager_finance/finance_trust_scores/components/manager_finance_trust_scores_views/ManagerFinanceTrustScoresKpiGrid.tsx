@@ -27,19 +27,19 @@ export default function ManagerFinanceTrustScoresKpiGrid({
         </svg>
         <div className="relative z-10">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">{scoredLabel}</span>
+            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">{scoredLabel}</span>
             <div className="fin-trust-kpi-icon w-10 h-10 rounded-xl border flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <Users size={20} />
             </div>
           </div>
           <div className="mt-3">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-sans">{scoredCount}</div>
+              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white font-sans">{scoredCount}</div>
               <span className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
                 Total Ranked
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">Student profiles with reliability tracking</p>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Student profiles with reliability tracking</p>
           </div>
         </div>
       </div>
@@ -50,19 +50,19 @@ export default function ManagerFinanceTrustScoresKpiGrid({
         </svg>
         <div className="relative z-10">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">{lowTrustLabel}</span>
+            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">{lowTrustLabel}</span>
             <div className="fin-trust-kpi-icon w-10 h-10 rounded-xl border flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <ShieldX size={20} />
             </div>
           </div>
           <div className="mt-3">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-400 font-sans">{lowTrustCount}</div>
+              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-600 dark:text-rose-400 font-sans">{lowTrustCount}</div>
               <span className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
                 High Risk
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">Low reliability profiles · Requires advance deposit</p>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Low reliability profiles · Requires advance deposit</p>
           </div>
         </div>
       </div>
@@ -73,21 +73,21 @@ export default function ManagerFinanceTrustScoresKpiGrid({
         </svg>
         <div className="relative z-10">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">{avgLabel}</span>
+            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">{avgLabel}</span>
             <div className="fin-trust-kpi-icon w-10 h-10 rounded-xl border flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <ShieldCheck size={20} />
             </div>
           </div>
           <div className="mt-3">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-400 font-sans">
+              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 font-sans">
                 {avgTrustScore}<span className="text-sm font-normal text-emerald-300/60">/100</span>
               </div>
               <span className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                 Campus Standing
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">Campus-wide reliability benchmark</p>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Campus-wide reliability benchmark</p>
           </div>
         </div>
       </div>

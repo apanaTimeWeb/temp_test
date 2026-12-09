@@ -84,7 +84,7 @@ export function ExpiryCell(props: { data?: Locker }) {
   const isPast = new Date(data.expiryDate) < new Date();
   return (
     <div className="text-xs space-y-0.5">
-      <span className={isPast && data.status !== 'Free' ? 'font-bold text-amber-400' : 'text-primary'}>
+      <span className={isPast && data.status !== 'Free' ? 'font-bold text-amber-600 dark:text-amber-400' : 'text-primary'}>
         {data.expiryDate}
       </span>
       {isPast && data.status !== 'Free' && (
@@ -198,7 +198,7 @@ export function getLockerColumns({
                 )}
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-danger-subtle text-danger hover:bg-danger hover:text-white motion-safe:transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-danger-subtle text-danger hover:bg-danger hover:text-slate-900 dark:hover:text-white motion-safe:transition-colors cursor-pointer"
                   aria-label={tManagerUi('free_locker')}
                   title="Vacate and Refund Locker"
                   onClick={() => onSetFreeTarget(data)}

@@ -3,13 +3,13 @@ import { Coins, Handshake, Megaphone, Receipt, RotateCcw, UserX } from 'lucide-r
 import type { TemplateMeta } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesSidebar';
 
 export const VARIABLE_CHIP_CONFIGS: Record<string, { bg: string; text: string; border: string; hover: string; title: string }> = {
-  '{name}': { bg: 'bg-emerald-500/10', text: 'text-emerald-400', border: 'border-emerald-500/30', hover: 'hover:bg-emerald-500/20 hover:border-emerald-500/50', title: 'Student Full Name' },
-  '{amount}': { bg: 'bg-amber-500/10', text: 'text-amber-400', border: 'border-amber-500/30', hover: 'hover:bg-amber-500/20 hover:border-amber-500/50', title: 'Payable / Due Amount' },
-  '{duedate}': { bg: 'bg-rose-500/10', text: 'text-rose-400', border: 'border-rose-500/30', hover: 'hover:bg-rose-500/20 hover:border-rose-500/50', title: 'Payment / Renewal Due Date' },
-  '{planname}': { bg: 'bg-purple-500/10', text: 'text-purple-400', border: 'border-purple-500/30', hover: 'hover:bg-purple-500/20 hover:border-purple-500/50', title: 'Membership Plan Name' },
-  '{libraryname}': { bg: 'bg-indigo-500/10', text: 'text-indigo-400', border: 'border-indigo-500/30', hover: 'hover:bg-indigo-500/20 hover:border-indigo-500/50', title: 'Branch / Library Name' },
-  '{phone}': { bg: 'bg-cyan-500/10', text: 'text-cyan-400', border: 'border-cyan-500/30', hover: 'hover:bg-cyan-500/20 hover:border-cyan-500/50', title: 'Student / Parent Contact' },
-  '{seat}': { bg: 'bg-sky-500/10', text: 'text-sky-400', border: 'border-sky-500/30', hover: 'hover:bg-sky-500/20 hover:border-sky-500/50', title: 'Assigned Seat Number' },
+  '{name}': { bg: 'bg-emerald-500/10', text: 'text-emerald-600 dark:text-emerald-400', border: 'border-emerald-500/30', hover: 'hover:bg-emerald-500/20 hover:border-emerald-500/50', title: 'Student Full Name' },
+  '{amount}': { bg: 'bg-amber-500/10', text: 'text-amber-600 dark:text-amber-400', border: 'border-amber-500/30', hover: 'hover:bg-amber-500/20 hover:border-amber-500/50', title: 'Payable / Due Amount' },
+  '{duedate}': { bg: 'bg-rose-500/10', text: 'text-rose-600 dark:text-rose-400', border: 'border-rose-500/30', hover: 'hover:bg-rose-500/20 hover:border-rose-500/50', title: 'Payment / Renewal Due Date' },
+  '{planname}': { bg: 'bg-purple-500/10', text: 'text-purple-600 dark:text-purple-400', border: 'border-purple-500/30', hover: 'hover:bg-purple-500/20 hover:border-purple-500/50', title: 'Membership Plan Name' },
+  '{libraryname}': { bg: 'bg-indigo-500/10', text: 'text-indigo-600 dark:text-indigo-400', border: 'border-indigo-500/30', hover: 'hover:bg-indigo-500/20 hover:border-indigo-500/50', title: 'Branch / Library Name' },
+  '{phone}': { bg: 'bg-cyan-500/10', text: 'text-cyan-600 dark:text-cyan-400', border: 'border-cyan-500/30', hover: 'hover:bg-cyan-500/20 hover:border-cyan-500/50', title: 'Student / Parent Contact' },
+  '{seat}': { bg: 'bg-sky-500/10', text: 'text-sky-600 dark:text-sky-400', border: 'border-sky-500/30', hover: 'hover:bg-sky-500/20 hover:border-sky-500/50', title: 'Assigned Seat Number' },
 };
 
 export const TEMPLATE_CONFIGS: Record<string, TemplateMeta> = {

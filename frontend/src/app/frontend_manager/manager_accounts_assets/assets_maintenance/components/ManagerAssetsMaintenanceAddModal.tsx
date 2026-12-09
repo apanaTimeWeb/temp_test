@@ -268,7 +268,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mm-btn-glow-indigo inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer disabled:opacity-50"
+              className="mm-btn-glow-indigo inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-slate-900 dark:text-white text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? <ButtonLoader icon="wrench" /> : <Wrench size={14} />}
               <span>{isSubmitting ? 'Logging...' : 'Log Maintenance Order'}</span>

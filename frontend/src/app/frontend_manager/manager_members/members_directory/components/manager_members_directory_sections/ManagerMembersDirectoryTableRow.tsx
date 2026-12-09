@@ -73,7 +73,7 @@ export function ManagerMembersDirectoryTableRow({
           <button
             type="button"
             onClick={(e) => onQuickCollectFee(e, member)}
-            className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/35 hover:text-emerald-200 motion-safe:transition-all cursor-pointer shadow-sm shadow-emerald-950/50"
+            className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/35 hover:text-emerald-200 motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-emerald-950/50"
             title={`Collect Fee / Renew Plan for ${member.name}`}
             aria-label={`Collect Fee for ${member.name}`}
           >
@@ -89,7 +89,7 @@ export function ManagerMembersDirectoryTableRow({
                 onQuickWhatsApp(member);
               }}
               aria-label={`Send WhatsApp message to ${member.name}`}
-              className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/35 hover:text-emerald-200 motion-safe:transition-all cursor-pointer shadow-sm shadow-emerald-950/50"
+              className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/35 hover:text-emerald-200 motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-emerald-950/50"
               title={`Send WhatsApp to ${member.name}`}
             >
               <MessageCircle size={13} />
@@ -103,7 +103,7 @@ export function ManagerMembersDirectoryTableRow({
               e.stopPropagation();
               onPreviewMember(member);
             }}
-            className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-purple-500/20 text-purple-400 border border-purple-500/40 hover:bg-purple-500/35 hover:text-purple-200 motion-safe:transition-all cursor-pointer shadow-sm shadow-purple-950/50"
+            className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-purple-500/20 text-purple-400 border border-purple-500/40 hover:bg-purple-500/35 hover:text-purple-200 motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-purple-950/50"
             title={`Preview Photo & KYC for ${member.name}`}
           >
             <ShieldCheck size={13} />
@@ -116,7 +116,7 @@ export function ManagerMembersDirectoryTableRow({
               e.stopPropagation();
               onSelectMemberProfile(member.id);
             }}
-            className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-sky-500/20 text-sky-400 border border-sky-500/40 hover:bg-sky-500/35 hover:text-sky-200 motion-safe:transition-all cursor-pointer shadow-sm shadow-sky-950/50"
+            className="inline-flex items-center justify-center min-h-8 min-w-8 px-2.5 rounded-lg bg-sky-500/20 text-sky-400 border border-sky-500/40 hover:bg-sky-500/35 hover:text-sky-200 motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-sky-950/50"
             title={`View profile of ${member.name}`}
           >
             <Eye size={13} />

@@ -157,7 +157,7 @@ export function ManagerSettingsBranchInfoWifiModal({
       onClick={onClose}
     >
       <div
-        className="mgr-wifi-modal-surface relative w-full max-w-4xl rounded-2xl border text-white shadow-2xl overflow-hidden my-auto"
+        className="mgr-wifi-modal-surface relative w-full max-w-4xl rounded-2xl border text-slate-900 dark:text-white shadow-2xl overflow-hidden my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute top-0 right-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -170,7 +170,7 @@ export function ManagerSettingsBranchInfoWifiModal({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                   Student Wi-Fi Connect QR Code
                 </h2>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
@@ -178,7 +178,7 @@ export function ManagerSettingsBranchInfoWifiModal({
                   Front Desk Standee
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                 Printable desk standee &amp; scannable QR code for library students
               </p>
             </div>
@@ -187,7 +187,7 @@ export function ManagerSettingsBranchInfoWifiModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center motion-safe:transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center motion-safe:transition-colors cursor-pointer"
             title="Close modal"
           >
             <X size={18} />
@@ -219,8 +219,8 @@ export function ManagerSettingsBranchInfoWifiModal({
                 <span>Print Standee</span>
               </button>
 
-              <button type="button" onClick={handleDownloadSvg} className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs motion-safe:transition-all cursor-pointer" title="Download vector SVG file">
-                <Download size={14} className="text-cyan-400" />
+              <button type="button" onClick={handleDownloadSvg} className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-semibold text-xs motion-safe:transition-all cursor-pointer" title="Download vector SVG file">
+                <Download size={14} className="text-cyan-600 dark:text-cyan-400" />
                 <span>Download SVG</span>
               </button>
               <button type="button" onClick={copyFullShareText} className="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/30 font-semibold text-xs motion-safe:transition-all cursor-pointer" title="Copy formatted Wi-Fi text for WhatsApp">
@@ -229,13 +229,13 @@ export function ManagerSettingsBranchInfoWifiModal({
               </button>
             </div>
 
-            <div className="rounded-xl border border-slate-700 bg-slate-900 p-3.5 space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"><Smartphone size={12} className="text-cyan-400" /><span>Student Connect Instructions</span></span>
+            <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 space-y-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-1.5"><Smartphone size={12} className="text-cyan-600 dark:text-cyan-400" /><span>Student Connect Instructions</span></span>
               <div className="grid grid-cols-3 gap-2 text-center text-xs">
                 {CONNECT_STEPS.map((item) => (
-                  <div key={item.step} className="p-2 rounded-lg bg-slate-800 border border-slate-700">
+                  <div key={item.step} className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
                     <span className={`w-5 h-5 rounded-full font-bold text-[10px] inline-flex items-center justify-center mb-1 ${item.badgeCls}`}>{item.step}</span>
-                    <p className="text-[10px] text-slate-300 font-medium">{item.text}</p>
+                    <p className="text-[10px] text-slate-700 dark:text-slate-300 font-medium">{item.text}</p>
                   </div>
                 ))}
               </div>
@@ -259,7 +259,7 @@ export function ManagerSettingsBranchInfoWifiModal({
             />
 
             <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200 flex items-start gap-2.5">
-              <Info size={16} className="text-amber-400 shrink-0 mt-0.5" />
+              <Info size={16} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <p className="text-[11px] leading-relaxed">
                 <strong>Operations Tip:</strong> Place the printed standee at the reception desk. New students can connect their phones in seconds without asking the manager repeatedly for credentials.
               </p>
@@ -268,14 +268,14 @@ export function ManagerSettingsBranchInfoWifiModal({
         </div>
 
         <div className="mgr-wifi-modal-footer flex items-center justify-between px-5 py-3 border-t text-xs">
-          <span className="text-slate-400 text-[11px] flex items-center gap-1.5">
-            <ShieldCheck size={13} className="text-emerald-400" />
+          <span className="text-slate-600 dark:text-slate-400 text-[11px] flex items-center gap-1.5">
+            <ShieldCheck size={13} className="text-emerald-600 dark:text-emerald-400" />
             <span>Standard ISO/IEC 18004 Wi-Fi Connect Protocol</span>
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs cursor-pointer motion-safe:transition-colors"
+            className="px-4 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs cursor-pointer motion-safe:transition-colors"
           >
             Close
           </button>

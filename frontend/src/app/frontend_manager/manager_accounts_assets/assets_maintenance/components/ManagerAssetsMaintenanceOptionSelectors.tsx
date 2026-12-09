@@ -62,7 +62,7 @@ export function ManagerAssetsMaintenanceOptionSelectors({
               >
                 <Icon size={16} className="mb-1 shrink-0" />
                 <span className="text-xs font-bold leading-tight">{p.label}</span>
-                <span className={`text-[10px] mt-0.5 ${isSelected && p.id === 'urgent' ? 'text-black' : isSelected ? 'text-white opacity-80' : 'text-secondary'}`}>
+                <span className={`text-[10px] mt-0.5 ${isSelected && p.id === 'urgent' ? 'text-black' : isSelected ? 'text-slate-900 dark:text-white opacity-80' : 'text-secondary'}`}>
                   {p.sub}
                 </span>
               </button>
@@ -94,7 +94,7 @@ export function ManagerAssetsMaintenanceOptionSelectors({
                 }`}
               >
                 <span className="text-xs font-bold leading-tight">{t.label}</span>
-                <span className={`text-[10px] mt-0.5 ${isSelected ? 'text-white opacity-80' : 'text-secondary'}`}>{t.sub}</span>
+                <span className={`text-[10px] mt-0.5 ${isSelected ? 'text-slate-900 dark:text-white opacity-80' : 'text-secondary'}`}>{t.sub}</span>
               </button>
             );
           })}

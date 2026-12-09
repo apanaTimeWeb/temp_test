@@ -20,15 +20,15 @@ export function ManagerMembersDirectoryProfileContactGrid({
         <p className="text-xs font-bold uppercase text-secondary tracking-wider">Contact & Location</p>
         <div className="space-y-2.5 text-xs sm:text-sm">
           <div className="flex items-center gap-2.5 text-secondary min-w-0">
-            <Phone size={15} className="text-amber-400 shrink-0" />
+            <Phone size={15} className="text-amber-600 dark:text-amber-400 shrink-0" />
             <span className="font-semibold text-primary">{maskManagerMemberPhone(member.phone)}</span>
           </div>
           <div className="flex items-center gap-2.5 text-secondary min-w-0">
-            <Mail size={15} className="text-sky-400 shrink-0" />
+            <Mail size={15} className="text-sky-600 dark:text-sky-400 shrink-0" />
             <span className="truncate text-primary" title={member.email || 'No email'}>{member.email || tManagerUi('no_email_provided')}</span>
           </div>
           <div className="flex items-start gap-2.5 text-secondary min-w-0">
-            <MapPin size={15} className="text-rose-400 shrink-0 mt-0.5" />
+            <MapPin size={15} className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
             <span className="text-primary break-words">{member.address || tManagerUi('address_not_provided')}</span>
           </div>
         </div>
@@ -93,7 +93,7 @@ export function ManagerMembersDirectoryProfileKycAndRewards({
       <div className="p-5 sm:p-6 rounded-2xl bg-floating border border-border min-w-0">
         <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
           <h4 className="font-bold text-primary flex items-center gap-2">
-            <ShieldCheck size={20} className="text-emerald-400" />
+            <ShieldCheck size={20} className="text-emerald-600 dark:text-emerald-400" />
             <span>{tManagerUi('kyc_documents')}</span>
           </h4>
           <span className="text-xs text-secondary">{displayDocuments.length} files attached</span>
@@ -110,7 +110,7 @@ export function ManagerMembersDirectoryProfileKycAndRewards({
               <div key={doc.id} className="p-4 rounded-xl bg-card border border-border flex flex-col justify-between gap-3 min-w-0">
                 <div className="flex items-start justify-between gap-2 min-w-0">
                   <div className="flex items-center gap-2 min-w-0">
-                    <FileText size={18} className="text-indigo-400 shrink-0" />
+                    <FileText size={18} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-primary leading-tight truncate">{doc.type}</p>
                       <p className="text-xs text-secondary font-mono mt-0.5 truncate">{doc.number || doc.fileName}</p>
@@ -126,7 +126,7 @@ export function ManagerMembersDirectoryProfileKycAndRewards({
                   <button
                     type="button"
                     onClick={() => onSelectDocPreview(`${doc.type}: ${doc.number || doc.fileName || 'Verified Document'}`)}
-                    className="text-indigo-400 hover:text-indigo-300 flex items-center gap-1 text-xs cursor-pointer font-medium shrink-0"
+                    className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 flex items-center gap-1 text-xs cursor-pointer font-medium shrink-0"
                     title={tManagerUi('preview')}
                   >
                     <ExternalLink size={12} /> <span>{tManagerUi('preview')}</span>

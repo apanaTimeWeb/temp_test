@@ -80,7 +80,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
                   <Layers size={12} />
                 </span>
                 <span>{tManagerUi('category')}</span>
-                <span className="text-rose-400 font-bold">*</span>
+                <span className="text-rose-600 dark:text-rose-400 font-bold">*</span>
               </label>
               <span className="text-xs text-secondary font-normal">Department</span>
             </div>
@@ -104,7 +104,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
             {errors.category && (
               <p
                 id="manager-ticket-category-error"
-                className="flex items-center gap-1.5 text-xs text-rose-400 mt-1.5"
+                className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 mt-1.5"
                 role="alert"
               >
                 <AlertCircle size={13} className="shrink-0" />
@@ -124,7 +124,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
                   <Flame size={12} />
                 </span>
                 <span>{tManagerUi('priority')}</span>
-                <span className="text-rose-400 font-bold">*</span>
+                <span className="text-rose-600 dark:text-rose-400 font-bold">*</span>
               </label>
               <span className="text-xs text-secondary font-normal">Urgency Level</span>
             </div>
@@ -146,7 +146,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
             {errors.priority && (
               <p
                 id="manager-ticket-priority-error"
-                className="flex items-center gap-1.5 text-xs text-rose-400 mt-1.5"
+                className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 mt-1.5"
                 role="alert"
               >
                 <AlertCircle size={13} className="shrink-0" />
@@ -167,7 +167,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
                 <PenLine size={12} />
               </span>
               <span>{tManagerUi('subject')}</span>
-              <span className="text-rose-400 font-bold">*</span>
+              <span className="text-rose-600 dark:text-rose-400 font-bold">*</span>
             </label>
             <span className="text-xs text-secondary font-normal">Brief summary</span>
           </div>
@@ -188,7 +188,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
           {errors.subject && (
             <p
               id="manager-ticket-subject-error"
-              className="flex items-center gap-1.5 text-xs text-rose-400 mt-1.5"
+              className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 mt-1.5"
               role="alert"
             >
               <AlertCircle size={13} className="shrink-0" />
@@ -208,7 +208,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
                 <AlignLeft size={12} />
               </span>
               <span>{tManagerUi('description')}</span>
-              <span className="text-rose-400 font-bold">*</span>
+              <span className="text-rose-600 dark:text-rose-400 font-bold">*</span>
             </label>
             <span className="text-xs text-secondary font-normal">Step-by-step details</span>
           </div>
@@ -229,7 +229,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
           {errors.description && (
             <p
               id="manager-ticket-description-error"
-              className="flex items-center gap-1.5 text-xs text-rose-400 mt-1.5"
+              className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 mt-1.5"
               role="alert"
             >
               <AlertCircle size={13} className="shrink-0" />

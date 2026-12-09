@@ -197,7 +197,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
               type="button"
               onClick={() => setActiveTab('counter')}
               className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold border-b-2 motion-safe:transition-colors cursor-pointer ${
-                activeTab === 'counter' ? 'border-emerald-500 text-emerald-400 font-bold' : 'border-transparent text-secondary hover:text-primary'
+                activeTab === 'counter' ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 font-bold' : 'border-transparent text-secondary hover:text-primary'
               }`}
             >
               <Coins size={14} />
@@ -207,7 +207,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
               type="button"
               onClick={() => setActiveTab('receipt')}
               className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold border-b-2 motion-safe:transition-colors cursor-pointer ${
-                activeTab === 'receipt' ? 'border-sky-500 text-sky-400 font-bold' : 'border-transparent text-secondary hover:text-primary'
+                activeTab === 'receipt' ? 'border-sky-500 text-sky-600 dark:text-sky-400 font-bold' : 'border-transparent text-secondary hover:text-primary'
               }`}
             >
               <Receipt size={14} />

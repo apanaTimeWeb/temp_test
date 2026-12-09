@@ -47,7 +47,7 @@ export function ManagerAccountsSeatGapReportTimeHorizonBar({
             Seat Gap Analysis Horizon
           </span>
           <span className="text-[11px] font-semibold text-primary">
-            Filtering <strong className="text-indigo-400">{activeCount}</strong> matching seats
+            Filtering <strong className="text-indigo-600 dark:text-indigo-400">{activeCount}</strong> matching seats
           </span>
         </div>
       </div>

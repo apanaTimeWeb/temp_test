@@ -43,7 +43,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
           </div>
 
           <div className="flex items-baseline gap-3 flex-wrap">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               Student Enquiries
             </h1>
             <span className="text-xs px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-bold">
@@ -51,7 +51,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
             </span>
           </div>
 
-          <p className="text-xs sm:text-sm text-slate-400">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
             Manage incoming student enquiries, seat requirement follow-ups, and admissions.
           </p>
         </div>
@@ -63,7 +63,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
             <button
               type="button"
               onClick={onOpenBulkWhatsApp}
-              className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-950/50 motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-slate-200/60 dark:shadow-emerald-950/50 motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
               title="Dispatch WhatsApp Queue to filtered leads"
             >
               <MessageCircle size={15} />
@@ -79,7 +79,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
             title="Refresh CRM Pipeline"
             className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-xs font-semibold text-indigo-300 hover:text-white hover:bg-indigo-600/30 hover:border-indigo-400 motion-safe:transition-all shadow-sm active:scale-95 disabled:opacity-60 cursor-pointer"
           >
-            {isFetching ? <ButtonLoader icon="search" /> : <RefreshCw size={14} className="text-indigo-400" />}
+            {isFetching ? <ButtonLoader icon="search" /> : <RefreshCw size={14} className="text-indigo-600 dark:text-indigo-400" />}
             <span className="hidden sm:inline">{isFetching ? 'Syncing...' : 'Sync Pipeline'}</span>
           </button>
 
@@ -90,7 +90,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
               className={`min-h-9 min-w-9 px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 motion-safe:transition-all cursor-pointer ${
                 view === 'kanban'
                   ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
               }`}
               onClick={() => onViewChange('kanban')}
               title={tManagerUi('kanban_view')}
@@ -105,7 +105,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
               className={`min-h-9 min-w-9 px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 motion-safe:transition-all cursor-pointer ${
                 view === 'table'
                   ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
               }`}
               onClick={() => onViewChange('table')}
               title={tManagerUi('table_view')}
@@ -120,7 +120,7 @@ export function ManagerMembersEnquiriesHeaderBanner({
           {/* Add Enquiry Primary CTA */}
           <button
             type="button"
-            className="min-h-11 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-950/50 inline-flex items-center gap-2 cursor-pointer motion-safe:transition-all hover:scale-[1.02] active:scale-95"
+            className="min-h-11 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-slate-200/60 dark:shadow-indigo-950/50 inline-flex items-center gap-2 cursor-pointer motion-safe:transition-all hover:scale-[1.02] active:scale-95"
             onClick={onAddEnquiry}
           >
             <Plus size={16} />

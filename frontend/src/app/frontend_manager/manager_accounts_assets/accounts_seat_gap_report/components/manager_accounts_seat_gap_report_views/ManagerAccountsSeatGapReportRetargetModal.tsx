@@ -140,10 +140,10 @@ export function ManagerAccountsSeatGapReportRetargetModal({
 
         <div className="px-5 py-3 bg-amber-500/10 border-b border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
-            <Clock size={14} className="text-amber-400" />
-            <span className="text-amber-300 font-medium">Vacant duration: <strong className="text-white">{seat.gapDays} days</strong></span>
+            <Clock size={14} className="text-amber-600 dark:text-amber-400" />
+            <span className="text-amber-700 dark:text-amber-300 font-medium">Vacant duration: <strong className="text-slate-900 dark:text-white">{seat.gapDays} days</strong></span>
             <span className="text-border">•</span>
-            <span className="text-rose-300 font-medium">
+            <span className="text-rose-700 dark:text-rose-300 font-medium">
               Revenue Lost: <strong className="text-rose-200">{formatSeatGapMinorInr(seat.revenueLoss)}</strong>
             </span>
           </div>
@@ -165,7 +165,7 @@ export function ManagerAccountsSeatGapReportRetargetModal({
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-bold text-secondary uppercase tracking-wider">3. Live WhatsApp Offer Message Preview</label>
               <button type="button" onClick={handleCopyMessage} className="text-xs text-secondary hover:text-primary flex items-center gap-1 cursor-pointer">
-                {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+                {copied ? <Check size={12} className="text-emerald-600 dark:text-emerald-400" /> : <Copy size={12} />}
                 <span>{copied ? 'Copied' : 'Copy Text'}</span>
               </button>
             </div>

@@ -139,27 +139,27 @@ export function ManagerAccountsDailySettlementDetailsModal({
 
             <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
               <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
-                <Coins size={12} className="text-emerald-400" /> Physical Cash Collected (+)
+                <Coins size={12} className="text-emerald-600 dark:text-emerald-400" /> Physical Cash Collected (+)
               </span>
-              <p className="font-semibold text-emerald-400 font-mono text-sm">
+              <p className="font-semibold text-emerald-600 dark:text-emerald-400 font-mono text-sm">
                 {formatCurrency(entry.cashCollected)}
               </p>
             </div>
 
             <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
               <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
-                <QrCode size={12} className="text-indigo-400" /> UPI / QR Payments (+)
+                <QrCode size={12} className="text-indigo-600 dark:text-indigo-400" /> UPI / QR Payments (+)
               </span>
-              <p className="font-semibold text-indigo-400 font-mono text-sm">
+              <p className="font-semibold text-indigo-600 dark:text-indigo-400 font-mono text-sm">
                 {formatCurrency(entry.upiCollected)}
               </p>
             </div>
 
             <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
               <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
-                <TrendingDown size={12} className="text-rose-400" /> Counter Petty Expenses (-)
+                <TrendingDown size={12} className="text-rose-600 dark:text-rose-400" /> Counter Petty Expenses (-)
               </span>
-              <p className="font-semibold text-rose-400 font-mono text-sm">
+              <p className="font-semibold text-rose-600 dark:text-rose-400 font-mono text-sm">
                 {formatCurrency(entry.expenses)}
               </p>
             </div>

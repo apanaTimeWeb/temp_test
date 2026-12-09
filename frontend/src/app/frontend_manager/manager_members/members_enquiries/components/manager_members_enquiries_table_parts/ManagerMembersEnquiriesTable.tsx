@@ -87,12 +87,12 @@ export function ManagerMembersEnquiriesTable({
   if (filtered.length === 0) {
     return (
       <div className="menq-surface-card rounded-2xl border p-12 text-center shadow-xl">
-        <PhoneCall size={44} className="text-indigo-400 mx-auto mb-4 opacity-80" />
-        <p className="text-white font-bold text-lg mb-2">{tManagerUi('no_enquiries_found')}</p>
-        <p className="text-slate-400 text-sm mb-6">{tManagerUi('try_a_different_search_or_status_filter')}</p>
+        <PhoneCall size={44} className="text-indigo-600 dark:text-indigo-400 mx-auto mb-4 opacity-80" />
+        <p className="text-slate-900 dark:text-white font-bold text-lg mb-2">{tManagerUi('no_enquiries_found')}</p>
+        <p className="text-slate-600 dark:text-slate-400 text-sm mb-6">{tManagerUi('try_a_different_search_or_status_filter')}</p>
         <button
           type="button"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-950/50 motion-safe:transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-slate-200/60 dark:shadow-indigo-950/50 motion-safe:transition-all cursor-pointer"
           onClick={() => router.push(MANAGER_MEMBERS_ENQUIRIES_ROUTES.ADD)}
         >
           <Plus size={16} /> {tManagerUi('add_enquiry')}
@@ -115,15 +115,15 @@ export function ManagerMembersEnquiriesTable({
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className="group inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400 rounded px-1 -mx-1 motion-safe:transition-colors"
+          className="group inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400 rounded px-1 -mx-1 motion-safe:transition-colors"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp size={14} className="text-indigo-400 font-bold shrink-0" aria-hidden="true" />
+              <ArrowUp size={14} className="text-indigo-600 dark:text-indigo-400 font-bold shrink-0" aria-hidden="true" />
             ) : (
-              <ArrowDown size={14} className="text-indigo-400 font-bold shrink-0" aria-hidden="true" />
+              <ArrowDown size={14} className="text-indigo-600 dark:text-indigo-400 font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown size={14} className="text-indigo-400/40 group-hover:text-indigo-300 motion-safe:transition-colors shrink-0" aria-hidden="true" />
@@ -216,8 +216,8 @@ export function ManagerMembersEnquiriesTable({
       <div className="crm-table-wrap overflow-x-auto">
         <table className="crm-table w-full text-left border-collapse">
           <thead>
-            <tr className="menq-table-head-row border-b text-indigo-300 text-xs uppercase font-bold tracking-wider">
-              <th className="p-3.5 w-14 text-xs font-bold uppercase tracking-wider text-slate-300 whitespace-nowrap">
+            <tr className="menq-table-head-row border-b text-indigo-700 dark:text-indigo-300 text-xs uppercase font-bold tracking-wider">
+              <th className="p-3.5 w-14 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 whitespace-nowrap">
                 Sr. No.
               </th>
               {renderSortableHeader('name', tManagerUi('name'))}
@@ -226,7 +226,7 @@ export function ManagerMembersEnquiriesTable({
               {renderSortableHeader('status', tManagerUi('status'))}
               {renderSortableHeader('handledBy', tManagerUi('handled_by'))}
               {renderSortableHeader('addedDate', tManagerUi('date_added'))}
-              <th className="p-3.5 text-xs font-bold uppercase tracking-wider text-slate-300">{tManagerUi('actions')}</th>
+              <th className="p-3.5 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">{tManagerUi('actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -238,29 +238,29 @@ export function ManagerMembersEnquiriesTable({
                 tabIndex={0}
                 role="link"
                 aria-label={`${tManagerUi('view_details')}: ${enq.name}`}
-                className="menq-table-body-row border-b last:border-0 h-14 cursor-pointer motion-safe:transition-colors text-slate-200"
+                className="menq-table-body-row border-b last:border-0 h-14 cursor-pointer motion-safe:transition-colors text-slate-800 dark:text-slate-200"
               >
-                <td className="p-3.5 text-slate-400 font-semibold text-xs">{effectivePage * pageSize + idx + 1}</td>
+                <td className="p-3.5 text-slate-600 dark:text-slate-400 font-semibold text-xs">{effectivePage * pageSize + idx + 1}</td>
                 <td className="p-3.5">
                   <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500/30 to-purple-500/30 border border-indigo-500/35 flex items-center justify-center text-xs font-bold text-indigo-300 shrink-0">{enq.avatar}</div>
                     <span className="font-semibold text-slate-100">{enq.name}</span>
                   </div>
                 </td>
-                <td className="p-3.5 font-mono text-sm text-slate-300">{maskManagerEnquiriesPhone(enq.phone)}</td>
+                <td className="p-3.5 font-mono text-sm text-slate-700 dark:text-slate-300">{maskManagerEnquiriesPhone(enq.phone)}</td>
                 <td className="p-3.5">{renderShiftBadge(enq.shift)}</td>
                 <td className="p-3.5">{renderStatusBadge(enq.status, enq.lostReason)}</td>
-                <td className="p-3.5 text-slate-300 text-xs">
-                  <div className="inline-flex items-center gap-1.5"><User size={13} className="text-indigo-400" /><span>{enq.handledBy === 'Unassigned' ? tManagerUi('unassigned') : enq.handledBy}</span></div>
+                <td className="p-3.5 text-slate-700 dark:text-slate-300 text-xs">
+                  <div className="inline-flex items-center gap-1.5"><User size={13} className="text-indigo-600 dark:text-indigo-400" /><span>{enq.handledBy === 'Unassigned' ? tManagerUi('unassigned') : enq.handledBy}</span></div>
                 </td>
-                <td className="p-3.5 text-slate-300 text-xs">
-                  <div className="inline-flex items-center gap-1.5"><Calendar size={13} className="text-slate-400" /><span>{formatManagerEnquiriesDisplayDate(enq.addedDate, locale, { today: tManagerUi('today'), yesterday: tManagerUi('yesterday') })}</span></div>
+                <td className="p-3.5 text-slate-700 dark:text-slate-300 text-xs">
+                  <div className="inline-flex items-center gap-1.5"><Calendar size={13} className="text-slate-600 dark:text-slate-400" /><span>{formatManagerEnquiriesDisplayDate(enq.addedDate, locale, { today: tManagerUi('today'), yesterday: tManagerUi('yesterday') })}</span></div>
                 </td>
                 <td className="p-3.5">
                   <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                    <button type="button" className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/35 hover:text-emerald-200 hover:border-emerald-400 hover:scale-105 active:scale-95 shadow-sm shadow-emerald-950/50 motion-safe:transition-all cursor-pointer" aria-label={`WhatsApp ${enq.name}`} title={`WhatsApp chat with ${enq.name}`} onClick={(e) => handleSendWhatsApp(e, enq)}><MessageCircle size={15} /></button>
-                    <button type="button" className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 border border-sky-500/40 hover:bg-sky-500/35 hover:text-sky-200 hover:border-sky-400 hover:scale-105 active:scale-95 shadow-sm shadow-sky-950/50 motion-safe:transition-all cursor-pointer" aria-label={tManagerUi('view_details')} title={tManagerUi('view_details')} onClick={(e) => { e.stopPropagation(); router.push(MANAGER_MEMBERS_ENQUIRIES_ROUTES.DETAIL(enq.id)); }}><Eye size={14} /></button>
-                    <button type="button" className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 border border-indigo-500/40 hover:bg-indigo-500/35 hover:text-indigo-200 hover:border-indigo-400 hover:scale-105 active:scale-95 shadow-sm shadow-indigo-950/50 motion-safe:transition-all cursor-pointer" aria-label={tManagerUi('convert_to_admission')} title={tManagerUi('convert_to_admission')} onClick={(e) => handleQuickConvert(e, enq)}><CheckCircle size={14} /></button>
+                    <button type="button" className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/35 hover:text-emerald-200 hover:border-emerald-400 hover:scale-105 active:scale-95 shadow-sm shadow-slate-200/60 dark:shadow-emerald-950/50 motion-safe:transition-all cursor-pointer" aria-label={`WhatsApp ${enq.name}`} title={`WhatsApp chat with ${enq.name}`} onClick={(e) => handleSendWhatsApp(e, enq)}><MessageCircle size={15} /></button>
+                    <button type="button" className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 border border-sky-500/40 hover:bg-sky-500/35 hover:text-sky-200 hover:border-sky-400 hover:scale-105 active:scale-95 shadow-sm shadow-slate-200/60 dark:shadow-sky-950/50 motion-safe:transition-all cursor-pointer" aria-label={tManagerUi('view_details')} title={tManagerUi('view_details')} onClick={(e) => { e.stopPropagation(); router.push(MANAGER_MEMBERS_ENQUIRIES_ROUTES.DETAIL(enq.id)); }}><Eye size={14} /></button>
+                    <button type="button" className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 border border-indigo-500/40 hover:bg-indigo-500/35 hover:text-indigo-200 hover:border-indigo-400 hover:scale-105 active:scale-95 shadow-sm shadow-slate-200/60 dark:shadow-indigo-950/50 motion-safe:transition-all cursor-pointer" aria-label={tManagerUi('convert_to_admission')} title={tManagerUi('convert_to_admission')} onClick={(e) => handleQuickConvert(e, enq)}><CheckCircle size={14} /></button>
                     <button type="button" className={`inline-flex items-center justify-center w-8 h-8 rounded-lg bg-rose-500/20 text-rose-400 border border-rose-500/40 motion-safe:transition-all shadow-sm shadow-rose-950/50 ${enq.status === 'Lost' ? 'opacity-40 cursor-not-allowed' : 'hover:bg-rose-500/35 hover:text-rose-200 hover:border-rose-400 hover:scale-105 active:scale-95 cursor-pointer opacity-80 hover:opacity-100'}`} title={enq.status === 'Lost' ? tManagerUi('already_marked_lost') : 'Mark Enquiry as Lost'} aria-label={enq.status === 'Lost' ? tManagerUi('already_marked_lost') : 'Mark Enquiry as Lost'} disabled={enq.status === 'Lost'} onClick={(e) => { e.stopPropagation(); setLostModalEnquiry(enq); }}><XCircle size={14} /></button>
                   </div>
                 </td>

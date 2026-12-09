@@ -160,7 +160,7 @@ export function ManagerMembersDirectoryProfileSection({
       <div className="flex flex-col sm:flex-row gap-3 mb-8">
         <label className="sr-only" htmlFor="manager-members-profile-search">{tManagerUi('member_id_or_name')}</label>
         <div className="relative flex-1 min-w-0">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-400 pointer-events-none z-10" />
+          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-600 dark:text-indigo-400 pointer-events-none z-10" />
           <input maxLength={30} id="manager-members-profile-search" type="search" className="mgr-input !pl-10 text-xs sm:text-sm w-full" placeholder={tManagerUi('enter_member_id_or_name_e_g_lib_001')} value={searchValue} onChange={(e) => onSearchChange(e.target.value)} />
           {searchValue && (
             <button type="button" onClick={() => onSearchChange('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer p-0.5" title="Clear search">
@@ -168,7 +168,7 @@ export function ManagerMembersDirectoryProfileSection({
             </button>
           )}
         </div>
-        <button type="button" className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-indigo-950/50 motion-safe:transition-all cursor-pointer shrink-0" onClick={() => onSearchChange(searchValue.trim())} aria-label={tManagerUi('search_member_profile')}>
+        <button type="button" className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-slate-200/60 dark:shadow-indigo-950/50 motion-safe:transition-all cursor-pointer shrink-0" onClick={() => onSearchChange(searchValue.trim())} aria-label={tManagerUi('search_member_profile')}>
           <Search size={15} /><span>{tManagerUi('search')}</span>
         </button>
       </div>
@@ -187,7 +187,7 @@ export function ManagerMembersDirectoryProfileSection({
                   aria-label="View enlarged member photo"
                   className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-indigo-500/10 border-2 border-indigo-500/30 flex items-center justify-center shrink-0 cursor-pointer hover:border-indigo-400 hover:scale-105 motion-safe:transition-all shadow-md group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <Users size={38} className="text-indigo-400 group-hover:scale-110 motion-safe:transition-transform" />
+                  <Users size={38} className="text-indigo-600 dark:text-indigo-400 group-hover:scale-110 motion-safe:transition-transform" />
                 </button>
                 <div className="min-w-0 flex-1">
                   <h3 className="text-xl sm:text-2xl font-black text-primary tracking-tight truncate" title={member.name}>{member.name}</h3>
@@ -200,25 +200,25 @@ export function ManagerMembersDirectoryProfileSection({
               </div>
 
               <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap shrink-0">
-                <button type="button" onClick={handleCollectFee} className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/40 motion-safe:transition-all cursor-pointer hover:scale-[1.02]" title={`Direct Collect Fee or Renew Plan for ${member.name}`}>
+                <button type="button" onClick={handleCollectFee} className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-slate-200/60 dark:shadow-emerald-950/40 motion-safe:transition-all cursor-pointer hover:scale-[1.02]" title={`Direct Collect Fee or Renew Plan for ${member.name}`}>
                   <IndianRupee size={13} /><span>Collect Fee</span>
                 </button>
                 {isFrozen ? (
-                  <button type="button" onClick={handleResumeMember} className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/35 hover:text-white shadow-sm shadow-cyan-950/50 motion-safe:transition-all cursor-pointer" title="Resume active membership">
+                  <button type="button" onClick={handleResumeMember} className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/35 hover:text-white shadow-sm shadow-slate-200/60 dark:shadow-cyan-950/50 motion-safe:transition-all cursor-pointer" title="Resume active membership">
                     <PlayCircle size={13} /><span>Resume Membership</span>
                   </button>
                 ) : (
-                  <button type="button" onClick={() => setIsFreezeModalOpen(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/35 hover:text-white shadow-sm shadow-amber-950/50 motion-safe:transition-all cursor-pointer" title="Pause / Freeze Membership for student on leave">
+                  <button type="button" onClick={() => setIsFreezeModalOpen(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/35 hover:text-white shadow-sm shadow-slate-200/60 dark:shadow-amber-950/50 motion-safe:transition-all cursor-pointer" title="Pause / Freeze Membership for student on leave">
                     <PauseCircle size={13} /><span>Freeze / Apply Leave</span>
                   </button>
                 )}
-                <button type="button" onClick={handleWhatsAppMember} className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/35 hover:text-emerald-200 shadow-sm shadow-emerald-950/50 motion-safe:transition-all cursor-pointer" title="Send WhatsApp message">
+                <button type="button" onClick={handleWhatsAppMember} className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/35 hover:text-emerald-200 shadow-sm shadow-slate-200/60 dark:shadow-emerald-950/50 motion-safe:transition-all cursor-pointer" title="Send WhatsApp message">
                   <MessageCircle size={13} /><span>WhatsApp</span>
                 </button>
-                <button type="button" onClick={() => setIsEditModalOpen(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-sky-500/20 text-sky-400 border border-sky-500/40 hover:bg-sky-500/35 hover:text-sky-200 shadow-sm shadow-sky-950/50 motion-safe:transition-all cursor-pointer" title="Edit Member Profile">
+                <button type="button" onClick={() => setIsEditModalOpen(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-sky-500/20 text-sky-400 border border-sky-500/40 hover:bg-sky-500/35 hover:text-sky-200 shadow-sm shadow-slate-200/60 dark:shadow-sky-950/50 motion-safe:transition-all cursor-pointer" title="Edit Member Profile">
                   <Pencil size={13} /><span>Edit Profile</span>
                 </button>
-                <button type="button" onClick={() => setIsGraduateModalOpen(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-purple-500/20 text-purple-400 border border-purple-500/40 hover:bg-purple-500/35 hover:text-purple-200 shadow-sm shadow-purple-950/50 motion-safe:transition-all cursor-pointer" title="Graduate Member to Alumni Network">
+                <button type="button" onClick={() => setIsGraduateModalOpen(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-purple-500/20 text-purple-400 border border-purple-500/40 hover:bg-purple-500/35 hover:text-purple-200 shadow-sm shadow-slate-200/60 dark:shadow-purple-950/50 motion-safe:transition-all cursor-pointer" title="Graduate Member to Alumni Network">
                   <GraduationCap size={14} /><span>Convert to Alumni</span>
                 </button>
               </div>
@@ -233,17 +233,17 @@ export function ManagerMembersDirectoryProfileSection({
                       <span className="font-bold text-cyan-200 text-sm">Membership Currently Paused / Frozen</span>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">{member.leaveDetails?.days || 15} Days Leave</span>
                     </div>
-                    <p className="text-slate-300 mt-1">
-                      <span className="text-slate-400">Duration: </span>
-                      <span className="font-semibold text-white">{member.leaveDetails?.startDate || 'Today'} to {member.leaveDetails?.endDate || '15 days'}</span>
+                    <p className="text-slate-700 dark:text-slate-300 mt-1">
+                      <span className="text-slate-600 dark:text-slate-400">Duration: </span>
+                      <span className="font-semibold text-slate-900 dark:text-white">{member.leaveDetails?.startDate || 'Today'} to {member.leaveDetails?.endDate || '15 days'}</span>
                       <span className="mx-2 text-slate-500">•</span>
-                      <span className="text-slate-400">Reason: </span>
+                      <span className="text-slate-600 dark:text-slate-400">Reason: </span>
                       <span className="font-semibold text-cyan-200">{member.leaveDetails?.reason || 'Home visit / Exams'}</span>
                     </p>
-                    {member.leaveDetails?.notes && <p className="text-slate-400 text-[11px] mt-0.5 italic">Remarks: &quot;{member.leaveDetails.notes}&quot;</p>}
+                    {member.leaveDetails?.notes && <p className="text-slate-600 dark:text-slate-400 text-[11px] mt-0.5 italic">Remarks: &quot;{member.leaveDetails.notes}&quot;</p>}
                   </div>
                 </div>
-                <button type="button" onClick={handleResumeMember} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow-md shadow-cyan-950/50 motion-safe:transition-all cursor-pointer shrink-0 self-start sm:self-auto">
+                <button type="button" onClick={handleResumeMember} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow-md shadow-slate-200/60 dark:shadow-cyan-950/50 motion-safe:transition-all cursor-pointer shrink-0 self-start sm:self-auto">
                   <PlayCircle size={14} /><span>Resume / Unfreeze Now</span>
                 </button>
               </div>

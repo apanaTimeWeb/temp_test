@@ -157,7 +157,7 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
               {typeof cat.count === 'number' && (
                 <span
                   className={`text-[10px] px-1.5 py-0.2 rounded-full border ${
-                    isSelected ? `bg-slate-900/40 text-white ${cat.badgeBorderClass}` : 'bg-surface border-border text-secondary'
+                    isSelected ? `bg-white/40 dark:bg-slate-900/40 text-slate-900 dark:text-white ${cat.badgeBorderClass}` : 'bg-surface border-border text-secondary'
                   }`}
                 >
                   {cat.count}
@@ -171,7 +171,7 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
       <div className="space-y-3">
         {filteredNotifications.length === 0 ? (
           <div className="p-8 text-center rounded-2xl border border-dashed border-border bg-card">
-            <CheckCircle2 size={32} className="mx-auto text-emerald-400 mb-2 opacity-80" />
+            <CheckCircle2 size={32} className="mx-auto text-emerald-600 dark:text-emerald-400 mb-2 opacity-80" />
             <h4 className="text-sm font-bold text-primary">No notifications found</h4>
             <p className="text-xs text-secondary mt-1">You are all caught up on system broadcasts.</p>
           </div>

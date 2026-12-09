@@ -55,7 +55,7 @@ export function createManagerAccountsDailySettlementColumns({
       width: 120,
       cellStyle: { textAlign: 'right' },
       cellRenderer: (p: NativeCellParams) => (
-        <span className="text-emerald-400 font-bold text-xs font-mono">
+        <span className="text-emerald-600 dark:text-emerald-400 font-bold text-xs font-mono">
           {formatCurrency(Number(p.value ?? 0))}
         </span>
       ),
@@ -66,7 +66,7 @@ export function createManagerAccountsDailySettlementColumns({
       width: 120,
       cellStyle: { textAlign: 'right' },
       cellRenderer: (p: NativeCellParams) => (
-        <span className="text-indigo-400 font-bold text-xs font-mono">
+        <span className="text-indigo-600 dark:text-indigo-400 font-bold text-xs font-mono">
           {formatCurrency(Number(p.value ?? 0))}
         </span>
       ),
@@ -77,7 +77,7 @@ export function createManagerAccountsDailySettlementColumns({
       width: 120,
       cellStyle: { textAlign: 'right' },
       cellRenderer: (p: NativeCellParams) => (
-        <span className="text-rose-400 font-bold text-xs font-mono">
+        <span className="text-rose-600 dark:text-rose-400 font-bold text-xs font-mono">
           {formatCurrency(Number(p.value ?? 0))}
         </span>
       ),

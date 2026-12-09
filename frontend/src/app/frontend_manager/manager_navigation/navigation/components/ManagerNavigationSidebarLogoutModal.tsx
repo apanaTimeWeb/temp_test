@@ -97,17 +97,17 @@ export function ManagerNavigationSidebarLogoutModal({
       <div
         ref={logoutDialogRef}
         tabIndex={-1}
-        className="mgr-logout-dialog-surface relative z-10 w-full max-w-sm rounded-2xl border border-indigo-500/30 p-6 text-white shadow-2xl motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:fade-in motion-safe:duration-base focus:outline-none"
+        className="mgr-logout-dialog-surface relative z-10 w-full max-w-sm rounded-2xl border border-indigo-500/30 p-6 text-slate-900 dark:text-white shadow-2xl motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:fade-in motion-safe:duration-base focus:outline-none"
         data-testid="manager-logout-dialog"
       >
         <div className="flex flex-col items-center text-center">
           <div className="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center mb-3">
             <LogOut size={24} strokeWidth={2.2} />
           </div>
-          <h2 id="manager-logout-title" className="text-white text-lg font-bold text-center">
+          <h2 id="manager-logout-title" className="text-slate-900 dark:text-white text-lg font-bold text-center">
             {tManagerUi('log_out_title') || 'Log out?'}
           </h2>
-          <p id="manager-logout-desc" className="text-slate-400 text-sm mt-1 text-center">
+          <p id="manager-logout-desc" className="text-slate-600 dark:text-slate-400 text-sm mt-1 text-center">
             {tManagerUi('log_out_description') || 'Are you sure you want to log out of this session?'}
           </p>
         </div>
@@ -117,10 +117,10 @@ export function ManagerNavigationSidebarLogoutModal({
             <User size={20} strokeWidth={2.2} />
           </div>
           <div className="text-left flex-1 min-w-0">
-            <p className="text-xs font-semibold text-white truncate">{tManagerUi('manager') || 'Branch Manager'}</p>
-            <p className="text-[11px] text-slate-400 truncate">{tManagerUi('manager_library_com') || 'manager@library.com'}</p>
+            <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{tManagerUi('manager') || 'Branch Manager'}</p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">{tManagerUi('manager_library_com') || 'manager@library.com'}</p>
           </div>
-          <span className="text-[10px] font-bold text-cyan-400 bg-cyan-400/10 border border-cyan-400/30 rounded px-1.5 py-0.5">
+          <span className="text-[10px] font-bold text-cyan-600 dark:text-cyan-400 bg-cyan-400/10 border border-cyan-400/30 rounded px-1.5 py-0.5">
             MANAGER
           </span>
         </div>
@@ -130,7 +130,7 @@ export function ManagerNavigationSidebarLogoutModal({
             type="button"
             data-testid="manager-logout-cancel"
             onClick={onClose}
-            className="border border-white/10 rounded-lg px-4 py-2 text-sm text-slate-300 hover:bg-white/5 motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="border border-white/10 rounded-lg px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-white/5 motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {tManagerUi('cancel') || 'Cancel'}
           </button>

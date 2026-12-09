@@ -53,7 +53,7 @@ export function createManagerExpensesExpenseColumnDefinitions(
       width: 130,
       cellStyle: { textAlign: 'right', fontWeight: 600 },
       cellRenderer: (params: NativeCellParams<ManagerAccountsExpensesExpenseSample>) => (
-        <span className="text-rose-400 font-bold font-mono text-xs">
+        <span className="text-rose-600 dark:text-rose-400 font-bold font-mono text-xs">
           {formatCurrency(Number(params.value ?? 0))}
         </span>
       ),
@@ -71,7 +71,7 @@ export function createManagerExpensesExpenseColumnDefinitions(
             <span className={`inline-flex items-center w-fit px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeClass}`}>
               {mode}
             </span>
-            <span className={`text-[10px] font-medium ${isPettyCash ? 'text-emerald-400' : 'text-sky-400'}`}>
+            <span className={`text-[10px] font-medium ${isPettyCash ? 'text-emerald-600 dark:text-emerald-400' : 'text-sky-600 dark:text-sky-400'}`}>
               {isPettyCash ? '• Petty Cash' : '• Bank / Owner'}
             </span>
           </div>

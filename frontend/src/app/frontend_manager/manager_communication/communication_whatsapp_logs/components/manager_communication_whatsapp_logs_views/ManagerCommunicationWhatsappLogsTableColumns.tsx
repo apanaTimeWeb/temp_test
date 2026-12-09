@@ -111,7 +111,7 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
           className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 motion-safe:transition-colors cursor-pointer"
           title="View Delivery Details"
         >
-          <Eye size={12} className="text-indigo-400" />
+          <Eye size={12} className="text-indigo-600 dark:text-indigo-400" />
           <span>View</span>
         </button>
       ),

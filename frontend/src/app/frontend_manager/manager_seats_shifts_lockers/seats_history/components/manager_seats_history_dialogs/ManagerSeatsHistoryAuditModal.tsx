@@ -210,7 +210,7 @@ export function ManagerSeatsHistoryAuditModal({
             onClick={handleCopyReport}
             className="inline-flex items-center gap-1 text-xs font-semibold text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
           >
-            {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+            {copied ? <Check size={13} className="text-emerald-600 dark:text-emerald-400" /> : <Copy size={13} />}
             <span>{copied ? 'Copied' : 'Copy Audit Report'}</span>
           </button>
         </div>

@@ -164,7 +164,7 @@ export function ManagerCommunicationComplaintsResolveModal({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-secondary flex items-center gap-1">
-              <MessageSquare size={12} className="text-emerald-400" />
+              <MessageSquare size={12} className="text-emerald-600 dark:text-emerald-400" />
               <span>Student WhatsApp Preview</span>
             </span>
             <label className="flex items-center gap-1.5 text-xs text-secondary cursor-pointer select-none">
@@ -179,7 +179,7 @@ export function ManagerCommunicationComplaintsResolveModal({
           </div>
 
           <div className="mc-whatsapp-preview-box rounded-xl border border-emerald-500/30 p-3 text-[11px] text-slate-100 space-y-1 shadow-inner font-sans">
-            <div className="flex items-center gap-1 text-[10px] text-emerald-400 font-semibold mb-1">
+            <div className="flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold mb-1">
               <CheckCircle2 size={12} />
               <span>Resolution WhatsApp Message</span>
             </div>

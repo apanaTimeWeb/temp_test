@@ -153,12 +153,12 @@ export function ManagerSeatsMatrixSwapModal({
             {targetSeat ? (
               <div className="space-y-1 text-xs">
                 <p className="font-bold text-primary flex items-center gap-1.5 truncate">
-                  <User size={13} className={isTargetOccupied ? 'text-rose-400 shrink-0' : 'text-emerald-400 shrink-0'} />
+                  <User size={13} className={isTargetOccupied ? 'text-rose-600 dark:text-rose-400 shrink-0' : 'text-emerald-600 dark:text-emerald-400 shrink-0'} />
                   <span>{targetSeat.student || '🟢 Available / Free Seat'}</span>
                 </p>
                 <p className="text-secondary text-[11px]">
                   Status:{' '}
-                  <span className={isTargetFree ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold'}>
+                  <span className={isTargetFree ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-rose-600 dark:text-rose-400 font-bold'}>
                     {isTargetFree ? 'Free for Move' : `Occupied by ${targetSeat.student}`}
                   </span>
                 </p>

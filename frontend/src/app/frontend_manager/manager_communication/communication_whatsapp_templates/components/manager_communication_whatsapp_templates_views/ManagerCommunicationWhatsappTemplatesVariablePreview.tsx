@@ -102,7 +102,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
           const standard = KNOWN_VARIABLE_ALIASES[part] || part;
           const mapped = TOKEN_BADGE_MAP[standard];
           const val = mapped ? activeProfile[mapped.field] : part;
-          const badgeColor = mapped ? mapped.badgeColor : 'bg-rose-900/50 text-rose-300 border-rose-500';
+          const badgeColor = mapped ? mapped.badgeColor : 'bg-rose-100/50 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 border-rose-500';
           return (
             <span
               key={stableKey}
@@ -163,7 +163,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-surface-hover text-secondary border border-border motion-safe:transition-colors cursor-pointer"
             title="Copy rendered message"
           >
-            {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+            {copied ? <Check size={12} className="text-emerald-600 dark:text-emerald-400" /> : <Copy size={12} />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
         </div>
@@ -211,10 +211,10 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
       {diagnostics.aliasTokens.length > 0 && (
         <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-start gap-2">
-            <AlertTriangle size={15} className="text-amber-400 shrink-0 mt-0.5" />
+            <AlertTriangle size={15} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold text-amber-200">Non-standard variable token detected</p>
-              <p className="text-[11px] text-amber-300 mt-0.5">
+              <p className="text-[11px] text-amber-700 dark:text-amber-300 mt-0.5">
                 {diagnostics.aliasTokens.map((a) => `"${a.token}" → "${a.suggested}"`).join(', ')}. Messages may fail on standard dispatch if not normalized.
               </p>
             </div>
@@ -234,10 +234,10 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
 
       {diagnostics.unknownTokens.length > 0 && (
         <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-start gap-2">
-          <AlertCircle size={15} className="text-rose-400 shrink-0 mt-0.5" />
+          <AlertCircle size={15} className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
           <div>
             <p className="font-semibold text-rose-200">Unrecognized variables detected: {diagnostics.unknownTokens.join(', ')}</p>
-            <p className="text-[11px] text-rose-300 mt-0.5">
+            <p className="text-[11px] text-rose-700 dark:text-rose-300 mt-0.5">
               These will appear literally in brackets to the student. Please replace them with valid tokens from the chips above (e.g. &#123;name&#125;, &#123;amount&#125;).
             </p>
           </div>
@@ -261,13 +261,13 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
                   ✓
                 </span>
               </div>
-              <p className="text-[10px] text-slate-400">
+              <p className="text-[10px] text-slate-600 dark:text-slate-400">
                 Official Business Account • Preview for: {activeProfile.name} ({activeProfile.seat})
               </p>
             </div>
           </div>
           <div className="text-right hidden sm:block">
-            <span className="text-[10px] text-emerald-400 font-mono bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">
+            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">
               {renderedText.length} chars • {renderedText.split(/\s+/).filter(Boolean).length} words
             </span>
           </div>

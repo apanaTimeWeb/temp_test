@@ -78,7 +78,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
               <AlertTriangle size={18} />
             </div>
             <div>
-              <h2 id="lost-reason-modal-title" className="font-bold text-base text-white">
+              <h2 id="lost-reason-modal-title" className="font-bold text-base text-slate-900 dark:text-white">
                 Mark Enquiry as Lost
               </h2>
               <p className="text-xs text-rose-300/80">
@@ -89,7 +89,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 motion-safe:transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/10 motion-safe:transition-colors cursor-pointer"
             title="Close dialog"
             aria-label="Close"
           >
@@ -100,8 +100,8 @@ export function ManagerMembersEnquiriesLostReasonModal({
         {/* Lead Context Banner */}
         <div className="menq-inset-strip px-6 py-2.5 border-b flex items-center justify-between text-xs">
           <div>
-            <span className="text-slate-400">Candidate: </span>
-            <span className="font-semibold text-slate-200">{enquiry.name}</span>
+            <span className="text-slate-600 dark:text-slate-400">Candidate: </span>
+            <span className="font-semibold text-slate-800 dark:text-slate-200">{enquiry.name}</span>
             <span className="text-slate-500 font-mono ml-2">({enquiry.phone})</span>
           </div>
           {enquiry.shift && (
@@ -114,7 +114,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
         {/* Reason Selection Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2.5">
               Select Primary Reason for Dropping *
             </label>
             {/* Direct 2-Column Grid: All options directly visible without any inner scrollbar */}
@@ -130,7 +130,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
                     } ${
                       isSelected
                         ? 'bg-rose-500/20 border-rose-500/70 text-white shadow-md'
-                        : 'menq-reason-idle text-slate-300'
+                        : 'menq-reason-idle text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     <input
@@ -143,11 +143,11 @@ export function ManagerMembersEnquiriesLostReasonModal({
                     />
                     <div className="flex-1 min-w-0">
                       <span className="font-bold text-slate-100 block">{r.label}</span>
-                      <span className="text-[11px] text-slate-400 leading-tight block mt-0.5">
+                      <span className="text-[11px] text-slate-600 dark:text-slate-400 leading-tight block mt-0.5">
                         {r.desc}
                       </span>
                     </div>
-                    {isSelected && <Check size={15} className="text-rose-400 shrink-0 mt-0.5" />}
+                    {isSelected && <Check size={15} className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />}
                   </label>
                 );
               })}
@@ -157,7 +157,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
           <div>
             <label
               htmlFor="lost-reason-notes"
-              className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1"
+              className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1"
             >
               Manager Remarks / Additional Details (Optional)
             </label>
@@ -167,7 +167,7 @@ export function ManagerMembersEnquiriesLostReasonModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Student found library too far from coaching; offered 10% discount but declined."
-              className="menq-dark-input w-full border rounded-xl px-3 py-2 text-xs text-slate-200 placeholder:text-slate-500 outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-400 motion-safe:transition-all resize-none"
+              className="menq-dark-input w-full border rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-500 outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-400 motion-safe:transition-all resize-none"
             />
           </div>
 
@@ -176,13 +176,13 @@ export function ManagerMembersEnquiriesLostReasonModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-indigo-500/30 text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/5 motion-safe:transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-indigo-500/30 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/5 motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-md shadow-rose-950/50 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-md shadow-slate-200/60 dark:shadow-rose-950/50 motion-safe:transition-all cursor-pointer"
             >
               <XCircle size={15} />
               Confirm & Mark as Lost

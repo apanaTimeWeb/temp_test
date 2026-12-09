@@ -55,7 +55,7 @@ export function ManagerMembersDirectoryHeader({
 
           <Link
             href={MANAGER_MEMBERS_DIRECTORY_ROUTES.newAdmission}
-            className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-indigo-950/50 motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-slate-200/60 dark:shadow-indigo-950/50 motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
           >
             <UserPlus size={15} />
             <span>New Admission</span>

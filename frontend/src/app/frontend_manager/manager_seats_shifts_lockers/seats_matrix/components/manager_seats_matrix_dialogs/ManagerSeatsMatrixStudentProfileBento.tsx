@@ -62,7 +62,7 @@ export function ManagerSeatsMatrixStudentProfileBento({
           <span className="text-[10px] font-bold text-secondary uppercase tracking-wider block">
             Plan Expiry
           </span>
-          <p className={`text-xs font-bold mt-0.5 ${isExpiring ? 'text-amber-400' : 'text-primary'}`}>
+          <p className={`text-xs font-bold mt-0.5 ${isExpiring ? 'text-amber-600 dark:text-amber-400' : 'text-primary'}`}>
             {expiry}
           </p>
           <p className="text-[11px] text-secondary mt-0.5">Monthly Reserved Plan</p>
@@ -78,7 +78,7 @@ export function ManagerSeatsMatrixStudentProfileBento({
             Phone & SMS Alerts
           </span>
           <p className="text-xs font-bold text-primary font-mono mt-0.5">{maskedPhone}</p>
-          <p className="text-[11px] text-emerald-400 flex items-center gap-1 mt-0.5">
+          <p className="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
             <CheckCircle2 size={11} /> Auto Reminders Enabled
           </p>
         </div>

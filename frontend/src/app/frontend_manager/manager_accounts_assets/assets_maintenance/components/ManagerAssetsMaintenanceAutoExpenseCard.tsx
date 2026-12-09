@@ -22,7 +22,7 @@ export function ManagerAssetsMaintenanceAutoExpenseCard({
   return (
     <div className="p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 space-y-2">
       <div className="flex items-center justify-between">
-        <label className="text-xs font-bold text-emerald-300 flex items-center gap-2 cursor-pointer">
+        <label className="text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-2 cursor-pointer">
           <input
             type="checkbox"
             checked={autoPostToExpenses}
@@ -31,7 +31,7 @@ export function ManagerAssetsMaintenanceAutoExpenseCard({
           />
           <span>Auto-Post to Operating Expenses</span>
         </label>
-        <span className="text-xs text-emerald-300 font-mono font-bold">{formatMaintenanceInrRupees(costValue)}</span>
+        <span className="text-xs text-emerald-700 dark:text-emerald-300 font-mono font-bold">{formatMaintenanceInrRupees(costValue)}</span>
       </div>
       <p className="text-[11px] text-emerald-200 opacity-80 leading-relaxed pl-6">
         Automatically logs a &quot;Maintenance&quot; expense voucher into Operating Expenses so repair costs are never omitted from accounts ledger.

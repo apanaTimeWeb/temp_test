@@ -156,7 +156,7 @@ export function buildReceiptsCols({
             <button
               type="button"
               onClick={() => onSelectReceipt(row)}
-              className="p-1.5 rounded-lg border border-border bg-card hover:bg-primary hover:text-white hover:border-primary text-secondary motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="p-1.5 rounded-lg border border-border bg-card hover:bg-primary hover:text-slate-900 dark:hover:text-white hover:border-primary text-secondary motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
               title="View Receipt Details"
             >
               <Eye size={14} />
@@ -164,7 +164,7 @@ export function buildReceiptsCols({
             <button
               type="button"
               onClick={() => onPrintReceipt(row)}
-              className="p-1.5 rounded-lg border border-border bg-card hover:bg-slate-800 hover:text-white hover:border-slate-800 text-secondary motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="p-1.5 rounded-lg border border-border bg-card hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white hover:border-slate-800 text-secondary motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
               title="Print Receipt"
             >
               <Printer size={14} />

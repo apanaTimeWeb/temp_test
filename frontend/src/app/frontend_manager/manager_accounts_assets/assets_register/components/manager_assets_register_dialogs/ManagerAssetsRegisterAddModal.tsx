@@ -216,7 +216,7 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mar-btn-glow-indigo inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer disabled:opacity-50"
+              className="mar-btn-glow-indigo inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-slate-900 dark:text-white text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? <ButtonLoader icon="clipboard-list" /> : <Plus size={14} />}
               <span>{isSubmitting ? 'Registering...' : 'Register Asset'}</span>

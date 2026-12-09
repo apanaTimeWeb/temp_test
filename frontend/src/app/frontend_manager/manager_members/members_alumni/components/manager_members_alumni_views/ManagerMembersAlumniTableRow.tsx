@@ -80,12 +80,12 @@ export function ManagerMembersAlumniTableRow({
           </div>
         ) : alumnus.depositSettlementStatus === 'Refunded' ? (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-            <CheckCircle2 size={12} className="shrink-0 text-emerald-400" />
+            <CheckCircle2 size={12} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
             <span>{`Refunded ${alumnus.depositAmount ? formatAlumniInr(alumnus.depositAmount) : ''}`}</span>
           </span>
         ) : alumnus.depositSettlementStatus === 'Settled' ? (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-            <CheckCircle2 size={12} className="shrink-0 text-emerald-400" />
+            <CheckCircle2 size={12} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
             <span>Settled</span>
           </span>
         ) : (

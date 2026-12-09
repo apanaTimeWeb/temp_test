@@ -141,7 +141,7 @@ export function ManagerCommunicationComplaintsTable({
                     {/* Explicit Seat / Location Badge */}
                     <div>
                       <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/25 font-mono text-[10px] font-bold">
-                        <Armchair size={10} className="text-amber-400 shrink-0" />
+                        <Armchair size={10} className="text-amber-600 dark:text-amber-400 shrink-0" />
                         <span>{locationTag}</span>
                       </span>
                     </div>

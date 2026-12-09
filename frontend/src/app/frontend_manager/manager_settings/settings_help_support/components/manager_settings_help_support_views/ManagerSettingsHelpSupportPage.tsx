@@ -229,7 +229,7 @@ export default function ManagerSettingsHelpSupportPage() {
                   data-testid="manager-support-ticket-contract-warning"
                   role="status"
                 >
-                  <AlertCircle size={18} className="text-amber-400 shrink-0 mt-0.5" />
+                  <AlertCircle size={18} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                   <p className="text-xs sm:text-sm font-medium text-amber-300/90 leading-relaxed">
                     {tManagerUi('ticket_creation_is_unavailable_no_authoritative_support_0ec10c')}
                   </p>

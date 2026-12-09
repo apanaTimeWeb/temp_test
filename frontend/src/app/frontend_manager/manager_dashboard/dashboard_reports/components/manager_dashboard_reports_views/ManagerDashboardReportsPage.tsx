@@ -134,7 +134,7 @@ export default function ManagerDashboardReportsPage() {
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm shadow-indigo-950/40 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm shadow-slate-200/60 dark:shadow-indigo-950/40 motion-safe:transition-all cursor-pointer"
               title="Print formatted executive summary or Save as PDF"
             >
               <Printer size={14} />

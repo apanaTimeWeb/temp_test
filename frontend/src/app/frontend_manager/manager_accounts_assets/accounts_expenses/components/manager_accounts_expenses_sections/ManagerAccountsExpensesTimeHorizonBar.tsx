@@ -75,7 +75,7 @@ export function ManagerAccountsExpensesTimeHorizonBar({
         {timeHorizon === 'custom' && (
           <div className="flex items-center gap-2 flex-wrap text-xs bg-surface-highlight/80 p-2 rounded-xl border border-amber-500/40 shadow-xs w-full sm:w-auto">
             <label className="flex items-center gap-1.5 text-secondary">
-              <Calendar size={13} className="text-amber-400" />
+              <Calendar size={13} className="text-amber-600 dark:text-amber-400" />
               <span>From:</span>
               <input maxLength={100}
                 type="date"

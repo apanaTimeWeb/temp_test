@@ -100,13 +100,13 @@ export default function ManagerSettingsBranchInfoPage() {
 
   return (
     <div className="mgr-page-animate relative pb-8 space-y-4 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-1 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-1 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2.5 tracking-tight">
-            <Building2 className="text-amber-400 shrink-0" size={24} />
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2.5 tracking-tight">
+            <Building2 className="text-amber-600 dark:text-amber-400 shrink-0" size={24} />
             <span>{t('branch_information', 'Branch Information')}</span>
           </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
             {t('branch_info_subtitle', 'View branch details, seating capacity, operating shifts, and contact information.')}
           </p>
         </div>
@@ -118,17 +118,17 @@ export default function ManagerSettingsBranchInfoPage() {
             className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 motion-safe:transition-all cursor-pointer shadow-xs"
             title="Open Student Wi-Fi Front Desk Standee"
           >
-            <Wifi size={13} className="text-amber-400" />
+            <Wifi size={13} className="text-amber-600 dark:text-amber-400" />
             <span>Wi-Fi Standee QR</span>
           </button>
 
           <button
             type="button"
             onClick={copyAllBranchDetails}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 hover:border-amber-500/40 motion-safe:transition-all cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:border-amber-500/40 motion-safe:transition-all cursor-pointer shadow-xs"
             title="Copy complete branch profile to clipboard"
           >
-            <Share2 size={13} className="text-amber-400" />
+            <Share2 size={13} className="text-amber-600 dark:text-amber-400" />
             <span>Share Profile</span>
           </button>
         </div>

@@ -25,7 +25,7 @@ export default function ManagerCommunicationNotificationCenterPage({
       icon: Bell,
       badge: '3',
       activeClass: 'mnc-tab--indigo',
-      activeIcon: 'text-indigo-400',
+      activeIcon: 'text-indigo-600 dark:text-indigo-400',
       badgeActiveClass: 'mnc-tab-badge--indigo',
     },
     {
@@ -34,7 +34,7 @@ export default function ManagerCommunicationNotificationCenterPage({
       icon: Send,
       badge: 'Compose',
       activeClass: 'mnc-tab--emerald',
-      activeIcon: 'text-emerald-400',
+      activeIcon: 'text-emerald-600 dark:text-emerald-400',
       badgeActiveClass: 'mnc-tab-badge--emerald',
     },
     {
@@ -43,7 +43,7 @@ export default function ManagerCommunicationNotificationCenterPage({
       icon: History,
       badge: 'Logs',
       activeClass: 'mnc-tab--cyan',
-      activeIcon: 'text-cyan-400',
+      activeIcon: 'text-cyan-600 dark:text-cyan-400',
       badgeActiveClass: 'mnc-tab-badge--cyan',
     },
   ];

@@ -27,14 +27,14 @@ export function ManagerMembersEnquiriesKanbanCard({ enq, colClass, onClick }: Ma
   const renderShiftIcon = (shift: string) => {
     switch (shift) {
       case 'Morning':
-        return <Sun size={10} className="text-amber-400" />;
+        return <Sun size={10} className="text-amber-600 dark:text-amber-400" />;
       case 'Afternoon':
       case 'Evening':
         return <Sunset size={10} className="text-orange-400" />;
       case 'Night':
-        return <Moon size={10} className="text-purple-400" />;
+        return <Moon size={10} className="text-purple-600 dark:text-purple-400" />;
       default:
-        return <Clock size={10} className="text-cyan-400" />;
+        return <Clock size={10} className="text-cyan-600 dark:text-cyan-400" />;
     }
   };
 
@@ -56,7 +56,7 @@ export function ManagerMembersEnquiriesKanbanCard({ enq, colClass, onClick }: Ma
       <div className="crm-card-name-block flex items-start justify-between gap-2 mb-2">
         <div className="flex-1 min-w-0">
           <p className="crm-card-name font-bold text-sm text-slate-100 truncate">{enq.name}</p>
-          <span className="crm-card-phone inline-flex items-center gap-1.5 text-xs text-slate-400 font-mono mt-0.5">{maskManagerEnquiriesPhone(enq.phone)}</span>
+          <span className="crm-card-phone inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 font-mono mt-0.5">{maskManagerEnquiriesPhone(enq.phone)}</span>
         </div>
         <button
           type="button"
@@ -76,15 +76,15 @@ export function ManagerMembersEnquiriesKanbanCard({ enq, colClass, onClick }: Ma
         </span>
         {enq.isOverdue ? (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">
-            <Clock size={10} className="text-rose-400" /> {tManagerUi('overdue')}
+            <Clock size={10} className="text-rose-600 dark:text-rose-400" /> {tManagerUi('overdue')}
           </span>
         ) : enq.isToday ? (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
-            <Clock size={10} className="text-amber-400" /> {tManagerUi('today')}
+            <Clock size={10} className="text-amber-600 dark:text-amber-400" /> {tManagerUi('today')}
           </span>
         ) : enq.isUpcoming ? (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-            <Clock size={10} className="text-emerald-400" /> {tManagerUi('upcoming')}
+            <Clock size={10} className="text-emerald-600 dark:text-emerald-400" /> {tManagerUi('upcoming')}
           </span>
         ) : null}
         {enq.status === 'Lost' && enq.lostReason && (
@@ -94,19 +94,19 @@ export function ManagerMembersEnquiriesKanbanCard({ enq, colClass, onClick }: Ma
         )}
       </div>
 
-      <div className="crm-card-footer flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-indigo-500/15">
-        <span className="crm-card-footer-item inline-flex items-center gap-1 text-slate-400">
-          <CalendarDays size={11} className="text-slate-400" />
+      <div className="crm-card-footer flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 pt-2 border-t border-indigo-500/15">
+        <span className="crm-card-footer-item inline-flex items-center gap-1 text-slate-600 dark:text-slate-400">
+          <CalendarDays size={11} className="text-slate-600 dark:text-slate-400" />
           {formatManagerEnquiriesDisplayDate(enq.addedDate, locale, { today: tManagerUi('today'), yesterday: tManagerUi('yesterday') })}
         </span>
         {enq.convertedDate && (
-          <span className="crm-card-footer-converted inline-flex items-center gap-1 text-emerald-400 font-semibold">
-            <CheckCircle size={11} className="text-emerald-400" />
+          <span className="crm-card-footer-converted inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
+            <CheckCircle size={11} className="text-emerald-600 dark:text-emerald-400" />
             {formatManagerEnquiriesDisplayDate(enq.convertedDate, locale, { today: tManagerUi('today'), yesterday: tManagerUi('yesterday') })}
           </span>
         )}
-        <span className="crm-card-footer-item inline-flex items-center gap-1 text-slate-300">
-          <User size={11} className="text-indigo-400" />
+        <span className="crm-card-footer-item inline-flex items-center gap-1 text-slate-700 dark:text-slate-300">
+          <User size={11} className="text-indigo-600 dark:text-indigo-400" />
           {enq.handledBy === 'Unassigned' ? tManagerUi('unassigned') : enq.handledBy.split(' ')[0]}
         </span>
       </div>

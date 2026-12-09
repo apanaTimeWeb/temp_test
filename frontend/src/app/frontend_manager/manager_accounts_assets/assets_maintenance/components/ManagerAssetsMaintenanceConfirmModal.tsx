@@ -102,7 +102,7 @@ export function ManagerAssetsMaintenanceConfirmModal({
               <span className="text-primary font-semibold">{logItem.vendor}</span>
             </p>
           </div>
-          <p className="text-amber-400 flex items-center gap-1.5 text-[11px] font-medium">
+          <p className="text-amber-600 dark:text-amber-400 flex items-center gap-1.5 text-[11px] font-medium">
             <AlertCircle size={14} className="shrink-0" /> Status update will be recorded and updated across the maintenance ledger.
           </p>
         </div>

@@ -122,7 +122,7 @@ export function ManagerAccountsSeatGapReportTable({
                         {r.gapDays} {tManagerUi('d') || 'days'}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-right font-mono font-bold text-xs text-rose-400 whitespace-nowrap">{formatCurrency(r.revenueLoss)}</td>
+                    <td className="py-3 px-4 text-right font-mono font-bold text-xs text-rose-600 dark:text-rose-400 whitespace-nowrap">{formatCurrency(r.revenueLoss)}</td>
                     <td className="py-3 px-4 whitespace-nowrap">
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${r.status === 'vacant' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'}`}>
                         {r.status === 'vacant' ? <><Clock size={12} /><span>{tManagerUi('vacant')}</span></> : <><Wrench size={12} /><span>{tManagerUi('maintenance')}</span></>}

@@ -49,7 +49,7 @@ export function ManagerCommunicationNotificationCenterFlyerPreview({
         <div className="border-b-2 border-slate-900 pb-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs">
+              <div className="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-white flex items-center justify-center font-bold text-xs">
                 LO
               </div>
               <div>
@@ -69,7 +69,7 @@ export function ManagerCommunicationNotificationCenterFlyerPreview({
         </div>
 
         <div className="my-3 text-center space-y-1.5">
-          <div className="inline-block px-3 py-1 rounded-full bg-slate-900 text-white font-extrabold text-[10px] uppercase tracking-widest shadow-xs">
+          <div className="inline-block px-3 py-1 rounded-full bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-extrabold text-[10px] uppercase tracking-widest shadow-xs">
             {noticeCategory}
           </div>
           <h2 className="text-base sm:text-lg font-black text-slate-950 tracking-tight leading-snug">

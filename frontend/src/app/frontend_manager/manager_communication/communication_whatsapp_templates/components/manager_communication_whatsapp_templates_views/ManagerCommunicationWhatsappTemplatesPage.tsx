@@ -163,7 +163,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
             onClick={() => setShowTest(true)}
             className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2 px-4 rounded-xl cursor-pointer hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 motion-safe:transition-all flex-1 sm:flex-initial"
           >
-            <Send size={14} className="text-emerald-400" />
+            <Send size={14} className="text-emerald-600 dark:text-emerald-400" />
             <span>{tManagerUi('send_test')}</span>
           </button>
           <button
@@ -225,7 +225,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
                 <label htmlFor="whatsapp-template-body-input" className="text-xs font-semibold text-primary">
                   {tManagerUi('message_body')}
                 </label>
-                <span className={`text-xs font-mono font-medium ${charCount > MAX_CHARS * 0.9 ? 'text-amber-400 font-bold' : 'text-secondary'}`}>
+                <span className={`text-xs font-mono font-medium ${charCount > MAX_CHARS * 0.9 ? 'text-amber-600 dark:text-amber-400 font-bold' : 'text-secondary'}`}>
                   {charCount} / {MAX_CHARS} {tManagerUi('characters')}
                 </span>
               </div>
@@ -277,7 +277,7 @@ export default function ManagerCommunicationWhatsappTemplatesPage(_routeQuery: M
                 onClick={() => setShowTest(true)}
                 className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl cursor-pointer hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 motion-safe:transition-all w-full sm:w-auto"
               >
-                <Send size={13} className="text-emerald-400" />
+                <Send size={13} className="text-emerald-600 dark:text-emerald-400" />
                 <span>{tManagerUi('send_test')}</span>
               </button>
               <button

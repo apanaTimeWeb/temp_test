@@ -105,7 +105,7 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
           <div className="p-3.5 bg-surface rounded-xl border border-border space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
-                <ShieldCheck size={14} className="text-indigo-400" />
+                <ShieldCheck size={14} className="text-indigo-600 dark:text-indigo-400" />
                 <span>Mandatory Exit Clearance Checklist</span>
               </span>
               <button

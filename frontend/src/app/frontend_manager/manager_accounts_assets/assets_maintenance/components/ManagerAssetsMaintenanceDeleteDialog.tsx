@@ -53,7 +53,7 @@ export function ManagerAssetsMaintenanceDeleteDialog({
           <button
             type="button"
             onClick={() => onConfirmDelete(pendingDeleteItem.id)}
-            className="mm-btn-glow-danger px-4 py-1.5 rounded-xl text-white text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer"
+            className="mm-btn-glow-danger px-4 py-1.5 rounded-xl text-slate-900 dark:text-white text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer"
           >
             Delete Ticket
           </button>

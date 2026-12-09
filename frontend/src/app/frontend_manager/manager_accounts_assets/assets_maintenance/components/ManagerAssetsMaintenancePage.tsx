@@ -213,7 +213,7 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="mm-btn-glow-indigo inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white border hover:opacity-95 motion-safe:transition-all cursor-pointer"
+            className="mm-btn-glow-indigo inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-900 dark:text-white border hover:opacity-95 motion-safe:transition-all cursor-pointer"
           >
             <Plus size={14} />
             <span>Log Maintenance Request</span>

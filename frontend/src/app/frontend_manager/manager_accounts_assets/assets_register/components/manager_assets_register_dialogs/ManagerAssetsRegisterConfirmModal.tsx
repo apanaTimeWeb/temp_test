@@ -104,7 +104,7 @@ export function ManagerAssetsRegisterConfirmModal({
             ref={confirmBtnRef}
             type="button"
             onClick={onConfirm}
-            className="mar-pill-active-state inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-semibold hover:opacity-95 motion-safe:transition-all cursor-pointer border"
+            className="mar-pill-active-state inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-slate-900 dark:text-white text-xs font-semibold hover:opacity-95 motion-safe:transition-all cursor-pointer border"
           >
             <CheckCircle2 size={14} />
             Confirm & Register

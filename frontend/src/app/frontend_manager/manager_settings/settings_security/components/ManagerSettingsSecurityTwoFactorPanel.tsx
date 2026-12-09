@@ -122,7 +122,7 @@ export function ManagerSettingsSecurityTwoFactorPanel({
 
   return (
     <div className="max-w-2xl mx-auto space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-700 bg-slate-900 p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4">
         <div className="flex items-center gap-3">
           <div
             className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
@@ -135,11 +135,11 @@ export function ManagerSettingsSecurityTwoFactorPanel({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-white">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 {twoFactor.enabled ? 'Two-Factor Authentication is ON' : 'Two-Factor Authentication is OFF'}
               </h3>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               {twoFactor.enabled
                 ? 'Protected via Google / Microsoft Authenticator app.'
                 : 'Add a 6-digit TOTP code layer for login protection.'}
@@ -169,7 +169,7 @@ export function ManagerSettingsSecurityTwoFactorPanel({
             <button
               type="button"
               onClick={() => setIsSettingUp(false)}
-              className="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-700 text-slate-400 hover:text-white motion-safe:transition-all cursor-pointer"
+              className="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white motion-safe:transition-all cursor-pointer"
             >
               Cancel
             </button>
@@ -195,10 +195,10 @@ export function ManagerSettingsSecurityTwoFactorPanel({
 
       {twoFactor.enabled && (
         <div className="mgr-sec-panel-surface rounded-xl border p-4 sm:p-5 space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5">
             <div className="flex items-center gap-2">
-              <Lock size={15} className="text-emerald-400" />
-              <h4 className="text-xs sm:text-sm font-bold text-white">
+              <Lock size={15} className="text-emerald-600 dark:text-emerald-400" />
+              <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                 Emergency Backup Codes ({backupCodes.length})
               </h4>
             </div>
@@ -207,15 +207,15 @@ export function ManagerSettingsSecurityTwoFactorPanel({
               <button
                 type="button"
                 onClick={handleCopyBackupCodes}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 motion-safe:transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 motion-safe:transition-colors cursor-pointer"
               >
-                {copiedCodes ? <Check size={11} className="text-emerald-400" /> : <Copy size={11} />}
+                {copiedCodes ? <Check size={11} className="text-emerald-600 dark:text-emerald-400" /> : <Copy size={11} />}
                 <span>Copy All</span>
               </button>
               <button
                 type="button"
                 onClick={handleRegenerateCodes}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 motion-safe:transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 motion-safe:transition-colors cursor-pointer"
               >
                 <RefreshCw size={11} />
                 <span>Regenerate</span>
@@ -227,7 +227,7 @@ export function ManagerSettingsSecurityTwoFactorPanel({
             {backupCodes.map((code, index) => (
               <div
                 key={`backup-code-${code}`}
-                className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 font-mono text-xs font-semibold text-slate-200"
+                className="flex items-center justify-between rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono text-xs font-semibold text-slate-800 dark:text-slate-200"
               >
                 <span>{code}</span>
                 <span className="text-[10px] text-slate-500">#{index + 1}</span>
@@ -240,18 +240,18 @@ export function ManagerSettingsSecurityTwoFactorPanel({
       {showDisableModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4">
           <div className="mgr-sec-modal-surface w-full max-w-sm rounded-xl border p-5 space-y-4 shadow-xl">
-            <div className="flex items-center gap-2.5 text-rose-400">
+            <div className="flex items-center gap-2.5 text-rose-600 dark:text-rose-400">
               <AlertTriangle size={20} />
-              <h4 className="text-sm font-bold text-white">Disable Two-Factor Authentication?</h4>
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">Disable Two-Factor Authentication?</h4>
             </div>
-            <p className="text-xs text-slate-300">
+            <p className="text-xs text-slate-700 dark:text-slate-300">
               Your account will only require a password to sign in. Are you sure?
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setShowDisableModal(false)}
-                className="px-3 py-1.5 rounded-lg border border-slate-700 text-xs text-slate-300 hover:bg-slate-800"
+                className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 Cancel
               </button>

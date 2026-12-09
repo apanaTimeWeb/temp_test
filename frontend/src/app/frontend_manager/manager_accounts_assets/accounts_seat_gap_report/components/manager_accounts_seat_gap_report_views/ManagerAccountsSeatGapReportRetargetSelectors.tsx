@@ -60,9 +60,9 @@ export function ManagerAccountsSeatGapReportRetargetSelectors({
                     </span>
                   </div>
                   <p className="text-[10px] text-secondary">{lead.phone} • Inquired: {lead.inquiryDate}</p>
-                  <p className="text-[10px] text-purple-300 opacity-80">Prefers: {lead.preferredShift} ({lead.budget})</p>
+                  <p className="text-[10px] text-purple-700 dark:text-purple-300 opacity-80">Prefers: {lead.preferredShift} ({lead.budget})</p>
                 </div>
-                {isSelected && <CheckCircle2 size={16} className="text-purple-400 shrink-0" />}
+                {isSelected && <CheckCircle2 size={16} className="text-purple-600 dark:text-purple-400 shrink-0" />}
               </button>
             );
           })}

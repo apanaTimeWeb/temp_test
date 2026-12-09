@@ -81,7 +81,7 @@ export function ManagerLockersManagementStudentModal({
         {/* Plan Overdue Warning */}
         {isPlanExpired && (
           <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-start gap-2.5">
-            <AlertTriangle size={16} className="text-amber-400 shrink-0 mt-0.5" />
+            <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
               <p className="font-bold">Student Seat Plan Ended without Key Return</p>
               <p className="text-[11px] text-amber-200/90 mt-0.5">
@@ -129,7 +129,7 @@ export function ManagerLockersManagementStudentModal({
                   <ShieldCheck size={13} />
                   <span>Security Deposit</span>
                 </div>
-                <div className="font-semibold text-emerald-400">{formatManagerLockerInr(500, true)} (Held)</div>
+                <div className="font-semibold text-emerald-600 dark:text-emerald-400">{formatManagerLockerInr(500, true)} (Held)</div>
               </div>
 
               <div className="p-3 rounded-xl bg-surface border border-border space-y-1">
@@ -137,7 +137,7 @@ export function ManagerLockersManagementStudentModal({
                   <User size={13} />
                   <span>Seat Plan Tenure</span>
                 </div>
-                <div className={`font-semibold ${isPlanExpired ? 'text-amber-400' : 'text-primary'}`}>
+                <div className={`font-semibold ${isPlanExpired ? 'text-amber-600 dark:text-amber-400' : 'text-primary'}`}>
                   {locker.expiryDate ? `${locker.expiryDate}` : 'Active Plan'}
                 </div>
               </div>

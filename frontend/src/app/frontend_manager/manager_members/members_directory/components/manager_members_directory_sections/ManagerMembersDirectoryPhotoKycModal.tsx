@@ -128,7 +128,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
                   unoptimized
                   className="object-cover group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-base"
                 />
-                <div className="absolute inset-0 bg-overlay-backdrop opacity-0 group-hover:opacity-100 flex items-center justify-center motion-safe:transition-opacity text-white gap-1 font-semibold text-[11px]">
+                <div className="absolute inset-0 bg-overlay-backdrop opacity-0 group-hover:opacity-100 flex items-center justify-center motion-safe:transition-opacity text-slate-900 dark:text-white gap-1 font-semibold text-[11px]">
                   <ZoomIn size={14} /> Zoom
                 </div>
               </div>
@@ -221,7 +221,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
               <button
                 type="button"
                 onClick={() => onQuickWhatsApp(member)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/35 hover:text-emerald-200 shadow-sm shadow-emerald-950/50 motion-safe:transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/35 hover:text-emerald-200 shadow-sm shadow-slate-200/60 dark:shadow-emerald-950/50 motion-safe:transition-all cursor-pointer"
               >
                 <MessageCircle size={14} /> Send WhatsApp
               </button>
@@ -242,7 +242,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
                 onClose();
                 onViewFullProfile(member.id);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-indigo-950/50 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-slate-200/60 dark:shadow-indigo-950/50 motion-safe:transition-all cursor-pointer"
             >
               <ExternalLink size={13} /> View Full Profile
             </button>

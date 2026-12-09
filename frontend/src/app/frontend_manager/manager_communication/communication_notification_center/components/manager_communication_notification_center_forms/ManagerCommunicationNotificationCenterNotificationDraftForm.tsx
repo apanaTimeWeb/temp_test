@@ -112,7 +112,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
 
   const notificationFieldError = (field: Extract<keyof ManagerCommunicationNotificationCenterNotificationDraft, string>) =>
     notificationErrors[field] ? (
-      <p id={`manager-notification-${field}-error`} className="text-xs text-rose-400 mt-1" role="alert">
+      <p id={`manager-notification-${field}-error`} className="text-xs text-rose-600 dark:text-rose-400 mt-1" role="alert">
         {tManagerUi('validation_field_invalid')}
       </p>
     ) : null;
@@ -145,7 +145,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
               <User size={12} />
             </span>
             <span>{tManagerUi('recipient_member_id_or_name')}</span>
-            <span className="text-rose-400 font-bold">*</span>
+            <span className="text-rose-600 dark:text-rose-400 font-bold">*</span>
           </label>
           <SearchableCombobox
             options={recipientOptions}
@@ -167,7 +167,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
               <Layers size={12} />
             </span>
             <span>{tManagerUi('message_type')}</span>
-            <span className="text-rose-400 font-bold">*</span>
+            <span className="text-rose-600 dark:text-rose-400 font-bold">*</span>
           </label>
           <select
             id="manager-notification-type"
@@ -199,7 +199,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
 
         {selectedNotificationChannel === 'WhatsApp' && (
           <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/25 rounded-xl flex gap-3 text-emerald-300 text-xs sm:text-sm">
-            <Smartphone size={16} className="shrink-0 mt-0.5 text-emerald-400" aria-hidden="true" />
+            <Smartphone size={16} className="shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
             <p className="leading-relaxed">
               WhatsApp dispatch will use the verified student mobile number with instant two-way delivery report.
             </p>
@@ -213,14 +213,14 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
                 <MessageSquare size={12} />
               </span>
               <span>{tManagerUi('message_content')}</span>
-              <span className="text-rose-400 font-bold">*</span>
+              <span className="text-rose-600 dark:text-rose-400 font-bold">*</span>
             </label>
             <span className="text-xs text-secondary font-mono">{messageValue.length} / 1000 characters</span>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[11px] font-semibold text-secondary flex items-center gap-1">
-              <Tag size={11} className="text-amber-400" />
+              <Tag size={11} className="text-amber-600 dark:text-amber-400" />
               <span>Quick templates:</span>
             </span>
             {QUICK_TEMPLATES.map((tmpl) => (
@@ -267,7 +267,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
               className="mgr-btn-outline inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold h-11 px-4 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 motion-safe:transition-all cursor-pointer flex-1 sm:flex-initial"
               title="Convert this draft into an official printable A4 noticeboard flyer"
             >
-              <Printer size={14} className="text-amber-400" />
+              <Printer size={14} className="text-amber-600 dark:text-amber-400" />
               <span>Print as A4 Flyer</span>
             </button>
           </div>

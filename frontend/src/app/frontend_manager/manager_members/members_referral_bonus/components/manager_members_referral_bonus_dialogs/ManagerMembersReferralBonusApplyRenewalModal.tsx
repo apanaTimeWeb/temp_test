@@ -222,9 +222,9 @@ export function ManagerMembersReferralBonusApplyRenewalModal({
               <span className="font-mono text-primary font-semibold">{formatReferralInr(standardFee)}</span>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-emerald-400 font-semibold">
+            <div className="flex items-center justify-between text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
               <span className="flex items-center gap-1.5">
-                <Gift size={13} className="text-emerald-400" />
+                <Gift size={13} className="text-emerald-600 dark:text-emerald-400" />
                 <span>Referral Bonus Deduction</span>
               </span>
               <span className="font-mono">{`-${formatReferralInr(discountAmount)}`}</span>
@@ -239,7 +239,7 @@ export function ManagerMembersReferralBonusApplyRenewalModal({
                   To be collected at next monthly cycle
                 </span>
               </div>
-              <span className="text-base font-extrabold font-mono text-emerald-400">
+              <span className="text-base font-extrabold font-mono text-emerald-600 dark:text-emerald-400">
                 {formatReferralInr(netPayable)}
               </span>
             </div>

@@ -50,11 +50,11 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
       {/* Header and Filter */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/5 pb-3">
         <div>
-          <h2 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-            <History size={18} className="text-amber-400" />
+          <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <History size={18} className="text-amber-600 dark:text-amber-400" />
             <span>Recent Login Activity</span>
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
             Security audit logs of authentication attempts to your manager profile.
           </p>
         </div>
@@ -67,7 +67,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
             className={`rounded-md px-2.5 py-1 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
               filter === 'all'
                 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                : 'text-slate-400 hover:text-white'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             All ({counts.all})
@@ -78,7 +78,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
             className={`rounded-md px-2.5 py-1 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
               filter === 'success'
                 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                : 'text-slate-400 hover:text-white'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             Success ({counts.success})
@@ -89,7 +89,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
             className={`rounded-md px-2.5 py-1 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
               filter === 'failed'
                 ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                : 'text-slate-400 hover:text-white'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             Blocked / Failed ({counts.failed})
@@ -109,7 +109,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
           {/* Desktop Table View */}
           <div className="mgr-sec-panel-surface hidden md:block overflow-hidden rounded-xl border">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-white/5 bg-white/5 text-[11px] font-semibold text-slate-400">
+              <thead className="border-b border-white/5 bg-white/5 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                 <tr>
                   <th className="px-4 py-2.5">Timestamp</th>
                   <th className="px-4 py-2.5">Status</th>
@@ -122,7 +122,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
               <tbody className="divide-y divide-white/5">
                 {paginatedHistory.map((item) => (
                   <tr key={item.id} className="hover:bg-white/5 motion-safe:transition-colors">
-                    <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-200">
+                    <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-800 dark:text-slate-200">
                       {item.timestamp}
                     </td>
 
@@ -140,7 +140,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
                       )}
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-3 text-slate-300">
+                    <td className="whitespace-nowrap px-4 py-3 text-slate-700 dark:text-slate-300">
                       <div className="flex items-center gap-1.5">
                         <Laptop size={13} className="text-slate-500" />
                         <span>{item.device}</span>
@@ -148,14 +148,14 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
                       </div>
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-slate-400">
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-slate-600 dark:text-slate-400">
                       <div className="flex items-center gap-1">
                         <Globe size={11} className="text-slate-500" />
                         <span>{item.ip}</span>
                       </div>
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-3 text-slate-400">
+                    <td className="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-400">
                       <div className="flex items-center gap-1">
                         <MapPin size={11} className="text-slate-500" />
                         <span>{item.location}</span>
@@ -164,7 +164,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
 
                     <td className="px-4 py-3 text-xs">
                       {item.failureReason ? (
-                        <span className="inline-flex items-center gap-1 text-rose-400 font-medium">
+                        <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 font-medium">
                           <AlertTriangle size={12} className="shrink-0" />
                           {item.failureReason}
                         </span>
@@ -186,7 +186,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
                 className="mgr-sec-panel-surface rounded-xl border p-3 space-y-2 text-xs"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-white">{item.timestamp}</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">{item.timestamp}</span>
                   {item.status === 'success' ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.2 text-[10px] font-bold text-emerald-300">
                       <CheckCircle2 size={10} /> Success
@@ -198,20 +198,20 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
                   )}
                 </div>
 
-                <div className="text-slate-300 flex items-center gap-1.5">
+                <div className="text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                   <Laptop size={12} className="text-slate-500" />
                   <span>{item.device}</span>
                   <span className="text-slate-500">({item.browser})</span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400 pt-1 border-t border-white/5">
+                <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-slate-400 pt-1 border-t border-white/5">
                   <span className="font-mono">{item.ip}</span>
                   <span>•</span>
                   <span>{item.location}</span>
                 </div>
 
                 {item.failureReason && (
-                  <p className="text-[11px] text-rose-400 font-medium flex items-center gap-1">
+                  <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1">
                     <AlertTriangle size={11} />
                     {item.failureReason}
                   </p>
@@ -221,7 +221,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
           </div>
 
           {/* Pagination Bar */}
-          <div className="mgr-sec-panel-surface flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 rounded-xl border text-xs text-slate-400">
+          <div className="mgr-sec-panel-surface flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 rounded-xl border text-xs text-slate-600 dark:text-slate-400">
             <div className="flex items-center gap-3">
               <span>
                 {filteredHistory.length === 0
@@ -236,7 +236,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
                     setPageSize(Number(e.target.value));
                     setPage(0);
                   }}
-                  className="rounded-lg border border-white/10 bg-slate-900 px-2 py-1 text-xs text-slate-300 focus:outline-none cursor-pointer"
+                  className="rounded-lg border border-white/10 bg-white dark:bg-slate-900 px-2 py-1 text-xs text-slate-700 dark:text-slate-300 focus:outline-none cursor-pointer"
                 >
                   {[5, 10, 20, 50].map((size) => (
                     <option key={size} value={size}>
@@ -258,7 +258,7 @@ export function ManagerSettingsSecurityLoginHistoryPanel({
                 <span>Previous</span>
               </button>
 
-              <span className="text-xs text-slate-400 px-1 font-mono">
+              <span className="text-xs text-slate-600 dark:text-slate-400 px-1 font-mono">
                 Page {effectivePage + 1} of {totalPages}
               </span>
 

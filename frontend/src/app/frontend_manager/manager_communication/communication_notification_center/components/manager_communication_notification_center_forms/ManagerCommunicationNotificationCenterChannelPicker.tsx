@@ -12,7 +12,7 @@ export const NOTIFICATION_CHANNELS = [
     subtitle: 'Instant delivery (High read rate)',
     activeGlowClass: 'mnc-channel--emerald',
     activeBox: 'border-emerald-500 font-bold',
-    activeIcon: 'text-emerald-400',
+    activeIcon: 'text-emerald-600 dark:text-emerald-400',
     badge: 'Popular',
     badgeColor: 'bg-emerald-500/30 text-emerald-200 border-emerald-500/40',
   },
@@ -23,7 +23,7 @@ export const NOTIFICATION_CHANNELS = [
     subtitle: 'Carrier text message',
     activeGlowClass: 'mnc-channel--amber',
     activeBox: 'border-amber-500 font-bold',
-    activeIcon: 'text-amber-400',
+    activeIcon: 'text-amber-600 dark:text-amber-400',
     badge: 'Direct',
     badgeColor: 'bg-amber-500/30 text-amber-200 border-amber-500/40',
   },
@@ -34,7 +34,7 @@ export const NOTIFICATION_CHANNELS = [
     subtitle: 'Formal letter dispatch',
     activeGlowClass: 'mnc-channel--sky',
     activeBox: 'border-sky-500 font-bold',
-    activeIcon: 'text-sky-400',
+    activeIcon: 'text-sky-600 dark:text-sky-400',
     badge: 'Official',
     badgeColor: 'bg-sky-500/30 text-sky-200 border-sky-500/40',
   },
@@ -63,7 +63,7 @@ export function ManagerCommunicationNotificationCenterChannelPicker({
             <Smartphone size={12} />
           </span>
           <span>{tManagerUi('message_channel')}</span>
-          <span className="text-rose-400 font-bold">*</span>
+          <span className="text-rose-600 dark:text-rose-400 font-bold">*</span>
         </label>
         <span className="text-[11px] text-secondary">Click a box to select dispatch route</span>
       </div>

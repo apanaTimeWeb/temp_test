@@ -78,7 +78,7 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
                 placeholder={tManagerUi('enter_student_full_name')}
               />
             </div>
-            {errors.fullName && <p id="admission-full-name-error" className="mgr-error text-rose-400 text-xs mt-1" role="alert">{errors.fullName.message}</p>}
+            {errors.fullName && <p id="admission-full-name-error" className="mgr-error text-rose-600 dark:text-rose-400 text-xs mt-1" role="alert">{errors.fullName.message}</p>}
           </div>
 
           {/* Phone Number */}
@@ -114,7 +114,7 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
                 placeholder="10-digit mobile number"
               />
             </div>
-            {errors.phone && <p id="admission-phone-error" className="mgr-error text-rose-400 text-xs mt-1" role="alert">{errors.phone.message}</p>}
+            {errors.phone && <p id="admission-phone-error" className="mgr-error text-rose-600 dark:text-rose-400 text-xs mt-1" role="alert">{errors.phone.message}</p>}
           </div>
 
           {/* Email Address */}
@@ -134,7 +134,7 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
                 placeholder="student@example.com"
               />
             </div>
-            {errors.email && <p id="admission-email-error" className="mgr-error text-rose-400 text-xs mt-1" role="alert">{errors.email.message}</p>}
+            {errors.email && <p id="admission-email-error" className="mgr-error text-rose-600 dark:text-rose-400 text-xs mt-1" role="alert">{errors.email.message}</p>}
           </div>
 
           <ManagerMembersNewAdmissionPersonalExtendedFields

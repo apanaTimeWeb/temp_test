@@ -182,7 +182,7 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
               placeholder="Search / Select Available Seat..."
               searchPlaceholder="Search seat (e.g. S-01, S-12)..."
             />
-            {errors.seat && <p className="mgr-error text-rose-400 text-xs mt-1" role="alert">{errors.seat.message}</p>}
+            {errors.seat && <p className="mgr-error text-rose-600 dark:text-rose-400 text-xs mt-1" role="alert">{errors.seat.message}</p>}
           </div>
 
           {/* Locker Selection */}

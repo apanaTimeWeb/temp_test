@@ -22,10 +22,10 @@ export function ManagerAssetsMaintenanceTableRow({
 }: ManagerAssetsMaintenanceTableRowProps) {
   const priorityBadge =
     l.priority === 'emergency'
-      ? { bg: 'bg-rose-500/15', text: 'text-rose-400', border: 'border-rose-500/30' }
+      ? { bg: 'bg-rose-500/15', text: 'text-rose-600 dark:text-rose-400', border: 'border-rose-500/30' }
       : l.priority === 'urgent'
-      ? { bg: 'bg-amber-500/15', text: 'text-amber-400', border: 'border-amber-500/30' }
-      : { bg: 'bg-emerald-500/15', text: 'text-emerald-400', border: 'border-emerald-500/30' };
+      ? { bg: 'bg-amber-500/15', text: 'text-amber-600 dark:text-amber-400', border: 'border-amber-500/30' }
+      : { bg: 'bg-emerald-500/15', text: 'text-emerald-600 dark:text-emerald-400', border: 'border-emerald-500/30' };
 
   return (
     <tr className="hover:bg-surface-hover motion-safe:transition-colors group h-14">
@@ -61,8 +61,8 @@ export function ManagerAssetsMaintenanceTableRow({
       </td>
 
       <td className="py-3 px-4 text-right font-semibold text-xs whitespace-nowrap">
-        <span className="text-emerald-400 font-mono font-bold">{formatCurrency(l.cost)}</span>
-        {l.cost > 0 && <span className="text-[10px] text-emerald-400 font-medium block">✓ Auto-Expense</span>}
+        <span className="text-emerald-600 dark:text-emerald-400 font-mono font-bold">{formatCurrency(l.cost)}</span>
+        {l.cost > 0 && <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium block">✓ Auto-Expense</span>}
       </td>
 
       <td className="py-3 px-4 whitespace-nowrap">

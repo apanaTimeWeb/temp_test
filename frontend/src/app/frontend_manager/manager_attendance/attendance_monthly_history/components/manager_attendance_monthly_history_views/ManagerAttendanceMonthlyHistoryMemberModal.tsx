@@ -219,8 +219,8 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
           </div>
 
           <div className="p-3.5 rounded-xl bg-card border border-border shadow-xs">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-400">Total Hours</span>
-            <div className="mt-2 text-2xl font-black text-indigo-400 font-mono">{summary.totalStudyHours}h</div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Total Hours</span>
+            <div className="mt-2 text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono">{summary.totalStudyHours}h</div>
             <p className="text-[11px] text-secondary mt-1">Turnstile time logged</p>
           </div>
         </div>

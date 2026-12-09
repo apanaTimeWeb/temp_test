@@ -120,16 +120,16 @@ export function ManagerAccountsSeatGapReportDetailsModal({
             <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
               <Clock size={12} className="text-amber-500" /> Total Gap Duration
             </span>
-            <p className={`font-semibold ${isCritical ? 'text-rose-400' : 'text-amber-400'}`}>
+            <p className={`font-semibold ${isCritical ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400'}`}>
               {seat.gapDays} Consecutive Days Vacant
             </p>
           </div>
 
           <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
             <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
-              <IndianRupee size={12} className="text-rose-400" /> Estimated Revenue Loss
+              <IndianRupee size={12} className="text-rose-600 dark:text-rose-400" /> Estimated Revenue Loss
             </span>
-            <p className="font-semibold text-rose-400 text-sm">
+            <p className="font-semibold text-rose-600 dark:text-rose-400 text-sm">
               {formatCurrency(seat.revenueLoss)}
             </p>
           </div>

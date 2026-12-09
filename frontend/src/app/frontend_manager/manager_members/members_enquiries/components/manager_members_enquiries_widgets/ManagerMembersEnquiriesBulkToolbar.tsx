@@ -38,7 +38,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
       {/* Left: Selection Counter & Quick Filter Chips */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-bold">
-          <CheckSquare size={14} className="text-emerald-400" />
+          <CheckSquare size={14} className="text-emerald-600 dark:text-emerald-400" />
           <span>{selectedCount} Leads Selected</span>
         </div>
 
@@ -53,7 +53,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
             title="Select all current filtered leads"
           >
             <span className="flex items-center gap-1.5">
-              <Users size={12} className="text-indigo-400" />
+              <Users size={12} className="text-indigo-600 dark:text-indigo-400" />
               All Filtered ({totalFilteredCount})
             </span>
           </button>
@@ -66,7 +66,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
               title="Select all leads who visited"
             >
               <span className="flex items-center gap-1.5">
-                <UserCheck size={12} className="text-cyan-400" />
+                <UserCheck size={12} className="text-cyan-600 dark:text-cyan-400" />
                 Visited ({visitedCount})
               </span>
             </button>
@@ -80,7 +80,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
               title="Select all new leads"
             >
               <span className="flex items-center gap-1.5">
-                <UserPlus size={12} className="text-sky-400" />
+                <UserPlus size={12} className="text-sky-600 dark:text-sky-400" />
                 New ({newCount})
               </span>
             </button>
@@ -94,7 +94,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
               title="Select all interested leads"
             >
               <span className="flex items-center gap-1.5">
-                <Flame size={12} className="text-purple-400" />
+                <Flame size={12} className="text-purple-600 dark:text-purple-400" />
                 Interested ({interestedCount})
               </span>
             </button>
@@ -103,7 +103,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
           <button
             type="button"
             onClick={onClearSelection}
-            className="inline-flex items-center gap-1 text-xs text-rose-400 hover:text-rose-300 hover:underline px-2 py-1 motion-safe:transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs text-rose-600 dark:text-rose-400 hover:text-rose-300 hover:underline px-2 py-1 motion-safe:transition-colors cursor-pointer"
           >
             <X size={12} />
             <span>Clear</span>
@@ -117,7 +117,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
           <button
             type="button"
             onClick={onBulkDelete}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md shadow-rose-950/40 motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md shadow-slate-200/60 dark:shadow-rose-950/40 motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
             title="Delete selected leads"
           >
             <Trash2 size={15} />
@@ -127,7 +127,7 @@ export function ManagerMembersEnquiriesBulkToolbar({
         <button
           type="button"
           onClick={onOpenBulkWhatsApp}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md shadow-emerald-950/50 motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md shadow-slate-200/60 dark:shadow-emerald-950/50 motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
         >
           <MessageCircle size={16} />
           <span>Launch WhatsApp Queue ({selectedCount})</span>

@@ -22,7 +22,7 @@ export function ManagerMembersNewAdmissionSecurityDepositCard({
     <div className="mgr-form-field mgr-form-field-full p-4 rounded-xl border border-indigo-500/25 bg-surface space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <ShieldCheck size={18} className="text-indigo-400 shrink-0" />
+          <ShieldCheck size={18} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
           <div>
             <div className="flex items-center gap-2">
               <label className="mgr-label !mb-0 font-bold text-primary" htmlFor="admission-security-deposit">
@@ -190,7 +190,7 @@ export function ManagerMembersNewAdmissionPartialPromiseCard({
     <div className="mgr-form-field mgr-form-field-full p-4 rounded-xl border border-amber-500/35 bg-amber-500/10 space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-amber-500/20">
         <div className="flex items-center gap-2">
-          <AlertCircle size={18} className="text-amber-400 shrink-0" />
+          <AlertCircle size={18} className="text-amber-600 dark:text-amber-400 shrink-0" />
           <div>
             <h4 className="text-xs font-bold text-amber-200">
               Balance Due: {formatAdmissionInr(balanceDue)} (Token Advance Received)
@@ -231,7 +231,7 @@ export function ManagerMembersNewAdmissionPartialPromiseCard({
       </div>
 
       <div className="flex items-center gap-2 text-xs text-amber-300/90 pt-1">
-        <Tag size={14} className="text-amber-400 shrink-0" />
+        <Tag size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
         <span>
           <strong>Auto-Creates Payment Promise:</strong> Saving admission will automatically record this {formatAdmissionInr(balanceDue)} promise into Finance › Payment Promises with automatic due date alerts.
         </span>

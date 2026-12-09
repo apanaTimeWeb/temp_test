@@ -26,7 +26,7 @@ export function ManagerFinancePaymentPromisesKpis({
       variant: 'indigo',
       label: 'Total Commitments',
       value: formatCurrency(totalAmount),
-      valClass: 'text-white',
+      valClass: 'text-slate-900 dark:text-white',
       chip: isScopedHorizon ? timeHorizonLabel : 'Total Pipeline',
       subtitle: `${promises.length} promises recorded`,
       Icon: IndianRupee,
@@ -36,7 +36,7 @@ export function ManagerFinancePaymentPromisesKpis({
       variant: 'amber',
       label: 'Pending Promises',
       value: String(pendingCount),
-      valClass: 'text-amber-400',
+      valClass: 'text-amber-600 dark:text-amber-400',
       chip: 'Awaiting Due',
       subtitle: 'Scheduled for upcoming collection',
       Icon: Clock,
@@ -46,7 +46,7 @@ export function ManagerFinancePaymentPromisesKpis({
       variant: 'rose',
       label: 'Broken / Overdue',
       value: String(overdueCount),
-      valClass: 'text-rose-400',
+      valClass: 'text-rose-600 dark:text-rose-400',
       chip: 'Action Needed',
       subtitle: 'Commitment deadline passed',
       Icon: AlertTriangle,
@@ -56,7 +56,7 @@ export function ManagerFinancePaymentPromisesKpis({
       variant: 'emerald',
       label: 'Fulfilled Commitments',
       value: String(fulfilledCount),
-      valClass: 'text-emerald-400',
+      valClass: 'text-emerald-600 dark:text-emerald-400',
       chip: 'Cleared',
       subtitle: 'Successfully collected promises',
       Icon: CheckCircle2,
@@ -79,7 +79,7 @@ export function ManagerFinancePaymentPromisesKpis({
           </svg>
           <div className="relative z-10">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">{label}</span>
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">{label}</span>
               <div className="fin-promise-kpi-icon w-10 h-10 rounded-xl border flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
                 <Icon size={20} />
               </div>
@@ -91,7 +91,7 @@ export function ManagerFinancePaymentPromisesKpis({
                   {chip}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-slate-400">{subtitle}</p>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{subtitle}</p>
             </div>
           </div>
         </div>

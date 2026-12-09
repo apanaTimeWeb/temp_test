@@ -71,7 +71,7 @@ export function ManagerAssetsRegisterToolbar({
                     isActive
                       ? tab.id === 'maintenance'
                         ? 'bg-black/20 text-black'
-                        : 'bg-white/25 text-white'
+                        : 'bg-white/25 text-slate-900 dark:text-white'
                       : 'bg-muted text-secondary'
                   }`}
                 >

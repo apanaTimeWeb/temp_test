@@ -42,7 +42,7 @@ export function ManagerAccountsDailySettlementHandoverReceiptTab({
             <h3 className="font-black text-lg text-slate-900 uppercase tracking-tight">Library OS — Daily Cash Handover Receipt</h3>
           </div>
           <p className="text-xs text-slate-500">Branch: Central Study Hub - Main Branch | Phone: +91 98765 43210</p>
-          <p className="text-[11px] font-mono text-slate-400">
+          <p className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
             {`Shift: ${entry?.shift || 'Daily Shift'} • Date: ${new Date().toLocaleDateString('en-IN')}`}
           </p>
         </div>
@@ -97,7 +97,7 @@ export function ManagerAccountsDailySettlementHandoverReceiptTab({
         <div className="grid grid-cols-2 gap-6 pt-6 border-t border-slate-200">
           <div className="space-y-4">
             <div className="h-10 border-b border-dashed border-slate-400 flex items-end">
-              <span className="text-[10px] text-slate-400 italic">Signature / Digital Verified</span>
+              <span className="text-[10px] text-slate-600 dark:text-slate-400 italic">Signature / Digital Verified</span>
             </div>
             <div>
               <p className="text-xs font-bold text-slate-800">{managerName}</p>
@@ -106,7 +106,7 @@ export function ManagerAccountsDailySettlementHandoverReceiptTab({
           </div>
           <div className="space-y-4">
             <div className="h-10 border-b border-dashed border-slate-400 flex items-end">
-              <span className="text-[10px] text-slate-400 italic">Signature / Receipt Acknowledged</span>
+              <span className="text-[10px] text-slate-600 dark:text-slate-400 italic">Signature / Receipt Acknowledged</span>
             </div>
             <div>
               <p className="text-xs font-bold text-slate-800">{ownerName}</p>
@@ -115,7 +115,7 @@ export function ManagerAccountsDailySettlementHandoverReceiptTab({
           </div>
         </div>
 
-        <div className="text-center text-[10px] text-slate-400 pt-2 border-t">
+        <div className="text-center text-[10px] text-slate-600 dark:text-slate-400 pt-2 border-t">
           Generated via Library OS Daily Settlement Engine • Legally binding physical cash handover record
         </div>
       </div>

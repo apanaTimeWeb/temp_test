@@ -169,7 +169,7 @@ export function ManagerAssetsMaintenanceDetailsModal({
             <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
               <IndianRupee size={12} className="text-emerald-500" /> Cost (INR)
             </span>
-            <p className="font-semibold text-emerald-400 text-sm">{formatCurrency(logItem.cost)}</p>
+            <p className="font-semibold text-emerald-600 dark:text-emerald-400 text-sm">{formatCurrency(logItem.cost)}</p>
           </div>
         </div>
 
@@ -177,7 +177,7 @@ export function ManagerAssetsMaintenanceDetailsModal({
         {logItem.cost > 0 && (
           <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs flex items-center justify-between text-emerald-300">
             <span className="flex items-center gap-1.5 font-medium">
-              <CheckCircle2 size={13} className="text-emerald-400" />
+              <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400" />
               <span>Accounts Ledger Synchronization:</span>
             </span>
             <span className="font-semibold text-emerald-400 bg-emerald-500/20 px-2.5 py-0.5 rounded-full text-[11px] border border-emerald-500/30">

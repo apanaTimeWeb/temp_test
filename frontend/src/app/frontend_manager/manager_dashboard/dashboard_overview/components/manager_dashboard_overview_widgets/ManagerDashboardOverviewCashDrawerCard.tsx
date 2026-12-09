@@ -15,10 +15,10 @@ export function ManagerDashboardOverviewCashDrawerCard({
   return (
     <section
       aria-labelledby="manager-cash-drawer-heading"
-      className="mgr-cash-drawer-surface group relative overflow-hidden rounded-2xl border border-emerald-500/30 p-5 sm:p-6 shadow-lg shadow-emerald-950/20 motion-safe:transition-all flex flex-col justify-between h-full hover:border-emerald-400/50"
+      className="mgr-cash-drawer-surface group relative overflow-hidden rounded-2xl border border-emerald-500/30 p-5 sm:p-6 shadow-lg shadow-slate-200/60 dark:shadow-emerald-950/20 motion-safe:transition-all flex flex-col justify-between h-full hover:border-emerald-400/50"
     >
       {/* Decorative background sparkline */}
-      <svg aria-hidden="true" className="text-emerald-400 absolute bottom-0 right-0 w-36 h-20 opacity-15 group-hover:opacity-25 motion-safe:transition-opacity pointer-events-none" viewBox="0 0 150 45">
+      <svg aria-hidden="true" className="text-emerald-600 dark:text-emerald-400 absolute bottom-0 right-0 w-36 h-20 opacity-15 group-hover:opacity-25 motion-safe:transition-opacity pointer-events-none" viewBox="0 0 150 45">
         <path d="M0,32 Q25,12 55,26 T105,10 T150,5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
       </svg>
       <div>

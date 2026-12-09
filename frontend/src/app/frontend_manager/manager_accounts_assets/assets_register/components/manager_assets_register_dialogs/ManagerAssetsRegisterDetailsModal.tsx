@@ -99,7 +99,7 @@ export function ManagerAssetsRegisterDetailsModal({
                 ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                 : asset.status === 'maintenance'
                 ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
-                : 'bg-slate-500/15 text-slate-400 border border-slate-500/30'
+                : 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/30'
             }`}
           >
             {asset.status === 'active' ? (
@@ -138,7 +138,7 @@ export function ManagerAssetsRegisterDetailsModal({
             <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
               <IndianRupee size={12} className="text-emerald-500" /> Purchase Value
             </span>
-            <p className="font-semibold text-emerald-400 font-mono text-sm">
+            <p className="font-semibold text-emerald-600 dark:text-emerald-400 font-mono text-sm">
               {formatCurrency(asset.purchaseValue)}
             </p>
           </div>
