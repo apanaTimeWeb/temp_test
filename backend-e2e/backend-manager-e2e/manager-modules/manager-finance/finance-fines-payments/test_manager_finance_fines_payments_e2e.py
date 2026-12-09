@@ -20,7 +20,7 @@ def require_live() -> None:
 
 
 def build_headers(library_id: str | None = LIBRARY_ID) -> dict[str, str]:
-    headers = {"Content-Type": "application/json"}
+    headers = {"Content-Type": "application/json", "Idempotency-Key": str(uuid4())}
     if TOKEN:
         headers["Authorization"] = f"Bearer {TOKEN}"
     if library_id is not None:

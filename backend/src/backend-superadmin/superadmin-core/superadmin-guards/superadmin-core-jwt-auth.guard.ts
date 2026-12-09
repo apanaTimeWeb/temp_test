@@ -23,20 +23,21 @@ export class SuperadminJwtAuthGuard implements CanActivate {
   constructor(@Optional() private readonly configService?: ConfigService) {}
 
   private verifyAndDecode(token: string, secret?: string): VerifiedSuperadminJwtPayload {
+    if (!secret || secret.trim().length === 0) {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
+    }
     const parts = token.split('.');
     if (parts.length !== 3) {
       throw new UnauthorizedException('AUTH.TOKEN.INVALID');
     }
     const [headerB64, payloadB64, sigB64] = parts;
-    if (secret) {
-      const expected = createHmac('sha256', secret)
-        .update(`${headerB64}.${payloadB64}`)
-        .digest('base64url');
-      const actualBuf = Buffer.from(sigB64);
-      const expectedBuf = Buffer.from(expected);
-      if (actualBuf.length !== expectedBuf.length || !timingSafeEqual(actualBuf, expectedBuf)) {
-        throw new UnauthorizedException('AUTH.TOKEN.INVALID');
-      }
+    const expected = createHmac('sha256', secret)
+      .update(`${headerB64}.${payloadB64}`)
+      .digest('base64url');
+    const actualBuf = Buffer.from(sigB64);
+    const expectedBuf = Buffer.from(expected);
+    if (actualBuf.length !== expectedBuf.length || !timingSafeEqual(actualBuf, expectedBuf)) {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
     }
     try {
       return JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as VerifiedSuperadminJwtPayload;
@@ -58,7 +59,8 @@ export class SuperadminJwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('AUTH.TOKEN.MISSING');
     }
 
-    const payload = this.verifyAndDecode(token, this.configService?.get<string>('JWT_SECRET'));
+    const secret = this.configService?.get<string>('JWT_SECRET') ?? process.env.JWT_SECRET;
+    const payload = this.verifyAndDecode(token, secret);
     if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
       throw new UnauthorizedException('AUTH.TOKEN.EXPIRED');
     }

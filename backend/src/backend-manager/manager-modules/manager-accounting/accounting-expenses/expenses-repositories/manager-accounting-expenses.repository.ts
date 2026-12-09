@@ -98,12 +98,13 @@ export class ManagerAccountingExpensesRepository {
     libraryId: string,
     id: string,
   ): Promise<{ id: string; deleted: boolean }> {
-    const updated = (await manager.query(
+    const updatedRaw = await manager.query(
       `UPDATE public.admin_expenses SET deleted_at = NOW(), updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING id`,
       [libraryId, id],
-    )) as Array<{ id: string }>;
+    );
+    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ id: string }>;
 
     if (!updated[0]) throw new ManagerAccountingExpensesNotFoundException('Expense record not found');
     return { id, deleted: true };

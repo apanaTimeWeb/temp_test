@@ -47,7 +47,7 @@ export class ManagerSettingsBranchInfoRepository {
     libraryId: string,
     dto: UpdateManagerBranchInfoDto,
   ): Promise<ManagerBranchInfoDomain> {
-    const updated = (await manager.query(
+    const updatedRaw = await manager.query(
       `UPDATE public.admin_branch_settings
           SET timing_label = COALESCE($3, timing_label),
               support_phone = COALESCE($4, support_phone),
@@ -72,7 +72,8 @@ export class ManagerSettingsBranchInfoRepository {
         dto.wifiFrequency?.trim() ?? null,
         dto.wifiInstructions?.trim() ?? null,
       ],
-    )) as Array<{ id: string }>;
+    );
+    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ id: string }>;
 
     if (!updated[0]) throw new ManagerSettingsBranchInfoNotFoundException('Branch settings not found');
     return this.getBranchInfo(manager, libraryId, dto.branchId);

@@ -6,7 +6,7 @@ import { bindLibraryRuntime } from '@/backend-superadmin/superadmin-modules/supe
 import { CorePlatformAccessTokenService } from '@/core/identity/services/core-platform-access-token.service.js';
 import { CorePlatformRequestService } from '@/core/http/services/core-platform-request.service.js';
 import { CorePlatformRateLimitService } from '@/core/http/services/core-platform-rate-limit.service.js';
-import { Logger } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { JwtService } from '@nestjs/jwt';
@@ -84,7 +84,7 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
         });
         app.set('trust proxy', false); app.use(helmet());
         app.use((req: IngressRequest, res: IngressResponse, next: () => void) => { void gate.handle(req, res, next); });
-        app.useBodyParser('json', { limit: '128kb', strict: true }); app.useGlobalFilters(new CoreApiExceptionFilter());
+        app.useBodyParser('json', { limit: '128kb', strict: true }); app.useGlobalFilters(new CoreApiExceptionFilter()); app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
         const server = app.getHttpServer() as import('node:http').Server; server.headersTimeout = 10000; server.requestTimeout = 30000; server.keepAliveTimeout = 5000; server.maxHeadersCount = 100;
         await app.listen(c.port, '127.0.0.1');
         if (c.outbox.enabled) { worker = new CoreResourceChangeOutboxWorker(new CoreResourceChangeOutboxDispatchService(source, command, c.outbox), c.outbox, signal => { if (signal !== 'PUBLISHED') logger.warn(signal); }); worker.start(); }

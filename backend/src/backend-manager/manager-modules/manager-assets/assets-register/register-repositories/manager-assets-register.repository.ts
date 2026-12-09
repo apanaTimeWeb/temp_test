@@ -98,7 +98,7 @@ export class ManagerAssetsRegisterRepository {
     id: string,
     dto: UpdateManagerAssetDto,
   ): Promise<ManagerAssetRegisterDomain> {
-    const updated = (await manager.query(
+    const updatedRaw = await manager.query(
       `UPDATE public.admin_assets
           SET name = COALESCE($3, name),
               location_within_branch = COALESCE($4, location_within_branch),
@@ -115,7 +115,8 @@ export class ManagerAssetsRegisterRepository {
         dto.status?.trim().toUpperCase() ?? null,
         dto.notes?.trim() ?? null,
       ],
-    )) as Array<{ branch_id: string }>;
+    );
+    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ branch_id: string }>;
 
     if (!updated[0]) throw new ManagerAssetsRegisterNotFoundException('Asset not found');
     const list = await this.listAssets(manager, libraryId, { branchId: updated[0].branch_id });
@@ -127,12 +128,13 @@ export class ManagerAssetsRegisterRepository {
     libraryId: string,
     id: string,
   ): Promise<{ id: string; deleted: boolean }> {
-    const updated = (await manager.query(
+    const updatedRaw = await manager.query(
       `UPDATE public.admin_assets SET deleted_at = NOW(), updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING id`,
       [libraryId, id],
-    )) as Array<{ id: string }>;
+    );
+    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ id: string }>;
 
     if (!updated[0]) throw new ManagerAssetsRegisterNotFoundException('Asset not found');
     return { id, deleted: true };

@@ -47,13 +47,13 @@ export class ManagerAttendanceAbsenteeReportRepository {
         (SELECT MAX(a.attendance_date)::text
            FROM public.manager_member_attendances a
           WHERE a.library_id = m.library_id AND a.member_id = m.id AND a.deleted_at IS NULL
-            AND a.status IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'LATE')) AS last_seen,
+            AND a.status::text IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'LATE')) AS last_seen,
         m.parent_phone,
         COALESCE((
           SELECT a.parent_notified
             FROM public.manager_member_attendances a
            WHERE a.library_id = m.library_id AND a.member_id = m.id AND a.deleted_at IS NULL
-             AND a.status = 'ABSENT'
+             AND a.status::text = 'ABSENT'
            ORDER BY a.attendance_date DESC LIMIT 1
         ), false) AS parent_notified
        FROM public.admin_members m

@@ -63,7 +63,7 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
         [
           libraryId,
           id,
-          dto.managerId ?? null,
+          dto.managerId ?? libraryId,
           dto.managerName?.trim() ?? null,
           opening,
           kpis.totalCashCollectedMinor,
@@ -98,7 +98,7 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
           dto.branchId,
           settlementDate,
           shiftName.trim(),
-          dto.managerId ?? null,
+          dto.managerId ?? libraryId,
           dto.managerName?.trim() || 'Branch Manager',
           opening,
           kpis.totalCashCollectedMinor,

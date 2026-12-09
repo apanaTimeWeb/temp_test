@@ -5,7 +5,7 @@ export const buildSqlQuery1 = (branchFilter: string | number, startExpr: string 
           WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'${branchFilter}) AS total_students,
         COALESCE((
           SELECT ROUND(
-            (COUNT(*) FILTER (WHERE status IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'OVERSTAY'))::numeric
+            (COUNT(*) FILTER (WHERE status::text IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'OVERSTAY'))::numeric
               / NULLIF(COUNT(*), 0)) * 100
           )::int
           FROM public.manager_member_attendances
@@ -45,7 +45,7 @@ export const buildSqlQuery4 = (branchFilter: string | number): string => `SELECT
         TO_CHAR(d::date, 'Dy') AS day_label,
         COALESCE((
           SELECT ROUND(
-            (COUNT(*) FILTER (WHERE status IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'OVERSTAY'))::numeric
+            (COUNT(*) FILTER (WHERE status::text IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'OVERSTAY'))::numeric
               / NULLIF(COUNT(*), 0)) * 100
           )::int
           FROM public.manager_member_attendances
@@ -62,7 +62,7 @@ export const buildSqlQuery5 = (branchFilterAliasM: string | number): string => `
         (SELECT MAX(a.attendance_date)::text
            FROM public.manager_member_attendances a
           WHERE a.library_id = m.library_id AND a.member_id = m.id AND a.deleted_at IS NULL
-            AND a.status IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT')) AS last_present
+            AND a.status::text IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT')) AS last_present
        FROM public.admin_members m
        LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
       WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE'

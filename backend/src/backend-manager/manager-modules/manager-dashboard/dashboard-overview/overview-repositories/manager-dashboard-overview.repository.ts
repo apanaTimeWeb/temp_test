@@ -97,7 +97,7 @@ export class ManagerDashboardOverviewRepository {
         (SELECT COUNT(*)::int FROM public.manager_member_attendances
           WHERE library_id = $1::uuid AND deleted_at IS NULL
             AND attendance_date = CURRENT_DATE
-            AND status IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'OVERSTAY')${branchFilter}) AS today_attendance,
+            AND status::text IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'OVERSTAY')${branchFilter}) AS today_attendance,
         (SELECT COUNT(*)::int FROM public.admin_enquiries
           WHERE library_id = $1::uuid AND deleted_at IS NULL
             AND COALESCE(enquiry_date, created_at::date) = CURRENT_DATE${branchFilter}) AS new_enquiries_today,

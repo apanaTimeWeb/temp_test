@@ -132,13 +132,14 @@ export class ManagerFinanceAutoSuspendRepository {
     libraryId: string,
     memberId: string,
   ): Promise<ManagerFinanceAutoSuspendItemDomain> {
-    const updated = (await manager.query(
+    const updatedRaw = await manager.query(
       `UPDATE public.admin_members
           SET status = 'ACTIVE', consecutive_absent_days = 0, updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING id`,
       [libraryId, memberId],
-    )) as Array<{ id: string }>;
+    );
+    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ id: string }>;
 
     if (!updated[0]) throw new ManagerFinanceAutoSuspendNotFoundException('Member not found');
     return this.getMemberItem(manager, libraryId, memberId);

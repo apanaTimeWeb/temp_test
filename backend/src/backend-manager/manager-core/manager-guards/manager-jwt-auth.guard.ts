@@ -1,5 +1,6 @@
 // RESPONSIBILITY: JWT authentication guard & TenantContext hydration for backend-manager (Rule 0G, Rule 39, Rule 83).
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   Optional,
@@ -29,20 +30,21 @@ export class JwtAuthGuard implements CanActivate {
   constructor(@Optional() private readonly configService?: ConfigService) {}
 
   private verifyAndDecode(token: string, secret?: string): VerifiedJwtPayload {
+    if (!secret || secret.trim().length === 0) {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
+    }
     const parts = token.split('.');
     if (parts.length !== 3) {
       throw new UnauthorizedException('AUTH.TOKEN.INVALID');
     }
     const [headerB64, payloadB64, sigB64] = parts;
-    if (secret) {
-      const expected = createHmac('sha256', secret)
-        .update(`${headerB64}.${payloadB64}`)
-        .digest('base64url');
-      const actualBuf = Buffer.from(sigB64);
-      const expectedBuf = Buffer.from(expected);
-      if (actualBuf.length !== expectedBuf.length || !timingSafeEqual(actualBuf, expectedBuf)) {
-        throw new UnauthorizedException('AUTH.TOKEN.INVALID');
-      }
+    const expected = createHmac('sha256', secret)
+      .update(`${headerB64}.${payloadB64}`)
+      .digest('base64url');
+    const actualBuf = Buffer.from(sigB64);
+    const expectedBuf = Buffer.from(expected);
+    if (actualBuf.length !== expectedBuf.length || !timingSafeEqual(actualBuf, expectedBuf)) {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
     }
     try {
       return JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as VerifiedJwtPayload;
@@ -65,7 +67,8 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('AUTH.TOKEN.MISSING');
     }
 
-    const payload = this.verifyAndDecode(token, this.configService?.get<string>('JWT_SECRET'));
+    const secret = this.configService?.get<string>('JWT_SECRET') ?? process.env.JWT_SECRET;
+    const payload = this.verifyAndDecode(token, secret);
     if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
       throw new UnauthorizedException('AUTH.TOKEN.EXPIRED');
     }
@@ -77,8 +80,14 @@ export class JwtAuthGuard implements CanActivate {
 
     const headerTenantRaw = request?.headers?.['x-library-id'];
     const headerTenant = Array.isArray(headerTenantRaw) ? headerTenantRaw[0] : headerTenantRaw;
-    if (typeof headerTenant === 'string' && headerTenant.length > 0 && headerTenant !== libraryIdRaw) {
-      throw new ForbiddenException('AUTH.TENANT_CONTEXT.MISMATCH');
+    if (typeof headerTenant === 'string') {
+      const trimmedTenant = headerTenant.trim();
+      if (!uuid(trimmedTenant)) {
+        throw new BadRequestException('AUTH.INVALID_LIBRARY_ID');
+      }
+      if (trimmedTenant.toLowerCase() !== libraryIdRaw.toLowerCase()) {
+        throw new ForbiddenException('AUTH.TENANT_CONTEXT.MISMATCH');
+      }
     }
 
     const roles: string[] = Array.isArray(payload.roles)

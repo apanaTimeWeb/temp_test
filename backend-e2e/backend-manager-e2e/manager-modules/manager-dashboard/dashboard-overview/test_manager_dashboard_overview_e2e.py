@@ -20,7 +20,7 @@ def require_live() -> None:
 
 
 def build_headers(library_id: str | None = LIBRARY_ID) -> dict[str, str]:
-    headers = {"Content-Type": "application/json"}
+    headers = {"Content-Type": "application/json", "Idempotency-Key": str(uuid4())}
     if TOKEN:
         headers["Authorization"] = f"Bearer {TOKEN}"
     if library_id is not None:
@@ -62,6 +62,7 @@ class TestManagerDashboardOverviewE2E:
         assert isinstance(data["recentAdmissions"], list)
         assert isinstance(data["recentEnquiries"], list)
 
-    def test_missing_x_library_id_returns_400(self):
+    def test_missing_x_library_id_hydrates_from_jwt_and_invalid_returns_400(self):
         require_live()
-        assert_envelope(requests.get(ENDPOINT, headers=build_headers(None), timeout=10), HTTPStatus.BAD_REQUEST)
+        assert_envelope(requests.get(ENDPOINT, headers=build_headers(None), timeout=10), HTTPStatus.OK)
+        assert_envelope(requests.get(ENDPOINT, headers=build_headers("not-a-uuid"), timeout=10), HTTPStatus.BAD_REQUEST)

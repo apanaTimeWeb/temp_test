@@ -132,13 +132,14 @@ export class ManagerMembersIdCardGeneratorRepository {
     libraryId: string,
     cardId: string,
   ): Promise<ManagerMemberIdCardDomain> {
-    const updated = (await manager.query(
+    const updatedRaw = await manager.query(
       `UPDATE public.manager_member_id_cards
           SET print_count = print_count + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING member_id`,
       [libraryId, cardId],
-    )) as Array<{ member_id: string }>;
+    );
+    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ member_id: string }>;
 
     if (!updated[0]) throw new ManagerMembersIdCardNotFoundException('ID card not found');
     const cards = await this.listIdCards(manager, libraryId, { memberId: updated[0].member_id });

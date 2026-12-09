@@ -152,13 +152,14 @@ export class ManagerMembersDirectoryRepository {
     memberId: string,
     status: string,
   ): Promise<ManagerMembersDirectoryDomain> {
-    const updated = (await manager.query(
+    const updatedRaw = await manager.query(
       `UPDATE public.admin_members
           SET status = $3, updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING id`,
       [libraryId, memberId, status],
-    )) as Array<{ id: string }>;
+    );
+    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ id: string }>;
 
     if (!updated[0]) throw new ManagerMembersDirectoryNotFoundException('Member not found');
     return this.getMemberById(manager, libraryId, memberId);
@@ -170,7 +171,7 @@ export class ManagerMembersDirectoryRepository {
     memberId: string,
     dto: UpdateManagerMemberProfileDto,
   ): Promise<ManagerMembersDirectoryDomain> {
-    const updated = (await manager.query(
+    const updatedRaw = await manager.query(
       `UPDATE public.admin_members
           SET name = COALESCE($3, name),
               phone = COALESCE($4, phone),
@@ -189,7 +190,8 @@ export class ManagerMembersDirectoryRepository {
         dto.address?.trim() ?? null,
         dto.department?.trim() ?? null,
       ],
-    )) as Array<{ id: string }>;
+    );
+    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ id: string }>;
 
     if (!updated[0]) throw new ManagerMembersDirectoryNotFoundException('Member not found');
     return this.getMemberById(manager, libraryId, memberId);

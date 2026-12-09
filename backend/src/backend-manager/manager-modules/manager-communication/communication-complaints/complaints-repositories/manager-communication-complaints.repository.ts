@@ -88,7 +88,7 @@ export class ManagerCommunicationComplaintsRepository {
     dto: ResolveManagerComplaintDto,
   ): Promise<ManagerCommunicationComplaintDomain> {
     const today = new Date().toISOString().slice(0, 10);
-    const updated = (await manager.query(
+    const updatedRaw = await manager.query(
       `UPDATE public.admin_complaints
           SET status = $3,
               resolved_note = COALESCE($4, resolved_note),
@@ -99,7 +99,8 @@ export class ManagerCommunicationComplaintsRepository {
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING branch_id`,
       [libraryId, id, dto.status, dto.resolvedNote?.trim() ?? null, today, dto.escalateToHq ?? null],
-    )) as Array<{ branch_id: string }>;
+    );
+    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ branch_id: string }>;
 
     if (!updated[0]) throw new ManagerCommunicationComplaintsNotFoundException('Complaint not found');
     const list = await this.listComplaints(manager, libraryId, { branchId: updated[0].branch_id });

@@ -122,7 +122,7 @@ export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRe
     enquiryId: string,
     dto: UpdateManagerEnquiryStatusDto,
   ): Promise<ManagerEnquiryDomain> {
-    const updated = (await manager.query(
+    const updatedRaw = await manager.query(
       `UPDATE public.admin_enquiries
           SET status = $3,
               lost_reason = COALESCE($4, lost_reason),
@@ -130,7 +130,8 @@ export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRe
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING id`,
       [libraryId, enquiryId, dto.status, dto.reason?.trim() ?? null],
-    )) as Array<{ id: string }>;
+    );
+    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ id: string }>;
 
     if (!updated[0]) throw new ManagerMembersEnquiriesNotFoundException('Enquiry not found');
     return this.getEnquiryById(manager, libraryId, enquiryId);

@@ -38,13 +38,14 @@ export class ManagerCommunicationNotificationCenterRepository {
     libraryId: string,
     id: string,
   ): Promise<ManagerNotificationDomain> {
-    const updated = (await manager.query(
+    const updatedRaw = await manager.query(
       `UPDATE public.admin_notifications
           SET is_read = true, updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING branch_id`,
       [libraryId, id],
-    )) as Array<{ branch_id: string }>;
+    );
+    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ branch_id: string }>;
 
     if (!updated[0]) throw new ManagerCommunicationNotificationNotFoundException('Notification not found');
     const list = await this.listNotifications(manager, libraryId, updated[0].branch_id);

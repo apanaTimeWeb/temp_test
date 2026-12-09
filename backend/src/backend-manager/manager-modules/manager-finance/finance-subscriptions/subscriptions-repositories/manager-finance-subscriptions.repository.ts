@@ -91,13 +91,14 @@ export class ManagerFinanceSubscriptionsRepository {
     libraryId: string,
     id: string,
   ): Promise<ManagerFinanceSubscriptionDomain> {
-    const updated = (await manager.query(
+    const updatedRaw = await manager.query(
       `UPDATE public.manager_member_subscriptions
           SET status = 'CANCELLED', updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         RETURNING id`,
       [libraryId, id],
-    )) as Array<{ id: string }>;
+    );
+    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ id: string }>;
 
     if (!updated[0]) throw new ManagerFinanceSubscriptionsNotFoundException('Subscription not found');
     return this.getSubscriptionById(manager, libraryId, id);
