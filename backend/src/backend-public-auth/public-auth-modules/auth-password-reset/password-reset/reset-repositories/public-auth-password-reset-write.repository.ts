@@ -5,6 +5,14 @@ import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import type { ResetOutboxEventInput } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-types/public-auth-password-reset.types.js';
 
+function extractReturningRows<T>(raw: unknown): T[] {
+  if (!Array.isArray(raw)) return [];
+  if (raw.length === 2 && Array.isArray(raw[0]) && typeof raw[1] === 'number') {
+    return raw[0] as T[];
+  }
+  return raw as T[];
+}
+
 @Injectable()
 export class PublicAuthPasswordResetWriteRepository {
   /**
@@ -35,7 +43,7 @@ export class PublicAuthPasswordResetWriteRepository {
    * [Scope: MASTER_DB] Atomically consumes OTP while rechecking attempt_count < max_attempts (ISSUE-093).
    */
   async consumeOtp(manager: EntityManager, otpId: string): Promise<boolean> {
-    const consumed = (await manager.query(
+    const consumed = extractReturningRows<{ id: string }>(await manager.query(
       `UPDATE public.password_reset_otps
        SET consumed_at = clock_timestamp(), updated_at = CURRENT_TIMESTAMP
        WHERE id = $1::uuid
@@ -45,7 +53,7 @@ export class PublicAuthPasswordResetWriteRepository {
          AND expires_at > clock_timestamp()
        RETURNING id::text AS id`,
       [otpId],
-    )) as Array<{ id: string }>;
+    ));
     return Boolean(consumed[0]);
   }
 
@@ -53,13 +61,13 @@ export class PublicAuthPasswordResetWriteRepository {
    * [Scope: MASTER_DB] Updates password hash and returns true only if 1 active user row was updated (ISSUE-094).
    */
   async updateUserPassword(manager: EntityManager, userId: string, newPasswordHash: string): Promise<boolean> {
-    const updated = (await manager.query(
+    const updated = extractReturningRows<{ id: string }>(await manager.query(
       `UPDATE public.users
        SET password_hash = $2, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
        WHERE id = $1::uuid AND deleted_at IS NULL
        RETURNING id::text AS id`,
       [userId, newPasswordHash],
-    )) as Array<{ id: string }>;
+    ));
     return Boolean(updated[0]);
   }
 
