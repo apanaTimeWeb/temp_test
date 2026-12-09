@@ -33,12 +33,6 @@ export class AdminSettingsSecurityPolicyUpsertDto {
   @IsArray()
   @IsString({ each: true })
   declare ipAllowlist?: string[];
-
-  @ApiPropertyOptional({ type: [String], default: [], description: 'Alias for ipAllowlist' })
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  declare blockedIps?: string[];
 }
 
 export class AdminSettingsSecurityPolicyResponseDto {

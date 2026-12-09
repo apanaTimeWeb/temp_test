@@ -1,8 +1,39 @@
 // RESPONSIBILITY: Validated DTOs with Swagger metadata for staff payroll generation & disbursal.
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
-import { IsIn, IsObject, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, ValidateNested } from 'class-validator';
 import { ADMIN_PAYROLL_PAYMENT_METHODS } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-constants/admin-staff-payroll.constants.js';
+
+export class AdminStaffPayrollAttendanceStatsDto {
+  @ApiPropertyOptional({ example: 26, minimum: 0, maximum: 31 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(31)
+  totalWorkingDays?: number;
+
+  @ApiPropertyOptional({ example: 25, minimum: 0, maximum: 31 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(31)
+  presentDays?: number;
+
+  @ApiPropertyOptional({ example: 1, minimum: 0, maximum: 31 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(31)
+  absentDays?: number;
+
+  @ApiPropertyOptional({ example: 0, minimum: 0, maximum: 31 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(31)
+  leavesTaken?: number;
+}
 
 export class AdminStaffPayrollCreateDto {
   @ApiProperty({ format: 'uuid' })
@@ -47,10 +78,11 @@ export class AdminStaffPayrollCreateDto {
   @Matches(/^[A-Z]{3}$/)
   currency?: string;
 
-  @ApiPropertyOptional({ example: { totalWorkingDays: 26, presentDays: 25, absentDays: 1, leavesTaken: 0 } })
+  @ApiPropertyOptional({ type: AdminStaffPayrollAttendanceStatsDto, example: { totalWorkingDays: 26, presentDays: 25, absentDays: 1, leavesTaken: 0 } })
   @IsOptional()
-  @IsObject()
-  attendanceStats?: Record<string, number>;
+  @ValidateNested()
+  @Type(() => AdminStaffPayrollAttendanceStatsDto)
+  attendanceStats?: AdminStaffPayrollAttendanceStatsDto;
 }
 
 export class AdminStaffPayrollDisburseDto {

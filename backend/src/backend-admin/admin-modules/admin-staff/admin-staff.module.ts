@@ -4,7 +4,7 @@ import { StaffDirectoryModule } from '@/backend-admin/admin-modules/admin-staff/
 import { StaffPayrollModule } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/staff-payroll.module.js';
 
 @Module({
-  imports: [StaffDirectoryModule, StaffAttendanceModule, StaffPayrollModule],
-  exports: [StaffDirectoryModule, StaffAttendanceModule, StaffPayrollModule],
+  imports: [StaffAttendanceModule, StaffPayrollModule, StaffDirectoryModule],
+  exports: [StaffAttendanceModule, StaffPayrollModule, StaffDirectoryModule],
 })
 export class AdminStaffDomainModule {}

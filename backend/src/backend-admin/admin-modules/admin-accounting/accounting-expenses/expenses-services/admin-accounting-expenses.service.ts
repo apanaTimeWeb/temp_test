@@ -82,12 +82,29 @@ export class AdminAccountingExpensesService {
 
     const ds = this.assertDb();
     try {
+      const branchId = dto.branchId.toLowerCase();
+      const ownsBranch = await this.repository.branchBelongsToLibrary(ds.manager, validLibraryId, branchId);
+      if (!ownsBranch) {
+        throw new AdminAccountingExpensesValidationException('Branch not found or does not belong to this library');
+      }
+
+      let resolvedCategoryId: string | null = null;
+      let resolvedCategoryName = dto.categoryName.trim();
+      if (dto.categoryId) {
+        const category = await this.repository.findActiveCategoryById(ds.manager, validLibraryId, dto.categoryId.toLowerCase());
+        if (!category) {
+          throw new AdminAccountingExpensesValidationException('Expense category not found or does not belong to this library');
+        }
+        resolvedCategoryId = category.id;
+        resolvedCategoryName = category.name;
+      }
+
       const created = await this.repository.createExpense(ds.manager, {
         libraryId: validLibraryId,
-        branchId: dto.branchId.toLowerCase(),
+        branchId,
         expenseDate: dto.expenseDate.slice(0, 10),
-        categoryId: dto.categoryId?.toLowerCase() ?? null,
-        categoryName: dto.categoryName.trim(),
+        categoryId: resolvedCategoryId,
+        categoryName: resolvedCategoryName,
         description: dto.description.trim(),
         amountMinor: dto.amountMinor,
         currency: dto.currency ?? 'INR',

@@ -115,7 +115,14 @@ export class AdminStaffPayrollService {
         advanceSalaryDeductionMinor: advance.toString(),
         netAmountMinor: net.toString(),
         currency: dto.currency ?? 'INR',
-        attendanceStats: dto.attendanceStats ?? null,
+        attendanceStats: dto.attendanceStats
+          ? {
+              ...(dto.attendanceStats.totalWorkingDays !== undefined ? { totalWorkingDays: dto.attendanceStats.totalWorkingDays } : {}),
+              ...(dto.attendanceStats.presentDays !== undefined ? { presentDays: dto.attendanceStats.presentDays } : {}),
+              ...(dto.attendanceStats.absentDays !== undefined ? { absentDays: dto.attendanceStats.absentDays } : {}),
+              ...(dto.attendanceStats.leavesTaken !== undefined ? { leavesTaken: dto.attendanceStats.leavesTaken } : {}),
+            }
+          : null,
       });
       return { success: true, message: 'ADMIN.STAFF_PAYROLL_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
     } catch (err) {

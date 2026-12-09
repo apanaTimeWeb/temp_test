@@ -105,7 +105,7 @@ export class AdminSettingsSecurityService {
           mfaRequired: dto.mfaRequired ?? dto.twoFactorRequired ?? current?.mfaRequired ?? false,
           sessionTimeoutMinutes: dto.sessionTimeoutMinutes ?? current?.sessionTimeoutMinutes ?? 60,
           maxFailedAttempts: dto.maxFailedAttempts ?? current?.maxFailedAttempts ?? 5,
-          ipAllowlist: (dto.ipAllowlist ?? dto.blockedIps ?? current?.ipAllowlist ?? []).map((ip) => ip.trim()).filter(Boolean),
+          ipAllowlist: (dto.ipAllowlist ?? current?.ipAllowlist ?? []).map((ip) => ip.trim()).filter(Boolean),
         });
         return {
           success: true,

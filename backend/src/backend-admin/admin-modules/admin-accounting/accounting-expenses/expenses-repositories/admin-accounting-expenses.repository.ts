@@ -12,6 +12,35 @@ import type {
 @Injectable()
 export class AdminAccountingExpensesRepository {
   /**
+   * [Scope: TENANT_DB] Verifies branch ownership for tenant.
+   */
+  async branchBelongsToLibrary(manager: EntityManager, libraryId: string, branchId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT 1 FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL LIMIT 1`,
+      [branchId, libraryId],
+    )) as unknown[];
+    return rows.length > 0;
+  }
+
+  /**
+   * [Scope: TENANT_DB] Resolves an active expense category owned by the tenant.
+   */
+  async findActiveCategoryById(
+    manager: EntityManager,
+    libraryId: string,
+    categoryId: string,
+  ): Promise<{ id: string; name: string } | null> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, name
+       FROM public.admin_expense_categories
+       WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL AND is_active = true
+       LIMIT 1`,
+      [categoryId, libraryId],
+    )) as Array<{ id: string; name: string }>;
+    return rows[0] ?? null;
+  }
+
+  /**
    * [Scope: TENANT_DB] Lists expense categories for tenant.
    */
   async listCategories(manager: EntityManager, libraryId: string): Promise<AdminAccountingExpenseCategoryDomain[]> {
