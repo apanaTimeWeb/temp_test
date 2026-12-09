@@ -1,6 +1,7 @@
 // hooks/useSuperadminUsageOverviewList.ts
 // RESPONSIBILITY: Orchestrates TanStack Query fetching for 12-resource usage overview with debouncing.
 import { useState, useEffect } from 'react';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useQuery } from '@tanstack/react-query';
 import { SUPERADMIN_USAGE_OVERVIEW_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/api/superadmin_usage_overview.query_keys';
 import { fetchUsageOverviewList, fetchSystemUsageSummary } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/api/superadmin_usage_overview.api';
@@ -31,10 +32,16 @@ export function useSuperadminUsageOverviewList() {
       try {
         const res = await fetchUsageOverviewList(queryFilters);
         if (res.success && res.data) return res.data;
-        // Fallback to local deterministic mock
+        if (isFrontendDemoModeEnabled()) {
+          // Fallback to local deterministic mock
         return getMockUsageOverviewResponse('ACTIVE', debouncedSearch, planTier).data ?? [];
-      } catch {
-        return getMockUsageOverviewResponse('ACTIVE', debouncedSearch, planTier).data ?? [];
+        }
+        throw new Error('Unexpected response from usage API');
+      } catch (err) {
+        if (isFrontendDemoModeEnabled()) {
+          return getMockUsageOverviewResponse('ACTIVE', debouncedSearch, planTier).data ?? [];
+        }
+        throw err;
       }
     },
     staleTime: 30000,
@@ -46,9 +53,15 @@ export function useSuperadminUsageOverviewList() {
       try {
         const res = await fetchSystemUsageSummary();
         if (res.success && res.data) return res.data;
-        return getMockSystemSummaryResponse().data!;
-      } catch {
-        return getMockSystemSummaryResponse().data!;
+        if (isFrontendDemoModeEnabled()) {
+          return getMockSystemSummaryResponse().data!;
+        }
+        throw new Error('Unexpected response from usage API');
+      } catch (err) {
+        if (isFrontendDemoModeEnabled()) {
+          return getMockSystemSummaryResponse().data!;
+        }
+        throw err;
       }
     },
     staleTime: 60000,

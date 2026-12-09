@@ -1,4 +1,5 @@
 import { apiFetch, type ApiResponse } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { SUPERADMIN_INTEGRATIONS_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/config/superadmin_integrations_overview.url_config';
 import {
   MOCK_API_KEYS,
@@ -24,7 +25,8 @@ let fallbackRateLimits: RateLimitPolicy = { ...MOCK_RATE_LIMIT_POLICY, globalIpA
 export async function fetchWebhookEndpoints(): Promise<ApiResponse<WebhookEndpointItem[]>> {
   try {
     return await apiFetch<WebhookEndpointItem[]>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.webhooksList);
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     return { success: true, data: fallbackWebhooks, message: 'Webhooks loaded', requestId: 'req_wh_fb' };
   }
 }
@@ -35,7 +37,8 @@ export async function createWebhookEndpoint(
 ): Promise<ApiResponse<WebhookEndpointItem>> {
   try {
     return await apiFetch<WebhookEndpointItem>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.webhookCreate, { method: 'POST', body: JSON.stringify(payload), idempotencyKey });
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     const newWh: WebhookEndpointItem = {
       id: `wh_${Date.now()}`,
       url: payload.url,
@@ -55,7 +58,8 @@ export async function createWebhookEndpoint(
 export async function deleteWebhookEndpoint(id: string, idempotencyKey: string): Promise<ApiResponse<{ id: string }>> {
   try {
     return await apiFetch<{ id: string }>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.webhookDelete(id), { method: 'DELETE', idempotencyKey });
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     fallbackWebhooks = fallbackWebhooks.filter((w) => w.id !== id);
     return { success: true, data: { id }, message: 'Webhook endpoint removed', requestId: `req_wh_del_${id}` };
   }
@@ -67,7 +71,8 @@ export async function testWebhookPing(
 ): Promise<ApiResponse<{ statusCode: number; responseSnippet: string }>> {
   try {
     return await apiFetch(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.webhookTestPing(id), { method: 'POST', idempotencyKey });
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     return { success: true, data: { statusCode: 200, responseSnippet: '{"ok":true}' }, message: 'Webhook test ping succeeded (HTTP 200 OK)', requestId: `req_wh_ping_${id}` };
   }
 }
@@ -75,7 +80,8 @@ export async function testWebhookPing(
 export async function fetchWebhookRetries(): Promise<ApiResponse<WebhookRetryItem[]>> {
   try {
     return await apiFetch<WebhookRetryItem[]>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.webhookRetriesList);
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     return { success: true, data: fallbackWebhookRetries, message: 'Webhook retries loaded', requestId: 'req_retries_fb' };
   }
 }
@@ -86,7 +92,8 @@ export async function triggerWebhookRetry(
 ): Promise<ApiResponse<{ deliveryId: string; status: string }>> {
   try {
     return await apiFetch(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.webhookRetryTrigger(deliveryId), { method: 'POST', idempotencyKey });
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     fallbackWebhookRetries = fallbackWebhookRetries.filter((r) => r.id !== deliveryId);
     return { success: true, data: { deliveryId, status: 'success' }, message: 'Webhook redelivered successfully (Status: 200 OK)', requestId: `req_retry_${deliveryId}` };
   }
@@ -95,7 +102,8 @@ export async function triggerWebhookRetry(
 export async function fetchApiKeys(): Promise<ApiResponse<ApiKeyItem[]>> {
   try {
     return await apiFetch<ApiKeyItem[]>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.apiKeysList);
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     return { success: true, data: fallbackApiKeys, message: 'API keys loaded', requestId: 'req_keys_fb' };
   }
 }
@@ -106,7 +114,8 @@ export async function createApiKey(
 ): Promise<ApiResponse<ApiKeyCreatedResult>> {
   try {
     return await apiFetch<ApiKeyCreatedResult>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.apiKeyCreate, { method: 'POST', body: JSON.stringify(payload), idempotencyKey });
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     const plainSecret = `pk_live_${Math.random().toString(36).substring(2, 10)}${Math.random().toString(36).substring(2, 15)}`;
     const newKey: ApiKeyItem = {
       id: `key_${Date.now()}`,
@@ -128,7 +137,8 @@ export async function createApiKey(
 export async function rotateApiKey(keyId: string, idempotencyKey: string): Promise<ApiResponse<ApiKeyCreatedResult>> {
   try {
     return await apiFetch<ApiKeyCreatedResult>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.apiKeyRotate(keyId), { method: 'POST', idempotencyKey });
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     const plainSecret = `pk_live_rot_${Math.random().toString(36).substring(2, 14)}`;
     const idx = fallbackApiKeys.findIndex((k) => k.id === keyId);
     if (idx !== -1) {
@@ -142,7 +152,8 @@ export async function rotateApiKey(keyId: string, idempotencyKey: string): Promi
 export async function revokeApiKey(keyId: string, idempotencyKey: string): Promise<ApiResponse<{ keyId: string; status: string }>> {
   try {
     return await apiFetch(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.apiKeyRevoke(keyId), { method: 'DELETE', idempotencyKey });
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     const idx = fallbackApiKeys.findIndex((k) => k.id === keyId);
     if (idx !== -1) fallbackApiKeys[idx] = { ...fallbackApiKeys[idx], status: 'revoked' };
     return { success: true, data: { keyId, status: 'revoked' }, message: 'API key revoked immediately and access suspended', requestId: `req_revoke_${keyId}` };
@@ -152,7 +163,8 @@ export async function revokeApiKey(keyId: string, idempotencyKey: string): Promi
 export async function fetchRateLimits(): Promise<ApiResponse<RateLimitPolicy>> {
   try {
     return await apiFetch<RateLimitPolicy>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.rateLimitsGet);
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     return { success: true, data: fallbackRateLimits, message: 'Rate limits loaded', requestId: 'req_ratelimits_fb' };
   }
 }
@@ -160,7 +172,8 @@ export async function fetchRateLimits(): Promise<ApiResponse<RateLimitPolicy>> {
 export async function updateRateLimits(payload: RateLimitPolicy, idempotencyKey: string): Promise<ApiResponse<RateLimitPolicy>> {
   try {
     return await apiFetch<RateLimitPolicy>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.rateLimitsUpdate, { method: 'PUT', body: JSON.stringify(payload), idempotencyKey });
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     fallbackRateLimits = { ...payload };
     return { success: true, data: fallbackRateLimits, message: 'Rate limits & IP allowlist updated successfully', requestId: 'req_ratelimits_update' };
   }

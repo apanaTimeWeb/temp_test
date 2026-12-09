@@ -6,6 +6,7 @@ ManagerStudentDetailResponseSchema,
 } from '@/app/frontend_manager/manager_members/members_id_card_generator/schemas/ManagerMembersIdCardGeneratorSchema';
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorTypes';
 import { apiFetch,type ApiResponse } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 
 function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: string): T {
   if (!response.success) {
@@ -32,6 +33,7 @@ export async function fetchManagerIdCardGenerator(): Promise<ManagerStudent[]> {
     }
     return MANAGER_ID_CARD_DEMO_STUDENTS;
   } catch (err: unknown) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     const apiErr = err as { code?: string; message?: string } | null;
     if (apiErr?.code === 'UPSTREAM_UNAVAILABLE' || apiErr?.message === 'upstream unavailable') {
       throw err;
@@ -56,6 +58,7 @@ export async function fetchManagerStudentById(id: string): Promise<ManagerStuden
     const found = MANAGER_ID_CARD_DEMO_STUDENTS.find((s) => s.id === id || s.smartId === id);
     return found || MANAGER_ID_CARD_DEMO_STUDENTS[0];
   } catch (err: unknown) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     const apiErr = err as { code?: string; message?: string } | null;
     if (apiErr?.code === 'UPSTREAM_UNAVAILABLE' || apiErr?.message === 'upstream unavailable') {
       throw err;

@@ -11,29 +11,58 @@ import { toast } from 'sonner';
 
 import { useSuperadminPlansPromotionsValidationMessage } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/hooks/useSuperadminPlansPromotionsValidationMessage';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { createIdempotencyKey } from '@/lib/api';
 import { SuperadminBillingPromoSchema, type SuperadminBillingPromoFormValues } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/schemas/SuperadminPlansPromotionsPromoSchema';
 import { Tag, Plus, X, Percent, TrendingUp, Clock, CheckCircle2 } from 'lucide-react';
 import { FormatCurrency } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/utils/SuperadminPlansPromotionsFormatters';
 import type { SuperadminBillingPromoSample } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/types/SuperadminPlansPromotionsTypes';
-import { SUPERADMIN_BILLING_SAMPLE_PROMOS } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/mocks/fixtures/SuperadminPlansPromotionsSampleMockFixtures';
+import {
+  fetchPromotions,
+  createPromotion,
+  type SuperadminPlansPromotionsItemDto,
+  type SuperadminPlansPromotionsCreatePayload,
+} from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/api/superadmin_plans_promotions.api';
+import { SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/api/superadmin_plans_promotions.query_keys';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSuperadminPlansPromotionsUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/hooks/useSuperadminPlansPromotionsUnsavedChangesGuard';
 import { SUPERADMIN_BILLING_OVERVIEW_PAGE_CLIENT_FOCUSABLE_SELECTOR } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/constants/SuperadminPlansPromotionsStaticConstants';
 
+function mapPromoDtoToView(dto: SuperadminPlansPromotionsItemDto): SuperadminBillingPromoSample {
+  const isPercent = dto.discountKind === 'PERCENTAGE';
+  const discountLabel = isPercent
+    ? `${dto.discountPercent ?? 0}%`
+    : `₹${Math.round(Number(dto.discountAmountMinor ?? 0) / 100)}`;
+  return {
+    id: dto.id,
+    code: dto.code,
+    discount: discountLabel,
+    uses: dto.usesCount ?? 0,
+    maxUses: dto.maxUses ?? 0,
+    expiry: dto.expiresAt ? new Date(dto.expiresAt).toLocaleDateString('en-IN') : 'No Expiry',
+    status: dto.active ? 'Active' : 'Expired',
+  };
+}
+
 /**
  * Renders the `superadmin_billing` view owned by `SuperadminPlansPromotionsPageClient`.
- * Owns local UI state for `promos`, local-only `promoPreview`, toast feedback, and `showModal`.
- * Effect lifecycle boundaries are `[showModal]`; listeners/timers/focus are cleaned up by their owning effects.
- * Dirty form state is guarded before destructive or route-leaving actions.
  */
 export default function SuperadminPlansPromotionsPageClient() {
   const confirm = useSuperadminPlansPromotionsConfirm();
   const tCopy = useTranslations('SUPERADMIN_BILLING');
   const locale = useLocale();
   const translateValidationMessage = useSuperadminPlansPromotionsValidationMessage();
-  const [promos] = useState<SuperadminBillingPromoSample[]>(SUPERADMIN_BILLING_SAMPLE_PROMOS);
+  const queryClient = useQueryClient();
+  const { data: promosEnvelope } = useQuery({
+    queryKey: SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.list({}),
+    queryFn: () => fetchPromotions(),
+  });
+  const promos = useMemo<SuperadminBillingPromoSample[]>(() => {
+    const list = Array.isArray(promosEnvelope?.data) ? promosEnvelope.data : [];
+    return list.map(mapPromoDtoToView);
+  }, [promosEnvelope]);
   const [promoPreview, setPromoPreview] = useState<SuperadminBillingPromoFormValues | null>(null);
   // Promo Modal State
   const [showModal, setShowModal] = useState(false);
@@ -48,18 +77,44 @@ export default function SuperadminPlansPromotionsPageClient() {
 
   const showToast = (msg: string) => { toast.message(msg, { id: 'superadmin:superadmin_billing:SuperadminPlansPromotionsPageClient:feedback' }); };
 
+  const createPromoMutation = useMutation({
+    mutationFn: ({ payload, key }: { payload: SuperadminPlansPromotionsCreatePayload; key: string }) =>
+      createPromotion(payload, key),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.all });
+    },
+  });
+
   const requestClosePromo = useCallback(async () => {
     if (isDirty && !await confirm(tCopy('COPY.UNSAVED_CHANGES_WARNING'))) return;
     reset({ code: '', discount: '', expiry: '', maxUses: 100 });
     setShowModal(false);
   }, [confirm, isDirty, reset, tCopy]);
 
-  const handleSavePromo = (values: SuperadminBillingPromoFormValues) => {
-    // This is an explicit local preview only; no billing API write is attempted or implied.
-    setPromoPreview(values);
-    setShowModal(false);
-    reset({ code: '', discount: '', expiry: '', maxUses: 100 });
-    showToast(tCopy('COPY.PREVIEW_ONLY_THE_PROMO_CODE_IS_LOCAL_STATE_AND_IS_NOT_ACTIVE_IN_THE_BILLING_SERVICE'));
+  const handleSavePromo = async (values: SuperadminBillingPromoFormValues) => {
+    const rawDiscount = values.discount.trim();
+    const numericDiscount = Number(rawDiscount.replace(/[^0-9.]/g, '')) || 0;
+    const isPercent = rawDiscount.includes('%') || numericDiscount <= 100;
+    const payload: SuperadminPlansPromotionsCreatePayload = {
+      code: values.code.trim().toUpperCase(),
+      description: 'Created from Superadmin Promotions console',
+      active: true,
+      discountKind: isPercent ? 'PERCENTAGE' : 'FIXED_MINOR',
+      discountAmountMinor: isPercent ? null : String(Math.round(numericDiscount * 100)),
+      currency: isPercent ? null : 'INR',
+      discountPercent: isPercent ? numericDiscount : null,
+      expiresAt: values.expiry ? new Date(values.expiry).toISOString() : null,
+      maxUses: Number(values.maxUses) || 100,
+    };
+    try {
+      await createPromoMutation.mutateAsync({ payload, key: createIdempotencyKey() });
+      setPromoPreview(values);
+      setShowModal(false);
+      reset({ code: '', discount: '', expiry: '', maxUses: 100 });
+      showToast(`Promotion "${payload.code}" saved`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to create promotion');
+    }
   };
 
   // Effect contract: attach keyboard handling for the active interactive surface and remove it during cleanup

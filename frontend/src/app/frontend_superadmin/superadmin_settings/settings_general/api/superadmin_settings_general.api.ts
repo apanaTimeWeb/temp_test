@@ -1,13 +1,13 @@
 // RESPONSIBILITY: Define the typed API/query boundary for settings general with canonical envelope contracts and idempotency.
 // FLOW: Feature caller -> superadmin_settings/settings_general/api/superadmin_settings_general.api.ts -> canonical URL contract and host transport boundary -> typed result/error handling.
 import { apiFetch, type ApiResponse } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import type { SuperadminSettingsFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_general/types/SuperadminSettingsGeneralTypes';
 import { SUPERADMIN_SETTINGS_GENERAL_API } from '@/app/frontend_superadmin/superadmin_settings/settings_general/config/superadmin_settings_general.url_config';
 import { SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS } from '@/app/frontend_superadmin/superadmin_settings/settings_general/mocks/fixtures/SuperadminSettingsGeneralPreviewDefaults';
 
 /**
  * API boundary status for settings_general.
- * Retains required baseline contract indicators while enabling full MSW interceptable clients.
  */
 export const SUPERADMIN_SETTINGS_GENERAL_API_CONTRACT_STATUS = {
   status: 'VERIFIED',
@@ -20,25 +20,24 @@ export const SUPERADMIN_SETTINGS_GENERAL_API_CONTRACT_STATUS = {
  * Fetches the global settings payload across all 11 settings domains.
  */
 export async function fetchSuperadminSettingsGeneral(): Promise<ApiResponse<SuperadminSettingsFormValues>> {
-  if (SUPERADMIN_SETTINGS_GENERAL_API_CONTRACT_STATUS.networkCallsEnabled) {
-    try {
-      const res = await apiFetch<SuperadminSettingsFormValues>(SUPERADMIN_SETTINGS_GENERAL_API.get, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-      if (res.success && res.data) return res;
-    } catch {
-      // Fallback to preview defaults when backend server is unavailable
+  try {
+    return await apiFetch<SuperadminSettingsFormValues>(SUPERADMIN_SETTINGS_GENERAL_API.get, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+  } catch (err) {
+    if (isFrontendDemoModeEnabled()) {
+      return {
+        success: true,
+        data: SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS,
+        message: 'Preview-only fixture loaded',
+        requestId: 'req-settings-general-preview',
+      };
     }
+    throw err;
   }
-  return {
-    success: true,
-    data: SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS,
-    message: 'Preview-only fixture loaded',
-    requestId: 'req-settings-general-preview',
-  };
 }
 
 /**

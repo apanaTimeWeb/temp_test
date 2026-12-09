@@ -1,6 +1,7 @@
 // hooks/useSuperadminUsageQuotaRequestsQueries.ts
 // RESPONSIBILITY: TanStack Query v5 hooks for quota upgrade requests list and KPIs with debouncing.
 import { useState, useEffect } from 'react';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useQuery } from '@tanstack/react-query';
 import { SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/api/superadmin_usage_quota_requests.query_keys';
 import {
@@ -32,9 +33,15 @@ export function useSuperadminUsageQuotaRequestsQueries() {
       try {
         const res = await fetchQuotaRequestsList(filters);
         if (res.success && res.data) return res.data;
-        return getMockQuotaRequestsResponse(debouncedSearch, status, resourceType).data ?? [];
-      } catch {
-        return getMockQuotaRequestsResponse(debouncedSearch, status, resourceType).data ?? [];
+        if (isFrontendDemoModeEnabled()) {
+          return getMockQuotaRequestsResponse(debouncedSearch, status, resourceType).data ?? [];
+        }
+        throw new Error('Unexpected response from usage API');
+      } catch (err) {
+        if (isFrontendDemoModeEnabled()) {
+          return getMockQuotaRequestsResponse(debouncedSearch, status, resourceType).data ?? [];
+        }
+        throw err;
       }
     },
     staleTime: 30000,
@@ -46,9 +53,15 @@ export function useSuperadminUsageQuotaRequestsQueries() {
       try {
         const res = await fetchQuotaRequestsKpis();
         if (res.success && res.data) return res.data;
-        return getMockQuotaRequestsKpisResponse().data!;
-      } catch {
-        return getMockQuotaRequestsKpisResponse().data!;
+        if (isFrontendDemoModeEnabled()) {
+          return getMockQuotaRequestsKpisResponse().data!;
+        }
+        throw new Error('Unexpected response from usage API');
+      } catch (err) {
+        if (isFrontendDemoModeEnabled()) {
+          return getMockQuotaRequestsKpisResponse().data!;
+        }
+        throw err;
       }
     },
     staleTime: 60000,

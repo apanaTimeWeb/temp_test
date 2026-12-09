@@ -1,6 +1,7 @@
 // api/superadmin_data_overview.api.ts
 // API service client for Superadmin Data Overview with seamless mock fallbacks
 import { apiFetch, type ApiResponse } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { SUPERADMIN_DATA_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_data/data_overview/config/superadmin_data_overview.url_config';
 import type {
   SuperadminDataOverviewMetrics,
@@ -20,7 +21,8 @@ export async function fetchSuperadminDataOverviewMetrics(): Promise<ApiResponse<
   try {
     const res = await apiFetch<SuperadminDataOverviewMetrics>(SUPERADMIN_DATA_OVERVIEW_API.getOverviewMetrics);
     if (res && res.data) return res;
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback to hardcoded mock fixture
   }
   return {
@@ -35,7 +37,8 @@ export async function fetchSuperadminDataOverviewRpoRto(): Promise<ApiResponse<S
   try {
     const res = await apiFetch<SuperadminDataOverviewRpoRtoStatus>(SUPERADMIN_DATA_OVERVIEW_API.getRpoRtoStatus);
     if (res && res.data) return res;
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback to hardcoded mock fixture
   }
   return {
@@ -50,7 +53,8 @@ export async function fetchSuperadminDataOverviewActivity(): Promise<ApiResponse
   try {
     const res = await apiFetch<SuperadminDataOverviewActivityItem[]>(SUPERADMIN_DATA_OVERVIEW_API.getRecentActivity);
     if (res && res.data) return res;
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback to hardcoded mock fixture
   }
   return {
@@ -65,7 +69,8 @@ export async function fetchSuperadminDataOverviewStorage(): Promise<ApiResponse<
   try {
     const res = await apiFetch<SuperadminDataOverviewStorageCategory[]>(SUPERADMIN_DATA_OVERVIEW_API.getStorageBreakdown);
     if (res && res.data) return res;
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback to hardcoded mock fixture
   }
   return {
@@ -90,7 +95,8 @@ export async function triggerSuperadminQuickBackup(
       body: JSON.stringify(payload),
     });
     if (res && res.data) return res;
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback simulation for frontend
   }
   return {

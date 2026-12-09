@@ -1,5 +1,6 @@
 // api/superadmin_data_backup_operations.api.ts
 import { apiFetch, type ApiResponse } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { SUPERADMIN_DATA_BACKUP_OPERATIONS_API } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/config/superadmin_data_backup_operations.url_config';
 import type {
   SuperadminBackupSchedule,
@@ -15,7 +16,8 @@ export async function fetchSuperadminBackupSchedules(): Promise<ApiResponse<Supe
   try {
     const res = await apiFetch<SuperadminBackupSchedule[]>(SUPERADMIN_DATA_BACKUP_OPERATIONS_API.getSchedules);
     if (res && res.data) return res;
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback in case backend is offline
   }
   return {
@@ -58,7 +60,8 @@ export async function createSuperadminBackupSchedule(
       activeSchedules = [res.data, ...activeSchedules];
       return res;
     }
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback simulation for frontend
   }
 
@@ -89,7 +92,8 @@ export async function toggleSuperadminBackupScheduleStatus(
       body: JSON.stringify({ isActive }),
     });
     if (res && res.data) return res;
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback simulation for frontend
   }
 
@@ -118,7 +122,8 @@ export async function triggerSuperadminFullPlatformBackup(
       }
     );
     if (res && res.data) return res;
-  } catch {
+  } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     // Fallback simulation for frontend
   }
 

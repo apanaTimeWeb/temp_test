@@ -9,6 +9,7 @@ managerCrmNormalizedEnquirySchema,
 import type { ManagerMembersEnquiriesEnquiry,ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
 import { normalizeManagerEnquiriesEnquiry } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
 import { apiFetch,type ApiResponse } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 
 import {
   getManagerEnquiriesDemoEnquiries,
@@ -40,6 +41,7 @@ export async function fetchManagerMembersEnquiries(): Promise<ManagerMembersEnqu
     }
     return getManagerEnquiriesDemoEnquiries();
   } catch (err: unknown) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     const apiErr = err as { code?: string; message?: string } | null;
     if (apiErr?.code === 'CRM_UNAVAILABLE' || apiErr?.message?.includes('CRM service unavailable')) {
       throw err;
@@ -62,6 +64,7 @@ export async function fetchManagerEnquiriesEnquiryById(id: string): Promise<Mana
     }
     return getManagerEnquiriesDemoEnquiry(id) ?? getManagerEnquiriesDemoEnquiries()[0];
   } catch (err: unknown) {
+    if (!isFrontendDemoModeEnabled()) throw err;
     const apiErr = err as { code?: string; message?: string } | null;
     if (apiErr?.code === 'CRM_UNAVAILABLE' || apiErr?.message?.includes('CRM service unavailable')) {
       throw err;

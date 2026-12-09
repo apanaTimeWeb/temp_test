@@ -3,6 +3,7 @@ import type { LockerData,ManagerSeatsHistoryAllocationRow,ManagerSeatsHistoryRow
 import { normalizeManagerLockerMatrixStatus,normalizeManagerSeatMatrixStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/utils/ManagerSeatsHistoryMatrixStatus';
 import { normalizeManagerSeatsAllocationStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/utils/ManagerSeatsHistoryStatusNormalization';
 import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { z } from 'zod';
 
 const recordSchema = z.record(z.string(), z.unknown());
@@ -49,6 +50,7 @@ async function fetchValidatedRecords(endpoint: string): Promise<Record<string, u
     }
     throw new Error('Unable to load seats/shifts/lockers data.');
   } catch (error) {
+    if (!isFrontendDemoModeEnabled()) throw error;
     if (endpoint === MANAGER_SEATS_HISTORY_API.SEAT_MATRIX) {
       return MANAGER_SEATS_HISTORY_DEMO_SEAT_MATRIX as unknown as Record<string, unknown>[];
     }

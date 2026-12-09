@@ -5,7 +5,6 @@ import { useSuperadminNavigationShellHeaderMenus } from '@/app/frontend_superadm
 import { SUPERADMIN_NAVIGATION_OPEN_COMMAND_PALETTE_EVENT } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/constants/SuperadminNavigationShellCommandPaletteConstants';
 import { Search, Menu, Bell, LogOut, Shield, ChevronDown, User } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { SUPERADMIN_NAVIGATION_PREVIEW_ALERTS } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/mocks/fixtures/SuperadminNavigationShellPreviewAlerts';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
