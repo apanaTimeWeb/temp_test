@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Level 3 custom tenant/branch override mutations and bulk governance operations.
 import { useState, useCallback, useEffect } from 'react';
+import { toast } from 'sonner';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
@@ -69,7 +70,7 @@ export function useSuperadminFeaturesOverrides({
         newOverride,
         ...filterOutOverride(prev, override.tenantId, override.branchId, override.moduleId),
       ]);
-      void saveTenantOverride(newOverride).catch(() => undefined);
+      void saveTenantOverride(newOverride).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
       showNotification(`Custom override saved for ${override.moduleName}.`, 'success');
     },
     [showNotification]
@@ -78,7 +79,7 @@ export function useSuperadminFeaturesOverrides({
   const removeOverride = useCallback(
     (overrideId: string) => {
       setOverrides((prev) => prev.filter((o) => o.id !== overrideId));
-      void deleteTenantOverride(overrideId).catch(() => undefined);
+      void deleteTenantOverride(overrideId).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
       showNotification('Custom override removed. Default governance restored.', 'info');
     },
     [showNotification]
@@ -115,7 +116,7 @@ export function useSuperadminFeaturesOverrides({
         newOverride,
         ...filterOutOverride(prev, selectedTenant.id, branchTarget?.id, moduleId),
       ]);
-      void saveTenantOverride(newOverride).catch(() => undefined);
+      void saveTenantOverride(newOverride).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
 
       const label = newOverride.overrideStatus === 'Force_Enabled' ? 'Enabled' : 'Disabled';
       showNotification(`${mod.name} is now ${label} for ${selectedTenant.name}.`, 'success');
@@ -131,7 +132,7 @@ export function useSuperadminFeaturesOverrides({
         (o) => o.tenantId === selectedTenant.id && o.branchId === branchTargetId && o.moduleId === moduleId
       );
       setOverrides((prev) => filterOutOverride(prev, selectedTenant.id, branchTargetId, moduleId));
-      if (matching) void deleteTenantOverride(matching.id).catch(() => undefined);
+      if (matching) void deleteTenantOverride(matching.id).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
       const mod = ALL_16_LIBRARY_MODULES.find((m) => m.id === moduleId);
       showNotification(`${mod?.name ?? 'Module'} reset to plan defaults.`, 'info');
     },

@@ -2,6 +2,7 @@
 /** Responsibility: renders the superadmin_setup_wizard overview route UI; the module Main remains a thin composition boundary. */
 /** Data-Flow: canonical route -> SuperadminLibrariesOnboardingSetupPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 import { formatSuperadminSetupWizardMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/utils/SuperadminLibrariesOnboardingSetupFormatters';
+import { toast } from 'sonner';
 import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_ROUTES as __SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_ROUTES } from "@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/config/superadmin_libraries_onboarding_setup.url_config";
 import { useCallback, useEffect, useState } from 'react';
@@ -72,13 +73,13 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
   const progress = ((step - 1) / (STEPS.length - 1)) * 100;
 
   const nextStep = () => {
-    void saveOnboardingStep({ step, branch, shifts, seats, plans }, createIdempotencyKey()).catch(() => undefined);
+    void saveOnboardingStep({ step, branch, shifts, seats, plans }, createIdempotencyKey()).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
     setStep(s => Math.min(STEPS.length, s + 1));
   };
   const prevStep = () => setStep(s => Math.max(1, s - 1));
 
   const handleLaunch = () => {
-    void saveOnboardingStep({ step, completed: true, branch, shifts, seats, plans }, createIdempotencyKey()).catch(() => undefined);
+    void saveOnboardingStep({ step, completed: true, branch, shifts, seats, plans }, createIdempotencyKey()).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
     setLaunchNotice(tCopy('COPY.SETUP_LAUNCH_UNAVAILABLE'));
   };
 

@@ -75,7 +75,7 @@ export default function SuperadminSecurityIpFirewallPageClient() {
 
   const handleAddIp = () => {
     if (!newIp) return;
-    void createIpFirewallRule({ ip: newIp }).catch(() => undefined);
+    void createIpFirewallRule({ ip: newIp }).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
     showToast(tCopy("COPY.UNAVAILABLE_NO_FIREWALL_API_CONTRACT_IS_SUPPLIED_THE_IP_RULE_WAS_NOT_APPLIED"));
   };
 

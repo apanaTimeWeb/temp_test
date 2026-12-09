@@ -68,7 +68,7 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
     }
     if (activeTab === 'Password Policy') {
       void passwordForm.handleSubmit((data) => {
-        void updatePasswordPolicy(data as unknown as Record<string, unknown>).catch(() => undefined);
+        void updatePasswordPolicy(data as unknown as Record<string, unknown>).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
         reportPreviewOnly();
       })();
       return;

@@ -3,6 +3,7 @@
 /** Data-Flow: canonical route -> SuperadminSettingsBrandingPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { useSuperadminSettingsBrandingValidationMessage } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/hooks/useSuperadminSettingsBrandingValidationMessage';
 import { useState, useEffect, useRef } from 'react';
@@ -112,7 +113,7 @@ export default function SuperadminSettingsBrandingPageClient() {
                 className="space-y-5"
                 noValidate
                 onSubmit={handleSubmit((data) => {
-                  void updateBrandingSettings(data as unknown as Record<string, unknown>).catch(() => undefined);
+                  void updateBrandingSettings(data as unknown as Record<string, unknown>).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
                   setValidationMessage(tCopy('COPY.BRANDING_VALUES_PASSED_LOCAL_VALIDATION_NOT_SAVED'));
                 })}
                 data-testid="superadmin-superadmin-system-branding-page-client-form-line-110"

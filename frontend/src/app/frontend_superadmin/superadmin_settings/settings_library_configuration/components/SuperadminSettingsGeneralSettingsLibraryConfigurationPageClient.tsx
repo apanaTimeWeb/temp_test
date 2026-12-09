@@ -3,6 +3,7 @@
 /** Data-Flow: canonical route -> SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { useState, useEffect } from 'react';
 import {
@@ -66,7 +67,7 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPag
   }, [reset, setValue]);
 
   const handleSave = handleSubmit((data) => {
-    void updateLibraryConfigurationSettings(data as unknown as Record<string, unknown>).catch(() => undefined);
+    void updateLibraryConfigurationSettings(data as unknown as Record<string, unknown>).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
     setSaved(true);
     setSaveNotice(tCopy('COPY.SETTINGS_PREVIEW_ONLY_NOTICE'));
   });

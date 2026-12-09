@@ -82,7 +82,9 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
 
   const handleSave = useCallback(
     (updated: SuperadminSupportTicket) => {
-      void transitionSupportTicket(updated.id, updated as unknown as Record<string, unknown>).catch(() => undefined);
+      void transitionSupportTicket(updated.id, updated as unknown as Record<string, unknown>).catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to update ticket');
+      });
       setTickets((current) => current.map((ticket) => (ticket.id === updated.id ? updated : ticket)));
       setSelected(updated);
       showToast(t('COPY.PREVIEW_ONLY_TICKET_UPDATES_APPLY_TO_THIS_PAGE_STATE_NO_SERVER_MUTATIO_B475183A'));

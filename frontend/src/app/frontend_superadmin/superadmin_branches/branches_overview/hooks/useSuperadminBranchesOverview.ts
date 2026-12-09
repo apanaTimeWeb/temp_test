@@ -134,7 +134,9 @@ export function useSuperadminBranchesOverview() {
 
   const updateStatus = useCallback((id: string, status: BranchOperatingStatus, action: BranchAuditLog['action'], details: string, reason?: string, isArchived?: boolean) => {
     setBranches((prev) => prev.map((b) => b.id === id ? { ...b, status, ...(isArchived !== undefined ? { isArchived } : {}), lastAuditAction: details } : b));
-    void updateSuperadminBranchStatusApi(id, status, reason, createIdempotencyKey()).catch(() => undefined);
+    void updateSuperadminBranchStatusApi(id, status, reason, createIdempotencyKey()).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to update branch status');
+    });
     const target = branches.find((b) => b.id === id);
     if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action, performedBy: 'SuperAdmin', details, reason });
   }, [branches, recordAudit]);

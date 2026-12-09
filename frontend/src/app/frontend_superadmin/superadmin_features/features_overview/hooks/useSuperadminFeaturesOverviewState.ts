@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Comprehensive state orchestration for SuperAdmin Feature & Module Governance.
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { toast } from 'sonner';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
@@ -67,7 +68,7 @@ export function useSuperadminFeaturesOverviewState() {
     setPlatformStates((prev) => prev.map((s) => {
       if (s.moduleId !== moduleId) return s;
       const next = !s.platformDefault;
-      void updatePlatformToggle(moduleId, 'platformDefault', next).catch(() => undefined);
+      void updatePlatformToggle(moduleId, 'platformDefault', next).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
       return { ...s, platformDefault: next };
     }));
     showNotification('Platform default killswitch updated.', 'info');
@@ -78,16 +79,16 @@ export function useSuperadminFeaturesOverviewState() {
       if (s.moduleId !== moduleId) return s;
       if (planTier === 'Starter') {
         const next = !s.starterPlanAllowed;
-        void updatePlatformToggle(moduleId, 'starterPlanAllowed', next).catch(() => undefined);
+        void updatePlatformToggle(moduleId, 'starterPlanAllowed', next).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
         return { ...s, starterPlanAllowed: next };
       }
       if (planTier === 'Professional') {
         const next = !s.professionalPlanAllowed;
-        void updatePlatformToggle(moduleId, 'professionalPlanAllowed', next).catch(() => undefined);
+        void updatePlatformToggle(moduleId, 'professionalPlanAllowed', next).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
         return { ...s, professionalPlanAllowed: next };
       }
       const next = !s.enterprisePlanAllowed;
-      void updatePlatformToggle(moduleId, 'enterprisePlanAllowed', next).catch(() => undefined);
+      void updatePlatformToggle(moduleId, 'enterprisePlanAllowed', next).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
       return { ...s, enterprisePlanAllowed: next };
     }));
     showNotification(`Plan entitlement for ${planTier} tier updated.`, 'info');

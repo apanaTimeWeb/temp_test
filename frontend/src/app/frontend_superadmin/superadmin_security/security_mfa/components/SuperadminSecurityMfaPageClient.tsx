@@ -64,7 +64,7 @@ export default function SuperadminSecurityMfaPageClient() {
   const handleToggleMfa = (enabled: boolean) => {
     setTwoFA((prev) => {
       const next = { ...prev, enabled };
-      void updateMfaPolicy(next as unknown as Record<string, unknown>).catch(() => undefined);
+      void updateMfaPolicy(next as unknown as Record<string, unknown>).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
       return next;
     });
     toast.success(
