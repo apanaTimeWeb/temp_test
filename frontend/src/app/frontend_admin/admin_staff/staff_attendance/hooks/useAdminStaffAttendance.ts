@@ -147,7 +147,9 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
       idempotencyKey,
       headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
       body: JSON.stringify(input),
-    }).catch(() => undefined);
+    }).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to regularize attendance');
+    });
     const target = records.find((r) => r.id === input.recordId);
     toast.success(t('TOAST_REGULARIZE_SUCCESS', { name: target?.staffName ?? 'Staff Member' }), { id: 'admin-staff-attendance-regularize' });
     setRegularizingRecord(null);
@@ -163,7 +165,9 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
       idempotencyKey,
       headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
       body: JSON.stringify({ status: action === 'APPROVE' ? 'APPROVED' : 'REJECTED' }),
-    }).catch(() => undefined);
+    }).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to update leave decision');
+    });
     const target = leaveRequests.find((l) => l.id === leaveId);
     toast.success(action === 'APPROVE' ? `Leave approved for ${target?.staffName}` : `Leave rejected for ${target?.staffName}`, { id: 'admin-staff-attendance-leave' });
   }, [leaveRequests]);

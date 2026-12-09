@@ -86,7 +86,9 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
         });
         setRecords(normalized);
       }
-    }).catch(() => undefined);
+    }).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to disburse salary');
+    });
     return () => { active = false; };
   }, [effectiveBranchId, isDemoMode]);
 
@@ -143,7 +145,9 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
       idempotencyKey,
       headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
       body: JSON.stringify(input),
-    }).catch(() => undefined);
+    }).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to disburse salary');
+    });
     const target = records.find((r) => r.id === input.payrollId);
     toast.success(t('TOAST_DISBURSE_SUCCESS', { name: target?.staffName ?? 'Staff Member', amount: target?.netPayable.toLocaleString('en-IN') ?? '0' }), { id: 'admin-staff-payroll-disburse' });
     setSelectedRecordForDisbursal(null);

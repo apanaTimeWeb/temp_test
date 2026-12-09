@@ -129,7 +129,9 @@ export function AdminLockersLockerMatrixPage() {
       ),
     );
     if (!isDemo && selectedLocker.uuid && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(selectedLocker.uuid)) {
-      void updateAdminLockerMatrix(selectedLocker.uuid, { status: 'FREE' }).catch(() => undefined);
+      void updateAdminLockerMatrix(selectedLocker.uuid, { status: 'FREE' }).catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to vacate locker');
+      });
     }
     toast.success(`Locker #${targetId} vacated and returned to free pool.`, { id: 'admin-lockers-vacate' });
     setSelectedLocker(null);
@@ -144,7 +146,9 @@ export function AdminLockersLockerMatrixPage() {
     if (!isDemo && selectedLocker.uuid && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(selectedLocker.uuid)) {
       void updateAdminLockerMatrix(selectedLocker.uuid, {
         status: isMaintenance ? 'MAINTENANCE' : 'FREE',
-      }).catch(() => undefined);
+      }).catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to update locker maintenance status');
+      });
     }
     toast.success(
       isMaintenance

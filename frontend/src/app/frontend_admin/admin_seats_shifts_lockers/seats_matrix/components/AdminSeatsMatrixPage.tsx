@@ -135,7 +135,9 @@ export function AdminSeatMatrixSeatMatrixPage() {
       expiry: input.expiry,
     });
     if (selectedSeat.uuid && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(selectedSeat.uuid)) {
-      void updateAdminSeatMatrixStatus(selectedSeat.uuid, 'OCCUPIED').catch(() => undefined);
+      void updateAdminSeatMatrixStatus(selectedSeat.uuid, 'OCCUPIED').catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to update seat status');
+      });
     }
     toast.success(`Seat S-${selectedSeat.id} successfully allocated to ${studentName}`, { id: 'admin-seat-matrix-allocate' });
     setSelectedSeat(null);
@@ -156,7 +158,9 @@ export function AdminSeatMatrixSeatMatrixPage() {
       expiry: undefined,
     });
     if (selectedSeat.uuid && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(selectedSeat.uuid)) {
-      void updateAdminSeatMatrixStatus(selectedSeat.uuid, 'FREE').catch(() => undefined);
+      void updateAdminSeatMatrixStatus(selectedSeat.uuid, 'FREE').catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to update seat status');
+      });
     }
     toast.success(`Seat S-${selectedSeat.id} vacated and marked available`, { id: 'admin-seat-matrix-vacate' });
     setSelectedSeat(null);
@@ -173,7 +177,9 @@ export function AdminSeatMatrixSeatMatrixPage() {
       void updateAdminSeatMatrixStatus(
         selectedSeat.uuid,
         targetStatus === 'maintenance' ? 'MAINTENANCE' : 'FREE',
-      ).catch(() => undefined);
+      ).catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to update seat status');
+      });
     }
     if (targetStatus === 'maintenance') {
       toast.info(`Seat S-${selectedSeat.id} marked as under maintenance`, { id: 'admin-seat-matrix-maint' });
