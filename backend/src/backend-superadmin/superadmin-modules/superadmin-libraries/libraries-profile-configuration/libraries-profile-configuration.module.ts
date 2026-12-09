@@ -4,6 +4,7 @@
 import { Module } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { SuperadminCoreModule } from '@/backend-superadmin/superadmin-core/superadmin-core.module.js';
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import { SuperadminLibrariesProfileConfigurationCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-controllers/superadmin-libraries-profile-configuration-command.controller.js';
 import { SuperadminLibrariesProfileConfigurationQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-controllers/superadmin-libraries-profile-configuration-query.controller.js';
 import { SuperadminLibrariesProfileConfigurationAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-services/superadmin-libraries-profile-configuration-authorization.service.js';
@@ -55,12 +56,12 @@ import type { LibraryProfileConfigurationDomainRecord } from '@/backend-superadm
         const writer: LibraryProfileWritePort = {
           async updateProfile(actorId: string, _idempotencyKey: string, payload: unknown): Promise<LibraryProfileConfigurationDomainRecord> {
             const p = payload as { fullName: string; email: string; phone: string };
-            const rows = (await dataSource.query(
+            const rows = extractReturningRows<{ id: string; display_name: string; email: string; phone: string | null; revision: number }>(await dataSource.query(
               `UPDATE public.users SET display_name = $2, email = $3, phone = $4, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
                WHERE id = $1::uuid AND deleted_at IS NULL
                RETURNING id::text, display_name, email, phone, revision`,
               [actorId, p.fullName, p.email, p.phone],
-            )) as { id: string; display_name: string; email: string; phone: string | null; revision: number }[];
+            ));
             return {
               id: rows[0].id,
               fullName: rows[0].display_name,

@@ -4,6 +4,7 @@ import { useState, useCallback, useMemo, useEffect } from 'react';
 import {
   fetchRolesAndPermissions,
   createRole as createRoleApi,
+  updateRoleMatrix,
 } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api';
 import type {
   RoleDefinition,
@@ -102,6 +103,7 @@ export function useSuperadminRolesPermissions() {
     };
 
     setRoles((prev) => [...prev, cloned]);
+    void createRoleApi(cloned as unknown as Record<string, unknown>).catch(() => undefined);
     return { success: true, role: cloned };
   }, [roles]);
 
@@ -111,6 +113,7 @@ export function useSuperadminRolesPermissions() {
       if (r.id !== roleId) return r;
       return { ...r, permissions: updatedPermissions, updatedAt: new Date().toISOString().slice(0, 10) };
     }));
+    void updateRoleMatrix({ roleId, permissions: updatedPermissions }).catch(() => undefined);
   }, []);
 
   // 4. Delete Custom Role

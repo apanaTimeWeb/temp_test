@@ -1,5 +1,6 @@
 // FLOW: Service -> Repository -> Database
 ﻿import { invariant } from '@/core/database/database-policy.js';
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import type { LibraryReceipt, LibraryTx } from '@/core/tenant-registry/repositories/core-library-draft.repository.js';
 import type { DirectoryCommand } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-library-update-request.dto.js';
 
@@ -13,12 +14,13 @@ export class LibrarySettingsRepository {
     const where = ' WHERE id=$1::uuid AND revision=$2 AND current_database()=$3 AND deleted_at IS NULL';
     const returning = ' RETURNING id::text AS id,revision';
     const args = [change.id, change.revision, this.database];
-    const rows = change.kind === 'status'
+    const raw = change.kind === 'status'
       ? await tx.query("UPDATE public.libraries SET status=$4,revision=revision+1,updated_at=now()" + where
           + " AND status IN ('ACTIVE','MAINTENANCE')" + returning, [...args, change.status])
       : await tx.query('UPDATE public.libraries SET admin_panel_enabled=COALESCE($4::boolean,admin_panel_enabled),'
           + 'manager_modules=COALESCE($5::jsonb,manager_modules),revision=revision+1,updated_at=now()' + where + returning,
           [...args, change.settings.adminPanelEnabled ?? null, change.settings.managerModules && JSON.stringify(change.settings.managerModules)]);
+    const rows = extractReturningRows<{ id?: string; revision?: number }>(raw);
     invariant(Array.isArray(rows) && rows.length === 1 && rows[0]?.id === change.id && rows[0].revision === change.revision+1,
       'LIBRARY.MUTATION.CONFLICT');
     return { id: change.id, revision: change.revision+1 };

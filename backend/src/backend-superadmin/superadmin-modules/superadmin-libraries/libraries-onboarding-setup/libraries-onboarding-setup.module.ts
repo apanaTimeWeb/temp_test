@@ -6,6 +6,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { randomUUID } from 'node:crypto';
 import { SuperadminCoreModule } from '@/backend-superadmin/superadmin-core/superadmin-core.module.js';
+import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';
 import { SuperadminLibrariesOnboardingSetupOnboardingStateEntity } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-repositories/superadmin-libraries-onboarding-setup-onboarding-state.entity.js';
 import { SuperadminLibrariesOnboardingSetupCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-controllers/superadmin-libraries-onboarding-setup-command.controller.js';
 import { SuperadminLibrariesOnboardingSetupQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-controllers/superadmin-libraries-onboarding-setup-query.controller.js';
@@ -63,13 +64,13 @@ import type { OnboardingSetupDomainRecord } from '@/backend-superadmin/superadmi
             const plans = JSON.stringify(p.plans ?? [{ name: 'Monthly', days: 30, price: 999 }]);
 
             if (existing.length > 0) {
-              const updated = (await dataSource.query(
+              const updated = extractReturningRows<{ id: string; revision: number }>(await dataSource.query(
                 `UPDATE public.superadmin_libraries_onboarding_setups
                  SET library_name = $2, address = $3, city = $4, gst = $5, seat_count = $6, seat_prefix = $7,
                      shift_draft = $8::jsonb, plan_draft = $9::jsonb, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
                  WHERE id = $1::uuid RETURNING id::text, revision`,
                 [existing[0].id, libName, address, city, p.branchDetails?.gst ?? null, seatCount, seatPrefix, shifts, plans],
-              )) as { id: string; revision: number }[];
+              ));
               return {
                 id: updated[0].id,
                 libraryId: p.libraryId,

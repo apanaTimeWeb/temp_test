@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { useState, useMemo, useEffect } from 'react';
 import {
   fetchActiveSessions,
+  revokeActiveSession,
 } from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/api/superadmin_security_active_sessions.api';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -95,7 +96,16 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
   };
 
   const handleForceLogout = (id: number) => {
-    showToast(tCopy("COPY.SESSION_TERMINATION_UNAVAILABLE", { id }));
+    setSessions((prev) => prev.filter((s) => s.id !== id));
+    void revokeActiveSession(String(id))
+      .then((res) => {
+        if (res.success) {
+          showToast(`Session #${id} revoked.`);
+        } else {
+          showToast(tCopy("COPY.SESSION_TERMINATION_UNAVAILABLE", { id }));
+        }
+      })
+      .catch(() => showToast(tCopy("COPY.SESSION_TERMINATION_UNAVAILABLE", { id })));
   };
 
   const handleAddIp = () => {
