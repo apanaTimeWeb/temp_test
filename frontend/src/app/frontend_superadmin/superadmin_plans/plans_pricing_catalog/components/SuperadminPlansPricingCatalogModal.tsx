@@ -71,11 +71,31 @@ export default function SuperadminPlansPricingCatalogModal({
           apiAccess: editPlan.apiAccess ?? false,
           exportAccess: editPlan.exportAccess ?? true,
           advancedReports: editPlan.advancedReports ?? false,
-          backupPolicy: editPlan.backupPolicy ?? 'Daily',
-          supportLevel: editPlan.supportLevel ?? 'Standard',
+          backupPolicy: (
+            String(editPlan.backupPolicy ?? 'Daily').toUpperCase() === 'WEEKLY'
+              ? 'Weekly'
+              : String(editPlan.backupPolicy ?? 'Daily').toUpperCase() === 'REALTIME'
+                ? 'Realtime'
+                : 'Daily'
+          ),
+          supportLevel: (
+            String(editPlan.supportLevel ?? 'Standard').toUpperCase().includes('DEDICATED')
+              ? 'Dedicated 24/7'
+              : String(editPlan.supportLevel ?? 'Standard').toUpperCase() === 'PRIORITY'
+                ? 'Priority'
+                : 'Standard'
+          ),
           freeTrial: editPlan.freeTrial ?? true,
           trialDays: editPlan.trialDays ?? 14,
-          tierType: editPlan.tierType ?? 'Starter',
+          tierType: (
+            String(editPlan.tierType ?? 'Starter').toUpperCase() === 'PROFESSIONAL'
+              ? 'Professional'
+              : String(editPlan.tierType ?? 'Starter').toUpperCase() === 'ENTERPRISE'
+                ? 'Enterprise'
+                : String(editPlan.tierType ?? 'Starter').toUpperCase() === 'CUSTOM'
+                  ? 'Custom'
+                  : 'Starter'
+          ),
         });
       } else {
         reset({
@@ -270,6 +290,12 @@ export default function SuperadminPlansPricingCatalogModal({
 
           {/* Features & Policies subcomponent */}
           <SuperadminPlansPricingCatalogModalFeatures register={register} />
+
+          {Object.keys(errors).length > 0 && (
+            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-300" role="alert">
+              {translateValidationMessage(Object.values(errors)[0]?.message)}
+            </div>
+          )}
 
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-indigo-500/20">
             <button

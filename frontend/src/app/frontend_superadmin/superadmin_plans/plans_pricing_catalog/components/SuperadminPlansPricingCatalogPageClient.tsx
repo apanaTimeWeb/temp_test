@@ -40,11 +40,31 @@ function mapDtoToPlan(dto: SuperadminPlansPricingCatalogPlanDto): SuperadminSubs
     apiAccess: Boolean(dto.apiAccess),
     exportAccess: Boolean(dto.exportAccess),
     advancedReports: Boolean(dto.advancedReports),
-    backupPolicy: (dto.backupPolicy ?? 'Daily') as SuperadminSubscriptionPlan['backupPolicy'],
-    supportLevel: (dto.supportLevel ?? 'Standard') as SuperadminSubscriptionPlan['supportLevel'],
+    backupPolicy: (
+      String(dto.backupPolicy ?? 'DAILY').toUpperCase() === 'WEEKLY'
+        ? 'Weekly'
+        : String(dto.backupPolicy ?? 'DAILY').toUpperCase() === 'REALTIME'
+          ? 'Realtime'
+          : 'Daily'
+    ) as SuperadminSubscriptionPlan['backupPolicy'],
+    supportLevel: (
+      String(dto.supportLevel ?? 'STANDARD').toUpperCase().includes('DEDICATED')
+        ? 'Dedicated 24/7'
+        : String(dto.supportLevel ?? 'STANDARD').toUpperCase() === 'PRIORITY'
+          ? 'Priority'
+          : 'Standard'
+    ) as SuperadminSubscriptionPlan['supportLevel'],
     freeTrial: Boolean(dto.freeTrial),
     trialDays: dto.trialDays ?? 0,
-    tierType: (dto.tierType ?? 'Starter') as SuperadminSubscriptionPlan['tierType'],
+    tierType: (
+      String(dto.tierType ?? 'STARTER').toUpperCase() === 'PROFESSIONAL'
+        ? 'Professional'
+        : String(dto.tierType ?? 'STARTER').toUpperCase() === 'ENTERPRISE'
+          ? 'Enterprise'
+          : String(dto.tierType ?? 'STARTER').toUpperCase() === 'CUSTOM'
+            ? 'Custom'
+            : 'Starter'
+    ) as SuperadminSubscriptionPlan['tierType'],
     revision: dto.revision ?? 0,
   };
 }
