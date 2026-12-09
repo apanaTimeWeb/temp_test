@@ -1,5 +1,6 @@
 'use client';
 import SuperadminSecurityIpFirewallEmptyState from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/components/SuperadminSecurityIpFirewallEmptyState';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { toast } from 'sonner';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 /** Responsibility: renders the superadmin_security overview route UI; the module Main remains a thin composition boundary. */
@@ -40,8 +41,9 @@ export default function SuperadminSecurityIpFirewallPageClient() {
   useEffect(() => {
     let active = true;
     void fetchIpFirewallRules().then((res) => {
-      if (active && res.success && Array.isArray(res.data)) {
-        setIpRules(res.data as (typeof SUPERADMIN_SECURITY_IP_RULES)[number][]);
+      const items = extractSuperadminArray(res);
+      if (active && items) {
+        setIpRules(items as any);
       }
     }).catch((err) => {
       if (!isFrontendDemoModeEnabled()) {

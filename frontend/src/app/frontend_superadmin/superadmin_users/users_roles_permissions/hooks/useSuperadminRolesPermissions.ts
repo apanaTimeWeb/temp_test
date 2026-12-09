@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Own state and business logic for Roles, Permissions & User Account Security (Module 04).
 import { useState, useCallback, useMemo, useEffect } from 'react';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchRolesAndPermissions,
@@ -30,8 +31,9 @@ export function useSuperadminRolesPermissions() {
   useEffect(() => {
     let active = true;
     void fetchRolesAndPermissions().then((res) => {
-      if (active && res.success && Array.isArray(res.data)) {
-        setRoles(res.data as RoleDefinition[]);
+      const items = extractSuperadminArray(res);
+      if (active && items) {
+        setRoles(items as any);
       }
     }).catch(() => undefined);
     return () => { active = false; };

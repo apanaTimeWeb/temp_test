@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Comprehensive state orchestration for SuperAdmin Feature & Module Governance.
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchPlatformModuleStates,
@@ -28,8 +29,9 @@ export function useSuperadminFeaturesOverviewState() {
   useEffect(() => {
     let active = true;
     void fetchPlatformModuleStates().then((res) => {
-      if (active && res.success && Array.isArray(res.data)) {
-        setPlatformStates(res.data);
+      const items = extractSuperadminArray(res);
+      if (active && items) {
+        setPlatformStates(items as any);
       }
     }).catch(() => undefined);
     return () => { active = false; };

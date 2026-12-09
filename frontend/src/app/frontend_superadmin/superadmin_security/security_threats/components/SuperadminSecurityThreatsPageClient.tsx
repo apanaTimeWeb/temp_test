@@ -1,5 +1,6 @@
 'use client';
 import SuperadminSecurityAuditThreatsEmptyState from '@/app/frontend_superadmin/superadmin_security/security_threats/components/SuperadminSecurityThreatsEmptyState';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { useEffect, useState } from 'react';
 import {
   fetchSecurityThreats,
@@ -27,8 +28,9 @@ export default function SuperadminSecurityThreatsPageClient() {
   useEffect(() => {
     let active = true;
     void fetchSecurityThreats().then((res) => {
-      if (active && res.success && Array.isArray(res.data)) {
-        setSecurityRows(res.data as (typeof SUPERADMIN_SECURITY_FAILED_LOGINS)[number][]);
+      const items = extractSuperadminArray(res);
+      if (active && items) {
+        setSecurityRows(items as any);
       }
     }).catch((err) => {
       if (!isFrontendDemoModeEnabled()) {

@@ -3,6 +3,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
@@ -25,8 +26,9 @@ export function useSuperadminLibrariesOverview() {
     setError(null);
     try {
       const res = await fetchLibrariesDirectory();
-      if (res.success && Array.isArray(res.data)) {
-        setLibraries(res.data as SuperadminLibrariesLibrary[]);
+      const items = extractSuperadminArray(res);
+      if (items) {
+        setLibraries(items as any);
         return;
       }
       setLibraries([]);

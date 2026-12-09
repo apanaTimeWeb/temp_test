@@ -9,6 +9,7 @@
  * - name, plan, mrr, status, tenant
  */
 import SuperadminSubscriptionsActiveSubscribersSemanticTable, { type SemanticColumnDef, type SemanticCellParams } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/components/SuperadminSubscriptionsActiveSubscribersSemanticTable';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import SuperadminSubscriptionsActiveSubscribersKpis from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/components/SuperadminSubscriptionsActiveSubscribersKpis';
 import SuperadminSubscriptionsActiveSubscribersFilterToolbar from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/components/SuperadminSubscriptionsActiveSubscribersFilterToolbar';
 import SuperadminSubscriptionsBulkWhatsAppModal from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/components/SuperadminSubscriptionsBulkWhatsAppModal';
@@ -50,8 +51,9 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
   useEffect(() => {
     let active = true;
     void fetchActiveSubscribers().then((res) => {
-      if (active && res.success && Array.isArray(res.data)) {
-        setSubs(res.data as SuperadminSubscriptionRecord[]);
+      const items = extractSuperadminArray(res);
+      if (active && items) {
+        setSubs(items as any);
       }
     }).catch((err) => {
       if (!isFrontendDemoModeEnabled()) {

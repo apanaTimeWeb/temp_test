@@ -1,5 +1,6 @@
 'use client';
 import SuperadminSecurityActiveSessionsEmptyState from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/components/SuperadminSecurityActiveSessionsEmptyState';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { toast } from 'sonner';
 /** Responsibility: renders the superadmin_security overview route UI; the module Main remains a thin composition boundary. */
 /** Data-Flow: canonical route -> SuperadminSecurityActiveSessionsPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
@@ -42,8 +43,9 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
   useEffect(() => {
     let active = true;
     void fetchActiveSessions().then((res) => {
-      if (active && res.success && Array.isArray(res.data)) {
-        setSessions(res.data as (typeof SUPERADMIN_SECURITY_SESSIONS)[number][]);
+      const items = extractSuperadminArray(res);
+      if (active && items) {
+        setSessions(items as any);
       }
     }).catch((err) => {
       if (!isFrontendDemoModeEnabled()) {

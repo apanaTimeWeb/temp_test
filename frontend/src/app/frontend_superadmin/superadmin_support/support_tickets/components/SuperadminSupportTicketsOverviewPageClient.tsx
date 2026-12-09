@@ -1,6 +1,7 @@
 'use client';
 
 import { toast } from 'sonner';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 /** Responsibility: renders the superadmin_support overview route UI; the module Main remains a thin composition boundary. */
 /** Data-Flow: canonical route -> SuperadminSupportTicketsOverviewPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 import SuperadminSupportTicketsOverviewSemanticTable from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsOverviewSemanticTable';
@@ -34,8 +35,9 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
   useEffect(() => {
     let active = true;
     void fetchSupportTickets().then((res) => {
-      if (active && res.success && Array.isArray(res.data)) {
-        setTickets(res.data as SuperadminSupportTicket[]);
+      const items = extractSuperadminArray(res);
+      if (active && items) {
+        setTickets(items as any);
       }
     }).catch((err) => {
       if (!isFrontendDemoModeEnabled()) {

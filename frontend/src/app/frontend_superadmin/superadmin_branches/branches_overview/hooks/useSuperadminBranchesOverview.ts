@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Own state and lifecycle for Branch Management (Module 03).
 import { useState, useCallback, useMemo, useEffect } from 'react';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
@@ -23,8 +24,9 @@ export function useSuperadminBranchesOverview() {
   useEffect(() => {
     let active = true;
     void fetchSuperadminBranchesApi().then((res) => {
-      if (active && res.success && Array.isArray(res.data)) {
-        setBranches(res.data);
+      const items = extractSuperadminArray(res);
+      if (active && items) {
+        setBranches(items as any);
       }
     }).catch(() => undefined);
     return () => { active = false; };

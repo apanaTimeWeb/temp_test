@@ -1,6 +1,7 @@
 'use client';
 /** Responsibility: renders the superadmin_audit overview route UI; the module Main remains a thin composition boundary. */
 import SuperadminAuditLogsOverviewSemanticTable from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewSemanticTable';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { fetchSystemAuditLogs } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/api/superadmin_audit_logs_overview.api';
@@ -33,8 +34,9 @@ export default function SuperadminAuditLogsOverviewPageClient() {
   useEffect(() => {
     let active = true;
     void fetchSystemAuditLogs().then((res) => {
-      if (active && res.success && Array.isArray(res.data)) {
-        setRemoteAuditLogs(res.data as Log[]);
+      const items = extractSuperadminArray(res);
+      if (active && items) {
+        setRemoteAuditLogs(items as any);
       }
     }).catch(() => undefined);
     return () => { active = false; };

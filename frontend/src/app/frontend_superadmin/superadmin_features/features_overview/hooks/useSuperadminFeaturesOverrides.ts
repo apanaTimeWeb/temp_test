@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Level 3 custom tenant/branch override mutations and bulk governance operations.
 import { useState, useCallback, useEffect } from 'react';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchTenantOverrides,
@@ -48,8 +49,9 @@ export function useSuperadminFeaturesOverrides({
   useEffect(() => {
     let active = true;
     void fetchTenantOverrides().then((res) => {
-      if (active && res.success && Array.isArray(res.data)) {
-        setOverrides(res.data);
+      const items = extractSuperadminArray<TenantModuleOverride>(res);
+      if (active && items) {
+        setOverrides(items);
       }
     }).catch(() => undefined);
     return () => { active = false; };

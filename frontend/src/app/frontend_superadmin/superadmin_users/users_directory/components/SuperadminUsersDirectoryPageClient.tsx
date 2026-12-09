@@ -1,6 +1,7 @@
 'use client';
 
 import { toast } from 'sonner';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 /** Responsibility: renders the superadmin_users overview route UI; the module Main remains a thin composition boundary. */
 /** Data-Flow: canonical route -> SuperadminUsersDirectoryPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
@@ -38,8 +39,9 @@ export default function SuperadminUsersDirectoryPageClient() {
   useEffect(() => {
     let active = true;
     void fetchUsersDirectory().then((res) => {
-      if (active && res.success && Array.isArray(res.data)) {
-        setUsers(res.data as SuperadminUserData[]);
+      const items = extractSuperadminArray(res);
+      if (active && items) {
+        setUsers(items as any);
       }
     }).catch((err) => {
       if (!isFrontendDemoModeEnabled()) {

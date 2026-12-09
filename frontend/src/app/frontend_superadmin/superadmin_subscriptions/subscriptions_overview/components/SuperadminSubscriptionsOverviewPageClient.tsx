@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
@@ -47,8 +48,9 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
   useEffect(() => {
     let active = true;
     void fetchSubscriptionsOverview().then((res) => {
-      if (active && res.success && Array.isArray(res.data)) {
-        setSubscribers(res.data as SuperadminSubscriptionRecord[]);
+      const items = extractSuperadminArray(res);
+      if (active && items) {
+        setSubscribers(items as any);
       }
     }).catch((err) => {
       if (!isFrontendDemoModeEnabled()) {
