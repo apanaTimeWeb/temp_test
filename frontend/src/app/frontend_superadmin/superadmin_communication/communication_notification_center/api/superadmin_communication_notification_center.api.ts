@@ -2,6 +2,7 @@
 // FLOW: Components/hooks -> api/superadmin_communication_notification_center.api.ts -> @/lib/api -> fallback store -> ApiResponse<T>.
 
 import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import type { ApiResponse } from '@/lib/api';
 import { SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/config/superadmin_communication_notification_center.url_config';
 import type {
@@ -55,7 +56,8 @@ export async function fetchSuperadminNotifications(
       const endpoint = qs ? `${SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.list}?${qs}` : SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.list;
       const res = await apiFetch<NotificationRecord[]>(endpoint, { method: 'GET' });
       if (res && res.success && res.data) return res;
-    } catch {
+    } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
       // Graceful fallback to in-memory store in standalone preview mode
     }
   }
@@ -84,7 +86,8 @@ export async function dispatchSuperadminNotification(
         body: JSON.stringify(dto),
       });
       if (res && res.success && res.data) return res;
-    } catch {
+    } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
       // Graceful fallback to in-memory store
     }
   }
@@ -111,7 +114,8 @@ export async function retrySuperadminNotification(
         },
       });
       if (res && res.success && res.data) return res;
-    } catch {
+    } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
       // Graceful fallback to in-memory store
     }
   }

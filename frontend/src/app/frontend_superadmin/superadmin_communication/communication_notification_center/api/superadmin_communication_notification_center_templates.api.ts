@@ -5,6 +5,7 @@ import type {
   NotificationUsageAnalytics,
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/types/SuperadminCommunicationNotificationCenterNotificationTypes';
 import { apiFetch, type ApiResponse } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   getFallbackAccounts,
   getFallbackTemplates,
@@ -25,7 +26,8 @@ export async function fetchSuperadminNotificationTemplates(): Promise<ApiRespons
         method: 'GET',
       });
       if (res && res.success && res.data) return res;
-    } catch {
+    } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
       // Fallback to in-memory store
     }
   }
@@ -55,7 +57,8 @@ export async function updateSuperadminNotificationTemplate(
         body: JSON.stringify(payload),
       });
       if (res && res.success && res.data) return res;
-    } catch {
+    } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
       // Fallback to in-memory store
     }
   }
@@ -76,7 +79,8 @@ export async function fetchSuperadminNotificationUsage(): Promise<ApiResponse<No
         method: 'GET',
       });
       if (res && res.success && res.data) return res;
-    } catch {
+    } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
       // Fallback to in-memory store
     }
   }
@@ -97,7 +101,8 @@ export async function fetchSuperadminTargetAccounts(): Promise<ApiResponse<Notif
         method: 'GET',
       });
       if (res && res.success && res.data) return res;
-    } catch {
+    } catch (err) {
+    if (!isFrontendDemoModeEnabled()) throw err;
       // Fallback to in-memory store
     }
   }
