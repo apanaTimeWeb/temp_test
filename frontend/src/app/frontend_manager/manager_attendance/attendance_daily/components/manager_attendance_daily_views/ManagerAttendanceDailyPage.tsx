@@ -10,7 +10,7 @@ import { MANAGER_ENGAGEMENT_SAMPLE_ATTENDANCE } from '@/app/frontend_manager/man
 import type { AttStatus, ManagerAttendanceDailyTimeField, Student } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyComponentTypes';
 import type { ManagerAttendanceDailyMainProps } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyMainTypes';
 import { exportManagerAttendanceDailyCsv } from '@/app/frontend_manager/manager_attendance/attendance_daily/utils/ManagerAttendanceDailyCsv';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -173,7 +173,27 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
     toast.success('Daily attendance register sent to printer / PDF', { id: 'attendance-daily-print' });
   };
 
-  const handleSaveAttendance = () => {
+  const handleSaveAttendance = async () => {
+    if (!isDemoMode) {
+      try {
+        await apiFetch<unknown>('/api/v1/manager/attendance/daily/bulk-mark', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify({
+            date,
+            entries: students.map((s) => ({
+              memberId: s.id,
+              status: s.status,
+              inTime: s.inTime,
+              outTime: s.outTime,
+            })),
+          }),
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to save daily attendance');
+        return;
+      }
+    }
     toast.success(`Attendance for ${dateLabel} (${marked} students recorded) saved successfully.`, {
       id: 'attendance-daily-save',
     });

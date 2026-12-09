@@ -27,6 +27,8 @@ import {
   formatComplaintCalendarDate,
 } from '@/app/frontend_manager/manager_communication/communication_complaints/utils/ManagerCommunicationComplaintsExport';
 import { CheckCircle, CheckCircle2, Clock, MessageSquare, MessageSquarePlus, Printer, X } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -65,6 +67,15 @@ export default function ManagerCommunicationComplaintsPage({
 
   const handleConfirmResolve = useCallback(
     (complaintId: string, resolvedNote: string) => {
+      if (!isFrontendDemoModeEnabled()) {
+        void apiFetch<unknown>(`/api/v1/manager/communication/complaints/${encodeURIComponent(complaintId)}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'Resolved', resolvedNote }),
+        }).catch((err) => {
+          toast.error(err instanceof Error ? err.message : 'Failed to update complaint status');
+        });
+      }
       setStatusOverrides((prev) => ({ ...prev, [complaintId]: 'Resolved' }));
       setLocalComplaints((prev) =>
         prev.map((c) =>
@@ -78,6 +89,15 @@ export default function ManagerCommunicationComplaintsPage({
   );
 
   const handleStatusChange = useCallback((cid: string, newStatus: ManagerCommunicationComplaintsComplaintStatus) => {
+    if (!isFrontendDemoModeEnabled()) {
+      void apiFetch<unknown>(`/api/v1/manager/communication/complaints/${encodeURIComponent(cid)}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus }),
+      }).catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to update complaint status');
+      });
+    }
     setStatusOverrides((prev) => ({ ...prev, [cid]: newStatus }));
     toast.success(`Complaint #${cid} marked as ${newStatus}`, { id: `manager-complaints-status-${cid}` });
   }, []);

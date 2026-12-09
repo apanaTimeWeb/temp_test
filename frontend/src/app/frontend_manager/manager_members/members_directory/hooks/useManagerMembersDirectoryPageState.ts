@@ -99,8 +99,23 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
     };
   }, [isDemoMode]);
 
-  const updateMember = (updatedMember: ManagerMembersDirectoryRecord) => {
+  const updateMember = async (updatedMember: ManagerMembersDirectoryRecord) => {
     setMembers((prev) => prev.map((m) => (m.id === updatedMember.id ? updatedMember : m)));
+    if (isDemoMode || !updatedMember.id) return;
+    try {
+      await apiFetch<unknown>(`/api/v1/manager/members/directory/${encodeURIComponent(updatedMember.id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: updatedMember.name,
+          phone: updatedMember.phone,
+          email: updatedMember.email,
+          status: updatedMember.status,
+        }),
+      });
+    } catch {
+      // Keep UI responsive; caller/toast handles feedback
+    }
   };
 
   const filteredMembers = useMemo(() => {

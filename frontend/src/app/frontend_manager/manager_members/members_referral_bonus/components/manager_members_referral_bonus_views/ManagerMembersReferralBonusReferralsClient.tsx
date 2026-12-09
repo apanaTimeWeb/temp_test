@@ -9,7 +9,7 @@ import ManagerMembersReferralBonusTimeHorizonBar, { type ManagerReferralTimeHori
 import { getInitialDemoReferrals } from '@/app/frontend_manager/manager_members/members_referral_bonus/config/manager_members_referral_bonus.demo_data';
 import type { ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
 import { readBrowserStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { CheckCircle2, Download, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -165,7 +165,19 @@ export function ManagerMembersReferralBonusReferralsClient() {
     toastTimerRef.current = window.setTimeout(() => { setToastMsg(null); toastTimerRef.current = null; }, 3500);
   };
 
-  const handleApprove = (id: string) => {
+  const handleApprove = async (id: string) => {
+    if (!isDemoMode) {
+      try {
+        await apiFetch<unknown>(`/api/v1/manager/members/referral-bonus/${encodeURIComponent(id)}/approve`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({}),
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to approve referral');
+        return;
+      }
+    }
     updateRecords((prev) => prev.map((r) => (r.id === id ? { ...r, status: 'Credited' } : r)));
     showTempToastMsg(`Referral ${id} approved and bonus credited!`);
   };
@@ -203,7 +215,25 @@ export function ManagerMembersReferralBonusReferralsClient() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const handleAddReferral = (newRow: ReferralRow) => {
+  const handleAddReferral = async (newRow: ReferralRow) => {
+    if (!isDemoMode) {
+      try {
+        const res = await apiFetch<Record<string, unknown>>('/api/v1/manager/members/referral-bonus', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
+          body: JSON.stringify(newRow),
+        });
+        if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
+          updateRecords((prev) => [{ ...newRow, id: String((res.data as Record<string, unknown>).id) }, ...prev]);
+          toast.success(`Referral added for ${newRow.referred}`, { id: 'referral-add-success' });
+          showTempToastMsg(`Referral ${String((res.data as Record<string, unknown>).id)} created successfully.`);
+          return;
+        }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to create referral');
+        return;
+      }
+    }
     updateRecords((prev) => [newRow, ...prev]);
     toast.success(`Referral added for ${newRow.referred}`, { id: 'referral-add-success' });
     showTempToastMsg(`Referral ${newRow.id} created successfully.`);
