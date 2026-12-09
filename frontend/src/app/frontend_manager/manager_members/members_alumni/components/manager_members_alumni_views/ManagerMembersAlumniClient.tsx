@@ -18,6 +18,8 @@ import {
   writeStoredJsonList,
 } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
 import { CheckCircle2, Download, Plus, X } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -25,13 +27,35 @@ const ALUMNI_STORAGE_KEY = 'manager_alumni_records';
 
 export function ManagerMembersAlumniClient() {
   const tManagerUi = useTranslations('manager.manager_alumni.ui');
-  const [records, setRecords] = useState<MembersAlumniRow[]>(MANAGER_MEMBERS_ALUMNI_DEMO_RECORDS);
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [records, setRecords] = useState<MembersAlumniRow[]>(() =>
+    isDemoMode ? MANAGER_MEMBERS_ALUMNI_DEMO_RECORDS : []
+  );
   const [deleteTarget, setDeleteTarget] = useState<MembersAlumniRow | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    if (!isDemoMode) {
+      let active = true;
+      void apiFetch<unknown>('/api/v1/manager/members/alumni', { method: 'GET' })
+        .then((res) => {
+          if (!active || !res.success) return;
+          const rows = Array.isArray(res.data)
+            ? res.data
+            : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+              ? ((res.data as { items: unknown[] }).items)
+              : [];
+          setRecords(rows as MembersAlumniRow[]);
+        })
+        .catch(() => {
+          if (active) setRecords([]);
+        });
+      return () => {
+        active = false;
+      };
+    }
     const initialStored = readStoredJsonList<MembersAlumniRow>(ALUMNI_STORAGE_KEY);
     if (initialStored) setRecords(initialStored);
 

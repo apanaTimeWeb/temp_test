@@ -9,6 +9,8 @@ import ManagerMembersReferralBonusTimeHorizonBar, { type ManagerReferralTimeHori
 import { getInitialDemoReferrals } from '@/app/frontend_manager/manager_members/members_referral_bonus/config/manager_members_referral_bonus.demo_data';
 import type { ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
 import { readBrowserStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { CheckCircle2, Download, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -16,23 +18,47 @@ import { toast } from 'sonner';
 
 export function ManagerMembersReferralBonusReferralsClient() {
   const tManagerUi = useTranslations('manager.manager_referral_bonus.ui');
-  const [records, setRecords] = useState<ReferralRow[]>(getInitialDemoReferrals);
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [records, setRecords] = useState<ReferralRow[]>(() =>
+    isDemoMode ? getInitialDemoReferrals() : []
+  );
   const [deleteTarget, setDeleteTarget] = useState<ReferralRow | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
   const updateRecords = (updater: (prev: ReferralRow[]) => ReferralRow[]) => {
     setRecords((prev) => {
       const next = updater(prev);
-      try {
-        writeBrowserStorageItem('manager_members_referral_records', JSON.stringify(next));
-      } catch {
-        // Safe storage fallback
+      if (isDemoMode) {
+        try {
+          writeBrowserStorageItem('manager_members_referral_records', JSON.stringify(next));
+        } catch {
+          // Safe storage fallback
+        }
       }
       return next;
     });
   };
 
   useEffect(() => {
+    if (!isDemoMode) {
+      let active = true;
+      void apiFetch<unknown>('/api/v1/manager/members/referral-bonus', { method: 'GET' })
+        .then((res) => {
+          if (!active || !res.success) return;
+          const rows = Array.isArray(res.data)
+            ? res.data
+            : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+              ? ((res.data as { items: unknown[] }).items)
+              : [];
+          setRecords(rows as ReferralRow[]);
+        })
+        .catch(() => {
+          if (active) setRecords([]);
+        });
+      return () => {
+        active = false;
+      };
+    }
     const syncStoredReferrals = () => {
       try {
         const stored = readBrowserStorageItem('manager_members_referral_records');

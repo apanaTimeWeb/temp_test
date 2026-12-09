@@ -3,6 +3,7 @@ import { MANAGER_COMMUNICATION_COMPLAINTS_URL } from '@/app/frontend_manager/man
 import { managerComplaintsComplaintResponseListSchema } from '@/app/frontend_manager/manager_communication/communication_complaints/schemas/ManagerCommunicationComplaintsSchema';
 import type { ManagerCommunicationComplaintsComplaint } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
 import { apiFetch } from '@/lib/api';
+import { normalizeArrayEnvelope } from '@/lib/apiSchema';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 
 function toValidatedCalendarDate(value: string): string {
@@ -21,7 +22,8 @@ export async function fetchManagerCommunicationComplaints(): Promise<ManagerComm
     if (!response.success) {
       throw new Error(response.message || 'Unable to load complaints.');
     }
-    data = response.data;
+    const normalized = normalizeArrayEnvelope(response) as { data: unknown };
+    data = normalized.data;
   } catch (err) {
     if (!isFrontendDemoModeEnabled()) throw err;
     data = MANAGER_COMPLAINTS_DEMO_API_FIXTURES;

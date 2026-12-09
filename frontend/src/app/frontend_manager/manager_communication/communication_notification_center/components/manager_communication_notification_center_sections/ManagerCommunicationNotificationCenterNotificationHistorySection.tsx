@@ -11,21 +11,47 @@ import {
   type ManagerCommunicationNotificationCenterNotificationHistoryRow,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/ManagerCommunicationNotificationCenterDemoRepository';
 import { AlertCircle, CheckCheck, Clock, Download, Eye, Mail, MessageSquare, Printer, RotateCcw, Smartphone } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export function ManagerCommunicationNotificationCenterNotificationHistorySection() {
   const tManagerUi = useTranslations('manager.manager_notification_center.ui');
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [liveHistory, setLiveHistory] = useState<ManagerCommunicationNotificationCenterNotificationHistoryRow[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [channelFilter, setChannelFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
   const [inspectingRow, setInspectingRow] = useState<ManagerCommunicationNotificationCenterNotificationHistoryRow | null>(null);
 
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    void apiFetch<unknown>('/api/v1/manager/communication/notifications', { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        setLiveHistory(rows as ManagerCommunicationNotificationCenterNotificationHistoryRow[]);
+      })
+      .catch(() => {
+        if (active) setLiveHistory([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode]);
+
   const filteredHistory = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return MANAGER_COMMUNICATION_SAMPLE_NOTIFICATION_HISTORY.filter((h) => {
+    const source = isDemoMode ? MANAGER_COMMUNICATION_SAMPLE_NOTIFICATION_HISTORY : liveHistory;
+    return source.filter((h) => {
       const matchChannel = channelFilter === 'all' || h.channel.toLowerCase() === channelFilter.toLowerCase();
       const matchStatus = statusFilter === 'all' || h.status.toLowerCase() === statusFilter.toLowerCase();
       const matchType = typeFilter === 'all' || h.type.toLowerCase() === typeFilter.toLowerCase();
@@ -37,7 +63,7 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
         h.status.toLowerCase().includes(q);
       return matchChannel && matchStatus && matchType && matchQ;
     });
-  }, [searchQuery, channelFilter, statusFilter, typeFilter]);
+  }, [searchQuery, channelFilter, statusFilter, typeFilter, isDemoMode, liveHistory]);
 
   const hasActiveFilters = searchQuery.trim() !== '' || channelFilter !== 'all' || statusFilter !== 'all' || typeFilter !== 'all';
 
