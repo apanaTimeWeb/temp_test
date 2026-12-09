@@ -107,7 +107,7 @@ export default function PublicAuthResetPasswordPage() {
   };
 
   return (
-    <main className="reset-bg relative min-h-screen flex items-center justify-center p-4 sm:p-8 text-white overflow-hidden">
+    <main className="reset-bg relative min-h-screen flex items-center justify-center p-4 sm:p-8 text-slate-900 dark:text-white overflow-hidden">
       <div className="absolute inset-0 reset-dot-grid opacity-50" />
       <div className="reset-aurora-orb-1" />
       <div className="reset-aurora-orb-2" />
@@ -119,13 +119,13 @@ export default function PublicAuthResetPasswordPage() {
           {!completed ? (
             <>
               <header className="mb-6 space-y-3 text-center">
-                <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-950/70 to-violet-950/70 border border-indigo-500/30 mx-auto shadow-lg">
-                  <ShieldCheck size={24} className="text-indigo-400" />
+                <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-50/70 dark:from-indigo-950/70 to-violet-100/70 dark:to-violet-950/70 border border-indigo-500/30 mx-auto shadow-lg">
+                  <ShieldCheck size={24} className="text-indigo-600 dark:text-indigo-400" />
                 </div>
-                <h1 id="auth-reset-title" className="text-2xl font-black tracking-tight text-white">
+                <h1 id="auth-reset-title" className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
                   {t('RESET.title')}
                 </h1>
-                <p className="text-xs sm:text-sm leading-relaxed text-slate-400">{t('RESET.description')}</p>
+                <p className="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">{t('RESET.description')}</p>
               </header>
 
               <form data-testid="auth-reset-form" onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
@@ -140,7 +140,7 @@ export default function PublicAuthResetPasswordPage() {
                         setValue('newPassword', PUBLIC_AUTH_PASSWORD_RESET_DEMO.newPassword, { shouldDirty: true });
                         setValue('confirmPassword', PUBLIC_AUTH_PASSWORD_RESET_DEMO.confirmPassword, { shouldDirty: true });
                       }}
-                      className="rounded-lg border border-indigo-500/30 bg-indigo-950/60 px-3 py-1.5 text-xs font-semibold text-indigo-300 hover:bg-indigo-900/60 motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="rounded-lg border border-indigo-500/30 bg-indigo-50/60 dark:bg-indigo-950/60 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100/60 dark:hover:bg-indigo-900/60 motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {t('COMMON.demoFill')}
                     </button>
@@ -160,17 +160,17 @@ export default function PublicAuthResetPasswordPage() {
                   />
                   <input data-testid="auth-reset-otp-value" type="hidden" {...register('otp')} />
                   {errors.otp && (
-                    <p id="auth-reset-otp-error" data-testid="auth-reset-otp-validation-error" className="text-center text-xs text-rose-400 font-medium mt-1" role="alert">
+                    <p id="auth-reset-otp-error" data-testid="auth-reset-otp-validation-error" className="text-center text-xs text-rose-600 dark:text-rose-400 font-medium mt-1" role="alert">
                       {errors.otp.message}
                     </p>
                   )}
-                  <p className="text-center text-xs text-slate-400">{t('RESET.otpHelp')}</p>
+                  <p className="text-center text-xs text-slate-600 dark:text-slate-400">{t('RESET.otpHelp')}</p>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="auth-reset-password" className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+                  <label htmlFor="auth-reset-password" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                     {t('RESET.newPasswordLabel')}
-                    <span aria-hidden="true" className="ml-1 text-indigo-400">*</span>
+                    <span aria-hidden="true" className="ml-1 text-indigo-600 dark:text-indigo-400">*</span>
                     <span className="sr-only">{t('COMMON.required')}</span>
                   </label>
                   <div className="relative">
@@ -195,13 +195,13 @@ export default function PublicAuthResetPasswordPage() {
                       onClick={() => setShowPassword((v) => !v)}
                       aria-label={showPassword ? t('PASSWORD.hide') : t('PASSWORD.show')}
                       aria-pressed={showPassword}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white motion-safe:transition-colors"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white motion-safe:transition-colors"
                     >
                       {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                   </div>
                   {errors.newPassword && (
-                    <p id="auth-reset-password-error" data-testid="auth-reset-password-validation-error" className="text-xs text-rose-400 font-medium flex items-center gap-1 mt-1" role="alert">
+                    <p id="auth-reset-password-error" data-testid="auth-reset-password-validation-error" className="text-xs text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1 mt-1" role="alert">
                       <span>⚠</span>{errors.newPassword.message}
                     </p>
                   )}
@@ -209,9 +209,9 @@ export default function PublicAuthResetPasswordPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="auth-reset-confirm" className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+                  <label htmlFor="auth-reset-confirm" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                     {t('RESET.confirmPasswordLabel')}
-                    <span aria-hidden="true" className="ml-1 text-indigo-400">*</span>
+                    <span aria-hidden="true" className="ml-1 text-indigo-600 dark:text-indigo-400">*</span>
                     <span className="sr-only">{t('COMMON.required')}</span>
                   </label>
                   <div className="relative">
@@ -236,20 +236,20 @@ export default function PublicAuthResetPasswordPage() {
                       onClick={() => setShowConfirmPassword((v) => !v)}
                       aria-label={showConfirmPassword ? t('PASSWORD.hide') : t('PASSWORD.show')}
                       aria-pressed={showConfirmPassword}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white motion-safe:transition-colors"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white motion-safe:transition-colors"
                     >
                       {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                   </div>
                   {errors.confirmPassword && (
-                    <p id="auth-reset-confirm-error" data-testid="auth-reset-confirm-validation-error" className="text-xs text-rose-400 font-medium flex items-center gap-1 mt-1" role="alert">
+                    <p id="auth-reset-confirm-error" data-testid="auth-reset-confirm-validation-error" className="text-xs text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1 mt-1" role="alert">
                       <span>⚠</span>{errors.confirmPassword.message}
                     </p>
                   )}
                 </div>
 
                 {errors.root?.server?.message && (
-                  <p data-testid="auth-reset-server-error-state" className="rounded-xl border border-rose-500/30 bg-rose-950/60 p-3 text-xs sm:text-sm text-rose-300 flex items-center gap-2" role="alert" aria-live="assertive">
+                  <p data-testid="auth-reset-server-error-state" className="rounded-xl border border-rose-500/30 bg-rose-50/60 dark:bg-rose-950/60 p-3 text-xs sm:text-sm text-rose-700 dark:text-rose-300 flex items-center gap-2" role="alert" aria-live="assertive">
                     <span>⚠️</span>
                     <span>{errors.root.server.message}</span>
                   </p>
@@ -266,11 +266,11 @@ export default function PublicAuthResetPasswordPage() {
                 </button>
               </form>
 
-              <p className="mt-5 text-center text-xs sm:text-sm text-slate-400">
+              <p className="mt-5 text-center text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                 <Link
                   data-testid="auth-reset-request-new-code-link"
                   href={PUBLIC_AUTH_PASSWORD_RESET_URLS.FORGOT_PASSWORD}
-                  className="font-bold text-indigo-400 hover:text-indigo-300 motion-safe:transition-colors"
+                  className="font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 motion-safe:transition-colors"
                 >
                   {t('RESET.requestNewCode')}
                 </Link>

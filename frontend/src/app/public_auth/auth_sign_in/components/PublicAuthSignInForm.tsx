@@ -45,9 +45,9 @@ export default function PublicAuthSignInForm({
         <input type="hidden" data-testid="auth-login-role-value" {...register('role')} value={selectedRoleId} />
 
         <div className="space-y-1">
-          <label htmlFor="login-email" className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+          <label htmlFor="login-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
             Email Address
-            <span aria-hidden="true" className="ml-1 text-indigo-400">
+            <span aria-hidden="true" className="ml-1 text-indigo-600 dark:text-indigo-400">
               *
             </span>
             <span className="sr-only">{requiredLabel}</span>
@@ -70,7 +70,7 @@ export default function PublicAuthSignInForm({
             <p
               id="auth-login-email-error"
               data-testid="auth-login-email-validation-error"
-              className="text-rose-400 text-xs font-medium mt-1 flex items-center gap-1"
+              className="text-rose-600 dark:text-rose-400 text-xs font-medium mt-1 flex items-center gap-1"
               role="alert"
             >
               <span>⚠</span>
@@ -83,17 +83,17 @@ export default function PublicAuthSignInForm({
           <div className="flex justify-between items-center">
             <label
               htmlFor="login-password"
-              className="block text-xs font-bold text-slate-300 uppercase tracking-wider"
+              className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider"
             >
               Password
-              <span aria-hidden="true" className="ml-1 text-indigo-400">
+              <span aria-hidden="true" className="ml-1 text-indigo-600 dark:text-indigo-400">
                 *
               </span>
               <span className="sr-only">{requiredLabel}</span>
             </label>
             <Link
               href={forgotPasswordHref}
-              className="text-xs text-indigo-400 font-medium hover:text-indigo-300 motion-safe:transition-colors"
+              className="text-xs text-indigo-600 dark:text-indigo-400 font-medium hover:text-indigo-300 motion-safe:transition-colors"
             >
               Forgot password?
             </Link>
@@ -120,7 +120,7 @@ export default function PublicAuthSignInForm({
               aria-label={showPw ? hidePasswordLabel : showPasswordLabel}
               aria-pressed={showPw}
               onClick={onTogglePw}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white motion-safe:transition-colors cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white motion-safe:transition-colors cursor-pointer"
             >
               {showPw ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
@@ -129,7 +129,7 @@ export default function PublicAuthSignInForm({
             <p
               id="auth-login-password-error"
               data-testid="auth-login-password-validation-error"
-              className="text-rose-400 text-xs font-medium mt-1 flex items-center gap-1"
+              className="text-rose-600 dark:text-rose-400 text-xs font-medium mt-1 flex items-center gap-1"
               role="alert"
             >
               <span>⚠</span>
@@ -141,7 +141,7 @@ export default function PublicAuthSignInForm({
         {errors.root?.server?.message && (
           <div
             data-testid="auth-login-server-error-state"
-            className="bg-rose-950/60 border border-rose-500/30 text-rose-300 text-xs px-3 py-2 rounded-lg flex items-start gap-2"
+            className="bg-rose-50/60 dark:bg-rose-950/60 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs px-3 py-2 rounded-lg flex items-start gap-2"
             role="alert"
           >
             <span className="shrink-0 mt-0.5">⚠️</span>
@@ -168,16 +168,16 @@ export default function PublicAuthSignInForm({
       </form>
 
       <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-xs">
-        <span className="text-slate-400 text-xs">Need access or have an enquiry?</span>
+        <span className="text-slate-600 dark:text-slate-400 text-xs">Need access or have an enquiry?</span>
         <a
           href="https://wa.me/?text=Hello%20LibraryOS%2C%20I%20would%20like%20to%20enquire%20about%20LibraryOS%20Multi-Branch%20Study%20Library%20Management%20System."
           target="_blank"
           rel="noopener noreferrer"
           data-testid="auth-login-whatsapp-enquiry"
           aria-label="Enquire on WhatsApp"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-950/60 px-2.5 py-1 text-xs font-semibold text-emerald-300 hover:bg-emerald-900/60 hover:border-emerald-500/50 motion-safe:transition-all cursor-pointer shadow-xs"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-50/60 dark:bg-emerald-950/60 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100/60 dark:hover:bg-emerald-900/60 hover:border-emerald-500/50 motion-safe:transition-all cursor-pointer shadow-xs"
         >
-          <MessageCircle size={13} className="text-emerald-400" />
+          <MessageCircle size={13} className="text-emerald-600 dark:text-emerald-400" />
           <span>WhatsApp Enquiry</span>
         </a>
       </div>

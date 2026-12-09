@@ -22,12 +22,12 @@ export function PublicAuthRegistrationBrandBanner() {
             <BookOpen className="w-5 h-5 text-white" />
           </div>
         </div>
-        <span className="text-2xl font-black tracking-tight text-white">
+        <span className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
           Library<span className="reg-gradient-text">OS</span>
         </span>
       </div>
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-950/60 px-3 py-1 text-xs font-semibold text-indigo-300">
-        <CheckCircle2 size={12} className="text-cyan-400" />
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-50/60 dark:bg-indigo-950/60 px-3 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+        <CheckCircle2 size={12} className="text-cyan-600 dark:text-cyan-400" />
         Empowering Modern Indian Study Libraries
       </span>
     </div>
@@ -46,10 +46,10 @@ export default function PublicAuthRegistrationHeader({
   return (
     <header className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-white/5 pb-5">
       <div>
-        <h1 id="auth-signup-title" className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+        <h1 id="auth-signup-title" className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
           {title}
         </h1>
-        <p className="mt-1 text-xs sm:text-sm text-slate-400">{description}</p>
+        <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">{description}</p>
       </div>
       {demoFillEnabled && (
         <button
@@ -57,7 +57,7 @@ export default function PublicAuthRegistrationHeader({
           type="button"
           disabled={isBusy}
           onClick={onDemoFill}
-          className="self-start rounded-lg border border-indigo-500/30 bg-indigo-950/60 px-3 py-1.5 text-xs font-semibold text-indigo-300 hover:bg-indigo-900/60 motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="self-start rounded-lg border border-indigo-500/30 bg-indigo-50/60 dark:bg-indigo-950/60 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100/60 dark:hover:bg-indigo-900/60 motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {demoFillLabel}
         </button>

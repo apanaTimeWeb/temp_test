@@ -189,7 +189,7 @@ export default function PublicAuthSignInPage() {
   };
 
   return (
-    <main className="login-bg min-h-screen lg:h-screen lg:max-h-screen lg:overflow-hidden flex text-white relative">
+    <main className="login-bg min-h-screen lg:h-screen lg:max-h-screen lg:overflow-hidden flex text-slate-900 dark:text-white relative">
       <div className="absolute inset-0 dot-grid opacity-35 pointer-events-none" />
       <div className="aurora-orb-1" />
       <div className="aurora-orb-2" />
@@ -204,7 +204,7 @@ export default function PublicAuthSignInPage() {
             <span className="brand-logo-mark" aria-hidden="true">
               <BookOpen size={18} strokeWidth={2.2} className="text-white drop-shadow-xs" />
             </span>
-            <span className="text-xl font-extrabold tracking-tight text-white flex items-center">
+            <span className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center">
               <span>Library</span>
               <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent font-black ml-0.5">
                 OS
@@ -214,11 +214,11 @@ export default function PublicAuthSignInPage() {
 
           <div className="glass-login rounded-2xl p-6 sm:p-7">
             <div className="text-center mb-4">
-              <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-950/70 via-purple-950/50 to-cyan-950/40 border border-indigo-500/30 mb-2.5 shadow-md">
-                <Lock size={18} className="text-indigo-400" />
+              <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-50/70 dark:from-indigo-950/70 via-white dark:via-purple-950/50 to-cyan-100/70 dark:to-cyan-950/40 border border-indigo-500/30 mb-2.5 shadow-md">
+                <Lock size={18} className="text-indigo-600 dark:text-indigo-400" />
               </div>
-              <h2 className="text-xl font-extrabold tracking-tight text-white">Sign In</h2>
-              <p className="text-slate-400 text-xs mt-0.5">Select your role to access your workspace</p>
+              <h2 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">Sign In</h2>
+              <p className="text-slate-600 dark:text-slate-400 text-xs mt-0.5">Select your role to access your workspace</p>
             </div>
 
             {demoFillEnabled && (
@@ -228,7 +228,7 @@ export default function PublicAuthSignInPage() {
                   type="button"
                   disabled={isBusy}
                   onClick={handleDemoFill}
-                  className="rounded-full border border-indigo-500/30 bg-indigo-950/60 px-3 py-0.5 text-xs font-semibold text-indigo-300 hover:bg-indigo-900/60 motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                  className="rounded-full border border-indigo-500/30 bg-indigo-50/60 dark:bg-indigo-950/60 px-3 py-0.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100/60 dark:hover:bg-indigo-900/60 motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
                 >
                   {t('COMMON.demoFill')}
                 </button>

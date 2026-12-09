@@ -35,9 +35,9 @@ export default function PublicAuthRegistrationForm({
     <form data-testid="auth-signup-form" onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label htmlFor="auth-signup-owner" className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+          <label htmlFor="auth-signup-owner" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
             {t('SIGNUP.ownerName')}
-            <span aria-hidden="true" className="ml-1 text-indigo-400">*</span>
+            <span aria-hidden="true" className="ml-1 text-indigo-600 dark:text-indigo-400">*</span>
             <span className="sr-only">{t('COMMON.required')}</span>
           </label>
           <input
@@ -55,16 +55,16 @@ export default function PublicAuthRegistrationForm({
             className={`reg-input-field min-h-11 w-full rounded-xl px-4 py-2.5 text-sm ${errors.ownerName ? 'reg-input-error' : ''}`}
           />
           {errors.ownerName && (
-            <p id="auth-signup-owner-error" data-testid="auth-signup-owner-validation-error" className="text-xs text-rose-400 font-medium flex items-center gap-1 mt-1" role="alert">
+            <p id="auth-signup-owner-error" data-testid="auth-signup-owner-validation-error" className="text-xs text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1 mt-1" role="alert">
               <span>⚠</span>{errors.ownerName.message}
             </p>
           )}
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="auth-signup-library" className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+          <label htmlFor="auth-signup-library" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
             {t('SIGNUP.libraryName')}
-            <span aria-hidden="true" className="ml-1 text-indigo-400">*</span>
+            <span aria-hidden="true" className="ml-1 text-indigo-600 dark:text-indigo-400">*</span>
             <span className="sr-only">{t('COMMON.required')}</span>
           </label>
           <input
@@ -82,7 +82,7 @@ export default function PublicAuthRegistrationForm({
             className={`reg-input-field min-h-11 w-full rounded-xl px-4 py-2.5 text-sm ${errors.libraryName ? 'reg-input-error' : ''}`}
           />
           {errors.libraryName && (
-            <p id="auth-signup-library-error" data-testid="auth-signup-library-validation-error" className="text-xs text-rose-400 font-medium flex items-center gap-1 mt-1" role="alert">
+            <p id="auth-signup-library-error" data-testid="auth-signup-library-validation-error" className="text-xs text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1 mt-1" role="alert">
               <span>⚠</span>{errors.libraryName.message}
             </p>
           )}
@@ -91,9 +91,9 @@ export default function PublicAuthRegistrationForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label htmlFor="auth-signup-email" className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+          <label htmlFor="auth-signup-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
             {t('SIGNUP.email')}
-            <span aria-hidden="true" className="ml-1 text-indigo-400">*</span>
+            <span aria-hidden="true" className="ml-1 text-indigo-600 dark:text-indigo-400">*</span>
             <span className="sr-only">{t('COMMON.required')}</span>
           </label>
           <input
@@ -111,16 +111,16 @@ export default function PublicAuthRegistrationForm({
             className={`reg-input-field min-h-11 w-full rounded-xl px-4 py-2.5 text-sm ${errors.email ? 'reg-input-error' : ''}`}
           />
           {errors.email && (
-            <p id="auth-signup-email-error" data-testid="auth-signup-email-validation-error" className="text-xs text-rose-400 font-medium flex items-center gap-1 mt-1" role="alert">
+            <p id="auth-signup-email-error" data-testid="auth-signup-email-validation-error" className="text-xs text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1 mt-1" role="alert">
               <span>⚠</span>{errors.email.message}
             </p>
           )}
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="auth-signup-phone" className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+          <label htmlFor="auth-signup-phone" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
             {t('SIGNUP.phone')}
-            <span aria-hidden="true" className="ml-1 text-indigo-400">*</span>
+            <span aria-hidden="true" className="ml-1 text-indigo-600 dark:text-indigo-400">*</span>
             <span className="sr-only">{t('COMMON.required')}</span>
           </label>
           <input
@@ -138,20 +138,20 @@ export default function PublicAuthRegistrationForm({
             className={`reg-input-field min-h-11 w-full rounded-xl px-4 py-2.5 text-sm ${errors.phone ? 'reg-input-error' : ''}`}
           />
           {errors.phone ? (
-            <p id="auth-signup-phone-error" data-testid="auth-signup-phone-validation-error" className="text-xs text-rose-400 font-medium flex items-center gap-1 mt-1" role="alert">
+            <p id="auth-signup-phone-error" data-testid="auth-signup-phone-validation-error" className="text-xs text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1 mt-1" role="alert">
               <span>⚠</span>{errors.phone.message}
             </p>
           ) : (
-            <p id="auth-signup-phone-help" className="text-xs text-slate-400">{t('SIGNUP.phoneHelp')}</p>
+            <p id="auth-signup-phone-help" className="text-xs text-slate-600 dark:text-slate-400">{t('SIGNUP.phoneHelp')}</p>
           )}
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label htmlFor="auth-signup-password" className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+          <label htmlFor="auth-signup-password" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
             {t('SIGNUP.password')}
-            <span aria-hidden="true" className="ml-1 text-indigo-400">*</span>
+            <span aria-hidden="true" className="ml-1 text-indigo-600 dark:text-indigo-400">*</span>
             <span className="sr-only">{t('COMMON.required')}</span>
           </label>
           <div className="relative">
@@ -176,22 +176,22 @@ export default function PublicAuthRegistrationForm({
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? t('PASSWORD.hide') : t('PASSWORD.show')}
               aria-pressed={showPassword}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white motion-safe:transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white motion-safe:transition-colors"
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
           {errors.password && (
-            <p id="auth-signup-password-error" data-testid="auth-signup-password-validation-error" className="text-xs text-rose-400 font-medium flex items-center gap-1 mt-1" role="alert">
+            <p id="auth-signup-password-error" data-testid="auth-signup-password-validation-error" className="text-xs text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1 mt-1" role="alert">
               <span>⚠</span>{errors.password.message}
             </p>
           )}
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="auth-signup-confirm" className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+          <label htmlFor="auth-signup-confirm" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
             {t('SIGNUP.confirmPassword')}
-            <span aria-hidden="true" className="ml-1 text-indigo-400">*</span>
+            <span aria-hidden="true" className="ml-1 text-indigo-600 dark:text-indigo-400">*</span>
             <span className="sr-only">{t('COMMON.required')}</span>
           </label>
           <div className="relative">
@@ -216,13 +216,13 @@ export default function PublicAuthRegistrationForm({
               onClick={() => setShowConfirmPassword((v) => !v)}
               aria-label={showConfirmPassword ? t('PASSWORD.hide') : t('PASSWORD.show')}
               aria-pressed={showConfirmPassword}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white motion-safe:transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white motion-safe:transition-colors"
             >
               {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
           {errors.confirmPassword && (
-            <p id="auth-signup-confirm-error" data-testid="auth-signup-confirm-validation-error" className="text-xs text-rose-400 font-medium flex items-center gap-1 mt-1" role="alert">
+            <p id="auth-signup-confirm-error" data-testid="auth-signup-confirm-validation-error" className="text-xs text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1 mt-1" role="alert">
               <span>⚠</span>{errors.confirmPassword.message}
             </p>
           )}
@@ -234,7 +234,7 @@ export default function PublicAuthRegistrationForm({
       </div>
 
       {errors.root?.server?.message && (
-        <p data-testid="auth-signup-server-error-state" className="rounded-xl border border-rose-500/30 bg-rose-950/60 p-3 text-xs sm:text-sm text-rose-300 flex items-center gap-2" role="alert" aria-live="assertive">
+        <p data-testid="auth-signup-server-error-state" className="rounded-xl border border-rose-500/30 bg-rose-50/60 dark:bg-rose-950/60 p-3 text-xs sm:text-sm text-rose-700 dark:text-rose-300 flex items-center gap-2" role="alert" aria-live="assertive">
           <span>⚠️</span>
           <span>{errors.root.server.message}</span>
         </p>
