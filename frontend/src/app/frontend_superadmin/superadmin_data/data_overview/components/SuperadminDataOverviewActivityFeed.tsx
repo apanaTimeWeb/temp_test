@@ -70,9 +70,9 @@ export function SuperadminDataOverviewActivityFeed({
           No operations found matching current filter.
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="w-full overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
-            <thead>
+            <thead className="whitespace-nowrap">
               <tr className="border-b border-border bg-white/40 dark:bg-neutral-900/40 text-muted-foreground uppercase tracking-wider font-semibold">
                 <th className="py-3 px-4">Event & Scope</th>
                 <th className="py-3 px-4">Target Tenant</th>

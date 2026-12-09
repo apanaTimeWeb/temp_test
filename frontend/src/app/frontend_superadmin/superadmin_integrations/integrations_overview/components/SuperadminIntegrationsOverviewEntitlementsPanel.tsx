@@ -91,7 +91,7 @@ export const SuperadminIntegrationsOverviewEntitlementsPanel: React.FC<
 
         {/* ── Fully Responsive Unified Cyber Matrix with Server-Health Tactile Elongated Switches ── */}
         <div className="rounded-xl border border-indigo-500/20 overflow-hidden shadow-inner bg-slate-50/60 dark:bg-slate-950/60">
-          <div className="overflow-x-auto scrollbar-thin">
+          <div className="w-full overflow-x-auto scrollbar-thin">
             <table className="w-full text-left text-xs min-w-[760px]">
               <thead className="bg-slate-50/90 dark:bg-slate-950/90 border-b border-indigo-500/20 font-semibold text-slate-700 dark:text-slate-300">
                 <tr>

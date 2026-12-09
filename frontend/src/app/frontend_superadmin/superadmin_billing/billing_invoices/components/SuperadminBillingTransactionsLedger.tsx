@@ -139,9 +139,9 @@ export default function SuperadminBillingTransactionsLedger() {
 
       {/* Table */}
       <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#090d29]/95 overflow-hidden shadow-xl">
-        <div className="overflow-x-auto">
+        <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="border-b border-indigo-500/20 bg-white dark:bg-[#06081a]/95 text-slate-700 dark:text-slate-300 uppercase tracking-wider font-semibold text-[11px]">
+            <thead className="border-b border-indigo-500/20 bg-white dark:bg-[#06081a]/95 text-slate-700 dark:text-slate-300 uppercase tracking-wider font-semibold text-[11px] whitespace-nowrap">
               <tr>
                 <th className="p-3.5">Transaction ID</th>
                 <th className="p-3.5">Tenant Library</th>

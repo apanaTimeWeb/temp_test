@@ -94,9 +94,9 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
 
       {/* Table */}
       <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-white dark:from-[#0c102b]/95 via-white dark:via-[#090d24]/95 to-slate-50 dark:to-[#050714]/95 overflow-hidden shadow-xl">
-        <div className="overflow-x-auto">
+        <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50/90 dark:bg-slate-950/90 border-b border-indigo-500/20 font-semibold text-slate-700 dark:text-slate-300">
+            <thead className="bg-slate-50/90 dark:bg-slate-950/90 border-b border-indigo-500/20 font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
               <tr>
                 <th className="px-4 py-3">Timestamp</th>
                 <th className="px-4 py-3">Provider</th>
@@ -236,7 +236,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
                     <Copy size={11} /> {copiedSection === 'req' ? 'Copied' : 'Copy'}
                   </button>
                 </div>
-                <pre className="rounded-xl border border-indigo-500/20 bg-slate-50/90 dark:bg-slate-950/90 p-3 font-mono text-[11px] text-purple-200 overflow-x-auto shadow-inner">
+                <pre className="w-full rounded-xl border border-indigo-500/20 bg-slate-50/90 dark:bg-slate-950/90 p-3 font-mono text-[11px] text-purple-200 overflow-x-auto shadow-inner">
                   {selectedLog.requestPayload}
                 </pre>
               </div>
@@ -253,7 +253,7 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
                     <Copy size={11} /> {copiedSection === 'res' ? 'Copied' : 'Copy'}
                   </button>
                 </div>
-                <pre className="rounded-xl border border-indigo-500/20 bg-slate-50/90 dark:bg-slate-950/90 p-3 font-mono text-[11px] text-purple-200 overflow-x-auto shadow-inner">
+                <pre className="w-full rounded-xl border border-indigo-500/20 bg-slate-50/90 dark:bg-slate-950/90 p-3 font-mono text-[11px] text-purple-200 overflow-x-auto shadow-inner">
                   {selectedLog.responsePayload}
                 </pre>
               </div>

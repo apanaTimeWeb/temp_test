@@ -65,9 +65,9 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
           </div>
 
           <div className="rounded-2xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/95 backdrop-blur-xl overflow-hidden shadow-2xl">
-            <div className="overflow-x-auto">
+            <div className="w-full overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm border-collapse">
-                <thead className="bg-white dark:bg-[#0c0f2b] text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[11px] border-b border-indigo-500/20">
+                <thead className="bg-white dark:bg-[#0c0f2b] text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[11px] border-b border-indigo-500/20 whitespace-nowrap">
                   <tr>
                     <th className="py-3.5 px-4 font-semibold">{tCopy("COPY.IP_CIDR")}</th>
                     <th className="py-3.5 px-4 font-semibold">{tCopy("COPY.RULE_TYPE")}</th>

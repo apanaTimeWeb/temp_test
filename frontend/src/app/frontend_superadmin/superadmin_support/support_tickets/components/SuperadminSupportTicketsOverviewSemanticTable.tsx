@@ -82,7 +82,7 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
 
       <div className="w-full overflow-x-auto">
         <table className="sa-semantic-table w-full border-collapse text-left text-sm">
-        <thead className="bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300">
+        <thead className="bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 whitespace-nowrap">
           <tr>
             {columns.map((column, index) => {
               const field = column.field ?? `column-${index}`;

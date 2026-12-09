@@ -70,7 +70,7 @@ export default function SuperadminRolesListTable({
           />
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+        <div className="w-full flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           {[
             { id: 'all', label: 'All Roles' },
             { id: 'internal_platform', label: 'Platform Internal' },
@@ -95,9 +95,9 @@ export default function SuperadminRolesListTable({
 
       {/* Semantic Table */}
       <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0c0f28]/95 shadow-md overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-white dark:bg-[#101438] text-slate-700 dark:text-slate-300 border-b border-indigo-500/20 font-bold uppercase tracking-wider text-[11px]">
+            <thead className="bg-white dark:bg-[#101438] text-slate-700 dark:text-slate-300 border-b border-indigo-500/20 font-bold uppercase tracking-wider text-[11px] whitespace-nowrap">
               <tr>
                 <th scope="col" className="py-3 px-4">Role Name & System Tag</th>
                 <th scope="col" className="py-3 px-4">Category</th>

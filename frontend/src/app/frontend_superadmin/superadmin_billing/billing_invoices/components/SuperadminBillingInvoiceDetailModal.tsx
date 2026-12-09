@@ -167,9 +167,9 @@ export default function SuperadminBillingInvoiceDetailModal({
           </div>
 
           {/* Line Items Table */}
-          <div className="overflow-x-auto rounded-lg border border-border/60">
+          <div className="w-full overflow-x-auto rounded-lg border border-border/60">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-100/80 dark:bg-slate-800/80 text-[11px] uppercase font-bold text-slate-600 dark:text-slate-400">
+              <thead className="bg-slate-100/80 dark:bg-slate-800/80 text-[11px] uppercase font-bold text-slate-600 dark:text-slate-400 whitespace-nowrap">
                 <tr>
                   <th className="p-2.5">Item & Description</th>
                   <th className="p-2.5 text-center">SAC Code</th>

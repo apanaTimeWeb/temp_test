@@ -39,9 +39,9 @@ export default function SuperadminUserSecurityAccountsTable({
         </span>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
-          <thead className="bg-white dark:bg-[#101438] text-slate-700 dark:text-slate-300 border-b border-indigo-500/20 font-bold uppercase tracking-wider text-[11px]">
+          <thead className="bg-white dark:bg-[#101438] text-slate-700 dark:text-slate-300 border-b border-indigo-500/20 font-bold uppercase tracking-wider text-[11px] whitespace-nowrap">
             <tr>
               <th scope="col" className="py-3 px-4">User Identity</th>
               <th scope="col" className="py-3 px-4">Assigned Role</th>

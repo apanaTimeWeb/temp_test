@@ -135,9 +135,9 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
-          <thead>
+          <thead className="whitespace-nowrap">
             <tr className="border-b border-indigo-500/20 bg-white dark:bg-[#07091a]/95 text-slate-700 dark:text-slate-300 font-semibold uppercase tracking-wider text-[11px]">
               <th className="px-5 py-3.5">Event ID & Time</th>
               <th className="px-5 py-3.5">Triggered Security Event</th>

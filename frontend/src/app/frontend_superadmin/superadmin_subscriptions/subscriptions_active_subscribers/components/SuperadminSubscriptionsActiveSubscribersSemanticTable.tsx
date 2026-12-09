@@ -66,7 +66,7 @@ export default function SuperadminSubscriptionsActiveSubscribersSemanticTable<T 
       )}
       <div className="w-full overflow-x-auto">
         <table className="sa-semantic-table w-full border-collapse text-left text-sm">
-        <thead className="bg-white/80 dark:bg-slate-900/80 text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+        <thead className="bg-white/80 dark:bg-slate-900/80 text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 whitespace-nowrap">
           <tr>
             {columns.map((column, index) => {
               const field = column.field ?? `column-${index}`;

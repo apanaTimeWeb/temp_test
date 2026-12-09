@@ -117,7 +117,7 @@ export default function SuperadminRolePermissionEditorModal({
         {/* Matrix Scrollable Body */}
         <div className="overflow-auto my-4 flex-1 border border-indigo-500/20 rounded-xl bg-white dark:bg-[#090b1e]">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-white dark:bg-[#101438] text-slate-700 dark:text-slate-300 sticky top-0 z-10 border-b border-indigo-500/30 font-bold uppercase tracking-wider text-[11px]">
+            <thead className="bg-white dark:bg-[#101438] text-slate-700 dark:text-slate-300 sticky top-0 z-10 border-b border-indigo-500/30 font-bold uppercase tracking-wider text-[11px] whitespace-nowrap">
               <tr>
                 <th scope="col" className="py-2.5 px-3 min-w-[180px]">Module / Service</th>
                 {PERMISSION_ACTIONS.map((a) => (

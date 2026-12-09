@@ -56,9 +56,9 @@ export function SuperadminAnalyticsUsageReportsTable({
       </div>
 
       {/* ── Focused Essential Columns Table ── */}
-      <div className="overflow-x-auto scrollbar-thin">
+      <div className="w-full overflow-x-auto scrollbar-thin">
         <table className="w-full text-left text-xs" data-testid="usage-reports-table">
-          <thead>
+          <thead className="whitespace-nowrap">
             <tr className="bg-slate-50/80 dark:bg-slate-950/80 text-slate-600 dark:text-slate-400 uppercase text-[10px] tracking-wider border-b border-indigo-500/20 font-bold">
               <th className="py-3.5 px-4">Library & Branch</th>
               <th className="py-3.5 px-4">Subscription Plan</th>

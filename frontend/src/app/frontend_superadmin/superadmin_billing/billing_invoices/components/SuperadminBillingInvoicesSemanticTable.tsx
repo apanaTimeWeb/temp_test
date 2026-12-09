@@ -58,7 +58,7 @@ export default function SuperadminBillingInvoicesSemanticTable<T extends object>
       </div>
       <div className="w-full overflow-x-auto">
         <table className="sa-semantic-table w-full border-collapse text-left text-xs sm:text-sm">
-        <thead className="border-b border-indigo-500/20 bg-white dark:bg-[#07091a]/95 text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[11px] font-semibold">
+        <thead className="border-b border-indigo-500/20 bg-white dark:bg-[#07091a]/95 text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[11px] font-semibold whitespace-nowrap">
           <tr>
             {columns.map((column, index) => {
               const field = column.field ?? `column-${index}`;

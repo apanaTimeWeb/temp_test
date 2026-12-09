@@ -60,9 +60,9 @@ export function SuperadminDataBackupOperationsSchedulesTable({
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="overflow-x-auto">
+          <div className="w-full overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
-            <thead>
+            <thead className="whitespace-nowrap">
               <tr className="border-b border-border bg-white/50 dark:bg-neutral-900/50 text-muted-foreground uppercase tracking-wider font-semibold">
                 <th className="py-3 px-4">Policy Name & Frequency</th>
                 <th className="py-3 px-4">Scope</th>

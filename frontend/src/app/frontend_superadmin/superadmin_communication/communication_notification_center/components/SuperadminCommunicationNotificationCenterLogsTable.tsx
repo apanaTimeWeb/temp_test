@@ -124,9 +124,9 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
       </div>
 
       {/* Table Container */}
-      <div className="overflow-x-auto rounded-2xl bg-white dark:bg-[#0a0d24]/90 border border-indigo-500/20 shadow-xl backdrop-blur-md">
+      <div className="w-full overflow-x-auto rounded-2xl bg-white dark:bg-[#0a0d24]/90 border border-indigo-500/20 shadow-xl backdrop-blur-md">
         <table className="w-full text-left text-xs sm:text-sm">
-          <thead className="border-b border-indigo-500/25 bg-slate-50/90 dark:bg-slate-950/90 text-2xs uppercase tracking-wider text-slate-600 dark:text-slate-400">
+          <thead className="border-b border-indigo-500/25 bg-slate-50/90 dark:bg-slate-950/90 text-2xs uppercase tracking-wider text-slate-600 dark:text-slate-400 whitespace-nowrap">
             <tr>
               <th className="px-4 py-3.5 font-bold">Recipient & Target</th>
               <th className="px-4 py-3.5 font-bold">Category</th>

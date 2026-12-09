@@ -104,9 +104,9 @@ export function SuperadminCommunicationTenantWalletView() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="border-b border-indigo-500/15 bg-white dark:bg-[#060818] text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold text-[11px]">
+            <thead className="border-b border-indigo-500/15 bg-white dark:bg-[#060818] text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold text-[11px] whitespace-nowrap">
               <tr>
                 <th className="p-3.5">Tenant Library</th>
                 <th className="p-3.5">Plan Tier</th>

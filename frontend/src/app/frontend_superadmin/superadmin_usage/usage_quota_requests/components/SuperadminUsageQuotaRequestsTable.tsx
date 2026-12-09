@@ -62,7 +62,7 @@ export function SuperadminUsageQuotaRequestsTable({
   }, [requests, page, pageSize]);
   return (
     <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0a0d24]/90 overflow-hidden shadow-2xl backdrop-blur-xl">
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="border-b border-indigo-500/20 bg-white dark:bg-[#060818]/90 text-slate-600 dark:text-slate-400 uppercase tracking-wider font-bold">

@@ -51,9 +51,9 @@ export default function SuperadminUsersDirectoryContent({ activeTab, users, user
             </a>
           </div>
           
-          <div className="border border-border/80 rounded-2xl overflow-x-auto bg-white/40 dark:bg-slate-900/40">
+          <div className="w-full border border-border/80 rounded-2xl overflow-x-auto bg-white/40 dark:bg-slate-900/40">
             <table className="w-full text-left text-sm">
-              <thead className="bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-300">
+              <thead className="bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-300 whitespace-nowrap">
                 <tr>
                   <th className="py-3 px-4 font-semibold text-xs tracking-wider uppercase border-b border-border/80">{t("COPY.MODULE_FEATURE")}</th>
                   <th className="py-3 px-4 font-bold text-xs tracking-wider uppercase border-b border-border/80 text-center text-purple-600 dark:text-purple-400">{t("COPY.SUPERADMIN")}</th>

@@ -34,9 +34,9 @@ export function SuperadminAnalyticsPlatformReportsTable({ records, onSelectRecor
         </span>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-xs" role="table">
-          <thead className="bg-primary-subtle text-secondary uppercase text-[10px] tracking-wider border-b border-border">
+          <thead className="bg-primary-subtle text-secondary uppercase text-[10px] tracking-wider border-b border-border whitespace-nowrap">
             <tr>
               <th className="py-3 px-4 sticky start-0 z-10 bg-primary-subtle border-e border-border">Code / ID</th>
               <th className="py-3 px-4">Library Name</th>

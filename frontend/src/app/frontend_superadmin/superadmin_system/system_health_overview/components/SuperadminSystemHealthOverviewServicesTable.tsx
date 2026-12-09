@@ -163,7 +163,7 @@ export default function SuperadminSystemHealthOverviewServicesTable() {
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+          <div className="w-full flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
             {CATEGORIES.map((cat) => {
               const count = cat === 'All' ? services.length : services.filter((s) => s.category === cat).length;
               const active = categoryFilter === cat;
@@ -226,7 +226,7 @@ export default function SuperadminSystemHealthOverviewServicesTable() {
 
         <div className="overflow-x-auto w-full">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold border-b border-border/80">
+            <thead className="bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold border-b border-border/80 whitespace-nowrap">
               <tr>
                 <th className="px-5 py-3.5">Service Name & Layer</th>
                 <th className="px-5 py-3.5">Cluster Instance</th>

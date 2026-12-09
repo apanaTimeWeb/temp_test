@@ -67,9 +67,9 @@ export default function SuperadminSecurityMfaAccountsTable({
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
-          <thead className="bg-card/60 text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider border-b border-border/70">
+          <thead className="bg-card/60 text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider border-b border-border/70 whitespace-nowrap">
             <tr>
               <th className="py-2.5 px-3">Administrator Account</th>
               <th className="py-2.5 px-3">Role Scope</th>

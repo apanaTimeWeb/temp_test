@@ -70,7 +70,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
 
       <div className="w-full overflow-x-auto">
         <table className="sa-semantic-table w-full border-collapse text-left text-sm">
-        <thead className="bg-surface-highlight text-secondary">
+        <thead className="bg-surface-highlight text-secondary whitespace-nowrap">
           <tr>
             {columns.map((column, index) => {
               const field = column.field ?? `column-${index}`;

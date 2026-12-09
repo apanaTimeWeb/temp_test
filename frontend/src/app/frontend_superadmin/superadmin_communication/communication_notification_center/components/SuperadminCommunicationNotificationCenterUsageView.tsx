@@ -147,9 +147,9 @@ export function SuperadminCommunicationNotificationCenterUsageView() {
           <span>7-Day Transmission Activity by Channel</span>
         </h3>
 
-        <div className="overflow-x-auto rounded-xl border border-indigo-500/20 bg-white dark:bg-[#0a0d24]/90">
+        <div className="w-full overflow-x-auto rounded-xl border border-indigo-500/20 bg-white dark:bg-[#0a0d24]/90">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-indigo-500/25 bg-slate-50/90 dark:bg-slate-950/90 text-2xs text-slate-600 dark:text-slate-400 uppercase tracking-wider font-bold">
+            <thead className="border-b border-indigo-500/25 bg-slate-50/90 dark:bg-slate-950/90 text-2xs text-slate-600 dark:text-slate-400 uppercase tracking-wider font-bold whitespace-nowrap">
               <tr>
                 <th className="px-3.5 py-2.5">Date</th>
                 <th className="px-3.5 py-2.5">Email</th>

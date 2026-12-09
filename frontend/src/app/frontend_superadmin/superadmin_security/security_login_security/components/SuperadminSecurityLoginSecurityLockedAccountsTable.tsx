@@ -59,9 +59,9 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="overflow-x-auto">
+          <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
-            <thead className="bg-white dark:bg-[#0a0d26]/80 text-slate-700 dark:text-slate-300 font-semibold uppercase tracking-wider border-b border-indigo-500/20">
+            <thead className="bg-white dark:bg-[#0a0d26]/80 text-slate-700 dark:text-slate-300 font-semibold uppercase tracking-wider border-b border-indigo-500/20 whitespace-nowrap">
               <tr>
                 <th className="py-2.5 px-3">Locked Account</th>
                 <th className="py-2.5 px-3">Role</th>

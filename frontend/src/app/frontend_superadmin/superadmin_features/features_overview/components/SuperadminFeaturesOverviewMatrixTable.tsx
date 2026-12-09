@@ -40,9 +40,9 @@ export default function SuperadminFeaturesOverviewMatrixTable({
 }: MatrixTableProps) {
   return (
     <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0a0d24]/90 overflow-hidden shadow-2xl backdrop-blur-xl">
-      <div className="overflow-x-auto scrollbar-thin">
+      <div className="w-full overflow-x-auto scrollbar-thin">
         <table className="w-full min-w-[1050px] text-left text-xs">
-          <thead className="bg-white dark:bg-[#060818]/90 border-b border-indigo-500/20 text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider">
+          <thead className="bg-white dark:bg-[#060818]/90 border-b border-indigo-500/20 text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider whitespace-nowrap">
             <tr>
               <th className="py-3.5 px-4">Library Module</th>
               <th className="py-3.5 px-3 text-center">Category</th>
