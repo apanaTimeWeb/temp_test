@@ -90,7 +90,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
           <div className="flex items-center gap-2">
             <Package size={20} className="text-indigo-600 dark:text-indigo-400" />
             <div>
-              <h2 className="text-base font-bold text-slate-100">Manage Tenant Subscription</h2>
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Manage Tenant Subscription</h2>
               <p className="text-xs text-indigo-700 dark:text-indigo-300 font-medium">{subscription.tenant}</p>
             </div>
           </div>

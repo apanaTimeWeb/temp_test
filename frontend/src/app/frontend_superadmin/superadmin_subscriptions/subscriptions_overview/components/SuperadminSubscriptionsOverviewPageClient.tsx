@@ -7,7 +7,7 @@ import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchSubscriptionsOverview,
   createSubscription,
-  updateSubscription,
+  applySubscriptionAction,
 } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.api';
 import { toast } from 'sonner';
 import { useTranslations, useLocale } from 'next-intl';
@@ -83,20 +83,32 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
   const handleSaveAction = useCallback((updated: SuperadminSubscriptionRecord) => {
     setSubscribers((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
     setIsActionModalOpen(false);
-    const updatePayload: Record<string, unknown> = {
-      ...(updated.plan ? { plan: updated.plan } : {}),
-      ...(updated.cycle === 'Monthly' || updated.cycle === 'Yearly' ? { cycle: updated.cycle } : {}),
-      ...(typeof updated.mrr === 'number' ? { mrr: updated.mrr } : {}),
-      ...(typeof updated.gracePeriodDays === 'number' ? { gracePeriodDays: updated.gracePeriodDays } : {}),
-      ...(typeof updated.autoRenewal === 'boolean' ? { autoRenewal: updated.autoRenewal } : {}),
-      ...(typeof updated.branchesCount === 'number' ? { branchesCount: Math.max(1, updated.branchesCount) } : {}),
+    const actionPayload: Record<string, unknown> = {
+      subscriptionId: updated.id,
+      plan: updated.plan || 'Starter',
+      cycle: updated.cycle === 'Yearly' ? 'Yearly' : 'Monthly',
+      mrr: Math.max(0, Number(updated.mrr) || 0),
+      status: updated.status,
+      gracePeriodDays: Math.min(60, Math.max(0, Math.round(Number(updated.gracePeriodDays) || 0))),
+      autoRenewal: Boolean(updated.autoRenewal),
+      ...(typeof updated.discountPercent === 'number'
+        ? { discountPercent: Math.min(100, Math.max(0, updated.discountPercent)) }
+        : {}),
     };
-    void updateSubscription(updated.id, updatePayload, createIdempotencyKey())
+    void applySubscriptionAction(actionPayload, createIdempotencyKey())
       .then(() => {
         showToast(`Updated subscription lifecycle for ${updated.tenant}`);
+        return fetchSubscriptionsOverview().then((res) => {
+          const items = extractSuperadminArray(res);
+          if (items) setSubscribers(items as any);
+        });
       })
       .catch((err) => {
         toast.error(err instanceof Error ? err.message : 'Failed to update subscription');
+        void fetchSubscriptionsOverview().then((res) => {
+          const items = extractSuperadminArray(res);
+          if (items) setSubscribers(items as any);
+        });
       });
   }, [showToast]);
 
@@ -146,7 +158,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
             <Building2 size={15} />
           </div>
           <div>
-            <span className="font-semibold text-slate-100">{String(p.value ?? '')}</span>
+            <span className="font-semibold text-slate-900 dark:text-slate-100">{String(p.value ?? '')}</span>
             <div className="text-[11px] text-slate-600 dark:text-slate-400">{String(p.data?.email || p.data?.phone || 'Central Library Account')}</div>
           </div>
         </div>
