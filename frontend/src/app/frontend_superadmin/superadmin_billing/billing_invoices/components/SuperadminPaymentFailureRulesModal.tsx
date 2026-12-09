@@ -47,7 +47,8 @@ export default function SuperadminPaymentFailureRulesModal({
       .then((res) => {
         if (!active || !res || typeof res !== 'object') return;
         const data = ('data' in res && res.data && typeof res.data === 'object' ? res.data : res) as Record<string, unknown>;
-        if (typeof data.graceDays === 'number') setGraceDays(data.graceDays);
+        if (typeof data.graceDaysBeforeSuspension === 'number') setGraceDays(data.graceDaysBeforeSuspension);
+        else if (typeof data.graceDays === 'number') setGraceDays(data.graceDays);
         if (typeof data.maxRetries === 'number') setMaxRetries(data.maxRetries);
       })
       .catch(() => undefined);
@@ -265,7 +266,17 @@ export default function SuperadminPaymentFailureRulesModal({
               onClick={async () => {
                 setIsSavingPolicy(true);
                 try {
-                  await updatePaymentFailurePolicy({ graceDays, maxRetries }, createIdempotencyKey());
+                  await updatePaymentFailurePolicy(
+                    {
+                      maxRetries,
+                      retryIntervalHours: 24,
+                      graceDaysBeforeSuspension: graceDays,
+                      autoSuspendOnFinalFailure: true,
+                      notifyWhatsappOnFailure: true,
+                      notifyEmailOnFailure: true,
+                    },
+                    createIdempotencyKey(),
+                  );
                   toast.success('Payment failure policy saved.');
                   onClose();
                 } catch (err) {

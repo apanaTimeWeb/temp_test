@@ -24,10 +24,17 @@ export async function updateSuperadminBranchStatusApi(
   status: SuperadminBranchRecord['status'],
   reason?: string,
   idempotencyKey = createIdempotencyKey(),
+  extra?: { outstandingBooks?: number; memberDuesMinor?: number },
 ): Promise<ApiResponse<{ branchId: string; status: string; reason?: string }>> {
+  const closureNotes = reason && reason.trim().length >= 5 ? reason.trim() : `Status changed to ${status}`;
   return apiFetch<{ branchId: string; status: string; reason?: string }>(SUPERADMIN_BRANCHES_OVERVIEW_API.close, {
     method: 'POST',
-    body: JSON.stringify({ branchId, status, reason }),
+    body: JSON.stringify({
+      branchId,
+      outstandingBooks: extra?.outstandingBooks ?? 0,
+      memberDuesMinor: extra?.memberDuesMinor ?? 0,
+      closureNotes,
+    }),
     idempotencyKey,
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
   });
@@ -38,10 +45,17 @@ export async function transferSuperadminBranchManagerApi(
   managerName: string,
   managerEmail: string,
   idempotencyKey = createIdempotencyKey(),
+  extra?: { managerPhone?: string; reason?: string },
 ): Promise<ApiResponse<SuperadminBranchAuditLog>> {
   return apiFetch<SuperadminBranchAuditLog>(SUPERADMIN_BRANCHES_OVERVIEW_API.transferManager, {
     method: 'POST',
-    body: JSON.stringify({ branchId, managerName, managerEmail }),
+    body: JSON.stringify({
+      branchId,
+      newManagerName: managerName.trim(),
+      newManagerEmail: managerEmail.trim(),
+      newManagerPhone: (extra?.managerPhone ?? '+919876543210').trim(),
+      reason: extra?.reason && extra.reason.trim().length >= 5 ? extra.reason.trim() : 'Manager reassigned by SuperAdmin',
+    }),
     idempotencyKey,
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
   });

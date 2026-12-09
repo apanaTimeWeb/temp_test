@@ -166,7 +166,12 @@ export function useSuperadminBranchesOverview() {
 
   const transferManager = useCallback((id: string, newManager: { name: string; email: string; phone: string }, reason: string) => {
     setBranches((prev) => prev.map((b) => b.id === id ? { ...b, managerName: newManager.name, managerEmail: newManager.email, managerPhone: newManager.phone, lastAuditAction: `Manager Transferred to ${newManager.name}` } : b));
-    void transferSuperadminBranchManagerApi(id, newManager.name, newManager.email, createIdempotencyKey()).catch(() => undefined);
+    void transferSuperadminBranchManagerApi(id, newManager.name, newManager.email, createIdempotencyKey(), {
+      managerPhone: newManager.phone,
+      reason,
+    }).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to transfer branch manager');
+    });
     const target = branches.find((b) => b.id === id);
     if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action: 'TRANSFER_MANAGER', performedBy: 'SuperAdmin', details: `Manager changed from "${target.managerName}" to "${newManager.name}"`, reason });
   }, [branches, recordAudit]);

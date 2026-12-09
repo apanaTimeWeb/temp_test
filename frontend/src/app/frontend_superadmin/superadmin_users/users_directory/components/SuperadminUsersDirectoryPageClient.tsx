@@ -76,7 +76,16 @@ export default function SuperadminUsersDirectoryPageClient() {
         setUsers((prev) => prev.map((u) => (u.id === editUser.id ? { ...u, ...formData } : u)));
         showToast(`User ${formData.name} updated successfully!`);
       } else {
-        void createDirectoryUser(formData as unknown as Record<string, unknown>).catch(() => undefined);
+        void createDirectoryUser({
+          name: formData.name,
+          username: formData.username || formData.email.split('@')[0],
+          email: formData.email,
+          role: formData.role,
+          branch: formData.branch || 'Headquarters Central',
+          twoFactor: Boolean(formData.twoFactor ?? false),
+        }).catch((err) => {
+          toast.error(err instanceof Error ? err.message : 'Failed to create user');
+        });
         const newUser: SuperadminUserData = {
           id: `usr-${Date.now()}`,
           name: formData.name,

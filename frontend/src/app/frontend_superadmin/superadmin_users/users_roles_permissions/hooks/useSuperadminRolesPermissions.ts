@@ -82,7 +82,11 @@ export function useSuperadminRolesPermissions() {
     };
 
     setRoles((prev) => [...prev, newRole]);
-    void createRoleApi(newRole as unknown as Record<string, unknown>).catch(() => undefined);
+    void createRoleApi({
+      name: newRole.name,
+      description: newRole.description.length >= 5 ? newRole.description : `${newRole.name} custom role`,
+      ...(data.baseTemplateRoleId ? { baseRoleKey: data.baseTemplateRoleId } : {}),
+    }).catch(() => undefined);
     return { success: true, role: newRole };
   }, [roles]);
 
@@ -108,7 +112,11 @@ export function useSuperadminRolesPermissions() {
     };
 
     setRoles((prev) => [...prev, cloned]);
-    void createRoleApi(cloned as unknown as Record<string, unknown>).catch(() => undefined);
+    void createRoleApi({
+      name: cloned.name,
+      description: cloned.description.slice(0, 200),
+      baseRoleKey: sourceRoleId,
+    }).catch(() => undefined);
     return { success: true, role: cloned };
   }, [roles]);
 
@@ -118,7 +126,7 @@ export function useSuperadminRolesPermissions() {
       if (r.id !== roleId) return r;
       return { ...r, permissions: updatedPermissions, updatedAt: new Date().toISOString().slice(0, 10) };
     }));
-    void updateRoleMatrix({ roleId, permissions: updatedPermissions }).catch(() => undefined);
+    void updateRoleMatrix({ roleKey: roleId, permissions: updatedPermissions }).catch(() => undefined);
   }, []);
 
   // 4. Delete Custom Role

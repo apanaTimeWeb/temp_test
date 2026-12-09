@@ -83,14 +83,42 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
   const handleSaveAction = useCallback((updated: SuperadminSubscriptionRecord) => {
     setSubscribers((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
     setIsActionModalOpen(false);
-    void updateSubscription(updated.id, updated as unknown as Record<string, unknown>, createIdempotencyKey()).catch(() => undefined);
-    showToast(`Updated subscription lifecycle for ${updated.tenant}`);
+    const updatePayload: Record<string, unknown> = {
+      ...(updated.plan ? { plan: updated.plan } : {}),
+      ...(updated.cycle === 'Monthly' || updated.cycle === 'Yearly' ? { cycle: updated.cycle } : {}),
+      ...(typeof updated.mrr === 'number' ? { mrr: updated.mrr } : {}),
+      ...(typeof updated.gracePeriodDays === 'number' ? { gracePeriodDays: updated.gracePeriodDays } : {}),
+      ...(typeof updated.autoRenewal === 'boolean' ? { autoRenewal: updated.autoRenewal } : {}),
+      ...(typeof updated.branchesCount === 'number' ? { branchesCount: Math.max(1, updated.branchesCount) } : {}),
+    };
+    void updateSubscription(updated.id, updatePayload, createIdempotencyKey())
+      .then(() => {
+        showToast(`Updated subscription lifecycle for ${updated.tenant}`);
+      })
+      .catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to update subscription');
+      });
   }, [showToast]);
 
   const handleCreateSubscription = useCallback((newSub: SuperadminSubscriptionRecord) => {
     setSubscribers((prev) => [newSub, ...prev]);
-    void createSubscription(newSub as unknown as Record<string, unknown>, createIdempotencyKey()).catch(() => undefined);
-    showToast(`Provisioned new subscription for ${newSub.tenant}`);
+    const createPayload = {
+      tenant: newSub.tenant,
+      email: newSub.email || 'billing@libraryos.io',
+      plan: newSub.plan,
+      cycle: newSub.cycle === 'Yearly' ? 'Yearly' : 'Monthly',
+      customPrice: Math.max(0, Number(newSub.mrr) || 0),
+      branchesCount: Math.max(1, Number(newSub.branchesCount) || 1),
+      isTrial: newSub.status === 'Trial',
+    };
+    void createSubscription(createPayload, createIdempotencyKey())
+      .then(() => {
+        showToast(`Provisioned new subscription for ${newSub.tenant}`);
+      })
+      .catch((err) => {
+        setSubscribers((prev) => prev.filter((s) => s.id !== newSub.id));
+        toast.error(err instanceof Error ? err.message : 'Failed to provision subscription');
+      });
   }, [showToast]);
 
   const filteredSubscribers = useMemo(() => {
