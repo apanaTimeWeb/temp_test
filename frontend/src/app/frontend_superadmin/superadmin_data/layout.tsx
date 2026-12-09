@@ -111,7 +111,7 @@ export default function SuperadminDataLayout({ children }: { children: ReactNode
                   className={`group relative inline-flex items-center gap-2.5 rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-bold motion-safe:transition-all motion-safe:duration-300 ease-out cursor-pointer select-none active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 ${
                     active
                       ? `${tab.activeStyle}`
-                      : 'border-transparent bg-white/40 dark:bg-slate-900/40 text-slate-600 dark:text-slate-400 hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:border-slate-300 dark:hover:border-slate-700/60 shadow-xs'
+                      : 'border-transparent bg-white/40 dark:bg-slate-900/40 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:border-slate-300 dark:hover:border-slate-700/60 shadow-xs'
                   }`}
                   data-testid={`superadmin_data-secondary-link-${tab.key}`}
                 >

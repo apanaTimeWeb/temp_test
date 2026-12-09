@@ -104,7 +104,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
                 onSearchChange(e.target.value);
                 onPageChange(0);
               }}
-              className="pl-8 pr-3 py-1.5 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 w-48 sm:w-56"
+              className="pl-8 pr-3 py-1.5 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 w-48 sm:w-56"
             />
           </div>
 

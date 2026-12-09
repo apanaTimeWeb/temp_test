@@ -209,7 +209,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
                   {...register('role')}
                   data-testid="superadmin-users-users-superadmin-user-role-5"
                 >
-                  {SUPERADMIN_USERS_ROLE_OPTIONS.map((option) => <option key={option.value} value={option.value} className="bg-white dark:bg-slate-900 text-slate-100">{t(option.labelKey)}</option>)}
+                  {SUPERADMIN_USERS_ROLE_OPTIONS.map((option) => <option key={option.value} value={option.value} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">{t(option.labelKey)}</option>)}
                 </select>
                 {errors.role?.message && <p id="superadmin-user-role-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">{translateValidationMessage(errors.role.message)}</p>}
               </div>

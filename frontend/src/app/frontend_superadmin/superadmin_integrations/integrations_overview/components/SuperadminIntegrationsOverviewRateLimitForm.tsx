@@ -84,7 +84,7 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
               max={10000}
               value={rpm}
               onChange={(e) => setRpm(Number(e.target.value))}
-              className="w-full font-mono rounded-lg border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-xs text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+              className="w-full font-mono rounded-lg border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
             />
             <span className="text-[10px] text-slate-600 dark:text-slate-400 block">
               Global limit per tenant or developer token
@@ -99,7 +99,7 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
               max={1000000}
               value={dailyQuota}
               onChange={(e) => setDailyQuota(Number(e.target.value))}
-              className="w-full font-mono rounded-lg border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-xs text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+              className="w-full font-mono rounded-lg border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
             />
             <span className="text-[10px] text-slate-600 dark:text-slate-400 block">
               24-hour rolling window quota cap
@@ -114,7 +114,7 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
               max={500}
               value={burstLimit}
               onChange={(e) => setBurstLimit(Number(e.target.value))}
-              className="w-full font-mono rounded-lg border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-xs text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+              className="w-full font-mono rounded-lg border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
             />
             <span className="text-[10px] text-slate-600 dark:text-slate-400 block">
               Token bucket buffer for concurrent spikes
@@ -146,7 +146,7 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
               value={newGlobalIp}
               onChange={(e) => setNewGlobalIp(e.target.value)}
               placeholder="e.g. 10.0.0.0/16 or 203.0.113.195/32"
-              className="flex-1 font-mono rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-xs text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+              className="flex-1 font-mono rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
             />
             <button
               type="button"

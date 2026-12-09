@@ -57,7 +57,7 @@ export const SuperadminIntegrationsOverviewGatewayGrid: React.FC<
                 className={`px-3 py-1.5 text-xs font-semibold rounded-xl motion-safe:transition-all cursor-pointer select-none whitespace-nowrap ${
                   isSelected
                     ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold shadow-md shadow-indigo-500/25'
-                    : 'bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-100'
+                    : 'bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:text-slate-100'
                 }`}
               >
                 {cat.label}

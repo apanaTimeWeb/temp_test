@@ -36,16 +36,16 @@ export function SuperadminCommunicationNotificationCenterComposeChannelSelector(
             onChange={(e) => onCategoryChange(e.target.value as NotificationCategory)}
             className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 cursor-pointer shadow-inner"
           >
-            <option value="ADMIN_INVITATION" className="bg-white dark:bg-slate-900 text-slate-100">Admin Invitations</option>
-            <option value="WELCOME_MESSAGE" className="bg-white dark:bg-slate-900 text-slate-100">Welcome Message</option>
-            <option value="SUBSCRIPTION_EXPIRY_REMINDER" className="bg-white dark:bg-slate-900 text-slate-100">Subscription Expiry Reminder</option>
-            <option value="PAYMENT_REMINDER" className="bg-white dark:bg-slate-900 text-slate-100">Payment Reminder</option>
-            <option value="FAILED_PAYMENT_NOTIFICATION" className="bg-white dark:bg-slate-900 text-slate-100">Failed Payment Notification</option>
-            <option value="BRANCH_CREATION_CONFIRMATION" className="bg-white dark:bg-slate-900 text-slate-100">Branch Creation Confirmation</option>
-            <option value="MAINTENANCE_ALERT" className="bg-white dark:bg-slate-900 text-slate-100">Maintenance Alert</option>
-            <option value="SYSTEM_OUTAGE_NOTIFICATION" className="bg-white dark:bg-slate-900 text-slate-100">System Outage Notification</option>
-            <option value="SECURITY_ALERT" className="bg-white dark:bg-slate-900 text-slate-100">Security Alert</option>
-            <option value="PRODUCT_ANNOUNCEMENT" className="bg-white dark:bg-slate-900 text-slate-100">Product Announcements</option>
+            <option value="ADMIN_INVITATION" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Admin Invitations</option>
+            <option value="WELCOME_MESSAGE" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Welcome Message</option>
+            <option value="SUBSCRIPTION_EXPIRY_REMINDER" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Subscription Expiry Reminder</option>
+            <option value="PAYMENT_REMINDER" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Payment Reminder</option>
+            <option value="FAILED_PAYMENT_NOTIFICATION" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Failed Payment Notification</option>
+            <option value="BRANCH_CREATION_CONFIRMATION" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Branch Creation Confirmation</option>
+            <option value="MAINTENANCE_ALERT" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Maintenance Alert</option>
+            <option value="SYSTEM_OUTAGE_NOTIFICATION" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">System Outage Notification</option>
+            <option value="SECURITY_ALERT" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Security Alert</option>
+            <option value="PRODUCT_ANNOUNCEMENT" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Product Announcements</option>
           </select>
         </div>
 
@@ -55,10 +55,10 @@ export function SuperadminCommunicationNotificationCenterComposeChannelSelector(
             {...register('priority')}
             className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 cursor-pointer shadow-inner"
           >
-            <option value="NORMAL" className="bg-white dark:bg-slate-900 text-slate-100">Normal Priority</option>
-            <option value="HIGH" className="bg-white dark:bg-slate-900 text-slate-100">High Priority</option>
-            <option value="URGENT" className="bg-white dark:bg-slate-900 text-slate-100">Urgent (Immediate Push)</option>
-            <option value="LOW" className="bg-white dark:bg-slate-900 text-slate-100">Low Priority</option>
+            <option value="NORMAL" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Normal Priority</option>
+            <option value="HIGH" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">High Priority</option>
+            <option value="URGENT" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Urgent (Immediate Push)</option>
+            <option value="LOW" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Low Priority</option>
           </select>
         </div>
       </div>

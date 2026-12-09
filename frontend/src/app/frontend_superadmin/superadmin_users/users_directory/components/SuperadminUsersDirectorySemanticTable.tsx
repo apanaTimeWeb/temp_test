@@ -49,7 +49,7 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
             value={filterText}
             onChange={(event) => { setFilterText(event.currentTarget.value); setPage(0); }}
             placeholder={tCopy('COPY.TABLE_FILTER_ROWS')}
-            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 pl-9 pr-8 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 pl-9 pr-8 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             data-testid="superadmin-users-users-semantic-table-field-1"
           />
           {filterText && (

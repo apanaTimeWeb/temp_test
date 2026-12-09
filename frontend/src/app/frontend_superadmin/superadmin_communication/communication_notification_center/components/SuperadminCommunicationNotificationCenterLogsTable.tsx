@@ -102,12 +102,12 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
             onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
             className="px-3 py-2 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 cursor-pointer shadow-inner"
           >
-            <option value="ALL" className="bg-white dark:bg-slate-900 text-slate-100">All Statuses</option>
-            <option value="DELIVERED" className="bg-white dark:bg-slate-900 text-slate-100">Delivered</option>
-            <option value="SENT" className="bg-white dark:bg-slate-900 text-slate-100">Sent</option>
-            <option value="PENDING" className="bg-white dark:bg-slate-900 text-slate-100">Pending</option>
-            <option value="FAILED" className="bg-white dark:bg-slate-900 text-slate-100">Failed</option>
-            <option value="BOUNCED" className="bg-white dark:bg-slate-900 text-slate-100">Bounced</option>
+            <option value="ALL" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">All Statuses</option>
+            <option value="DELIVERED" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Delivered</option>
+            <option value="SENT" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Sent</option>
+            <option value="PENDING" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Pending</option>
+            <option value="FAILED" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Failed</option>
+            <option value="BOUNCED" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Bounced</option>
           </select>
 
           <select
@@ -115,10 +115,10 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
             onChange={(e) => { setChannelFilter(e.target.value); setPage(0); }}
             className="px-3 py-2 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 cursor-pointer shadow-inner"
           >
-            <option value="ALL" className="bg-white dark:bg-slate-900 text-slate-100">All Channels</option>
-            <option value="EMAIL" className="bg-white dark:bg-slate-900 text-slate-100">Email</option>
-            <option value="SMS" className="bg-white dark:bg-slate-900 text-slate-100">SMS</option>
-            <option value="WHATSAPP" className="bg-white dark:bg-slate-900 text-slate-100">WhatsApp</option>
+            <option value="ALL" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">All Channels</option>
+            <option value="EMAIL" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Email</option>
+            <option value="SMS" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">SMS</option>
+            <option value="WHATSAPP" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">WhatsApp</option>
           </select>
         </div>
       </div>

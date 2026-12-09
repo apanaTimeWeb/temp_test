@@ -102,10 +102,10 @@ export function SuperadminCommunicationNotificationCenterOverviewFilters({
           onChange={(e) => setChannelFilter(e.target.value as never)}
           className="px-3 py-1.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 cursor-pointer shadow-inner"
         >
-          <option value="ALL" className="bg-white dark:bg-slate-900 text-slate-100">All Channels (Email, SMS, WhatsApp)</option>
-          <option value="EMAIL" className="bg-white dark:bg-slate-900 text-slate-100">Email Only</option>
-          <option value="SMS" className="bg-white dark:bg-slate-900 text-slate-100">SMS Only</option>
-          <option value="WHATSAPP" className="bg-white dark:bg-slate-900 text-slate-100">WhatsApp Only</option>
+          <option value="ALL" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">All Channels (Email, SMS, WhatsApp)</option>
+          <option value="EMAIL" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Email Only</option>
+          <option value="SMS" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">SMS Only</option>
+          <option value="WHATSAPP" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">WhatsApp Only</option>
         </select>
 
         <select
@@ -113,12 +113,12 @@ export function SuperadminCommunicationNotificationCenterOverviewFilters({
           onChange={(e) => setStatusFilter(e.target.value as never)}
           className="px-3 py-1.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 cursor-pointer shadow-inner"
         >
-          <option value="ALL" className="bg-white dark:bg-slate-900 text-slate-100">All Statuses</option>
-          <option value="DELIVERED" className="bg-white dark:bg-slate-900 text-slate-100">Delivered</option>
-          <option value="SENT" className="bg-white dark:bg-slate-900 text-slate-100">Sent / In-Transit</option>
-          <option value="PENDING" className="bg-white dark:bg-slate-900 text-slate-100">Pending in Queue</option>
-          <option value="FAILED" className="bg-white dark:bg-slate-900 text-slate-100">Failed</option>
-          <option value="BOUNCED" className="bg-white dark:bg-slate-900 text-slate-100">Bounced</option>
+          <option value="ALL" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">All Statuses</option>
+          <option value="DELIVERED" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Delivered</option>
+          <option value="SENT" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Sent / In-Transit</option>
+          <option value="PENDING" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Pending in Queue</option>
+          <option value="FAILED" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Failed</option>
+          <option value="BOUNCED" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Bounced</option>
         </select>
 
         {isFilterActive && (

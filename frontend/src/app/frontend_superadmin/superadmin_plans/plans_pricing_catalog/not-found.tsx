@@ -11,7 +11,7 @@ import { SearchX, ArrowLeft } from 'lucide-react';
 export default function SuperadminModuleNotFound() {
   const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
   return (
-    <section className="mx-auto w-full max-w-3xl rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0c0f28]/95 p-6 sm:p-8 shadow-xl backdrop-blur-md text-slate-100" role="status">
+    <section className="mx-auto w-full max-w-3xl rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0c0f28]/95 p-6 sm:p-8 shadow-xl backdrop-blur-md text-slate-900 dark:text-slate-100" role="status">
       <div className="flex items-center gap-3 mb-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-400">
           <SearchX className="h-5 w-5" />

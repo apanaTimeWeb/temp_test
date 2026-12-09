@@ -73,7 +73,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
         <div className="flex items-center justify-between pb-3 border-b border-indigo-500/20">
           <div className="flex items-center gap-2">
             <PlusCircle size={20} className="text-indigo-600 dark:text-indigo-400" />
-            <h2 className="text-base sm:text-lg font-bold text-slate-100">Provision SaaS Subscription</h2>
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">Provision SaaS Subscription</h2>
           </div>
           <button type="button" onClick={onClose} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1">
             <X size={18} />
@@ -91,7 +91,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
               placeholder="e.g. Apex Central Library"
               value={tenantName}
               onChange={(e) => setTenantName(e.target.value)}
-              className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-100 focus:border-indigo-500"
+              className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-indigo-500"
             />
           </div>
 
@@ -105,7 +105,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
               placeholder="e.g. billing@apexlib.org"
               value={adminEmail}
               onChange={(e) => setAdminEmail(e.target.value)}
-              className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-100 focus:border-indigo-500"
+              className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-indigo-500"
             />
           </div>
 
@@ -121,7 +121,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
                   if (e.target.value === 'Professional') { setCustomPrice(2999); setBranchesCount(3); }
                   if (e.target.value === 'Enterprise') { setCustomPrice(4999); setBranchesCount(10); }
                 }}
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-slate-100"
+                className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-slate-900 dark:text-slate-100"
               >
                 <option value="Free Tier">Free Community Tier (₹0/mo)</option>
                 <option value="Starter">Starter (1 Branch · ₹999/mo)</option>
@@ -136,7 +136,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
                 min={1}
                 value={branchesCount}
                 onChange={(e) => setBranchesCount(Number(e.target.value))}
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-100"
+                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-900 dark:text-slate-100"
               />
             </div>
           </div>
@@ -147,7 +147,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
               <select
                 value={cycle}
                 onChange={(e) => setCycle(e.target.value as 'Monthly' | 'Yearly')}
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-slate-100"
+                className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-2 text-slate-900 dark:text-slate-100"
               >
                 <option value="Monthly">Monthly</option>
                 <option value="Yearly">Yearly (Save ~17%)</option>
@@ -160,7 +160,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
                 min={0}
                 value={customPrice}
                 onChange={(e) => setCustomPrice(Number(e.target.value))}
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-100"
+                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-900 dark:text-slate-100"
               />
             </div>
           </div>
@@ -173,7 +173,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
                 placeholder="e.g. LAUNCH50"
                 value={couponCode}
                 onChange={(e) => setCouponCode(e.target.value)}
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-100 uppercase"
+                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-900 dark:text-slate-100 uppercase"
               />
             </div>
             <div className="flex items-center pt-5">

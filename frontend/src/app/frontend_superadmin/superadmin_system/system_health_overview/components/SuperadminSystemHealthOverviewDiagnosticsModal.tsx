@@ -107,7 +107,7 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({ isOpen,
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in motion-safe:duration-200">
-      <div className="relative w-full max-w-2xl rounded-2xl border border-emerald-500/30 bg-white dark:bg-[#0c1022] p-6 shadow-2xl text-slate-100 flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-2xl rounded-2xl border border-emerald-500/30 bg-white dark:bg-[#0c1022] p-6 shadow-2xl text-slate-900 dark:text-slate-100 flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border/80">
           <div className="flex items-center gap-3">

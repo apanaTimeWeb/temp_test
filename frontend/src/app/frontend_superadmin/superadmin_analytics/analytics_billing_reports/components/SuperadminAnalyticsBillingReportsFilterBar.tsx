@@ -47,7 +47,7 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
             placeholder="Search by invoice number, library, transaction ID..."
             value={searchInput}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full pl-9 pr-8 py-2 rounded-xl border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/40"
+            className="w-full pl-9 pr-8 py-2 rounded-xl border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/40"
             aria-label="Search billing invoices"
           />
           {searchInput && (

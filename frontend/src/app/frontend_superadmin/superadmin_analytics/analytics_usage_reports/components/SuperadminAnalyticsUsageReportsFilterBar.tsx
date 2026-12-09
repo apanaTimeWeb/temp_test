@@ -59,7 +59,7 @@ export function SuperadminAnalyticsUsageReportsFilterBar({
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search by library, branch, admin name, code..."
             data-testid="usage-search-input"
-            className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400/40 motion-safe:transition-all"
+            className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400/40 motion-safe:transition-all"
           />
           {searchInput && (
             <button

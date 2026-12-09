@@ -79,7 +79,7 @@ export function SuperadminCommunicationNotificationCenterComposeScopeSelector({
           >
             <option value="" className="bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400">Choose a library account…</option>
             {accounts?.map((acc) => (
-              <option key={acc.id} value={acc.id} className="bg-white dark:bg-slate-900 text-slate-100">
+              <option key={acc.id} value={acc.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
                 {acc.name} ({acc.code}) — {acc.planName}
               </option>
             ))}

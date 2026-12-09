@@ -96,8 +96,8 @@ export const SuperadminIntegrationsOverviewGatewayConfigModal: React.FC<
                 onChange={(e) => setEnvironment(e.target.value as IntegrationEnvironment)}
                 className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
               >
-                <option value="Production" className="bg-white dark:bg-slate-900 text-slate-100">Production (Live)</option>
-                <option value="Sandbox" className="bg-white dark:bg-slate-900 text-slate-100">Sandbox (Test Mode)</option>
+                <option value="Production" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Production (Live)</option>
+                <option value="Sandbox" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Sandbox (Test Mode)</option>
               </select>
             </div>
 
@@ -108,8 +108,8 @@ export const SuperadminIntegrationsOverviewGatewayConfigModal: React.FC<
                 onChange={(e) => setIsEnabled(e.target.value === 'enabled')}
                 className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
               >
-                <option value="enabled" className="bg-white dark:bg-slate-900 text-slate-100">Active / Enabled</option>
-                <option value="disabled" className="bg-white dark:bg-slate-900 text-slate-100">Inactive / Disabled</option>
+                <option value="enabled" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Active / Enabled</option>
+                <option value="disabled" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Inactive / Disabled</option>
               </select>
             </div>
           </div>

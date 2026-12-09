@@ -71,9 +71,9 @@ export const SuperadminIntegrationsOverviewLogsPanel: React.FC<
             onChange={(e) => { setFilterProvider(e.target.value); setPage(0); }}
             className="rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-1.5 text-xs text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
           >
-            <option value="all" className="bg-white dark:bg-slate-900 text-slate-100">All Providers</option>
+            <option value="all" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">All Providers</option>
             {providersList.map((p) => (
-              <option key={p} value={p} className="bg-white dark:bg-slate-900 text-slate-100">
+              <option key={p} value={p} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
                 {p}
               </option>
             ))}

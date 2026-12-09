@@ -162,7 +162,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
                 max={60}
                 value={resetTokenExpiryMins}
                 onChange={(e) => setResetTokenExpiryMins(Number(e.target.value))}
-                className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/85 px-3 py-2 text-xs text-slate-100 focus:border-indigo-400 focus:outline-none"
+                className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/85 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-400 focus:outline-none"
               />
               <p className="text-[11px] text-slate-600 dark:text-slate-400">Single-use cryptographically sealed tokens (15 mins)</p>
             </div>

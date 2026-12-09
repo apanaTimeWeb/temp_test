@@ -66,7 +66,7 @@ export default function SuperadminSecurityPasswordStrengthEvaluator() {
             value={testPassword}
             onChange={(e) => setTestPassword(e.target.value)}
             placeholder="Type a password to test policy compliance & entropy..."
-            className="w-full pr-10 pl-4 py-2.5 text-sm rounded-xl bg-white dark:bg-[#07091a]/85 border border-indigo-500/30 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 shadow-inner"
+            className="w-full pr-10 pl-4 py-2.5 text-sm rounded-xl bg-white dark:bg-[#07091a]/85 border border-indigo-500/30 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 shadow-inner"
             data-testid="superadmin-password-test-evaluator-input"
           />
           <button

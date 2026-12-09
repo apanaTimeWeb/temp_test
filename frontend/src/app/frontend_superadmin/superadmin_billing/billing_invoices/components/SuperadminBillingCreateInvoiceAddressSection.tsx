@@ -40,7 +40,7 @@ export default function SuperadminBillingCreateInvoiceAddressSection({
             placeholder="e.g. Apex Knowledge Systems Pvt Ltd"
             value={legalName}
             onChange={(e) => setLegalName(e.target.value)}
-            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-100 focus:border-indigo-500"
+            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-indigo-500"
           />
         </div>
         <div>
@@ -51,7 +51,7 @@ export default function SuperadminBillingCreateInvoiceAddressSection({
             maxLength={15}
             value={gst}
             onChange={(e) => setGst(e.target.value.toUpperCase())}
-            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-100 uppercase font-mono focus:border-indigo-500"
+            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-900 dark:text-slate-100 uppercase font-mono focus:border-indigo-500"
           />
         </div>
       </div>
@@ -65,7 +65,7 @@ export default function SuperadminBillingCreateInvoiceAddressSection({
             placeholder="e.g. Plot 15, Knowledge Park"
             value={billingAddress}
             onChange={(e) => setBillingAddress(e.target.value)}
-            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-100 focus:border-indigo-500"
+            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-indigo-500"
           />
         </div>
         <div>
@@ -75,7 +75,7 @@ export default function SuperadminBillingCreateInvoiceAddressSection({
             placeholder="e.g. Lucknow, Uttar Pradesh - 226001"
             value={cityStatePin}
             onChange={(e) => setCityStatePin(e.target.value)}
-            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-100 focus:border-indigo-500"
+            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-indigo-500"
           />
         </div>
       </div>
@@ -89,7 +89,7 @@ export default function SuperadminBillingCreateInvoiceAddressSection({
             placeholder="e.g. accounts@library.org"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-100 focus:border-indigo-500"
+            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-indigo-500"
           />
         </div>
         <div>
@@ -99,7 +99,7 @@ export default function SuperadminBillingCreateInvoiceAddressSection({
             placeholder="e.g. +91 98765 43210"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-100 focus:border-indigo-500"
+            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-slate-900 dark:text-slate-100 focus:border-indigo-500"
           />
         </div>
       </div>

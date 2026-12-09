@@ -149,7 +149,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
                 if (e.target.value === 'Professional') setCustomPrice(2999);
                 if (e.target.value === 'Enterprise') setCustomPrice(4999);
               }}
-              className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-slate-100"
+              className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-slate-900 dark:text-slate-100"
             >
               <option value="Free Tier">Free Community Tier (₹0/mo)</option>
               <option value="Starter">Starter Plan (1 Branch · ₹999/mo)</option>
@@ -167,7 +167,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as SuperadminSubscriptionPaymentStatus)}
-              className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-slate-100"
+              className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-slate-900 dark:text-slate-100"
             >
               <option value="Active">Active (Operational & Billed)</option>
               <option value="Trial">Trial Account</option>
@@ -192,7 +192,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
                 type="date"
                 value={renewalDate}
                 onChange={(e) => setRenewalDate(e.target.value)}
-                className="flex-1 rounded-xl border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 px-2.5 py-1 text-slate-100 text-xs"
+                className="flex-1 rounded-xl border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 px-2.5 py-1 text-slate-900 dark:text-slate-100 text-xs"
               />
               <div className="flex items-center gap-1">
                 {[15, 30, 90].map((d) => (
@@ -216,7 +216,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
               <select
                 value={cycle}
                 onChange={(e) => setCycle(e.target.value as 'Monthly' | 'Yearly')}
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-slate-100"
+                className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-slate-900 dark:text-slate-100"
               >
                 <option value="Monthly">Monthly Recurring</option>
                 <option value="Yearly">Yearly (Annual Pre-paid)</option>
@@ -226,7 +226,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Custom Price (₹/mo)</label>
               <input type="number" min={0} value={customPrice}
                 onChange={(e) => setCustomPrice(Number(e.target.value))}
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-slate-100 font-mono"
+                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-slate-900 dark:text-slate-100 font-mono"
               />
             </div>
           </div>
@@ -235,11 +235,11 @@ export default function SuperadminSubscriptionsOverviewActionModal({
           <div className="grid grid-cols-2 gap-2.5">
             <div>
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Grace Period (Days)</label>
-              <input type="number" min={0} max={60} value={gracePeriodDays} onChange={(e) => setGracePeriodDays(Number(e.target.value))} className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-slate-100" />
+              <input type="number" min={0} max={60} value={gracePeriodDays} onChange={(e) => setGracePeriodDays(Number(e.target.value))} className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-slate-900 dark:text-slate-100" />
             </div>
             <div>
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Coupon Discount (%)</label>
-              <input type="number" min={0} max={100} value={discountPercent} onChange={(e) => setDiscountPercent(Number(e.target.value))} className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-slate-100" />
+              <input type="number" min={0} max={100} value={discountPercent} onChange={(e) => setDiscountPercent(Number(e.target.value))} className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-slate-900 dark:text-slate-100" />
             </div>
           </div>
 
@@ -247,7 +247,7 @@ export default function SuperadminSubscriptionsOverviewActionModal({
           <label className="flex items-center gap-2 p-2 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-border/40 cursor-pointer">
             <input type="checkbox" checked={autoRenewal} onChange={(e) => setAutoRenewal(e.target.checked)} className="rounded text-indigo-600 h-4 w-4" />
             <div>
-              <span className="font-semibold text-slate-100">Enable Auto-Renewal</span>
+              <span className="font-semibold text-slate-900 dark:text-slate-100">Enable Auto-Renewal</span>
               <p className="text-[10px] text-slate-600 dark:text-slate-400">Automatically charges saved payment method on renewal date</p>
             </div>
           </label>

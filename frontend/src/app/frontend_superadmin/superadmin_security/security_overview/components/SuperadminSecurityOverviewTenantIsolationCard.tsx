@@ -107,7 +107,7 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
             <select
               value={sourceTenant}
               onChange={(e) => setSourceTenant(e.target.value)}
-              className="w-full rounded-xl border border-indigo-500/30 bg-white dark:bg-[#080b1e] px-3 py-2 text-slate-100 font-mono focus:outline-none focus:border-indigo-400"
+              className="w-full rounded-xl border border-indigo-500/30 bg-white dark:bg-[#080b1e] px-3 py-2 text-slate-900 dark:text-slate-100 font-mono focus:outline-none focus:border-indigo-400"
             >
               <option value="TENANT_001">TENANT_001 (Library A - Central)</option>
               <option value="TENANT_002">TENANT_002 (Library B - Metro)</option>
@@ -120,7 +120,7 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
             <select
               value={targetTenant}
               onChange={(e) => setTargetTenant(e.target.value)}
-              className="w-full rounded-xl border border-indigo-500/30 bg-white dark:bg-[#080b1e] px-3 py-2 text-slate-100 font-mono focus:outline-none focus:border-indigo-400"
+              className="w-full rounded-xl border border-indigo-500/30 bg-white dark:bg-[#080b1e] px-3 py-2 text-slate-900 dark:text-slate-100 font-mono focus:outline-none focus:border-indigo-400"
             >
               <option value="TENANT_002">TENANT_002 (Library B - Metro)</option>
               <option value="TENANT_001">TENANT_001 (Library A - Central)</option>
@@ -133,7 +133,7 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
             <select
               value={probeEndpoint}
               onChange={(e) => setProbeEndpoint(e.target.value)}
-              className="w-full rounded-xl border border-indigo-500/30 bg-white dark:bg-[#080b1e] px-3 py-2 text-slate-100 font-mono focus:outline-none focus:border-indigo-400"
+              className="w-full rounded-xl border border-indigo-500/30 bg-white dark:bg-[#080b1e] px-3 py-2 text-slate-900 dark:text-slate-100 font-mono focus:outline-none focus:border-indigo-400"
             >
               <option value="/api/v1/tenant/members/export">GET /api/v1/tenant/members/export</option>
               <option value="/api/v1/tenant/invoices">GET /api/v1/tenant/invoices</option>

@@ -106,7 +106,7 @@ export default function SuperadminSupportTicketsHeroControls({
             placeholder="Search tickets by ID, subject, tenant, assignee..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-8 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-100 placeholder:text-slate-500 outline-none focus:border-indigo-500 transition-colors"
+            className="w-full pl-9 pr-8 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 outline-none focus:border-indigo-500 transition-colors"
           />
           {searchQuery && (
             <button

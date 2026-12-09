@@ -164,7 +164,7 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
               <select
                 value={impersonateTarget}
                 onChange={(e) => setImpersonateTarget(e.target.value)}
-                className="w-full rounded-xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24] px-2.5 py-1.5 text-xs text-slate-100 font-mono focus:outline-none focus:border-indigo-400"
+                className="w-full rounded-xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24] px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono focus:outline-none focus:border-indigo-400"
               >
                 <option value="admin.delhi@libraryos.com">admin.delhi@libraryos.com (Delhi Branch)</option>
                 <option value="admin.mumbai@libraryos.com">admin.mumbai@libraryos.com (Mumbai Branch)</option>
@@ -211,7 +211,7 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
               value={mandatoryReason}
               onChange={(e) => setMandatoryReason(e.target.value)}
               placeholder="e.g. Investigating membership invoice mismatch ticket #9921"
-              className="w-full rounded-xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24] px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400"
+              className="w-full rounded-xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24] px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400"
             />
           </div>
 

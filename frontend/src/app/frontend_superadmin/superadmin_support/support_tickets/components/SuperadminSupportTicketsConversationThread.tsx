@@ -71,7 +71,7 @@ export default function SuperadminSupportTicketsConversationThread({
                     </span>
                     <span className="text-[10px] text-slate-600 dark:text-slate-400">{msg.timestamp}</span>
                   </div>
-                  <div className={`p-3 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-sm max-w-2xl ${isStaff ? 'bg-white dark:bg-[#082218]/90 border border-emerald-500/30 rounded-tr-xs text-slate-100' : 'bg-white dark:bg-[#0e1538] border border-indigo-500/30 rounded-tl-xs text-slate-800 dark:text-slate-200'}`}>
+                  <div className={`p-3 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-sm max-w-2xl ${isStaff ? 'bg-white dark:bg-[#082218]/90 border border-emerald-500/30 rounded-tr-xs text-slate-900 dark:text-slate-100' : 'bg-white dark:bg-[#0e1538] border border-indigo-500/30 rounded-tl-xs text-slate-800 dark:text-slate-200'}`}>
                     <p className="whitespace-pre-wrap">{msg.text}</p>
                   </div>
                 </div>
@@ -113,7 +113,7 @@ export default function SuperadminSupportTicketsConversationThread({
           </div>
           <span className="text-[11px] text-slate-600 dark:text-slate-400">{isInternalNote ? '🔒 Visible only to platform team' : '✉️ Visible to library admin'}</span>
         </div>
-        <div className={`relative rounded-xl border transition-colors ${isInternalNote ? 'border-amber-500/40 bg-amber-50/20 dark:bg-amber-950/20 text-amber-200' : 'border-indigo-500/30 bg-white dark:bg-[#070b22] text-slate-100'} p-2.5 shadow-inner`}>
+        <div className={`relative rounded-xl border transition-colors ${isInternalNote ? 'border-amber-500/40 bg-amber-50/20 dark:bg-amber-950/20 text-amber-200' : 'border-indigo-500/30 bg-white dark:bg-[#070b22] text-slate-900 dark:text-slate-100'} p-2.5 shadow-inner`}>
           <label htmlFor="superadmin-support-ticket-reply-text" className="sr-only">{isInternalNote ? t('COPY.INTERNAL_NOTE_TEXT') : t('COPY.PUBLIC_REPLY_TEXT')}</label>
           <textarea
             id="superadmin-support-ticket-reply-text"

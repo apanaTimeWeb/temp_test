@@ -133,7 +133,7 @@ export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins
             placeholder="Search flagged IP, attempted email..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-8 py-1.5 text-xs rounded-xl border border-rose-500/30 bg-white dark:bg-[#09030a] text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-rose-400"
+            className="w-full pl-9 pr-8 py-1.5 text-xs rounded-xl border border-rose-500/30 bg-white dark:bg-[#09030a] text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-rose-400"
           />
           {searchQuery && (
             <button

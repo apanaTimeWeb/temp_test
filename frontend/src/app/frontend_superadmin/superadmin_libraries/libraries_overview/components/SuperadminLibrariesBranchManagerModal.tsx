@@ -57,7 +57,7 @@ export default function SuperadminLibrariesBranchManagerModal({
       aria-labelledby="branch-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm animate-in fade-in motion-safe:duration-200"
     >
-      <div className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0a0d22] text-slate-100 shadow-2xl overflow-hidden">
+      <div className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0a0d22] text-slate-900 dark:text-slate-100 shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between p-4 sm:p-5 border-b border-indigo-500/20 bg-gradient-to-r from-indigo-50/60 dark:from-indigo-950/60 via-white dark:via-[#0a0d22] to-slate-50 dark:to-[#0c0f28]">
           <div className="flex items-center gap-3">

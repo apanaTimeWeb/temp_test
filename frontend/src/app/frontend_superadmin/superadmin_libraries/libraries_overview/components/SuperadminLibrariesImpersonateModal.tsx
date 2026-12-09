@@ -99,7 +99,7 @@ export default function SuperadminLibrariesImpersonateModal({
               type="text"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-indigo-500/25 bg-white dark:bg-[#060818] text-slate-100 focus:outline-none focus:border-indigo-400"
+              className="w-full px-3 py-2 rounded-xl border border-indigo-500/25 bg-white dark:bg-[#060818] text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-400"
               required
             />
           </div>
@@ -110,7 +110,7 @@ export default function SuperadminLibrariesImpersonateModal({
               type="text"
               value={ticketRef}
               onChange={(e) => setTicketRef(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-indigo-500/25 bg-white dark:bg-[#060818] text-slate-100 font-mono focus:outline-none focus:border-indigo-400"
+              className="w-full px-3 py-2 rounded-xl border border-indigo-500/25 bg-white dark:bg-[#060818] text-slate-900 dark:text-slate-100 font-mono focus:outline-none focus:border-indigo-400"
               required
             />
           </div>

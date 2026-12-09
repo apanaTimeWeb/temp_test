@@ -48,7 +48,7 @@ export default function SuperadminSubscriptionsOverviewSemanticTable<T extends o
               value={filterText}
               onChange={(event) => { setFilterText(event.currentTarget.value); setPage(0); onPageChange?.(0); }}
               placeholder={tCopy('COPY.TABLE_FILTER_ROWS')}
-              className="h-9 min-w-48 rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 pl-9 pr-8 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="h-9 min-w-48 rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 pl-9 pr-8 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
               data-testid="superadmin-subscriptions-subscriptions-semantic-table-field-1"
             />
             {filterText && (

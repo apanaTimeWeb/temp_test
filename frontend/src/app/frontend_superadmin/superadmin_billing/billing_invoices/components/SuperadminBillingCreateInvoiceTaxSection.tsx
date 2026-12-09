@@ -59,7 +59,7 @@ export default function SuperadminBillingCreateInvoiceTaxSection({
             min={1}
             value={subtotal}
             onChange={(e) => setSubtotal(Number(e.target.value))}
-            className="w-full rounded-xl border border-indigo-500/25 bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-100 font-mono"
+            className="w-full rounded-xl border border-indigo-500/25 bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-900 dark:text-slate-100 font-mono"
           />
         </div>
         <div>
@@ -69,7 +69,7 @@ export default function SuperadminBillingCreateInvoiceTaxSection({
             min={0}
             value={discount}
             onChange={(e) => setDiscount(Number(e.target.value))}
-            className="w-full rounded-xl border border-indigo-500/25 bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-100 font-mono"
+            className="w-full rounded-xl border border-indigo-500/25 bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-900 dark:text-slate-100 font-mono"
           />
         </div>
         <div className="text-right flex flex-col justify-end">

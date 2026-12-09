@@ -72,7 +72,7 @@ export default function SuperadminAuditLogsOverviewSemanticTable<T extends objec
                 setPage(0);
                 onPageChange?.(0);
               }}
-              className="min-w-40 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400"
+              className="min-w-40 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400"
               data-testid="superadmin-audit-logs-audit-logs-semantic-table-field-1"
             />
           </label>
