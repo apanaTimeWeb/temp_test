@@ -74,7 +74,7 @@ export function AdminShiftsManagementPage() {
         await apiFetch<unknown>(`/api/v1/admin/shifts/${encodeURIComponent(shiftId)}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ active: nextActive }),
+          body: JSON.stringify({ status: nextActive ? 'ACTIVE' : 'INACTIVE' }),
         });
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to update shift status');
@@ -116,8 +116,8 @@ export function AdminShiftsManagementPage() {
             startTime: updatedShift.startTime,
             endTime: updatedShift.endTime,
             capacity: updatedShift.capacity,
-            active: updatedShift.active,
-            ...(updatedShift.monthlyPrice !== undefined ? { feeMinor: Math.round(updatedShift.monthlyPrice * 100) } : {}),
+            status: updatedShift.active ? 'ACTIVE' : 'INACTIVE',
+            ...(updatedShift.monthlyPrice !== undefined ? { monthlyFeeMinor: Math.max(0, Math.round(updatedShift.monthlyPrice * 100)) } : {}),
           }),
         });
       } catch (err) {
@@ -137,13 +137,12 @@ export function AdminShiftsManagementPage() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
           body: JSON.stringify({
-            ...(branchId ? { branchId } : {}),
+            ...(branchId && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(branchId) ? { branchId } : {}),
             name: newShift.name,
             startTime: newShift.startTime,
             endTime: newShift.endTime,
             capacity: newShift.capacity,
-            active: newShift.active,
-            ...(newShift.monthlyPrice !== undefined ? { feeMinor: Math.round(newShift.monthlyPrice * 100) } : {}),
+            monthlyFeeMinor: Math.max(0, Math.round((newShift.monthlyPrice ?? 0) * 100)),
           }),
         });
         if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {

@@ -136,6 +136,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
   }, [filteredRecords]);
 
   const handleRegularizeSubmit = useCallback((input: RegularizeAttendanceInput) => {
+    const target = records.find((r) => r.id === input.recordId);
     setRecords((prev) =>
       prev.map((r) =>
         r.id === input.recordId ? { ...r, status: input.newStatus, clockIn: input.clockIn, clockOut: input.clockOut ?? r.clockOut, notes: input.reason } : r
@@ -146,11 +147,17 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
       method: 'POST',
       idempotencyKey,
       headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
-      body: JSON.stringify(input),
+      body: JSON.stringify({
+        branchId: target?.branchId ?? '',
+        staffId: target?.staffId ?? '',
+        attendanceDate: target?.date ?? new Date().toISOString().slice(0, 10),
+        status: input.newStatus,
+        regularizationNote: (input.reason || 'Attendance regularized by Admin').slice(0, 255),
+        ...(target?.totalHours !== null && target?.totalHours !== undefined ? { totalHours: String(target.totalHours) } : {}),
+      }),
     }).catch((err) => {
       toast.error(err instanceof Error ? err.message : 'Failed to regularize attendance');
     });
-    const target = records.find((r) => r.id === input.recordId);
     toast.success(t('TOAST_REGULARIZE_SUCCESS', { name: target?.staffName ?? 'Staff Member' }), { id: 'admin-staff-attendance-regularize' });
     setRegularizingRecord(null);
   }, [records, t]);
