@@ -10,6 +10,7 @@ import {
   markAdminCommunicationNotificationsRead,
 } from '@/app/frontend_admin/admin_communication/communication_notification_center/utils/AdminCommunicationNotificationCenterUtils';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { apiFetch } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   Armchair,
@@ -24,7 +25,7 @@ import {
   Search,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const CATEGORY_ICON_CONFIG = {
   Finance: { box: 'border-success bg-success-bg text-success-text', Icon: IndianRupee },
@@ -54,16 +55,53 @@ export function AdminCommunicationNotificationCenterPage() {
   const [notifs, setNotifs] = useState<AdminCommunicationNotification[]>(() =>
     isDemoMode ? ADMIN_COMMUNICATION_NOTIFICATION_DEMO_DATA : []
   );
-  const { selectedBranch, isAllBranches } = useAdminBranch();
+  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
 
-  if (!isDemoMode) {
-    return (
-      <section className="space-y-3 rounded-2xl border border-warning bg-card p-8 text-text-primary shadow-xl" aria-labelledby="notification-center-title">
-        <h1 id="notification-center-title" className="text-xl font-bold text-text-primary">{t('NOTIFICATION_CENTER_TITLE')}</h1>
-        <p role="status" className="text-warning-text text-sm">{t('NOTIFICATION_CENTER_LIVE_UNAVAILABLE')}</p>
-      </section>
-    );
-  }
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
+    void apiFetch<unknown>(`/api/v1/admin/communication/notifications${qs}`, { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success) return;
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+            ? ((res.data as { items: unknown[] }).items)
+            : [];
+        const mapped: AdminCommunicationNotification[] = rows.map((raw) => {
+          const r = raw as Record<string, unknown>;
+          const catRaw = String(r.category ?? 'Operations');
+          const category =
+            catRaw === 'Finance' || catRaw === 'CRM' || catRaw === 'Operations' || catRaw === 'Attendance'
+              ? catRaw
+              : 'Operations';
+          const prio = String(r.priority ?? 'MEDIUM').toUpperCase();
+          return {
+            id: String(r.id ?? ''),
+            category,
+            icon: String(r.icon ?? 'bell'),
+            titleKey: 'SAMPLE_SUBSCRIPTIONS_EXPIRE_TITLE',
+            descriptionKey: 'SAMPLE_SUBSCRIPTIONS_EXPIRE_DESCRIPTION',
+            timeKey: 'TIME_TWO_HOURS_AGO',
+            titleText: String(r.title ?? 'Notification'),
+            descriptionText: String(r.message ?? ''),
+            timeText: String(r.createdAt ?? '').slice(0, 10) || '—',
+            priority: prio === 'HIGH' || prio === 'URGENT' ? 'High' : 'Medium',
+            link: String(r.actionLink ?? '/admin/admin_dashboard/dashboard_overview'),
+            read: Boolean(r.isRead),
+            branch: r.branchName ? String(r.branchName) : undefined,
+          };
+        });
+        setNotifs(mapped);
+      })
+      .catch(() => {
+        if (active) setNotifs([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode, selectedBranchId]);
 
   const branchFiltered = notifs.filter((n) =>
     isAllBranches || !selectedBranch || !n.branch || n.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) || selectedBranch.name.toLowerCase().includes(n.branch.toLowerCase())
@@ -74,8 +112,8 @@ export function AdminCommunicationNotificationCenterPage() {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase().trim();
     return (
-      t(n.titleKey).toLowerCase().includes(q) ||
-      t(n.descriptionKey).toLowerCase().includes(q) ||
+      (n.titleText ?? t(n.titleKey)).toLowerCase().includes(q) ||
+      (n.descriptionText ?? t(n.descriptionKey)).toLowerCase().includes(q) ||
       (n.branch || '').toLowerCase().includes(q) ||
       n.category.toLowerCase().includes(q)
     );
@@ -220,7 +258,7 @@ export function AdminCommunicationNotificationCenterPage() {
 
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-bold text-text-primary">{t(n.titleKey)}</span>
+                    <span className="text-sm font-bold text-text-primary">{n.titleText ?? t(n.titleKey)}</span>
 
                     <span
                       data-testid={`admin_communication-notification-priority-${n.id}`}
@@ -256,14 +294,14 @@ export function AdminCommunicationNotificationCenterPage() {
                     )}
                   </div>
 
-                  <p className="text-xs text-text-secondary leading-relaxed pr-2">{t(n.descriptionKey)}</p>
+                  <p className="text-xs text-text-secondary leading-relaxed pr-2">{n.descriptionText ?? t(n.descriptionKey)}</p>
                 </div>
               </div>
 
               <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border">
                 <div className="flex items-center gap-1.5 text-xs text-text-secondary">
                   <Clock size={12} className="text-text-secondary" />
-                  <span className="font-mono text-[11px]">{t(n.timeKey)}</span>
+                  <span className="font-mono text-[11px]">{n.timeText ?? t(n.timeKey)}</span>
                 </div>
 
                 <button

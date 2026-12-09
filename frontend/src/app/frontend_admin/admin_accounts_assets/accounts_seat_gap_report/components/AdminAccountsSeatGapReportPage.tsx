@@ -15,6 +15,7 @@ import { buildAdminAccountsSeatGapReportCsv,downloadAdminAccountingCsv } from '@
 import { formatAdminAccountingCurrency } from '@/app/frontend_admin/admin_accounts_assets/accounts_seat_gap_report/utils/AdminAccountsSeatGapReportFormatCurrency';
 import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
 import type { DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
+import { apiFetch } from '@/lib/api';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { TrendingUp } from 'lucide-react';
 import { useLocale,useTranslations } from 'next-intl';
@@ -45,7 +46,8 @@ export function AdminAccountsSeatGapReportPage() {
       : 'all'
   );
   const [search, setSearch] = useState('');
-  const { selectedBranch, isAllBranches } = useAdminBranch();
+  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
+  const [liveRows, setLiveRows] = useState<AdminAccountingSeatGapRow[]>([]);
 
   // Global Time Horizon State
   const [timeRange, setTimeRange] = useState<AdminAccountsSeatGapTimeHorizon>('this_month');
@@ -91,7 +93,42 @@ export function AdminAccountsSeatGapReportPage() {
     router.replace(`${pathname}${params.size ? `?${params.toString()}` : ''}`, { scroll: false });
   };
 
-  const sourceRows = useMemo(() => (isDemoMode ? ADMIN_ACCOUNTING_SEAT_GAP_FIXTURES : []), [isDemoMode]);
+  useEffect(() => {
+    if (isDemoMode) return;
+    let active = true;
+    const qs = selectedBranchId && selectedBranchId !== 'all' ? `?branchId=${encodeURIComponent(selectedBranchId)}` : '';
+    void apiFetch<Record<string, unknown>>(`/api/v1/admin/accounting/reports/seat-gap${qs}`, { method: 'GET' })
+      .then((res) => {
+        if (!active || !res.success || !res.data) return;
+        const rows = Array.isArray(res.data.rows) ? (res.data.rows as Array<Record<string, unknown>>) : [];
+        const mapped: AdminAccountingSeatGapRow[] = rows.map((r) => {
+          const lastOcc = String(r.lastOccupiedDate ?? '').slice(0, 10) || '—';
+          const revLossMinor = Number(r.revenueLossMinor ?? 0);
+          return {
+            seatNo: String(r.seatCode ?? r.seatId ?? '—'),
+            floor: String(r.floorLabel ?? 'Ground Floor'),
+            shift: String(r.shiftName ?? 'Morning') as AdminAccountingSeatGapRow['shift'],
+            lastOccupied: lastOcc,
+            lastOccupiedDate: lastOcc,
+            gapDays: Number(r.gapDays ?? 0),
+            dailyRateMinor: Number(r.estimatedDailyRateMinor ?? 0),
+            revenueLoss: Math.round(revLossMinor / 100),
+            revenueLossMinor: revLossMinor,
+            status: r.status === 'maintenance' ? 'maintenance' : 'vacant',
+            branchName: r.branchName ? String(r.branchName) : undefined,
+          };
+        });
+        setLiveRows(mapped);
+      })
+      .catch(() => {
+        if (active) setLiveRows([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemoMode, selectedBranchId]);
+
+  const sourceRows = useMemo(() => (isDemoMode ? ADMIN_ACCOUNTING_SEAT_GAP_FIXTURES : liveRows), [isDemoMode, liveRows]);
 
   const horizonMultiplier = useMemo(() => {
     switch (timeRange) {
@@ -172,11 +209,6 @@ export function AdminAccountsSeatGapReportPage() {
 
   return (
     <div className="space-y-6">
-      {!isDemoMode && (
-        <p role="status" className="sr-only">
-          {t('LIVE_UNAVAILABLE')}
-        </p>
-      )}
       <div className="flex flex-col gap-2">
         <div className="inline-flex items-center gap-2 self-start rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-text-secondary">
           <TrendingUp className="h-3.5 w-3.5 text-primary" aria-hidden="true" />

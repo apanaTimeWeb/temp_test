@@ -1,22 +1,14 @@
 'use client';
 
 import AdminSettingsBranchesPanel from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesPanel';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Building2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 export default function AdminSettingsBranchesMain() {
   const t = useTranslations('ADMIN_BRANCHES');
-  const isDemoMode = isFrontendDemoModeEnabled();
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
-      {!isDemoMode && (
-        <p className="rounded-xl border border-warning bg-warning-bg p-4 text-sm font-medium text-warning-text" role="status">
-          {t('LIVE_UNAVAILABLE_NOTICE')}
-        </p>
-      )}
-
       <header className="relative flex flex-col gap-3 rounded-2xl border border-border bg-card p-6 shadow-card sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">

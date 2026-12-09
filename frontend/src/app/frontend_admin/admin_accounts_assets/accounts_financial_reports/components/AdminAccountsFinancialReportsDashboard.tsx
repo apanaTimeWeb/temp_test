@@ -6,6 +6,7 @@ import { AdminAccountsFinancialReportsKpiCards } from '@/app/frontend_admin/admi
 import { AdminAccountsFinancialReportsMonthlyChart } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/components/AdminAccountsFinancialReportsMonthlyChart';
 import { ADMIN_ACCOUNTS_FINANCIAL_REPORTS_MONTHLY_FIXTURES } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/config/admin_accounts_financial_reports.demo_data';
 import type { AdminAccountsFinancialReportsDashboardProps } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/types/AdminAccountsFinancialReportsTypes';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
@@ -15,15 +16,18 @@ export function AdminAccountsFinancialReportsDashboard({
   period,
   customStartDate,
   customEndDate,
+  monthlyRows,
+  categories,
 }: AdminAccountsFinancialReportsDashboardProps) {
   const t = useTranslations('ADMIN_ACCOUNTING.FINANCIAL_REPORTS');
+  const sourceMonthly = monthlyRows ?? (isFrontendDemoModeEnabled() ? ADMIN_ACCOUNTS_FINANCIAL_REPORTS_MONTHLY_FIXTURES : []);
   const rows = useMemo(() => {
-    if (period === 'monthly') return ADMIN_ACCOUNTS_FINANCIAL_REPORTS_MONTHLY_FIXTURES;
+    if (period === 'monthly') return sourceMonthly;
     if (period === 'quarterly') {
       const groups = [
-        { month: t('PERIOD_OCT_DEC'), source: ADMIN_ACCOUNTS_FINANCIAL_REPORTS_MONTHLY_FIXTURES.slice(0, 3) },
-        { month: t('PERIOD_JAN_MAR'), source: ADMIN_ACCOUNTS_FINANCIAL_REPORTS_MONTHLY_FIXTURES.slice(3, 6) },
-        { month: t('PERIOD_APR'), source: ADMIN_ACCOUNTS_FINANCIAL_REPORTS_MONTHLY_FIXTURES.slice(6, 7) },
+        { month: t('PERIOD_OCT_DEC'), source: sourceMonthly.slice(0, 3) },
+        { month: t('PERIOD_JAN_MAR'), source: sourceMonthly.slice(3, 6) },
+        { month: t('PERIOD_APR'), source: sourceMonthly.slice(6) },
       ];
       return groups.map((group) => ({
         month: group.month,
@@ -35,19 +39,18 @@ export function AdminAccountsFinancialReportsDashboard({
       const label = customStartDate && customEndDate
         ? `${customStartDate.slice(5)} ~ ${customEndDate.slice(5)}`
         : 'Custom Window';
-      // Represents custom window proportional aggregation
       return [{
         month: label,
-        incomeMinor: Math.round(ADMIN_ACCOUNTS_FINANCIAL_REPORTS_MONTHLY_FIXTURES.reduce((sum, item) => sum + item.incomeMinor, 0) * 0.45),
-        expenseMinor: Math.round(ADMIN_ACCOUNTS_FINANCIAL_REPORTS_MONTHLY_FIXTURES.reduce((sum, item) => sum + item.expenseMinor, 0) * 0.45),
+        incomeMinor: Math.round(sourceMonthly.reduce((sum, item) => sum + item.incomeMinor, 0) * (monthlyRows ? 1 : 0.45)),
+        expenseMinor: Math.round(sourceMonthly.reduce((sum, item) => sum + item.expenseMinor, 0) * (monthlyRows ? 1 : 0.45)),
       }];
     }
     return [{
       month: t('PERIOD_TOTAL'),
-      incomeMinor: ADMIN_ACCOUNTS_FINANCIAL_REPORTS_MONTHLY_FIXTURES.reduce((sum, item) => sum + item.incomeMinor, 0),
-      expenseMinor: ADMIN_ACCOUNTS_FINANCIAL_REPORTS_MONTHLY_FIXTURES.reduce((sum, item) => sum + item.expenseMinor, 0),
+      incomeMinor: sourceMonthly.reduce((sum, item) => sum + item.incomeMinor, 0),
+      expenseMinor: sourceMonthly.reduce((sum, item) => sum + item.expenseMinor, 0),
     }];
-  }, [period, customStartDate, customEndDate, t]);
+  }, [period, customStartDate, customEndDate, monthlyRows, sourceMonthly, t]);
 
   const totalIncomeMinor = rows.reduce((sum, row) => sum + row.incomeMinor, 0);
   const totalExpenseMinor = rows.reduce((sum, row) => sum + row.expenseMinor, 0);
@@ -56,7 +59,7 @@ export function AdminAccountsFinancialReportsDashboard({
     <div className="space-y-6">
       <AdminAccountsFinancialReportsKpiCards totalIncomeMinor={totalIncomeMinor} totalExpenseMinor={totalExpenseMinor} period={period} />
       <AdminAccountsFinancialReportsMonthlyChart rows={rows} period={period} />
-      <AdminAccountsFinancialReportsCategoryBreakdown />
+      <AdminAccountsFinancialReportsCategoryBreakdown categories={categories} />
     </div>
   );
 }

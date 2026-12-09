@@ -24,6 +24,9 @@ export interface AdminCommunicationNotification {
   titleKey: AdminCommunicationNotificationMessageKey;
   descriptionKey: AdminCommunicationNotificationMessageKey;
   timeKey: AdminCommunicationNotificationMessageKey;
+  titleText?: string;
+  descriptionText?: string;
+  timeText?: string;
   priority: AdminCommunicationNotificationPriority;
   link: string;
   read: boolean;

@@ -8,21 +8,30 @@ import type { AdminBranchSortField, AdminSettingsBranchRecord } from '@/app/fron
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { Building2, Search } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function AdminSettingsBranchesPanel() {
-  const [branches, setBranches] = useState<AdminSettingsBranchRecord[]>(() => ADMIN_SETTINGS_BRANCHES_DEMO_DATA);
+  const isDemoMode = isFrontendDemoModeEnabled();
+  const [branches, setBranches] = useState<AdminSettingsBranchRecord[]>(() =>
+    isDemoMode ? ADMIN_SETTINGS_BRANCHES_DEMO_DATA : []
+  );
 
   useEffect(() => {
+    if (isDemoMode) return;
     let active = true;
-    void apiFetch<AdminSettingsBranchRecord[]>('/api/v1/admin/settings/branches', { method: 'GET' }).then((res) => {
-      if (active && res.success && Array.isArray(res.data) && res.data.length > 0) {
-        setBranches(res.data);
-      }
+    void apiFetch<unknown>('/api/v1/admin/settings/branches', { method: 'GET' }).then((res) => {
+      if (!active || !res.success) return;
+      const rows = Array.isArray(res.data)
+        ? res.data
+        : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+          ? ((res.data as { items: unknown[] }).items)
+          : [];
+      setBranches(rows as AdminSettingsBranchRecord[]);
     }).catch(() => undefined);
     return () => { active = false; };
-  }, []);
+  }, [isDemoMode]);
   const [search, setSearch] = useState('');
   const [sortField, setSortField] = useState<AdminBranchSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');

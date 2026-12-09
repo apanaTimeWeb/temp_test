@@ -2,7 +2,7 @@ import { ADMIN_MEMBERS_PLANS_API,ADMIN_PLANS_STATUS_VALUES } from '@/app/fronten
 import type { AdminPlansPlan } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
 import { AdminPlansApiResponseSchema } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
 import { apiFetch } from '@/app/frontend_admin/lib/api';
-import { parseApiResponseData } from '@/lib/apiSchema';
+import { normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
 
 export class AdminPlansApiContractMissingError extends Error {
   constructor() {
@@ -15,7 +15,10 @@ export async function fetchAdminPlans(): Promise<AdminPlansPlan[]> {
   const endpoint = ADMIN_MEMBERS_PLANS_API.LIST;
   if (!endpoint) throw new AdminPlansApiContractMissingError();
 
-  const payload = parseApiResponseData(await apiFetch<unknown>(endpoint), AdminPlansApiResponseSchema);
+  const payload = parseApiResponseData(
+    normalizeArrayEnvelope(await apiFetch<unknown>(endpoint)),
+    AdminPlansApiResponseSchema,
+  );
   return payload.map((plan) => ({
     id: String(plan.id),
     name: plan.name,

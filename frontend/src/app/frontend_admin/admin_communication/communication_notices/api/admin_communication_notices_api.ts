@@ -1,11 +1,11 @@
 import { ADMIN_COMMUNICATION_URLS } from "@/app/frontend_admin/admin_communication/communication_notices/config/admin_communication_notices.url_config";
 import { AdminCommunicationNoticeListSchema } from "@/app/frontend_admin/admin_communication/communication_notices/schemas/AdminCommunicationNoticesSchema";
 import { apiFetch, createIdempotencyKey } from "@/app/frontend_admin/lib/api";
-import { parseApiResponseData } from "@/lib/apiSchema";
+import { parseApiResponseData, normalizeArrayEnvelope } from "@/lib/apiSchema";
 
 export async function fetchAdminCommunicationNotices() {
   const payload = await apiFetch<unknown>(ADMIN_COMMUNICATION_URLS.NOTICES);
-  return parseApiResponseData(payload, AdminCommunicationNoticeListSchema);
+  return parseApiResponseData(normalizeArrayEnvelope(payload), AdminCommunicationNoticeListSchema);
 }
 
 export async function createAdminCommunicationNotice(body: {

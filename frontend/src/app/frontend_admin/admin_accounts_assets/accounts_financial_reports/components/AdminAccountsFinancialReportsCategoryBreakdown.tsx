@@ -2,7 +2,9 @@
 // RESPONSIBILITY: AdminAccountsFinancialReportsCategoryBreakdown component owned by admin_accounting; responsibility folder: admin_accounts_financial_reports.
 
 import { ADMIN_ACCOUNTS_FINANCIAL_REPORTS_CATEGORY_FIXTURES } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/config/admin_accounts_financial_reports.demo_data';
+import type { AdminAccountingFinancialReportCategoryRow } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/types/AdminAccountsFinancialReportsTypes';
 import { formatAdminAccountingCurrency } from '@/app/frontend_admin/admin_accounts_assets/accounts_financial_reports/utils/AdminAccountsFinancialReportsFormatCurrency';
+import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useLocale, useTranslations } from 'next-intl';
 
 const CATEGORY_TRANSLATION_KEY: Record<string, string> = {
@@ -21,16 +23,21 @@ const CATEGORY_BAR_COLORS: Record<string, string> = {
   Miscellaneous: 'bg-success',
 };
 
-export function AdminAccountsFinancialReportsCategoryBreakdown() {
+export function AdminAccountsFinancialReportsCategoryBreakdown({
+  categories,
+}: {
+  categories?: readonly AdminAccountingFinancialReportCategoryRow[];
+}) {
   const locale = useLocale();
   const t = useTranslations('ADMIN_ACCOUNTING.FINANCIAL_REPORTS');
+  const sourceCategories = categories ?? (isFrontendDemoModeEnabled() ? ADMIN_ACCOUNTS_FINANCIAL_REPORTS_CATEGORY_FIXTURES : []);
   return (
     <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card p-6" aria-labelledby="accounting-category-breakdown-title">
       <h2 id="accounting-category-breakdown-title" className="text-badge font-semibold uppercase tracking-[0.08em] text-text-secondary mb-4">
         {t('CATEGORY_BREAKDOWN')}
       </h2>
       <div className="space-y-4">
-        {ADMIN_ACCOUNTS_FINANCIAL_REPORTS_CATEGORY_FIXTURES.map((category) => {
+        {sourceCategories.map((category) => {
           const pct = Math.min(100, Math.max(0, Math.round(category.pct)));
           const barColor = CATEGORY_BAR_COLORS[category.category] ?? 'bg-primary';
           const label = CATEGORY_TRANSLATION_KEY[category.category] ? t(CATEGORY_TRANSLATION_KEY[category.category]) : category.category;

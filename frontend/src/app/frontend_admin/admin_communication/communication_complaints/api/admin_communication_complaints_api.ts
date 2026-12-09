@@ -1,11 +1,11 @@
 import { ADMIN_COMMUNICATION_COMPLAINTS_API } from '@/app/frontend_admin/admin_communication/communication_complaints/config/admin_communication_complaints.url_config';
 import { AdminCommunicationComplaintListSchema } from "@/app/frontend_admin/admin_communication/communication_complaints/schemas/AdminCommunicationComplaintsSchema";
 import { apiFetch, createIdempotencyKey } from "@/app/frontend_admin/lib/api";
-import { parseApiResponseData } from "@/lib/apiSchema";
+import { parseApiResponseData, normalizeArrayEnvelope } from "@/lib/apiSchema";
 
 export async function fetchAdminCommunicationComplaints() {
   const payload = await apiFetch<unknown>(ADMIN_COMMUNICATION_COMPLAINTS_API.COMPLAINTS);
-  return parseApiResponseData(payload, AdminCommunicationComplaintListSchema);
+  return parseApiResponseData(normalizeArrayEnvelope(payload), AdminCommunicationComplaintListSchema);
 }
 
 export async function createAdminCommunicationComplaint(body: {
