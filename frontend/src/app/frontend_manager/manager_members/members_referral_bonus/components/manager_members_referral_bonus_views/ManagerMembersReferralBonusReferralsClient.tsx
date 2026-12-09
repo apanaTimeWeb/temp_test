@@ -221,7 +221,11 @@ export function ManagerMembersReferralBonusReferralsClient() {
         const res = await apiFetch<Record<string, unknown>>('/api/v1/manager/members/referral-bonus', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify(newRow),
+          body: JSON.stringify({
+            referrerMemberId: (newRow as unknown as { referrerMemberId?: string }).referrerMemberId ?? newRow.referrer,
+            referredMemberName: newRow.referred,
+            bonusMinor: Math.max(1, Math.round((Number(newRow.bonus) || 100) * 100)),
+          }),
         });
         if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
           updateRecords((prev) => [{ ...newRow, id: String((res.data as Record<string, unknown>).id) }, ...prev]);

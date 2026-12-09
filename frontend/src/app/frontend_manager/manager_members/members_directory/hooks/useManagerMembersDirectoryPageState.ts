@@ -111,7 +111,6 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
           name: updatedMember.name,
           phone: updatedMember.phone,
           email: updatedMember.email,
-          status: updatedMember.status,
         }),
       });
     } catch (err) {

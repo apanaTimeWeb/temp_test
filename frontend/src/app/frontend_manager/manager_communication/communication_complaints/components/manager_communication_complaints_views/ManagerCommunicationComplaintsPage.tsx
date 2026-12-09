@@ -71,7 +71,7 @@ export default function ManagerCommunicationComplaintsPage({
         void apiFetch<unknown>(`/api/v1/manager/communication/complaints/${encodeURIComponent(complaintId)}/status`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: 'Resolved', resolvedNote }),
+          body: JSON.stringify({ status: 'RESOLVED', resolvedNote }),
         }).catch((err) => {
           toast.error(err instanceof Error ? err.message : 'Failed to update complaint status');
         });
@@ -93,7 +93,7 @@ export default function ManagerCommunicationComplaintsPage({
       void apiFetch<unknown>(`/api/v1/manager/communication/complaints/${encodeURIComponent(cid)}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: newStatus }),
+        body: JSON.stringify({ status: String(newStatus).toUpperCase().replace(/\s+/g, '_') }),
       }).catch((err) => {
         toast.error(err instanceof Error ? err.message : 'Failed to update complaint status');
       });

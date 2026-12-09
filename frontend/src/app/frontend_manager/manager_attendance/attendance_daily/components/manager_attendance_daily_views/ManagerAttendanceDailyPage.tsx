@@ -180,12 +180,12 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
           body: JSON.stringify({
-            date,
-            entries: students.map((s) => ({
+            records: students.map((s) => ({
               memberId: s.id,
-              status: s.status,
-              inTime: s.inTime,
-              outTime: s.outTime,
+              date,
+              status: String(s.status || 'PRESENT').toUpperCase().replace(/\s+/g, '_'),
+              ...(s.inTime ? { inTime: s.inTime } : {}),
+              ...(s.outTime ? { outTime: s.outTime } : {}),
             })),
           }),
         });
