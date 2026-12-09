@@ -161,7 +161,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
             <input maxLength={100}
               type="text"
               {...register('title')}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 shadow-inner"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 shadow-inner"
               placeholder="e.g. Scheduled System Maintenance"
             />
             {errors.title && <p className="text-2xs text-rose-600 dark:text-rose-400 font-semibold">{errors.title.message}</p>}
@@ -173,7 +173,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
             <textarea maxLength={1000}
               rows={4}
               {...register('message')}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 leading-relaxed font-mono shadow-inner"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 leading-relaxed font-mono shadow-inner"
               placeholder="Type message content..."
             />
             {errors.message && <p className="text-2xs text-rose-600 dark:text-rose-400 font-semibold">{errors.message.message}</p>}
@@ -189,7 +189,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
                 type="email"
                 {...register('testRecipient.email')}
                 placeholder="Test email (e.g. admin@test.com)"
-                className="px-3 py-2 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/30 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
+                className="px-3 py-2 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/30 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
               />
               <input
                 type="tel"
@@ -197,7 +197,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
                 inputMode="tel"
                 {...register('testRecipient.phone')}
                 placeholder="Test phone (+919800000000)"
-                className="px-3 py-2 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/30 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
+                className="px-3 py-2 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/30 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
               />
             </div>
           </div>

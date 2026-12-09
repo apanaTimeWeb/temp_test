@@ -46,7 +46,7 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                 aria-disabled="true"
                 aria-label={tCopy("COPY.IP_ADDRESS_TO_BLOCK_SAMPLE_PREVIEW_ONLY")}
                 placeholder={tCopy("COPY.IP_ADDRESS_E_G_192_168_1_1")}
-                className="w-full sm:w-64 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 opacity-60 cursor-not-allowed shadow-inner focus:outline-none"
+                className="w-full sm:w-64 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 opacity-60 cursor-not-allowed shadow-inner focus:outline-none"
                 value={newIp}
                 onChange={(e) => setNewIp(e.target.value)}
                 data-testid="superadmin-security-security-operations-panels-ip-address-to-block-sample-preview-only-1"

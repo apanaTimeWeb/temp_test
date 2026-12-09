@@ -187,7 +187,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
                 aria-label={t('COPY.SEARCH_AUDIT_SAMPLE_BY_TARGET_OR_USER')}
                 type="search"
                 placeholder={t('COPY.SEARCH_SAMPLE_BY_TARGET_OR_USER')}
-                className="sa-input pl-9 pr-8 py-2 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 w-56 sm:w-64"
+                className="sa-input pl-9 pr-8 py-2 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 w-56 sm:w-64"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 data-testid="superadmin-audit-logs-audit-logs-overview-search-audit-sample-by-target-or-user-2"

@@ -41,7 +41,7 @@ export function ManagerMembersEnquiriesToolbar({
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-600 dark:text-indigo-400 pointer-events-none z-10" />
           <input maxLength={100}
             type="text"
-            className="menq-dark-input w-full !pl-10 pr-8 py-2 border rounded-xl text-sm text-slate-100 placeholder:text-slate-400 outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/30 motion-safe:transition-all"
+            className="menq-dark-input w-full !pl-10 pr-8 py-2 border rounded-xl text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/30 motion-safe:transition-all"
             placeholder={tManagerUi('search_by_name_or_phone')}
             aria-label={tManagerUi('search_by_name_or_phone')}
             value={search}

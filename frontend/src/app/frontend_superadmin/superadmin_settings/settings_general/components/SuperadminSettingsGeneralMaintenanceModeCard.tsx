@@ -104,7 +104,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
             rows={3}
             {...register('maintenance.message')}
             placeholder="e.g. System upgrade in progress. LibraryOS services will resume shortly."
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 resize-y"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 resize-y"
             aria-invalid={Boolean(errors.maintenance?.message)}
             aria-describedby={errors.maintenance?.message ? 'settings-maintenance-message-error' : undefined}
             data-testid="settings-maintenance-message-input"
@@ -127,7 +127,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
             type="text"
             placeholder="e.g. 45 Minutes, 2 Hours"
             {...register('maintenance.estimatedDowntime')}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             data-testid="settings-maintenance-downtime-input"
           />
         </div>
@@ -142,7 +142,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
             id="settings-maintenance-bypass-key"
             type="text"
             {...register('maintenance.emergencyBypassKey')}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 font-mono motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 font-mono motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             data-testid="settings-maintenance-bypass-key-input"
           />
         </div>
@@ -158,7 +158,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
             type="text"
             placeholder="103.24.120.0/24, 182.74.88.10/32"
             {...register('maintenance.whitelistedIps')}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 font-mono motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 font-mono motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             data-testid="settings-maintenance-ips-input"
           />
           <span className="text-[11px] text-slate-600 dark:text-slate-400">

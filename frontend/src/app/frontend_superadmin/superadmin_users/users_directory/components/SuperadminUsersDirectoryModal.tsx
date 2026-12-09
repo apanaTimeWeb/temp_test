@@ -158,7 +158,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
                 <input maxLength={30}
                   id="superadmin-user-full-name"
                   autoComplete="name"
-                  className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   aria-invalid={Boolean(errors.name)}
                   aria-describedby={errors.name ? 'superadmin-user-full-name-error' : undefined}
                   {...nameRegister}
@@ -175,7 +175,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
                 <input maxLength={30}
                   id="superadmin-user-username"
                   autoComplete="username"
-                  className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   aria-invalid={Boolean(errors.username)}
                   aria-describedby={errors.username ? 'superadmin-user-username-error' : undefined}
                   {...register('username')}
@@ -190,7 +190,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
                 id="superadmin-user-email"
                 type="email"
                 autoComplete="email"
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 aria-invalid={Boolean(errors.email)}
                 aria-describedby={errors.email ? 'superadmin-user-email-error' : undefined}
                 {...register('email')}
@@ -203,7 +203,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
                 <label htmlFor="superadmin-user-role" className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t("COPY.ROLE_TYPE")}</label>
                 <select
                   id="superadmin-user-role"
-                  className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   aria-invalid={Boolean(errors.role)}
                   aria-describedby={errors.role ? 'superadmin-user-role-error' : undefined}
                   {...register('role')}
@@ -217,7 +217,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
                 <label htmlFor="superadmin-user-branch" className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t("COPY.ASSIGNED_TENANT_BRANCH")}</label>
                 <input maxLength={30}
                   id="superadmin-user-branch"
-                  className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   aria-invalid={Boolean(errors.branch)}
                   aria-describedby={errors.branch ? 'superadmin-user-branch-error' : undefined}
                   {...register('branch')}

@@ -71,7 +71,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
             min={0}
             max={90}
             {...register('subscriptionGrace.defaultTrialDays', { valueAsNumber: true })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             data-testid="settings-sub-trial-days-input"
           />
           <span className="text-[11px] text-slate-600 dark:text-slate-400">
@@ -101,7 +101,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
             min={0}
             max={60}
             {...register('subscriptionGrace.paymentGracePeriodDays', { valueAsNumber: true })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             data-testid="settings-sub-grace-days-input"
           />
           <span className="text-[11px] text-slate-600 dark:text-slate-400">
@@ -131,7 +131,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
             min={1}
             max={30}
             {...register('subscriptionGrace.reminderTriggerDaysBefore', { valueAsNumber: true })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             data-testid="settings-sub-reminder-days-input"
           />
           <span className="text-[11px] text-slate-600 dark:text-slate-400">

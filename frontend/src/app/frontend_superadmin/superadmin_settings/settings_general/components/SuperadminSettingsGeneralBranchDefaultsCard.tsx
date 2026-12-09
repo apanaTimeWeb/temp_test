@@ -38,7 +38,7 @@ export const SuperadminSettingsGeneralBranchDefaultsCard: FC = () => {
             type="number"
             min={10}
             max={50000}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             {...register('branchDefaults.defaultMemberCapacity', { valueAsNumber: true })}
             data-testid="superadmin-settings-branch-capacity-input"
           />
@@ -56,7 +56,7 @@ export const SuperadminSettingsGeneralBranchDefaultsCard: FC = () => {
           <input maxLength={30}
             id="settings-opening-time"
             type="time"
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             {...register('branchDefaults.openingTime')}
             data-testid="superadmin-settings-opening-time-input"
           />
@@ -71,7 +71,7 @@ export const SuperadminSettingsGeneralBranchDefaultsCard: FC = () => {
           <input maxLength={30}
             id="settings-closing-time"
             type="time"
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             {...register('branchDefaults.closingTime')}
             data-testid="superadmin-settings-closing-time-input"
           />
@@ -84,7 +84,7 @@ export const SuperadminSettingsGeneralBranchDefaultsCard: FC = () => {
           </label>
           <select
             id="settings-slot-duration"
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             {...register('branchDefaults.slotDurationMinutes', { valueAsNumber: true })}
             data-testid="superadmin-settings-slot-duration-select"
           >
@@ -106,7 +106,7 @@ export const SuperadminSettingsGeneralBranchDefaultsCard: FC = () => {
             type="number"
             min={0}
             max={120}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             {...register('branchDefaults.checkInGraceMinutes', { valueAsNumber: true })}
             data-testid="superadmin-settings-checkin-grace-input"
           />
@@ -121,7 +121,7 @@ export const SuperadminSettingsGeneralBranchDefaultsCard: FC = () => {
           </label>
           <select
             id="settings-weekend-schedule"
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             {...register('branchDefaults.weekendSchedule')}
             data-testid="superadmin-settings-weekend-schedule-select"
           >

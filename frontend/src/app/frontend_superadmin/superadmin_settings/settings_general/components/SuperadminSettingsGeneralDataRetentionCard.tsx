@@ -80,7 +80,7 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
             min={7}
             max={3650}
             {...register('dataRetention.memberLogsRetentionDays', { valueAsNumber: true })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             data-testid="settings-retention-member-logs-input"
           />
           <span className="text-[11px] text-slate-600 dark:text-slate-400">
@@ -110,7 +110,7 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
             min={1}
             max={10}
             {...register('dataRetention.auditLogsRetentionYears', { valueAsNumber: true })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             data-testid="settings-retention-audit-logs-input"
           />
           <span className="text-[11px] text-slate-600 dark:text-slate-400">
@@ -140,7 +140,7 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
             min={30}
             max={1825}
             {...register('dataRetention.punchLogsRetentionDays', { valueAsNumber: true })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             data-testid="settings-retention-punch-logs-input"
           />
           <span className="text-[11px] text-slate-600 dark:text-slate-400">
@@ -170,7 +170,7 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
             min={1}
             max={90}
             {...register('dataRetention.autoPurgeTrashDays', { valueAsNumber: true })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             data-testid="settings-retention-trash-input"
           />
           <span className="text-[11px] text-slate-600 dark:text-slate-400">
@@ -191,7 +191,7 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
           <select
             id="settings-retention-backup-schedule"
             {...register('dataRetention.autoBackupSchedule')}
-            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             data-testid="settings-retention-backup-schedule-select"
           >
             {BACKUP_SCHEDULE_OPTIONS.map((opt) => (

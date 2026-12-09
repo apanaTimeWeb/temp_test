@@ -56,7 +56,7 @@ export const SuperadminSettingsGeneralSecurityPoliciesCard: FC = () => {
               type="number"
               min={8}
               max={32}
-              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               {...register('securityPolicy.minPasswordLength', { valueAsNumber: true })}
               data-testid="superadmin-settings-min-password-input"
             />
@@ -100,7 +100,7 @@ export const SuperadminSettingsGeneralSecurityPoliciesCard: FC = () => {
             </label>
             <select
               id="settings-password-expiry"
-              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               {...register('securityPolicy.passwordExpiryDays', { valueAsNumber: true })}
               data-testid="superadmin-settings-password-expiry-select"
             >
@@ -128,7 +128,7 @@ export const SuperadminSettingsGeneralSecurityPoliciesCard: FC = () => {
             </label>
             <select
               id="settings-mfa-enforcement"
-              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               {...register('securityPolicy.mfaEnforcement')}
               data-testid="superadmin-settings-mfa-enforcement-select"
             >
@@ -147,7 +147,7 @@ export const SuperadminSettingsGeneralSecurityPoliciesCard: FC = () => {
               </label>
               <select
                 id="settings-session-timeout"
-                className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                 {...register('securityPolicy.sessionTimeoutMinutes', { valueAsNumber: true })}
                 data-testid="superadmin-settings-session-timeout-select"
               >
@@ -165,7 +165,7 @@ export const SuperadminSettingsGeneralSecurityPoliciesCard: FC = () => {
               </label>
               <select
                 id="settings-max-failed-logins"
-                className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                 {...register('securityPolicy.maxFailedLogins', { valueAsNumber: true })}
                 data-testid="superadmin-settings-max-failed-logins-select"
               >

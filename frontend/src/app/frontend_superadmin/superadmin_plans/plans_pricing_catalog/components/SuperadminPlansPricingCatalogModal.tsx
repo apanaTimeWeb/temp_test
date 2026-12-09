@@ -211,7 +211,7 @@ export default function SuperadminPlansPricingCatalogModal({
                 id="subscription-plan-name"
                 type="text"
                 maxLength={60}
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-500"
+                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:border-indigo-500"
                 {...register('name')}
                 data-testid="superadmin-subscriptions-subscriptions-overview-subscription-plan-name-6"
               />
@@ -226,7 +226,7 @@ export default function SuperadminPlansPricingCatalogModal({
                 type="number"
                 min={0.01}
                 step="0.01"
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-100 focus:border-indigo-500"
+                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500"
                 {...register('price', { valueAsNumber: true })}
                 data-testid="superadmin-subscriptions-subscriptions-overview-subscription-plan-price-7"
               />
@@ -244,7 +244,7 @@ export default function SuperadminPlansPricingCatalogModal({
                 type="number"
                 min={0}
                 step="0.01"
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-100 focus:border-indigo-500"
+                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500"
                 {...register('priceHalfYearly', { valueAsNumber: true })}
                 data-testid="superadmin-subscriptions-subscriptions-overview-subscription-plan-price-half-10"
               />
@@ -258,7 +258,7 @@ export default function SuperadminPlansPricingCatalogModal({
                 type="number"
                 min={0}
                 step="0.01"
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-100 focus:border-indigo-500"
+                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500"
                 {...register('priceAnnual', { valueAsNumber: true })}
                 data-testid="superadmin-subscriptions-subscriptions-overview-subscription-plan-price-annual-11"
               />

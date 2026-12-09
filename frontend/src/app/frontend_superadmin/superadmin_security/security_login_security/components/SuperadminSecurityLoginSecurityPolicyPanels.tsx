@@ -70,7 +70,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
               type="number"
               min={3}
               max={15}
-              className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/85 px-3 py-2 text-xs text-slate-100 focus:border-indigo-400 focus:outline-none"
+              className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/85 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-400 focus:outline-none"
               {...loginRegister('maxFailed', { valueAsNumber: true })}
               data-testid="superadmin-login-security-max-failed"
             />
@@ -86,7 +86,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
               type="number"
               min={5}
               max={1440}
-              className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/85 px-3 py-2 text-xs text-slate-100 focus:border-indigo-400 focus:outline-none"
+              className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/85 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-400 focus:outline-none"
               {...loginRegister('lockDuration', { valueAsNumber: true })}
               data-testid="superadmin-login-security-lock-duration"
             />
@@ -141,7 +141,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
                 type="number"
                 min={5}
                 max={480}
-                className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/85 px-3 py-2 text-xs text-slate-100 focus:border-indigo-400 focus:outline-none"
+                className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/85 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-400 focus:outline-none"
                 {...loginRegister('sessionTimeout', { valueAsNumber: true })}
                 data-testid="superadmin-login-security-session-timeout"
               />

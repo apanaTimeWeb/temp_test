@@ -74,7 +74,7 @@ export default function SuperadminPlansPromotionsCreateModal({
                 type="text"
                 autoComplete="off"
                 placeholder={tCopy("COPY.E_G_DIWALI50")}
-                className="w-full uppercase font-mono rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full uppercase font-mono rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 {...register('code')}
                 aria-invalid={Boolean(errors.code)}
                 aria-describedby={errors.code ? 'superadmin-billing-promo-code-error' : undefined}
@@ -92,7 +92,7 @@ export default function SuperadminPlansPromotionsCreateModal({
                   id="superadmin-billing-promo-discount"
                   type="text"
                   placeholder={tCopy("COPY.E_G_20")}
-                  className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   {...register('discount')}
                   aria-invalid={Boolean(errors.discount)}
                   aria-describedby={errors.discount ? 'superadmin-billing-promo-discount-error' : undefined}
@@ -109,7 +109,7 @@ export default function SuperadminPlansPromotionsCreateModal({
                   type="number"
                   min={1}
                   step={1}
-                  className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   {...register('maxUses', { valueAsNumber: true })}
                   aria-invalid={Boolean(errors.maxUses)}
                   aria-describedby={errors.maxUses ? 'superadmin-billing-promo-max-uses-error' : undefined}
@@ -126,7 +126,7 @@ export default function SuperadminPlansPromotionsCreateModal({
               <input maxLength={30}
                 id="superadmin-billing-promo-expiry"
                 type="date"
-                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-xs sm:text-sm text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 {...register('expiry')}
                 aria-invalid={Boolean(errors.expiry)}
                 aria-describedby={errors.expiry ? 'superadmin-billing-promo-expiry-error' : undefined}

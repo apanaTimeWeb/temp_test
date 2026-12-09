@@ -132,7 +132,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
               step={1}
               min={8}
               max={64}
-              className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/85 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none"
+              className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/85 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none"
               {...passwordRegister('length', { valueAsNumber: true })}
               data-testid="superadmin-password-min-length-input"
             />
@@ -152,7 +152,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
               step={1}
               min={30}
               max={365}
-              className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/85 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none"
+              className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/85 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none"
               {...passwordRegister('expiry', { valueAsNumber: true })}
               data-testid="superadmin-password-expiry-days-input"
             />

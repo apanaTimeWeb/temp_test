@@ -16,7 +16,7 @@ export default function SuperadminPlansPricingCatalogModalFeatures({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
         <div>
           <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Backup Policy</label>
-          <select className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-xs text-slate-100 focus:border-indigo-500" {...register('backupPolicy')}>
+          <select className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500" {...register('backupPolicy')}>
             <option value="Daily">Daily Automated Backup</option>
             <option value="Weekly">Weekly Backup</option>
             <option value="Realtime">Real-time Continuous Replication</option>
@@ -24,7 +24,7 @@ export default function SuperadminPlansPricingCatalogModalFeatures({
         </div>
         <div>
           <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Support Level</label>
-          <select className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-xs text-slate-100 focus:border-indigo-500" {...register('supportLevel')}>
+          <select className="w-full rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500" {...register('supportLevel')}>
             <option value="Standard">Standard (Email 24-48h)</option>
             <option value="Priority">Priority (Chat + 12h SLA)</option>
             <option value="Dedicated 24/7">Dedicated 24/7 Account Manager</option>

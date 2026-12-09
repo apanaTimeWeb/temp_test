@@ -119,7 +119,7 @@ export default function SuperadminSupportTicketsConversationThread({
             id="superadmin-support-ticket-reply-text"
             maxLength={5000}
             rows={2}
-            className="w-full bg-transparent text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 outline-none resize-none min-h-[50px] max-h-[75px]"
+            className="w-full bg-transparent text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 outline-none resize-none min-h-[50px] max-h-[75px]"
             placeholder={isInternalNote ? t('COPY.TYPE_PRIVATE_NOTE_PLACEHOLDER') : t('COPY.TYPE_REPLY_TO_TENANT_PLACEHOLDER')}
             value={replyText}
             onChange={(e) => {

@@ -58,7 +58,7 @@ export function ManagerMembersEnquiriesTimeHorizonBar({
                 type="date"
                 value={customStartDate}
                 onChange={(e) => setCustomStartDate(e.target.value)}
-                className="menq-date-input px-2 py-1 border rounded-lg text-xs text-slate-100 outline-none focus:border-indigo-400"
+                className="menq-date-input px-2 py-1 border rounded-lg text-xs text-slate-900 dark:text-slate-100 outline-none focus:border-indigo-400"
               />
             </label>
             <label className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
@@ -67,7 +67,7 @@ export function ManagerMembersEnquiriesTimeHorizonBar({
                 type="date"
                 value={customEndDate}
                 onChange={(e) => setCustomEndDate(e.target.value)}
-                className="menq-date-input px-2 py-1 border rounded-lg text-xs text-slate-100 outline-none focus:border-indigo-400"
+                className="menq-date-input px-2 py-1 border rounded-lg text-xs text-slate-900 dark:text-slate-100 outline-none focus:border-indigo-400"
               />
             </label>
             {(customStartDate || customEndDate) && (

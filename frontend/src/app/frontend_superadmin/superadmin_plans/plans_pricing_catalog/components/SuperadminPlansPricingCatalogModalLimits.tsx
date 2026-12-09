@@ -26,7 +26,7 @@ export default function SuperadminPlansPricingCatalogModalLimits({
               id="subscription-plan-branches"
               type="number"
               min={1}
-              className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-100 focus:border-indigo-500"
+              className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500"
               {...register('branches', { valueAsNumber: true })}
               data-testid="superadmin-subscriptions-subscriptions-overview-subscription-plan-branches-8"
             />
@@ -36,7 +36,7 @@ export default function SuperadminPlansPricingCatalogModalLimits({
             <input maxLength={100}
               type="number"
               min={1}
-              className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-100 focus:border-indigo-500"
+              className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500"
               {...register('adminUsers', { valueAsNumber: true })}
             />
           </div>
@@ -45,7 +45,7 @@ export default function SuperadminPlansPricingCatalogModalLimits({
             <input maxLength={100}
               type="number"
               min={1}
-              className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-100 focus:border-indigo-500"
+              className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500"
               {...register('staffUsers', { valueAsNumber: true })}
             />
           </div>
@@ -57,7 +57,7 @@ export default function SuperadminPlansPricingCatalogModalLimits({
               id="subscription-plan-members"
               type="number"
               min={1}
-              className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-100 focus:border-indigo-500"
+              className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500"
               {...register('members', { valueAsNumber: true })}
               data-testid="superadmin-subscriptions-subscriptions-overview-subscription-plan-members-9"
             />
@@ -72,7 +72,7 @@ export default function SuperadminPlansPricingCatalogModalLimits({
           <input maxLength={100}
             type="text"
             placeholder="e.g. 25 GB"
-            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-100 focus:border-indigo-500"
+            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500"
             {...register('storage')}
           />
         </div>
@@ -81,7 +81,7 @@ export default function SuperadminPlansPricingCatalogModalLimits({
           <input maxLength={100}
             type="number"
             min={0}
-            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-100 focus:border-indigo-500"
+            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500"
             {...register('smsCredits', { valueAsNumber: true })}
           />
         </div>
@@ -90,7 +90,7 @@ export default function SuperadminPlansPricingCatalogModalLimits({
           <input maxLength={100}
             type="number"
             min={0}
-            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-100 focus:border-indigo-500"
+            className="w-full rounded-xl border border-indigo-500/25 bg-white/60 dark:bg-slate-900/60 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-indigo-500"
             {...register('whatsappCredits', { valueAsNumber: true })}
           />
         </div>

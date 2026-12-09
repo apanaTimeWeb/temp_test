@@ -53,7 +53,7 @@ export function SuperadminCommunicationNotificationCenterComposeChannelSelector(
           <label className="text-xs font-bold text-slate-800 dark:text-slate-200">Urgency Priority</label>
           <select
             {...register('priority')}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 cursor-pointer shadow-inner"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 cursor-pointer shadow-inner"
           >
             <option value="NORMAL" className="bg-white dark:bg-slate-900 text-slate-100">Normal Priority</option>
             <option value="HIGH" className="bg-white dark:bg-slate-900 text-slate-100">High Priority</option>
