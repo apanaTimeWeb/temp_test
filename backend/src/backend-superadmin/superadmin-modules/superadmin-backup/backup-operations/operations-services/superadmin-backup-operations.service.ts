@@ -40,4 +40,11 @@ export class SuperadminBackupOperationsService {
     this.repository.save(entry);
     return entry;
   }
+
+  toggleSchedule(actor: { actorId: string; roleId: string; permissions: readonly string[] }, scheduleId: string) {
+    assertSuperadminActor(actor, 'superadmin.backup.trigger', 'BACKUP.OPERATIONS.FORBIDDEN');
+    const cleanId = scheduleId.trim();
+    if (!cleanId) throw new BadRequestException('scheduleId is required');
+    return { scheduleId: cleanId, toggledAt: new Date().toISOString(), actorId: actor.actorId };
+  }
 }

@@ -43,7 +43,7 @@ export class SuperadminBackupOperationsCommandController {
   @ApiOperation({ summary: 'PATCH backup-operations (schedules/:id/toggle)' })
   @Patch('schedules/:id/toggle')
   toggleSchedule(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string) {
-    return { scheduleId: id, toggledAt: new Date().toISOString(), actorId: this.extractActor(req).actorId };
+    return this.service.toggleSchedule(this.extractActor(req), id);
   }
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)

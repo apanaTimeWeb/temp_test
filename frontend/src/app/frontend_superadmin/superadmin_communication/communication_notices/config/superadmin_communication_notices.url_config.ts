@@ -10,8 +10,8 @@ const SUPERADMIN_COMMUNICATION_NOTICES_URLS = {
   PAGE: '/superadmin/superadmin_communication/communication_notices',
   SCREEN: '/superadmin/superadmin_communication/communication_notices',
   SCREENS: { communication_notices: '/superadmin/superadmin_communication/communication_notices' },
-  // API endpoints — preserve the existing backend contract.
-  NOTICES_LIST: '/communication/notices',
+  // API endpoints — canonical backend v1 route.
+  NOTICES_LIST: '/api/v1/superadmin/communication/notices',
 
   // Existing public page routes.
   COMPLAINTS_PAGE: '/superadmin/superadmin_support/support_tickets',

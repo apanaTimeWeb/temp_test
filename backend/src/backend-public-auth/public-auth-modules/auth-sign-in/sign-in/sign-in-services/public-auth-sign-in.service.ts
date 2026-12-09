@@ -79,22 +79,39 @@ export class PublicAuthSignInService {
       email: string;
       role: string;
       ttlHours: number;
+      libraryId?: string;
+      branchId?: string;
+      permissions?: readonly string[];
     },
     jwtSecret?: string,
   ): string {
-    const secret = jwtSecret || 'library-os-local-dev-jwt-secret';
+    const secret = jwtSecret || process.env.JWT_SECRET || 'library-os-local-dev-jwt-secret';
     const nowSec = Math.floor(Date.now() / 1000);
     const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
-    const body = Buffer.from(
-      JSON.stringify({
-        sub: payload.sub,
-        sid: payload.sid,
-        email: payload.email,
-        role: payload.role,
-        iat: nowSec,
-        exp: nowSec + payload.ttlHours * 3600,
-      }),
-    ).toString('base64url');
+    const claims: Record<string, unknown> = {
+      sub: payload.sub,
+      actorId: payload.sub,
+      userId: payload.sub,
+      sid: payload.sid,
+      sessionId: payload.sid,
+      email: payload.email,
+      role: payload.role.toUpperCase(),
+      roles: [payload.role.toUpperCase()],
+      iat: nowSec,
+      exp: nowSec + payload.ttlHours * 3600,
+      expiresAtMs: (nowSec + payload.ttlHours * 3600) * 1000,
+    };
+    if (payload.libraryId) {
+      claims.libraryId = payload.libraryId;
+      claims.gymId = payload.libraryId;
+    }
+    if (payload.branchId) {
+      claims.branchId = payload.branchId;
+    }
+    if (payload.permissions && payload.permissions.length > 0) {
+      claims.permissions = payload.permissions;
+    }
+    const body = Buffer.from(JSON.stringify(claims)).toString('base64url');
     const signature = createHmac('sha256', secret).update(`${header}.${body}`).digest('base64url');
     return `${header}.${body}.${signature}`;
   }
@@ -218,6 +235,11 @@ export class PublicAuthSignInService {
           return null as unknown as ApiSuccess<PublicAuthSignInResponseDto>;
         }
 
+        const authClaims =
+          typeof this.readRepository.findAuthorizationClaimsByUserAndRole === 'function'
+            ? await this.readRepository.findAuthorizationClaimsByUserAndRole(manager, user.id, dto.role)
+            : { permissions: [] };
+
         const rawToken = randomBytes(32).toString('hex');
         const sessionTokenHash = createHash('sha256').update(rawToken).digest('hex');
         const sessionId = randomUUID();
@@ -229,6 +251,9 @@ export class PublicAuthSignInService {
             email: user.email,
             role: dto.role,
             ttlHours: PUBLIC_AUTH_SIGN_IN_SESSION_TTL_HOURS,
+            libraryId: authClaims.libraryId,
+            branchId: authClaims.branchId,
+            permissions: authClaims.permissions,
           },
           this.configService?.get<string>('JWT_SECRET') || this.configService?.get<string>('PUBLIC_AUTH_JWT_SECRET'),
         );

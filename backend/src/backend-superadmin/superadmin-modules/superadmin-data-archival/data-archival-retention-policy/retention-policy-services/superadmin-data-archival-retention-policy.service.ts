@@ -30,4 +30,18 @@ export class SuperadminDataArchivalRetentionPolicyService {
     this.policy = { ...parsed.data, updatedAt: new Date().toISOString() };
     return this.policy;
   }
+
+  unarchiveRecord(actor: { actorId: string; roleId: string; permissions: readonly string[] }, recordId: string) {
+    assertSuperadminActor(actor, 'superadmin.data_archival.manage', 'DATA_ARCHIVAL.FORBIDDEN');
+    const cleanId = recordId.trim();
+    if (!cleanId) throw new BadRequestException('recordId is required');
+    return { recordId: cleanId, status: 'QUEUED_UNARCHIVE', actorId: actor.actorId };
+  }
+
+  legalHoldRecord(actor: { actorId: string; roleId: string; permissions: readonly string[] }, recordId: string) {
+    assertSuperadminActor(actor, 'superadmin.data_archival.manage', 'DATA_ARCHIVAL.FORBIDDEN');
+    const cleanId = recordId.trim();
+    if (!cleanId) throw new BadRequestException('recordId is required');
+    return { recordId: cleanId, legalHold: true, actorId: actor.actorId };
+  }
 }

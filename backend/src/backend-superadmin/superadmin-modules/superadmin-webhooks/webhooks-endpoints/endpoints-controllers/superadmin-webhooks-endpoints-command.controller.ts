@@ -43,6 +43,6 @@ export class SuperadminWebhooksEndpointsCommandController {
   @ApiOperation({ summary: 'POST webhooks-endpoints (:id/ping)' })
   @Post(':id/ping')
   pingWebhook(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string) {
-    return { webhookId: id, pingedAt: new Date().toISOString(), actorId: this.extractActor(req).actorId };
+    return this.service.pingWebhook(this.extractActor(req), id);
   }
 }

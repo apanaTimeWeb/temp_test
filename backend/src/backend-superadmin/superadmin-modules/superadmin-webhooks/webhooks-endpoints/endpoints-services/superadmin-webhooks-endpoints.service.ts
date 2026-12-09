@@ -46,4 +46,11 @@ export class SuperadminWebhooksEndpointsService {
     this.endpoints.set(record.id, record);
     return record;
   }
+
+  pingWebhook(actor: { actorId: string; roleId: string; permissions: readonly string[] }, webhookId: string) {
+    assertSuperadminActor(actor, 'superadmin.webhooks.endpoints.manage', 'WEBHOOKS.ENDPOINTS.FORBIDDEN');
+    const cleanId = webhookId.trim();
+    if (!cleanId) throw new BadRequestException('webhookId is required');
+    return { webhookId: cleanId, pingedAt: new Date().toISOString(), actorId: actor.actorId };
+  }
 }

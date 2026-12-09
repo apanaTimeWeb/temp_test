@@ -42,7 +42,7 @@ export class SuperadminIntegrationsProvidersCommandController {
   @ApiOperation({ summary: 'POST integrations-providers (:id/test)' })
   @Post(':id/test')
   testGateway(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string) {
-    return { gatewayId: id, testedAt: new Date().toISOString(), status: 'HEALTHY', actorId: this.extractActor(req).actorId };
+    return this.service.testGateway(this.extractActor(req), id);
   }
 
   @ApiOperation({ summary: 'PATCH integrations-providers (:id/toggle)' })

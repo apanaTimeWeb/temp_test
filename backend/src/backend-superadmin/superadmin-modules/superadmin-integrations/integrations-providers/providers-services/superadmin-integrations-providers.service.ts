@@ -41,4 +41,11 @@ export class SuperadminIntegrationsProvidersService {
     this.providers.set(record.providerKey, record);
     return record;
   }
+
+  testGateway(actor: { actorId: string; roleId: string; permissions: readonly string[] }, gatewayId: string) {
+    assertSuperadminActor(actor, 'superadmin.integrations.providers.manage', 'INTEGRATIONS.PROVIDERS.FORBIDDEN');
+    const cleanId = gatewayId.trim();
+    if (!cleanId) throw new BadRequestException('gatewayId is required');
+    return { gatewayId: cleanId, testedAt: new Date().toISOString(), status: 'HEALTHY', actorId: actor.actorId };
+  }
 }

@@ -43,7 +43,7 @@ export class SuperadminDataArchivalRetentionPolicyCommandController {
   @ApiOperation({ summary: 'POST data-archival-retention-policy (archive/records/:id/unarchive)' })
   @Post('archive/records/:id/unarchive')
   unarchiveRecord(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string) {
-    return { recordId: id, status: 'QUEUED_UNARCHIVE', actorId: this.extractActor(req).actorId };
+    return this.service.unarchiveRecord(this.extractActor(req), id);
   }
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)
@@ -51,6 +51,6 @@ export class SuperadminDataArchivalRetentionPolicyCommandController {
   @Post('archive/records/:id/legal-hold')
   legalHoldRecord(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Param('id') id: string, @Body() body: unknown) {
     void body;
-    return { recordId: id, legalHold: true, actorId: this.extractActor(req).actorId };
+    return this.service.legalHoldRecord(this.extractActor(req), id);
   }
 }
