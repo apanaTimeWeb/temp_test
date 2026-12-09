@@ -3,6 +3,7 @@
 /** Data-Flow: canonical route -> SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 
 import { useTranslations } from 'next-intl';
+import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { useState, useEffect } from 'react';
 import {
   fetchLibraryConfigurationSettings,
@@ -56,8 +57,9 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPag
     setValue('secondaryColor', readToken('--branding-accent-default'), { shouldValidate: true });
     let active = true;
     void fetchLibraryConfigurationSettings().then((res) => {
-      if (active && res.success && res.data && typeof res.data === 'object') {
-        reset({ ...SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_PREVIEW_DEFAULTS, ...(res.data as Partial<SuperadminSystemSettingsFormValues>) });
+      const payloadObj = extractSuperadminObject(res);
+      if (active && payloadObj) {
+        reset({ ...SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_PREVIEW_DEFAULTS, ...(payloadObj as Partial<SuperadminSystemSettingsFormValues>) });
       }
     }).catch(() => undefined);
     return () => { active = false; };

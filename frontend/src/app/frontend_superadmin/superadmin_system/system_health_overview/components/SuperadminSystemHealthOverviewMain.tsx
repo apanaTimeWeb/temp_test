@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { fetchSystemHealthOverview } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
 import SuperadminSystemHealthOverviewHeaderStatus from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewHeaderStatus';
 import SuperadminSystemHealthOverviewDashboardSections from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewDashboardSections';
@@ -15,8 +16,9 @@ export default function SuperadminSystemHealthOverviewMain() {
   useEffect(() => {
     let active = true;
     void fetchSystemHealthOverview().then((res) => {
-      if (active && res.success && res.data) {
-        setRemoteHealth(res.data);
+      const payloadObj = extractSuperadminObject(res);
+      if (active && payloadObj) {
+        setRemoteHealth(payloadObj);
       }
     }).catch(() => undefined);
     return () => { active = false; };

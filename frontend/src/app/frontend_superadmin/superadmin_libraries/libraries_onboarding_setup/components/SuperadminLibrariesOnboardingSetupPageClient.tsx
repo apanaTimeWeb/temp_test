@@ -2,6 +2,7 @@
 /** Responsibility: renders the superadmin_setup_wizard overview route UI; the module Main remains a thin composition boundary. */
 /** Data-Flow: canonical route -> SuperadminLibrariesOnboardingSetupPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 import { formatSuperadminSetupWizardMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/utils/SuperadminLibrariesOnboardingSetupFormatters';
+import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_ROUTES as __SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_ROUTES } from "@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/config/superadmin_libraries_onboarding_setup.url_config";
 import { useCallback, useEffect, useState } from 'react';
 import { createIdempotencyKey } from '@/lib/api';
@@ -56,8 +57,9 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
   useEffect(() => {
     let active = true;
     void fetchOnboardingState('default').then((res) => {
-      if (active && res.success && res.data && typeof res.data === 'object') {
-        const remote = res.data as Partial<{ branch: BranchDetailsData; shifts: ShiftsData; seats: SeatsData; plans: PlansData }>;
+      const payloadObj = extractSuperadminObject(res);
+      if (active && payloadObj) {
+        const remote = payloadObj as Partial<{ branch: BranchDetailsData; shifts: ShiftsData; seats: SeatsData; plans: PlansData }>;
         if (remote.branch) setBranch(remote.branch);
         if (remote.shifts) setShifts(remote.shifts);
         if (remote.seats) setSeats(remote.seats);

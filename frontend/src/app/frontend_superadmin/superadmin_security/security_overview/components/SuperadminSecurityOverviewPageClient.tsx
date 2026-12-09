@@ -2,6 +2,7 @@
 /** Responsibility: Security center landing overview orchestrator assembling compliance, metrics, tenant isolation, governance safeguards, and threat logs. */
 /** Data-Flow: Local security fixtures -> summary metrics & interactive isolation/governance cards -> threat telemetry. */
 import { useState, useEffect, useRef } from 'react';
+import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import {
   fetchSecurityOverview,
@@ -56,8 +57,9 @@ export default function SuperadminSecurityOverviewPageClient() {
   useEffect(() => {
     let active = true;
     void fetchSecurityOverview().then((res) => {
-      if (active && res.success && res.data) {
-        setRemoteOverview(res.data as { failedLoginsCount?: number; activeSessionsCount?: number; blockedIpsCount?: number });
+      const payloadObj = extractSuperadminObject(res);
+      if (active && payloadObj) {
+        setRemoteOverview(payloadObj as { failedLoginsCount?: number; activeSessionsCount?: number; blockedIpsCount?: number });
       }
     }).catch(() => undefined);
     return () => { active = false; };

@@ -1,5 +1,6 @@
 'use client';
 import { toast } from 'sonner';
+import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 /** Responsibility: renders the superadmin_security overview route UI; the module Main remains a thin composition boundary. */
 import { useState, useEffect } from 'react';
 import {
@@ -40,10 +41,11 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
   useEffect(() => {
     let active = true;
     void fetchLoginSecurityPolicy().then((res) => {
-      if (active && res.success && res.data && typeof res.data === 'object') {
+      const payloadObj = extractSuperadminObject(res);
+      if (active && payloadObj) {
         loginForm.reset({
           ...SUPERADMIN_SECURITY_LOGIN_PREVIEW_DEFAULTS,
-          ...(res.data as Partial<SuperadminSecurityLoginRules>),
+          ...(payloadObj as Partial<SuperadminSecurityLoginRules>),
         });
       }
     }).catch(() => undefined);

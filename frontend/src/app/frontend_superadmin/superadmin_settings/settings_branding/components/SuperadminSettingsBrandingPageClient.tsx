@@ -3,6 +3,7 @@
 /** Data-Flow: canonical route -> SuperadminSettingsBrandingPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 
 import { useTranslations } from 'next-intl';
+import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { useSuperadminSettingsBrandingValidationMessage } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/hooks/useSuperadminSettingsBrandingValidationMessage';
 import { useState, useEffect, useRef } from 'react';
 import {
@@ -63,8 +64,9 @@ export default function SuperadminSettingsBrandingPageClient() {
     setValue('accentColor', readToken('--branding-accent-default'), { shouldValidate: true });
     let active = true;
     void fetchBrandingSettings().then((res) => {
-      if (active && res.success && res.data && typeof res.data === 'object') {
-        reset({ ...SUPERADMIN_SYSTEM_BRANDING_PAGE_CLIENT_BRANDING_DEFAULTS, ...(res.data as Partial<SuperadminSystemBrandingFormValues>) });
+      const payloadObj = extractSuperadminObject(res);
+      if (active && payloadObj) {
+        reset({ ...SUPERADMIN_SYSTEM_BRANDING_PAGE_CLIENT_BRANDING_DEFAULTS, ...(payloadObj as Partial<SuperadminSystemBrandingFormValues>) });
       }
     }).catch(() => undefined);
     return () => { active = false; };

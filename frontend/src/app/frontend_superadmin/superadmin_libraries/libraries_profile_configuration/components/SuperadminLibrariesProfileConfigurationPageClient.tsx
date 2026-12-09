@@ -3,6 +3,7 @@
 /** Data-Flow: canonical route -> SuperadminLibrariesProfileConfigurationPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 
 import { useTranslations } from 'next-intl';
+import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { useSuperadminLibrariesProfileConfigurationValidationMessage } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/hooks/useSuperadminLibrariesProfileConfigurationValidationMessage';
 import { useEffect, useState } from 'react';
 import { createIdempotencyKey } from '@/lib/api';
@@ -63,10 +64,11 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
   useEffect(() => {
     let active = true;
     void fetchLibraryProfile().then((res) => {
-      if (active && res.success && res.data && typeof res.data === 'object') {
+      const payloadObj = extractSuperadminObject(res);
+      if (active && payloadObj) {
         reset({
           ...SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_PREVIEW_DEFAULTS,
-          ...(res.data as Partial<SuperadminSystemProfileFormValues>),
+          ...(payloadObj as Partial<SuperadminSystemProfileFormValues>),
         });
       }
     }).catch(() => undefined);

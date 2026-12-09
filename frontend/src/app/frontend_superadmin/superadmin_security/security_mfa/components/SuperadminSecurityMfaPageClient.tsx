@@ -1,5 +1,6 @@
 'use client';
 import { toast } from 'sonner';
+import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 /** Responsibility: renders the superadmin_security overview route UI; the module Main remains a thin composition boundary. */
 /** Data-Flow: canonical route -> SuperadminSecurityMfaPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 import { useState, useEffect } from 'react';
@@ -40,8 +41,9 @@ export default function SuperadminSecurityMfaPageClient() {
   useEffect(() => {
     let active = true;
     void fetchMfaPolicy().then((res) => {
-      if (active && res.success && res.data && typeof res.data === 'object') {
-        setTwoFA((prev) => ({ ...prev, ...(res.data as Partial<MfaPolicyState>) }));
+      const payloadObj = extractSuperadminObject(res);
+      if (active && payloadObj) {
+        setTwoFA((prev) => ({ ...prev, ...(payloadObj as Partial<MfaPolicyState>) }));
       }
     }).catch(() => undefined);
     return () => { active = false; };
