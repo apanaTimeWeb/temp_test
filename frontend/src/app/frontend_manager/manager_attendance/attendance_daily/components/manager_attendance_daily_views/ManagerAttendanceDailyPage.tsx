@@ -176,18 +176,24 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
   const handleSaveAttendance = async () => {
     if (!isDemoMode) {
       try {
+        const validStatuses = new Set(['PRESENT', 'ABSENT', 'LATE', 'ON_LEAVE', 'CHECKED_IN', 'CHECKED_OUT', 'OVERSTAY']);
+        const records = students
+          .map((s) => ({
+            memberId: s.id,
+            date,
+            status: String(s.status || '').toUpperCase().replace(/\s+/g, '_'),
+            ...(s.inTime ? { inTime: s.inTime } : {}),
+            ...(s.outTime ? { outTime: s.outTime } : {}),
+          }))
+          .filter((r) => validStatuses.has(r.status));
+        if (records.length === 0) {
+          toast.info('Please mark at least one student before saving.', { id: 'attendance-daily-save-empty' });
+          return;
+        }
         await apiFetch<unknown>('/api/v1/manager/attendance/daily/bulk-mark', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({
-            records: students.map((s) => ({
-              memberId: s.id,
-              date,
-              status: String(s.status || 'PRESENT').toUpperCase().replace(/\s+/g, '_'),
-              ...(s.inTime ? { inTime: s.inTime } : {}),
-              ...(s.outTime ? { outTime: s.outTime } : {}),
-            })),
-          }),
+          body: JSON.stringify({ records }),
         });
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to save daily attendance');

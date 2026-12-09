@@ -48,7 +48,8 @@ export default function ManagerAttendanceQrScannerPage({
     if (!isDemoMode) {
       void apiFetch<Record<string, unknown>>('/api/v1/manager/attendance/qr-scanner/scan', {
         method: 'POST',
-        body: JSON.stringify({ code: manualInput.trim(), action, overrideEarly }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ smartId: manualInput.trim(), action }),
       })
         .then((res) => {
           if (!res.success || !res.data) {

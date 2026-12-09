@@ -70,7 +70,8 @@ export function useSuperadminFeaturesOverrides({
         newOverride,
         ...filterOutOverride(prev, override.tenantId, override.branchId, override.moduleId),
       ]);
-      void saveTenantOverride(newOverride).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+      const { id: _id, updatedAt: _uAt, updatedBy: _uBy, ...strictPayload } = newOverride;
+      void saveTenantOverride(strictPayload).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
       showNotification(`Custom override saved for ${override.moduleName}.`, 'success');
     },
     [showNotification]
@@ -116,7 +117,8 @@ export function useSuperadminFeaturesOverrides({
         newOverride,
         ...filterOutOverride(prev, selectedTenant.id, branchTarget?.id, moduleId),
       ]);
-      void saveTenantOverride(newOverride).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+      const { id: _id, updatedAt: _uAt, updatedBy: _uBy, ...strictPayload } = newOverride;
+      void saveTenantOverride(strictPayload).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
 
       const label = newOverride.overrideStatus === 'Force_Enabled' ? 'Enabled' : 'Disabled';
       showNotification(`${mod.name} is now ${label} for ${selectedTenant.name}.`, 'success');

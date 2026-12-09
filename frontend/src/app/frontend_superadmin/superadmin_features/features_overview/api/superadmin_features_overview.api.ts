@@ -61,7 +61,7 @@ export async function updatePlatformToggle(
 }
 
 export async function saveTenantOverride(
-  override: TenantModuleOverride,
+  override: Omit<TenantModuleOverride, 'id' | 'updatedAt' | 'updatedBy'> & Partial<Pick<TenantModuleOverride, 'id' | 'updatedAt' | 'updatedBy'>>,
 ): Promise<FeaturesApiResponse<TenantModuleOverride>> {
   const res = await apiFetch<TenantModuleOverride>(
     SUPERADMIN_FEATURES_URL_CONFIG.API_ROUTES.TENANT_OVERRIDES,
@@ -71,12 +71,18 @@ export async function saveTenantOverride(
       body: JSON.stringify(override),
     },
   );
+  const fallback: TenantModuleOverride = {
+    id: override.id ?? '',
+    updatedAt: override.updatedAt ?? new Date().toISOString(),
+    updatedBy: override.updatedBy ?? 'superadmin',
+    ...override,
+  };
   if (!res.success) {
-    return { success: false, data: override, message: res.error || 'Override save failed.' };
+    return { success: false, data: fallback, message: res.error || 'Override save failed.' };
   }
   return {
     success: true,
-    data: res.data ?? override,
+    data: res.data ?? fallback,
     message: `Custom override saved for ${override.moduleName}.`,
   };
 }

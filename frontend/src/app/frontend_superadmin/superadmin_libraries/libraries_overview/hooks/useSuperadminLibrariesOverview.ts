@@ -10,6 +10,7 @@ import {
   fetchLibrariesDirectory,
   updateLibraryDirectoryEntry,
   updateLibraryStatus,
+  updateLibrarySettings,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api';
 import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
 import { SUPERADMIN_LIBRARIES_INITIAL_FIXTURES } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/mocks/fixtures/SuperadminLibrariesOverviewMockFixtures';
@@ -48,23 +49,44 @@ export function useSuperadminLibrariesOverview() {
   }, [refetch]);
 
   const updateLibrary = useCallback(async (id: string, updates: Partial<SuperadminLibrariesLibrary>) => {
-    if (!libraries.some((library) => library.id === id)) {
+    const library = libraries.find((candidate) => candidate.id === id);
+    if (!library) {
       throw new Error('Library not found.');
     }
+    const revision = typeof (library as unknown as { revision?: unknown }).revision === 'number'
+      ? (library as unknown as { revision: number }).revision
+      : 0;
     if (!isFrontendDemoModeEnabled()) {
-      await updateLibraryDirectoryEntry(id, updates as Record<string, unknown>, createIdempotencyKey(), 1);
+      if (updates.adminPanelEnabled !== undefined || updates.managerModules !== undefined) {
+        const settingsPayload: Record<string, unknown> = {
+          ...(updates.adminPanelEnabled !== undefined ? { adminPanelEnabled: Boolean(updates.adminPanelEnabled) } : {}),
+          ...(updates.managerModules !== undefined ? { managerModules: updates.managerModules } : {}),
+        };
+        await updateLibrarySettings(id, settingsPayload, createIdempotencyKey(), revision);
+      } else {
+        const rawCode = String((updates as Record<string, unknown>).code ?? (library as unknown as Record<string, unknown>).code ?? library.id.slice(0, 8)).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+        const draftPayload = {
+          code: rawCode || 'LIB001',
+          name: String(updates.name ?? library.name).trim(),
+          city: String((updates as Record<string, unknown>).city ?? (library as unknown as Record<string, unknown>).city ?? 'New Delhi').trim(),
+        };
+        await updateLibraryDirectoryEntry(id, draftPayload, createIdempotencyKey(), revision);
+      }
       await refetch();
       return;
     }
-    setLibraries((current) => current.map((library) => library.id === id ? { ...library, ...updates } : library));
+    setLibraries((current) => current.map((candidate) => candidate.id === id ? { ...candidate, ...updates } : candidate));
   }, [libraries, refetch]);
 
   const toggleStatus = useCallback(async (id: string) => {
     const library = libraries.find((candidate) => candidate.id === id);
     if (!library) throw new Error('Library not found.');
+    const revision = typeof (library as unknown as { revision?: unknown }).revision === 'number'
+      ? (library as unknown as { revision: number }).revision
+      : 0;
     const nextStatus = library.status === 'Active' ? 'Maintenance' : 'Active';
     if (!isFrontendDemoModeEnabled()) {
-      await updateLibraryStatus(id, { status: nextStatus }, createIdempotencyKey(), 1);
+      await updateLibraryStatus(id, { status: nextStatus }, createIdempotencyKey(), revision);
       await refetch();
       return;
     }

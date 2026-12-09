@@ -99,10 +99,10 @@ export default function SuperadminPlansPromotionsPageClient() {
       code: values.code.trim().toUpperCase(),
       description: 'Created from Superadmin Promotions console',
       active: true,
-      discountKind: isPercent ? 'PERCENTAGE' : 'FIXED_MINOR',
+      discountKind: isPercent ? 'PERCENT' : 'FIXED',
       discountAmountMinor: isPercent ? null : String(Math.round(numericDiscount * 100)),
       currency: isPercent ? null : 'INR',
-      discountPercent: isPercent ? numericDiscount : null,
+      discountPercent: isPercent ? numericDiscount.toFixed(4) : null,
       expiresAt: values.expiry ? new Date(values.expiry).toISOString() : null,
       maxUses: Number(values.maxUses) || 100,
     };

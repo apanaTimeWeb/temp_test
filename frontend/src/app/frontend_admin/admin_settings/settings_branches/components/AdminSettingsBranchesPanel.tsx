@@ -80,7 +80,7 @@ export default function AdminSettingsBranchesPanel() {
   );
 
   const handleSaveEdit = async (branchId: string, values: AdminBranchEditFormValues) => {
-    const payload = {
+    const localUpdates = {
       name: values.name,
       code: values.code,
       manager: values.manager.trim(),
@@ -91,19 +91,25 @@ export default function AdminSettingsBranchesPanel() {
       totalCapacity: Number(values.totalCapacity) || 0,
       status: values.status,
     };
+    const dtoPayload = {
+      managerName: values.manager.trim(),
+      timingLabel: values.timing.trim(),
+      totalCapacity: Math.max(0, Math.round(Number(values.totalCapacity) || 0)),
+      status: values.status === 'Active' ? 'ACTIVE' : 'INACTIVE',
+    };
     if (!isDemoMode) {
       try {
         await apiFetch<unknown>(`/api/v1/admin/settings/branches/${encodeURIComponent(branchId)}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify(payload),
+          body: JSON.stringify(dtoPayload),
         });
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to update branch settings');
         return;
       }
     }
-    setBranches((prev) => prev.map((b) => (b.id === branchId ? { ...b, ...payload } : b)));
+    setBranches((prev) => prev.map((b) => (b.id === branchId ? { ...b, ...localUpdates } : b)));
     toast.success(`Branch "${values.name}" details updated successfully`, { id: `admin-branch-save-${branchId}` });
     setEditingBranch(null);
   };
@@ -117,7 +123,7 @@ export default function AdminSettingsBranchesPanel() {
         await apiFetch<unknown>(`/api/v1/admin/settings/branches/${encodeURIComponent(branchId)}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey() },
-          body: JSON.stringify({ status: newStatus }),
+          body: JSON.stringify({ status: newStatus === 'Active' ? 'ACTIVE' : 'INACTIVE' }),
         });
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to update branch status');
