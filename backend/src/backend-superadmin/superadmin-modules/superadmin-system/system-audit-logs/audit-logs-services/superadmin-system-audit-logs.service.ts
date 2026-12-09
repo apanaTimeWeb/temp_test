@@ -20,9 +20,9 @@ export class SuperadminSystemAuditLogsService {
     this.repository.seed(items);
   }
 
-  list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+  async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.system.audit_logs.view', 'SYSTEM.AUDIT_LOGS.FORBIDDEN');
-    const items = this.repository.list();
+    const items = await this.repository.list();
     return { total: items.length, items };
   }
 }

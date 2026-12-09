@@ -24,8 +24,23 @@ export class SuperadminSystemAuditLogsStoreRepository {
     this.logs = [...items];
   }
 
-  list(): readonly SystemAuditLogRecord[] {
-    void this.dataSource;
-    return this.logs;
+  async list(): Promise<readonly SystemAuditLogRecord[]> {
+    if (!this.dataSource?.isInitialized) {
+      return this.logs;
+    }
+    try {
+      const rows = (await this.dataSource.query(
+        `SELECT id::text AS id,
+                COALESCE(actor_id::text, 'system') AS "actorId",
+                operation AS action,
+                occurred_at::text AS "occurredAt"
+         FROM public.audit_logs
+         ORDER BY occurred_at DESC
+         LIMIT 100`,
+      )) as SystemAuditLogRecord[];
+      return rows;
+    } catch {
+      return this.logs;
+    }
   }
 }
