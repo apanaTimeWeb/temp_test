@@ -1,5 +1,6 @@
 // RESPONSIBILITY: API abstraction layer for SuperAdmin Feature & Module Governance.
 import { apiFetch } from '@/lib/api';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import type {
   PlatformModuleState,
   TenantModuleOverride,
@@ -20,7 +21,7 @@ export async function fetchPlatformModuleStates(): Promise<FeaturesApiResponse<P
   }
   return {
     success: true,
-    data: Array.isArray(res.data) ? res.data : [],
+    data: (extractSuperadminArray(res) ?? []) as PlatformModuleState[],
     message: 'Platform module states loaded successfully.',
   };
 }
@@ -32,7 +33,7 @@ export async function fetchTenantOverrides(): Promise<FeaturesApiResponse<Tenant
   }
   return {
     success: true,
-    data: Array.isArray(res.data) ? res.data : [],
+    data: (extractSuperadminArray(res) ?? []) as TenantModuleOverride[],
     message: 'Tenant overrides loaded successfully.',
   };
 }
