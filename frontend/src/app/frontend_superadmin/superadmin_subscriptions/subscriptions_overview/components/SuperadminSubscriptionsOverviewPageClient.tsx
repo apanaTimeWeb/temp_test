@@ -126,6 +126,10 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
     void createSubscription(createPayload, createIdempotencyKey())
       .then(() => {
         showToast(`Provisioned new subscription for ${newSub.tenant}`);
+        return fetchSubscriptionsOverview().then((res) => {
+          const items = extractSuperadminArray(res);
+          if (items) setSubscribers(items as any);
+        });
       })
       .catch((err) => {
         setSubscribers((prev) => prev.filter((s) => s.id !== newSub.id));

@@ -39,7 +39,7 @@ export class SuperadminSubscriptionsOverviewCommandController {
     return this.createService.execute(
       this.extractActor(req),
       body,
-      req.headers?.['x-idempotency-key'],
+      req.headers?.['idempotency-key'] ?? req.headers?.['x-idempotency-key'],
     );
   }
 
@@ -54,7 +54,7 @@ export class SuperadminSubscriptionsOverviewCommandController {
       this.extractActor(req),
       subscriptionId,
       body,
-      req.headers?.['x-idempotency-key'],
+      req.headers?.['idempotency-key'] ?? req.headers?.['x-idempotency-key'],
     );
   }
 
@@ -67,7 +67,7 @@ export class SuperadminSubscriptionsOverviewCommandController {
     return this.actionService.execute(
       this.extractActor(req),
       body,
-      req.headers?.['x-idempotency-key'],
+      req.headers?.['idempotency-key'] ?? req.headers?.['x-idempotency-key'],
     );
   }
 
