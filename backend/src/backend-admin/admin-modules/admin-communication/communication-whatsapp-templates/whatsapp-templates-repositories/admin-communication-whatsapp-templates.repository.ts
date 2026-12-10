@@ -22,7 +22,10 @@ import {
 export class AdminCommunicationWhatsappTemplatesRepository {
   async listTemplates(manager: EntityManager, libraryId: string): Promise<AdminCommunicationWhatsappTemplateDomain[]> {
     const rows = (await manager.query(
-      `SELECT * FROM public.admin_whatsapp_templates WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC`,
+      `SELECT id, library_id, template_key, title, category, icon, body, trigger_event, dispatch_mode, created_at, updated_at
+       FROM public.admin_whatsapp_templates
+       WHERE library_id = $1::uuid AND deleted_at IS NULL
+       ORDER BY created_at ASC`,
       [libraryId],
     )) as AdminWhatsappTemplateSqlRow[];
     return rows.map(mapAdminWhatsappTemplateRow);
