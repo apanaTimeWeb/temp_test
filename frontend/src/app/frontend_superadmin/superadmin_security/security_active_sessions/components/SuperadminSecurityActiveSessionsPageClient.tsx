@@ -122,8 +122,8 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
     showToast(tCopy("COPY.UNAVAILABLE_NO_FIREWALL_API_CONTRACT_IS_SUPPLIED_THE_IP_RULE_WAS_NOT_APPLIED"));
   };
 
-  const totalSessions = SUPERADMIN_SECURITY_SESSIONS.length;
-  const superadminCount = SUPERADMIN_SECURITY_SESSIONS.filter((s) => s.user.toLowerCase().includes('super') || s.user === 'SAMPLE_SUPER_ADMIN').length;
+  const totalSessions = sessions.length;
+  const superadminCount = sessions.filter((s) => String(s.user ?? '').toLowerCase().includes('super') || s.user === 'SAMPLE_SUPER_ADMIN').length;
   const tenantAdminCount = totalSessions - superadminCount;
 
   return (

@@ -212,4 +212,23 @@ export class SuperadminUsersDirectorySearchRepository {
       limit: filters.limit,
     };
   }
+
+  /**
+   * @description Updates an existing directory user record in PostgreSQL and returns it.
+   * @returns Promise resolving to updated SuperadminDirectoryUserRecord or undefined if not found.
+   */
+  async updateByIdAsync(
+    id: string,
+    patch: Partial<Pick<SuperadminDirectoryUserRecord, 'name' | 'username' | 'email' | 'role' | 'branch' | 'twoFactor' | 'status'>>,
+  ): Promise<SuperadminDirectoryUserRecord | undefined> {
+    const existing = await this.findByIdAsync(id);
+    if (!existing) return undefined;
+    const updated: SuperadminDirectoryUserRecord = Object.freeze({
+      ...existing,
+      ...patch,
+      updatedAt: new Date().toISOString(),
+    });
+    await this.saveAsync(updated);
+    return updated;
+  }
 }

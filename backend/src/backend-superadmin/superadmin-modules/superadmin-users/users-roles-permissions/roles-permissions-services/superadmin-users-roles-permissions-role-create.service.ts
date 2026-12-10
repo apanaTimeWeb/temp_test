@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Application service for users-roles-permissions (role create): orchestrates SuperadminUsersRolesPermissionsWriteRepository; owns no SQL (Rule 7).
 // FLOW: SuperadminUsersRolesPermissionsCommandController | SuperadminUsersRolesPermissionsQueryController -> SuperadminUsersRolesPermissionsRoleCreateService -> SuperadminUsersRolesPermissionsWriteRepository
 
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
@@ -85,5 +85,16 @@ export class SuperadminUsersRolesPermissionsRoleCreateService {
       updatedAt: new Date().toISOString(),
     };
     return this.repo.saveAsync(updated);
+  }
+
+  /**
+   * @description Soft-deletes a custom role by roleKey.
+   * @returns Promise resolving to deletion confirmation.
+   */
+  async deleteRole(actor: { actorId: string; roleId: string; permissions: readonly string[] }, roleKey: string) {
+    this.assertAuth(actor, SUPERADMIN_USERS_ROLES_PERMISSIONS.UPDATE);
+    const deleted = await this.repo.softDeleteAsync(roleKey);
+    if (!deleted) throw new NotFoundException(`USERS.ROLES.NOT_FOUND:${roleKey}`);
+    return { deleted: true, roleKey };
   }
 }

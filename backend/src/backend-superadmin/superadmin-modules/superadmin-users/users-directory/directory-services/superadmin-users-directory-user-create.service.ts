@@ -3,7 +3,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { Injectable, Optional } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import {
   createUsersDirectoryCoreStubs,
@@ -106,6 +106,59 @@ export class SuperadminUsersDirectoryUserCreateService {
     return this.responseMapper.toCommandResponse({
       operation: 'create',
       user: record,
+      eventType: SUPERADMIN_USERS_DIRECTORY_EVENTS.USER_CREATED,
+    });
+  }
+
+  /**
+   * @description Updates an existing user's profile fields in the directory.
+   * @returns Promise resolving to command response DTO.
+   */
+  async update(
+    actor: UsersDirectoryActorContext,
+    id: string,
+    rawInput: unknown,
+  ): Promise<SuperadminUsersDirectoryCommandResponseDto> {
+    this.auth.assertAuthorized(actor, SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.CREATE);
+    if (!rawInput || typeof rawInput !== 'object') {
+      throw new SuperadminUsersDirectoryValidationException('Invalid update payload');
+    }
+    const input = rawInput as Record<string, unknown>;
+    const updated = await this.repository.updateByIdAsync(id, {
+      ...(typeof input.name === 'string' && input.name.trim() ? { name: input.name.trim() } : {}),
+      ...(typeof input.username === 'string' && input.username.trim() ? { username: input.username.trim() } : {}),
+      ...(typeof input.email === 'string' && input.email.trim() ? { email: input.email.trim() } : {}),
+      ...(typeof input.role === 'string' && input.role.trim() ? { role: input.role.trim() as SuperadminDirectoryUserRecord['role'] } : {}),
+      ...(typeof input.branch === 'string' && input.branch.trim() ? { branch: input.branch.trim() } : {}),
+      ...(typeof input.twoFactor === 'boolean' ? { twoFactor: input.twoFactor } : {}),
+    });
+    if (!updated) throw new NotFoundException('USERS.DIRECTORY.NOT_FOUND');
+    return this.responseMapper.toCommandResponse({
+      operation: 'update',
+      user: updated,
+      eventType: SUPERADMIN_USERS_DIRECTORY_EVENTS.USER_CREATED,
+    });
+  }
+
+  /**
+   * @description Updates an existing user's Active/Suspended status in the directory.
+   * @returns Promise resolving to command response DTO.
+   */
+  async updateStatus(
+    actor: UsersDirectoryActorContext,
+    id: string,
+    rawInput: unknown,
+  ): Promise<SuperadminUsersDirectoryCommandResponseDto> {
+    this.auth.assertAuthorized(actor, SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.CREATE);
+    const status = (rawInput as { status?: unknown })?.status;
+    if (status !== 'Active' && status !== 'Suspended') {
+      throw new SuperadminUsersDirectoryValidationException('status must be Active or Suspended');
+    }
+    const updated = await this.repository.updateByIdAsync(id, { status });
+    if (!updated) throw new NotFoundException('USERS.DIRECTORY.NOT_FOUND');
+    return this.responseMapper.toCommandResponse({
+      operation: 'status',
+      user: updated,
       eventType: SUPERADMIN_USERS_DIRECTORY_EVENTS.USER_CREATED,
     });
   }

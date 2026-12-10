@@ -9,6 +9,8 @@ import { useCallback, useEffect, useState, useMemo } from 'react';
 import {
   fetchUsersDirectory,
   createDirectoryUser,
+  updateDirectoryUser,
+  updateDirectoryUserStatus,
 } from '@/app/frontend_superadmin/superadmin_users/users_directory/api/superadmin_users_directory.api';
 import type { SuperadminUserData, SuperadminUsersStatus } from '@/app/frontend_superadmin/superadmin_users/users_directory/types/SuperadminUsersDirectoryTypes';
 import type { SuperadminUsersFormValues } from '@/app/frontend_superadmin/superadmin_users/users_directory/schemas/SuperadminUsersDirectorySchema';
@@ -74,18 +76,18 @@ export default function SuperadminUsersDirectoryPageClient() {
     (formData: SuperadminUsersFormValues) => {
       if (editUser) {
         setUsers((prev) => prev.map((u) => (u.id === editUser.id ? { ...u, ...formData } : u)));
-        showToast(`User ${formData.name} updated successfully!`);
-      } else {
-        void createDirectoryUser({
+        void updateDirectoryUser(editUser.id, {
           name: formData.name,
-          username: formData.username || formData.email.split('@')[0],
+          username: formData.username,
           email: formData.email,
           role: formData.role,
-          branch: formData.branch || 'Headquarters Central',
+          branch: formData.branch,
           twoFactor: Boolean(formData.twoFactor ?? false),
         }).catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to create user');
+          toast.error(err instanceof Error ? err.message : 'Failed to update user');
         });
+        showToast(`User ${formData.name} updated successfully!`);
+      } else {
         const newUser: SuperadminUserData = {
           id: `usr-${Date.now()}`,
           name: formData.name,
@@ -99,6 +101,24 @@ export default function SuperadminUsersDirectoryPageClient() {
           phone: '+91 98765 43210',
         };
         setUsers((prev) => [newUser, ...prev]);
+        void createDirectoryUser({
+          name: formData.name,
+          username: formData.username || formData.email.split('@')[0],
+          email: formData.email,
+          role: formData.role,
+          branch: formData.branch || 'Headquarters Central',
+          twoFactor: Boolean(formData.twoFactor ?? false),
+        })
+          .then(() =>
+            fetchUsersDirectory().then((res) => {
+              const items = extractSuperadminArray(res);
+              if (items) setUsers(items as any);
+            }),
+          )
+          .catch((err) => {
+            setUsers((prev) => prev.filter((u) => u.id !== newUser.id));
+            toast.error(err instanceof Error ? err.message : 'Failed to create user');
+          });
         showToast(`User invitation created and sent to ${formData.email}!`);
       }
       setShowModal(false);
@@ -111,6 +131,9 @@ export default function SuperadminUsersDirectoryPageClient() {
     (id: string, current: SuperadminUsersStatus) => {
       const nextStatus: SuperadminUsersStatus = current === 'Active' ? 'Suspended' : 'Active';
       setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, status: nextStatus } : u)));
+      void updateDirectoryUserStatus(id, nextStatus).catch((err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to update account status');
+      });
       showToast(`Account status updated to ${nextStatus}.`);
     },
     [showToast]

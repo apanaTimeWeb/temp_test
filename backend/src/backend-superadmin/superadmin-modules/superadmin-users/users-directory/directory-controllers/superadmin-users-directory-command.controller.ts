@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> SuperadminUsersDirectoryCommandController -> SuperadminUsersDirectoryUserCreateService | SuperadminUsersDirectoryBulkWhatsappDispatchService -> response envelope
 
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Post, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Param, Patch, Post, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -41,6 +41,26 @@ export class SuperadminUsersDirectoryCommandController {
   @Post('whatsapp-dispatch')
   dispatchWhatsapp(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
     return this.whatsappService.execute(this.extractActor(req), body);
+  }
+
+  @ApiOperation({ summary: 'PATCH users-directory (:id)' })
+  @Patch(':id')
+  update(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    return this.createService.update(this.extractActor(req), id, body);
+  }
+
+  @ApiOperation({ summary: 'PATCH users-directory (:id/status)' })
+  @Patch(':id/status')
+  updateStatus(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    return this.createService.updateStatus(this.extractActor(req), id, body);
   }
 
   private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {

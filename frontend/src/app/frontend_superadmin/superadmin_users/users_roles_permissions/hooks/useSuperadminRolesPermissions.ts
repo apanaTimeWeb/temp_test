@@ -8,6 +8,7 @@ import {
   fetchRolesAndPermissions,
   createRole as createRoleApi,
   updateRoleMatrix,
+  deleteRole as deleteRoleApi,
 } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api';
 import type {
   RoleDefinition,
@@ -34,7 +35,14 @@ export function useSuperadminRolesPermissions() {
     void fetchRolesAndPermissions().then((res) => {
       const items = extractSuperadminArray(res);
       if (active && items) {
-        setRoles(items as any);
+        const normalized = items.map((raw) => {
+          const r = raw as Record<string, unknown>;
+          return {
+            ...r,
+            id: String(r.id ?? r.roleKey ?? ''),
+          };
+        });
+        setRoles(normalized as any);
       }
     }).catch(() => undefined);
     return () => { active = false; };
@@ -70,7 +78,7 @@ export function useSuperadminRolesPermissions() {
     }
 
     const newRole: RoleDefinition = {
-      id: `role-${Date.now()}`,
+      id: data.name.trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_'),
       name: data.name.trim(),
       roleCategory: data.roleCategory,
       description: data.description.trim(),
@@ -106,7 +114,7 @@ export function useSuperadminRolesPermissions() {
 
     const cloned: RoleDefinition = {
       ...source,
-      id: `role-${Date.now()}`,
+      id: name.toUpperCase().replace(/[^A-Z0-9]+/g, '_'),
       name,
       description: `Cloned from ${source.name}. ${source.description}`,
       isSystemRole: false,
@@ -146,6 +154,9 @@ export function useSuperadminRolesPermissions() {
     if (target.userCount > 0) return { success: false, error: `Cannot delete role with ${target.userCount} assigned active users. Reassign users first.` };
 
     setRoles((prev) => prev.filter((r) => r.id !== roleId));
+    void deleteRoleApi(roleId).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete role on server');
+    });
     return { success: true };
   }, [roles]);
 

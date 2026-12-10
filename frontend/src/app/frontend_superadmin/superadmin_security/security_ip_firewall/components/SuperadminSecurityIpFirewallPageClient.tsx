@@ -75,8 +75,8 @@ export default function SuperadminSecurityIpFirewallPageClient() {
 
   const handleAddIp = () => {
     if (!newIp) return;
-    void createIpFirewallRule({ ip: newIp }).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
-    showToast(tCopy("COPY.UNAVAILABLE_NO_FIREWALL_API_CONTRACT_IS_SUPPLIED_THE_IP_RULE_WAS_NOT_APPLIED"));
+    void createIpFirewallRule({ cidr: newIp.trim(), action: 'BLOCK', reason: 'Blocked via SuperAdmin IP Firewall console' }).then(() => { setNewIp(''); toast.success(`IP rule "${newIp.trim()}" saved.`); return fetchIpFirewallRules().then((res) => { const items = extractSuperadminArray(res); if (items) setIpRules(items as any); }); }).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+    // rule toast handled in API promise above
   };
 
   const handleExportLogs = () => {
@@ -98,8 +98,8 @@ export default function SuperadminSecurityIpFirewallPageClient() {
     showToast(tCopy("COPY.DOWNLOADED_A_SAMPLE_SECURITY_LOG_PREVIEW_ONLY_NO_LIVE_AUDIT_DATA_WAS_EXPORTED"));
   };
 
-  const blockedCount = SUPERADMIN_SECURITY_IP_RULES.filter((r) => r.type === 'BLOCKED').length;
-  const allowedCount = SUPERADMIN_SECURITY_IP_RULES.filter((r) => r.type === 'ALLOWED').length;
+  const blockedCount = securityRows.filter((r) => String((r as unknown as { type?: string; action?: string }).type ?? (r as unknown as { action?: string }).action ?? '').toUpperCase().includes('BLOCK')).length;
+  const allowedCount = securityRows.filter((r) => String((r as unknown as { type?: string; action?: string }).type ?? (r as unknown as { action?: string }).action ?? '').toUpperCase().includes('ALLOW')).length;
 
   return (
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">

@@ -69,8 +69,13 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
     const reportPreviewOnly = () => showToast(tCopy("COPY.VALIDATION_PASSED_FOR_THIS_LOCAL_PREVIEW_NO_SECURITY_POLICY_WAS_CHANGE_EC57E344"));
     if (activeTab === 'Login Security') {
       void loginForm.handleSubmit((data) => {
-        void updateLoginSecurityPolicy({ maxFailed: Number(data.maxFailed), lockDuration: Number(data.lockDuration), sessionTimeout: Number(data.sessionTimeout), forceLogout: Boolean(data.forceLogout) }).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
-        reportPreviewOnly();
+        void updateLoginSecurityPolicy({ maxFailed: Number(data.maxFailed), lockDuration: Number(data.lockDuration), sessionTimeout: Number(data.sessionTimeout), forceLogout: Boolean(data.forceLogout) })
+          .then(() => {
+            toast.success('Login security policy updated.');
+          })
+          .catch((err) => {
+            toast.error(err instanceof Error ? err.message : 'Operation failed');
+          });
       })();
       return;
     }

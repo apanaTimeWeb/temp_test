@@ -46,3 +46,23 @@ export async function dispatchDirectoryUserWhatsapp(
     body: JSON.stringify(payload),
   });
 }
+
+export async function updateDirectoryUser(
+  id: string,
+  payload: Record<string, unknown>,
+): Promise<ApiResponse<SuperadminDirectoryUserDto>> {
+  return apiFetch<SuperadminDirectoryUserDto>(SUPERADMIN_USERS_DIRECTORY_API.UPDATE(id), {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateDirectoryUserStatus(
+  id: string,
+  status: 'Active' | 'Suspended',
+): Promise<ApiResponse<SuperadminDirectoryUserDto>> {
+  return apiFetch<SuperadminDirectoryUserDto>(SUPERADMIN_USERS_DIRECTORY_API.UPDATE_STATUS(id), {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  });
+}

@@ -91,12 +91,32 @@ export class SuperadminUsersRolesPermissionsWriteRepository {
     this.roles.set(record.roleKey, record);
     if (await this.ensureTables()) {
       await this.dataSource!.query(
-        `INSERT INTO public.superadmin_users_roles_records (role_key, payload, updated_at)
-         VALUES ($1, $2::jsonb, NOW())
-         ON CONFLICT (role_key) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+        `INSERT INTO public.superadmin_users_roles_records (role_key, payload, updated_at, deleted_at)
+         VALUES ($1, $2::jsonb, NOW(), NULL)
+         ON CONFLICT (role_key) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
         [record.roleKey, JSON.stringify(record)],
       );
     }
     return record;
+  }
+
+  /**
+   * @description Soft-deletes a custom role by roleKey in PostgreSQL (Rule 29).
+   * @returns Promise resolving to true if a row was deleted.
+   */
+  async softDeleteAsync(roleKey: string): Promise<boolean> {
+    const existed = this.roles.delete(roleKey);
+    if (await this.ensureTables()) {
+      const res = await this.dataSource!.query(
+        `UPDATE public.superadmin_users_roles_records
+         SET deleted_at = NOW(), updated_at = NOW()
+         WHERE role_key = $1 AND deleted_at IS NULL
+         RETURNING role_key`,
+        [roleKey],
+      );
+      const rows = Array.isArray(res[0]) ? res[0] : res;
+      return Array.isArray(rows) ? rows.length > 0 : existed;
+    }
+    return existed;
   }
 }

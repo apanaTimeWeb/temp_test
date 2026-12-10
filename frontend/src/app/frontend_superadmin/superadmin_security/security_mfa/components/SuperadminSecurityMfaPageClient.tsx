@@ -61,17 +61,21 @@ export default function SuperadminSecurityMfaPageClient() {
   });
   useSuperadminSecurityMfaUnsavedChangesGuard(loginForm.formState.isDirty || passwordForm.formState.isDirty, tCopy('COPY.UNSAVED_CHANGES_WARNING'));
 
+  const syncMfaPolicy = (next: typeof twoFA) => {
+    const rawMethod = String(next.method || 'TOTP').toUpperCase();
+    const allowedMethod = rawMethod.includes('SMS') ? 'SMS_OTP' : rawMethod.includes('EMAIL') ? 'EMAIL_OTP' : rawMethod.includes('WEBAUTHN') ? 'WEBAUTHN' : 'TOTP';
+    void updateMfaPolicy({
+      enforcedForSuperadmin: Boolean(next.enforceSuperadminsOnly ?? next.enabled),
+      enforcedForLibraryAdmin: Boolean((next as unknown as Record<string, unknown>).requireForAdmins ?? false),
+      allowedMethods: [allowedMethod],
+      graceLogins: 1,
+    }).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+  };
+
   const handleToggleMfa = (enabled: boolean) => {
     setTwoFA((prev) => {
       const next = { ...prev, enabled };
-      const rawMethod = String(next.method || 'TOTP').toUpperCase();
-      const allowedMethod = rawMethod.includes('SMS') ? 'SMS_OTP' : rawMethod.includes('EMAIL') ? 'EMAIL_OTP' : rawMethod.includes('WEBAUTHN') ? 'WEBAUTHN' : 'TOTP';
-      void updateMfaPolicy({
-        enforcedForSuperadmin: Boolean(enabled),
-        enforcedForLibraryAdmin: Boolean((next as Record<string, unknown>).requireForAdmins ?? false),
-        allowedMethods: [allowedMethod],
-        graceLogins: 1,
-      }).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
+      syncMfaPolicy(next);
       return next;
     });
     toast.success(
@@ -83,12 +87,20 @@ export default function SuperadminSecurityMfaPageClient() {
   };
 
   const handleSelectMethod = (method: string) => {
-    setTwoFA((prev) => ({ ...prev, method }));
+    setTwoFA((prev) => {
+      const next = { ...prev, method };
+      syncMfaPolicy(next);
+      return next;
+    });
     toast.info(`Primary authenticator method set to: ${method}`, { id: 'mfa-method-toast' });
   };
 
   const handleToggleEnforceSuperadmin = (enforceSuperadminsOnly: boolean) => {
-    setTwoFA((prev) => ({ ...prev, enforceSuperadminsOnly }));
+    setTwoFA((prev) => {
+      const next = { ...prev, enforceSuperadminsOnly };
+      syncMfaPolicy(next);
+      return next;
+    });
     toast.info(
       enforceSuperadminsOnly
         ? 'MFA strictly enforced for all SuperAdmins'
@@ -98,7 +110,11 @@ export default function SuperadminSecurityMfaPageClient() {
   };
 
   const handleToggleRequireAdmins = (requireForAdmins: boolean) => {
-    setTwoFA((prev) => ({ ...prev, requireForAdmins }));
+    setTwoFA((prev) => {
+      const next = { ...prev, requireForAdmins };
+      syncMfaPolicy(next);
+      return next;
+    });
     toast.info(
       requireForAdmins
         ? 'MFA requirement extended to Library Admins (7-day onboarding grace period)'
@@ -108,7 +124,11 @@ export default function SuperadminSecurityMfaPageClient() {
   };
 
   const handleToggleStepUp = (stepUpAuth: boolean) => {
-    setTwoFA((prev) => ({ ...prev, stepUpAuth }));
+    setTwoFA((prev) => {
+      const next = { ...prev, stepUpAuth };
+      syncMfaPolicy(next);
+      return next;
+    });
     toast.info(
       stepUpAuth
         ? 'Step-Up Authentication enabled for destructive & critical mutations'

@@ -68,8 +68,13 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
     }
     if (activeTab === 'Password Policy') {
       void passwordForm.handleSubmit((data) => {
-        void updatePasswordPolicy({ upper: Boolean(data.upper), symbol: Boolean(data.symbol), length: Number(data.length), expiry: Number(data.expiry) }).catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
-        reportPreviewOnly();
+        void updatePasswordPolicy({ upper: Boolean(data.upper), symbol: Boolean(data.symbol), length: Number(data.length), expiry: Number(data.expiry) })
+          .then(() => {
+            toast.success('Password policy updated.');
+          })
+          .catch((err) => {
+            toast.error(err instanceof Error ? err.message : 'Operation failed');
+          });
       })();
       return;
     }

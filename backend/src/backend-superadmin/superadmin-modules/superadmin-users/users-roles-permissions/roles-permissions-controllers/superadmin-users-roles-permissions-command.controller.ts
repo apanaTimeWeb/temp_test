@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> SuperadminUsersRolesPermissionsCommandController -> SuperadminUsersRolesPermissionsRoleCreateService -> response envelope
 
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Get, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Param, Post, Put, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -34,6 +34,15 @@ export class SuperadminUsersRolesPermissionsCommandController {
   @Put('matrix')
   updateMatrix(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
     return this.service.updatePermissions(this.extractActor(req), body);
+  }
+
+  @ApiOperation({ summary: 'DELETE users-roles-permissions (:roleKey)' })
+  @Delete(':roleKey')
+  deleteRole(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Param('roleKey') roleKey: string,
+  ) {
+    return this.service.deleteRole(this.extractActor(req), roleKey);
   }
 
   private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {

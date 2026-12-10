@@ -1,7 +1,12 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { toast } from 'sonner';
 import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import {
+  lockSecurityAccount,
+  grantSecurityTempElevation,
+} from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api';
 import type { UserSecurityAccount } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes';
 import { INITIAL_USER_SECURITY_ACCOUNTS } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/constants/SuperadminUserSecurityAccountsData';
 
@@ -31,7 +36,16 @@ export function useSuperadminUserAccountsSecurity(
         loginHistory: [newLoginLog, ...u.loginHistory],
       };
     }));
-  }, []);
+    const target = userAccounts.find((u) => u.id === userId);
+    const nextLocked = target ? !target.isLocked : true;
+    void lockSecurityAccount({
+      targetUserId: userId,
+      lock: nextLocked,
+      reason: reason || 'Security precaution',
+    }).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to sync account lock with server');
+    });
+  }, [userAccounts]);
 
   // Trigger Password Reset Link
   const triggerPasswordReset = useCallback((userId: string) => {
@@ -80,6 +94,14 @@ export function useSuperadminUserAccountsSecurity(
         temporaryPermissionExpiry: expiryStr,
       };
     }));
+    void grantSecurityTempElevation({
+      targetUserId: userId,
+      permissionKey: 'superadmin.users.temp_elevation',
+      durationHours: Math.max(1, Math.min(168, durationDays * 24)),
+      reason: note || 'Temporary administrative elevation',
+    }).catch((err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to grant temporary elevation on server');
+    });
   }, []);
 
   return {
