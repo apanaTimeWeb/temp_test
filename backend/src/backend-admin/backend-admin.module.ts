@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Admin module artifact for backend-admin.module.ts.
 import { Module } from '@nestjs/common';
 import { AdminCoreModule } from '@/backend-admin/admin-core/admin-core.module.js';
 import { AdminAccountingDomainModule } from '@/backend-admin/admin-modules/admin-accounting/admin-accounting.module.js';

@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Service orchestrating dashboard analytics reports.
 // FLOW: Controller -> Service -> Repository
+import { randomUUID } from 'node:crypto';
 import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { randomUUID } from 'node:crypto';
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import { ADMIN_DASHBOARD_REPORT_RANGES } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-constants/admin-dashboard-reports.constants.js';
@@ -16,7 +16,6 @@ import {
   AdminDashboardReportsValidationException,
 } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-exceptions/admin-dashboard-reports.exceptions.js';
 import { AdminDashboardReportsRepository } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-reports/reports-repositories/admin-dashboard-reports.repository.js';
-
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**

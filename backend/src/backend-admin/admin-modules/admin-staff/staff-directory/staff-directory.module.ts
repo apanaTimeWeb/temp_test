@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Admin module artifact for staff-directory.module.ts.
 import { Module } from '@nestjs/common';
 import { AdminStaffDirectoryQueryController } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-controllers/admin-staff-directory-query.controller.js';
 import { AdminStaffDirectoryCommandController } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-controllers/admin-staff-directory-command.controller.js';

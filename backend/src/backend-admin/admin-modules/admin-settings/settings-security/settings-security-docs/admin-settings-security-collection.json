@@ -1,0 +1,95 @@
+{
+  "info": {
+    "name": "Admin - admin-settings / settings-security",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for admin-settings/settings-security (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "PUT /api/v1/admin/settings/security/policy",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/admin/settings/security/policy",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "settings",
+            "security",
+            "policy"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/admin/settings/security/policy",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/admin/settings/security/policy",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "settings",
+            "security",
+            "policy"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/admin/settings/security/fraud-alerts",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/admin/settings/security/fraud-alerts",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "settings",
+            "security",
+            "fraud-alerts"
+          ]
+        }
+      }
+    }
+  ]
+}

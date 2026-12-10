@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Admin module artifact for communication-complaints.module.ts.
 import { Module } from '@nestjs/common';
 import { AdminCommunicationComplaintsQueryController } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-controllers/admin-communication-complaints-query.controller.js';
 import { AdminCommunicationComplaintsCommandController } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-controllers/admin-communication-complaints-command.controller.js';

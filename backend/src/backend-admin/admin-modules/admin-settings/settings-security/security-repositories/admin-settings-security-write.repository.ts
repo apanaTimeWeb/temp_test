@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Write repository for TENANT_DB admin_security_policies (Rule 7, 99).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import type { AdminSettingsSecurityPolicyDomain } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-domain/admin-settings-security.domain.js';

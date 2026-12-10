@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Admin module artifact for admin-accounting.module.ts.
 import { Module } from '@nestjs/common';
 import { AccountingDailySettlementModule } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/accounting-daily-settlement.module.js';
 import { AccountingExpensesModule } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/accounting-expenses.module.js';

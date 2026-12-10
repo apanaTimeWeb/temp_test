@@ -1,10 +1,9 @@
 // RESPONSIBILITY: Repository for TENANT_DB admin_daily_settlements (Rule 7).
 // FLOW: Service -> Repository -> TenantDB
-import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import type { AdminAccountingDailySettlementDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-domain/admin-accounting-daily-settlement.domain.js';
-
 interface SettlementRow {
   id: string; library_id: string; branch_id: string; settlement_date: string; shift_name: string;
   manager_id: string; manager_name: string | null; opening_cash_minor: string; cash_collected_minor: string;

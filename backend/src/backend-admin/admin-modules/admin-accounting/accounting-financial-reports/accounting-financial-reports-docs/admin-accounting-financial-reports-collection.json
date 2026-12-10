@@ -1,0 +1,35 @@
+{
+  "info": {
+    "name": "Admin - admin-accounting / accounting-financial-reports",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for admin-accounting/accounting-financial-reports (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "GET /api/v1/admin/accounting/reports/financial",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/admin/accounting/reports/financial",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "accounting",
+            "reports",
+            "financial"
+          ]
+        }
+      }
+    }
+  ]
+}

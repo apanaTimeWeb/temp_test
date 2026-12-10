@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Admin module artifact for accounting-financial-reports.module.ts.
 import { Module } from '@nestjs/common';
 import { AdminAccountingFinancialReportsQueryController } from '@/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/financial-reports-controllers/admin-accounting-financial-reports.controller.js';
 import { AdminAccountingFinancialReportsRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/financial-reports-repositories/admin-accounting-financial-reports.repository.js';

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Admin module artifact for admin-staff.module.ts.
 import { Module } from '@nestjs/common';
 import { StaffAttendanceModule } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/staff-attendance.module.js';
 import { StaffDirectoryModule } from '@/backend-admin/admin-modules/admin-staff/staff-directory/staff-directory.module.js';

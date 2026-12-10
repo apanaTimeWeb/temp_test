@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Admin module artifact for communication-whatsapp-logs.module.ts.
 import { Module } from '@nestjs/common';
 import { AdminCommunicationWhatsappLogsQueryController } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-controllers/admin-communication-whatsapp-logs-query.controller.js';
 import { AdminCommunicationWhatsappLogsCommandController } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-controllers/admin-communication-whatsapp-logs-command.controller.js';

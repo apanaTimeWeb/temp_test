@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Admin module artifact for dashboard-overview.module.ts.
 import { Module } from '@nestjs/common';
 import { AdminDashboardOverviewQueryController } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-controllers/admin-dashboard-overview.controller.js';
 import { AdminDashboardOverviewRepository } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-repositories/admin-dashboard-overview.repository.js';

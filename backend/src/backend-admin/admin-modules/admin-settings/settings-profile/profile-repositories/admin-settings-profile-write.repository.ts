@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Write repository for TENANT_DB admin_profile_settings (Rule 7, 99).
 // FLOW: Service -> AdminSettingsProfileWriteRepository -> TENANT_DB
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 import type { AdminSettingsProfileDomain } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile.domain.js';

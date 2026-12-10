@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Admin module artifact for communication-whatsapp-templates.module.ts.
 import { Module } from '@nestjs/common';
 import { AdminCommunicationWhatsappTemplatesQueryController } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-controllers/admin-communication-whatsapp-templates-query.controller.js';
 import { AdminCommunicationWhatsappTemplatesCommandController } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-controllers/admin-communication-whatsapp-templates-command.controller.js';

@@ -1,0 +1,124 @@
+{
+  "info": {
+    "name": "Admin - admin-staff / staff-payroll",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for admin-staff/staff-payroll (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "POST /api/v1/admin/staff-payroll",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/admin/staff-payroll",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "staff-payroll"
+          ]
+        }
+      }
+    },
+    {
+      "name": "POST /api/v1/admin/staff-payroll/disburse",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/admin/staff-payroll/disburse",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "staff-payroll",
+            "disburse"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/admin/staff-payroll",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/admin/staff-payroll",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "staff-payroll"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/admin/staff-payroll/:id/slip",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/admin/staff-payroll/:id/slip",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "staff-payroll",
+            ":id",
+            "slip"
+          ]
+        }
+      }
+    }
+  ]
+}

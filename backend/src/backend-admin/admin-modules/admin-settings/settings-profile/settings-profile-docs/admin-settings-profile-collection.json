@@ -1,0 +1,67 @@
+{
+  "info": {
+    "name": "Admin - admin-settings / settings-profile",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for admin-settings/settings-profile (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "PATCH /api/v1/admin/settings/profile",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/admin/settings/profile",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "settings",
+            "profile"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/admin/settings/profile",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/admin/settings/profile",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "settings",
+            "profile"
+          ]
+        }
+      }
+    }
+  ]
+}

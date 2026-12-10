@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Fail-closed JWT authentication guard & TenantContext hydration for backend-admin (Rule 0G, Rule 39, Rule 83).
 // FLOW: HTTP Request -> AdminCoreJwtAuthGuard -> Actor/Session/Tenant verification -> request.tenantContext
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import {
   BadRequestException,
   ForbiddenException,
@@ -10,12 +11,10 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { DataSource } from 'typeorm';
 import type { AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
 import { uuid } from '@/core/database/database-policy.js';
 import { parseBearer } from '@/core/http/services/core-platform-request.service.js';
-
 interface VerifiedJwtPayload {
   sub?: unknown;
   actorId?: unknown;

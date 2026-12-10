@@ -1,26 +1,69 @@
-# admin-finance-security-deposits Backend Feature
+# admin-finance / finance-security-deposits — Backend Feature Specification
 
-## 1. Overview & Responsibility
-- **Role:** `backend-admin`
-- **Domain:** `admin-finance`
-- **Submodule:** `finance-security-deposits`
-- **Database Scope:** `TENANT_DB` (strict `gym_id` + `deleted_at IS NULL` isolation)
+## 1. Module Identity & Ownership
+- Role: `backend-admin` | Domain: `admin-finance` | Sub-module: `finance-security-deposits`
 
-## 2. CQRS Architecture (Rule 48)
-- Query and Command controllers are separated cleanly.
-- Controllers delegate to domain services; services orchestrate repositories and mappers.
+## 2. Business Purpose & Scope
+- Manages tenant-scoped admin operations for `finance-security-deposits` within `admin-finance`.
 
-## 3. Authentication, RBAC & Tenant Isolation (Rule 0G, 39, 83)
-- Guarded by `JwtAuthGuard` and `RolesGuard` with `@Roles(...)`.
-- Tenant identity (`libraryId`) is extracted exclusively from JWT-verified `TenantContext`.
-- Any mismatched `x-library-id` header is rejected with `403 Forbidden`.
+## 3. Actors & RBAC Permissions
+- Enforced via `AdminJwtAuthGuard`, `AdminRolesGuard`, and `AdminTenantScopeGuard` using `UserRole`.
 
-## 4. API Contracts: Pagination, Idempotency & RAG (Rule 17, 94, 103, 117)
-- List query DTOs inherit `PaginationQueryDto` (`page`, `limit`) and return `PaginationMeta`.
-- Mutation `@Post` endpoints enforce `Idempotency-Key` via `IdempotencyInterceptor`.
-- Read endpoints support `?format=rag` via `admin-finance-security-deposits-rag.mapper.ts` with PII stripped.
+## 4. API Endpoints & Route Surface
+- `POST /api/v1/admin/finance/security-deposits` (admin-finance-security-deposits-command.controller.ts)
+- `PATCH /api/v1/admin/finance/security-deposits/:id/settle` (admin-finance-security-deposits-command.controller.ts)
+- `GET /api/v1/admin/finance/security-deposits` (admin-finance-security-deposits-query.controller.ts)
 
-## 5. Testing, Fixtures & Harness (Rule 11, Gate 8-9)
-- Unit specs: `security-deposits-tests/unit/admin-finance-security-deposits.spec.ts`
-- 8-state fixtures: `security-deposits-tests/fixtures/admin-finance-security-deposits-8states.fixture.ts`
-- Standalone harness: `security-deposits-tests/harness/admin-finance-security-deposits.harness.ts`
+## 5. Request DTOs & Validation
+- DTOs (1): `admin-finance-security-deposits.dto.ts`
+
+## 6. Response Contracts & RAG Mode (`?format=rag`)
+- Active GET endpoints support `?format=rag` and OpenAPI `@ApiTags` / `@ApiOperation`.
+
+## 7. Controllers Inventory
+- `admin-finance-security-deposits-command.controller.ts`, `admin-finance-security-deposits-query.controller.ts`
+
+## 8. Application Services Inventory
+- `admin-finance-security-deposits.service.ts`
+
+## 9. Repositories & Persistence Boundary
+- `admin-finance-security-deposits.repository.ts`
+
+## 10. Entities & Schema Ownership
+- `admin-finance-security-deposits-deposit.entity.ts`
+
+## 11. Migrations & DDL Strategy
+- Schema changes tracked via migrations; soft-delete (`deleted_at`) preserved on mutable tables.
+
+## 12. Tenant & Branch Scoping (`libraryId`, `branchId`)
+- All tenant reads/writes strictly bind `libraryId` and `branchId` from verified actor context.
+
+## 13. Idempotency & Concurrency Control
+- State-changing `POST`/`PUT`/`PATCH` endpoints require `Idempotency-Key` via `AdminIdempotencyInterceptor`.
+
+## 14. Pagination, Filtering & Sorting
+- List endpoints use bounded `page` / `limit` pagination and UTC ISO-8601 timestamps.
+
+## 15. Error Handling & i18n Keys
+- Errors map to NestJS HTTP exceptions with i18n bundles in `*-locales/{en,hi}`.
+
+## 16. Security Controls & Sanitization
+- Zero `process.env` in module files, zero raw SQL in services, strict `Zod`/`DTO` validation.
+
+## 17. External Adapters & Resilience
+- External integrations isolated in `*-adapters` with explicit timeouts.
+
+## 18. Events, Queues & Side Effects
+- Asynchronous side effects decoupled via `AdminDomainEventService`.
+
+## 19. Audit Logging & Observability
+- Critical mutations emit structured audit records without PII leakage.
+
+## 20. Localization (`en` & `hi`)
+- Error and status message bundles maintained in `en` and `hi` locale files.
+
+## 21. Testing & Verification Matrix
+- Unit, harness, and fixture tests reside under `*-tests/{unit,harness,fixtures}`.
+
+## 22. AI Repair Scope & Contracts Budget
+- Governed by `AI_REPAIR_SCOPE.md` and `contracts/` (<= 7 contract files).

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Admin module artifact for assets-register.module.ts.
 import { Module } from '@nestjs/common';
 import { AdminAssetsRegisterQueryController } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-controllers/admin-assets-register-query.controller.js';
 import { AdminAssetsRegisterCommandController } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-controllers/admin-assets-register-command.controller.js';

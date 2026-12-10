@@ -1,0 +1,102 @@
+{
+  "info": {
+    "name": "Admin - admin-finance / finance-security-deposits",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API contract collection for admin-finance/finance-security-deposits (Rule 16)."
+  },
+  "item": [
+    {
+      "name": "POST /api/v1/admin/finance/security-deposits",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/admin/finance/security-deposits",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "finance",
+            "security-deposits"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PATCH /api/v1/admin/finance/security-deposits/:id/settle",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ADMIN_JWT}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/admin/finance/security-deposits/:id/settle",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "finance",
+            "security-deposits",
+            ":id",
+            "settle"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/v1/admin/finance/security-deposits",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ADMIN_JWT}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/api/v1/admin/finance/security-deposits",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "finance",
+            "security-deposits"
+          ]
+        }
+      }
+    }
+  ]
+}

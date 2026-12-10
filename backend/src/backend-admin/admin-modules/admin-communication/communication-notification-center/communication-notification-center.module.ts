@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Admin module artifact for communication-notification-center.module.ts.
 import { Module } from '@nestjs/common';
 import { AdminCommunicationNotificationCenterQueryController } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-controllers/admin-communication-notification-center-query.controller.js';
 import { AdminCommunicationNotificationCenterCommandController } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-controllers/admin-communication-notification-center-command.controller.js';
