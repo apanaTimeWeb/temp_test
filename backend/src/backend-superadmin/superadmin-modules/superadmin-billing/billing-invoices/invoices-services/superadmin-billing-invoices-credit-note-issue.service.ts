@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-billing-invoices-credit-note-issue.service.
 // FLOW: Controller -> Service -> Repository
 import { Injectable, Optional } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';

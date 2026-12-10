@@ -1,0 +1,12 @@
+{
+  "subModule": "notifications-templates",
+  "maxContracts": 7,
+  "contracts": [
+    "SuperadminJwtAuthGuard",
+    "SuperadminRolesGuard",
+    "SuperadminIdempotencyInterceptor",
+    "SuperadminCurrentUserDecorator",
+    "SuperadminValidationPipe",
+    "SuperadminResponseInterceptor"
+  ]
+}

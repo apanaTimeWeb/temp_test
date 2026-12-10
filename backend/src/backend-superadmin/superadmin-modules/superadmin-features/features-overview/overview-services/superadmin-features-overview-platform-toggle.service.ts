@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-features-overview-platform-toggle.service.
 // FLOW: Controller -> Service -> Repository
 import { Injectable, Optional } from '@nestjs/common';
 import {

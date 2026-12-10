@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-webhook-deliveries-retries.service.
 // FLOW: Controller -> Service -> Repository
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';

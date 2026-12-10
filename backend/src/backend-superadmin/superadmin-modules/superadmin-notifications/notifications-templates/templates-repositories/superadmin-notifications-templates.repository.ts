@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-notifications-templates.repository.
 // FLOW: Service -> Repository -> Database
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -31,6 +32,7 @@ export class SuperadminNotificationsTemplatesRepository {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_notifications_templates_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -47,7 +49,7 @@ export class SuperadminNotificationsTemplatesRepository {
   async findAllAsync(): Promise<NotificationTemplateEntityRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_notifications_templates_records ORDER BY updated_at DESC`,
+        `SELECT payload FROM public.superadmin_notifications_templates_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: NotificationTemplateEntityRecord }>;
       if (rows.length > 0) return rows.map((r) => r.payload);
       if (this.templates.size > 0) {

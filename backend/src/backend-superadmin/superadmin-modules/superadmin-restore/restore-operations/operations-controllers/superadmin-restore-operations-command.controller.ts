@@ -1,15 +1,16 @@
+// RESPONSIBILITY: Superadmin HTTP controller for superadmin-restore-operations-command.controller.
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
 import { Body, Controller, Get, Param, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
-import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
 import { SuperadminRestoreOperationsService } from '@/backend-superadmin/superadmin-modules/superadmin-restore/restore-operations/operations-services/superadmin-restore-operations.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
-@Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @ApiTags('Superadmin - restore-operations')
 @Controller(['superadmin/restore/operations', 'api/v1/superadmin/restore/operations', 'superadmin/data/restore-operations', 'api/v1/superadmin/data/restore-operations'])
 export class SuperadminRestoreOperationsCommandController {

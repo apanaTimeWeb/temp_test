@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-billing-outstanding-revenue-reports-query.service.
 // FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';

@@ -1,3 +1,15 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-core-validation.pipe.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Strict NestJS ValidationPipe for superadmin DTOs with whitelist and forbidNonWhitelisted enabled.
+// FLOW: HTTP Request -> SuperadminValidationPipe -> Controller
+import { Injectable, ValidationPipe } from '@nestjs/common';
+
+@Injectable()
+export class SuperadminValidationPipe extends ValidationPipe {
+  constructor() {
+    super({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+      transformOptions: { enableImplicitConversion: true },
+    });
+  }
+}

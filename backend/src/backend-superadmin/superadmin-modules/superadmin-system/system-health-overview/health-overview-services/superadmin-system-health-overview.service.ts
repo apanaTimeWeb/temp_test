@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-system-health-overview.service.
 // FLOW: Controller -> Service -> ReadRepository -> PostgreSQL
 import { Injectable, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';

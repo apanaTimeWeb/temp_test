@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 import {
   SUPERADMIN_SUBSCRIPTIONS_DISPLAY_STATUSES,
@@ -32,21 +33,30 @@ export type SuperadminSubscriptionsOverviewActionRequestInput = z.infer<
 
 export class SuperadminSubscriptionsOverviewSubscriptionActionRequestDto {
   /** Authoritative subscription identifier. */
+  @ApiProperty()
   declare subscriptionId: string;
   /** Target plan name. */
+  @ApiProperty()
   declare plan: string;
   /** Target billing cycle (`Monthly` | `Yearly`). */
+  @ApiProperty()
   declare cycle: 'Monthly' | 'Yearly';
   /** Target MRR amount (>= 0). */
+  @ApiProperty()
   declare mrr: number;
   /** Target lifecycle display status. */
+  @ApiProperty()
   declare status: (typeof SUPERADMIN_SUBSCRIPTIONS_DISPLAY_STATUSES)[number];
   /** Grace period days (0..60). */
+  @ApiProperty()
   declare gracePeriodDays: number;
   /** Auto renewal flag. */
+  @ApiProperty()
   declare autoRenewal: boolean;
   /** Optional discount percentage (0..100). */
+  @ApiPropertyOptional()
   discountPercent?: number;
   /** Optional audit reason for status/plan transition. */
+  @ApiPropertyOptional()
   reason?: string;
 }

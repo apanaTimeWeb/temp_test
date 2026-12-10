@@ -3,7 +3,7 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
-import type { CommunicationNoticeRecord } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-services/superadmin-communication-notices.service.js';
+import type { CommunicationNoticeRecord } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-types/superadmin-communication-notices-record.types.js';
 
 @Injectable()
 export class SuperadminCommunicationNoticesOverviewRepository {
@@ -22,6 +22,7 @@ export class SuperadminCommunicationNoticesOverviewRepository {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_communication_notices_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -29,7 +30,7 @@ export class SuperadminCommunicationNoticesOverviewRepository {
   async findAllAsync(): Promise<CommunicationNoticeRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_communication_notices_records ORDER BY updated_at DESC`,
+        `SELECT payload FROM public.superadmin_communication_notices_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: CommunicationNoticeRecord }>;
       if (rows.length > 0) return rows.map((r) => r.payload);
     }

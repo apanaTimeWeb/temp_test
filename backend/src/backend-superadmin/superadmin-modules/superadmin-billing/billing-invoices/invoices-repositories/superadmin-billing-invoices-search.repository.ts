@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-billing-invoices-search.repository.
 // FLOW: Service -> Repository -> Database
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -44,6 +45,8 @@ export class SuperadminBillingInvoicesSearchRepository {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_billing_invoices_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_billing_failure_policies ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -51,7 +54,7 @@ export class SuperadminBillingInvoicesSearchRepository {
   private async loadAllRecords(): Promise<readonly SuperadminBillingInvoiceRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_billing_invoices_records ORDER BY updated_at DESC`,
+        `SELECT payload FROM public.superadmin_billing_invoices_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: SuperadminBillingInvoiceRecord }>;
       if (rows.length > 0) return rows.map((r) => r.payload);
       if (this.records.size > 0) {
@@ -110,7 +113,7 @@ export class SuperadminBillingInvoicesSearchRepository {
   async findByIdOrNumberAsync(idOrNumber: string): Promise<SuperadminBillingInvoiceRecord | null> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_billing_invoices_records WHERE id = $1 OR invoice_number = $1 LIMIT 1`,
+        `SELECT payload FROM public.superadmin_billing_invoices_records WHERE deleted_at IS NULL AND id = $1 OR invoice_number = $1 LIMIT 1`,
         [idOrNumber],
       )) as Array<{ payload: SuperadminBillingInvoiceRecord }>;
       if (rows[0]?.payload) return rows[0].payload;
@@ -125,7 +128,7 @@ export class SuperadminBillingInvoicesSearchRepository {
   async getFailurePolicyAsync(): Promise<SuperadminPaymentFailurePolicy> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_billing_failure_policies WHERE id = 'default' LIMIT 1`,
+        `SELECT payload FROM public.superadmin_billing_failure_policies WHERE deleted_at IS NULL AND id = 'default' LIMIT 1`,
       )) as Array<{ payload: SuperadminPaymentFailurePolicy }>;
       if (rows[0]?.payload) {
         this.failurePolicy = rows[0].payload;

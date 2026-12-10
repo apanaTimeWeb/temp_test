@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-usage-quota-requests-orchestrator.service.
 // FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import type { QuotaRequestsActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';

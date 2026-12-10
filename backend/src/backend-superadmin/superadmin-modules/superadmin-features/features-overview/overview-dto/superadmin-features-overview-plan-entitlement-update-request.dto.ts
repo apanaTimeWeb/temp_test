@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { z } from 'zod';
 
 export const SuperadminFeaturesOverviewPlanEntitlementUpdateSchema = z
@@ -10,8 +11,12 @@ export const SuperadminFeaturesOverviewPlanEntitlementUpdateSchema = z
   .strict();
 
 export class SuperadminFeaturesOverviewPlanEntitlementUpdateRequestDto {
+  @ApiProperty()
   declare moduleId: string;
+  @ApiProperty()
   declare starterPlanAllowed: boolean;
+  @ApiProperty()
   declare professionalPlanAllowed: boolean;
+  @ApiProperty()
   declare enterprisePlanAllowed: boolean;
 }

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-communication-notices.service.
 // FLOW: Controller -> Service -> Repository
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -17,15 +18,8 @@ export const SuperadminCommunicationNoticeCreateSchema = z
   })
   .strict();
 
-export interface CommunicationNoticeRecord {
-  readonly id: string;
-  readonly title: string;
-  readonly message: string;
-  readonly validTill: string;
-  readonly targetLibrariesCount: number;
-  readonly status: 'ACTIVE' | 'EXPIRED';
-  readonly createdAt: string;
-}
+import type { CommunicationNoticeRecord } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-types/superadmin-communication-notices-record.types.js';
+export type { CommunicationNoticeRecord };
 
 /**
  * superadmin-communication-notices.service implementation.

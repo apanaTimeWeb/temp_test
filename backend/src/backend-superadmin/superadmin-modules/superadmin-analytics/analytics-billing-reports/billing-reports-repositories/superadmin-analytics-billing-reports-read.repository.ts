@@ -18,7 +18,8 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
       const [inv] = (await this.dataSource.query(
         `SELECT COALESCE(SUM(total_minor) FILTER (WHERE UPPER(status) = 'PAID'), 0)::bigint AS paid_minor,
                 COALESCE(SUM(total_minor), 0)::bigint AS total_minor
-         FROM public.superadmin_billing_invoices`,
+         FROM public.superadmin_billing_invoices
+         WHERE deleted_at IS NULL`,
       )) as Array<{ paid_minor?: string; total_minor?: string }>;
       return {
         paidMinor: Number(inv?.paid_minor ?? 0),

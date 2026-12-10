@@ -3,14 +3,14 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP GET -> superadmin-libraries-onboarding-setup-query.controller.ts -> OnboardingStateQueryService.
 
 import { Controller, Get, HttpStatus, Param, Query, Req, UseGuards, UseFilters } from '@nestjs/common';
-import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 import { SuperadminLibrariesOnboardingSetupOnboardingStateQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-onboarding-state-query.service.js';
 import type { OnboardingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-services/superadmin-libraries-onboarding-setup-authorization.service.js';
 
-@Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @ApiTags('Superadmin - libraries-onboarding-setup')
 @Controller('api/v1/superadmin/libraries/onboarding')
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)

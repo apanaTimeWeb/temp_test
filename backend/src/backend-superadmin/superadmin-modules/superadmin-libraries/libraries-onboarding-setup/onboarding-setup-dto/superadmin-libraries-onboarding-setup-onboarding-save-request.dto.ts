@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 // RESPONSIBILITY: Request DTO and Zod schema for saving onboarding setup wizard step (Rule 3 & Rule 116).
 // FLOW: CommandController -> superadmin-libraries-onboarding-setup-onboarding-save-request.dto.ts -> OnboardingSaveService.
 
@@ -51,10 +52,16 @@ export const OnboardingSaveRequestSchema = z
   .strict();
 
 export class SuperadminLibrariesOnboardingSetupOnboardingSaveRequestDto {
+  @ApiProperty()
   declare libraryId: string;
+  @ApiProperty()
   declare step: number;
+  @ApiPropertyOptional()
   declare branchDetails?: { name: string; address: string; city: string; gst?: string };
+  @ApiPropertyOptional()
   declare shifts?: readonly { name: string; start: string; end: string }[];
+  @ApiPropertyOptional()
   declare seats?: { count: number; prefix: string };
+  @ApiPropertyOptional()
   declare plans?: readonly { name: string; days: number; price: number }[];
 }

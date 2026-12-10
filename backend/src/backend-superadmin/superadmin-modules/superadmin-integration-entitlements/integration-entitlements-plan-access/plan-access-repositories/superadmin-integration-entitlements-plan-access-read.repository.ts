@@ -3,7 +3,7 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
-import type { PlanProviderEntitlementRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-services/superadmin-integration-entitlements-plan-access.service.js';
+import type { PlanProviderEntitlementRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-types/superadmin-integration-entitlements-plan-access-record.types.js';
 
 @Injectable()
 export class SuperadminIntegrationEntitlementsPlanAccessReadRepository {
@@ -22,6 +22,7 @@ export class SuperadminIntegrationEntitlementsPlanAccessReadRepository {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_integration_entitlements_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -29,7 +30,7 @@ export class SuperadminIntegrationEntitlementsPlanAccessReadRepository {
   async findAllAsync(): Promise<PlanProviderEntitlementRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_integration_entitlements_records ORDER BY id ASC`,
+        `SELECT payload FROM public.superadmin_integration_entitlements_records WHERE deleted_at IS NULL ORDER BY id ASC`,
       )) as Array<{ payload: PlanProviderEntitlementRecord }>;
       if (rows.length > 0) return rows.map((r) => r.payload);
     }

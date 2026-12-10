@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-security-threats.service.
 // FLOW: Controller -> Service -> Repository
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -13,14 +14,8 @@ export const SuperadminSecurityThreatCreateSchema = z
   })
   .strict();
 
-export interface SecurityThreatRecord {
-  readonly id: string;
-  readonly severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
-  readonly sourceIp: string;
-  readonly description: string;
-  readonly status: 'OPEN' | 'MITIGATED';
-  readonly detectedAt: string;
-}
+import type { SecurityThreatRecord } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-types/superadmin-security-threats-record.types.js';
+export type { SecurityThreatRecord };
 
 /**
  * superadmin-security-threats.service implementation.

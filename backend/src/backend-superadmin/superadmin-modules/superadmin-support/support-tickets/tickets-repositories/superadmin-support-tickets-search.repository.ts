@@ -3,7 +3,7 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
-import type { SupportTicketRecord } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-services/superadmin-support-tickets.service.js';
+import type { SupportTicketRecord } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-types/superadmin-support-tickets-record.types.js';
 
 @Injectable()
 export class SuperadminSupportTicketsSearchRepository {
@@ -22,6 +22,7 @@ export class SuperadminSupportTicketsSearchRepository {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_support_tickets_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -34,7 +35,7 @@ export class SuperadminSupportTicketsSearchRepository {
   async findAllAsync(): Promise<SupportTicketRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_support_tickets_records ORDER BY updated_at DESC`,
+        `SELECT payload FROM public.superadmin_support_tickets_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: SupportTicketRecord }>;
       if (rows.length > 0) return rows.map((r) => r.payload);
       if (this.tickets.size > 0) {
@@ -53,7 +54,7 @@ export class SuperadminSupportTicketsSearchRepository {
   async findByIdAsync(ticketId: string): Promise<SupportTicketRecord | undefined> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_support_tickets_records WHERE id = $1 LIMIT 1`,
+        `SELECT payload FROM public.superadmin_support_tickets_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [ticketId],
       )) as Array<{ payload: SupportTicketRecord }>;
       if (rows[0]?.payload) return rows[0].payload;

@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 // RESPONSIBILITY: Query filter DTO for paginated pricing catalog reads (Rule 17, Rule 92, Rule 94).
 // FLOW: QueryController -> superadmin-plans-pricing-catalog-filter.dto.ts -> QueryService / SearchRepository.
 
@@ -30,13 +31,22 @@ export const PlanCatalogFilterSchema = z
  * AI Notes: Supports both paginated JSON and flattened RAG markdown projection.
  */
 export class SuperadminPlansPricingCatalogFilterDto {
+  @ApiProperty()
   declare page: number;
+  @ApiProperty()
   declare limit: number;
+  @ApiPropertyOptional()
   declare search?: string;
+  @ApiPropertyOptional()
   declare tierType?: PlanTierType;
+  @ApiPropertyOptional()
   declare isPopular?: boolean;
+  @ApiPropertyOptional()
   declare active?: boolean;
+  @ApiPropertyOptional()
   declare sortBy?: 'id' | 'name' | 'monthlyMinor' | 'tierType' | 'createdAt' | 'updatedAt';
+  @ApiPropertyOptional()
   declare sortOrder?: 'ASC' | 'DESC';
+  @ApiPropertyOptional()
   declare format?: 'json' | 'rag';
 }

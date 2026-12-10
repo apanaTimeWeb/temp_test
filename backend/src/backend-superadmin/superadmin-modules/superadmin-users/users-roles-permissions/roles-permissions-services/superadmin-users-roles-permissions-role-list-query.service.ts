@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-users-roles-permissions-role-list-query.service.
 // FLOW: Controller -> Service -> Repository
 // Internal candidate only; trusted host must bind the approved platform permission key.
 import {invariant} from '@/core/database/database-policy.js';

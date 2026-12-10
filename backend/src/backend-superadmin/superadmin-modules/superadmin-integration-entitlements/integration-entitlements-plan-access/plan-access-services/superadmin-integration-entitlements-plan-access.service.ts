@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-integration-entitlements-plan-access.service.
 // FLOW: Controller -> Service -> Repository
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -12,12 +13,8 @@ export const PlanProviderEntitlementSchema = z
   })
   .strict();
 
-export interface PlanProviderEntitlementRecord {
-  readonly planCode: string;
-  readonly providerKey: string;
-  readonly allowed: boolean;
-  readonly updatedAt: string;
-}
+import type { PlanProviderEntitlementRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integration-entitlements/integration-entitlements-plan-access/plan-access-types/superadmin-integration-entitlements-plan-access-record.types.js';
+export type { PlanProviderEntitlementRecord };
 
 /**
  * superadmin-integration-entitlements-plan-access.service implementation.

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-features-overview-search.repository.
 // FLOW: Service -> Repository -> Database
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -24,6 +25,7 @@ export class SuperadminFeaturesOverviewSearchRepository {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_features_overview_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -31,7 +33,7 @@ export class SuperadminFeaturesOverviewSearchRepository {
   private async loadAllRecords(): Promise<readonly PlatformModuleStateRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_features_overview_records ORDER BY module_id ASC`,
+        `SELECT payload FROM public.superadmin_features_overview_records WHERE deleted_at IS NULL ORDER BY module_id ASC`,
       )) as Array<{ payload: PlatformModuleStateRecord }>;
       if (rows.length > 0) return rows.map((r) => r.payload);
       if (this.records.size > 0) {
@@ -77,7 +79,7 @@ export class SuperadminFeaturesOverviewSearchRepository {
   async findByIdAsync(moduleId: string): Promise<PlatformModuleStateRecord | null> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_features_overview_records WHERE module_id = $1 LIMIT 1`,
+        `SELECT payload FROM public.superadmin_features_overview_records WHERE deleted_at IS NULL AND module_id = $1 LIMIT 1`,
         [moduleId],
       )) as Array<{ payload: PlatformModuleStateRecord }>;
       if (rows[0]?.payload) return rows[0].payload;

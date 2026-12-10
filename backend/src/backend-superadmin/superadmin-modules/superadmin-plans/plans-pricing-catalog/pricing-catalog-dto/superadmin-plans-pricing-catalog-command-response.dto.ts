@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 // RESPONSIBILITY: Command response DTO for pricing plan create/update mutations (Rule 28 & Rule 116).
 // FLOW: CommandController -> superadmin-plans-pricing-catalog-command-response.dto.ts -> Canonical ApiSuccess envelope.
 
@@ -11,9 +12,14 @@ import type { SuperadminPlansPricingCatalogPlanItemResponseDto } from '@/backend
  * AI Notes: Paired with `ETag` and `X-Cache` response headers at HTTP boundary.
  */
 export class SuperadminPlansPricingCatalogCommandResponseDto {
+  @ApiProperty()
   declare success: true;
+  @ApiProperty()
   declare message: string;
+  @ApiProperty()
   declare data: SuperadminPlansPricingCatalogPlanItemResponseDto;
+  @ApiProperty()
   declare requestId: string;
+  @ApiProperty()
   declare statusCode: number;
 }

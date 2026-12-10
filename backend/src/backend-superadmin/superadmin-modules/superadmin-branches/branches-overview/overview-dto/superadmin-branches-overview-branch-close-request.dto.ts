@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 // RESPONSIBILITY: Request DTO and Zod schema for safe branch closure (Rule 3 & Rule 116).
 // FLOW: CommandController -> superadmin-branches-overview-branch-close-request.dto.ts -> BranchCloseService.
 
@@ -13,8 +14,12 @@ export const BranchCloseRequestSchema = z
   .strict();
 
 export class SuperadminBranchesOverviewBranchCloseRequestDto {
+  @ApiProperty()
   declare branchId: string;
+  @ApiProperty()
   declare outstandingBooks: number;
+  @ApiProperty()
   declare memberDuesMinor: number;
+  @ApiProperty()
   declare closureNotes: string;
 }

@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 // RESPONSIBILITY: Response DTOs for promotion list and detail reads (Rule 28, Rule 82A, Rule 94).
 // FLOW: ResponseMapper -> superadmin-plans-promotions-promotion-list-response.dto.ts -> QueryController JSON envelope.
 
@@ -12,18 +13,31 @@ import type { StandalonePaginationMeta } from '@/backend-superadmin/superadmin-m
  * AI Notes: Matches `SuperadminBillingPromoSample` + minor-unit integer discount amounts (Rule 109).
  */
 export class SuperadminPlansPromotionsPromotionItemResponseDto {
+  @ApiProperty()
   declare id: string;
+  @ApiProperty()
   declare code: string;
+  @ApiProperty()
   declare description: string | null;
+  @ApiProperty()
   declare active: boolean;
+  @ApiProperty()
   declare discountKind: PromotionDiscountKind;
+  @ApiProperty()
   declare discountAmountMinor: string | null;
+  @ApiProperty()
   declare currency: string | null;
+  @ApiProperty()
   declare discountPercent: number | null;
+  @ApiProperty()
   declare expiresAt: string | null;
+  @ApiProperty()
   declare maxUses: number;
+  @ApiProperty()
   declare usesCount: number;
+  @ApiProperty()
   declare status: PromotionCampaignStatus;
+  @ApiProperty()
   declare revision: number;
 }
 
@@ -31,10 +45,16 @@ export class SuperadminPlansPromotionsPromotionItemResponseDto {
  * Canonical paginated list response envelope for `GET /api/v1/superadmin/plans/promotions`.
  */
 export class SuperadminPlansPromotionsPromotionListResponseDto {
+  @ApiProperty()
   declare success: true;
+  @ApiProperty()
   declare message: string;
+  @ApiProperty()
   declare data: readonly SuperadminPlansPromotionsPromotionItemResponseDto[];
+  @ApiProperty()
   declare meta: StandalonePaginationMeta;
+  @ApiProperty()
   declare requestId: string;
+  @ApiProperty()
   declare statusCode: number;
 }

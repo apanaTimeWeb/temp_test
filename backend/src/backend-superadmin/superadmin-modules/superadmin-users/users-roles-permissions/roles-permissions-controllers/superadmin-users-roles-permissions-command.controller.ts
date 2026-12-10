@@ -1,10 +1,11 @@
+// RESPONSIBILITY: Superadmin HTTP controller for superadmin-users-roles-permissions-command.controller.
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
 import { Body, Controller, Get, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
-import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
 import {
   SUPERADMIN_USERS_ROLES_PERMISSIONS,
@@ -13,7 +14,7 @@ import {
 import { SuperadminUsersRolesPermissionsRoleCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-services/superadmin-users-roles-permissions-role-create.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
-@Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @ApiTags('Superadmin - users-roles-permissions')
 @Controller([SUPERADMIN_USERS_ROLES_ROUTE_PREFIX, `api/v1/${SUPERADMIN_USERS_ROLES_ROUTE_PREFIX}`])
 export class SuperadminUsersRolesPermissionsCommandController {

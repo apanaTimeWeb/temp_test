@@ -1,16 +1,19 @@
+// RESPONSIBILITY: Superadmin HTTP controller for superadmin-notifications-templates-command.controller.
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
-import { Body, Controller, Get, Param, Patch, Put, Query, Req, UseGuards } from '@nestjs/common';
+import {Body, Controller, Get, Param, Patch, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
-import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminNotificationsTemplatesService } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-templates/templates-services/superadmin-notifications-templates.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
-@Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @ApiTags('Superadmin - notifications-templates')
 @Controller(['superadmin/notifications/templates', 'api/v1/superadmin/notifications/templates', 'superadmin/communication/templates', 'api/v1/superadmin/communication/templates'])
+@UseInterceptors(SuperadminIdempotencyInterceptor)
 export class SuperadminNotificationsTemplatesCommandController {
   constructor(private readonly service: SuperadminNotificationsTemplatesService) {}
 

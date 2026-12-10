@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { z } from 'zod';
 
 export const SuperadminSubscriptionsOverviewHistoryRequestSchema = z.object({
@@ -10,6 +11,7 @@ export type SuperadminSubscriptionsOverviewHistoryRequestInput = z.infer<
 >;
 
 export class SuperadminSubscriptionsOverviewSubscriptionHistoryRequestDto {
+  @ApiProperty()
   declare subscriptionId: string;
   limit = 25;
 }

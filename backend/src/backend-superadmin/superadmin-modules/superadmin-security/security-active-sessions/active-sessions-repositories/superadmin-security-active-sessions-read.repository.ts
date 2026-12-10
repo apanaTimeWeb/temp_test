@@ -3,7 +3,7 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
-import type { ActiveSessionRecord } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-services/superadmin-security-active-sessions.service.js';
+import type { ActiveSessionRecord } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-types/superadmin-security-active-sessions-record.types.js';
 
 @Injectable()
 export class SuperadminSecurityActiveSessionsReadRepository {
@@ -22,6 +22,7 @@ export class SuperadminSecurityActiveSessionsReadRepository {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_security_active_sessions_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -34,7 +35,7 @@ export class SuperadminSecurityActiveSessionsReadRepository {
   async findAllAsync(): Promise<ActiveSessionRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_security_active_sessions_records ORDER BY updated_at DESC`,
+        `SELECT payload FROM public.superadmin_security_active_sessions_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: ActiveSessionRecord }>;
       if (rows.length > 0) return rows.map((r) => r.payload);
       if (this.sessions.size > 0) {
@@ -53,7 +54,7 @@ export class SuperadminSecurityActiveSessionsReadRepository {
   async findByIdAsync(sessionId: string): Promise<ActiveSessionRecord | undefined> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_security_active_sessions_records WHERE session_id = $1 LIMIT 1`,
+        `SELECT payload FROM public.superadmin_security_active_sessions_records WHERE deleted_at IS NULL AND session_id = $1 LIMIT 1`,
         [sessionId],
       )) as Array<{ payload: ActiveSessionRecord }>;
       if (rows[0]?.payload) return rows[0].payload;

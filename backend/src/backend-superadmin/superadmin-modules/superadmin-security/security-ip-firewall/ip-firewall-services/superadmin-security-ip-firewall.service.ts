@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-security-ip-firewall.service.
 // FLOW: Controller -> Service -> Repository
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -13,13 +14,8 @@ export const SuperadminSecurityIpRuleSchema = z
   })
   .strict();
 
-export interface IpFirewallRuleRecord {
-  readonly id: string;
-  readonly cidr: string;
-  readonly action: 'ALLOW' | 'BLOCK';
-  readonly reason: string;
-  readonly createdAt: string;
-}
+import type { IpFirewallRuleRecord } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-types/superadmin-security-ip-firewall-record.types.js';
+export type { IpFirewallRuleRecord };
 
 /**
  * superadmin-security-ip-firewall.service implementation.

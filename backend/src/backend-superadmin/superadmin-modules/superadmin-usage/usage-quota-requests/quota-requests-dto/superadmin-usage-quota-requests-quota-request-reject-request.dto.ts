@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { z } from 'zod';
 
 export const SuperadminUsageQuotaRequestRejectSchema = z
@@ -8,6 +9,8 @@ export const SuperadminUsageQuotaRequestRejectSchema = z
   .strict();
 
 export class SuperadminUsageQuotaRequestsQuotaRequestRejectRequestDto {
+  @ApiProperty()
   declare requestId: string;
+  @ApiProperty()
   declare rejectionReason: string;
 }

@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 import {
   SUPERADMIN_BILLING_CYCLES,
@@ -39,20 +40,35 @@ export type SuperadminBillingInvoicesCreateRequestInput = z.infer<
 >;
 
 export class SuperadminBillingInvoicesInvoiceCreateRequestDto {
+  @ApiProperty()
   declare invoiceId: string;
+  @ApiProperty()
   declare tenant: string;
+  @ApiPropertyOptional()
   legalName?: string;
+  @ApiPropertyOptional()
   billingAddress?: string;
+  @ApiPropertyOptional()
   cityStatePin?: string;
+  @ApiPropertyOptional()
   gst?: string;
+  @ApiProperty()
   declare subtotal: number;
   discount = 0;
+  @ApiProperty()
   declare taxType: 'intra' | 'inter';
+  @ApiProperty()
   declare method: string;
+  @ApiProperty()
   declare status: (typeof SUPERADMIN_BILLING_INVOICE_STATUSES)[number];
+  @ApiProperty()
   declare billingCycle: (typeof SUPERADMIN_BILLING_CYCLES)[number];
+  @ApiPropertyOptional()
   email?: string;
+  @ApiPropertyOptional()
   phone?: string;
+  @ApiPropertyOptional()
   libraryId?: string;
+  @ApiPropertyOptional()
   gateway?: 'Razorpay' | 'Stripe' | 'UPI' | 'Direct Transfer';
 }

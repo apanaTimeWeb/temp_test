@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { z } from 'zod';
 
 export const SuperadminUsersDirectoryBulkWhatsappDispatchSchema = z
@@ -8,6 +9,8 @@ export const SuperadminUsersDirectoryBulkWhatsappDispatchSchema = z
   .strict();
 
 export class SuperadminUsersDirectoryBulkWhatsappDispatchRequestDto {
+  @ApiProperty()
   declare userIds: string[];
+  @ApiProperty()
   declare message: string;
 }

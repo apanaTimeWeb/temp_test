@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-billing-invoices-invoice-list-query.service.
 // FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import { SUPERADMIN_BILLING_INVOICES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-constants/superadmin-billing-invoices-constants.js';

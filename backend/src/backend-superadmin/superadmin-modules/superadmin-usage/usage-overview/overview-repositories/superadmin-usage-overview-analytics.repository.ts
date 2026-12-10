@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-usage-overview-analytics.repository.
 // FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 import { computeSystemUsageAggregates } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-domain/superadmin-usage-overview-read-model.domain.js';

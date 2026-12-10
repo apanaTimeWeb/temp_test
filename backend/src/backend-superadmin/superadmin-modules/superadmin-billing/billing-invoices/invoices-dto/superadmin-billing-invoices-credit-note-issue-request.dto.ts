@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { z } from 'zod';
 
 export const SuperadminBillingInvoicesCreditNoteIssueSchema = z
@@ -9,7 +10,10 @@ export const SuperadminBillingInvoicesCreditNoteIssueSchema = z
   .strict();
 
 export class SuperadminBillingInvoicesCreditNoteIssueRequestDto {
+  @ApiProperty()
   declare invoiceId: string;
+  @ApiProperty()
   declare creditAmount: number;
+  @ApiProperty()
   declare reason: string;
 }

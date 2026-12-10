@@ -5,12 +5,12 @@ import { Body, Controller, Post, Req, UseGuards, UseInterceptors } from '@nestjs
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
-import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
 import { SuperadminAnalyticsUsageReportsService } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/analytics-usage-reports/usage-reports-services/superadmin-analytics-usage-reports.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
-@Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @ApiTags('Superadmin - analytics-usage-reports')
 @Controller(['superadmin/analytics/usage-reports', 'api/v1/superadmin/analytics/usage-reports'])
 export class SuperadminAnalyticsUsageReportsCommandController {

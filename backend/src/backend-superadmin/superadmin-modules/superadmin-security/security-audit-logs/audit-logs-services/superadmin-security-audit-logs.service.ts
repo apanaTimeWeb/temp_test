@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-security-audit-logs.service.
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 // FLOW: Controller -> Service -> Repository
 import { ForbiddenException, Injectable, Optional } from '@nestjs/common';

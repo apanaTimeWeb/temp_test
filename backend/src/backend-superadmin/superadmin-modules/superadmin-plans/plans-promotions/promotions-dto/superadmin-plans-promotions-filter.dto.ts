@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 // RESPONSIBILITY: Query filter DTO for paginated promotion reads (Rule 17, Rule 92, Rule 94).
 // FLOW: QueryController -> superadmin-plans-promotions-filter.dto.ts -> QueryService / SearchRepository.
 
@@ -29,12 +30,20 @@ export const PromotionFilterSchema = z
  * AI Notes: Supports both paginated JSON and flattened RAG markdown projection.
  */
 export class SuperadminPlansPromotionsFilterDto {
+  @ApiProperty()
   declare page: number;
+  @ApiProperty()
   declare limit: number;
+  @ApiPropertyOptional()
   declare search?: string;
+  @ApiPropertyOptional()
   declare active?: boolean;
+  @ApiPropertyOptional()
   declare discountKind?: PromotionDiscountKind;
+  @ApiPropertyOptional()
   declare sortBy?: 'id' | 'code' | 'expiresAt' | 'usesCount' | 'createdAt' | 'updatedAt';
+  @ApiPropertyOptional()
   declare sortOrder?: 'ASC' | 'DESC';
+  @ApiPropertyOptional()
   declare format?: 'json' | 'rag';
 }

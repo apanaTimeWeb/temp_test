@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-usage-quota-requests-quota-request-kpis-query.service.
 // FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import { SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-constants/superadmin-usage-quota-requests-constants.js';

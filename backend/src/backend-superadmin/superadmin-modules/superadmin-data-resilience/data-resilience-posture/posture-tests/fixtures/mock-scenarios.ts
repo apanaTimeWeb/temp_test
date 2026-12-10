@@ -1,0 +1,2 @@
+// RESPONSIBILITY: 8-state fixture scenarios for data-resilience-posture.
+export const dataResiliencePostureScenarios = { loading: { status: 'loading' }, empty: { items: [] }, error: { code: 'POSTURE_ERROR' }, validation: { code: 'VALIDATION_ERROR' }, forbidden: { code: 'FORBIDDEN' }, success: { items: [{ id: 'posture-1' }] }, partial: { items: [{ id: 'posture-1' }], partial: true }, conflict: { code: 'REVISION_CONFLICT' } } as const;

@@ -29,6 +29,7 @@ export class SuperadminUsersRolesPermissionsWriteRepository {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_users_roles_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -41,7 +42,7 @@ export class SuperadminUsersRolesPermissionsWriteRepository {
   async findAllAsync(): Promise<RoleDefinitionRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_users_roles_records ORDER BY role_key ASC`,
+        `SELECT payload FROM public.superadmin_users_roles_records WHERE deleted_at IS NULL ORDER BY role_key ASC`,
       )) as Array<{ payload: RoleDefinitionRecord }>;
       if (rows.length > 0) return rows.map((r) => r.payload);
       if (this.roles.size > 0) {
@@ -60,7 +61,7 @@ export class SuperadminUsersRolesPermissionsWriteRepository {
   async findByKeyAsync(roleKey: string): Promise<RoleDefinitionRecord | undefined> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_users_roles_records WHERE role_key = $1 LIMIT 1`,
+        `SELECT payload FROM public.superadmin_users_roles_records WHERE deleted_at IS NULL AND role_key = $1 LIMIT 1`,
         [roleKey],
       )) as Array<{ payload: RoleDefinitionRecord }>;
       if (rows[0]?.payload) return rows[0].payload;

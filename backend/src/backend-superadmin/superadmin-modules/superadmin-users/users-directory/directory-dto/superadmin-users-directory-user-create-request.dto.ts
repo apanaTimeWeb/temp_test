@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 import { SUPERADMIN_USERS_ROLE_VALUES } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-constants.js';
 
@@ -19,11 +20,18 @@ export const SuperadminUsersDirectoryUserCreateSchema = z
   .strict();
 
 export class SuperadminUsersDirectoryUserCreateRequestDto {
+  @ApiProperty()
   declare name: string;
+  @ApiProperty()
   declare username: string;
+  @ApiProperty()
   declare email: string;
+  @ApiPropertyOptional()
   phone?: string;
+  @ApiProperty()
   declare role: (typeof SUPERADMIN_USERS_ROLE_VALUES)[number];
+  @ApiProperty()
   declare branch: string;
+  @ApiProperty()
   declare twoFactor: boolean;
 }

@@ -3,7 +3,7 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
-import type { WebhookEndpointRecord } from '@/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-services/superadmin-webhooks-endpoints.service.js';
+import type { WebhookEndpointRecord } from '@/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-types/superadmin-webhooks-endpoints-record.types.js';
 
 @Injectable()
 export class SuperadminWebhooksEndpointsReadRepository {
@@ -22,6 +22,7 @@ export class SuperadminWebhooksEndpointsReadRepository {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_webhooks_endpoints_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -29,7 +30,7 @@ export class SuperadminWebhooksEndpointsReadRepository {
   async findAllAsync(): Promise<WebhookEndpointRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_webhooks_endpoints_records ORDER BY updated_at DESC`,
+        `SELECT payload FROM public.superadmin_webhooks_endpoints_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: WebhookEndpointRecord }>;
       if (rows.length > 0) return rows.map((r) => r.payload);
     }

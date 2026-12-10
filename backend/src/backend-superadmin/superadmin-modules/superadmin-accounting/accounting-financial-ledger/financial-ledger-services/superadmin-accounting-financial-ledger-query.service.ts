@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-accounting-financial-ledger-query.service.
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 // FLOW: Controller -> Service -> Repository
 import { ForbiddenException, Injectable } from '@nestjs/common';

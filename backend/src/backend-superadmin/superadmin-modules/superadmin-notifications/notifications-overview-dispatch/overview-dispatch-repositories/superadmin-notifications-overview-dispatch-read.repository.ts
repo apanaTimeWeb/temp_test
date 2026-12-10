@@ -3,7 +3,7 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
-import type { NotificationDispatchRecord } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-services/superadmin-notifications-overview-dispatch.service.js';
+import type { NotificationDispatchRecord } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-types/superadmin-notifications-overview-dispatch-record.types.js';
 
 @Injectable()
 export class SuperadminNotificationsOverviewDispatchReadRepository {
@@ -22,6 +22,7 @@ export class SuperadminNotificationsOverviewDispatchReadRepository {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_notifications_dispatch_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -29,7 +30,7 @@ export class SuperadminNotificationsOverviewDispatchReadRepository {
   async findAllAsync(): Promise<NotificationDispatchRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_notifications_dispatch_records ORDER BY updated_at DESC`,
+        `SELECT payload FROM public.superadmin_notifications_dispatch_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: NotificationDispatchRecord }>;
       if (rows.length > 0) return rows.map((r) => r.payload);
     }

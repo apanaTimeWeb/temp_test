@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-users-directory-search.repository.
 // FLOW: Service -> Repository -> Database
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -26,6 +27,7 @@ export class SuperadminUsersDirectorySearchRepository {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_users_directory_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -33,7 +35,7 @@ export class SuperadminUsersDirectorySearchRepository {
   private async loadAllRecords(): Promise<readonly SuperadminDirectoryUserRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_users_directory_records ORDER BY updated_at DESC`,
+        `SELECT payload FROM public.superadmin_users_directory_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: SuperadminDirectoryUserRecord }>;
       if (rows.length > 0) return rows.map((r) => r.payload);
       if (this.records.size > 0) {
@@ -87,7 +89,7 @@ export class SuperadminUsersDirectorySearchRepository {
   async findByIdAsync(id: string): Promise<SuperadminDirectoryUserRecord | null> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_users_directory_records WHERE id = $1 LIMIT 1`,
+        `SELECT payload FROM public.superadmin_users_directory_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [id],
       )) as Array<{ payload: SuperadminDirectoryUserRecord }>;
       if (rows[0]?.payload) return rows[0].payload;
@@ -107,7 +109,7 @@ export class SuperadminUsersDirectorySearchRepository {
   async findByUsernameOrEmailAsync(username: string, email: string): Promise<SuperadminDirectoryUserRecord | null> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_users_directory_records WHERE LOWER(username) = LOWER($1) OR LOWER(email) = LOWER($2) LIMIT 1`,
+        `SELECT payload FROM public.superadmin_users_directory_records WHERE deleted_at IS NULL AND LOWER(username) = LOWER($1) OR LOWER(email) = LOWER($2) LIMIT 1`,
         [username, email],
       )) as Array<{ payload: SuperadminDirectoryUserRecord }>;
       if (rows[0]?.payload) return rows[0].payload;

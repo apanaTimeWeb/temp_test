@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-features-tenant-overrides-search.repository.
 // FLOW: Service -> Repository -> Database
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -25,6 +26,7 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_features_tenant_overrides_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -32,7 +34,7 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
   private async loadAllRecords(): Promise<readonly TenantModuleOverrideRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_features_tenant_overrides_records ORDER BY updated_at DESC`,
+        `SELECT payload FROM public.superadmin_features_tenant_overrides_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: TenantModuleOverrideRecord }>;
       if (rows.length > 0) return rows.map((r) => r.payload);
       if (this.records.size > 0) {
@@ -94,7 +96,7 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
   async findByIdAsync(id: string): Promise<TenantModuleOverrideRecord | null> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_features_tenant_overrides_records WHERE id = $1 LIMIT 1`,
+        `SELECT payload FROM public.superadmin_features_tenant_overrides_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [id],
       )) as Array<{ payload: TenantModuleOverrideRecord }>;
       if (rows[0]?.payload) return rows[0].payload;

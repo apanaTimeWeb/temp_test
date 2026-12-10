@@ -3,7 +3,7 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
-import type { IpFirewallRuleRecord } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-services/superadmin-security-ip-firewall.service.js';
+import type { IpFirewallRuleRecord } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-types/superadmin-security-ip-firewall-record.types.js';
 
 @Injectable()
 export class SuperadminSecurityIpFirewallReadRepository {
@@ -22,6 +22,7 @@ export class SuperadminSecurityIpFirewallReadRepository {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_security_ip_firewall_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -29,7 +30,7 @@ export class SuperadminSecurityIpFirewallReadRepository {
   async findAllAsync(): Promise<IpFirewallRuleRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_security_ip_firewall_records ORDER BY updated_at DESC`,
+        `SELECT payload FROM public.superadmin_security_ip_firewall_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: IpFirewallRuleRecord }>;
       if (rows.length > 0) return rows.map((r) => r.payload);
     }

@@ -1,11 +1,16 @@
+import { ApiProperty } from '@nestjs/swagger';
 import type {
   FeaturesOverviewKpiSummary,
   PlatformModuleStateRecord,
 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
 export class SuperadminFeaturesOverviewPlatformModuleStateResponseDto {
+  @ApiProperty()
   declare items: readonly PlatformModuleStateRecord[];
+  @ApiProperty()
   declare total: number;
+  @ApiProperty()
   declare summary: FeaturesOverviewKpiSummary;
+  @ApiProperty()
   declare generatedAt: string;
 }

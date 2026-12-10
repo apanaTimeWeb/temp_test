@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-integrations-providers.service.
 // FLOW: Controller -> Service -> Repository
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -12,12 +13,8 @@ export const SuperadminIntegrationProviderUpsertSchema = z
   })
   .strict();
 
-export interface IntegrationProviderRecord {
-  readonly providerKey: string;
-  readonly enabled: boolean;
-  readonly environment: 'SANDBOX' | 'PRODUCTION';
-  readonly updatedAt: string;
-}
+import type { IntegrationProviderRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-types/superadmin-integrations-providers-record.types.js';
+export type { IntegrationProviderRecord };
 
 /**
  * superadmin-integrations-providers.service implementation.

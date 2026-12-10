@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-webhooks-endpoints.service.
 // FLOW: Controller -> Service -> Repository
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -14,14 +15,8 @@ export const WebhookEndpointCreateSchema = z
   })
   .strict();
 
-export interface WebhookEndpointRecord {
-  readonly id: string;
-  readonly libraryId: string;
-  readonly url: string;
-  readonly events: readonly string[];
-  readonly enabled: boolean;
-  readonly createdAt: string;
-}
+import type { WebhookEndpointRecord } from '@/backend-superadmin/superadmin-modules/superadmin-webhooks/webhooks-endpoints/endpoints-types/superadmin-webhooks-endpoints-record.types.js';
+export type { WebhookEndpointRecord };
 
 /**
  * superadmin-webhooks-endpoints.service implementation.

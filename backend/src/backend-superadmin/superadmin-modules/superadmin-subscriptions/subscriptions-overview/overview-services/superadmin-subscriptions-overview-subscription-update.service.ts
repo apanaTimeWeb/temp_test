@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-subscriptions-overview-subscription-update.service.
 // FLOW: Controller -> Service -> Repository
 import { Injectable, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';

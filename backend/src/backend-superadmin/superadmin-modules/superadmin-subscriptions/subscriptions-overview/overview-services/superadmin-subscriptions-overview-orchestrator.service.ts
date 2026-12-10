@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-subscriptions-overview-orchestrator.service.
 // FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import type { SuperadminActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';

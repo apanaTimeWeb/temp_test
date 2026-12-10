@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 // RESPONSIBILITY: Request DTO and Zod schema for updating a branch (Rule 3 & Rule 116).
 // FLOW: CommandController -> superadmin-branches-overview-branch-update-request.dto.ts -> BranchUpdateService.
 
@@ -17,11 +18,18 @@ export const BranchUpdateRequestSchema = z
   .strict();
 
 export class SuperadminBranchesOverviewBranchUpdateRequestDto {
+  @ApiPropertyOptional()
   declare name?: string;
+  @ApiPropertyOptional()
   declare city?: string;
+  @ApiPropertyOptional()
   declare address?: string;
+  @ApiPropertyOptional()
   declare capacity?: number;
+  @ApiPropertyOptional()
   declare shifts?: number;
+  @ApiPropertyOptional()
   declare workingHours?: string;
+  @ApiPropertyOptional()
   declare weeklyHolidays?: string;
 }

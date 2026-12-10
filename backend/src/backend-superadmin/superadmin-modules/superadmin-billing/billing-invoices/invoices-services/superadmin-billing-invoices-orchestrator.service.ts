@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-billing-invoices-orchestrator.service.
 // FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import type { SuperadminBillingActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-types/superadmin-billing-invoices-types.js';

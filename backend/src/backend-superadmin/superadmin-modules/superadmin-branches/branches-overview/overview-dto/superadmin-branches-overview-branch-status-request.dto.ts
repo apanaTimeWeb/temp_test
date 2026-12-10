@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 // RESPONSIBILITY: Request DTO and Zod schema for branch lifecycle status transitions (Rule 3 & Rule 116).
 // FLOW: CommandController -> superadmin-branches-overview-branch-status-request.dto.ts -> BranchStatusService.
 
@@ -13,6 +14,8 @@ export const BranchStatusRequestSchema = z
   .strict();
 
 export class SuperadminBranchesOverviewBranchStatusRequestDto {
+  @ApiProperty()
   declare status: BranchOperatingStatus;
+  @ApiPropertyOptional()
   declare reason?: string;
 }

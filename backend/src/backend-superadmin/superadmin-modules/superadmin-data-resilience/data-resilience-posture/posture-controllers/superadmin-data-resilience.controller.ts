@@ -1,14 +1,15 @@
+// RESPONSIBILITY: Superadmin HTTP controller for superadmin-data-resilience.controller.
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 // FLOW: HTTP -> Controller -> Service
 import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
-import { Roles } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminDataResilienceService } from '@/backend-superadmin/superadmin-modules/superadmin-data-resilience/data-resilience-posture/posture-services/superadmin-data-resilience.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
-@Roles('SUPERADMIN', 'PLATFORM_ADMIN')
+@Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @ApiTags('Superadmin - data-resilience-posture')
 @Controller(['superadmin/data-resilience', 'api/v1/superadmin/data-resilience', 'superadmin/data/overview', 'api/v1/superadmin/data/overview'])
 export class SuperadminDataResilienceController {

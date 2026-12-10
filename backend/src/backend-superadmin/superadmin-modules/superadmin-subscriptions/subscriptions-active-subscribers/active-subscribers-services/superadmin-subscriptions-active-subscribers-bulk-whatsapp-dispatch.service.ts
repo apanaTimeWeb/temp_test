@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-subscriptions-active-subscribers-bulk-whatsapp-dispatch.service.
 // FLOW: Controller -> Service -> Repository
 import { Injectable, Optional } from '@nestjs/common';
 import { SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-constants/superadmin-subscriptions-active-subscribers-constants.js';

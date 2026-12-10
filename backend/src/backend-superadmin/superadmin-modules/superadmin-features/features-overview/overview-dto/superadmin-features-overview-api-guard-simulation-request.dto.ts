@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { z } from 'zod';
 
 export const SuperadminFeaturesOverviewApiGuardSimulationSchema = z
@@ -11,9 +12,12 @@ export const SuperadminFeaturesOverviewApiGuardSimulationSchema = z
   .strict();
 
 export class SuperadminFeaturesOverviewApiGuardSimulationRequestDto {
+  @ApiProperty()
   declare moduleId: string;
+  @ApiProperty()
   declare endpoint: string;
   method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE' = 'GET';
+  @ApiProperty()
   declare planTier: 'Starter' | 'Professional' | 'Enterprise';
   tenantOverride: 'Force_Enabled' | 'Force_Disabled' | 'None' = 'None';
 }

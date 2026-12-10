@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-libraries-overview-library-directory-query.service.
 // FLOW: Controller -> Service -> Repository
 // Verify the caller, consume the platform read rate limit and run the authorized directory query.
 import { uuid } from '@/core/database/database-policy.js';

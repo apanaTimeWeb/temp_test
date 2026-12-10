@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-accounting-financial-ledger-read.repository.
 // FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 

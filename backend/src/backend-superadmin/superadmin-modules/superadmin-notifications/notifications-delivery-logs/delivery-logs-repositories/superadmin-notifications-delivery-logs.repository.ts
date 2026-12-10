@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-notifications-delivery-logs.repository.
 // FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 

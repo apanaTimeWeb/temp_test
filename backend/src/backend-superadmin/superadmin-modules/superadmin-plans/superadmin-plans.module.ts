@@ -5,8 +5,8 @@ import {CorePlatformAccessTokenService,type JwtVerifyPort,type PlatformTokenConf
 import {CorePlatformRateLimitService,type RateTier} from '@/core/http/services/core-platform-rate-limit.service.js';
 import {CorePlatformRequestService} from '@/core/http/services/core-platform-request.service.js';
 import {CoreIoredisCommandAdapter,type IoredisCommandClient} from '@/core/redis/adapters/core-ioredis-command.adapter.js';
-import {SuperadminPlansPricingCatalogModule} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/superadmin-plans-pricing-catalog.module.js';
-import {SuperadminPlansPromotionsModule} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/superadmin-plans-promotions.module.js';
+import {SuperadminPlansPricingCatalogModule} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/plans-pricing-catalog.module.js';
+import {SuperadminPlansPromotionsModule} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/plans-promotions.module.js';
 import {SuperadminPlansPricingCatalogHttpBoundary} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-controllers/superadmin-plans-pricing-catalog-http.boundary.js';
 import {SuperadminPlansPromotionsHttpBoundary} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-controllers/superadmin-plans-promotions-http.boundary.js';
 import {bindSuperadminPlansPricingCatalogRuntime,type PlanRuntimeConfiguration} from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-services/superadmin-plans-pricing-catalog-runtime.factory.js';

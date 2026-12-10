@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-webhook-deliveries-retries.repository.
 // FLOW: Service -> Repository -> Database
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -32,6 +33,7 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_webhook_deliveries_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -48,7 +50,7 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
   async findAllAsync(): Promise<WebhookDeliveryEntityRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_webhook_deliveries_records ORDER BY updated_at DESC`,
+        `SELECT payload FROM public.superadmin_webhook_deliveries_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: WebhookDeliveryEntityRecord }>;
       if (rows.length > 0) return rows.map((r) => r.payload);
       if (this.deliveries.size > 0) {
@@ -71,7 +73,7 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
   async findByIdAsync(deliveryId: string): Promise<WebhookDeliveryEntityRecord | undefined> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_webhook_deliveries_records WHERE id = $1 LIMIT 1`,
+        `SELECT payload FROM public.superadmin_webhook_deliveries_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [deliveryId],
       )) as Array<{ payload: WebhookDeliveryEntityRecord }>;
       if (rows[0]?.payload) return rows[0].payload;

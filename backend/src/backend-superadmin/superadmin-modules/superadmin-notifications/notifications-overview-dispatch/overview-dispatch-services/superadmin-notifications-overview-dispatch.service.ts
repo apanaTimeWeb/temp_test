@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-notifications-overview-dispatch.service.
 // FLOW: Controller -> Service -> Repository
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -31,16 +32,8 @@ export const SuperadminNotificationDispatchSchema = z
   })
   .strict();
 
-export interface NotificationDispatchRecord {
-  readonly id: string;
-  readonly category: string;
-  readonly title: string;
-  readonly targetScope: string;
-  readonly channels: readonly string[];
-  readonly priority: string;
-  readonly status: 'QUEUED' | 'DISPATCHED';
-  readonly createdAt: string;
-}
+import type { NotificationDispatchRecord } from '@/backend-superadmin/superadmin-modules/superadmin-notifications/notifications-overview-dispatch/overview-dispatch-types/superadmin-notifications-overview-dispatch-record.types.js';
+export type { NotificationDispatchRecord };
 
 /**
  * superadmin-notifications-overview-dispatch.service implementation.

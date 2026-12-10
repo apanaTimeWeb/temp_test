@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-subscriptions-overview-search.repository.
 // FLOW: Service -> Repository -> Database
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -39,6 +40,8 @@ export class SuperadminSubscriptionsOverviewSearchRepository
         payload JSONB NOT NULL
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_subscriptions_overview_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_subscriptions_overview_history ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -46,7 +49,7 @@ export class SuperadminSubscriptionsOverviewSearchRepository
   private async loadAllRecords(): Promise<readonly SuperadminSubscriptionViewRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_subscriptions_overview_records ORDER BY updated_at DESC`,
+        `SELECT payload FROM public.superadmin_subscriptions_overview_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: SuperadminSubscriptionViewRecord }>;
       if (rows.length > 0) {
         return rows.map((r) => r.payload);
@@ -179,7 +182,7 @@ export class SuperadminSubscriptionsOverviewSearchRepository
   async findById(id: string): Promise<SuperadminSubscriptionViewRecord | null> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_subscriptions_overview_records WHERE id = $1 LIMIT 1`,
+        `SELECT payload FROM public.superadmin_subscriptions_overview_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [id],
       )) as Array<{ payload: SuperadminSubscriptionViewRecord }>;
       if (rows[0]?.payload) return rows[0].payload;
@@ -193,8 +196,7 @@ export class SuperadminSubscriptionsOverviewSearchRepository
   ): Promise<readonly SuperadminSubscriptionHistoryEntry[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_subscriptions_overview_history
-         WHERE subscription_id = $1 ORDER BY occurred_at DESC LIMIT $2`,
+        `SELECT payload FROM public.superadmin_subscriptions_overview_history WHERE deleted_at IS NULL AND subscription_id = $1 ORDER BY occurred_at DESC LIMIT $2`,
         [subscriptionId, limit],
       )) as Array<{ payload: SuperadminSubscriptionHistoryEntry }>;
       if (rows.length > 0) return rows.map((r) => r.payload);

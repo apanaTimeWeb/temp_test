@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-api-rate-limits-policy.repository.
 // FLOW: Service -> Repository -> Database
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -30,6 +31,7 @@ export class SuperadminApiRateLimitsPolicyRepository {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_api_rate_limits_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -41,7 +43,7 @@ export class SuperadminApiRateLimitsPolicyRepository {
   async findAllAsync(): Promise<ApiRateLimitPolicyEntityRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_api_rate_limits_records ORDER BY plan_code ASC`,
+        `SELECT payload FROM public.superadmin_api_rate_limits_records WHERE deleted_at IS NULL ORDER BY plan_code ASC`,
       )) as Array<{ payload: ApiRateLimitPolicyEntityRecord }>;
       if (rows.length > 0) return rows.map((r) => r.payload);
     }

@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 
 export const SuperadminTenantModuleOverrideSaveSchema = z
@@ -15,13 +16,22 @@ export const SuperadminTenantModuleOverrideSaveSchema = z
   .strict();
 
 export class SuperadminFeaturesTenantOverridesSaveRequestDto {
+  @ApiProperty()
   declare tenantId: string;
+  @ApiProperty()
   declare tenantName: string;
+  @ApiPropertyOptional()
   branchId?: string;
+  @ApiPropertyOptional()
   branchName?: string;
+  @ApiProperty()
   declare moduleId: string;
+  @ApiProperty()
   declare moduleName: string;
+  @ApiProperty()
   declare overrideStatus: 'Force_Enabled' | 'Force_Disabled';
+  @ApiProperty()
   declare reason: string;
+  @ApiPropertyOptional()
   expiresAt?: string;
 }

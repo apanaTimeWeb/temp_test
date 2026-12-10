@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
 
@@ -22,17 +23,22 @@ export type SuperadminSubscriptionsOverviewFilterInput = z.infer<
 
 export class SuperadminSubscriptionsOverviewFilterDto {
   /** Search term matching library name, plan name, or subscription id. */
+  @ApiPropertyOptional()
   search?: string;
   /** Filter by lifecycle or display status. */
+  @ApiPropertyOptional()
   status?: string;
   /** Filter by billing cycle. */
+  @ApiPropertyOptional()
   cycle?: 'Monthly' | 'Yearly' | 'MONTHLY' | 'HALF_YEARLY' | 'YEARLY' | 'ALL';
   /** Filter by plan name or plan id. */
+  @ApiPropertyOptional()
   plan?: string;
   /** 1-based page number. */
   page = SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.DEFAULT_PAGE;
   /** Page size (max 100). */
   limit = SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_LIMITS.DEFAULT_LIMIT;
   /** Optional output format (`json` | `rag`). */
+  @ApiPropertyOptional()
   format?: 'json' | 'rag';
 }

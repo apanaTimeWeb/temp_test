@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-users-directory-user-detail-query.service.
 // FLOW: Controller -> Service -> Repository
 // Internal candidate only; trusted host must bind the approved platform permission key.
 import {invariant} from '@/core/database/database-policy.js';

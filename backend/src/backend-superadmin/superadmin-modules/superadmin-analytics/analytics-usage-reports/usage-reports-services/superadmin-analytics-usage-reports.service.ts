@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-analytics-usage-reports.service.
 // FLOW: Controller -> Service -> ReadRepository -> PostgreSQL
 import { Injectable, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';

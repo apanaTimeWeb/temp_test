@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-billing-transactions-ledger-read.repository.
 // FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 import type { TransactionsLedgerReadPort } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-transactions-ledger/contracts/core-contracts.stub.js';

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-subscriptions-active-subscribers-read.repository.
 // FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 import type { ActiveSubscribersReadStoragePort } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/contracts/core-contracts.stub.js';

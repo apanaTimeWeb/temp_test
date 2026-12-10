@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-billing-outstanding-revenue-reports-read.repository.
 // FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 import type { OutstandingRevenueReadPort } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-outstanding-revenue-reports/contracts/core-contracts.stub.js';

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-users-directory-bulk-whatsapp-dispatch.service.
 // FLOW: Controller -> Service -> Repository
 import { Injectable } from '@nestjs/common';
 import { SUPERADMIN_USERS_DIRECTORY_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-constants.js';

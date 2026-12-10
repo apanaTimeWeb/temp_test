@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-libraries-overview-settings.repository.
 // FLOW: Service -> Repository -> Database
 ﻿import { invariant } from '@/core/database/database-policy.js';
 import { extractReturningRows } from '@/backend-superadmin/superadmin-core/superadmin-utils/normalize-pg-rows.js';

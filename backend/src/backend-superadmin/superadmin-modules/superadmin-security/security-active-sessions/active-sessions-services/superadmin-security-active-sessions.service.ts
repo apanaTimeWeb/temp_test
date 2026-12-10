@@ -1,16 +1,11 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-security-active-sessions.service.
 // FLOW: Controller -> Service -> Repository
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminSecurityActiveSessionsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-repositories/superadmin-security-active-sessions-read.repository.js';
 
-export interface ActiveSessionRecord {
-  readonly sessionId: string;
-  readonly actorId: string;
-  readonly ipAddress: string;
-  readonly userAgent: string;
-  readonly status: 'ACTIVE' | 'REVOKED';
-  readonly createdAt: string;
-}
+import type { ActiveSessionRecord } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-types/superadmin-security-active-sessions-record.types.js';
+export type { ActiveSessionRecord };
 
 /**
  * superadmin-security-active-sessions.service implementation.

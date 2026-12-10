@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 import {
   SUPERADMIN_BILLING_CYCLES,
@@ -25,11 +26,16 @@ export type SuperadminBillingInvoicesFilterInput = z.infer<
 >;
 
 export class SuperadminBillingInvoicesFilterDto {
+  @ApiPropertyOptional()
   search?: string;
+  @ApiPropertyOptional()
   status?: (typeof SUPERADMIN_BILLING_INVOICE_STATUSES)[number] | 'ALL';
+  @ApiPropertyOptional()
   billingCycle?: (typeof SUPERADMIN_BILLING_CYCLES)[number] | 'ALL';
+  @ApiPropertyOptional()
   gateway?: 'Razorpay' | 'Stripe' | 'UPI' | 'Direct Transfer' | 'ALL';
   page = SUPERADMIN_BILLING_INVOICES_LIMITS.DEFAULT_PAGE;
   limit = SUPERADMIN_BILLING_INVOICES_LIMITS.DEFAULT_LIMIT;
+  @ApiPropertyOptional()
   format?: 'json' | 'rag';
 }

@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 // RESPONSIBILITY: Request DTO and Zod schema for creating a promotion campaign (Rule 3 & Rule 116).
 // FLOW: CommandController -> superadmin-plans-promotions-promotion-create-request.dto.ts -> HttpBoundary / CommandService.
 
@@ -37,13 +38,22 @@ export const PromotionCreateRequestSchema = z
  * AI Notes: OpenAPI schema contract per Rule 116.
  */
 export class SuperadminPlansPromotionsPromotionCreateRequestDto {
+  @ApiProperty()
   declare code: string;
+  @ApiProperty()
   declare description: string | null;
+  @ApiProperty()
   declare active: boolean;
+  @ApiProperty()
   declare discountKind: PromotionDiscountKind;
+  @ApiProperty()
   declare discountAmountMinor: string | null;
+  @ApiProperty()
   declare currency: string | null;
+  @ApiProperty()
   declare discountPercent: number | null;
+  @ApiProperty()
   declare expiresAt: string | null;
+  @ApiProperty()
   declare maxUses: number;
 }

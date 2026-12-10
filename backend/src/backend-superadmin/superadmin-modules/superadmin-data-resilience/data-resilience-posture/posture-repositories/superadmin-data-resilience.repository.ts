@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-data-resilience.repository.
 // FLOW: Service -> Repository -> Database
 import { Injectable } from '@nestjs/common';
 

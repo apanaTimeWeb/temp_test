@@ -1,11 +1,16 @@
+import { ApiProperty } from '@nestjs/swagger';
 import type {
   QuotaRequestRecord,
   QuotaRequestsKpiSummary,
 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
 
 export class SuperadminUsageQuotaRequestsQuotaRequestListResponseDto {
+  @ApiProperty()
   declare items: readonly QuotaRequestRecord[];
+  @ApiProperty()
   declare total: number;
+  @ApiProperty()
   declare summary: QuotaRequestsKpiSummary;
+  @ApiProperty()
   declare generatedAt: string;
 }

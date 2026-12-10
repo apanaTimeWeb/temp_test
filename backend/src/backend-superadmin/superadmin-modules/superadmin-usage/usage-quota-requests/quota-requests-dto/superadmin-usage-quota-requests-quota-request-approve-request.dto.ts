@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 
 export const SuperadminUsageQuotaRequestApproveSchema = z
@@ -10,8 +11,11 @@ export const SuperadminUsageQuotaRequestApproveSchema = z
   .strict();
 
 export class SuperadminUsageQuotaRequestsQuotaRequestApproveRequestDto {
+  @ApiProperty()
   declare requestId: string;
+  @ApiProperty()
   declare approvedLimit: number;
   addonFeeMonthlyInr = 0;
+  @ApiPropertyOptional()
   reviewNotes?: string;
 }

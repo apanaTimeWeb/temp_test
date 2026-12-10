@@ -3,7 +3,7 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
-import type { IntegrationProviderRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-services/superadmin-integrations-providers.service.js';
+import type { IntegrationProviderRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-providers/providers-types/superadmin-integrations-providers-record.types.js';
 
 @Injectable()
 export class SuperadminIntegrationsProvidersReadRepository {
@@ -22,6 +22,7 @@ export class SuperadminIntegrationsProvidersReadRepository {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_integrations_providers_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -29,7 +30,7 @@ export class SuperadminIntegrationsProvidersReadRepository {
   async findAllAsync(): Promise<IntegrationProviderRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_integrations_providers_records ORDER BY provider_key ASC`,
+        `SELECT payload FROM public.superadmin_integrations_providers_records WHERE deleted_at IS NULL ORDER BY provider_key ASC`,
       )) as Array<{ payload: IntegrationProviderRecord }>;
       if (rows.length > 0) return rows.map((r) => r.payload);
     }

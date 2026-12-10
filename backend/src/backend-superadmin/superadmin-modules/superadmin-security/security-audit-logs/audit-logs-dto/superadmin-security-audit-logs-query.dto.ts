@@ -1,4 +1,5 @@
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
 export interface SuperadminSecurityAuditLogItemDto {
   readonly id: string;
   readonly actorId: string;

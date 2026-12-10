@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin application service for superadmin-api-access-keys.service.
 // FLOW: Controller -> Service -> Repository
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -13,15 +14,8 @@ export const ApiAccessKeyCreateSchema = z
   })
   .strict();
 
-export interface ApiAccessKeyMetadataRecord {
-  readonly id: string;
-  readonly libraryId: string;
-  readonly label: string;
-  readonly keyPrefix: string;
-  readonly scopes: readonly string[];
-  readonly status: 'ACTIVE' | 'REVOKED';
-  readonly createdAt: string;
-}
+import type { ApiAccessKeyMetadataRecord } from '@/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-types/superadmin-api-access-keys-record.types.js';
+export type { ApiAccessKeyMetadataRecord };
 
 /**
  * superadmin-api-access-keys.service implementation.

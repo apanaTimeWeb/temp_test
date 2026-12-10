@@ -1,51 +1,52 @@
-// RESPONSIBILITY: Persists and queries superadmin communication notices in PostgreSQL.
-// FLOW: SuperadminCommunicationNoticesService -> SuperadminCommunicationNoticesReadRepository -> PostgreSQL
-import { Injectable, Optional } from '@nestjs/common';
-import { InjectDataSource } from '@nestjs/typeorm';
-import type { DataSource } from 'typeorm';
-import type { CommunicationNoticeRecord } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-services/superadmin-communication-notices.service.js';
+// RESPONSIBILITY: Consistent read-only PostgreSQL queries for internal communication notices with soft-delete filtering.
+// FLOW: Service -> Repository -> Database
+import { databaseName, invariant } from '@/core/database/database-policy.js';
+import {
+  mapNotice,
+  noticeId,
+  pageInput,
+  type NoticePage,
+  type NoticeSnapshot,
+} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-domain/superadmin-communication-notices-snapshot.domain.js';
+import {
+  active,
+  noticeColumns,
+  verifyNoticeTransaction,
+  type NoticeTransaction,
+} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-repositories/superadmin-communication-notices-transaction.repository.js';
 
-@Injectable()
 export class SuperadminCommunicationNoticesReadRepository {
-  private readonly notices = new Map<string, CommunicationNoticeRecord>();
-  private schemaEnsured = false;
-
-  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
-
-  private async ensureTables(): Promise<boolean> {
-    if (!this.dataSource?.isInitialized) return false;
-    if (this.schemaEnsured) return true;
-    await this.dataSource.query(`
-      CREATE TABLE IF NOT EXISTS public.superadmin_communication_notices_records (
-        id TEXT PRIMARY KEY,
-        payload JSONB NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `);
-    this.schemaEnsured = true;
-    return true;
+  constructor(private readonly masterDatabase: string) {
+    invariant(databaseName(masterDatabase), 'NOTICES.DATABASE.INVALID');
   }
 
-  async findAllAsync(): Promise<CommunicationNoticeRecord[]> {
-    if (await this.ensureTables()) {
-      const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_communication_notices_records ORDER BY updated_at DESC`,
-      )) as Array<{ payload: CommunicationNoticeRecord }>;
-      if (rows.length > 0) return rows.map((r) => r.payload);
-    }
-    return Array.from(this.notices.values());
+  async findPage(tx: NoticeTransaction, page: unknown, limit: unknown): Promise<Readonly<NoticePage>> {
+    const p = pageInput(page, limit);
+    await verifyNoticeTransaction(tx, this.masterDatabase, false);
+    const offset = (p.page - 1) * p.limit;
+    const countRows = await tx.query(
+      `SELECT COUNT(*)::int AS total FROM public.superadmin_communication_notices WHERE deleted_at IS NULL`,
+    );
+    active(tx);
+    const total = Array.isArray(countRows) && countRows[0] ? Number((countRows[0] as { total?: number }).total ?? 0) : 0;
+    const rows = await tx.query(
+      `SELECT ${noticeColumns} FROM public.superadmin_communication_notices WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
+      [p.limit, offset],
+    );
+    active(tx);
+    const items = Array.isArray(rows) ? rows.map((row) => mapNotice(row)) : [];
+    return Object.freeze({ items: Object.freeze(items), page: p.page, limit: p.limit, total });
   }
 
-  async saveAsync(record: CommunicationNoticeRecord): Promise<CommunicationNoticeRecord> {
-    this.notices.set(record.id, record);
-    if (await this.ensureTables()) {
-      await this.dataSource!.query(
-        `INSERT INTO public.superadmin_communication_notices_records (id, payload, updated_at)
-         VALUES ($1, $2::jsonb, NOW())
-         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
-        [record.id, JSON.stringify(record)],
-      );
-    }
-    return record;
+  async findById(tx: NoticeTransaction, id: unknown): Promise<Readonly<NoticeSnapshot> | null> {
+    const key = noticeId(id);
+    await verifyNoticeTransaction(tx, this.masterDatabase, false);
+    const rows = await tx.query(
+      `SELECT ${noticeColumns} FROM public.superadmin_communication_notices WHERE id = $1::uuid AND deleted_at IS NULL`,
+      [key],
+    );
+    active(tx);
+    if (!Array.isArray(rows) || rows.length === 0) return null;
+    return mapNotice(rows[0]);
   }
 }

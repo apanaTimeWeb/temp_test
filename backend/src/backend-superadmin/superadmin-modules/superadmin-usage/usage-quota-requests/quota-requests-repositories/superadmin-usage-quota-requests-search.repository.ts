@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Superadmin PostgreSQL repository for superadmin-usage-quota-requests-search.repository.
 // FLOW: Service -> Repository -> Database
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -24,6 +25,7 @@ export class SuperadminUsageQuotaRequestsSearchRepository {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_usage_quota_requests_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -31,7 +33,7 @@ export class SuperadminUsageQuotaRequestsSearchRepository {
   private async loadAllRecords(): Promise<readonly QuotaRequestRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_usage_quota_requests_records ORDER BY updated_at DESC`,
+        `SELECT payload FROM public.superadmin_usage_quota_requests_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: QuotaRequestRecord }>;
       if (rows.length > 0) return rows.map((r) => r.payload);
       if (this.records.size > 0) {
@@ -77,7 +79,7 @@ export class SuperadminUsageQuotaRequestsSearchRepository {
   async findByIdAsync(id: string): Promise<QuotaRequestRecord | null> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_usage_quota_requests_records WHERE id = $1 LIMIT 1`,
+        `SELECT payload FROM public.superadmin_usage_quota_requests_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [id],
       )) as Array<{ payload: QuotaRequestRecord }>;
       if (rows[0]?.payload) return rows[0].payload;

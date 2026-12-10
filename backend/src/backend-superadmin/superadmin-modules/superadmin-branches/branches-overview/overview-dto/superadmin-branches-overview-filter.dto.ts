@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 // RESPONSIBILITY: Query filter DTO for paginated branch directory reads (Rule 17, Rule 92, Rule 94).
 // FLOW: QueryController -> superadmin-branches-overview-filter.dto.ts -> BranchDirectoryQueryService.
 
@@ -19,12 +20,20 @@ export const BranchDirectoryFilterSchema = z
   .strict();
 
 export class SuperadminBranchesOverviewFilterDto {
+  @ApiProperty()
   declare page: number;
+  @ApiProperty()
   declare limit: number;
+  @ApiPropertyOptional()
   declare libraryId?: string;
+  @ApiPropertyOptional()
   declare status?: BranchOperatingStatus;
+  @ApiPropertyOptional()
   declare search?: string;
+  @ApiPropertyOptional()
   declare sortBy?: 'id' | 'code' | 'name' | 'city' | 'status' | 'createdAt' | 'updatedAt';
+  @ApiPropertyOptional()
   declare sortOrder?: 'ASC' | 'DESC';
+  @ApiPropertyOptional()
   declare format?: 'json' | 'rag';
 }

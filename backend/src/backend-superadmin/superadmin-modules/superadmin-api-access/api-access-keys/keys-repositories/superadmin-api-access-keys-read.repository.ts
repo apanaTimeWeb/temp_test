@@ -3,7 +3,7 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
-import type { ApiAccessKeyMetadataRecord } from '@/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-services/superadmin-api-access-keys.service.js';
+import type { ApiAccessKeyMetadataRecord } from '@/backend-superadmin/superadmin-modules/superadmin-api-access/api-access-keys/keys-types/superadmin-api-access-keys-record.types.js';
 
 @Injectable()
 export class SuperadminApiAccessKeysReadRepository {
@@ -22,6 +22,7 @@ export class SuperadminApiAccessKeysReadRepository {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await this.dataSource!.query(`ALTER TABLE public.superadmin_api_access_keys_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
     this.schemaEnsured = true;
     return true;
   }
@@ -29,7 +30,7 @@ export class SuperadminApiAccessKeysReadRepository {
   async findAllAsync(): Promise<ApiAccessKeyMetadataRecord[]> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_api_access_keys_records ORDER BY updated_at DESC`,
+        `SELECT payload FROM public.superadmin_api_access_keys_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: ApiAccessKeyMetadataRecord }>;
       if (rows.length > 0) return rows.map((r) => r.payload);
     }
@@ -39,7 +40,7 @@ export class SuperadminApiAccessKeysReadRepository {
   async findByIdAsync(keyId: string): Promise<ApiAccessKeyMetadataRecord | undefined> {
     if (await this.ensureTables()) {
       const rows = (await this.dataSource!.query(
-        `SELECT payload FROM public.superadmin_api_access_keys_records WHERE id = $1 LIMIT 1`,
+        `SELECT payload FROM public.superadmin_api_access_keys_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [keyId],
       )) as Array<{ payload: ApiAccessKeyMetadataRecord }>;
       if (rows[0]?.payload) return rows[0].payload;

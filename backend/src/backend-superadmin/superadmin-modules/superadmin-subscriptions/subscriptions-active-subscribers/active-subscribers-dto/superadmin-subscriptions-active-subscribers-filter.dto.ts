@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 import {
   SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS,
@@ -24,11 +25,16 @@ export type SuperadminActiveSubscribersFilterInput = z.infer<
 >;
 
 export class SuperadminSubscriptionsActiveSubscribersFilterDto {
+  @ApiPropertyOptional()
   search?: string;
+  @ApiPropertyOptional()
   status?: 'Paid' | 'Due Soon' | 'Overdue' | 'ALL';
+  @ApiPropertyOptional()
   plan?: string;
+  @ApiPropertyOptional()
   cycle?: 'Monthly' | 'Yearly' | 'ALL';
   page = SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.DEFAULT_PAGE;
   limit = SUPERADMIN_ACTIVE_SUBSCRIBERS_LIMITS.DEFAULT_LIMIT;
+  @ApiPropertyOptional()
   format?: 'json' | 'rag';
 }

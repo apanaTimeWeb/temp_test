@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 // RESPONSIBILITY: Request DTO and Zod schema for adding a branch during library creation/overview (Rule 3 & Rule 116).
 // FLOW: CommandController -> superadmin-libraries-overview-branch-add-request.dto.ts -> BranchAddService.
 
@@ -20,12 +21,20 @@ export const LibraryBranchAddRequestSchema = z
  * Strongly-typed request DTO for adding a branch under a library tenant.
  */
 export class SuperadminLibrariesOverviewBranchAddRequestDto {
+  @ApiProperty()
   declare branchName: string;
+  @ApiProperty()
   declare branchCode: string;
+  @ApiProperty()
   declare branchAddress: string;
+  @ApiProperty()
   declare contactNumber: string;
+  @ApiProperty()
   declare branchEmail: string;
+  @ApiProperty()
   declare capacitySeats: number;
+  @ApiProperty()
   declare hasAirConditioning: boolean;
+  @ApiProperty()
   declare hasLockers: boolean;
 }
