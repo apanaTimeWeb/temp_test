@@ -10,6 +10,13 @@ export interface DashboardCountRow {
   total?: string | number;
   active?: string | number;
   suspended?: string | number;
+  mrr_inr?: string | number;
+}
+
+export interface DashboardTicketRow {
+  id: string;
+  payload: Record<string, unknown>;
+  updated_at: string;
 }
 
 export interface DashboardRecentLibraryRow {
@@ -80,9 +87,12 @@ export class SuperadminDashboardOverviewReadRepository {
     adminStats?: DashboardCountRow;
     staffStats?: DashboardCountRow;
     subStats?: DashboardCountRow;
+    ticketStats?: DashboardCountRow;
     sessionStats?: DashboardCountRow;
     recentLibRows: DashboardRecentLibraryRow[];
+    pendingBranchRows: DashboardRecentBranchRow[];
     recentBranchRows: DashboardRecentBranchRow[];
+    openTicketRows: DashboardTicketRow[];
     loginRows: DashboardLoginRow[];
     auditRows: DashboardAuditRow[];
   }> {
@@ -110,8 +120,19 @@ export class SuperadminDashboardOverviewReadRepository {
        WHERE rua.deleted_at IS NULL AND LOWER(r.name) = 'manager'`,
     );
     const [subStats] = await this.safeQuery<DashboardCountRow>(
-      `SELECT count(*) FILTER (WHERE UPPER(status) = 'ACTIVE')::int AS active
-       FROM public.superadmin_saas_subscriptions`,
+      `SELECT count(*) FILTER (WHERE UPPER(COALESCE(payload->>'status', '')) IN ('ACTIVE', 'TRIAL'))::int AS active,
+              COALESCE(SUM(CASE
+                WHEN UPPER(COALESCE(payload->>'status', '')) IN ('ACTIVE', 'TRIAL')
+                THEN COALESCE((payload->>'mrrInr')::numeric, (payload->>'priceInr')::numeric, ((payload->>'amountMinor')::numeric / 100.0), 0)
+                ELSE 0
+              END), 0)::bigint AS mrr_inr
+       FROM public.superadmin_subscriptions_overview_records
+       WHERE deleted_at IS NULL`,
+    );
+    const [ticketStats] = await this.safeQuery<DashboardCountRow>(
+      `SELECT count(*) FILTER (WHERE UPPER(COALESCE(payload->>'status', 'OPEN')) IN ('OPEN', 'IN_PROGRESS', 'PENDING', 'ESCALATED'))::int AS active
+       FROM public.superadmin_support_tickets_records
+       WHERE deleted_at IS NULL`,
     );
     const [sessionStats] = await this.safeQuery<DashboardCountRow>(
       `SELECT count(*) FILTER (WHERE status = 'ACTIVE')::int AS active
@@ -140,6 +161,22 @@ export class SuperadminDashboardOverviewReadRepository {
        ORDER BY ula.created_at DESC
        LIMIT 10`,
     );
+    const pendingBranchRows = await this.safeQuery<DashboardRecentBranchRow>(
+      `SELECT b.id::text AS id, b.name, b.city, b.capacity, b.status, b.created_at, l.name AS library_name
+       FROM public.branches b
+       LEFT JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
+       WHERE b.deleted_at IS NULL AND LOWER(b.status) IN ('pending', 'setup', 'draft')
+       ORDER BY b.created_at DESC
+       LIMIT 10`,
+    );
+    const openTicketRows = await this.safeQuery<DashboardTicketRow>(
+      `SELECT id::text AS id, payload, updated_at
+       FROM public.superadmin_support_tickets_records
+       WHERE deleted_at IS NULL
+         AND UPPER(COALESCE(payload->>'status', 'OPEN')) IN ('OPEN', 'IN_PROGRESS', 'PENDING', 'ESCALATED')
+       ORDER BY updated_at DESC
+       LIMIT 10`,
+    );
     const auditRows = await this.safeQuery<DashboardAuditRow>(
       `SELECT id::text AS id, actor_id::text AS actor_id, actor_role, operation, outcome, ip_address, occurred_at
        FROM public.audit_logs
@@ -152,9 +189,12 @@ export class SuperadminDashboardOverviewReadRepository {
       adminStats,
       staffStats,
       subStats,
+      ticketStats,
       sessionStats,
       recentLibRows,
+      pendingBranchRows,
       recentBranchRows,
+      openTicketRows,
       loginRows,
       auditRows,
     };

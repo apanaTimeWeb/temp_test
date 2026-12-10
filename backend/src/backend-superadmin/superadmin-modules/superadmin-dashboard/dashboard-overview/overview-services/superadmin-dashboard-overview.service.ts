@@ -30,14 +30,19 @@ export class SuperadminDashboardOverviewService {
       adminStats,
       staffStats,
       subStats,
+      ticketStats,
       sessionStats,
       recentLibRows,
+      pendingBranchRows,
       recentBranchRows,
+      openTicketRows,
       loginRows,
       auditRows,
     } = (await this.readRepository?.fetchOverviewSnapshot()) ?? {
       recentLibRows: [],
+      pendingBranchRows: [],
       recentBranchRows: [],
+      openTicketRows: [],
       loginRows: [],
       auditRows: [],
     };
@@ -51,8 +56,8 @@ export class SuperadminDashboardOverviewService {
     const totalStaff = Number(staffStats?.total ?? 0);
     const activeSubscriptions = Number(subStats?.active ?? 0);
     const activeUsers = Number(sessionStats?.active ?? 0);
-    const totalMrrInr = 0;
-    const openSupportTickets = 0;
+    const totalMrrInr = Number(subStats?.mrr_inr ?? 0);
+    const openSupportTickets = Number(ticketStats?.active ?? 0);
     const systemHealthScore = this.readRepository?.isDatabaseReady() ? 100 : 0;
 
     const recentLibraries = recentLibRows.map((r) => {
@@ -114,6 +119,49 @@ export class SuperadminDashboardOverviewService {
       href: '/superadmin/superadmin_system/system_audit_logs',
     }));
 
+    const pendingBranches = pendingBranchRows.map((b) => ({
+      id: b.id,
+      libraryName: b.library_name || '—',
+      libraryId: b.id,
+      branchName: b.name,
+      city: b.city || '—',
+      seats: Number(b.capacity ?? 0),
+      requestedAt: b.created_at ? new Date(b.created_at).toLocaleDateString('en-IN') : '—',
+      status: 'pending' as const,
+    }));
+
+    const openTickets = openTicketRows.map((t) => {
+      const p = t.payload ?? {};
+      const rawPriority = String(p.priority ?? 'medium').toLowerCase();
+      const priority = (['critical', 'high', 'medium', 'low'].includes(rawPriority) ? rawPriority : 'medium') as 'critical' | 'high' | 'medium' | 'low';
+      const rawStatus = String(p.status ?? 'open').toLowerCase();
+      const status = (rawStatus === 'escalated' ? 'escalated' : rawStatus === 'in_progress' || rawStatus === 'investigating' ? 'investigating' : 'open') as 'open' | 'investigating' | 'escalated';
+      return {
+        id: t.id,
+        ticketNumber: String(p.ticketNumber ?? p.code ?? `TKT-${t.id.slice(0, 6).toUpperCase()}`),
+        libraryName: String(p.libraryName ?? 'Platform'),
+        subject: String(p.subject ?? p.title ?? 'Support Request'),
+        priority,
+        status,
+        slaMinutesRemaining: Number(p.slaMinutesRemaining ?? 120),
+        createdAt: String(p.createdAt ?? t.updated_at ?? new Date().toISOString()),
+      };
+    });
+
+    const alerts = loginRows
+      .filter((l) => l.status?.toUpperCase() !== 'SUCCESS')
+      .map((l) => ({
+        id: `alert-${l.id}`,
+        type: 'failed_login' as const,
+        severity: 'warning' as const,
+        title: `Failed login attempt: ${l.email || 'Unknown user'}`,
+        description: `Authentication status ${l.status || 'FAILED'} recorded.`,
+        timestamp: l.created_at ? new Date(l.created_at).toISOString() : new Date().toISOString(),
+        entityName: l.display_name || l.email || 'User',
+        actionLabel: 'View Security',
+        actionHref: '/superadmin/superadmin_security/security_overview',
+      }));
+
     const payload = {
       activeLibraries,
       activeSubscriptions,
@@ -148,10 +196,10 @@ export class SuperadminDashboardOverviewService {
       },
       recentLibraries,
       recentBranches,
-      pendingBranches: [],
+      pendingBranches,
       pendingUpgrades: [],
-      alerts: [],
-      openTickets: [],
+      alerts,
+      openTickets,
       adminLogins,
       superadminActivities,
       recentActivities,
