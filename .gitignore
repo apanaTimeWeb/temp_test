@@ -32,7 +32,10 @@ __pycache__/
 reports/*
 !reports/*.html
 
-# Environment files and credentials (unignored per user request)
+# Environment files and credentials
+.env
+.env.*
+!.env.example
 *.pem
 *.key
 
